@@ -1,0 +1,263 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/error-tracking-pricing-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-05-i-0e3f",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "an engineering manager or FinOps lead choosing between Sentry, Rollbar, Bugsnag, Honeybadger and GlitchTip; first checks: are the rate cards right and dated with a source, does the overage math match how each vendor bills (reserved quota vs on-demand/pay-as-you-go, hard caps, spike protection), is the as-of date shown",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 2,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 1
+  },
+  "evidence": {
+    "correctness": "Arithmetic on the engine's own table recomputes exactly: Sentry 120k = min(26+70*0.3, 45+20*0.3) = 47 (CLI $47.00); Honeybadger 120k = min(26+95*0.8=102, 80+20*0.8=96) = 96 (CLI $96.00); Bugsnag 300k = min(59+250*1.2=359, 199+50*1.2=259) = 259 (CLI $259.00); Sentry 12-month spend at 6%/mo from 120k recomputed in Python (round(120000*1.06**m), m=0..11) = 739.33 (CLI $739.33, end volume 227,796 both). Rollbar->GlitchTip crossover by hand 25000+1000*(15-14)/0.6 = 26,667; `node cli.mjs crossover` prints the switch at 26,658/26,659 because providerCost rounds to cents and the 26,659-26,666 tie segment is folded into GlitchTip (partial). The table itself could not be checked: curl to sentry.io, rollbar.com, glitchtip.com got proxy 403 and WebFetch glitchtip.com ENOTFOUND. Capped at 2: math right, inputs unverified and dated only 'as best known in 2025'.",
+    "completeness": "Claimed features run end to end: compare with growth (`node cli.mjs compare --events 120000 --growth 6` exit 0, 5 providers, 12-month totals), budget gate (`--events 300000 --provider sentry --budget 50` exit 1, `--budget 200` exit 0), crossover, providers, --prices override (glitchtip overagePer1k 0 at 1M events -> $15), --json. index.html in Playwright (page.route): worked example renders the same numbers as the CLI, editable first-plan rates change results (Sentry price 100 -> $51 via the 100k plan). served-copy.mjs: no placeholder origin in llms.txt/sitemap. No stubs or TODOs.",
+    "verification": "`node --test`: 26 tests, 26 pass. 4 mutations via quality_mutate.py: free-allowance `<=`->`<`, projection loop start, growth /100->/1000 caught; annual *12 -> *11 in compare SURVIVED (no test asserts the annual column). Tests check the author's arithmetic on the author's table; nothing checks a price against a source.",
+    "craft": "Read engine.mjs (104 lines), cli.mjs, index.html, usage.mjs, tests. Compact, pure engine, CLI validates negatives/commas/NaN/--months 0 (exit 2). Gaps: `--events \"\"` becomes 0 and prints a $0 report exit 0 (cli.mjs:146 Number('')=0); page with blank or -5 volume shows the error but leaves the previous report visible (index.html:139); page negative growth silently clamped to 0 ('grows from 120,000 to 120,000') while the engine supports down to -50% (index.html:141); cents rounding inside providerCost shifts crossover boundaries; footer typo '</a>.,' (index.html:115).",
+    "claims": "Disclaimer (no warranty, not a quote, not affiliated) on README, index.html and the how-to page: pass. Usage tracking local-only (usage.mjs localStorage, DNT/GPC honoured, opt-out button): pass. FAQ says prices are 'shown with an as-of line' but PRICES_AS_OF is 'as best known in 2025', not a date or per-vendor source, ~11+ months old on 2026-12-05: fail. How-to page says GlitchTip sells 'a large quota for a flat fee' while engine.mjs:22 charges GlitchTip $0.15 per 1,000 over quota: internal contradiction. 'Many vendors accept Sentry-compatible SDKs' has no backing file.",
+    "fitness": "Walked the EM job: enter 120k events, 6% growth, see a ranking and 12-month spend in seconds; useful for a rough first cut. But the decision a team makes is plan-shaped (seats, Sentry free Developer plan is one user per auditor recollection, retention, performance/replay quotas, reserved vs on-demand budget), and the tool prices a single generic quota-plus-overage line with unverified rates, so the output cannot be taken to a budget review without re-checking every vendor page.",
+    "domain": "Compared against how quota-billed SaaS error trackers bill (auditor recollection, unverified this session: Sentry sells reserved event volume with a separate, higher pay-as-you-go/on-demand rate and spike protection; GlitchTip sells hard-capped tiers without overage; Bugsnag rebranded under SmartBear). The engine (engine.mjs:28-36) uses one overagePer1k per vendor applied to every plan, no reserved vs on-demand distinction, no hard caps (events over quota on a capped plan are dropped, not billed), no enterprise ceiling (1e9 events priced linearly at $149,975/mo). Structural departures verifiable from code; a FinOps lead would not sign off on the model."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Sentry at 120,000 events",
+      "method": "hand computation from engine.mjs:18 table: min(26+(120000-50000)/1000*0.3, 45+(120000-100000)/1000*0.3)=min(47,51)",
+      "command": "node cli.mjs compare --events 120000 --growth 6",
+      "expected": "$47.00/mo",
+      "observed": "$47.00/mo",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Honeybadger at 120,000 (higher plan cheaper)",
+      "method": "hand: min(26+95*0.8=102, 80+20*0.8=96)",
+      "command": "node cli.mjs compare --events 120000 --growth 6",
+      "expected": "$96.00/mo",
+      "observed": "$96.00/mo",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Bugsnag at 300,000",
+      "method": "hand: min(59+250*1.2=359, 199+50*1.2=259)",
+      "command": "node cli.mjs compare --events 300000 --provider sentry --budget 200",
+      "expected": "$259.00/mo",
+      "observed": "$259.00/mo",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Sentry 12-month spend, 120k at 6%/mo",
+      "method": "independent Python loop: sum over m=0..11 of Sentry cost at round(120000*1.06**m)",
+      "command": "python3 recompute (run record) vs node cli.mjs compare --events 120000 --growth 6",
+      "expected": "$739.33, end volume 227,796",
+      "observed": "$739.33, 120,000 -> 227,796",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Rollbar to GlitchTip crossover volume",
+      "method": "hand: 14+(v-25000)/1000*0.6=15 -> v=26,666.7",
+      "command": "node cli.mjs crossover",
+      "expected": "Rollbar cheapest to 26,666; tie at ~26,667",
+      "observed": "7501 - 26658 Rollbar; 26659 - 5000000 GlitchTip (cents rounding, tie hidden)",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "Default rate cards match vendor pricing pages",
+      "method": "fetch sentry.io/pricing, rollbar.com/pricing, glitchtip.com/pricing",
+      "command": "curl -s -o /dev/null -w '%{http_code}' https://sentry.io/pricing/ (and rollbar, glitchtip); WebFetch glitchtip.com/pricing",
+      "expected": "each plan/price/quota confirmed",
+      "observed": "proxy 403 for all three; WebFetch ENOTFOUND; unverifiable this session",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "FAQ: prices 'shown with an as-of line'",
+      "method": "read PRICES_AS_OF and the rendered #prices-note",
+      "command": "node cli.mjs providers",
+      "expected": "a dated as-of (YYYY-MM) and per-vendor source",
+      "observed": "'approximate public list prices as best known in 2025' -- no date, no per-plan citation",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "How-to page: GlitchTip sells a large quota for a flat fee",
+      "method": "compare how-to-choose-an-error-tracking-tool.html:18 with engine.mjs:22",
+      "command": "node cli.mjs compare --events 250000 --json (GlitchTip 15+150*0.15=37.5)",
+      "expected": "flat fee, no per-event overage",
+      "observed": "engine bills GlitchTip $0.15 per 1,000 over quota",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and usage tracking present",
+      "method": "read index.html footer, how-to footer, README; grep usage.mjs",
+      "command": "grep -nE 'localStorage|doNotTrack|globalPrivacy' usage.mjs",
+      "expected": "no-warranty/not-a-quote text; local-only counter with opt-out",
+      "observed": "present on all three; localStorage only, DNT/GPC honoured, opt-out button",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "--budget CI gate exit codes",
+      "method": "run over and under budget",
+      "command": "node cli.mjs compare --events 300000 --provider sentry --budget 50; echo $?",
+      "expected": "exit 1 (101 > 50); exit 0 at --budget 200",
+      "observed": "exit 1 'Over your $50.00 monthly budget by $51.00'; exit 0 at 200",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Browser page worked example matches CLI",
+      "method": "Playwright, page.route serving the subject files",
+      "command": "node scratchpad/pw.cjs (click #load-example)",
+      "expected": "GlitchTip $18, Sentry $47, Bugsnag $143, 12-mo $303.66/$739.33",
+      "observed": "identical; no page errors",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "CLI blank, negative, comma, huge volumes",
+      "method": "run each",
+      "command": "node cli.mjs compare --events '' | -5 | 1,200 | 1e12",
+      "expected": "blank rejected; -5 and 1,200 rejected; huge flagged",
+      "observed": "'' -> 0 events, $0 report, exit 0; -5 and '1,200' exit 2; 1e12 -> GlitchTip $149,999,975/mo, no warning",
+      "result": "partial"
+    },
+    {
+      "dimension": "craft",
+      "what": "Page blank/-5 volume and negative growth",
+      "method": "Playwright fill #vol '' and '-5' after a run; #growth -10",
+      "command": "node scratchpad/pw.cjs",
+      "expected": "error and report hidden; negative growth rejected or modelled",
+      "observed": "error shown but previous report stays visible; growth -10 silently 0 ('grows from 120,000 to 120,000')",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "cd ventures/error-tracking-pricing-calculator && node --test",
+      "expected": "green",
+      "observed": "26 tests, 26 pass",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "engine.mjs:30",
+      "change": "if (vol <= p.freeEvents) return 0; -> if (vol < p.freeEvents) return 0;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:51",
+      "change": "for (let m = 0; m < months; m++) -> for (let m = 1; m <= months; m++)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:49",
+      "change": "growth / 100 -> / 1000",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:41",
+      "change": "annual: round2(providerCost(p, volume) * 12) -> * 11",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Default price table is undated ('as best known in 2025') with only a top-level pricing URL per vendor and no per-plan citation; on 2026-12-05 it is at least 11 months old and could not be verified (vendor hosts blocked). A buyer acts on these numbers.",
+      "where": "ventures/error-tracking-pricing-calculator/engine.mjs:11",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "GlitchTip is billed $0.15 per 1,000 events over quota, but the product's own how-to page says GlitchTip sells a large quota for a flat fee (and, per auditor recollection, unverified, its hosted tiers are hard-capped with no overage); at 250k events the engine's $37.50 is a blend of two models that may not exist",
+      "where": "ventures/error-tracking-pricing-calculator/engine.mjs:22",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Billing model is one overagePer1k per vendor applied to every plan: no reserved-volume vs on-demand/pay-as-you-go rate, no hard caps (events dropped instead of billed), no spike protection, no enterprise ceiling (1e9 events priced linearly at $149,975/mo). Departs from how quota-billed error trackers bill",
+      "where": "ventures/error-tracking-pricing-calculator/engine.mjs:34",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "FAQ says prices are 'shown with an as-of line'; the line is a year phrase, not a date",
+      "where": "ventures/error-tracking-pricing-calculator/index.html:102",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "The annual column (monthly*12) is untested: mutant *11 survives",
+      "where": "ventures/error-tracking-pricing-calculator/engine.mjs:41",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "providerCost rounds to cents before comparing, so crossover boundaries shift (Rollbar->GlitchTip printed at 26,658/26,659 vs true 26,667) and short tie segments are folded into the next winner",
+      "where": "ventures/error-tracking-pricing-calculator/engine.mjs:36",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "CLI `--events \"\"` is read as 0 and prints a $0 report with exit 0 instead of exit 2",
+      "where": "ventures/error-tracking-pricing-calculator/cli.mjs:146",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Page: blank or negative volume shows the error but leaves the previous comparison visible beneath it",
+      "where": "ventures/error-tracking-pricing-calculator/index.html:139",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Page: negative growth is silently clamped to 0 (report says volume grows from 120,000 to 120,000) though the engine models declines to -50%",
+      "where": "ventures/error-tracking-pricing-calculator/index.html:141",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "How-to page says 'Many vendors accept Sentry-compatible SDKs' with no file backing it (only GlitchTip is in scope)",
+      "where": "ventures/error-tracking-pricing-calculator/how-to-choose-an-error-tracking-tool.html:22",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "Footer related-links list has a stray '</a>.,' and README/footer say 'a event volume'",
+      "where": "ventures/error-tracking-pricing-calculator/index.html:115",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "A tidy, zero-dependency calculator whose arithmetic is right on its own table: four outputs recomputed by hand or in Python match to the cent, the budget gate exits 1/0 as documented, and the page reproduces the CLI. It does not meet the senior bar because the thing a FinOps lead checks first is weak: the rate cards are dated only 'as best known in 2025', carry no per-plan source, and could not be verified this session (vendor hosts blocked); the billing model is one generic quota-plus-overage line per vendor with no reserved vs on-demand rates, hard caps or spike protection; and the GlitchTip overage contradicts the product's own how-to page. Tests catch 3 of 4 seeded bugs (annual column untested). Finished (completeness 3), not at bar (correctness 2, claims 2, verification 2, domain 1)."
+}
