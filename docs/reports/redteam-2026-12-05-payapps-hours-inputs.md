@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-05
+---
 # Red team, payapps hours inputs (2026-12-05)
 
 **What broke.** Three fields on the Illinois certified transcript of payroll
