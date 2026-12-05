@@ -21,6 +21,18 @@ Up to 500 employees.
 
 Open `index.html` through any static server. Tests: `node --test`.
 
+## Known gaps
+
+Found by the [2026-12-05 quality audit](../../portfolio/quality/audits/2026-12-05-pto-accrual-liability-calculator.json):
+
+- **Employer payroll tax only when payout is owed.** In a state off the payout list (with "your policy decides"),
+  "Liability today" is wages only. Under ASC 710 the vacation accrual is booked whether or not a separation payout
+  is required, and employer FICA is due when the hours are paid, used or cashed out, so a book liability is about
+  7.65% higher than shown. Choose "Always owed" to see the loaded figure.
+- **Short payout list.** Nebraska, Montana, Louisiana, North Dakota and Rhode Island also require some payout of
+  accrued vacation at separation and are not on the list; employers there should choose "Always owed".
+- **"Never owed" in CA, CO, IL or MA** is accepted without a warning that state law overrides the policy.
+
 ## Disclaimer
 
 **No warranty.** This tool is provided free and as-is, without warranty of any kind, express or

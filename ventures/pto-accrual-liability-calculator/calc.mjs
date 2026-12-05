@@ -47,6 +47,7 @@ export function parseRoster(text, warnings) {
   for (const [i, line] of lines.entries()) {
     const f = line.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.trim().replace(/^"|"$/g, ""));
     if (i === 0 && (f.length < 3 || Number.isNaN(num(f[1])) || num(f[1]) === null)) continue;
+    if (f.length > 5) { warnings.push(`Line ${i + 1} skipped: it has ${f.length} fields, more than the 5 expected. A number written with a thousands comma, such as 1,200, splits into two fields: write 1200 or put it in quotes (got "${line}").`); continue; }
     if (++seen > MAX_ROWS) { warnings.push(`Only the first ${MAX_ROWS} employees were used.`); break; }
     const [name, rate, bal, acc, cap] = [f[0], num(f[1]), num(f[2]), num(f[3]), num(f[4])];
     const bad = (v, req) => (req ? v === null || Number.isNaN(v) || v < 0 : Number.isNaN(v) || (v !== null && v < 0));
@@ -69,7 +70,8 @@ export function analyze(input) {
   const policy = ["state", "always", "never"].includes(input.policy) ? input.policy : "state";
   const emps = parseRoster(input.roster, warnings);
   if (emps.length === 0) warnings.push("Paste at least one employee line: name, hourly rate, balance hours, accrual hours per pay period, optional cap hours.");
-  if (warnings.length && (emps.length === 0 || !/^[A-Z]{2}$/.test(state) || !(ppy > 0) || !(horizon >= 0) || burden === null || Number.isNaN(burden))) return { ok: false, warnings };
+  const settingsOk = /^[A-Z]{2}$/.test(state) && ppy > 0 && ppy <= 366 && horizon >= 0 && horizon <= 120 && burden !== null && burden >= 0 && burden <= 100 && (target === null || target >= 0);
+  if (emps.length === 0 || !settingsOk) return { ok: false, warnings };
 
   const rule = PAYOUT_REQUIRED[state] || null;
   const owed = policy === "always" || (policy === "state" && !!rule);
