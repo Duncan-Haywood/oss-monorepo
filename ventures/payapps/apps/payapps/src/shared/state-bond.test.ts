@@ -71,7 +71,9 @@ describe("state bond claims", () => {
     for (const s of STATE_BOND_STATES) {
       const rule = STATE_BOND_RULES[s];
       expect(rule?.url).toMatch(/^https:\/\//);
-      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01", "2026-12-05"]).toContain(rule?.checkedOn);
+      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01", "2026-12-05"]).toContain(
+        rule?.checkedOn,
+      );
     }
   });
 
@@ -575,7 +577,9 @@ describe("state bond claims", () => {
       "Miss. Code Ann. § 31-5-53(b)",
     ]);
     // Below a sub's sub, the statute's own list of protected persons stops.
-    expect(checked("MS", "remote").notes.join(" ")).toMatch(/Sub-subcontractors and material suppliers of those subcontractors/);
+    expect(checked("MS", "remote").notes.join(" ")).toMatch(
+      /Sub-subcontractors and material suppliers of those subcontractors/,
+    );
     const notes = STATE_BOND_RULES.MS?.notes.join(" ") ?? "";
     expect(notes).toMatch(/unpaid 90 days after your last day/);
     expect(notes).toMatch(/and not later/);
