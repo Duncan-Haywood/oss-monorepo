@@ -1,0 +1,471 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVLvaThtnitgzFwkENp",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T09:55:39Z",
+  "ended": "2026-12-05T09:56:09Z",
+  "wall_minutes": 8.25,
+  "tokens_in": 5533121,
+  "tokens_out": 22012,
+  "cost_usd": 2.2781,
+  "tool_calls": 61,
+  "task": "redteam: payapps certified payroll XML exports and insurance requirements",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21650",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 10,
+  "outcome": "success",
+  "errors": [
+    "first wa-cpr fringe test asserted exact XML indentation and failed for the wrong reason; switched to a whitespace-tolerant regex"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "No friction from the prompt itself. L&I's XSD host (lni.wa.gov) is blocked from the cloud container, so wa-cpr's schema-validation test can't run here and one suspected mismatch (weekly 'other' deduction written into deductionHourlyAmt) couldn't be checked"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: a red-team fix to an export's character handling has no customer-facing story worth its own post, and CLAUDE.md asks for consolidated posts, not one per PR",
+      "did": "Explained the fix in the PR body and in this record",
+      "result": "nothing user-facing changed beyond files that now parse"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added (4b): ventures/payapps/apps/payapps/src/shared/xml-text.test.ts fails any PayApps source that writes '<?xml version' without importing xml-text or stripping XML-1.0-illegal characters itself. I checked it fails when wa-cpr.ts loses the import. First run: 4 writers, all green after the fix (xlsx-write already stripped them). Unverified suspicion for a run that can read L&I's schema: wa-cpr writes the WH-347 weekly 'other' deduction into <deductionHourlyAmt>; if L&I means a per-hour figure, the value is overstated by the hours worked. No open red-team defects at step 0 (1 blocked: help-keeper eval set).",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/wa-cpr.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 1031175469,
+        "commit": "6aa46378f",
+        "sites": 124,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 41,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "export const WA_MAX_JOB_CLASS = 500;",
+            "after": "export const WA_MAX_JOB_CLASS = 501;",
+            "line_text": "export const WA_MAX_JOB_CLASS = 500;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: no test at the 500/501 job-classification boundary; added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 92,
+            "col": 34,
+            "operator": "false-to-true",
+            "before": "doubleTime: z.boolean().default(false),",
+            "after": "doubleTime: z.boolean().default(true),",
+            "line_text": "  doubleTime: z.boolean().default(false),",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 172,
+            "col": 28,
+            "operator": "or-to-and",
+            "before": "if (ssn.startsWith(\"666\") || ssn.startsWith(\"000\")) return \"An SSN never starts with 666 or 000\";",
+            "after": "if (ssn.startsWith(\"666\") && ssn.startsWith(\"000\")) return \"An SSN never starts with 666 or 000\";",
+            "line_text": "  if (ssn.startsWith(\"666\") || ssn.startsWith(\"000\")) return \"An SSN never starts with 666 or 000\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 350,
+            "col": 41,
+            "operator": "const-plus-one",
+            "before": "const fixed = { pension: 0, medical: 0, vacation: 0, holiday: 0, training: 0 };",
+            "after": "const fixed = { pension: 0, medical: 1, vacation: 0, holiday: 0, training: 0 };",
+            "line_text": "    const fixed = { pension: 0, medical: 0, vacation: 0, holiday: 0, training: 0 };",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 353,
+            "col": 12,
+            "operator": "le-to-lt",
+            "before": "if (c <= 0) return;",
+            "after": "if (c < 0) return;",
+            "line_text": "      if (c <= 0) return;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: a zero 'other' fringe credit would emit a 0.00 benefit line; test added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 353,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "if (c <= 0) return;",
+            "after": "if (c <= 1) return;",
+            "line_text": "      if (c <= 0) return;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: a one-cent credit would be dropped; test added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 392,
+            "col": 50,
+            "operator": "const-plus-one",
+            "before": "if (row.doubleTime && ot && r.otRateCents > 0 && r.otRateCents < r.stRateCents * 2) {",
+            "after": "if (row.doubleTime && ot && r.otRateCents > 1 && r.otRateCents < r.stRateCents * 2) {",
+            "line_text": "      if (row.doubleTime && ot && r.otRateCents > 0 && r.otRateCents < r.stRateCents * 2) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: the 'marked double time but under 2x' warning had no test; added (ot rate 1 cent)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 392,
+            "col": 52,
+            "operator": "and-to-or",
+            "before": "if (row.doubleTime && ot && r.otRateCents > 0 && r.otRateCents < r.stRateCents * 2) {",
+            "after": "if (row.doubleTime && ot && r.otRateCents > 0 || r.otRateCents < r.stRateCents * 2) {",
+            "line_text": "      if (row.doubleTime && ot && r.otRateCents > 0 && r.otRateCents < r.stRateCents * 2) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: nothing asserted the base fixture raises no double-time warning; added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 398,
+            "col": 26,
+            "operator": "and-to-or",
+            "before": "if (!row.doubleTime && r.otRateCents >= r.stRateCents * 2 && ot && r.stRateCents > 0) {",
+            "after": "if (!row.doubleTime || r.otRateCents >= r.stRateCents * 2 && ot && r.stRateCents > 0) {",
+            "line_text": "      if (!row.doubleTime && r.otRateCents >= r.stRateCents * 2 && ot && r.stRateCents > 0) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: same no-false-warning assertion covers both copies"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 398,
+            "col": 70,
+            "operator": "and-to-or",
+            "before": "if (!row.doubleTime && r.otRateCents >= r.stRateCents * 2 && ot && r.stRateCents > 0) {",
+            "after": "if (!row.doubleTime && r.otRateCents >= r.stRateCents * 2 && ot || r.stRateCents > 0) {",
+            "line_text": "      if (!row.doubleTime && r.otRateCents >= r.stRateCents * 2 && ot && r.stRateCents > 0) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: same no-false-warning assertion covers both copies"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 419,
+            "col": 60,
+            "operator": "eq-flip",
+            "before": "if (row.stepBeginHours === null || row.stepEndHours === null) {",
+            "after": "if (row.stepBeginHours === null || row.stepEndHours !== null) {",
+            "line_text": "        if (row.stepBeginHours === null || row.stepEndHours === null) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 544,
+            "col": 54,
+            "operator": "eq-flip",
+            "before": "leaf(\"noWorkPerformFlag\", String(f.employees.length === 0));",
+            "after": "leaf(\"noWorkPerformFlag\", String(f.employees.length !== 0));",
+            "line_text": "  leaf(\"noWorkPerformFlag\", String(f.employees.length === 0));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/insurance-requirements.test.ts src/shared/sub-certificates.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 555255195,
+        "commit": "6aa46378f",
+        "sites": 47,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 117,
+            "col": 21,
+            "operator": "and-to-or",
+            "before": "return !c.archived && (!c.effectiveOn || c.effectiveOn <= onDate) && onDate < c.expiresOn;",
+            "after": "return !c.archived || (!c.effectiveOn || c.effectiveOn <= onDate) && onDate < c.expiresOn;",
+            "line_text": "  return !c.archived && (!c.effectiveOn || c.effectiveOn <= onDate) && onDate < c.expiresOn;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 124,
+            "col": 28,
+            "operator": "neq-flip",
+            "before": "if (r.eachOccurrenceCents !== null) {",
+            "after": "if (r.eachOccurrenceCents === null) {",
+            "line_text": "  if (r.eachOccurrenceCents !== null) {",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 133,
+            "col": 22,
+            "operator": "eq-flip",
+            "before": "return parts.length === 0",
+            "after": "return parts.length !== 0",
+            "line_text": "  return parts.length === 0",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 139,
+            "col": 62,
+            "operator": "and-to-or",
+            "before": "const umbrellas = certs.filter((c) => c.kind === \"umbrella\" && inForce(c, onDate));",
+            "after": "const umbrellas = certs.filter((c) => c.kind === \"umbrella\" || inForce(c, onDate));",
+            "line_text": "  const umbrellas = certs.filter((c) => c.kind === \"umbrella\" && inForce(c, onDate));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 171,
+            "col": 36,
+            "operator": "and-to-or",
+            "before": "const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" && extra !== null;",
+            "after": "const canUse = r.umbrellaCounts || r.kind !== \"umbrella\" && extra !== null;",
+            "line_text": "    const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" && extra !== null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 171,
+            "col": 61,
+            "operator": "and-to-or",
+            "before": "const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" && extra !== null;",
+            "after": "const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" || extra !== null;",
+            "line_text": "    const canUse = r.umbrellaCounts && r.kind !== \"umbrella\" && extra !== null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 215,
+            "col": 35,
+            "operator": "le-to-lt",
+            "before": ".filter((c) => c.expiresOn <= onDate)",
+            "after": ".filter((c) => c.expiresOn < onDate)",
+            "line_text": "        .filter((c) => c.expiresOn <= onDate)",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: a certificate on its expiry day must read lapsed, not missing; test added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 243,
+            "col": 36,
+            "operator": "minus-to-plus",
+            "before": ".sort((a, b) => a.gaps.length - b.gaps.length || b.c.expiresOn.localeCompare(a.c.expiresOn));",
+            "after": ".sort((a, b) => a.gaps.length + b.gaps.length || b.c.expiresOn.localeCompare(a.c.expiresOn));",
+            "line_text": "      .sort((a, b) => a.gaps.length - b.gaps.length || b.c.expiresOn.localeCompare(a.c.expiresOn));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 244,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "const best = scored[0] as (typeof scored)[number];",
+            "after": "const best = scored[1] as (typeof scored)[number];",
+            "line_text": "    const best = scored[0] as (typeof scored)[number];",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/insurance-requirements.ts",
+            "line": 248,
+            "col": 28,
+            "operator": "eq-flip",
+            "before": "met: best.gaps.length === 0,",
+            "after": "met: best.gaps.length !== 0,",
+            "line_text": "      met: best.gaps.length === 0,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+        "issue": "wa-cpr, ny-cpr and ca-ecpr XML writers passed through characters XML 1.0 cannot carry (e.g. U+000B from a Word paste in a name/address), making the whole agency upload unparseable (xmllint: PCDATA invalid Char value 11). Shared xmlText helper now replaces them with spaces; guard test over every PayApps XML writer.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21650"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8bbbad69-87c3-5efc-b009-8fd20807d9da",
+    "transcripts": 1,
+    "first": "2026-12-05T09:55:39Z",
+    "last": "2026-12-05T10:03:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 59,
+        "input": 113,
+        "output": 22012,
+        "thinking": 4788,
+        "cache_read": 5439320,
+        "cache_write_5m": 0,
+        "cache_write_1h": 93688,
+        "api_equivalent_usd": 2.2781,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 59,
+      "input": 113,
+      "output": 22012,
+      "thinking": 4788,
+      "cache_read": 5439320,
+      "cache_write_5m": 0,
+      "cache_write_1h": 93688,
+      "api_equivalent_usd": 2.2781,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 61,
+    "tools": {
+      "Bash": 60,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.25,
+      "active_minutes": 8.25,
+      "model_minutes": 3.83,
+      "tool_minutes": 4.42,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "reading three state XML writers, writing 10 tests, a shared helper and a guard",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 131.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
