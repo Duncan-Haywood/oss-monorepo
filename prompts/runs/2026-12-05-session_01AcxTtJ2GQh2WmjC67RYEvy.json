@@ -32,7 +32,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 11,
   "outcome": "success",
@@ -442,6 +442,12 @@
         "file": "ventures/payapps/packages/billing/src/cost-model.ts",
         "issue": "llmCostMicros (and the app-level costMicros spend meters in ventures/cmmc and ventures/jobshop-quote workers, src/worker/ports/llm-pricing.ts) priced every Claude Haiku 5.5 call on the <=100K-prompt rate card ($0.10/$0.50 per MTok). Prompts over 100K tokens (input + cache read + cache write) are billed at $0.50/$2.50, so a long-prompt call metered at one fifth of its cost; the existing test even asserted the short-card figure (735,000 micros) for a 3M-token prompt (real: 3,675,000). Repro: llmCostMicros(tokens(60000,10000,20000,20001),'claude-haiku-5-5') returned 13,700 micros, list price 68,501. Same bug in all five copies of packages/billing (payapps, cmmc, seller-books, einvoice-pro, jobshop-quote).",
         "patched": true
+      },
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export/",
+        "issue": "main was red on jobshop-site's catalogue-export test: e2-shop-system-alternative.html and how-to-quote-black-oxide.html each lacked the other's related-guide link (pages landed without `pnpm export:catalogue`). Regenerated.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21670"
       }
     ]
   },
