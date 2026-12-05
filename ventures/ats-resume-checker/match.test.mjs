@@ -119,3 +119,22 @@ test("the match runs entirely on the pasted text: no network, no storage", async
   const src = readFileSync(new URL("./match.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(src, /\b(fetch|XMLHttpRequest|WebSocket|sendBeacon|localStorage|import\()/);
 });
+
+const BODY = "We are looking for a data analyst to join our growth team and build dashboards in Tableau for the sales team.\n";
+const post = (lines) => `Data Analyst\n${BODY}Requirements:\n${lines.map((l) => `- ${l}`).join("\n")}\n- Proficient in SQL and Python\n- Experience with dbt and Airflow`;
+
+test("tools and certifications named Master or MS are not a master's degree requirement", () => {
+  for (const line of ["Advanced MS Excel and MS Office", "Certified Scrum Master preferred", "Master data management experience"]) {
+    assert.equal(matchPosting(RESUME, post([line])).degree, null, line);
+  }
+  for (const line of ["Master's degree in statistics", "MS in Computer Science", "M.S. or MBA preferred", "Master of Science in Data Science"]) {
+    assert.equal(matchPosting(RESUME, post([line])).degree?.required, "master", line);
+  }
+});
+
+test("company history is not read as the years of experience required", () => {
+  const posting = post(["2+ years of experience with SQL"]).replace(BODY, "We are a family firm with 30 years of experience serving retailers. " + BODY);
+  assert.equal(matchPosting(RESUME, posting).years.required, 2);
+  const prose = post([]).replace(BODY, BODY + "You bring 3 years of experience in analytics.\n");
+  assert.equal(matchPosting(RESUME, prose).years.required, 3);
+});

@@ -108,9 +108,11 @@ never changes what this tool does.
 
 ## Privacy
 
-Everything runs in your browser. The text you paste is **never uploaded**
-— there is no server component at all. Anonymous feature events
-(`check_run`, `example_loaded`) are counted in `localStorage` only, never
+Everything runs in your browser. The text you paste is **never uploaded to
+us** — there is no server component at all. The one exception is your choice:
+step 3's optional AI suggestions send your resume text and the posting from
+the browser to the provider whose key (or local model) you enter. Anonymous
+feature events (`check_run`, `example_loaded`, `match_run`, `tailor_run`) are counted in `localStorage` only, never
 transmitted, never tied to your resume's content. Do Not Track and Global
 Privacy Control are honoured, and a button on the page turns counting off
 entirely.
@@ -118,7 +120,7 @@ entirely.
 ## Development
 
 ```sh
-node --test checker.test.mjs
+node --test '*.test.mjs'
 ```
 
 ## Status
