@@ -26,19 +26,24 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 10,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "first wa-cpr fringe test asserted exact XML indentation and failed for the wrong reason; switched to a whitespace-tolerant regex"
+    "first wa-cpr fringe test asserted exact XML indentation and failed for the wrong reason; switched to a whitespace-tolerant regex",
+    "merge returned 405: required risk-review / security-scan / adversarial-gate never report because every pull_request_target run has ended in startup_failure since ~2026-12-02 22:35 UTC (known outage, PRs #21421, #21608, #21621; owner already notified). PR #21650 is otherwise green (28 check runs)."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "No friction from the prompt itself. L&I's XSD host (lni.wa.gov) is blocked from the cloud container, so wa-cpr's schema-validation test can't run here and one suspected mismatch (weekly 'other' deduction written into deductionHourlyAmt) couldn't be checked"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "The 'merge it yourself' loop can't finish while the pull_request_target gates fail at startup. My clone's main was 3 days stale with no sign of the outage. I only found the open outage PRs (#21608, #21621) after the merge returned 405; a line in the landing docs or the route output pointing at them would have saved about 10 minutes."
     }
   ],
   "deviations": [
@@ -51,7 +56,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added (4b): ventures/payapps/apps/payapps/src/shared/xml-text.test.ts fails any PayApps source that writes '<?xml version' without importing xml-text or stripping XML-1.0-illegal characters itself. I checked it fails when wa-cpr.ts loses the import. First run: 4 writers, all green after the fix (xlsx-write already stripped them). Unverified suspicion for a run that can read L&I's schema: wa-cpr writes the WH-347 weekly 'other' deduction into <deductionHourlyAmt>; if L&I means a per-hour figure, the value is overstated by the hours worked. No open red-team defects at step 0 (1 blocked: help-keeper eval set). CI found 2 payapps worker tests red independent of this diff (real clock vs fixed dates); fixed in this PR.",
+  "notes": "Guard added (4b): ventures/payapps/apps/payapps/src/shared/xml-text.test.ts fails any PayApps source that writes '<?xml version' without importing xml-text or stripping XML-1.0-illegal characters itself. I checked it fails when wa-cpr.ts loses the import. First run: 4 writers, all green after the fix (xlsx-write already stripped them). Unverified suspicion for a run that can read L&I's schema: wa-cpr writes the WH-347 weekly 'other' deduction into <deductionHourlyAmt>; if L&I means a per-hour figure, the value is overstated by the hours worked. No open red-team defects at step 0 (1 blocked: help-keeper eval set). CI found 2 payapps worker tests red independent of this diff (real clock vs fixed dates); fixed in this PR. Not merged: gate outage. The PR is green and lands once the gates start again.",
   "corrections": [],
   "redteam": {
     "campaigns": [
