@@ -61,6 +61,14 @@ already current; check with `git rev-parse HEAD origin/main` after the fetch.
    mirror PR is the one exception: it merges with a merge commit, not a
    squash (`prompt.md`). No need to wait for a human or for bot approvals.
    If the merge won't go:
+   - **A required gate never reported** (`checks` lists it as missing, or
+     prints `GATE DID NOT START`): its `pull_request_target` workflow ended
+     `startup_failure` with no jobs, and the merge API answers a bare 405.
+     Such a run cannot be re-run (403). When `checks` says it is repo-wide
+     (2026-12-02 to at least 12-05, every PR), it is an Actions or
+     repository setting only the owner can change: leave the PR open and
+     ready, check `decision_queue.py` and open PRs before notifying again,
+     and once the gates start, a new push (merge `origin/main` in) fires them.
    - **Conflict:** merge `origin/main` into your branch, re-run what the
      checklist says (`sync_tree_counts.py`), re-verify, and
      merge. Before pushing the merge, run

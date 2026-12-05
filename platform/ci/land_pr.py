@@ -18,7 +18,9 @@ one command per step:
     python3 platform/ci/land_pr.py merge [N] [--allow-red NAME]    # ready + squash-merge
     (merge refuses a head whose latest run of any check is red, required or
     not; --allow-red NAME, repeatable, merges past that one check: say why in
-    the run record.)
+    the run record. A required check, per .github/rulesets/main.json, with no
+    run yet is pending, never green, in both commands; when its gate workflow
+    ended startup_failure on the head, both say so and exit 1.)
 
 Mark the PR ready when the work is pushed, not at the merge: `checks --ready
 --wait 1800`. Readying fires `ready_for_review`, which restarts the required
@@ -39,6 +41,7 @@ check run), 2 usage or API error, 3 checks still pending after --wait.
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -46,6 +49,64 @@ import time
 
 DEFAULT_REPO = "Duncan-Haywood/oss-monorepo"
 RED = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
+
+
+# The checks the `main` rulesets require. Missing ones are not green: from 2026-12-02 22:35 UTC
+# every pull_request_target run ended `startup_failure` with no jobs, so `risk-review`,
+# `security-scan` and `adversarial-gate` never reported. `checks` still printed "green: 20 check
+# run(s)" (PR #21641, 2026-12-05), and runs learned of it from the merge API's bare 405.
+RULESET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "rulesets", "main.json")
+
+
+def required_checks(repo, path=RULESET):
+    """Required check names from the ruleset file, for this repository only (another repo's,
+    e.g. private-monorepo's, are not in this tree)."""
+    if repo != DEFAULT_REPO:
+        return ()
+    try:
+        with open(path, encoding="utf-8") as f:
+            rules = json.load(f).get("rules", [])
+    except (OSError, ValueError, AttributeError):
+        return ()
+    return tuple(c["context"] for r in rules if r.get("type") == "required_status_checks"
+                 for c in r.get("parameters", {}).get("required_status_checks", []) if c.get("context"))
+
+
+def missing_required(runs, required):
+    names = {r.get("name") for r in runs}
+    return sorted(set(required) - names)
+
+
+def gate_startup_failures(repo, sha, api):
+    """(lines, broken): why required gates are missing, when their workflows failed to start.
+    Gates run on pull_request_target; the newest run of each workflow on this head counts.
+    A startup_failure run cannot be re-run (the API answers 403 "cannot be retried")."""
+    got = api(f"repos/{repo}/actions/runs?event=pull_request_target&head_sha={sha}&per_page=50")
+    newest = {}
+    for r in got.get("workflow_runs", []):
+        key = r.get("path") or r.get("name")
+        if key not in newest or (r.get("id") or 0) > (newest[key].get("id") or 0):
+            newest[key] = r
+    failed = [r for r in newest.values() if r.get("conclusion") == "startup_failure"]
+    if not failed:
+        return [], False
+    lines = [f"GATE DID NOT START  {r.get('name')} ({r.get('path') or '?'}) ended startup_failure, "
+             f"no jobs  {r.get('html_url') or ''}" for r in sorted(failed, key=lambda r: r.get("name") or "")]
+    try:
+        recent = api(f"repos/{repo}/actions/runs?event=pull_request_target&per_page=30").get("workflow_runs", [])
+    except ApiError:
+        recent = []
+    bad = [r for r in recent if r.get("conclusion") == "startup_failure"]
+    if recent and len(bad) == len(recent):
+        branches = len({r.get("head_branch") for r in bad})
+        lines.append(f"repo-wide: all {len(recent)} recent pull_request_target runs ({branches} branches) "
+                     "ended startup_failure, so the cause is a repository or Actions setting, not this "
+                     "PR. Only the owner can change it; check `decision_queue.py` and open PRs before "
+                     "notifying them again.")
+    lines.append("Waiting will not help, and the merge API refuses (405) while a required check is "
+                 "missing. A startup_failure run cannot be re-run; once gates start again, a new push "
+                 "(merge origin/main in) fires them on this PR.")
+    return lines, True
 
 
 class ApiError(RuntimeError):
@@ -141,9 +202,11 @@ def latest_runs(runs):
     return list(best.values())
 
 
-def summarize_checks(runs):
-    """(state, lines): state is 'red', 'pending' or 'green'."""
+def summarize_checks(runs, required=()):
+    """(state, lines): state is 'red', 'pending' or 'green'. A required check with no run yet
+    is pending, never green."""
     runs = latest_runs(runs)
+    missing = missing_required(runs, required)
     lines, red, pending = [], [], []
     for r in runs:
         if r.get("status") != "completed":
@@ -153,9 +216,12 @@ def summarize_checks(runs):
             lines.append(f"RED     {r['name']}  {r.get('details_url') or ''}")
     if pending:
         lines.append(f"pending {len(pending)}: " + ", ".join(sorted(pending)[:12]))
+    if missing:
+        lines.append(f"missing {len(missing)} required (no check run yet): " + ", ".join(missing))
     # No check runs yet (just pushed) is not green: CI has not started.
-    state = "red" if red else "pending" if pending or not runs else "green"
-    lines.append(f"{state}: {len(runs)} check run(s), {len(red)} red, {len(pending)} pending")
+    state = "red" if red else "pending" if pending or missing or not runs else "green"
+    lines.append(f"{state}: {len(runs)} check run(s), {len(red)} red, {len(pending)} pending"
+                 + (f", {len(missing)} required missing" if missing else ""))
     return state, lines
 
 
@@ -272,7 +338,15 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     while True:
         try:
             pr = resolve(a.repo, a.number, api)
-            state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
+            runs = check_runs(a.repo, pr["head"]["sha"], api)
+            required = required_checks(a.repo)
+            state, lines = summarize_checks(runs, required)
+            # Only the required gates outstanding: ask whether their workflows started at all.
+            if state == "pending" and runs and all(r.get("status") == "completed" for r in latest_runs(runs)) \
+                    and missing_required(runs, required):
+                why, broken = gate_startup_failures(a.repo, pr["head"]["sha"], api)
+                if broken:
+                    state, lines = "red", lines[:-1] + why + [lines[-1].replace("pending:", "red:", 1)]
         except ApiError as e:
             if "rate limit" not in str(e).lower() or clock() + 1 >= deadline:
                 raise
@@ -312,13 +386,23 @@ def red_at_merge(runs, allowed=()):
 def cmd_merge(a, api=gh):
     pr = resolve(a.repo, a.number, api)
     n = pr["number"]
-    red = red_at_merge(check_runs(a.repo, pr["head"]["sha"], api), getattr(a, "allow_red", None) or ())
+    runs = check_runs(a.repo, pr["head"]["sha"], api)
+    red = red_at_merge(runs, getattr(a, "allow_red", None) or ())
     if red:
         print(f"land_pr: not merging #{n}: red on head {pr['head']['sha'][:9]}: " + ", ".join(red)
               + ". A red check GitHub does not require still breaks what runs it after the merge "
               "(a deploy, the next PR). Fix it, or rerun a flaky one; --allow-red NAME merges past "
               "a check you have shown is unrelated (say why in the run record).", file=sys.stderr)
         return 1
+    missing = [m for m in missing_required(runs, required_checks(a.repo))
+               if m not in set(getattr(a, "allow_red", None) or ())]
+    if missing and not pr.get("draft"):
+        why, broken = gate_startup_failures(a.repo, pr["head"]["sha"], api)
+        print(f"land_pr: not merging #{n}: required check(s) not reported on head "
+              f"{pr['head']['sha'][:9]}: " + ", ".join(missing) + ". "
+              + ("\n" + "\n".join(why) if broken else
+                 "Run `checks --wait 1800` and merge when they are green."), file=sys.stderr)
+        return 1 if broken else 3
     if ready(a.repo, pr, api):
         print("note: readying restarts the required checks on this head; if the merge "
               "is refused, run `checks --wait 1800` and merge again (next time, "
