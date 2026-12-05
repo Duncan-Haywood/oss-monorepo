@@ -1,0 +1,496 @@
+{
+ "id": "TR-006",
+ "name": "Lambskin leather straight trouser",
+ "category": "trouser",
+ "occasion": [
+  "evening",
+  "day",
+  "work",
+  "cocktail"
+ ],
+ "description": "Mid-to-high-rise straight trouser in soft aniline lambskin, fully lined in cupro so it slides on and does not stick. Front zip fly, slant front pockets, single back welt pockets and a 3.5 cm waistband. Because a lambskin is shorter than a leg, each leg is pieced with a horizontal knee seam, welted and topstitched as a design line.",
+ "design_details": [
+  "Straight leg with ~38 cm leg opening, full length to the top of the foot",
+  "Horizontal knee seam on both front and back legs (needed for hide length), edge-topstitched both sides",
+  "Front zip fly with a metal zip; waistband closes with a concealed hook-and-bar and an inner button tab",
+  "Slant front pockets 16 cm, edges topstitched 3 mm, pocket bags in cotton twill",
+  "Single welt back pockets 12 cm with a small leather-covered button, two back darts",
+  "Fully lined in cupro twill; hem turned and glued, finished with a single topstitch row"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M214 30 L229 70 234 100 234 120 222 240 220 372 162 372 160 240 150 120 140 240 138 372 80 372 78 240 66 120 66 100 71 70 86 30 Z\" fill=\"#fff\"/><path d=\"M81.5 42 L218.5 42\"/><path d=\"M86.9 33 L213.1 33\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M84.6 39 L215.4 39\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 42 L150 120\" stroke-width=\"1\"/><path d=\"M138 42 L138 96 Q138 106 150 110\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M104 42 L68.3 86\" stroke-width=\"1.2\"/><path d=\"M108 42 L68.5 91\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M78 240 L140 240\" stroke-width=\"1\"/><path d=\"M77.7 237 L140.2 237\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M78 243 L140 243\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M196 42 L231.7 86\" stroke-width=\"1.2\"/><path d=\"M192 42 L231.5 91\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M222 240 L160 240\" stroke-width=\"1\"/><path d=\"M222.3 237 L159.8 237\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M222 243 L160 243\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"134\" y=\"33\" width=\"8\" height=\"6\" rx=\"1\" stroke-width=\"1\"/><path d=\"M79.8 360 L138.2 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M220.2 360 L161.8 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M214 30 L230 70 235 100 235 122 223 240 221 372 162 372 160 240 150 122 140 240 138 372 79 372 77 240 65 122 65 100 70 70 86 30 Z\" fill=\"#fff\"/><path d=\"M81.2 42 L218.8 42\"/><path d=\"M86.8 33 L213.2 33\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M84.4 39 L215.6 39\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 42 L150 122\" stroke-width=\"1.2\"/><path d=\"M153 42 L153 118\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M111.5 42 L114 72 L116.5 42\" stroke-width=\"1\"/><rect x=\"92\" y=\"78\" width=\"44\" height=\"5\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"114\" cy=\"90\" r=\"2.2\" stroke-width=\"1\"/><path d=\"M77 240 L140 240\" stroke-width=\"1\"/><path d=\"M76.7 237 L140.3 237\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M77 243 L140 243\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M183.5 42 L186 72 L188.5 42\" stroke-width=\"1\"/><rect x=\"164\" y=\"78\" width=\"44\" height=\"5\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"186\" cy=\"90\" r=\"2.2\" stroke-width=\"1\"/><path d=\"M223 240 L160 240\" stroke-width=\"1\"/><path d=\"M223.3 237 L159.7 237\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M223 243 L160 243\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M78.8 360 L138.2 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M221.2 360 L161.8 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M100 40 L200 40 L204 360 L96 360 Z\" fill=\"#fff\"/><path d=\"M98 200 L202 200\" stroke-width=\"1.2\"/><path d=\"M150 40 L150 360\" stroke-width=\"0.7\"/><path d=\"M98 194 L202 194 M98 206 L202 206\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M96 340 L204 340\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M200 40 L204 360\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Aniline or semi-aniline lambskin nappa",
+   "composition": "Lamb leather, chrome or chrome-free tanned",
+   "weight": "0.6-0.8 mm",
+   "consumption": 26,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "alternatives": [
+    "Goatskin 0.8 mm (tougher, more grain)",
+    "Washable lambskin (higher cost, easier care)",
+    "Plonge calfskin 0.8 mm (fewer knee seams, heavier)"
+   ],
+   "notes": "Lambskins run ~5-8 sq ft each, so plan 4-5 skins from one dye lot. 26 sq ft includes ~25% cutting waste for flaws, belly stretch and grain direction. Cut every panel with the backbone running down the leg."
+  },
+  {
+   "role": "lining",
+   "name": "Cupro twill lining",
+   "composition": "100% cupro",
+   "weight": "~85 gsm",
+   "width_cm": 140,
+   "consumption": 1.6,
+   "unit": "m",
+   "est_cost_per_unit": [
+    9,
+    16
+   ],
+   "alternatives": [
+    "Silk-cotton lining for warmth",
+    "Viscose twill lining"
+   ]
+  },
+  {
+   "role": "pocketing",
+   "name": "Cotton twill pocketing",
+   "composition": "100% cotton",
+   "weight": "~150 gsm",
+   "width_cm": 150,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    9
+   ]
+  },
+  {
+   "role": "interfacing",
+   "name": "Non-woven leather fusible (low temp)",
+   "composition": "Polyester non-woven, low-temperature fuse",
+   "weight": "~40 gsm",
+   "width_cm": 100,
+   "consumption": 0.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "notes": "Waistband, fly, welts and pocket edges. Fuse below 120C with a press cloth; test on scrap first."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Zip",
+   "spec": "Metal #5 trouser zip, 17 cm, auto-lock, unbranded plain pull",
+   "qty": 1,
+   "placement": "Front fly",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Hook and bar",
+   "spec": "Large trouser hook-and-bar, flat",
+   "qty": 1,
+   "placement": "Waistband",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Buttons",
+   "spec": "15 mm leather-covered or horn buttons",
+   "qty": 3,
+   "placement": "Inner waistband tab and back welt pockets",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Seam tape",
+   "spec": "6 mm double-sided leather tape / water-based leather cement",
+   "qty": 1,
+   "placement": "Seam allowances and hems",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Bonded nylon or polyester Tex 40-45, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    4
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label on lining; care/content label on lining at left side",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Single layer, hide face up, flaws marked with chalk and avoided. Backbone parallel to leg centre; mirror left and right from matched skins. No pins: use pattern weights and leather clips; mark with silver pen inside allowances only."
+  },
+  {
+   "area": "Knee seams",
+   "spec": "Front and back legs each pieced at knee level. 1 cm seam, allowances glued open with cement and hammered flat with a rubber mallet, then topstitched 5 mm each side (welted look)."
+  },
+  {
+   "area": "Seams",
+   "spec": "1 cm allowances, stitched with a wedge-point leather needle 90/14-100/16, 8-9 SPI, Teflon or roller foot. Allowances glued open and hammered; no backstitching (tie off by hand) to avoid perforating the leather."
+  },
+  {
+   "area": "Pockets",
+   "spec": "Slant pockets: edge fused, turned and topstitched 3 mm; pocket bags cotton twill. Back single welt 12 cm: welt fused, 1.2 cm finished, corners reinforced, button loop of self leather lace."
+  },
+  {
+   "area": "Fly and waistband",
+   "spec": "Zip fly with fused fly facing in leather, J-stitch topstitched 3.5 cm from CF. Waistband 3.5 cm, leather outside, fused, faced in cupro or thin leather, edge-stitched; hook-and-bar and inner button tab."
+  },
+  {
+   "area": "Lining",
+   "spec": "Full cupro lining cut 1.5 cm wider at hip for ease, darts released as tucks, joined at waist and fly, hemmed 2 cm shorter than shell with a jump pleat, French tacks at inseam and outseam hems."
+  },
+  {
+   "area": "Hem",
+   "spec": "3 cm hem turned, glued with cement, topstitched 2.5 cm from edge, lining slip-stitched over by hand."
+  },
+  {
+   "area": "Pressing",
+   "spec": "No steam on face. Press only from the wrong side with a dry iron at low heat over brown paper; shape with a mallet."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top edge of waistband, closed, doubled",
+   "base": 74,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Hip",
+   "how": "20 cm below waistband top, doubled",
+   "base": 100,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Front rise",
+   "how": "Waistband top at CF to crotch junction",
+   "base": 28,
+   "tol": 0.5,
+   "grade": 0.6
+  },
+  {
+   "code": "D",
+   "name": "Back rise",
+   "how": "Waistband top at CB to crotch junction",
+   "base": 38,
+   "tol": 0.5,
+   "grade": 0.8
+  },
+  {
+   "code": "E",
+   "name": "Thigh",
+   "how": "2.5 cm below crotch junction, doubled",
+   "base": 60,
+   "tol": 1,
+   "grade": 2.4
+  },
+  {
+   "code": "F",
+   "name": "Knee",
+   "how": "At knee seam, doubled",
+   "base": 42,
+   "tol": 1,
+   "grade": 1.4
+  },
+  {
+   "code": "G",
+   "name": "Leg opening",
+   "how": "Across hem, doubled",
+   "base": 38,
+   "tol": 0.5,
+   "grade": 1
+  },
+  {
+   "code": "H",
+   "name": "Inseam",
+   "how": "Crotch junction to hem",
+   "base": 78,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "I",
+   "name": "Outseam",
+   "how": "Waistband top to hem along side seam",
+   "base": 104,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "J",
+   "name": "Knee seam height",
+   "how": "Hem to knee seam along inseam",
+   "base": 42,
+   "tol": 0.5,
+   "grade": 0.3
+  },
+  {
+   "code": "K",
+   "name": "Waistband height",
+   "how": "At CF",
+   "base": 3.5,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "full",
+   "choices": [
+    {
+     "id": "ankle",
+     "label": "Ankle length",
+     "instructions": "Shorten 6 cm below knee seam; check skin layout still needs a knee seam.",
+     "pom_delta": {
+      "H": -6,
+      "I": -6,
+      "J": -6
+     },
+     "material_delta": -1.5
+    },
+    {
+     "id": "full",
+     "label": "Full length (base)"
+    },
+    {
+     "id": "long",
+     "label": "Long, for a heel",
+     "instructions": "Lengthen 4 cm below knee seam.",
+     "pom_delta": {
+      "H": 4,
+      "I": 4,
+      "J": 4
+     },
+     "material_delta": 1
+    }
+   ]
+  },
+  {
+   "id": "leg",
+   "label": "Leg shape",
+   "default": "straight",
+   "choices": [
+    {
+     "id": "slim",
+     "label": "Slim straight",
+     "instructions": "Take 2 cm off each side from knee to hem; add a 10 cm zip or vent at outseam hem so the foot passes.",
+     "pom_delta": {
+      "F": -3,
+      "G": -6
+     },
+     "material_delta": -1,
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      1,
+      3
+     ]
+    },
+    {
+     "id": "straight",
+     "label": "Straight (base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide straight",
+     "instructions": "Add 3 cm each side from hip to hem; knee seam stays.",
+     "pom_delta": {
+      "E": 4,
+      "F": 8,
+      "G": 12
+     },
+     "material_delta": 3
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "cupro",
+   "choices": [
+    {
+     "id": "cupro",
+     "label": "Cupro twill (base)"
+    },
+    {
+     "id": "silk",
+     "label": "Silk crepe de chine",
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      15,
+      30
+     ]
+    },
+    {
+     "id": "unlined",
+     "label": "Unlined, seams bound",
+     "instructions": "Bind all seam allowances with 1.5 cm cotton or leather binding; face waistband in leather. Saves the cupro lining (about 1.6 m) but adds binding.",
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "knee_seam",
+   "label": "Knee seam treatment",
+   "default": "welted",
+   "choices": [
+    {
+     "id": "welted",
+     "label": "Welted, topstitched both sides (base)"
+    },
+    {
+     "id": "plain",
+     "label": "Plain glued, no topstitch (quieter look)",
+     "instructions": "Glue open and hammer only; seam relies on cement, add a lining-side tape.",
+     "labour_delta_minutes": -10
+    },
+    {
+     "id": "seamless",
+     "label": "No knee seam (calfskin or large lamb skins)",
+     "instructions": "Source skins 120 cm+ long or switch to plonge calf; cut full-length panels.",
+     "pom_delta": {
+      "J": -42
+     },
+     "material_delta": 4,
+     "labour_delta_minutes": -15
+    }
+   ]
+  },
+  {
+   "id": "colour_finish",
+   "label": "Leather finish",
+   "default": "aniline",
+   "choices": [
+    {
+     "id": "aniline",
+     "label": "Aniline nappa (base)"
+    },
+    {
+     "id": "semi",
+     "label": "Semi-aniline (more stain resistant)",
+     "instructions": "Order semi-aniline finished skins; no construction change."
+    },
+    {
+     "id": "suede",
+     "label": "Lamb suede",
+     "instructions": "Cut with nap running down; brush seams after gluing.",
+     "cost_delta": [
+      0,
+      20
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Chocolate",
+  "Cognac",
+  "Oxblood",
+  "Stone"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "Waist at intended rise (measured where the waistband will sit)",
+  "High hip (10 cm below waist)",
+  "Full hip",
+  "Upper thigh (2.5 cm below crotch)",
+  "Knee",
+  "Calf",
+  "Ankle",
+  "Seated crotch depth (side waist to chair seat)",
+  "Total crotch length (CF waist through legs to CB waist)",
+  "Outseam from waist to desired hem, with intended shoes on",
+  "Inseam",
+  "Height",
+  "Heel height of the shoes usually worn with this piece"
+ ],
+ "labour_minutes": [
+  280,
+  400
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Leather garment workshop, not a general tailor. Fit a toile in heavy cotton twill first: leather cannot be unpicked without leaving holes, so the leather cut must be final. Client approves skins for colour and grain."
+  },
+  "mtm_factory": {
+   "notes": "Leather MTM factories need skins matched per order; agree who supplies skins and a dye-lot reserve for repairs. Expect 4-6 week lead time for skin sourcing."
+  },
+  "bulk_factory": {
+   "notes": "Leather garment line with skin-by-skin cutting. Agree a minimum skin grade and reject rate; shading between skins is the main risk.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "No needle holes from unpicked stitching anywhere on the face",
+  "Knee seams level on both legs within 0.5 cm and aligned front to back at the inseam and outseam",
+  "Skins matched for colour and grain across both legs; no visible flaws on front panels",
+  "Glued seams lie flat with no lifting; topstitch even at 8-9 SPI",
+  "Lining does not pull or show at hem; jump pleat present",
+  "Measurements within tolerance on POM A-K"
+ ],
+ "care": "Specialist leather clean only. Hang on a wide padded hanger away from heat and sunlight; condition yearly with a leather conditioner suited to aniline finishes.",
+ "labels": "Main woven label at CB on lining; care/content label (leather type, lining content, country of origin, RN/CA no. where required) on the left side lining.",
+ "packaging": "Hung in a breathable cotton garment bag, never in plastic; tissue in the legs to avoid creasing.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Straight leather trouser is a generic silhouette. No branded hardware, logo debossing or signature panel shapes; the knee seam is a functional piecing seam for hide length."
+ },
+ "open_questions": [
+  "Who sources skins (maker or client order) and whether to reserve a spare skin for repairs.",
+  "Chrome versus chrome-free tanning: chrome-free is softer to some clients' preference and avoids chrome concerns but can cost more."
+ ]
+}

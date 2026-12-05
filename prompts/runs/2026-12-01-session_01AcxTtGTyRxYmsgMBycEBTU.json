@@ -1,0 +1,405 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtGTyRxYmsgMBycEBTU",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T01:07:09Z",
+  "ended": "2026-12-01T01:08:56Z",
+  "wall_minutes": 16.57,
+  "tokens_in": 7253043,
+  "tokens_out": 29393,
+  "cost_usd": 2.8265,
+  "tool_calls": 78,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20868",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "An unquoted bash heredoc holding backticks in a note ran `npx vitest run` across the repo root by command substitution; stopped after ~2 min, nothing written."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/payapps/apps/payapps (npx vitest run)",
+      "issue": "A bare `npx vitest run` in apps/payapps picks up e2e specs and node tests and reports ~20 failed files; the real suites are `pnpm test:unit` and `pnpm test:worker`. Cost one 46 s run."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py pay-app-guides",
+      "issue": "The first full run reported 1 failed suite with no failure line in the tail; two reruns passed. Looks like a flake; cause not found."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md (step 4b)",
+      "why": "Did not add an automated lint for the two-digit-year class this run: the heuristic needs several demoted free tools allowlisted before it starts green, more than this run's budget after fixing both copies.",
+      "did": "Fixed both copies with tests, wrote docs/reports/redteam-2026-12-01-two-digit-year-months.md listing the remaining parsers, and opened backlog P118 for the lint.",
+      "result": "Class documented and queued; no CI guard yet."
+    },
+    {
+      "file": "CLAUDE.md (writeups)",
+      "why": "No customer blog post: a red-team fix to input validation tells a reader nothing new.",
+      "did": "Agent doc in docs/reports instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/redteam-2026-12-01-two-digit-year-months.md"
+  ],
+  "goal": null,
+  "notes": "Target chosen from bet #1 (PayApps). Campaigns: tx-dates.ts 7/8, checkout-token.ts 6/8 (2 equivalent). Gap guard (leap-year Presidents' Day) caught_after_fix true. Verification: lien-waivers 339 pass; payapps test:unit 2064 pass/4 skipped, test:worker 753 pass, tsc clean; pay-app-guides suite pass. Guard added: per-copy tests; class lint queued as P118.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 658932181,
+        "commit": "adb965cee",
+        "sites": 131,
+        "baseline_seconds": 2.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 68,
+            "col": 9,
+            "operator": "const-plus-one",
+            "before": "return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "after": "return 2 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "line_text": "  return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "caught": true,
+            "seconds": 2.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 68,
+            "col": 31,
+            "operator": "plus-to-minus",
+            "before": "return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "after": "return 1 + ((weekday - first - 7) % 7) + (nth - 1) * 7;",
+            "line_text": "  return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "caught": true,
+            "seconds": 2.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 68,
+            "col": 55,
+            "operator": "const-plus-one",
+            "before": "return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "after": "return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 8;",
+            "line_text": "  return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "caught": true,
+            "seconds": 2.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 75,
+            "col": 33,
+            "operator": "plus-to-minus",
+            "before": "return days - ((last - weekday + 7) % 7);",
+            "after": "return days - ((last - weekday - 7) % 7);",
+            "line_text": "  return days - ((last - weekday + 7) % 7);",
+            "caught": true,
+            "seconds": 2.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 101,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "[1, nthWeekday(y, 1, 1, 3), \"Martin Luther King, Jr., Day\"],",
+            "after": "[1, nthWeekday(y, 2, 1, 3), \"Martin Luther King, Jr., Day\"],",
+            "line_text": "    [1, nthWeekday(y, 1, 1, 3), \"Martin Luther King, Jr., Day\"],",
+            "caught": true,
+            "seconds": 2.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 102,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "[2, nthWeekday(y, 2, 1, 3), \"Presidents' Day\"],",
+            "after": "[2, nthWeekday(y, 3, 1, 3), \"Presidents' Day\"],",
+            "line_text": "    [2, nthWeekday(y, 2, 1, 3), \"Presidents' Day\"],",
+            "caught": false,
+            "seconds": 2.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "In a common year February and March start on the same weekday, so March's third Monday has February's day number; only a leap year tells them apart. Added a 2028 (leap year) Presidents' Day test in test/tx-notice.test.ts."
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 178,
+            "col": 66,
+            "operator": "const-plus-one",
+            "before": "return deadline(fifteenthAfter(lastWorkMonth, residential ? 3 : 4));",
+            "after": "return deadline(fifteenthAfter(lastWorkMonth, residential ? 3 : 5));",
+            "line_text": "  return deadline(fifteenthAfter(lastWorkMonth, residential ? 3 : 4));",
+            "caught": true,
+            "seconds": 2.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 226,
+            "col": 49,
+            "operator": "const-plus-one",
+            "before": "const count = (b.y - a.y) * 12 + (b.m - a.m) + 1;",
+            "after": "const count = (b.y - a.y) * 12 + (b.m - a.m) + 2;",
+            "line_text": "  const count = (b.y - a.y) * 12 + (b.m - a.m) + 1;",
+            "caught": true,
+            "seconds": 2.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/billing/src/checkout-token.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 268860215,
+        "commit": "adb965cee",
+        "sites": 42,
+        "baseline_seconds": 2.1,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 11,
+            "col": 52,
+            "operator": "const-plus-one",
+            "before": "export const CHECKOUT_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;",
+            "after": "export const CHECKOUT_TOKEN_TTL_MS = 24 * 60 * 60 * 1001;",
+            "line_text": "export const CHECKOUT_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;",
+            "caught": true,
+            "seconds": 2.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 23,
+            "col": 58,
+            "operator": "const-plus-one",
+            "before": "for (const b of crypto.getRandomValues(new Uint8Array(32))) {",
+            "after": "for (const b of crypto.getRandomValues(new Uint8Array(33))) {",
+            "line_text": "    for (const b of crypto.getRandomValues(new Uint8Array(32))) {",
+            "caught": false,
+            "seconds": 2.2,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Buffer size only sets how many random bytes each loop draws; rejection sampling (b < 252) keeps every character uniform and the loop stops at 24 characters either way. No output distribution change."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 44,
+            "col": 48,
+            "operator": "gt-to-ge",
+            "before": "if (typeof token !== \"string\" || token.length > 128) return null;",
+            "after": "if (typeof token !== \"string\" || token.length >= 128) return null;",
+            "line_text": "  if (typeof token !== \"string\" || token.length > 128) return null;",
+            "caught": false,
+            "seconds": 2.1,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "A token that passes ID_RE and SIG_RE is exactly 89 characters (24 + 1 + 64), so a 128-character string is refused by the regexes whether the length guard says > or >=; the guard only bounds split() work."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 46,
+            "col": 68,
+            "operator": "or-to-and",
+            "before": "if (rest.length || !checkoutId || !sig || !ID_RE.test(checkoutId) || !SIG_RE.test(sig)) {",
+            "after": "if (rest.length || !checkoutId || !sig || !ID_RE.test(checkoutId) && !SIG_RE.test(sig)) {",
+            "line_text": "  if (rest.length || !checkoutId || !sig || !ID_RE.test(checkoutId) || !SIG_RE.test(sig)) {",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 59,
+            "col": 22,
+            "operator": "false-to-true",
+            "before": "if (!parsed) return false;",
+            "after": "if (!parsed) return true;",
+            "line_text": "  if (!parsed) return false;",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 97,
+            "col": 22,
+            "operator": "or-to-and",
+            "before": "if (!parsed || !row || row.id !== parsed.checkoutId) {",
+            "after": "if (!parsed || !row && row.id !== parsed.checkoutId) {",
+            "line_text": "  if (!parsed || !row || row.id !== parsed.checkoutId) {",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 98,
+            "col": 17,
+            "operator": "false-to-true",
+            "before": "return { ok: false, reason: \"invalid checkout token\" };",
+            "after": "return { ok: true, reason: \"invalid checkout token\" };",
+            "line_text": "    return { ok: false, reason: \"invalid checkout token\" };",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 106,
+            "col": 14,
+            "operator": "false-to-true",
+            "before": ": { ok: false, reason: \"checkout token replay\" };",
+            "after": ": { ok: true, reason: \"checkout token replay\" };",
+            "line_text": "      : { ok: false, reason: \"checkout token replay\" };",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+        "issue": "parseMonth accepted a two-digit year: Date.UTC reads years 0-99 as 1900-1999, so a browser month field with '26' typed for the year ('0026-03') gave a \u00a7 53.056 notice due 1926-06-15 and txNoticeSchedule labelled '0099-11' work as November 1999. parseDate already refused these years by its round trip. Fixed: parseMonth refuses years under 100; the app's txNoticeSendSchema workMonth refuses years before 1900 like isoDate; the Texas deadlines panel no longer calls txLienAffidavitDue outside a try, so a half-typed year cannot crash it.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20868"
+      },
+      {
+        "file": "ventures/pay-app-guides/txnotice.mjs",
+        "issue": "parseMonth (free Texas notice page, PayApps front door) had the same two-digit-year hole: monthlyDates({fromMonth:'0026-03'}) gave a notice due 1926-06-15 and the month labelled '26-03'. Fixed: years before 1900 refused, like the file's parseDate; a blank to/last month no longer repeats the first month's error.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20868"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c3e2d4dc-9d50-565d-b0de-363556828d46",
+    "transcripts": 1,
+    "first": "2026-12-01T01:07:09Z",
+    "last": "2026-12-01T01:23:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 75,
+        "input": 147,
+        "output": 29393,
+        "thinking": 7407,
+        "cache_read": 7151943,
+        "cache_write_5m": 0,
+        "cache_write_1h": 100953,
+        "api_equivalent_usd": 2.8265,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 75,
+      "input": 147,
+      "output": 29393,
+      "thinking": 7407,
+      "cache_read": 7151943,
+      "cache_write_5m": 0,
+      "cache_write_1h": 100953,
+      "api_equivalent_usd": 2.8265,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 78,
+    "tools": {
+      "Bash": 75,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "TaskStop": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 16.57,
+      "active_minutes": 16.57,
+      "model_minutes": 6.46,
+      "tool_minutes": 10.11,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: read Texas deadline code, two campaigns, two fixes with tests, app-side guard",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 106.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

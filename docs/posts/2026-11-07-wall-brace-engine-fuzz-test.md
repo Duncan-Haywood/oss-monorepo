@@ -3,6 +3,7 @@ title: "400 random brace jobs, and the engine held"
 date: 2026-11-07
 description: "A seeded property test throws 400 random and hostile wall brace jobs at the diagonal-brace counter and recounts each by hand. No bug turned up."
 tags: [construction, testing, wall-framing-takeoff]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall brace counter in the framing takeoff was the one engine left without a fuzz test. It takes a list of wall lengths, a wall height, a spacing and an angle, and says how many diagonal braces to cut and how long they are.

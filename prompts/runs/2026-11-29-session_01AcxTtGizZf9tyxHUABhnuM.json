@@ -1,0 +1,382 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtGizZf9tyxHUABhnuM",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T11:07:03Z",
+  "ended": "2026-11-29T11:08:02Z",
+  "wall_minutes": 5.53,
+  "tokens_in": 3725108,
+  "tokens_out": 18775,
+  "cost_usd": 1.7437,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20377",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Accidentally ran git stash on plans.test.ts mid-run; popped it immediately, no loss."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam.py",
+      "issue": "Vitest suite selection ran only the sibling test (plus same-directory importers), so alias-importing suites in test/unit/ were invisible and plans.ts read 0/8 caught; fixed in this PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "No post written: the deliverable is the measuring tool and pricing guards, which have no customer audience; this record is the write-up.",
+      "did": "Recorded the findings in the PR body and this record.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: plans.test.ts ties every plan feature line (jobs, users, storage bytes, lien/QBO/job-cost flags) to the enforced limits; payapps-site plans-sync now syncs the three feature flags, and fails when Solo is given lien waivers. redteam.vitest_guards widens every future campaign on the vitest apps (payapps 170->225 targets). Verification: prompts.test_redteam 31 OK; payapps unit 1827 passed; plans-sync 4 passed.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/plans.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 645206167,
+        "commit": "9fa45cf66",
+        "sites": 54,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 29,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "const MB = 1024 * 1024;",
+            "after": "const MB = 1024 * 1025;",
+            "line_text": "const MB = 1024 * 1024;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 33,
+            "col": 36,
+            "operator": "const-plus-one",
+            "before": "export const FAIR_USE_ACTIVE_JOBS = 200;",
+            "after": "export const FAIR_USE_ACTIVE_JOBS = 201;",
+            "line_text": "export const FAIR_USE_ACTIVE_JOBS = 200;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "FAIR_USE_ACTIVE_JOBS is read only by plans.test.ts margin test (an assumed job count for unlimited plans); no product code, page or billing path reads it, so 200 -> 201 changes nothing a user sees."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 66,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "maxActiveJobs: 5,",
+            "after": "maxActiveJobs: 6,",
+            "line_text": "    maxActiveJobs: 5,",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 68,
+            "col": 17,
+            "operator": "false-to-true",
+            "before": "lienWaivers: false,",
+            "after": "lienWaivers: true,",
+            "line_text": "    lienWaivers: false,",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 86,
+            "col": 31,
+            "operator": "times-to-div",
+            "before": "attachmentStorageBytes: 20 * GB,",
+            "after": "attachmentStorageBytes: 20 / GB,",
+            "line_text": "    attachmentStorageBytes: 20 * GB,",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 109,
+            "col": 31,
+            "operator": "times-to-div",
+            "before": "attachmentStorageBytes: 50 * GB,",
+            "after": "attachmentStorageBytes: 50 / GB,",
+            "line_text": "    attachmentStorageBytes: 50 * GB,",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 151,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "export const D1_ORG_LIMIT_BYTES = 50 * MB;",
+            "after": "export const D1_ORG_LIMIT_BYTES = 51 * MB;",
+            "line_text": "export const D1_ORG_LIMIT_BYTES = 50 * MB;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap, not a test gap: test/unit/plan-features.test.ts (imports @shared/plans) catches it, but redteam.py ran only the sibling plans.test.ts. Fixed in redteam.py vitest_guards; campaign 2 (same seed) reads it caught."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 170,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (store === \"d1\") {",
+            "after": "if (store !== \"d1\") {",
+            "line_text": "  if (store === \"d1\") {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap, not a test gap: test/unit/plan-features.test.ts (imports @shared/plans) catches it, but redteam.py ran only the sibling plans.test.ts. Fixed in redteam.py vitest_guards; campaign 2 (same seed) reads it caught."
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/plans.test.ts test/unit/plan-features.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 645206167,
+        "commit": "9fa45cf66",
+        "sites": 54,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 29,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "const MB = 1024 * 1024;",
+            "after": "const MB = 1024 * 1025;",
+            "line_text": "const MB = 1024 * 1024;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 33,
+            "col": 36,
+            "operator": "const-plus-one",
+            "before": "export const FAIR_USE_ACTIVE_JOBS = 200;",
+            "after": "export const FAIR_USE_ACTIVE_JOBS = 201;",
+            "line_text": "export const FAIR_USE_ACTIVE_JOBS = 200;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "FAIR_USE_ACTIVE_JOBS is read only by plans.test.ts margin test (an assumed job count for unlimited plans); no product code, page or billing path reads it, so 200 -> 201 changes nothing a user sees."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 66,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "maxActiveJobs: 5,",
+            "after": "maxActiveJobs: 6,",
+            "line_text": "    maxActiveJobs: 5,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 68,
+            "col": 17,
+            "operator": "false-to-true",
+            "before": "lienWaivers: false,",
+            "after": "lienWaivers: true,",
+            "line_text": "    lienWaivers: false,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 86,
+            "col": 31,
+            "operator": "times-to-div",
+            "before": "attachmentStorageBytes: 20 * GB,",
+            "after": "attachmentStorageBytes: 20 / GB,",
+            "line_text": "    attachmentStorageBytes: 20 * GB,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 109,
+            "col": 31,
+            "operator": "times-to-div",
+            "before": "attachmentStorageBytes: 50 * GB,",
+            "after": "attachmentStorageBytes: 50 / GB,",
+            "line_text": "    attachmentStorageBytes: 50 * GB,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Feature lines on the plans page were never checked against the limits billing enforces; plans.test.ts now ties job/user counts, storage bytes and lien/QuickBooks/job-costing flags to their lines."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 151,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "export const D1_ORG_LIMIT_BYTES = 50 * MB;",
+            "after": "export const D1_ORG_LIMIT_BYTES = 51 * MB;",
+            "line_text": "export const D1_ORG_LIMIT_BYTES = 50 * MB;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/plans.ts",
+            "line": 170,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (store === \"d1\") {",
+            "after": "if (store !== \"d1\") {",
+            "line_text": "  if (store === \"d1\") {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "prompts/redteam.py",
+        "issue": "vitest targets ran only the sibling test; suites importing the file via an app alias (@shared/plans from test/unit/plan-features.test.ts) never ran, understating catch rate (0/8 vs 2/8) and hiding no-sibling files from targets.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20377"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "52e01ba6-c0f0-587e-85bc-f35381c44b91",
+    "transcripts": 1,
+    "first": "2026-11-29T11:07:03Z",
+    "last": "2026-11-29T11:12:34Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 87,
+        "output": 18775,
+        "thinking": 4044,
+        "cache_read": 3645164,
+        "cache_write_5m": 0,
+        "cache_write_1h": 79857,
+        "api_equivalent_usd": 1.7437,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 87,
+      "output": 18775,
+      "thinking": 4044,
+      "cache_read": 3645164,
+      "cache_write_5m": 0,
+      "cache_write_1h": 79857,
+      "api_equivalent_usd": 1.7437,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 42,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.53,
+      "active_minutes": 5.53,
+      "model_minutes": 3.48,
+      "tool_minutes": 2.05,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

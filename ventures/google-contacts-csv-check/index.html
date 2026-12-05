@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -51,13 +51,15 @@
     td.short { color: #9a3412; font-weight: 700; }
     textarea.small { min-height: 90px; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">GOOGLE CONTACTS CSV CHECK · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Why did my Google Contacts import fail?</h1>
-    <p>Paste or drop your <strong>contacts CSV</strong> and get every problem <strong>with its line number</strong> before you import: <strong>headings Google silently skips</strong> (Email 1 - Value instead of E-mail 1 - Value), an <strong>email cell holding two addresses the wrong way</strong>, phone numbers Excel turned into <code>4.41175E+11</code>, <strong>rows that would import as the same person twice</strong>, and a birthday of 30 February. Then download a cleaned copy.</p>
-    <p class="note">The file is read in this browser tab and never leaves your device. Independent of Google. Column names and rules are read from memory of Google Contacts' public CSV format and help pages, both the current layout and the older one; no Google import was available when this was built.</p>
+    <p class="lede">Paste or drop your <strong>contacts CSV</strong> and get every problem <strong>with its line number</strong> before you import. Then download a cleaned copy.</p>
+    <details class="hero-more"><summary>What it checks</summary><p>It flags <strong>headings Google silently skips</strong> (Email 1 - Value instead of E-mail 1 - Value), an <strong>email cell holding two addresses the wrong way</strong>, phone numbers Excel turned into <code>4.41175E+11</code>, <strong>rows that would import as the same person twice</strong>, and a birthday of 30 February.</p></details>
+    <p class="note">Read in this tab; nothing is uploaded. Independent of Google. Column names and rules are read from memory of Google Contacts' public CSV format and help pages, both the current layout and the older one; no Google import was available when this was built.</p>
   </header>
 <main>
 
@@ -142,7 +144,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_checked</code>, <code>example_loaded</code>, <code>fixes_applied</code>, <code>file_split</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../vcard-contacts-check/">vCard contacts check</a> does the same for .vcf files from phones and Apple or Outlook contacts, the <a href="../hubspot-contacts-csv-check/">HubSpot contacts CSV check</a> covers a CRM import, and the <a href="../email-list-csv-check/">email list CSV check</a> cleans a mailing list before it goes into an email platform.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -168,7 +170,7 @@
       const s = r.summary;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${s.contacts} contact${s.contacts === 1 ? "" : "s"}, ${s.withEmail} with an email, ${s.columns} columns`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       $("#contacts").innerHTML = s.list.slice(0, 500).map((c) => `<tr><td>${c.line}</td><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${esc(c.city)}</td></tr>`).join("") || `<tr><td colspan="5">No contacts found.</td></tr>`;
       const fix = repair(text);
       fixedText = fix.text;

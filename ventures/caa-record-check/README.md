@@ -25,7 +25,10 @@ applies rules a raw dump doesn't surface:
    that domain's parent, and so on. A tool that queries only the exact name reports "no CAA record,
    any CA may issue" for a subdomain whose parent actually restricts issuance — the single most
    common source of "why does my subdomain suddenly fail to renew" confusion on Let's Encrypt's own
-   community support forum.
+   community support forum. A name that is a CNAME is checked at its alias target only; if the
+   target has no CAA set, the walk goes on to the *typed* name's parent, never the target's
+   (RFC 8659 section 3; the older RFC 6844 climbed the target's tree, and this tool did until
+   2026-11-11, see `portfolio/quality/audits/2026-11-08-caa-record-check.json`).
 2. **The `issuewild` fallback.** Wildcard certificates are governed by `issuewild` when it's present
    at all; if it's entirely absent, `issue` covers both wildcard and non-wildcard. Get this backwards
    and you'll misreport which CAs can issue a wildcard cert.
@@ -113,14 +116,14 @@ run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional and never changes what
 the tool does.
 
 ## Tests
 
 ```
-cd ventures/caa-record-check && node --test
+cd ventures/caa-record-check && node --test '*.test.mjs'
 ```
 
 Assertions across the wire-format parser and RFC 8657 parameter parsing (`parse.test.mjs`), the DNS
@@ -128,3 +131,11 @@ layer with an injected fake resolver covering the tree-walk and CNAME hop (`look
 CAA-set analysis and per-CA verdicts (`analyze.test.mjs`), the CLI's orchestration and argument
 parsing (`check.test.mjs`), the usage counter (`usage.test.mjs`), and the pages' structure and
 disclaimers (`page.test.mjs`).
+
+## Known gaps (quality audits 2026-11-08 and [2026-11-24](../../portfolio/quality/audits/2026-11-24-caa-record-check.json))
+
+- `accounturi` and `validationmethods` (RFC 8657) are parsed but do not change the verdict: an account-bound `issue` record still reads "authorized (named)" for that CA, with no note that only one account or validation method may use it.
+- Ancestor CNAMEs and DNAMEs rely on the resolver chasing them inside the CAA query (Cloudflare's does); only the typed name gets its own CNAME query, so the report names an alias only there.
+- `verdictForCustomCa` repeats `verdictFor`'s rule chain instead of sharing it.
+
+Fixed 2026-11-24: unquoted presentation values (`0 issue letsencrypt.org`) parse (RFC 8659 section 4.1.1); a record with reserved flag bits is kept and counted, as RFC 8659 section 4.1 requires, and reported as a finding (it used to be dropped as malformed, which left every CA "authorized"); pasted URLs, ports, `*.` and trailing dots are normalised to the DNS name.

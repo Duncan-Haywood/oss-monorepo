@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -56,6 +56,15 @@
     button.danger { background: #fde8e8; color: #9a3412; }
     .sr { position: absolute; left: -9999px; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#t-cat) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 243px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header class="noprint">
@@ -198,7 +207,7 @@
     <p>Everything runs in your browser. Your trips are never uploaded; there are no accounts, cookies, or analytics vendors. GPS positions are used only to add up distance while you track and are not stored. Anonymous feature events (<code>trip_saved</code>, <code>csv_exported</code>, <code>example_loaded</code>) are counted only in local storage on your device, never the trips. Turn it off below, or with Do Not Track / Global Privacy Control.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Choosing between the standard rate and actual expenses? Try the <a href="../mileage-deduction-method-calculator/">mileage deduction method calculator</a>. Driving for a delivery or rideshare app? See the <a href="../gig-driver-net-pay-calculator/">gig driver net pay calculator</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   <p class="more-pages">Also: <a href="privacy.html">Mileage Log Privacy Policy</a></p>
   </footer>
 
@@ -256,7 +265,7 @@
         kpi(s.logged ? pct(s.businessUse) : "–", "business use " + (s.haveOdo ? "(of year miles)" : "(of logged miles)")),
         kpi(String(s.trips), "trips logged"),
       ].join("");
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       const row = (l, v) => `<tr><th scope="row">${l}</th><td class="n">${v === null ? "add odometer readings" : Math.round(v).toLocaleString("en-US")}</td></tr>`;
       $("#sched").innerHTML = row("Total miles driven in the year", s.yearMiles) + row("Business miles", s.by.business.miles) + row("Commuting miles", s.by.commute.miles) + row("Other miles", s.haveOdo ? s.otherMiles : null);
       $("#months").innerHTML = s.months.map((m) => `<tr><th scope="row">${m.key}</th><td class="n">${Math.round(m.business)}</td><td class="n">${Math.round(m.other)}</td><td class="n">${money(m.deduction)}</td></tr>`).join("");
@@ -277,7 +286,7 @@
       $("#vehicle-list").innerHTML = vehicleNames(state.trips).map((n) => `<option value="${esc(n)}">`).join("");
       $("#vehicles").innerHTML = vs.map((v) => {
         const o = vOdo()[v.vehicle] || {}, named = v.vehicle !== NO_VEHICLE;
-        const inp = (k) => named ? `<input class="cost" data-vodo="${k}" data-v="${esc(v.vehicle)}" inputmode="decimal" aria-label="${esc(v.vehicle)} odometer ${k === "start" ? "January 1" : "December 31"}" value="${o[k] ?? ""}">` : "–";
+        const inp = (k) => named ? `<input class="cost" data-vodo="${k}" data-v="${esc(v.vehicle)}" inputmode="decimal" aria-label="${esc(v.vehicle)} odometer ${k === "start" ? "January 1" : "December 31"}" value="${esc(o[k] ?? "")}">` : "–";
         return `<tr><th scope="row">${esc(v.vehicle)}</th><td class="n">${Math.round(v.business).toLocaleString("en-US")}</td><td class="n">${Math.round(v.commute).toLocaleString("en-US")}</td><td class="n">${inp("start")}</td><td class="n">${inp("end")}</td><td class="n">${v.businessUse == null ? "–" : pct(v.businessUse, 1)}</td><td class="n">${money(v.deduction)}</td></tr>`;
       }).join("");
     }

@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -145,11 +145,11 @@
     <p>Run a charity rather than a creator page? The <a href="../donor-retention-analyzer/">donor retention analyzer</a> does this retention arithmetic for a nonprofit's gift history and ranks its lapsed donors.</p>
     <p>Just want the fee arithmetic on a few tiers? See the <a href="../patreon-fee-calculator/">Patreon fee calculator</a> for platform and processing fees, including per-creation billing.</p>
     <p>Need the books side? The <a href="../patreon-payout-to-journal/">Patreon payout to journal converter</a> turns a Patreon earnings export into month-split Xero and QuickBooks journals, with platform and processing fees booked separately.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
-    import { parseCsv, detectDelimiter, decodeBuffer, normalizeRows, analyze, sampleCsv, money, pct, dateStr } from "./calc.mjs";
+    import { parseCsv, detectDelimiter, decodeBuffer, normalizeRows, analyze, sampleCsv, money, pct, dateStr, detectDecimalComma } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -160,7 +160,7 @@
 
     function run(text) {
       const delim = detectDelimiter(text);
-      const n = normalizeRows(parseCsv(text, delim), { decimalComma: delim === ";" });
+      const n = normalizeRows(parseCsv(text, delim), { decimalComma: detectDecimalComma(parseCsv(text, delim), delim) });
       if (n.error) { status.textContent = n.error; report.hidden = true; return false; }
       const v = (id) => $(id).value;
       const r = analyze(n.members, { platformPct: v("#platformpct"), processingPct: v("#procpct"), processingFixed: v("#procfixed"), asOf: v("#asof") ? Date.parse(v("#asof") + "T00:00:00Z") : undefined });
@@ -168,7 +168,7 @@
       last = r;
       const s = r.summary, c = s.counts;
       $("#report-stats").innerHTML = `As of ${dateStr(s.asOf)}: <strong>${c.active} active</strong>, ${c.declined} declined, ${c.former} former${c.other ? `, ${c.other} other` : ""}. <strong>MRR ${money(s.mrr)}</strong> (${money(s.arr)} a year), average ${money(s.arpp)} per active patron. Declined payments put ${money(s.atRisk)} a month at risk. Churn ${pct(s.churnRate)} of everyone who ever paid; median tenure ${s.medianActive === null ? "–" : s.medianActive.toFixed(1)} months for active and ${s.medianFormer === null ? "–" : s.medianFormer.toFixed(1)} for former. Estimated fees ${money(r.fees.total)} (${pct(r.fees.takePct)}), <strong>net to you ${money(r.net)}</strong> a month.`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       const small = (ok) => (ok ? "" : " (few)");
       rows("#by-tier", r.byTier.map((t) => `<tr><th scope="row">${esc(t.tier)}</th><td class="n">${t.patrons}</td><td class="n">${t.declined}</td><td class="n">${t.former}</td><td class="n">${money(t.mrr)}</td><td class="n">${pct(t.share)}</td><td class="n">${pct(t.churn)}${small(t.enough)}</td></tr>`).join(""), 7);
       rows("#tenure", r.distribution.map((d) => `<tr><th scope="row">${esc(d.label)}</th><td class="n">${d.active}</td><td class="n">${d.declined}</td><td class="n">${d.former}</td></tr>`).join(""), 4);

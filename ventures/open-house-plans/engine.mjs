@@ -49,7 +49,12 @@ function resolve(input) {
   return { brief, notes: [...matched.map((m) => `read "${m}"`), ...notes] };
 }
 
-const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
+const money = (v) => {
+  const format = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  if (!(Number(v) < 0)) return format(v);
+  const text = format(Math.abs(v));
+  return /[1-9]/.test(text) ? `-${text}` : text;
+};
 const r1 = (v) => Math.round(v * 10) / 10;
 
 function slugOf(brief, plan) {
@@ -211,7 +216,7 @@ AS IS, WITHOUT WARRANTY OF ANY KIND. They have not been reviewed by a licensed
 architect or engineer. A real house needs a licensed review or the local code's
 prescriptive path, site and soils work, and a permit before anyone builds it.
 
-The software that generated them is MIT-licensed:
+The software that generated them is FSL-1.1-MIT-licensed:
 https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/open-house-plans
 `;
 

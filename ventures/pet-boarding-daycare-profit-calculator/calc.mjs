@@ -20,7 +20,7 @@ const num = (v) => {
   return Number.isFinite(n) ? n : NaN;
 };
 const opt = (v, d) => (String(v ?? "").trim() === "" ? d : num(v));
-const whole = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+const whole = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.abs(Math.round(n)).toLocaleString("en-US"));
 const round2 = (n) => Math.round(n * 100) / 100;
 export const HORIZON_MONTHS = 60;
 const BOARDING_DAYS = 30;
@@ -46,7 +46,7 @@ export function parse(raw) {
   if (!(occPct >= 0 && occPct <= 100)) errors.push("Average boarding occupancy must be 0 to 100 percent.");
   if (!(dayFillPct >= 0 && dayFillPct <= 100)) errors.push("Average daycare fill must be 0 to 100 percent.");
   if (!(stayNights >= 1 && stayNights <= 60)) errors.push("Average stay must be 1 to 60 nights.");
-  if (!(daysOpen >= 1 && daysOpen <= 31)) errors.push("Daycare days open per month must be 1 to 31.");
+  if (!(daysOpen >= 1 && daysOpen <= BOARDING_DAYS)) errors.push(`Daycare days open per month must be 1 to ${BOARDING_DAYS}: the page models a ${BOARDING_DAYS}-day month.`);
   if (!(feesPct >= 0 && feesPct < 30)) errors.push("Card and booking-software fees must be from 0 to under 30 percent of revenue.");
   if (!(dogsPerAttendant >= 1 && dogsPerAttendant <= 60)) errors.push("Enter dogs per attendant (1 to 60). Use the ratio your insurer, your state or your own standard requires.");
   if (!(openHours > 0 && openHours <= 24)) errors.push("Staffed hours per day must be more than 0 and no more than 24.");
@@ -108,13 +108,15 @@ export function scaleAt(p, m) {
 
 const capped = (p, s) => month(p, Math.min(1, p.occPct / 100 * s), Math.min(1, p.dayFillPct / 100 * s));
 
-// Lowest utilisation u (boarding occupancy and daycare fill both at u percent of capacity) where profit reaches `extra` or more. Staffing steps, so scan.
+// Lowest utilisation u (boarding occupancy and daycare fill both at u percent of capacity) from which profit stays at `extra` or more all the way to 100%.
+// Staffing steps up one attendant at a time, so profit can dip below zero again above the first crossing; scan down from 100% so that dip is not hidden.
 export function breakEvenUtilisation(p, extra = 0) {
-  for (let i = 0; i <= 200; i++) {
-    const u = i / 200;
-    if (month(p, u, u).profit >= extra) return u;
+  let be = null;
+  for (let i = 200; i >= 0; i--) {
+    if (month(p, i / 200, i / 200).profit >= extra) be = i / 200;
+    else break;
   }
-  return null;
+  return be;
 }
 
 export function compute(raw) {

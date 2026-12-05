@@ -28,7 +28,7 @@ const ALIASES = {
 export function parseNumber(v, decimalComma = false) {
   let s = String(v ?? "").trim();
   if (s === "" || /^[-–—\s]+$/.test(s)) return 0;
-  const neg = /^\(.*\)$/.test(s) || /^[-−]/.test(s) || /^\$?\s*[-−]/.test(s);
+  const neg = /\([^()]*\d[^()]*\)/.test(s) || /^[^0-9]*[-−–—]/.test(s);
   s = s.replace(/[^0-9.,]/g, "");
   s = decimalComma ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
   const n = Number(s);
@@ -52,32 +52,34 @@ export function detectDelimiter(text) {
 
 export function parseCsv(text, delim = ",") {
   const rows = [];
-  let row = [], field = "", quoted = false;
-  const src = String(text ?? "").replace(/^﻿/, "");
+  // Each row carries a non-enumerable `line`: the file line it starts on,
+  // so a reader can name it after blank lines or quoted line breaks.
+  let row = [], field = "", quoted = false, line = 1, start = 1;
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
       if (c === '"') { if (src[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
-      else field += c;
+      else { field += c; if (c === "\n" || (c === "\r" && src[i + 1] !== "\n")) line++; }
     } else if (c === '"') quoted = true;
     else if (c === delim) { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && src[i + 1] === "\n") i++;
       row.push(field); field = "";
-      if (row.some((f) => f.trim() !== "")) rows.push(row);
-      row = [];
+      if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
+      row = []; start = ++line;
     } else field += c;
   }
   row.push(field);
-  if (row.some((f) => f.trim() !== "")) rows.push(row);
+  if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
   return rows;
 }
 
 const r2 = (n) => Math.round(n * 100) / 100;
 const isBlank = (s) => s === "" || /^[-–—\s]+$/.test(s);
 const normName = (s) => String(s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
-export const money = (n) => (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const usd = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const usd = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 export function findColumns(header, aliases) {
   const norm = header.map((h) => h.trim().toLowerCase().replace(/\s+/g, " "));
@@ -102,7 +104,7 @@ function findHeader(table) {
 const isTotal = (name) => /^(total|totals|subtotal|grand total|summary|all items)\b/i.test(name.trim());
 const truthy = (s) => /^(true|yes|y|1|void|voided|x)$/i.test(String(s).trim());
 
-// Export table -> { items, skipped, refundRows, columns, error }. An item row is
+// Export table -> { items, skipped, refundRows, columns, costPctAsFraction, error }. An item row is
 // { line, name, category, qty, sales, cost }: qty and sales keep their sign
 // (refunds are negative), cost is a per-unit plate cost or null when the row
 // carries none. Voided and modifier rows are skipped, not netted.
@@ -117,8 +119,22 @@ export function normalizeSales(table, { decimalComma = false } = {}) {
   for (const [f, at] of Object.entries(cols)) columns[f] = table[h][at].trim();
   const items = [], skipped = [];
   let refundRows = 0;
+  // A cost-% column written as fractions (0.38 for 38%) would otherwise read as 0.38%.
+  // When every readable value is between 0 and 1 and one is above 0, read them as fractions
+  // (a real plate at 1% food cost or under is implausible) and report it (quality audit 2026-11-19).
+  let pctScale = 1;
+  if (cols.costPct !== undefined) {
+    const ps = [];
+    for (let i = h + 1; i < table.length; i++) {
+      const raw = (table[i][cols.costPct] ?? "").trim();
+      if (isBlank(raw) || raw.includes("%")) { if (raw.includes("%")) ps.push(Infinity); continue; }
+      const p = parseNumber(raw, decimalComma);
+      if (Number.isFinite(p)) ps.push(Math.abs(p));
+    }
+    if (ps.length && ps.every((p) => p <= 1) && ps.some((p) => p > 0)) pctScale = 100;
+  }
   for (let i = h + 1; i < table.length; i++) {
-    const line = table[i], lineNo = i + 1;
+    const line = table[i], lineNo = table[i].line ?? i + 1;
     const name = get(line, "item");
     if (!name) { skipped.push({ line: lineNo, reason: "no item name" }); continue; }
     if (isTotal(name)) { skipped.push({ line: lineNo, reason: "total row" }); continue; }
@@ -133,7 +149,7 @@ export function normalizeSales(table, { decimalComma = false } = {}) {
       const price = sales / qty;
       if (cols.cost !== undefined && !isBlank(get(line, "cost"))) cost = parseNumber(get(line, "cost"), decimalComma);
       else if (cols.costTotal !== undefined && !isBlank(get(line, "costTotal"))) { const t = parseNumber(get(line, "costTotal"), decimalComma); cost = Number.isFinite(t) ? t / qty : NaN; }
-      else if (cols.costPct !== undefined && !isBlank(get(line, "costPct"))) { const p = parseNumber(get(line, "costPct"), decimalComma); cost = Number.isFinite(p) ? (Math.abs(p) / 100) * price : NaN; }
+      else if (cols.costPct !== undefined && !isBlank(get(line, "costPct"))) { const p = parseNumber(get(line, "costPct"), decimalComma); cost = Number.isFinite(p) ? ((Math.abs(p) * pctScale) / 100) * price : NaN; }
       if (cost !== null && !Number.isFinite(cost)) { skipped.push({ line: lineNo, reason: "cost not readable" }); continue; }
       if (cost !== null) cost = Math.abs(cost);
     }
@@ -141,7 +157,7 @@ export function normalizeSales(table, { decimalComma = false } = {}) {
     items.push({ line: lineNo, name, category: get(line, "category"), qty, sales, cost });
   }
   if (!items.length) return { ...empty, skipped, columns, error: "No item rows could be read. " + (skipped.length ? `${skipped.length} row(s) were skipped (first: line ${skipped[0].line}, ${skipped[0].reason}).` : "") };
-  return { items, skipped, refundRows, columns };
+  return { items, skipped, refundRows, columns, costPctAsFraction: pctScale === 100 };
 }
 
 // Pasted "item,cost" list -> { map (normalised name -> per-unit cost), names, skipped }.
@@ -152,10 +168,10 @@ export function parseCostList(text, decimalComma = false) {
   const d = detectDelimiter(raw);
   const dc = decimalComma || d === ";";
   parseCsv(raw, d).forEach((row, i) => {
-    if (row.length < 2) { skipped.push({ line: i + 1, reason: "needs item and cost" }); return; }
+    if (row.length < 2) { skipped.push({ line: row.line ?? i + 1, reason: "needs item and cost" }); return; }
     const name = row.slice(0, -1).join(d).trim();
     const c = parseNumber(row[row.length - 1], dc);
-    if (!name || !Number.isFinite(c)) { if (i > 0) skipped.push({ line: i + 1, reason: "cost not readable" }); return; }
+    if (!name || !Number.isFinite(c)) { if (i > 0) skipped.push({ line: row.line ?? i + 1, reason: "cost not readable" }); return; }
     map.set(normName(name), Math.abs(c));
   });
   return { map, skipped };
@@ -233,7 +249,9 @@ export function analyze(items, opts = {}) {
     const gainPerPlate = newPrice - x.price;
     // Volume loss at which the rise pays for itself: (cm + dp)(1 - L) = cm
     const denom = x.cm + x.price * (rise / 100);
-    const breakEvenLossPct = rise > 0 && denom > 0 ? (1 - x.cm / denom) * 100 : null;
+    // A plate that loses money (cm <= 0) has no loss at which the rise stops paying: null, not the
+    // over-100% figure 1 - cm / denom gave before 2026-11-11 (the cost-above-price finding covers it).
+    const breakEvenLossPct = rise > 0 && denom > 0 && x.cm > 0 ? (1 - x.cm / denom) * 100 : null;
     return { name: x.name, category: x.category, qty: x.qty, price: x.price, newPrice, newQty, gain, gainPerPlate, breakEvenLossPct, costSource: x.costSource };
   });
   const gainTotal = plow.reduce((s, p) => s + p.gain, 0);
@@ -275,7 +293,7 @@ export function analyze(items, opts = {}) {
 
 const csvCell = (v) => {
   let s = String(v ?? "");
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 
@@ -343,4 +361,24 @@ export function sampleCsv() {
     "Sparkling Water,0.00",
   ].join("\n");
   return { sales, costs };
+}
+
+// Decimal comma or decimal point, read from the amounts themselves: a last
+// separator followed by one or two digits ("12,50", "1.234,56" or "12.50",
+// "1,234.56") is a vote, as is a "1.234,"/"1,234." grouping pattern. With no
+// telling value (whole numbers, "1,234") a semicolon-delimited file is taken
+// as decimal comma, as before. `table` is the parsed rows, header included.
+export function detectDecimalComma(table, delim = ",") {
+  let comma = 0, dot = 0;
+  for (const row of table) {
+    for (const cell of row) {
+      const s = String(cell ?? "").trim();
+      if (!/\d/.test(s) || /[a-z]{3,}/i.test(s.replace(/usd|eur|gbp|cad|aud/gi, ""))) continue;
+      if (/^\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}/.test(s) || /\d:\d\d/.test(s)) continue;
+      const v = s.replace(/[^0-9.,]/g, "");
+      if (/,\d{1,2}$/.test(v) || /\.\d{3},/.test(v)) comma += 1;
+      else if (/\.\d{1,2}$/.test(v) || /,\d{3}\./.test(v)) dot += 1;
+    }
+  }
+  return comma === dot ? delim === ";" : comma > dot;
 }

@@ -3,6 +3,7 @@ title: "A real Revit house, one floor further: the Schultz 2nd Floor frames"
 date: 2026-11-07
 description: "Two drawing quirks in a real wood-frame IFC, tees 1/8 in apart and a door 1.4 in from a wall end, stopped the framing tool. Now the 2nd Floor frames."
 tags: [construction, wall-framing-takeoff, ifc]
+folded_into: writing/framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/
 ---
 
 The wall framing takeoff refuses a plan when it cannot frame it safely. On OpeningDesign's Schultz Residence, a real Revit export, the 2nd Floor was refused for two reasons that were drawing quirks, not framing facts: two tee walls landing 1/8 in apart on one wall, and a door drawn 1.4 in from a wall end.

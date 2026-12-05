@@ -1,0 +1,1 @@
+ALTER TABLE `fl_notice_sends` ADD `returned_as` text;

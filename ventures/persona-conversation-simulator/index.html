@@ -25,7 +25,7 @@
     button { border: 0; border-radius: 8px; padding: 10px 14px; background: #4b3a8c; color: #fff; font-weight: 700; cursor: pointer; margin: 0 8px 8px 0; }
     button.secondary { background: #e7e3f0; color: #2e2350; }
     button.small { padding: 5px 9px; font-size: .8rem; font-weight: 600; }
-    .cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 14px; }
     .persona { border: 1px solid #dad5e6; border-radius: 12px; padding: 14px; background: #fbfaff; }
     .persona .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .persona .head input { font-weight: 700; }
@@ -146,10 +146,10 @@ node cli.mjs --scenario team-deadline --cast cast.json --format json</pre>
 <footer>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is a rules-based simulation of invented characters, not psychological, medical, HR, legal or career advice, and not a personality assessment of anyone. It does not predict what any real person will do. <strong>You are responsible for how you use its output.</strong> To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Download your cast if you want to keep it, or get <a href="sim.mjs" rel="noopener">sim.mjs</a> and run it yourself.</p>
-    <p>Everything runs in your browser. Your characters are never uploaded unless you turn on the optional AI pass with your own key; there are no accounts, cookies, or analytics vendors, and without that pass the page makes no network calls. Anonymous feature events (<code>sim_run</code>, <code>many_run</code>, <code>character_added</code>, <code>export_used</code>) are counted only in local storage and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
+    <p>Everything runs in your browser. Your characters are never uploaded unless you turn on the optional AI pass with your own key; there are no accounts, cookies, or analytics vendors, and without that pass the page makes no network calls. Anonymous feature events (<code>sim_run</code>, <code>many_run</code>, <code>character_added</code>, <code>export_used</code>, <code>ai_voice_run</code>) are counted only in local storage and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: <a href="../meeting-action-items/">Meeting Action Items</a> turns real meeting notes into owned, dated actions.</p>
-    <p class="support">Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

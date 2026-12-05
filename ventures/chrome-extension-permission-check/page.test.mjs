@@ -63,10 +63,10 @@ test('the sponsor link points at the correct GitHub Sponsors profile', () => {
   assert.match(html, /https:\/\/github\.com\/sponsors\/Duncan-Haywood/);
 });
 
-test('the MIT license is linked on both pages', () => {
+test('the FSL-1.1-MIT license is linked on both pages', () => {
   for (const source of [html, docHtml]) {
     assert.match(source, /href="LICENSE"/);
-    assert.match(source, /MIT licence/);
+    assert.match(source, /FSL-1.1-MIT licence/);
   }
 });
 
@@ -143,8 +143,10 @@ test('the bundled worked example exercises every report status this tool can sho
   assert.equal(byId.get('storage'), 'declared-and-detected');
   // notifications: declared but never called -- the Purple Potassium case.
   assert.equal(byId.get('notifications'), 'declared-unused');
-  // tabs: called but never declared -- the runtime-failure case.
-  assert.equal(byId.get('tabs'), 'detected-undeclared');
+  // alarms: called but never declared -- the runtime-failure case.
+  assert.equal(byId.get('alarms'), 'detected-undeclared');
+  // tabs: most chrome.tabs calls need no permission -- a note, not a failure.
+  assert.equal(byId.get('tabs'), 'detected-no-permission-needed');
   // activeTab: declared, but has no code signature -- must not appear in
   // the main permissions table at all, only in `uncheckable`.
   assert.ok(!byId.has('activeTab'));

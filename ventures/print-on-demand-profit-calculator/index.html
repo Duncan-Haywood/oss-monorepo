@@ -40,6 +40,15 @@
     .grid[hidden] { display: none; }
     .good { color: #1d6b3a; font-weight: 700; } .bad { color: #a3262a; font-weight: 700; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#platform) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 242px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -94,7 +103,7 @@
     <h3>Ad spend limit</h3>
     <p class="verdict" id="ads"></p>
     <h3>Price ladder</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Price change</th><th class="n" scope="col">Price</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th></tr></thead><tbody id="ladder"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Price change</th><th class="n" scope="col">Price</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th></tr></thead><tbody id="ladder"></tbody></table></div>
     <h3>The same sale on each platform</h3>
     <div class="scroll"><table><thead><tr><th scope="col">Platform</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th></tr></thead><tbody id="compare"></tbody></table></div>
     <p class="stats" id="monthly"></p>
@@ -137,7 +146,7 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Next step: the <a href="../breakeven-roas-calculator/">break-even ROAS calculator</a> turns your per-order profit into the ad spend you can afford.</p>
     <p>Related: <a href="../etsy-profit-calculator/">Etsy profit calculator</a>, <a href="../shopify-fee-calculator/">Shopify fee calculator</a>, <a href="../ebay-fee-calculator/">eBay fee calculator</a>, <a href="../marketplace-fee-compare/">marketplace fee compare</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

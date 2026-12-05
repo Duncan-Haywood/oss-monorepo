@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Partner Brand Commission Calculator for a Multi-Brand Clothing Shop</title>
-  <meta name="description" content="Free calculator for a multi-brand clothing shop: from a shelf price, VAT, your commission and card fees, what each partner brand is paid and what the shop keeps, plus a settlement statement per period with refunds.">
+  <meta name="description" content="Free calculator for a multi-brand clothing shop: from shelf price, VAT, commission and card fees, what each brand is paid, plus a settlement statement.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%236b1e2c'/%3E%3Cpath%20d='M8%2010h16M16%206v4M8%2010l-2%2016h20l-2-16'%20stroke='%23efe4cc'%20stroke-width='2'%20fill='none'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Partner brand commission calculator and settlement statement">
@@ -64,17 +64,33 @@ Aurea,saint hoodie,1,90,90
 Nord,wool cap,1,36.6,0</textarea>
         <div style="margin-top:8px"><button type="button" id="dl" class="btn">Download statement (CSV)</button></div>
         <output id="stmt" aria-live="polite"></output></section>
+      <section><h2>Partner catalogue</h2>
+        <p class="tag">Paste a partner brand's product CSV (headers: name or title, price; optional sku, colours, sizes, image, url). Prices are shelf prices with VAT. Uses the terms on the left.</p>
+        <label for="fbrand">Partner brand</label><input id="fbrand" type="text" value="Aurea" style="width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--line);border-radius:8px">
+        <textarea id="feed" aria-label="Partner product CSV" rows="6" style="width:100%;box-sizing:border-box;font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px">name,price,colours,sizes,url
+Halo tee,61,Black|Ecru,S|M|L,https://aurea.example/halo-tee
+Saint hoodie,90,Black,M|L|XL,https://aurea.example/saint-hoodie</textarea>
+        <div style="margin-top:8px"><button type="button" id="dlshop" class="btn">Download multi-brand shop page</button> <button type="button" id="dlcat" class="btn">Download payouts (CSV)</button></div>
+        <output id="cat" aria-live="polite"></output></section>
     </div>
-  </div>
+  </div>  <!-- journey -->
+  <nav class="journey" aria-label="Launch path" style="margin-top:24px;padding:12px 14px;border:1px solid #ddd2c4;border-radius:12px;background:#fffdf9;font-size:.9rem;line-height:1.55">
+    <strong>6. Sell it and keep selling</strong> on the <a href="launch.html">launch path for a clothing line</a>.
+    <div>Also at this stage: <a href="channels.html">Where to sell</a> · <a href="salestax.html">US sales tax</a> · <a href="eutax.html">EU VAT and one-stop shop</a> · <a href="eprfr.html">French textile eco-contribution</a></div>
+    <div>Before: <a href="linesheet.html">Wholesale line sheet</a> · Next: <a href="reorder.html">Reorder planner</a></div>
+  </nav>
+  <!-- /journey -->
 </main>
   <footer>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind. It is not financial, tax or legal advice and does not replace an accountant or a written contract with each brand.</p>
+    <p><a href="https://github.com/sponsors/Duncan-Haywood">Sponsor the work (github.com/sponsors/Duncan-Haywood)</a></p>
     <p><strong>Privacy.</strong> Everything runs in your browser; your answers are not uploaded. Anonymous counts of which features are used stay in this browser.</p>
-    <p>Free and open source (MIT). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a></p>
+    <p>Free to use and source visible (all rights reserved). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a></p>
   </footer>
   <script type="module">
     import { splitSale, priceForPayout, settle, statementCsv } from "./commission.mjs";
     import { recordUsage } from "./usage.mjs";
+    import { parseFeed, priceCatalogue, multiBrandShopHtml, catalogueCsv } from "./partnerfeed.mjs";
     const $ = s => document.querySelector(s);
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const terms = () => ({ commissionPct: +$("#comm").value, vatPct: +$("#vat").value, paymentFeePct: +$("#fee").value, paymentFixed: +$("#fix").value, feeBearer: $("#bearer").value });
@@ -92,6 +108,18 @@ Nord,wool cap,1,36.6,0</textarea>
       a.href = URL.createObjectURL(new Blob([statementCsv(settle(parse(), terms()))], { type: "text/csv" }));
       a.download = "partner-statement.csv"; a.click(); recordUsage("partners_csv");
     });
+    const feeds = () => { const f = parseFeed($("#feed").value, $("#fbrand").value); return { f, c: f.ok ? priceCatalogue([f], terms()) : null }; };
+    function renderCat() {
+      const { f, c } = feeds();
+      if (!f.ok) { $("#cat").innerHTML = `<p class="notes">${esc(f.error)}</p>`; return; }
+      if (!c.ok) { $("#cat").innerHTML = `<p class="notes">${esc(c.error)}</p>`; return; }
+      $("#cat").innerHTML = `<table><tr><th>Product</th><th>Price</th><th>Brand paid</th><th>Shop keeps</th></tr>${c.items.map(i => `<tr><td>${esc(i.name)}</td><td class="num">${i.price.toFixed(2)}</td><td class="num">${i.brandPayout.toFixed(2)}</td><td class="num">${i.shopKeeps.toFixed(2)}</td></tr>`).join("")}</table>${[...f.warnings, ...c.warnings].map(w => `<p class="notes">${esc(w)}</p>`).join("")}`;
+    }
+    const save = (text, type, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); };
+    $("#dlshop").addEventListener("click", () => { const { c } = feeds(); if (c?.ok) { save(multiBrandShopHtml(c, { name: "Multi-brand shop", currency: "EUR" }), "text/html", "multi-brand-shop.html"); recordUsage("partners_shop"); } });
+    $("#dlcat").addEventListener("click", () => { const { c } = feeds(); if (c?.ok) { save(catalogueCsv(c), "text/csv", "partner-payouts.csv"); recordUsage("partners_catalogue_csv"); } });
+    document.querySelectorAll("section select, section input, section textarea").forEach(el => el.addEventListener("input", renderCat));
+    renderCat();
     render(); recordUsage("partners_open");
   </script>
 </body>

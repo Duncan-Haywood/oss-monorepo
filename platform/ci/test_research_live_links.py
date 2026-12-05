@@ -86,6 +86,11 @@ class Topics(unittest.TestCase):
             self.assertIn("BLOCK", out)
             self.assertIn("- a", out)
 
+    def test_text_after_the_block_survives_a_repeated_end_marker(self):
+        text = f"# R\n{r.TOPICS_START}\nold\n{r.TOPICS_END}\nTail {r.TOPICS_END} kept.\n"
+        out = r.with_topics(text, "BLOCK")
+        self.assertEqual(out, f"# R\nBLOCK\nTail {r.TOPICS_END} kept.\n")
+
     def test_inserted_before_first_list_item_then_replaced_in_place(self):
         text = "# R\n\nIntro.\n\n- [`research/a`](a) — one.\n"
         once = r.with_topics(text, r.topics_block(self.DATA))
@@ -95,10 +100,6 @@ class Topics(unittest.TestCase):
         changed = r.with_topics(once, "<!-- topics:start -->NEW<!-- topics:end -->")
         self.assertIn("NEW", changed)
         self.assertNotIn("Chip & loops", changed)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class Projects(unittest.TestCase):
@@ -118,3 +119,7 @@ class Projects(unittest.TestCase):
         self.assertIn("research/beta", twice)
         self.assertNotIn("research/alpha", twice)
         self.assertEqual(twice.count("projects:start"), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

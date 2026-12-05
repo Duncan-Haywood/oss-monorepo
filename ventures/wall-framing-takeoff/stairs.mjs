@@ -54,6 +54,8 @@ export function validateStair(s) {
   if (isNum(s.stringerSpacing) && s.stringerSpacing > 0 && s.stringerSpacing < 2) errors.push(`Stringer spacing ${s.stringerSpacing} in is under 2 in; it would need thousands of stringers.`);
   if (errors.length) return errors;
   if (!(s.totalRise >= 12)) errors.push("Total rise (finished floor to finished floor) must be at least 1 ft.");
+  // A typed riser limit at or above the rise left one riser and zero treads, laid out with ok: true (red-team 2026-11-25).
+  else if (Math.ceil(s.totalRise / L.maxRiser - 1e-9) < 2) errors.push(`A riser limit of ${L.maxRiser} in leaves one riser for ${formatLength(s.totalRise)}; a flight needs at least two risers (one tread).`);
   else if (s.totalRise > L.maxRise) errors.push(`A flight can rise at most ${formatLength(L.maxRise)} between landings; ${formatLength(s.totalRise)} needs a landing, so lay out each flight on its own.`);
   if (s.tread != null && !(s.tread >= L.minTread)) errors.push(`Tread ${s.tread} in is under the ${L.minTread} in minimum.`);
   if (s.stringer && !Object.hasOwn(DEPTH, s.stringer)) errors.push(`Unknown stringer size ${s.stringer}.`);
@@ -140,7 +142,7 @@ export function layoutStair(input, plan) {
     hardware: { topConnectors: stringers, footAnchors: stringers },
     // Stock (2026-10-30): the shortest listed board that holds one stringer, for the framer's buy list (null with no plan).
     stringerStock: plan ? { size: s.stringer, length: Math.min(...plan.stock.filter((x) => x.size === s.stringer && x.length >= stringerLength - 1e-9).map((x) => x.length)), count: stringers } : null,
-    stringerCheck: input.stringerCheck ? checkStringer({ stringer: { spacing: treadSpan, throat, count: stringers }, run }, input.stringerCheck) : null,
+    stringerCheck: input.stringerCheck ? checkStringer({ stringer: { spacing: treadSpan, throat, count: stringers, depth }, run }, input.stringerCheck) : null,
     treadCheck: input.treadCheck ? checkTread({ span: treadSpan, thickness: s.treadThickness, width: bw }, input.treadCheck) : null,
     postCheck: input.postCheck && rail ? checkGuardPost({ width: rail.posts.width, depth: rail.posts.width, height: rail.guardHeight }, input.postCheck) : null,
     treadBoards, openRisers: !!s.openRisers, riserBoards: s.openRisers ? 0 : risers, riserStock: riserBoards, width: s.width,
@@ -159,6 +161,7 @@ export function layoutStair(input, plan) {
  * @param {string[]} notes
  */
 export function layoutRail(g, r, notes) {
+  if (!g || typeof g !== "object" || !(g.riser > 0) || !(g.tread > 0) || !(g.pitch > 0) || !(g.run > 0) || !r || typeof r !== "object") throw new TypeError("layoutRail needs the stair geometry (riser, tread, pitch, run) and a rail object; layoutStair checks these first.");
   const L = { ...RAIL_LIMITS, ...(r.limits || {}) };
   const sides = r.sides ?? 1, bw = r.balusterWidth ?? 1.5, post = r.postWidth ?? 3.5, board = r.railBoard ?? "2x4";
   const hh = r.handrailHeight ?? 36;
@@ -192,6 +195,8 @@ export function layoutRail(g, r, notes) {
  * @param {number} [sharedCorners]
  */
 export function layoutLandingGuard(edges, r = {}, sharedCorners = 0) {
+  if (!Array.isArray(edges) || !edges.length || edges.some((e) => typeof e !== "number" || !Number.isFinite(e) || e <= 0)) return /** @type {any} */ ({ ok: false, errors: ["layoutLandingGuard needs a list of open edge lengths in inches, each a positive number."] });
+  if (r == null || typeof r !== "object") r = {};
   const L = { ...RAIL_LIMITS, ...(r.limits || {}) };
   const bw = r.balusterWidth ?? 1.5, post = r.postWidth ?? 3.5, board = r.railBoard ?? "2x4", thick = 1.5;
   let posts = 0, balusters = 0, gapMax = 0;
@@ -231,11 +236,12 @@ export function stairCuts(l) {
  * simply supported beam spanning the total run with no mid support. The section is the throat under the notches
  * (the conservative cut-section, 1-1/2 in thick), for bending, shear at the support and deflection (span/240
  * unless `deflLimit`). A hand check for a framer or plan reviewer; the engineer of record's call governs.
- * @param {{stringer:{spacing:number, throat:number, count?:number}, run:number}} l
+ * @param {{stringer:{spacing:number, throat:number, count?:number, depth?:number}, run:number}} l
  * @param {{liveLoad:number, deadLoad:number, Fb:number, Fv:number, E:number, deflLimit?:number, thickness?:number, connectorCapacity?:number, bearingFcPerp?:number, bearingLength?:number, notchedSupport?:boolean|number}} c
  */
 export function checkStringer(l, c) {
   const errors = [];
+  if (!l || typeof l !== "object" || !l.stringer || typeof l.stringer !== "object" || !(l.run > 0)) return { ok: false, errors: ["checkStringer needs a stair layout from layoutStair (with a stringer and a run)."], warnings: [] };
   for (const [k, lo, hi] of [["liveLoad", 1, 200], ["deadLoad", 0, 200], ["Fb", 10, 5000], ["Fv", 1, 500], ["E", 200000, 3000000]]) {
     if (c?.[k] == null || !(c[k] >= lo && c[k] <= hi)) errors.push(`stringerCheck.${k} must be typed, from ${lo} to ${hi} (${k === "liveLoad" || k === "deadLoad" ? "psf" : "psi"}); no default is shipped.`);
   }
@@ -245,9 +251,9 @@ export function checkStringer(l, c) {
   if (c?.bearingLength != null && !(c.bearingLength >= 1 && c.bearingLength <= 24)) errors.push("stringerCheck.bearingLength is the bearing length in inches, from 1 to 24 (3.5 unless typed).");
   const boardDepth = /** @type {any} */ (l.stringer).depth;
   if (c?.notchedSupport != null && c.notchedSupport !== false && !(c.notchedSupport === true ? boardDepth > 0 : c.notchedSupport > 0 && c.notchedSupport < boardDepth)) errors.push("stringerCheck.notchedSupport is true (the throat is what is left at the support) or the depth in inches left at the support, under the board's depth.");
-  if (errors.length) return { ok: false, errors };
+  if (errors.length) return { ok: false, errors, warnings: [] };
   const b = c.thickness ?? 1.5, d = l.stringer.throat, L = l.run;
-  if (!(d > 0)) return { ok: false, errors: ["The throat under the notches is zero or negative; there is no section to check."] };
+  if (!(d > 0)) return { ok: false, errors: ["The throat under the notches is zero or negative; there is no section to check."], warnings: [] };
   const w = ((c.liveLoad + c.deadLoad) * l.stringer.spacing) / 12 / 12; // lb per horizontal inch
   const M = (w * L * L) / 8, V = (w * L) / 2;
   const S = (b * d * d) / 6, I = (b * d ** 3) / 12;
@@ -368,6 +374,7 @@ export function stairText(l) {
  * @param {{stock: {size: string, length: number}[]}} [plan]
  */
 export function layoutStairWithLanding(input, plan) {
+  if (input == null || typeof input !== "object" || Array.isArray(input)) return { ok: false, id: "Stair", errors: ["Stair settings are an object."] };
   const L = { ...STAIR_LIMITS, ...(input.limits || {}) };
   const lc = typeof input.landing === "object" && input.landing ? input.landing : {};
   const id = input.id || "Stair";
@@ -577,6 +584,7 @@ export const WINDER_LIMITS = { winderWalkline: 12, winderWalkDepth: 10, winderMi
 
 /** @param {{ count?: number, turn?: number, innerRadius?: number, width?: number, treadThickness?: number, treadSpanMax?: number, straightTread?: number, limits?: Partial<typeof WINDER_LIMITS> }} w */
 export function checkWinders(w) {
+  if (w == null || typeof w !== "object" || Array.isArray(w)) return { ok: false, errors: ["Winder settings are an object."] };
   const L = { ...WINDER_LIMITS, ...(w.limits || {}) };
   const count = w.count ?? 3, turn = w.turn ?? 90, width = w.width ?? 36, r = w.innerRadius ?? 0;
   const errors = [];
@@ -606,7 +614,7 @@ export function winderText(c) {
   out.push(c.ok ? "  Winders pass the 6 in and 10 in rules as typed." : `  Winders fail: ${c.problems.join("; ")}. The smallest inner radius that passes is ${c.minInnerRadius.toFixed(1)} in.`);
   if (c.treads) {
     out.push(`  Straight-edge depths: ${c.chordNarrow.toFixed(2)} in narrow, ${c.chordWalk.toFixed(2)} in at ${c.limits.winderWalkline} in out, ${c.chordWide.toFixed(2)} in wide${c.chordPasses ? "" : " (a straight edge fails where the arc passes: add radius)"}`);
-    if (c.framing) out.push(`  Framing under the winders: ${c.framing.supports} radial supports of ${formatInches(c.framing.supportLength)} (${formatInches(c.framing.totalLength)} all told; ${c.framing.shared} shared by two treads), each tread spanning up to ${formatInches(c.framing.treadSpan)} between two of them at the wall end.${c.framing.spanOk == null ? " Check that span against your own tread table." : c.framing.spanOk ? ` Within the ${formatInches(c.framing.treadSpanMax)} most.` : ` Over the ${formatInches(c.framing.treadSpanMax)} most: add a support under each tread, use thicker treads or a smaller inner radius.`}`);
+    if (c.framing) out.push(`  Framing under the winders: ${c.framing.supports} radial supports of ${formatInches(c.framing.supportLength)} (${formatInches(c.framing.totalLength)} all told; ${c.framing.shared} shared by two treads), ${c.framing.boards ? `cut from ${c.framing.boards.count} ${formatInches(c.framing.boards.stock)} boards (${c.framing.boards.perBoard} to a board), ` : ""}each tread spanning up to ${formatInches(c.framing.treadSpan)} between two of them at the wall end.${c.framing.spanOk == null ? " Check that span against your own tread table." : c.framing.spanOk ? ` Within the ${formatInches(c.framing.treadSpanMax)} most.` : ` Over the ${formatInches(c.framing.treadSpanMax)} most: add a support under each tread, use thicker treads or a smaller inner radius.`}`);
     for (const t of c.treads) out.push(`  Winder tread ${t.index}: ${t.area.toFixed(1)} sq in, cut from a ${formatInches(t.blank.x)} x ${formatInches(t.blank.y)} blank`);
   }
   return out;
@@ -620,7 +628,7 @@ export function winderText(c) {
 // straight-edge ("chord") depth 2 x radius x sin(theta/2) at the narrow end,
 // 12 in out and the wide end. A chord is shorter than the arc `checkWinders`
 // measures, so `chordPasses` is the stricter answer for a straight edge.
-/** @param {{ count?: number, turn?: number, innerRadius?: number, width?: number, treadThickness?: number, treadSpanMax?: number, straightTread?: number, limits?: Partial<typeof WINDER_LIMITS> }} w */
+/** @param {{ count?: number, turn?: number, innerRadius?: number, width?: number, treadThickness?: number, treadSpanMax?: number, straightTread?: number, supportStock?: number, supportKerf?: number, limits?: Partial<typeof WINDER_LIMITS> }} w */
 export function layoutWinders(w) {
   const c = checkWinders(w);
   if (!c.problems) return c;
@@ -648,6 +656,14 @@ export function layoutWinders(w) {
   // is checked against `maxTreadSpan`; otherwise it is reported for your table.
   const tt = w.treadThickness, spanMax = typeof w.treadSpanMax === "number" ? w.treadSpanMax : typeof tt === "number" ? maxTreadSpan(tt) : null;
   const framing = { supports: count + 1, supportLength: width, totalLength: (count + 1) * width, treadSpan: chordWide, shared: count - 1, treadSpanMax: spanMax, spanOk: spanMax == null ? null : chordWide <= spanMax + 1e-9 };
+  // Stock boards for the supports (2026-11-08): typed `supportStock` length in inches; each support is one piece `width` long, so a board yields floor(stock / width) of them (kerf only if `supportKerf` is typed). Null when no stock is typed; a stock shorter than a support gives 0 pieces per board and is rejected in `boards`.
+  const ss = w.supportStock;
+  if (typeof ss === "number" && ss > 0) {
+    // Saw kerf (typed `supportKerf`, inches, 0 to 1/2, default 0): n pieces need n*width + (n-1)*kerf of board.
+    const kerf = typeof w.supportKerf === "number" && w.supportKerf >= 0 && w.supportKerf <= 0.5 ? w.supportKerf : 0;
+    const per = Math.floor((ss + kerf) / (width + kerf) + 1e-9);
+    framing.boards = per >= 1 ? { stock: ss, perBoard: per, count: Math.ceil((count + 1) / per), kerf } : null;
+  }
   return { ...c, treads, chordNarrow, chordWalk, chordWide, chordPasses, framing };
 }
 
@@ -682,14 +698,23 @@ export const SPIRAL_LIMITS = { minClearWidth: 26, walkline: 12, minWalkDepth: 6.
 
 /** @param {{ totalRise: number, outerDiameter: number, poleDiameter?: number, treadsPerTurn?: number, handrailIntrusion?: number, limits?: Partial<typeof SPIRAL_LIMITS> }} s */
 export function checkSpiral(s) {
+  if (s == null || typeof s !== "object" || Array.isArray(s)) return { ok: false, errors: ["Spiral stair settings are an object."] };
   const L = { ...SPIRAL_LIMITS, ...(s.limits || {}) };
   const { totalRise, outerDiameter } = s, pole = s.poleDiameter ?? 4, per = s.treadsPerTurn ?? 12, rail = s.handrailIntrusion ?? 0;
   const errors = [];
-  for (const [k, v] of [["totalRise", totalRise], ["outerDiameter", outerDiameter]]) if (!(typeof v === "number" && Number.isFinite(v) && v > 0)) errors.push(`${k} is a positive number of inches.`);
-  if (!(typeof pole === "number" && pole >= 0)) errors.push("The pole diameter is zero or more.");
-  if (!Number.isInteger(per) || per < 3) errors.push("Treads per turn is a whole number of three or more.");
-  if (!(typeof rail === "number" && rail >= 0)) errors.push("The handrail intrusion is zero or more.");
+  const fin = (/** @type {any} */ v) => typeof v === "number" && Number.isFinite(v);
+  // Typed limits as in validateStair: a zero or text maxRiser gave Infinity or NaN risers and a "NaN in" headroom line (red-team 2026-11-25).
+  for (const k of ["minClearWidth", "minWalkDepth", "maxRiser", "headroom"]) if (!(fin(L[k]) && L[k] > 0)) errors.push(`Limit ${k} must be a number over 0.`);
+  if (!(fin(L.walkline) && L.walkline >= 0)) errors.push("Limit walkline must be a number of 0 or more.");
+  for (const [k, v, max] of /** @type {[string, any, number][]} */ ([["totalRise", totalRise, 600], ["outerDiameter", outerDiameter, 240]])) {
+    if (!(fin(v) && v > 0)) errors.push(`${k} is a positive number of inches.`);
+    else if (v > max) errors.push(`${k} ${v} in is over ${max} in, outside what this check covers.`);
+  }
+  if (!(fin(pole) && pole >= 0)) errors.push("The pole diameter is zero or more.");
+  if (!Number.isInteger(per) || per < 3 || per > 60) errors.push("Treads per turn is a whole number from 3 to 60.");
+  if (!(fin(rail) && rail >= 0)) errors.push("The handrail intrusion is zero or more.");
   if (!errors.length && outerDiameter <= pole) errors.push("The outer diameter must exceed the pole diameter.");
+  if (!errors.length && Math.ceil(totalRise / L.maxRiser - 1e-9) < 2) errors.push(`A ${totalRise} in rise is one riser under the ${L.maxRiser} in limit; a stair needs at least two.`);
   if (errors.length) return { ok: false, errors };
   const theta = (2 * Math.PI) / per, rOut = outerDiameter / 2, rPole = pole / 2;
   const clearWidth = rOut - rPole - rail;

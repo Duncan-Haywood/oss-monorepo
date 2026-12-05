@@ -6,7 +6,7 @@
 //
 // The method is the one the trade actually loses money on when they skip it:
 // a flat price-per-window cannot see United Inches, the second story, or rot.
-// A 3040 double-hung (70 UI) is not a 6048 picture window (108 UI), a second-
+// A 3040 double-hung (3'0" x 4'0", 84 UI) is not a 6048 picture window (128 UI), a second-
 // floor bedroom is not a first-floor insert, and a rotten sill is a carpentry
 // job hiding inside a "window" line. That is what separates a defensible quote
 // from a "$550 a window" postcard special.
@@ -224,7 +224,7 @@ export function calculateBid(input) {
   const price = totalCost / (1 - targetMargin / 100);
   const profit = price - totalCost;
 
-  const hasProposed = input.proposedPrice !== null && input.proposedPrice !== undefined && input.proposedPrice !== '';
+  const hasProposed = String(input.proposedPrice ?? '').trim() !== '';
   const proposedPrice = hasProposed ? number(input.proposedPrice, 'Price you are considering') : null;
   const productiveHours = installHours + addOnHours;
 

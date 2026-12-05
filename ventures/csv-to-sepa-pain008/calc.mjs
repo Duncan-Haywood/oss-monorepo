@@ -47,10 +47,30 @@ export function checkIban(raw) {
   if (mod97(iban) !== 1) return { ok: false, iban, problem: "fails the check-digit test (a character is wrong or two neighbours are swapped)" };
   return { ok: true, iban };
 }
+// ISO 3166-1 alpha-2 codes plus XK (Kosovo), the country part a BIC can carry (python-stdnum 2.2 `bic` uses the same
+// set; platform/ci/id_oracle/ found BICs with made-up countries such as XX passing here).
+const BIC_COUNTRIES = new Set([
+  "AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT", "AU", "AW", "AX", "AZ", "BA", "BB",
+  "BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS", "BT", "BV", "BW", "BY",
+  "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN", "CO", "CR", "CU", "CV", "CW", "CX",
+  "CY", "CZ", "DE", "DJ", "DK", "DM", "DO", "DZ", "EC", "EE", "EG", "EH", "ER", "ES", "ET", "FI", "FJ", "FK",
+  "FM", "FO", "FR", "GA", "GB", "GD", "GE", "GF", "GG", "GH", "GI", "GL", "GM", "GN", "GP", "GQ", "GR", "GS",
+  "GT", "GU", "GW", "GY", "HK", "HM", "HN", "HR", "HT", "HU", "ID", "IE", "IL", "IM", "IN", "IO", "IQ", "IR",
+  "IS", "IT", "JE", "JM", "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN", "KP", "KR", "KW", "KY", "KZ", "LA",
+  "LB", "LC", "LI", "LK", "LR", "LS", "LT", "LU", "LV", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MH", "MK",
+  "ML", "MM", "MN", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MV", "MW", "MX", "MY", "MZ", "NA", "NC", "NE",
+  "NF", "NG", "NI", "NL", "NO", "NP", "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PL", "PM",
+  "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW", "SA", "SB", "SC", "SD", "SE", "SG",
+  "SH", "SI", "SJ", "SK", "SL", "SM", "SN", "SO", "SR", "SS", "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF",
+  "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TW", "TZ", "UA", "UG", "UM", "US", "UY",
+  "UZ", "VA", "VC", "VE", "VG", "VI", "VN", "VU", "WF", "WS", "XK", "YE", "YT", "ZA", "ZM", "ZW",
+]);
 export function checkBic(raw) {
   const bic = String(raw ?? "").replace(/\s/g, "").toUpperCase();
   if (!bic) return { ok: true, bic: "" };
-  return /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic) ? { ok: true, bic } : { ok: false, bic };
+  if (!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) return { ok: false, bic };
+  if (!BIC_COUNTRIES.has(bic.slice(4, 6))) return { ok: false, bic, problem: `its 5th and 6th letters, ${bic.slice(4, 6)}, are not a country code, and a BIC always names its bank's country there` };
+  return { ok: true, bic };
 }
 
 // Amount text to integer cents. Accepts 1200, 1200.5, 1,200.50, 1.200,50 and 1200,50; refuses anything ambiguous.
@@ -87,7 +107,7 @@ export function decodeBuffer(buf) {
   const b = new Uint8Array(buf);
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
   if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
-  return new TextDecoder("utf-8").decode(b).replace(/^﻿/, "");
+  return new TextDecoder("utf-8").decode(b).replace(/^\uFEFF/, "");
 }
 
 export function parseTable(text) {
@@ -111,6 +131,37 @@ export function parseTable(text) {
   return { delim, rows };
 }
 
+
+// TARGET closing days (the euro payment system's calendar): 1 Jan, Good Friday, Easter Monday, 1 May, 25 and 26 Dec.
+// Easter by the anonymous Gregorian (Meeus/Jones/Butcher) algorithm. A SEPA collection settles only on an open day.
+export function easterSunday(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(Date.UTC(y, mo - 1, day));
+}
+export function targetClosedReason(d) {
+  const dow = d.getUTCDay();
+  if (dow === 0 || dow === 6) return "a weekend";
+  const y = d.getUTCFullYear(), md = `${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+  const fixed = { "1-1": "New Year's Day", "5-1": "Labour Day (1 May)", "12-25": "Christmas Day", "12-26": "26 December" };
+  if (fixed[md]) return fixed[md];
+  const e = easterSunday(y).getTime();
+  if (d.getTime() === e - 2 * 864e5) return "Good Friday";
+  if (d.getTime() === e + 864e5) return "Easter Monday";
+  return null;
+}
+export function nextTargetDay(d) {
+  let x = new Date(d.getTime() + 864e5);
+  while (targetClosedReason(x)) x = new Date(x.getTime() + 864e5);
+  return x;
+}
+export function addTargetDays(d, n) {
+  let x = d;
+  for (let k = 0; k < n; k++) x = nextTargetDay(x);
+  return x;
+}
 
 // Creditor identifier (ISO 7064 mod 97-10): country, two check digits, a three-character business code that is left out
 // of the check, then the national identifier. DE98ZZZ09999999999 is the Bundesbank's published example.
@@ -191,14 +242,21 @@ export function convert(text, settings = {}) {
   const cIban = checkIban(settings.creditorIban);
   if (!cIban.ok) add("error", null, "Your account IBAN does not pass", `The IBAN ${cIban.problem}.`);
   const cBic = checkBic(settings.creditorBic);
-  if (!cBic.ok) add("error", null, "Your BIC is not valid", "A BIC is 8 or 11 letters and digits (for example COBADEFFXXX). Leave it blank if your bank allows that.");
+  if (!cBic.ok) add("error", null, "Your BIC is not valid", `${(cBic.problem ? "The BIC " + cBic.problem + ". " : "")}A BIC is 8 or 11 letters and digits (for example COBADEFFXXX). Leave it blank if your bank allows that.`);
   const date = normaliseDate(settings.date);
   if (!date) add("error", null, "Collection date missing", "Enter the date as YYYY-MM-DD, the day the money should be taken from the debtors' accounts.");
-  else if ([0, 6].includes(date.getUTCDay())) add("warning", null, "Collection date is a weekend", "Direct debits settle on TARGET business days. Your bank will move this to the next one, or reject the file.");
+  else {
+    const closed = targetClosedReason(date);
+    if (closed) add("warning", null, `Collection date falls on ${closed}`, `TARGET is closed, so direct debits do not settle that day. Your bank will move it or reject the file; the next open day is ${isoDate(nextTargetDay(date))}.`);
+  }
   const today = settings.today ? new Date(Date.UTC(settings.today.getUTCFullYear(), settings.today.getUTCMonth(), settings.today.getUTCDate())) : null;
   if (date && today) {
     if (date <= today) add("error", null, "Collection date is today or in the past", "Banks need the file before the collection date: one business day for CORE and B2B in most banks, often more for the cut-off. Pick a later business day.");
-    else if ((date - today) / 864e5 > 365) add("warning", null, "Collection date is more than a year away", "Most banks reject far-future dates. Check it is not a typo.");
+    else {
+      const earliest = addTargetDays(today, 1);
+      if (date < earliest) add("warning", null, "Less than one business day before the collection date", `Core and B2B files need to reach the bank at least one TARGET business day ahead (earliest open day: ${isoDate(earliest)}); most banks also have a cut-off time.`);
+    }
+    if ((date - today) / 864e5 > 365) add("warning", null, "Collection date is more than a year away", "Most banks reject far-future dates. Check it is not a typo.");
   }
   const created = settings.created || new Date().toISOString().slice(0, 19);
   const msgId = transliterate(String(settings.msgId || `MSG-${created.replace(/\D/g, "").slice(0, 14)}`)).slice(0, 35);
@@ -236,7 +294,7 @@ export function convert(text, settings = {}) {
     if (!am.ok) { add("error", line, `Amount for ${p.name || "this row"} does not pass`, `"${cell(r, "amount")}" ${am.problem}.`); p.ok = false; }
     else p.cents = am.cents;
     const bic = checkBic(cell(r, "bic"));
-    if (!bic.ok) { add("error", line, `BIC for ${p.name || "this row"} is not valid`, "A BIC is 8 or 11 letters and digits. Leave the cell blank: SEPA collections are routed by the IBAN alone."); p.ok = false; }
+    if (!bic.ok) { add("error", line, `BIC for ${p.name || "this row"} is not valid`, `${bic.problem ? "The BIC " + bic.problem + ". " : ""}A BIC is 8 or 11 letters and digits. Leave the cell blank: SEPA collections are routed by the IBAN alone.`); p.ok = false; }
     p.bic = bic.bic;
 
     const rawMandate = cell(r, "mandate");
@@ -335,7 +393,7 @@ export function buildXml({ version, v, msgId, created, date, scheme, creditorNam
 }
 
 export function findingsCsv(result) {
-  const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s ?? ""); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return ["severity,line,title,detail", ...result.findings.map((f) => [f.severity, f.line ?? "", q(f.title), q(f.detail)].join(","))].join("\n") + "\n";
 }
 

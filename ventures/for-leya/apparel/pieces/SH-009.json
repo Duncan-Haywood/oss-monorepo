@@ -1,0 +1,423 @@
+{
+  "id": "SH-009",
+  "name": "Flat leather slide sandal",
+  "category": "shoe",
+  "occasion": [
+    "day",
+    "resort",
+    "travel"
+  ],
+  "description": "Open-toe, open-back flat slide with one wide calf band across the forepart, on a leather-topped footbed with a 15 mm heel lift. The band is lined and turned at both edges and wraps under the footbed, so no raw edge or lasting margin shows. Built for all-day summer wear rather than the beach.",
+  "design_details": [
+    "Single 7.5 cm wide band, turned edges both sides, edge-stitched 2 mm",
+    "Band lasted under the footbed top leather and cemented between footbed and sole, no visible fixing",
+    "Footbed topped in vegetable-tanned calf with a lightly cupped heel and gentle arch rise",
+    "Stacked sole: 4 mm latex-cork cushion layer, 5 mm leather outsole, 6 mm rubber heel lift",
+    "Footbed edge stitched 3 mm from the edge all round",
+    "Sole and footbed edges sanded, inked and burnished as one face"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 282 C40 278 44 276 50 276 L120 277 C160 279 200 283 240 284 L258 284 C264 284 268 287 268 291 C268 296 264 299 258 299 L48 300 C43 300 40 297 40 293 Z\" fill=\"#fff\"/><path d=\"M41 287 C100 288 200 291 267 291\" stroke-width=\"0.9\"/><path d=\"M41 294 L108 294\" stroke-width=\"0.8\"/><path d=\"M44 280 C100 281 180 285 262 287\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M126 280 C132 254 146 236 160 228 C172 224 186 223 198 226 C212 240 222 260 230 285 Z\" fill=\"#fff\"/><path d=\"M133 279 C138 256 150 240 162 233 C172 230 184 229 195 231 C207 245 216 263 222 284\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 372 C126 372 112 360 110 338 C108 300 106 262 100 222 C94 186 92 150 94 112 C96 74 118 46 150 44 C182 46 204 74 206 112 C208 150 206 186 200 222 C194 262 192 300 190 338 C188 360 174 372 150 372 Z\" fill=\"#fff\"/><path d=\"M150 372 C126 372 112 360 110 338 C108 300 106 262 100 222 C94 186 92 150 94 112 C96 74 118 46 150 44 C182 46 204 74 206 112 C208 150 206 186 200 222 C194 262 192 300 190 338 C188 360 174 372 150 372 Z\" transform=\"translate(150 208) scale(0.93) translate(-150 -208)\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M126 330 C126 346 136 356 150 356 C164 356 174 346 174 330\" stroke-width=\"0.7\"/><path d=\"M88 120 C120 112 180 112 212 120 L212 196 C180 188 120 188 88 196 Z\" fill=\"#fff\"/><path d=\"M90 126 C120 118 180 118 210 126 M90 190 C120 182 180 182 210 190\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 286 L260 286 C266 286 270 290 270 296 L270 306 C270 312 266 316 260 316 L40 316 C34 316 30 312 30 306 L30 296 C30 290 34 286 40 286 Z\" fill=\"#fff\"/><path d=\"M31 298 L269 298\" stroke-width=\"0.9\"/><path d=\"M36 291 L264 291\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M52 286 C52 170 248 170 248 286 L234 286 C234 190 66 190 66 286 Z\" fill=\"#fff\"/><path d=\"M58 284 C58 180 242 180 242 284 M228 284 C228 196 72 196 72 284\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "EU 38 (UK 5 / US 7.5)",
+  "size_range": [
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42"
+  ],
+  "materials": [
+    {
+      "role": "upper",
+      "name": "Full-grain calf for band",
+      "composition": "Chrome-tanned calfskin",
+      "weight": "1.2-1.4 mm",
+      "consumption": 0.9,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        6,
+        13
+      ],
+      "alternatives": [
+        "Nubuck or calf suede",
+        "Vegetable-tanned calf that darkens with wear"
+      ],
+      "notes": "Two bands per pair plus waste for turned-edge allowances and matching."
+    },
+    {
+      "role": "lining",
+      "name": "Calf or goat band lining",
+      "composition": "Chrome-tanned goatskin",
+      "weight": "0.6 mm",
+      "consumption": 0.6,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ]
+    },
+    {
+      "role": "footbed top",
+      "name": "Vegetable-tanned calf footbed leather",
+      "composition": "Vegetable-tanned calfskin",
+      "weight": "1.4-1.6 mm",
+      "consumption": 1.3,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        5,
+        11
+      ],
+      "notes": "Fully visible, so cut from the best area; veg tan takes sweat better than chrome-tanned lining leather."
+    },
+    {
+      "role": "midsole",
+      "name": "Cork-latex cushion sheet",
+      "composition": "Granulated cork bound with natural latex",
+      "weight": "4 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        2,
+        5
+      ]
+    },
+    {
+      "role": "outsole",
+      "name": "Leather outsole",
+      "composition": "Vegetable-tanned bend leather",
+      "weight": "5 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        8,
+        17
+      ],
+      "alternatives": [
+        "Natural crepe or rubber unit sole for water resistance"
+      ]
+    },
+    {
+      "role": "insole",
+      "name": "Leatherboard insole with fibreglass shank",
+      "composition": "Cellulose/latex board, fibreglass shank",
+      "weight": "2 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        2,
+        5
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Heel lift",
+      "spec": "Rubber, 6 mm, cut to heel shape",
+      "qty": 2,
+      "placement": "Heel of outsole",
+      "est_cost_each": [
+        0.4,
+        1.2
+      ]
+    },
+    {
+      "name": "Band reinforcement tape",
+      "spec": "Non-stretch 10 mm cotton or nylon tape",
+      "qty": 2,
+      "placement": "Along both band edges under the turn",
+      "est_cost_each": [
+        0.1,
+        0.3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Bonded nylon Tex 40, colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Adhesives",
+      "spec": "Polyurethane sole cement, contact cement for layers",
+      "qty": 1,
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Dust bags",
+      "spec": "Cotton drill, drawstring",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Last",
+      "spec": "Flat sandal last (15 mm heel) with a shallow forepart; band set on the last over the client's instep height."
+    },
+    {
+      "area": "Band",
+      "spec": "Shell and lining cut separately; reinforcement tape at both edges; edges skived and turned 5 mm, then edge-stitched 2 mm at 10-12 SPI. Band ends left 18 mm long for lasting."
+    },
+    {
+      "area": "Footbed",
+      "spec": "Veg-tan top leather cemented to the insole board, heel cup pressed lightly; edge-stitched 3 mm all round through top leather and board."
+    },
+    {
+      "area": "Lasting",
+      "spec": "Band pulled over the last to the approved tension, ends lasted under the footbed and cemented between footbed and cork-latex layer; tacks removed after the adhesive sets."
+    },
+    {
+      "area": "Sole stack",
+      "spec": "Cork-latex layer, then leather outsole, then rubber heel lift, each cemented and pressed. Stack trimmed in one cut so the edge reads as one face."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Edge sanded, inked in tonal edge colour and wax-burnished; footbed cleaned; band creamed."
+    }
+  ],
+  "pom": [
+    {
+      "code": "SL",
+      "name": "Sole length",
+      "how": "Heel back to toe tip along the bottom of the sole",
+      "base": 26.0,
+      "tol": 0.2,
+      "grade": 0.67
+    },
+    {
+      "code": "SW",
+      "name": "Sole width at ball",
+      "how": "Straight across the widest part of the forepart",
+      "base": 9.2,
+      "tol": 0.2,
+      "grade": 0.2
+    },
+    {
+      "code": "HH",
+      "name": "Heel height",
+      "how": "Floor to top of footbed at the heel centre",
+      "base": 1.5,
+      "tol": 0.15,
+      "grade": 0
+    },
+    {
+      "code": "BD",
+      "name": "Band width",
+      "how": "Front edge to back edge of the band, along the centre of the foot",
+      "base": 7.5,
+      "tol": 0.2,
+      "grade": 0.15
+    },
+    {
+      "code": "BP",
+      "name": "Band position",
+      "how": "Heel back to the back edge of the band, along the footbed",
+      "base": 13.0,
+      "tol": 0.3,
+      "grade": 0.4
+    },
+    {
+      "code": "BH",
+      "name": "Band height at instep",
+      "how": "Footbed to the inside of the band at its highest point",
+      "base": 5.0,
+      "tol": 0.2,
+      "grade": 0.1
+    },
+    {
+      "code": "ST",
+      "name": "Sole stack at forepart",
+      "how": "Floor to top of footbed at the ball",
+      "base": 0.9,
+      "tol": 0.1,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "band",
+      "label": "Band style",
+      "default": "wide",
+      "choices": [
+        {
+          "id": "wide",
+          "label": "Single wide band (base)"
+        },
+        {
+          "id": "double",
+          "label": "Two 3 cm bands",
+          "instructions": "Cut two 3 cm turned-edge bands with a 2.5 cm gap; set the rear band 1 cm further back; each band lasted separately.",
+          "pom_delta": {
+            "BD": -4.5,
+            "BP": -1.0
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 25
+        },
+        {
+          "id": "crossover",
+          "label": "Crossover bands",
+          "instructions": "Two 3.5 cm bands crossing over the instep, the medial band passing through a turned slot in the lateral band.",
+          "pom_delta": {
+            "BD": -4.0
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 45
+        }
+      ]
+    },
+    {
+      "id": "footbed",
+      "label": "Footbed",
+      "default": "flat",
+      "choices": [
+        {
+          "id": "flat",
+          "label": "Lightly cupped leather footbed (base)"
+        },
+        {
+          "id": "contoured",
+          "label": "Moulded contoured footbed",
+          "instructions": "Replace insole board and cork-latex sheet with a moulded cork-latex footbed shaped from the client's foot tracing and arch height; cover in the same veg-tan leather.",
+          "pom_delta": {
+            "ST": 0.5,
+            "HH": 0.8
+          },
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            8,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sole",
+      "label": "Outsole",
+      "default": "leather",
+      "choices": [
+        {
+          "id": "leather",
+          "label": "Leather outsole (base)"
+        },
+        {
+          "id": "rubber",
+          "label": "Thin rubber sole",
+          "instructions": "Replace leather outsole with a 5 mm rubber sheet sole; edge inked to match; better on wet stone; costs about the same or slightly less than leather."
+        },
+        {
+          "id": "crepe",
+          "label": "Natural crepe sole",
+          "instructions": "8 mm natural crepe outsole, edge left natural; adds cushion and 3 mm height.",
+          "pom_delta": {
+            "ST": 0.3,
+            "HH": 0.3
+          },
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Band tension",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "snug",
+          "label": "Snug (narrow, low instep)",
+          "instructions": "Reduce band girth 4 mm on the last.",
+          "pom_delta": {
+            "BH": -0.3
+          }
+        },
+        {
+          "id": "standard",
+          "label": "Standard"
+        },
+        {
+          "id": "roomy",
+          "label": "Roomy (high instep or swelling in heat)",
+          "instructions": "Add 5 mm to band girth; set band 0.5 cm further forward.",
+          "pom_delta": {
+            "BH": 0.4,
+            "BP": 0.5
+          }
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black calf",
+    "Tan calf",
+    "Bone calf",
+    "Chocolate suede",
+    "Pale gold metallic kid"
+  ],
+  "mtm_measurements": [
+    "Foot length, standing, both feet (heel to longest toe)",
+    "Ball girth round 1st and 5th metatarsal heads, both feet",
+    "Ball width straight across the joints, standing",
+    "Instep girth and waist girth",
+    "Foot tracing standing, with toe shape and longest toe marked",
+    "Usual size in a well-fitting shoe of the same type, and brand/last if known",
+    "Any bunion, hammer toe, orthotic or left/right difference",
+    "Instep height at the band position, standing",
+    "Arch height (if a contoured footbed is chosen)"
+  ],
+  "labour_minutes": [
+    150,
+    240
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Straightforward for a sandal maker; band tension is set on a fitting with the client standing. A contoured footbed needs a foot tracing and arch measurement or a foam impression."
+    },
+    "mtm_factory": {
+      "notes": "Graded band patterns with three tension settings cover most clients; footbed from stock sizes unless the contoured option is chosen."
+    },
+    "bulk_factory": {
+      "notes": "Simple and fast to produce. Main reject causes are uneven band edges and glue marks at the band ends.",
+      "moq": [
+        60,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Band centred on the footbed, both bands of the pair at the same position within 0.2 cm",
+    "Turned edges even, stitch margin 2 mm, no wrinkles at the band ends",
+    "No lifting at the band ends under the footbed after a 50-step wear test",
+    "Sole stack edge flat and continuous, one tonal colour, no gaps between layers",
+    "Footbed edge stitching even and 3 mm from the edge",
+    "Pair matches in colour, grain and dimensions within POM tolerances"
+  ],
+  "care": "Wipe the footbed with a barely damp cloth and let it air dry away from heat; condition the band; avoid soaking the leather sole; resole when the heel lift wears.",
+  "labels": "Private label and size blind-embossed on the heel of the footbed; materials and country of origin stamped on the outsole waist where required.",
+  "packaging": "Each sandal in a cotton dust bag, paper between band and footbed, in a box.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Plain single-band slide is a generic form. No cut-out letter or H-shaped band, no buckled two-strap cork-footbed look, no logo hardware or embossed monogram on the band; the band is a plain turned-edge strip."
+  },
+  "open_questions": [
+    "Leather sole versus rubber sole for the client's use (city pavements, poolside, travel)."
+  ]
+}

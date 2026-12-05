@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { extname, join } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 let chromium;
@@ -23,7 +23,9 @@ if (!chromium) { console.log("skipped: playwright not installed"); process.exit(
 const types = { ".html": "text/html", ".mjs": "text/javascript", ".json": "application/json" };
 const server = createServer(async (req, res) => {
   try {
-    const p = join(root, decodeURIComponent(req.url.split("?")[0]));
+    // Serve only files inside the venture folder: a ../ or absolute request path is a 404.
+    const p = resolve(root, "." + decodeURIComponent(req.url.split("?")[0]));
+    if (!p.startsWith(resolve(root) + sep)) throw new Error("outside root");
     const body = await readFile(p);
     res.writeHead(200, { "content-type": types[extname(p)] || "text/plain" }).end(body);
   } catch { res.writeHead(404).end(); }
@@ -46,7 +48,11 @@ for (const id of ["blackouts", "timeLimits", "grounds"]) await page.fill("#" + i
 await page.fill("#teams", "Aces\nBlockers\nChamps");
 await page.fill("#results", "Aces 3 - 2 Blockers\nAces 3 - 0 Champs");
 const pts = async () => {
+  // Empty the old table first: the rebuild is asynchronous, and reading while the previous table is
+  // still shown gave the last build's numbers (every reading one step behind, 2026-11-20).
+  await page.evaluate(() => { document.querySelector("#standings tbody").innerHTML = ""; });
   await page.click("#build");
+  await page.waitForSelector("#standings tbody tr", { timeout: 5000 });
   await page.waitForSelector("#standings-wrap:not([hidden])", { timeout: 5000 }).catch(async () => { throw new Error("no standings: " + (await page.locator("#form-status").textContent())); });
   const rows = await page.locator("#standings tbody tr").all();
   const out = {};

@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKmzxUpznyAez1Zu3Cr",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T16:18:23Z",
+  "ended": "2026-12-01T16:22:28Z",
+  "wall_minutes": 4.24,
+  "tokens_in": 3546941,
+  "tokens_out": 15468,
+  "cost_usd": 1.5898,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21105",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Ran `git stash` to build the before copy while typecheck ran in the background; re-ran typecheck afterwards to rule out a mixed tree (clean both times)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "For 'seller-books-route' it reported #20954 as 'landed' because that PR's title carried a [seller-books-route-chunks] tag although its work was the OCR cache; I had to read the history doc to learn route chunks were already checked (nothing to take). A claimed-but-repurposed slug reads like done work."
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 4 does not say which bets already had a route-closure pass; a one-line index (or grep hint over docs/history/*route*) would have saved the seller-books detour."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post: a 27 kB bundle trim on one signed-in page is not news to a reader, and posts now go to customer/SEO pages (goals.md pivot point 13); the history doc carries the finding.",
+      "did": "history doc only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/payapps-timesheets-zod-perf-2026-12-01.md"
+  ],
+  "goal": null,
+  "notes": "Metric: gzip -9 bytes of the /orgs/$orgId/timesheets lazy route plus its static import closure (platform/perf/route-closure.mjs on dist/client/assets after pnpm build). Before 151,846 (origin/main 9ec206645), after 124,664 (-27,182, -18%); certified-payroll 211,804 -> 210,687; total JS 566,888 -> 565,712. Same tool, same machine, both builds. No browser timing (page needs sign-in). Checks: pnpm typecheck clean; biome check clean on 4 files; test:unit 219 files / 2,236 pass; test:worker 125 files / 782 pass. Security queue: 12 alerts, all claimed (exit 3). IDEAS inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "52dd9cb5-55bd-583a-8528-a44304f137d2",
+    "transcripts": 1,
+    "first": "2026-12-01T16:18:23Z",
+    "last": "2026-12-01T16:22:37Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 83,
+        "output": 15468,
+        "thinking": 2856,
+        "cache_read": 3473689,
+        "cache_write_5m": 0,
+        "cache_write_1h": 73169,
+        "api_equivalent_usd": 1.5898,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 83,
+      "output": 15468,
+      "thinking": 2856,
+      "cache_read": 3473689,
+      "cache_write_5m": 0,
+      "cache_write_1h": 73169,
+      "api_equivalent_usd": 1.5898,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 44,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.24,
+      "active_minutes": 4.24,
+      "model_minutes": 2.26,
+      "tool_minutes": 1.98,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "senior frontend engineer: find the chunk, move helpers, test, write up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 125.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -151,6 +151,19 @@ test("a DXF floor plan goes straight to a takeoff, or to plan JSON with --plan-o
   assert.equal(run(["house.dxf"], g(0, "EOF")).code, 2);
 });
 
+test("--stack takes a drawing as a floor, as the first file does, and a missing file stops it", () => {
+  const g = (c, v) => `${c}\n${v}\n`;
+  const L = (l, a, b, c, d) => g(0, "LINE") + g(8, l) + g(10, a) + g(20, b) + g(11, c) + g(21, d);
+  const box = (w, d) => g(0, "SECTION") + g(2, "ENTITIES") + L("WALL", 0, 0, w, 0) + L("WALL", w, 0, w, d) + L("WALL", w, d, 0, d) + L("WALL", 0, d, 0, 0) + g(0, "ENDSEC");
+  const files = { "a.dxf": box(480, 336), "b.dxf": box(360, 240) };
+  const rd = (p) => { if (!(p in files)) throw new Error(`no file ${p}`); return files[p]; };
+  const r = main(["a.dxf", "--stack=b.dxf"], rd);
+  assert.equal(r.code, 0);
+  assert.match(r.out, /Stacked 2 floors into one order \(a: 4 walls, b: 4 walls\)/);
+  assert.match(r.out, /8 walls/);
+  assert.equal(main(["a.dxf", "--stack=missing.dxf"], rd).code, 2);
+});
+
 test("--wall-layer reads a drawing whose layers are not named like wall", () => {
   const g = (c, v) => `${c}\n${v}\n`;
   const L = (l, a, b, c, d) => g(0, "LINE") + g(8, l) + g(10, a) + g(20, b) + g(11, c) + g(21, d);
@@ -342,7 +355,7 @@ test("a mistyped --rim-lap, --panel-max or --sheathing-psf is refused, not ignor
     assert.match(r.out, /is not a /, bad);
   }
   assert.equal(run(["plan.json", "--panel-max=12ft", "--panel-order"], ex).code, 0);
-  assert.equal(run(["plan.json", "--sheathing", "--sheathing-psf=2.5", "--rim-lap=9.25in"], ex).code, 0);
+  assert.equal(run(["plan.json", "--sheathing", "--panel-max=12ft", "--sheathing-psf=2.5", "--rim-lap=9.25in"], ex).code, 0);
 });
 
 test("--panel-max under 6 in or over 100 ft is refused with a reason", () => {
@@ -428,6 +441,12 @@ test("--orders prints order-by dates and flags late items against a given day", 
   assert.match(run(["plan.json", "--orders", "--csv"], plan).out, /^order_by,item/);
   const bad = run(["plan.json", "--orders"], { ...plan, schedule: { ...plan.schedule, orders: undefined } });
   assert.equal(bad.code, 1);
+  // the schedule's own reason is shown, not only "has problems"
+  const none = run(["plan.json", "--orders"], samplePlan());
+  assert.equal(none.code, 1);
+  assert.match(none.out, /must be an object with `activities`/);
+  const neg = run(["plan.json", "--orders"], { ...plan, schedule: { ...plan.schedule, activities: [{ id: "a", name: "Slab", days: -1 }] } });
+  assert.match(neg.out, /a: days must be zero or more/);
 });
 
 test("--json: a refusal prints {ok:false, errors} on stdout, keeps the exit code and the text on stderr", async () => {
@@ -490,4 +509,106 @@ test("--paver adds the paver takeoff from the plan's paver object", () => {
   const bad = main(["p.json", "--paver"], () => JSON.stringify({ ...samplePlan(), paver: { areas: [] } }));
   assert.equal(bad.code, 1);
   assert.match(bad.out, /pavers have problems/i);
+});
+
+test("--skip-refused frames the good walls and lists the refused one", () => {
+  const plan = samplePlan();
+  plan.walls = [
+    { id: "Good", length: 192, stud: "2x4", openings: [] },
+    { id: "Bad", length: 120, stud: "2x4", openings: [{ kind: "door", label: "D", offset: 0, width: 36, height: 82.5, header: "2x6" }] },
+  ];
+  const read = () => JSON.stringify(plan);
+  const stop = main(["plan.json"], read);
+  assert.equal(stop.code, 1);
+  const r = main(["plan.json", "--skip-refused"], read);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /SKIPPED 1 WALL/);
+  assert.match(r.out, /Wall Bad: .*king studs/);
+  assert.doesNotMatch(r.out, /Wall Good: /);
+  plan.walls = [plan.walls[1]];
+  const all = main(["plan.json", "--skip-refused"], read);
+  assert.equal(all.code, 1);
+  assert.match(all.out, /Every wall was refused/);
+});
+
+test("--skip-refused does not refuse a wall only because the wall it tees into was skipped", () => {
+  const plan = samplePlan();
+  plan.walls = [
+    { id: "Through", length: 192, stud: "2x4", tees: [96], openings: [{ kind: "door", label: "D", offset: 0, width: 36, height: 82.5, header: "2x6" }] },
+    { id: "Stub", length: 96, stud: "2x4", tee: { wall: "Through", at: 96 }, openings: [] },
+  ];
+  const r = main(["plan.json", "--skip-refused"], () => JSON.stringify(plan));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /SKIPPED 1 WALL/);
+  assert.match(r.out, /Wall Stub: its tee lap onto skipped wall Through was dropped/);
+  assert.doesNotMatch(r.out, /- Wall Stub: /);
+});
+
+test("--shallow-headers swaps a header too deep for the plates and notes it", () => {
+  const plan = samplePlan();
+  plan.walls = [{ id: "Tall", length: 192, stud: "2x4", openings: [{ kind: "door", label: "D", offset: 48, width: 36, height: 85.5, headerHeight: 85.5, header: "2x10" }] }];
+  const read = () => JSON.stringify(plan);
+  const stop = main(["plan.json"], read);
+  assert.equal(stop.code, 1);
+  assert.match(stop.out, /too tall/);
+  const r = main(["plan.json", "--shallow-headers"], read);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /Note: Wall Tall, D: 2x10 header is .* too deep .* 2x\d+ \(/);
+  const none = main(["plan.json", "--shallow-headers"], () => JSON.stringify({ ...plan, walls: [{ ...plan.walls[0], openings: [{ ...plan.walls[0].openings[0], headerHeight: 91, height: 91 }] }] }));
+  assert.equal(none.code, 1);
+  assert.match(none.out, /nothing on the lumber list fits|too tall/);
+  const trimmed = main(["plan.json", "--shallow-headers", "--trim-openings"], () => JSON.stringify({ ...plan, walls: [{ ...plan.walls[0], openings: [{ ...plan.walls[0].openings[0], headerHeight: 91, height: 91 }] }] }));
+  assert.equal(trimmed.code, 0, trimmed.out);
+  assert.match(trimmed.out, /Note: Wall Tall, D: the opening is .* in taller than the room/);
+});
+
+test("--trim-openings lowers a door sitting on a threshold to the floor and leaves a raised one refused", () => {
+  const plan = samplePlan();
+  plan.walls = [{ id: "Tall", length: 192, stud: "2x4", openings: [{ kind: "door", label: "D", offset: 48, width: 36, height: 80, headerHeight: 80, header: "2x6" }] }];
+  const door = plan.walls[0].openings[0];
+  const withDoor = (o) => () => JSON.stringify({ ...plan, walls: [{ ...plan.walls[0], openings: [{ ...door, ...o }] }] });
+  const h = 82;
+  const low = main(["plan.json", "--shallow-headers", "--trim-openings"], withDoor({ headerHeight: h, height: h - 1.5 - 1.625 }));
+  assert.equal(low.code, 0, low.out);
+  assert.match(low.out, /door bottom is 1\.63 in above the floor/);
+  const raised = main(["plan.json", "--shallow-headers", "--trim-openings"], withDoor({ headerHeight: h, height: h - 1.5 - 39 }));
+  assert.equal(raised.code, 1);
+  assert.match(raised.out, /should reach the floor/);
+});
+
+test("--doors-to-floor frames a raised door down to the floor, keeping the leaf, and notes it", () => {
+  const plan = samplePlan();
+  plan.walls = [{ id: "Tall", length: 192, stud: "2x4", openings: [{ kind: "door", label: "D", offset: 48, width: 36, height: 80, headerHeight: 80 + 1.5 + 39, header: "2x6" }] }];
+  const read = () => JSON.stringify(plan);
+  const off = main(["plan.json", "--skip-refused"], read);
+  assert.match(off.out, /should reach the floor/);
+  const on = main(["plan.json", "--doors-to-floor"], read);
+  assert.equal(on.code, 0, on.out);
+  assert.match(on.out, /door bottom is 39\.00 in above the floor/);
+});
+
+test("--whole-house equals the four flags it stands for", () => {
+  const plan = samplePlan();
+  plan.walls = [
+    { id: "Good", length: 192, stud: "2x4", openings: [] },
+    { id: "Bad", length: 120, stud: "2x4", openings: [{ kind: "door", label: "D", offset: 0, width: 36, height: 82.5, header: "2x6" }] },
+  ];
+  const read = () => JSON.stringify(plan);
+  const a = main(["plan.json", "--whole-house"], read);
+  const b = main(["plan.json", "--skip-refused", "--doors-to-floor", "--shallow-headers", "--trim-openings"], read);
+  assert.equal(a.code, b.code);
+  assert.equal(a.out, b.out);
+  assert.match(a.out, /SKIPPED 1 WALL/);
+});
+
+test("--fixed-plan prints the plan after --skip-refused, without the refused wall, and stops", () => {
+  const plan = samplePlan();
+  plan.walls = [
+    { id: "Good", length: 192, stud: "2x4", openings: [] },
+    { id: "Bad", length: 120, stud: "2x4", openings: [{ kind: "door", label: "D", offset: 0, width: 36, height: 82.5, header: "2x6" }] },
+  ];
+  const r = main(["plan.json", "--skip-refused", "--fixed-plan"], () => JSON.stringify(plan));
+  assert.equal(r.code, 0, r.out);
+  const out = JSON.parse(r.out);
+  assert.deepEqual(out.walls.map((w) => w.id), ["Good"]);
 });

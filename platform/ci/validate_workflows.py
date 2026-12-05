@@ -29,7 +29,7 @@ about, one paragraph above where it is described):
 4. A `name:` unique across the repository. GitHub groups the PR checks list by
    workflow name, not by filename, so two files sharing a name produce two
    identically-labelled rows with no way to tell which is which without
-   opening each one -- the exact anti-pattern `conflict-markers-ci.yml` and
+   opening each one -- the exact anti-pattern `priv-conflict-markers-ci.yml` and
    `duplicate-symbols-ci.yml` were each named to avoid (their own headers say
    so: "a red result should name its own cause without opening it"). Found by
    this check itself: `print-atelier-ci.yml`, `quick-pick-survey-ci.yml` and
@@ -41,7 +41,7 @@ about, one paragraph above where it is described):
    so such a reference resolves to the empty string forever -- and does it
    silently, because a job skipped by a false `if:` is a *successful* run. This
    is the one invariant here written from a bug that shipped:
-   `portfolio-pages.yml` gated the entire Pages deploy on
+   `priv-portfolio-pages.yml` gated the entire Pages deploy on
    `vars.GITHUB_PAGES_ENABLED`, so the "one owner flip" that the decision
    queue, `portfolio/DIRECTION.md` and `platform/pages/README.md` all pointed
    at could never have published a page. Nothing was red; it was found by
@@ -104,6 +104,14 @@ about, one paragraph above where it is described):
        concurrency:
          group: ${{ github.workflow }}-${{ github.ref }}
          cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+10. No `run:` step pipes `curl` or `wget` straight into a shell or
+    interpreter (`bash`, `sh`, `python`, `python3`, `ruby`, `perl`). That is
+    the curl-pipe-to-shell shape: whatever the server sends is what runs, and the
+    full-repo scan reports it as a high-severity alert
+    (`gha-curl-pipe-shell`; alerts #1555-#1560, 2026-11-30, all on the OIDC
+    token fetch in the priv-aws-*/priv-cutover workflows). Fetch into a
+    variable or file first, then parse or verify it in a second command.
 
 Usage: python3 platform/ci/validate_workflows.py
 """
@@ -244,6 +252,25 @@ def check(path, errors):
             f"(e.g. `{expr.split('.', 1)[0]}.{expr.split('_', 1)[1]}`)"
         )
 
+    for job, step in curl_piped_to_interpreter(data):
+        err(
+            f"job `{job}` step `{step}` pipes `curl`/`wget` output straight into "
+            "a shell or interpreter (the curl-pipe-to-shell pattern): a compromised "
+            "or hijacked server then runs code on the runner. Download into a "
+            "variable or file first, then parse or verify it in a second command "
+            "(store the response with `resp=$(...)`, then feed `$resp` to the parser)."
+        )
+
+    for job, step, missing in sparse_missing_files(data):
+        err(
+            f"job `{job}` step `{step}` reads `{missing}`, which the job's "
+            "sparse checkout does not include, so the step fails with \"No such "
+            "file\" on every run (the adversarial-gate verdict job after PR "
+            "#21211: its PyYAML lock sat outside `.github` and `platform/ci`, and "
+            "every PR's required gate failed). Add the file's directory to "
+            "`sparse-checkout:`."
+        )
+
     for job, step in unguarded_shallow_fetches(data):
         err(
             f"job `{job}` step `{step}` runs `git fetch --depth=...` without first "
@@ -329,6 +356,112 @@ def unguarded_shallow_fetches(data):
     return found
 
 
+# `curl`/`wget` whose output is piped (a single `|`, not `||`) into a shell or
+# interpreter, on one logical line. Mirrors the registry rule
+# yaml.github-actions.security.gha-curl-pipe-shell.
+_CURL_PIPE_SHELL = re.compile(
+    r"\b(?:curl|wget)\b[^\n]*?(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?:bash|sh|python3?|ruby|perl)\b"
+)
+
+
+# Repo files a `run:` step reads by name: `pip install -r FILE` and
+# `python3 [-I] FILE.py`. Only these two, since a guess at any other word
+# would flag paths that are output, not input.
+_READS_FILE = re.compile(
+    r"(?:(?:^|\s)(?:-r|--requirement)\s+|\bpython3?(?:\s+-[A-Za-z]+)*\s+)"
+    r"([A-Za-z0-9_./-]+)"
+)
+
+
+def _sparse_dirs(step):
+    """The cone-mode directories a root `actions/checkout` step keeps, or None."""
+    uses = step.get("uses")
+    if not (isinstance(uses, str) and uses.startswith("actions/checkout@")):
+        return None
+    opts = step.get("with") or {}
+    if not isinstance(opts, dict) or opts.get("path"):
+        return None
+    sparse = opts.get("sparse-checkout")
+    if not isinstance(sparse, str) or not sparse.strip():
+        return None
+    if str(opts.get("sparse-checkout-cone-mode", True)).lower() == "false":
+        return None
+    return [line.strip().strip("/") for line in sparse.splitlines() if line.strip()]
+
+
+def _default_workdir(node):
+    defaults = node.get("defaults")
+    run = defaults.get("run") if isinstance(defaults, dict) else None
+    return isinstance(run, dict) and bool(run.get("working-directory"))
+
+
+def sparse_missing_files(data):
+    """Every `(job, step, path)` where a step reads a repo file its sparse checkout leaves out.
+
+    Only jobs with exactly one checkout, at the workspace root, in cone mode,
+    and only steps with no `working-directory` (theirs, the job's or the
+    workflow's `defaults.run`). Cone mode always keeps the
+    root's own files, so a path without a `/` is never flagged.
+    """
+    found = []
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict):
+        return found
+    if _default_workdir(data):
+        return found
+    for job_name, body in jobs.items():
+        if not isinstance(body, dict) or not isinstance(body.get("steps"), list):
+            continue
+        if _default_workdir(body):
+            continue
+        steps = [s for s in body["steps"] if isinstance(s, dict)]
+        checkouts = [s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@")]
+        if len(checkouts) != 1:
+            continue
+        dirs = _sparse_dirs(checkouts[0])
+        if dirs is None:
+            continue
+        after = steps[steps.index(checkouts[0]) + 1:]
+        for index, step in enumerate(after):
+            run = step.get("run")
+            if not isinstance(run, str) or step.get("working-directory"):
+                continue
+            for match in _READS_FILE.finditer(re.sub(r"\\\n\s*", " ", run)):
+                path = match.group(1).removeprefix("./")
+                if "/" not in path or path.startswith(("/", "-")):
+                    continue
+                if not any(path == d or path.startswith(d + "/") for d in dirs):
+                    found.append((job_name, step.get("name") or f"#{index + 1}", path))
+    return found
+
+
+def curl_piped_to_interpreter(data):
+    """Every `(job, step)` whose `run:` pipes curl/wget into a shell or interpreter.
+
+    Backslash continuations are joined first, so a command split over two
+    lines (as the OIDC token fetches were) is read as the one line it is.
+    """
+    found = []
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict):
+        return found
+    for job_name, body in jobs.items():
+        if not isinstance(body, dict):
+            continue
+        steps = body.get("steps")
+        if not isinstance(steps, list):
+            continue
+        for index, step in enumerate(steps):
+            if not isinstance(step, dict):
+                continue
+            run = step.get("run")
+            if not isinstance(run, str):
+                continue
+            if _CURL_PIPE_SHELL.search(re.sub(r"\\\n\s*", " ", run)):
+                found.append((job_name, step.get("name") or f"#{index + 1}"))
+    return found
+
+
 # `${{ ... }}` expression bodies, wherever they appear in a scalar.
 _EXPRESSION = re.compile(r"\$\{\{(.*?)\}\}", re.S)
 
@@ -349,7 +482,7 @@ def reserved_github_refs(node):
     expression resolves to the empty string, so a gate like
     `if: vars.GITHUB_X == 'true'` is simply always false.
 
-    That is not hypothetical here. `portfolio-pages.yml` gated the whole Pages
+    That is not hypothetical here. `priv-portfolio-pages.yml` gated the whole Pages
     deploy on `vars.GITHUB_PAGES_ENABLED`, and the "one owner flip" that the
     decision queue, `portfolio/DIRECTION.md` and `platform/pages/README.md` all
     pointed at could never have published anything. It was found by reading the

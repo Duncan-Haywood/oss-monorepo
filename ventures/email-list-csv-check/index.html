@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -55,12 +55,14 @@
     .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: end; }
     .plat td, .plat th { font-size: .9rem; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">EMAIL LIST CSV CHECK · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Is my email list safe to import?</h1>
-    <p>Paste or drop your <strong>contact list CSV</strong> and see every problem <strong>with its line number</strong> before it goes into Mailchimp, HubSpot, Klaviyo, Brevo or Constant Contact: <strong>invalid and duplicate emails</strong>, domain typos like <code>gmial.com</code> and <code>.con</code>, <strong>role</strong> and <strong>disposable</strong> addresses, phone numbers Excel turned into <code>5.56E+09</code>, ZIP codes that lost their zero, garbled accents, and headings the platform will not recognise. Then download a <strong>safe-fixes copy</strong> and a separate <strong>rejected rows</strong> file.</p>
+    <p class="lede">Paste or drop your <strong>contact list CSV</strong> and see every problem <strong>with its line number</strong> before it goes into Mailchimp, HubSpot, Klaviyo, Brevo or Constant Contact. Then download a <strong>safe-fixes copy</strong> and a separate <strong>rejected rows</strong> file.</p>
+    <details class="hero-more"><summary>What it checks</summary><p>It flags <strong>invalid and duplicate emails</strong>, domain typos like <code>gmial.com</code> and <code>.con</code>, <strong>role</strong> and <strong>disposable</strong> addresses, phone numbers Excel turned into <code>5.56E+09</code>, ZIP codes that lost their zero, garbled accents, and headings the platform will not recognise.</p></details>
     <p class="note">The list is read in this browser tab and never leaves your device. Independent of every email platform named here. Heading names are read from memory of each platform's public import help; no import was tried when this was built.</p>
   </header>
 <main>
@@ -110,7 +112,7 @@
     <h2>What it checks, and what it leaves out</h2>
     <ul>
       <li><strong>Email syntax:</strong> missing or doubled @, spaces, "Name &lt;address&gt;" form, several addresses in one cell, bad characters, a domain with no dot or an impossible ending. Blank emails and stray whitespace are listed too.</li>
-      <li><strong>Duplicates:</strong> the same address ignoring capitals is a duplicate. Gmail ignores dots and "+" tags, and a few other providers ignore "+" tags, so those are flagged as <em>likely</em> duplicates for you to review, never removed for you.</li>
+      <li><strong>Duplicates:</strong> the same address ignoring capitals is a duplicate. Gmail ignores dots and "+" tags, and a few other providers ignore "+" tags, so those are flagged as <em>likely</em> duplicates for you to review, never removed for you. To find the same person under different emails or spellings (Bob and Robert, a typo in the surname, the same phone), use the <a href="../fuzzy-dedupe/">fuzzy duplicate finder</a>.</li>
       <li><strong>Typos:</strong> common misspellings of gmail, hotmail, yahoo, outlook, icloud and similar, and endings like .con, .coom and .cmo, each with a suggested fix.</li>
       <li><strong>Role and disposable addresses:</strong> info@, admin@, support@, sales@, noreply@ and similar; and a small built-in list of throwaway-inbox domains (it is short and will miss many).</li>
       <li><strong>Placeholders and wrapped addresses:</strong> test@test.com, none@none.com and similar fillers are flagged; <code>mailto:</code>, <code>Name &lt;a@b.com&gt;</code>, quotes and trailing punctuation are stripped by the safe-fixes copy instead of rejecting the row, and internationalised domains are written in punycode.</li>
@@ -147,7 +149,7 @@
     <p>Everything runs in your browser. Your list is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_checked</code>, <code>example_loaded</code>, <code>fixes_applied</code>, <code>rejected_downloaded</code>, <code>suppression_used</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button> <a id="share-usage" href="#" rel="noopener" hidden>Share my anonymous counts (opens a prefilled GitHub issue; nothing is sent until you submit it)</a></p>
     <p>Related tools: the <a href="../mailchimp-audience-csv-check/">Mailchimp audience CSV check</a> prepares the same list for Mailchimp, the <a href="../gbp-bulk-location-check/">Google Business Profile bulk-location check</a> does the same for a multi-location spreadsheet, the <a href="../email-auth-check/">email auth check</a> looks at the SPF, DKIM and DMARC records that decide whether your sending domain's mail is trusted, the <a href="../substack-subscriber-export-analyzer/">Substack subscriber export analyzer</a> reads a subscriber export for churn and growth, the <a href="../email-api-pricing-calculator/">email API pricing calculator</a> prices the sending side, the <a href="../xero-invoice-csv-check/">Xero invoice CSV check</a> does the same pre-flight for invoice import files, and the <a href="../hubspot-contacts-csv-check/">HubSpot contacts CSV check</a> covers a contacts or companies list going into HubSpot, and the <a href="../ics-calendar-check/">ICS calendar check</a> finds why a calendar file will not import.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -179,7 +181,7 @@
       const s = r.summary, c = s.counts;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${s.rows} row${s.rows === 1 ? "" : "s"}, ${s.columns} columns${s.emailColumn ? `, email column "${esc(s.emailColumn)}"` : ""}<br>${c.valid || 0} well-formed · ${c.invalid || 0} invalid · ${c.blank || 0} blank · ${c.duplicates || 0} duplicate · ${c.aliasDuplicates || 0} likely duplicate · ${c.typos || 0} typo domain · ${c.roles || 0} role · ${c.disposable || 0} disposable · ${c.placeholders || 0} placeholder${s.suppressionLoaded ? ` · ${c.suppressed || 0} on your do-not-email list` : ""}`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       $("#platforms").innerHTML = s.platforms.map((p) => `<tr><td>${esc(p.name)}</td><td><code>${esc(p.emailHeader)}</code></td><td>${p.emailExact ? "matches" : p.emailFound ? "found under another name" : "no email column found"}</td><td>${p.renames.filter((x) => x.concept !== "email").map((x) => `${esc(x.from)} → ${esc(x.to)}`).join(", ") || "none"}</td></tr>`).join("");
       fix = repair(text, { platform, fixTypos: $("#fixtypos").checked, suppress: suppressText });
       $("#fix-box").hidden = false;

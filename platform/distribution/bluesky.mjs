@@ -17,16 +17,31 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tagUrl } from './attribution.mjs';
+import { readVenturePage } from './venture-page.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
-export const BASE_URL = 'https://duncan-haywood.github.io/oss-monorepo/';
+// The served catalogue (CLAUDE.md, "Hosting": Cloudflare since 2026-10-30; the
+// github.io address only redirects). Package metadata published to npm, PyPI and
+// the stores cannot be edited without a new version, so it must carry this host.
+export const BASE_URL = 'https://marisstella.app/';
+// The GitHub owner, for reverse-DNS ids (io.github.<owner>.*) and publisher
+// fields. Kept apart from the site host so moving the site never renames a
+// published app id.
+export const PUBLISHER = 'duncan-haywood';
 export const WINDOW_DAYS = 3;
 export const MAX_PER_RUN = 3;
 export const MAX_GRAPHEMES = 300;
 const PDS = 'https://bsky.social';
 
-const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'");
+// One pass, so `&amp;lt;` stays the text "&lt;"; numeric references too (a
+// page's `&#x27;` went out literally before 2026-11-16). Unknown names are kept.
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const decode = (s) => s.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, ref) => {
+  if (ref[0] !== '#') return NAMED[ref.toLowerCase()] ?? whole;
+  const code = ref[1] === 'x' || ref[1] === 'X' ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10);
+  return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : whole;
+});
 
 /** { title, description } from a page's <title> and meta description, or null. */
 export function readMeta(html) {
@@ -45,7 +60,7 @@ function clip(s, max) {
 /** Post text and link facet for one tool. The text always fits MAX_GRAPHEMES. */
 export function composePost({ title, description }, url) {
   const head = `New free tool: ${title.split(/\s[—–|-]\s/)[0]}`;
-  const tail = `\n\n${url}\n\nFree and open source (MIT). Automated post.`;
+  const tail = `\n\n${url}\n\nFree to use and source available (FSL-1.1-MIT). Automated post.`;
   const room = MAX_GRAPHEMES - graphemes(head).length - graphemes(tail).length - 2;
   const body = room > 20 ? `\n${clip(description.split(/(?<=\.)\s/)[0], room)}` : '';
   const text = clip(head, MAX_GRAPHEMES - graphemes(tail).length) + body + tail;
@@ -98,7 +113,7 @@ async function api(fetchImpl, method, pathname, { token, body, query } = {}) {
 
 export async function run({ env = process.env, fetchImpl = fetch, log = console.log, now = new Date() } = {}) {
   const launched = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'platform/pages/launched.json'), 'utf8')).launched;
-  const readPage = (slug) => fs.readFile(path.join(REPO_ROOT, 'ventures', slug, 'index.html'), 'utf8').catch(() => null);
+  const readPage = (slug) => readVenturePage(fs, REPO_ROOT, slug);
   const today = now.toISOString().slice(0, 10);
   const live = env.DISTRIBUTE_BLUESKY === 'true' && env.BSKY_HANDLE && env.BSKY_APP_PASSWORD;
 

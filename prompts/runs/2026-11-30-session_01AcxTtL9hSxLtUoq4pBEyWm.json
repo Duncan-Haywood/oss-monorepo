@@ -1,0 +1,141 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtL9hSxLtUoq4pBEyWm",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T02:06:45Z",
+  "ended": "2026-11-30T02:15:33Z",
+  "wall_minutes": 10.79,
+  "tokens_in": 8722688,
+  "tokens_out": 31526,
+  "cost_usd": 3.4805,
+  "tool_calls": 72,
+  "task": "siding-lists-vinyl-accessories (bet #6 growth path 'siding lists')",
+  "projects": [
+    "residential-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20545",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets points at bet #5 front-door pages as the start, but every bet has 30-67 front-door PRs since 2026-11-24; a gap search across bet #1's pay-app-guides (125 pages: G702 template, change-order markup, certified payroll, alternatives) found each already covered, which cost about 10 tool calls"
+    },
+    {
+      "file": "docs/posts/2026-11-28-siding-takeoff-lap-board-and-batten-house-wrap-trim-and-flashing.md",
+      "issue": "says the free engine is ventures/wall-framing-takeoff/siding.mjs; that copy is now an older fork of the paid edition's siding.mjs (no gables-from-roof), so it is unclear which one a feature belongs in"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "took bet #6 (not top-ranked) because bet #1 to #5 had no free, ungated Next item and their front doors are saturated; roadmap_claim --bets named bet #6 'siding lists' as the least-worked growth topic",
+      "did": "product depth on the paid residential-takeoff engine",
+      "result": "merged slice, tested"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "no venture-preflight.mjs run: no new pages or venture, only engine fields and one existing page's form",
+      "did": "ran run_venture_tests.py residential-takeoff (1461 pass) and the Chromium click eval",
+      "result": "green"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-siding-takeoff-lap-board-and-batten-house-wrap-trim-and-flashing.md (extended: vinyl accessories section)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (2 claimed). Ideas inbox empty. Verified: node --test siding/materiallist/budget/cli/page 294 pass; run_venture_tests.py residential-takeoff 1461 tests pass, site page checks ok, unwired 88/88; eval-material-list-click.mjs all ok in Chromium; risk_review.py nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "384a7f52-db60-5ebb-b01e-98cd22f54f3c",
+    "transcripts": 1,
+    "first": "2026-11-30T02:06:45Z",
+    "last": "2026-11-30T02:17:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 71,
+        "input": 136,
+        "output": 31526,
+        "thinking": 6435,
+        "cache_read": 8580898,
+        "cache_write_5m": 0,
+        "cache_write_1h": 141654,
+        "api_equivalent_usd": 3.4805,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 71,
+      "input": 136,
+      "output": 31526,
+      "thinking": 6435,
+      "cache_read": 8580898,
+      "cache_write_5m": 0,
+      "cache_write_1h": 141654,
+      "api_equivalent_usd": 3.4805,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 72,
+    "tools": {
+      "Bash": 70,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.79,
+      "active_minutes": 10.79,
+      "model_minutes": 5.8,
+      "tool_minutes": 4.99,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "a developer adding three accessory counts with packing, UI, list/budget wiring, tests and a guide section",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 143.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

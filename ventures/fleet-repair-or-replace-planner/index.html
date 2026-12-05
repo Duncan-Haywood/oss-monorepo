@@ -6,7 +6,7 @@
   <title>Repair or Replace? Work Truck &amp; Equipment Planner for Small Fleets</title>
   <meta name="description" content="Free browser planner for trade and service fleets: cost out repair-versus-replace for every van, truck and machine including the downtime days most owners leave out, then rank which ones to replace against a fixed capital budget. Nothing uploaded.">
   <meta property="og:title" content="Repair or replace your work truck? — free planner, no sign-up">
-  <meta property="og:description" content="The repair invoice is the visible number and usually the smaller one. Price in the days off the road, then see which vehicles and machines actually pay to replace this year — and which fit your budget.">
+  <meta property="og:description" content="Price in the days off the road and see which vehicles and machines pay to replace this year, and which fit your budget.">
   <meta property="og:type" content="website">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">
@@ -41,7 +41,7 @@
     .chosen { font-weight: 800; color: #14452f; }
     .finding { border-bottom: 1px solid #eaefec; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .96rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .96rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fbe4e0; color: #8a2e0c; }
     .pill.medium { background: #fbf0d4; color: #6f540d; }
@@ -61,24 +61,15 @@
     revenue you lost on the days it was off the road</em> — against replacing
     it, then ranks the whole fleet by annual saving per dollar of capital and
     fills the budget you have.</p>
-    <p class="note">The repair invoices are the visible number and usually
-    the smaller one. See <a href="is-it-cheaper-to-repair-or-replace-a-work-truck.html">why
-    downtime decides this</a> for the two-minute version.</p>
     <p class="note">Nothing is uploaded. Your figures are read in this
     browser and never leave your device — see the privacy note in the
     footer. Weighing a lease buyout instead of a cash purchase? The
     <a href="../equipment-lease-buyout-calculator/">equipment lease buyout
     calculator</a> does that one asset in more depth; this page decides
-    which of several assets to act on at all.</p>
-    <p class="note"><a href="./vs-fleet-management-software.html">This planner
-    vs. paid fleet management software</a> — what a per-vehicle monthly
-    subscription tracks that this free worksheet does not, and does.</p>
-    <p class="note"><a href="./vs-spreadsheet.html">This planner vs. a
-    spreadsheet</a> — the two formulas a hand-built version most often gets
-    wrong, and what runs the same way every time here.</p>
-    <p class="note"><a href="./vs-comparing-the-repair-bill-to-a-new-price.html">This
-    planner vs. comparing the repair bill to a new price</a> — what the
-    default comparison leaves out.</p>
+    which of several assets to act on at all. To keep the assets you keep
+    on a preventive schedule, with work orders and a check of whether their
+    breakdowns rise with age, use the free
+    <a href="../maintenance-planner/">maintenance planner</a>.</p>
   </header>
 <main>
 
@@ -145,6 +136,22 @@
     <ul id="assumptions"></ul>
   </section>
 
+  <section class="card related-links" aria-labelledby="related-links">
+    <h2 id="related-links">Related guides and tools</h2>
+    <p class="note">The repair invoices are the visible number and usually
+    the smaller one. See <a href="is-it-cheaper-to-repair-or-replace-a-work-truck.html">why
+    downtime decides this</a> for the two-minute version.</p>
+    <p class="note"><a href="./vs-fleet-management-software.html">This planner
+    vs. paid fleet management software</a> — what a per-vehicle monthly
+    subscription tracks that this free worksheet does not, and does.</p>
+    <p class="note"><a href="./vs-spreadsheet.html">This planner vs. a
+    spreadsheet</a> — the two formulas a hand-built version most often gets
+    wrong, and what runs the same way every time here.</p>
+    <p class="note"><a href="./vs-comparing-the-repair-bill-to-a-new-price.html">This
+    planner vs. comparing the repair bill to a new price</a> — what the
+    default comparison leaves out.</p>
+  </section>
+
   <section class="card">
     <h2>Common questions</h2>
     <h3>Is it cheaper to repair or replace a work truck?</h3>
@@ -165,7 +172,7 @@
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record — nothing you enter is saved anywhere by this tool except in your own browser's local storage.</p>
     <p>Everything runs in your browser. Your figures are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>row_added</code>, <code>row_removed</code>, <code>budget_changed</code>, <code>csv_exported</code>, <code>example_loaded</code>) are counted only in local storage on your device and can be deleted with the button below, which also stops further counting on this device for good — the choice is remembered across visits, not just for this page view. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -222,7 +229,7 @@
     budgetInput.value = loadBudget();
 
     const money = (n) =>
-      n.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+      n.toLocaleString('en-US', { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, (c) =>
@@ -275,7 +282,7 @@
 
       findingsEl.innerHTML = result.findings.map((f) => `
         <div class="finding">
-          <h4><span class="pill ${f.severity}">${f.severity}</span>${escapeHtml(f.title)}</h4>
+          <h3><span class="pill ${f.severity}">${f.severity}</span>${escapeHtml(f.title)}</h3>
           <p>${escapeHtml(f.detail)}</p>
         </div>`).join("");
     }

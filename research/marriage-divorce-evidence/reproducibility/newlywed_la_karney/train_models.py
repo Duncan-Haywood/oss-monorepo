@@ -247,7 +247,8 @@ def main():
     # interrupted run can resume. The CV is deterministic (fixed seeds), so a rerun reproduces them.
     cache = N.RAW / f'cv_cache_r{REPEATS}.npz'
     if cache.exists():
-        z = np.load(cache, allow_pickle=True)
+        # Numeric arrays and a JSON string only: load without pickle so a planted cache cannot run code.
+        z = np.load(cache)
         Hcv = {k: z[f'H_{k}'] for k in KEYS}
         const = z['const']
         chosen = json.loads(str(z['chosen']))
@@ -527,14 +528,14 @@ def main():
     q = lambda c, p: float(np.nanpercentile(d[c], p))
 
     def ifirs(c, what, question):
-        spouse = 'husband' if c.startswith('H_') else 'wife'
+        role = 'husband' if c.startswith('H_') else 'wife'
         return dict(
-            description=(f"{spouse.capitalize()}'s {what}, coded by trained observers with the Iowa Family Interaction Rating Scales (IFIRS, "
+            description=(f"{role.capitalize()}'s {what}, coded by trained observers with the Iowa Family Interaction Rating Scales (IFIRS, "
                          f'1-9 scale), averaged over three videotaped discussions at baseline. Sample range {d[c].min():.2f}-{d[c].max():.2f}, '
                          f'median {d[c].median():.2f}.'),
             measured_by='trained observers (IFIRS), not self-report',
             self_report_proxy=dict(
-                question=question.format(spouse=spouse),
+                question=question.format(spouse=role),
                 answers={'Almost never': round(q(c, 10), 3), 'Rarely': round(q(c, 30), 3), 'Sometimes': round(q(c, 50), 3),
                          'Often': round(q(c, 70), 3), 'Almost always': round(q(c, 90), 3)},
                 mapping='Each answer maps to the sample\'s 10th/30th/50th/70th/90th percentile of the observed code.',

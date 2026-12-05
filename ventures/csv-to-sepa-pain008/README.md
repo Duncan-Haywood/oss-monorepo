@@ -31,15 +31,19 @@ order is name, IBAN, amount, mandate id, mandate date, reference, sequence.
 ## Files
 
 - `index.html`: the tool's page.
-- `calc.mjs`: the logic (`convert`, `checkCreditorId`, `checkIban`, `parseCents`, `buildXml`), kept separate from the page so it can be tested.
+- `calc.mjs`: the logic (`convert`, `targetClosedReason` and `nextTargetDay` for the TARGET closing-day calendar, `checkCreditorId`, `checkIban`, `parseCents`, `buildXml`), kept separate from the page so it can be tested.
 - `usage.mjs`: anonymous, opt-in-only usage counters (off by default; see `portfolio/usage/README.md` in the monorepo).
 - `*.test.mjs`: tests for the logic and the page. When the sibling `sepa-pain001-validator` is present, a test checks that this tool's output passes it.
 
 Sibling: [`csv-to-sepa-pain001`](../csv-to-sepa-pain001/) makes credit transfer files.
 
+## Checked against python-stdnum (2026-11-19)
+
+A BIC whose fifth and sixth letters are not an ISO 3166 country code (or XK) is now an error; before, `TQKJXXLP` passed the shape check. The creditor-identifier check agreed with python-stdnum's `eu.at_02` on all 3,000 cases. Found by the cross-venture identifier oracle, [`platform/ci/id_oracle/`](../../platform/ci/id_oracle/README.md); stdnum is a test-time oracle only, no bank or registry text was read beyond the registry data it carries.
+
 ## License
 
-MIT. See `LICENSE`.
+FSL-1.1-MIT. See `LICENSE`.
 
 ## No warranty
 

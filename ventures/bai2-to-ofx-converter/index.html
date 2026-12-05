@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -138,7 +138,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_validated</code>, <code>example_loaded</code>, <code>csv_downloaded</code>, <code>converted_file_downloaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../bai2-statement-reader/">BAI2 statement reader</a> checks and repairs a BAI2 file without converting it, the <a href="../camt053-to-ofx-converter/">camt.053 and MT940 converter</a> does the same for European statements, the <a href="../ofx-file-check/">OFX file check</a> checks an OFX you already have, and the <a href="../bank-csv-to-qbo-converter/">bank CSV to QBO converter</a> handles a CSV export.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -164,7 +164,7 @@
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       const n = r.summary.transactions;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${lastStatements.length} account${lastStatements.length === 1 ? "" : "s"}, ${n} transaction${n === 1 ? "" : "s"}`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       $("#statements").innerHTML = lastStatements.map((st) => `<tr><td>${esc(mask(st.account))}</td><td>${esc(st.date)}</td><td>${esc(st.currency)}</td><td class="n">${st.opening ? cents(st.opening.amount) : "—"}</td><td class="n">${st.closing ? cents(st.closing.amount) : "—"}</td><td class="n">${st.entries.length}</td></tr>`).join("") || `<tr><td colspan="6">No accounts found.</td></tr>`;
       $("#entries").innerHTML = lastStatements.flatMap((st) => st.entries.map((e) => `<tr><td>${e.line}</td><td>${esc(e.name)}</td><td>${esc(e.bankRef)}</td><td>${esc(e.text)}</td><td class="n">${cents(e.signed)}</td></tr>`)).join("") || `<tr><td colspan="5">No entries.</td></tr>`;
       $("#which").innerHTML = lastStatements.map((st, i) => `<option value="${i}">${esc(mask(st.account))} · ${esc(st.date)} · ${st.entries.length} entries</option>`).join("");
@@ -195,8 +195,10 @@
       const st = lastStatements[Number($("#which").value || 0)];
       if (!st) return;
       const o = { fullAccount: $("#full-accounts").checked, accountType: $("#acct-type").value, dateOrder: $("#date-order").value, bankId: $("#bank-id").value.replace(/\D/g, "") || undefined };
+      let out;
+      try { out = make(st, o); } catch (e) { status.textContent = e.message; return; }
       record("converted_file_downloaded");
-      download(`${st.id.replace(/[^A-Za-z0-9._-]+/g, "_")}.${ext}`, make(st, o), type);
+      download(`${st.id.replace(/[^A-Za-z0-9._-]+/g, "_")}.${ext}`, out, type);
     });
     convert("#dl-ofx", "ofx", toOfx, "application/x-ofx");
     convert("#dl-qbo", "qbo", toOfx, "application/vnd.intu.qbo");

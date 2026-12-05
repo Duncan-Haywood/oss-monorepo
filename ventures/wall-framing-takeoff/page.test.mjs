@@ -1,17 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const page = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 
-for (const name of ["index.html", "how-many-studs-for-a-wall.html", "stair-stringer-calculator.html", "drywall-calculator.html", "schedule-calculator.html", "siding-calculator.html", "insulation-calculator.html", "trim-calculator.html", "roof-calculator.html", "gutter-calculator.html", "flooring-calculator.html", "bid-leveling-calculator.html", "change-order-calculator.html", "ventilation-calculator.html", "stud-drilling-checker.html", "plumbing-calculator.html", "hvac-calculator.html", "walltile-calculator.html", "electrical-calculator.html", "paint-calculator.html", "price-sensitivity-calculator.html", "order-by-date-calculator.html", "fireblock-calculator.html", "nail-calculator.html", "opening-schedule-calculator.html", "floor-calculator.html", "foundation-calculator.html", "cmu-calculator.html", "dormer-calculator.html", "fence-calculator.html", "paver-calculator.html", "retaining-wall-calculator.html", "soffit-fascia-calculator.html", "sheathing-calculator.html"]) {
+// Every page in the folder, not a hand-kept list: the list had drifted to 37
+// of 47 pages by 2026-11-12, so ten pages shipped with nothing checking them.
+// sample-bid-package.html is generated output (a customer proposal), checked by
+// sample-pack.test.mjs against build-sample-pack.mjs, not a site page.
+const PAGES = readdirSync(new URL("./", import.meta.url)).filter((f) => f.endsWith(".html") && f !== "sample-bid-package.html").sort();
+
+for (const name of PAGES) {
   test(`${name} carries the disclaimer, privacy line and sponsor link`, () => {
     const html = page(name);
     assert.match(html, /No warranty/);
     assert.match(html, /not engineering, construction, building-code/i);
-    assert.match(html, /not checked against any span table or code/);
+    assert.match(html, /not checked against any (?:span table or )?code/);
     assert.match(html, /github\.com\/sponsors\/Duncan-Haywood/);
-    assert.match(html, /Not affiliated with any lumberyard/);
+    assert.match(html, /Not affiliated with any (?:lumberyard|ready-mix plant)/);
     assert.match(html, /<html lang="en">/);
     assert.match(html, /<meta name="description" content="[^"]{80,}/);
     assert.match(html, /<link rel="canonical" href="\.\/[\w-]+\.html">/);
@@ -51,13 +57,58 @@ test("every static control has a label, and generated rows label their inputs", 
 
 test("the module script imports only local files, its names exist, and it parses", async () => {
   const html = page("index.html");
-  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./bidletter.mjs", "./bidlevel.mjs", "./bidpackage.mjs", "./budget.mjs", "./checkout.mjs", "./compare.mjs", "./deck.mjs", "./dormer.mjs", "./drawings.mjs", "./drywall.mjs", "./dxf.mjs", "./eaves.mjs", "./engine.mjs", "./fasteners.mjs", "./floor.mjs", "./foundation.mjs", "./gutters.mjs", "./headers.mjs", "./ifcwasm.mjs", "./insulation.mjs", "./licence.mjs", "./openingschedule.mjs", "./panels.mjs", "./pdf.mjs", "./roof.mjs", "./schedule.mjs", "./sensitivity.mjs", "./sheathing.mjs", "./siding.mjs", "./sketch.mjs", "./stairs.mjs", "./stepwall.mjs", "./trim.mjs", "./usage.mjs"]);
+  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./bidletter.mjs", "./bidlevel.mjs", "./bidpackage.mjs", "./budget.mjs", "./compare.mjs", "./engine.mjs", "./headers.mjs", "./ifcwasm.mjs", "./licence.mjs", "./panels.mjs", "./sensitivity.mjs", "./sketch.mjs", "./stepwall.mjs", "./usage.mjs"]);
   const names = html.match(/import \{([^}]+)\} from "\.\/engine\.mjs"/)[1].split(",").map((s) => s.trim());
   const engine = await import("./engine.mjs");
   for (const name of names) assert.ok(name in engine, name);
   const src = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(src.replace(/^\s*import .*$/gm, "")));
   assert.doesNotMatch(page("engine.mjs"), /^\s*import\s/m);
+});
+
+// The DXF reader (dxf.mjs, 46 kB), the sketch-to-plan step that uses it and the
+// schedule solver are not on the first screen's static graph: they load on the
+// file pick, "Use this sketch" and the schedule buttons. This keeps them off it
+// and checks each loaded module has the names the page reads from it.
+test("the DXF reader, sketch-to-plan and schedule modules load on use, not with the page", async () => {
+  const html = page("index.html");
+  const src = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+  const statics = [...src.matchAll(/^\s*import [^;]*from "([^"]+)"/gm)].map((m) => m[1]);
+  for (const m of ["./dxf.mjs", "./schedule.mjs", "./sketchplan.mjs"]) assert.ok(!statics.includes(m), `${m} is a static import`);
+  assert.doesNotMatch(page("sketch.mjs"), /from "\.\/dxf\.mjs"/, "sketch.mjs must not pull the DXF reader onto the page's static graph");
+  const uses = { "./dxf.mjs": ["planFromDxf"], "./schedule.mjs": ["schedule", "scheduleText", "sampleSchedule", "resolveRates"], "./sketchplan.mjs": ["planFromSketch"] };
+  for (const [m, names] of Object.entries(uses)) {
+    assert.ok(src.includes(`await lib("${m}")`), `${m} is not loaded with lib()`);
+    const mod = await import(m);
+    for (const n of names) assert.equal(typeof mod[n], "function", `${m} ${n}`);
+  }
+  assert.equal((src.match(/await lib\("\.\/dxf\.mjs"\); if \(!dx\) return;/g) || []).length, 2);
+});
+
+test("plan-section modules load on the first run that needs them, and bind what they export", async () => {
+  const html = page("index.html");
+  const imports = [...html.match(/const SECTION_IMPORT = \{([\s\S]*?)\n    \};/)[1].matchAll(/(\w+): \(\) => import\("\.\/(\w+)\.mjs"\)/g)].map((m) => [m[1], m[2]]);
+  const binds = Object.fromEntries([...html.match(/const SECTION_BIND = \{([\s\S]*?)\n    \};/)[1].matchAll(/(\w+): \(m\) => \(\{ ([^}]+) \} = m\)/g)].map((m) => [m[1], m[2].split(",").map((x) => x.trim())]));
+  const declared = html.match(/\n    let (sheathe, [^;]+);/)[1].split(",").map((x) => x.trim());
+  assert.equal(imports.length, 14);
+  assert.deepEqual(imports.map(([k]) => k).sort(), Object.keys(binds).sort());
+  assert.deepEqual(Object.values(binds).flat().sort(), [...declared].sort(), "every declared name is bound by exactly one module");
+  const need = html.match(/const need = \[([^\]]+)\]/)[1].match(/"(\w+)"/g).map((x) => x.slice(1, -1));
+  for (const [key, file] of imports) {
+    assert.ok(need.includes(key) || (key === "sheathing" && /if \(\$\("#sheath"\)\.checked\) need\.push\("sheathing"\)/.test(html)), `needSections asks for ${key}`);
+    assert.doesNotMatch(html, new RegExp(`from "\\./${file}\\.mjs"`), `${file}.mjs is not imported statically`);
+    const mod = await import(`./${file}.mjs`);
+    for (const name of binds[key]) assert.ok(name in mod, `${file}.mjs exports ${name}`);
+  }
+  // run() checks before it calls any of them, and a failed fetch is shown and retried
+  assert.match(html, /plan = ex\.plan; \}\n      \{ const missing = needSections\(plan\); if \(missing\.length\) \{ loadSectionsThenRun\(missing\); return false; \} \}/);
+  assert.match(html, /\(e\) => \{ sectionLoading\.delete\(k\); throw e; \}/);
+  // the download-only modules load on the press and export what the handlers call
+  for (const [file, names] of [["pdf", ["drawingSetPdf"]], ["drawings", ["drawingSetHtml"]], ["openingschedule", ["layoutOpeningSchedule", "openingScheduleCsv"]]]) {
+    assert.match(html, new RegExp(`await lib\\("\\./${file}\\.mjs"\\)`));
+    const mod = await import(`./${file}.mjs`);
+    for (const n of names) assert.ok(n in mod, `${file}.mjs exports ${n}`);
+  }
 });
 
 test("every element the script looks up exists on the page", () => {
@@ -195,7 +246,8 @@ test("the page offers a header table and the engine's auto header option", () =>
 
 test("the schedule card is wired to schedule.mjs and its events are declared", () => {
   const html = page("index.html");
-  assert.match(html, /from "\.\/schedule\.mjs"/);
+  assert.match(html, /\$\("#schedEx"\)\.addEventListener\("click", async \(\) => \{ const sm = await lib\("\.\/schedule\.mjs"\)/);
+  assert.match(html, /const sm = await lib\("\.\/schedule\.mjs"\); if \(!sm\) return;\n\s*const \{ schedule, scheduleText, resolveRates \} = sm;/);
   for (const id of ["schedIn", "schedEx", "schedRun", "schedOut", "schedHol", "schedWx"]) assert.match(html, new RegExp(`id="${id}"`));
   for (const ev of ["schedule_run", "schedule_example_loaded"]) assert.match(html, new RegExp(`<code>${ev}</code>`));
 });
@@ -214,7 +266,7 @@ test("the drywall joint control is read into the plan and restored from a saved 
 test("the drywall ceiling field reads and restores ceiling steps (length x drop)", () => {
   const html = page("index.html");
   assert.match(html, /\(c\.steps = c\.steps \|\| \[\]\)\.push\(\{ length: L\(m\[0\]/);
-  assert.match(html, /\(c\.steps \|\| \[\]\)\.map\(\(st\) => `\$\{formatLength\(st\.length\)\} x \$\{formatLength\(st\.drop\)\}`\)/);
+  assert.match(html, /\(Array\.isArray\(c\.steps\) \? c\.steps : \[\]\)\.filter\(\(st\) => st && typeof st === "object"\)\.map\(\(st\) => `\$\{formatLength\(st\.length\)\} x \$\{formatLength\(st\.drop\)\}`\)/);
 });
 
 test("the insulation controls are read into plan.insulation and restored from a saved plan", () => {
@@ -441,7 +493,7 @@ test("the schedule page: FAQ matches its data, the sample schedule runs and has 
   assert.ok(s.criticalPath.length > 0);
 });
 
-test("the siding calculator page: FAQ matches its data, default inputs give the 40 x 30 house's 176 boards", async () => {
+test("the siding calculator page: FAQ matches its data, default inputs give the 40 x 30 house's 178 boards", async () => {
   const html = page("siding-calculator.html");
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   for (const q of ld.mainEntity) {
@@ -455,10 +507,10 @@ test("the siding calculator page: FAQ matches its data, default inputs give the 
   const plan = { studLength: 91.5, defaultHeaderHeight: 80, walls: [wall("A", 480, [{ kind: "door", offset: 60, width: 36, height: 80 }, { kind: "window", offset: 200, width: 36, height: 48, headerHeight: 80 }, { kind: "window", offset: 300, width: 36, height: 48, headerHeight: 80 }]), wall("B", 360), wall("C", 480), wall("D", 360)] };
   const s = layoutSiding({ exposure: 7, stock: 144, waste: 0.1, height: 96 }, plan);
   assert.equal(s.courses, 56);
-  assert.equal(s.boards, 176);
+  assert.equal(s.boards, 178);
   assert.equal(s.wrapRolls, 1);
   assert.equal(s.cornerBoards, 9);
-  assert.match(html, /56 courses, 176 boards with 10% waste, 1 roll of house wrap and 9 corner boards/);
+  assert.match(html, /56 courses, 178 boards with 10% waste, 1 roll of house wrap and 9 corner boards/);
 });
 
 test("the insulation calculator page: FAQ matches its data, the 40 x 30 house gives 890 sq ft of cavity, 11 bags and R-13.1", async () => {
@@ -610,7 +662,7 @@ test("the deck lumber calculator page: FAQ matches its data, default inputs give
 });
 
 test("every page links to every other page (internal linking for readers and crawlers)", () => {
-  const pages = ["index", "how-many-studs-for-a-wall", "stair-stringer-calculator", "drywall-calculator", "concrete-calculator", "siding-calculator", "insulation-calculator", "trim-calculator", "roof-calculator", "gutter-calculator", "flooring-calculator", "deck-lumber-calculator", "schedule-calculator", "bid-leveling-calculator", "change-order-calculator", "ventilation-calculator", "stud-drilling-checker", "plumbing-calculator", "hvac-calculator", "walltile-calculator", "electrical-calculator", "paint-calculator", "price-sensitivity-calculator", "order-by-date-calculator", "fireblock-calculator", "nail-calculator", "opening-schedule-calculator", "floor-calculator", "foundation-calculator", "cmu-calculator", "dormer-calculator", "fence-calculator", "paver-calculator", "retaining-wall-calculator", "soffit-fascia-calculator", "sheathing-calculator"].map((n) => n + ".html");
+  const pages = ["index", "how-many-studs-for-a-wall", "stair-stringer-calculator", "drywall-calculator", "concrete-calculator", "siding-calculator", "insulation-calculator", "trim-calculator", "roof-calculator", "gutter-calculator", "flooring-calculator", "deck-lumber-calculator", "schedule-calculator", "bid-leveling-calculator", "change-order-calculator", "ventilation-calculator", "stud-drilling-checker", "plumbing-calculator", "hvac-calculator", "walltile-calculator", "electrical-calculator", "paint-calculator", "price-sensitivity-calculator", "order-by-date-calculator", "fireblock-calculator", "nail-calculator", "opening-schedule-calculator", "floor-calculator", "foundation-calculator", "cmu-calculator", "dormer-calculator", "fence-calculator", "paver-calculator", "board-foot-calculator", "retaining-wall-calculator", "soffit-fascia-calculator", "sheathing-calculator", "water-supply-sizing-calculator"].map((n) => n + ".html");
   for (const f of pages) {
     const html = page(f);
     for (const other of pages) if (other !== f) assert.ok(html.includes(`<a href="${other}">`), `${f} does not link ${other}`);
@@ -619,7 +671,7 @@ test("every page links to every other page (internal linking for readers and cra
 
 test("the schedule card resolves per/rate durations from the takeoff before it runs", () => {
   const html = page("index.html");
-  assert.match(html, /import \{[^}]*resolveRates[^}]*\} from "\.\/schedule\.mjs"/);
+  assert.match(html, /const \{[^}]*resolveRates[^}]*\} = sm;/);
   assert.match(html, /resolveRates\(input, \{ \.\.\.last\.result/);
 });
 
@@ -745,8 +797,8 @@ test("the lumber-order comparison page is wired, its FAQ matches its JSON-LD, an
     assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
     assert.ok(html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
   }
-  assert.ok(html.includes("2450.00 (+2.8%)") && html.includes("2915.04 (+22.3%)"));
-  assert.ok(Math.abs(2450 / 2384.16 - 1.028) < 0.0005 && Math.abs(2915.04 / 2384.16 - 1.223) < 0.0005);
+  assert.ok(html.includes("2450.00 (+2.7%)") && html.includes("2915.04 (+22.3%)"));
+  // the table's figures are checked against `node bench.mjs` in published-figures.test.mjs
   assert.match(html, /No warranty/);
 });
 
@@ -800,7 +852,8 @@ test('index links one hop to the permit-packet-preflight sibling', async () => {
 test("the door and window schedule button is on the page and writes the schedule CSV", () => {
   const html = page("index.html");
   assert.match(html, /id="openingsCsvBtn"/);
-  assert.match(html, /layoutOpeningSchedule\(last\.plan\.openingSchedule \|\| \{\}, last\.plan\)/);
+  assert.match(html, /const \{ layoutOpeningSchedule, openingScheduleCsv \} = m;/);
+  assert.match(html, /layoutOpeningSchedule\(at\.plan\.openingSchedule \|\| \{\}, at\.plan\)/);
   assert.match(html, /download\("door-window-schedule\.csv", "text\/csv", openingScheduleCsv\(sch\)\)/);
 });
 
@@ -1035,9 +1088,9 @@ test("the floor calculator page: FAQ matches its data and the stated figures are
   const a = layoutFloor(d, samplePlan());
   assert.equal(a.ok, true);
   assert.equal(a.joists.length, 19); assert.equal(a.rims.length, 4); assert.equal(a.blocks.length, 18);
-  assert.equal(a.sheets.count, 14); assert.equal(a.sheets.area, 336); assert.equal(a.sheets.waste, 0.25);
+  assert.equal(a.sheets.count, 11); assert.equal(a.sheets.area, 336); assert.equal((100 * a.sheets.waste).toFixed(1), "4.5");
   const b = layoutFloor({ ...d, spacing: 24 }, samplePlan());
-  assert.equal(b.joists.length, 13); assert.equal(b.blocks.length, 12); assert.equal(b.sheets.count, 14);
+  assert.equal(b.joists.length, 13); assert.equal(b.blocks.length, 12); assert.equal(b.sheets.count, 11);
 });
 
 test("the foundation calculator page: FAQ matches its data and the stated figures are what the engine gives", async () => {
@@ -1205,9 +1258,12 @@ test("the soffit and fascia page: FAQ matches its data and the stated figures ar
   assert.equal(g.eaveFeet, 84); assert.equal(g.soffitSqFt, 84); assert.equal(g.panels, 8); assert.equal(g.fascia, 11); assert.equal(g.channel, 8);
   const b = layoutEaves({ rakeSoffit: true, frieze: true }, roof("gable", 12));
   assert.equal(Math.round(b.soffitSqFt), 142); assert.equal(b.panels, 14); assert.equal(b.channel, 14); assert.equal(b.frieze.boards, 11);
-  // hip: 2 x 43 ft + 2 x 27 ft = 140 ft of eave, two courses of 12 in panels
-  const h = layoutEaves({}, roof("hip", 18));
+  // hip: 2 x 43 ft + 2 x 27 ft = 140 ft of eave, two courses of 12 in panels along the wall
+  const h = layoutEaves({ panelRun: "along" }, roof("hip", 18));
   assert.equal(h.eaveFeet, 140); assert.equal(h.eaveCourses, 2); assert.equal(h.soffitSqFt, 210); assert.equal(h.panels, 27); assert.equal(h.fascia, 11); assert.equal(h.channel, 14);
+  // hung across (the default): 140 pieces 18 in long, 8 to a 12 ft panel = 18, +10% = 20
+  const ha = layoutEaves({}, roof("hip", 18));
+  assert.equal(ha.soffitPieces, 140); assert.equal(ha.panels, 20);
 });
 
 test("the wall sheathing page: FAQ matches its data and the stated figures are what the engine gives", async () => {
@@ -1228,9 +1284,9 @@ test("the wall sheathing page: FAQ matches its data and the stated figures are w
   const a = run({});
   assert.equal(a.summary.sheets, 32); assert.equal(a.order.label, "4x9"); assert.equal(Math.round(a.summary.areaBought), 1152); assert.equal(Math.round(a.summary.areaCovered), 1036);
   const b = run({ windows: 6, doors: 2 });
-  assert.equal(b.summary.sheets, 33); assert.equal(Math.round(b.summary.areaBought), 1188); assert.equal(Math.round(b.summary.areaCovered), 923); assert.equal(Math.round(b.summary.waste * 100), 22);
+  assert.equal(b.summary.sheets, 32); assert.equal(Math.round(b.summary.areaBought), 1152); assert.equal(Math.round(b.summary.areaCovered), 923); assert.equal(Math.round(b.summary.waste * 100), 20); // 33 sheets before 2026-11-26, when openings were centred too close together
   const c = run({ windows: 6, doors: 2, orientation: "horizontal" });
-  assert.equal(c.summary.sheets, 27); assert.equal(c.summary.panels, 38); assert.equal(c.order.label, "4x12");
+  assert.equal(c.summary.sheets, 38); assert.equal(c.summary.panels, 52); assert.equal(c.order.label, "4x8"); assert.equal(Math.round(c.summary.areaBought), 1216); // 27 sheets of 4x12 (1,296 sq ft) until 2026-12-01, when a 1/8 in rip kerf stopped being charged between strips
   // an 8 ft wall is 97-1/8 in: one 4x8 sheet cannot cover it
   const h8 = houseSheathingPlan({ length: 480, width: 288, height: "8ft", windows: 0, doors: 0, sheetLength: 96 });
   assert.equal(sheathe(h8.plan, takeoff(h8.plan)).ok, false);
@@ -1257,4 +1313,68 @@ test("panel calculator page is linked from the sitemap and llms.txt and imports 
   assert.match(html, /No warranty/);
   assert.match(page("sitemap.xml"), /panel-calculator\.html/);
   assert.match(page("llms.txt"), /panel-calculator\.html/);
+});
+
+test("the board foot calculator page: FAQ matches its data and the stated figures are what the engine gives", async () => {
+  const html = page("board-foot-calculator.html");
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.equal(ld.mainEntity.length, 3);
+  for (const q of ld.mainEntity) {
+    assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+    assert.ok(html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
+  }
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of html.matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(ids.has(m[1]), m[1]);
+  const { layoutBoardFoot } = await import("./boardfoot.mjs");
+  const a = layoutBoardFoot({ lines: [{ thickness: 2, width: 4, length: 8 }] });
+  assert.equal(a.boardFeet, 5.33); assert.equal(a.milledBoardFeet, 3.5);
+  assert.equal(layoutBoardFoot({ lines: [{ thickness: 2, width: 4, length: 8, count: 10 }] }).boardFeet, 53.33);
+  const b = layoutBoardFoot({ waste: 0.1, lines: [{ thickness: 1, width: 6, length: 12, count: 10, pricePerBf: 4.5 }] });
+  assert.equal(b.boardFeet, 60); assert.equal(b.cost, 270); assert.equal(b.costWithWaste, 297); assert.equal(b.boardFeetToBuy, 66);
+  const c = layoutBoardFoot({ waste: 0.1, lines: [{ thickness: "8/4", width: 6, length: 10, count: 2, pricePerBf: 14 }] });
+  assert.equal(c.lines[0].bfEach, 10); assert.equal(c.boardFeet, 20); assert.equal(c.cost, 280); assert.equal(c.costWithWaste, 308); assert.equal(c.boardFeetToBuy, 22);
+});
+
+test("the mulch, topsoil and gravel page: FAQ matches its data and the stated figures are what the engine gives", async () => {
+  const html = page("mulch-topsoil-gravel-calculator.html");
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  for (const q of ld.mainEntity) {
+    assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+    assert.ok(html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
+  }
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of html.matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(ids.has(m[1]), m[1]);
+  const { layoutBulk } = await import("./bulk.mjs");
+  const r = layoutBulk(JSON.parse(html.match(/<textarea[^>]*>(.*?)<\/textarea>/s)[1]));
+  assert.equal(r.ok, true);
+  assert.equal(r.sqFt, 194.27); assert.equal(r.cuFt, 48.57); assert.equal(r.netYards, 1.8); assert.equal(r.orderYards, 1.89);
+  assert.equal(r.roundedYards, 2); assert.equal(r.bags, 102); assert.equal(r.cost, 76);
+  const g = layoutBulk({ areas: [{ length: 40, width: 3, depth: 4 }], material: { name: "crushed stone", pricePerTon: 32 } });
+  assert.equal(g.sqFt, 120); assert.equal(g.netYards, 1.48); assert.equal(g.orderYards, 1.87); assert.equal(g.tons, 2.61); assert.equal(g.cost, 83.63);
+});
+
+test("water supply sizing page: FAQ matches its JSON-LD, and its figures are the engine's", async () => {
+  const html = page("water-supply-sizing-calculator.html");
+  const faq = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.equal(faq["@type"], "FAQPage");
+  for (const q of faq.mainEntity) {
+    assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+    assert.ok(html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
+  }
+  const { sizeSupply, demandDistribution, normInv, pipeFlow, EXAMPLE } = await import("./supplysize.mjs");
+  const main = sizeSupply(EXAMPLE).segments.find((s) => s.id === "main");
+  assert.equal(main.fixtures, 11);
+  assert.equal(main.allOnGpm, 27.2);
+  assert.equal(main.demandGpm, 12.2);
+  assert.equal(main.size, "1");
+  assert.equal(main.normalGpm.toFixed(2), "10.76");
+  assert.equal(pipeFlow(12.2, 0.785).velocityFps.toFixed(1), "8.1");
+  assert.ok(pipeFlow(10.76, 0.785).velocityFps < 8);
+  const bath = (n) => demandDistribution([{ gpm: 1.5, p: 0.1, count: 2 * n }, { gpm: 3, p: 4 / 60, count: n }, { gpm: 2, p: 16 / 60, count: n }]);
+  const approx = (d) => d.mean + normInv(0.99) * Math.sqrt(d.variance);
+  assert.equal(bath(1).quantile(0.99), 5);
+  assert.equal(approx(bath(1)).toFixed(2), "4.11");
+  const big = bath(64);
+  assert.equal(((big.quantile(0.99) - approx(big)) / big.quantile(0.99) * 100).toFixed(1), "1.4");
+  for (const t of ["27.2 gpm", "12.2 gpm", "8.1 ft/s", "4.11 gpm", "18% low", "10.76 gpm", "about 1.4%"]) assert.ok(html.includes(t), t);
 });

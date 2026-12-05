@@ -4,6 +4,7 @@ seo_title: "Catching misspelt unit prices in a construction budget"
 date: 2026-11-02
 tags: [construction, wall-framing-takeoff, budget, correctness]
 description: "The framing takeoff's budget silently ignored misspelt price names, which understates a bid. It now lists them and suggests the name it meant."
+folded_into: writing/how-to-bid-a-framing-job-markup-margin-and-price-per-square-foot/
 ---
 
 The wall-framing takeoff prices its quantities with rates the builder types into the plan: `laborWallFoot`, `shingleBundle` and about a hundred more. It ships no prices of its own, and a quantity with no rate is listed as unpriced.

@@ -28,6 +28,7 @@ const r2 = (/** @type {number} */ n) => Math.round(n * 100) / 100;
  * @param {Record<string, number>} [allowances] lump sums in dollars the builder types (permit, delivery, equipment rental, dumpster...). Untaxed, no contingency; they enter the cost total before overhead and profit.
  */
 export function budget(result, prices = {}, allowances = {}) {
+  if (!result || typeof result !== "object") throw new TypeError("budget needs a takeoff result object");
   /** @type {BudgetLine[]} */
   const lines = [];
   const read = new Set(); // price names the engine looked up while building this budget
@@ -82,7 +83,7 @@ export function budget(result, prices = {}, allowances = {}) {
       if (g.pipeBoots) add("Roof", "Pipe boots", g.pipeBoots, "each", P("pipeBoot"), "roofing.pipeBoots typed count plus spares");
       if (g.underlaymentNailBoxes) add("Roof", "Underlayment cap nail boxes", g.underlaymentNailBoxes, "boxes", P("underlaymentNailBox"), `${g.underlaymentNails} cap nails (roofing.underlaymentNailsPerSquare typed)`);
       if (g.dripEdgeNailBoxes) add("Roof", "Drip edge nail boxes", g.dripEdgeNailBoxes, "boxes", P("dripEdgeNailBox"), `${g.dripEdgeNails} nails (roofing.dripEdgeNailSpacing and dripEdgeNailBox typed)`);
-      if (g.iceShieldRolls) add("Roof", "Ice and water shield rolls", g.iceShieldRolls, "rolls", P("iceShieldRoll"), `${g.iceShieldArea.toFixed(0)} sq ft along the eaves, ${g.assumptions.iceShield} in inside the wall`);
+      if (g.iceShieldRolls) add("Roof", "Ice and water shield rolls", g.iceShieldRolls, "rolls", P("iceShieldRoll"), `${g.iceShieldCourses ?? 1} course${(g.iceShieldCourses ?? 1) === 1 ? "" : "s"} along the eaves, ${(g.iceShieldLaid ?? g.iceShieldArea).toFixed(0)} sq ft laid, ${g.assumptions.iceShield} in inside the wall`);
       if (g.nailBoxes) add("Roof", "Roofing nail boxes", g.nailBoxes, "boxes", P("roofingNailBox"), `${g.nailLb.toFixed(0)} lb at ${g.assumptions.nailsPerSquare} nails per square, ${g.assumptions.nailBoxLb} lb boxes`);
     }
   }
@@ -379,7 +380,8 @@ export function budgetText(b) {
 
 /** @param {ReturnType<typeof budget>} b */
 export function budgetCsv(b) {
-  const q = (/** @type {any} */ v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  if (!b || !Array.isArray(b.lines)) throw new TypeError("budgetCsv needs a budget (the result of budget())");
+  const q = (/** @type {any} */ v) => { let s = String(v); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236): a cell starting = + - @ tab or CR runs as a formula in a spreadsheet
   const rows = [["section", "item", "qty", "unit", "unit_price", "amount", "source"], ...b.lines.map((l) => [l.section, l.item, l.qty, l.unit, l.unitPrice ?? "", l.amount ?? "", l.source])];
   rows.push(["", "Materials", "", "", "", b.materials, ""], ["", "Tax", "", "", b.taxRate, b.tax, ""], ["", "Contingency", "", "", b.contingencyRate, b.contingency, ""], ["", "Labor", "", "", "", b.labor, ""], ...(b.allowances ? [["", "Allowances", "", "", "", b.allowances, ""]] : []), ["", "Total", "", "", "", b.total, ""]);
   if (b.overheadRate || b.profitRate) rows.push(["", "Overhead", "", "", b.overheadRate, b.overhead, ""], ["", "Profit", "", "", b.profitRate, b.profit, ""], ["", "Bid price", "", "", "", b.bid, ""]);
@@ -396,6 +398,8 @@ export function budgetCsv(b) {
  * @returns {{ key: string, items: string[], section: string, unit: string, qty: number, price: number | null }[]}
  */
 export function priceSheet(b, typed = {}) {
+  if (!b || !Array.isArray(b.lines)) throw new TypeError("priceSheet needs a budget (the result of budget())");
+  if (!typed || typeof typed !== "object") typed = {};
   /** @type {Map<string, { key: string, items: string[], section: string, unit: string, qty: number, price: number | null }>} */
   const rows = new Map();
   for (const l of b.lines) {

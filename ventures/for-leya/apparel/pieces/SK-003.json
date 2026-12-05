@@ -1,0 +1,443 @@
+{
+ "id": "SK-003",
+ "name": "Wool pencil skirt with back vent",
+ "category": "skirt",
+ "occasion": [
+  "work",
+  "day",
+  "travel"
+ ],
+ "description": "Close-fitting knee-length pencil skirt in worsted wool with a slight taper from hip to hem, a 3 cm straight waistband and a lapped back vent for walking ease. Four front and two back darts shape the waist; concealed zip at centre back. Fully lined in silk-blend or cupro with a free-hanging vent lining.",
+ "design_details": [
+  "3 cm straight waistband sitting at natural waist, interfaced, closed with a hook-and-bar on a 3 cm under-lap extension",
+  "Two darts each side front (9 and 7 cm long) and one long dart each side back (13 cm)",
+  "Hem tapers 2 cm per side from hip line to hem for the pencil line",
+  "20 cm invisible zip in centre back seam",
+  "18 cm lapped CB vent, left over right as worn, with a diagonal bar tack at the top",
+  "Full lining with a 3 cm walking-ease pleat at waist and a mitred vent cut-out in the lining",
+  "4 cm hand-catchstitched hem; lining hem 2.5 cm shorter, attached with 3 cm French tacks at side seams"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M80 58 L220 58 C230 84 244 112 248 138 L240 306 L60 306 L52 138 C56 112 70 84 80 58 Z\" fill=\"#fff\"/><rect x=\"78\" y=\"46\" width=\"144\" height=\"12\" fill=\"#fff\"/><path d=\"M104 58 L108 96 L112 58 M128 58 L131 88 L134 58 M166 58 L169 88 L172 58 M188 58 L192 96 L196 58\" stroke-width=\"0.8\"/><path d=\"M62 298 L238 298\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M80 58 L220 58 C230 84 244 112 248 138 L240 306 L60 306 L52 138 C56 112 70 84 80 58 Z\" fill=\"#fff\"/><rect x=\"78\" y=\"46\" width=\"144\" height=\"12\" fill=\"#fff\"/><rect x=\"146\" y=\"48\" width=\"8\" height=\"8\" rx=\"1\" stroke-width=\"0.8\"/><path d=\"M150 58 L150 230 M150 230 L150 306\" stroke-width=\"1\"/><path d=\"M150 60 L150 138\" stroke-width=\"0.6\" stroke-dasharray=\"1 2\"/><rect x=\"147\" y=\"138\" width=\"6\" height=\"8\" rx=\"1.5\" fill=\"#fff\" stroke-width=\"0.8\"/><path d=\"M150 230 L162 240 L162 304\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M114 58 L119 112 L124 58 M176 58 L181 112 L186 58\" stroke-width=\"0.8\"/><path d=\"M62 298 L144 298 M164 298 L238 298\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M60 40 L240 40 L246 360 L54 360 Z\" fill=\"#fff\"/><path d=\"M150 40 L150 170\" stroke-width=\"1.2\"/><path d=\"M150 170 L150 360\" stroke-width=\"1.5\"/><path d=\"M150 170 L200 210 L200 352\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 170 L200 210 L200 360 M150 170 L150 360\" stroke-width=\"0.5\" stroke-dasharray=\"1 3\"/><path d=\"M58 340 L240 340\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm, hip 98 cm",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Worsted wool suiting (tropical or fine twill)",
+   "composition": "100% wool, super 110s-120s",
+   "weight": "240-280 gsm",
+   "width_cm": 150,
+   "consumption": 0.95,
+   "unit": "m",
+   "est_cost_per_unit": [
+    25,
+    55
+   ],
+   "alternatives": [
+    "Wool crepe 260 gsm for a softer, matte face",
+    "Wool flannel 300 gsm for autumn/winter",
+    "Wool with 2-3% elastane for extra sitting comfort (reduce hip ease by 1 cm)"
+   ],
+   "notes": "Skirt length plus waistband cut crossgrain at 150 cm width; add 0.3 m for plaids/stripes that need matching at side seams and vent. Steam-shrink (London shrink) before cutting if the mill has not."
+  },
+  {
+   "role": "lining",
+   "name": "Cupro twill or silk-viscose lining",
+   "composition": "100% cupro (Bemberg-type) or silk/viscose",
+   "weight": "70-90 gsm",
+   "width_cm": 140,
+   "consumption": 0.8,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    22
+   ],
+   "alternatives": [
+    "Silk habotai 10 momme (more delicate, less durable)"
+   ]
+  },
+  {
+   "role": "waistband interfacing",
+   "name": "Woven fusible interfacing or perforated waistband canvas",
+   "composition": "Cotton or cotton/viscose",
+   "weight": "~90 gsm",
+   "width_cm": 90,
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    10
+   ]
+  },
+  {
+   "role": "vent and zip stay",
+   "name": "Lightweight fusible knit tricot",
+   "composition": "Polyester/viscose",
+   "weight": "~40 gsm",
+   "width_cm": 90,
+   "consumption": 0.1,
+   "unit": "m",
+   "est_cost_per_unit": [
+    3,
+    7
+   ],
+   "notes": "Fused to vent extension and CB zip seam allowance to stop stretching."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Invisible zip",
+   "spec": "20 cm, no. 3 coil, colour-matched",
+   "qty": 1,
+   "placement": "CB seam",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Hook and bar",
+   "spec": "Trouser-weight flat hook and bar, nickel-free",
+   "qty": 1,
+   "placement": "CB waistband",
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Polyester core-spun Tex 27 for seams; silk thread for hand hem",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label",
+   "qty": 2,
+   "placement": "Main at CB waistband inside; care at left side seam of lining",
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain, CF on fold; two back panels with CB seam. Waistband one piece crossgrain or lengthwise per fabric. Match checks at side seams, CB and vent. Notch darts, hip line, vent top."
+  },
+  {
+   "area": "Darts",
+   "spec": "Tapered to nothing over the last 1.5 cm, tied off by hand (no backstitch at point), pressed towards CF/CB over a ham."
+  },
+  {
+   "area": "Seams",
+   "spec": "1.5 cm side seams (2.5 cm at upper side seam for alteration), pressed open, edges overlocked or Hong Kong-bound for an atelier finish. 11-12 SPI."
+  },
+  {
+   "area": "CB zip and vent",
+   "spec": "Invisible zip set in 1.5 cm CB seam stabilised with tricot. CB seam stitched from zip bottom to vent top; right-hand extension 4 cm wide folds over, left facing underlap 4 cm; diagonal bar tack at vent top through all layers. Vent edges pressed, not topstitched."
+  },
+  {
+   "area": "Lining",
+   "spec": "Lining cut 1 cm wider at hip, 3 cm ease pleat at each front dart position. Seams overlocked, pressed to one side. Vent opening in lining mitred and hand-felled to vent facings. Lining joined to skirt at waist under the band."
+  },
+  {
+   "area": "Waistband",
+   "spec": "Interfaced full width, 3 cm finished; stitched to skirt right sides together, folded, inside edge stitched-in-the-ditch from right side or hand-felled. 3 cm underlap extension on left side of CB."
+  },
+  {
+   "area": "Hem",
+   "spec": "4 cm hem, edge Hong Kong-bound or overlocked, hand catch-stitched (invisible from right side). Vent corners mitred at hem. Lining hem 2.5 cm shorter, machine double-turned, French tacks 3 cm at side seams."
+  },
+  {
+   "area": "Pressing",
+   "spec": "Final press with press cloth; shrink away fullness at hip curve, no shine."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top edge of waistband, fastened, doubled",
+   "base": 72,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "High hip",
+   "how": "10 cm below waistband seam, doubled",
+   "base": 88,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "20 cm below waistband seam, doubled",
+   "base": 100,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Hem width",
+   "how": "Across hem edge with vent closed, doubled",
+   "base": 90,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "E",
+   "name": "CB length",
+   "how": "Top of waistband at CB to hem",
+   "base": 62,
+   "tol": 1,
+   "grade": 0.5
+  },
+  {
+   "code": "F",
+   "name": "Vent height",
+   "how": "Hem to top of vent bar tack",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Waistband height",
+   "how": "Finished, at CF",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "knee",
+   "choices": [
+    {
+     "id": "above_knee",
+     "label": "Just above knee",
+     "instructions": "Shorten 6 cm at lengthen/shorten line below hip; keep vent height 16 cm.",
+     "pom_delta": {
+      "E": -6,
+      "F": -2,
+      "D": 1
+     },
+     "material_delta": -0.05
+    },
+    {
+     "id": "knee",
+     "label": "Knee (base)"
+    },
+    {
+     "id": "below_knee",
+     "label": "Below knee / midi",
+     "instructions": "Lengthen 10 cm, continue taper; increase vent to 24 cm for walking.",
+     "pom_delta": {
+      "E": 10,
+      "F": 6,
+      "D": -2
+     },
+     "material_delta": 0.15,
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "taper",
+   "label": "Silhouette",
+   "default": "pencil",
+   "choices": [
+    {
+     "id": "pencil",
+     "label": "Pencil (base, 2 cm taper per side)"
+    },
+    {
+     "id": "straight",
+     "label": "Straight from hip",
+     "instructions": "Remove taper: side seams straight from hip line to hem.",
+     "pom_delta": {
+      "D": 8
+     }
+    },
+    {
+     "id": "wiggle",
+     "label": "Deep taper (wiggle)",
+     "instructions": "Taper 4 cm per side; lengthen vent to 22 cm; check stride on toile.",
+     "pom_delta": {
+      "D": -8,
+      "F": 4
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "waist",
+   "label": "Waist treatment",
+   "default": "band",
+   "choices": [
+    {
+     "id": "band",
+     "label": "3 cm straight waistband (base)"
+    },
+    {
+     "id": "faced_high",
+     "label": "High waist, faced (no band)",
+     "instructions": "Extend skirt 5 cm above natural waist, shaped through darts; interfaced facing, understitched; zip lengthened to 23 cm; hook-and-eye at top.",
+     "pom_delta": {
+      "E": 5,
+      "G": -3
+     },
+     "material_delta": 0.05,
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      0.2,
+      0.5
+     ]
+    },
+    {
+     "id": "contour_band",
+     "label": "Contoured 4 cm band sitting 2 cm below waist",
+     "instructions": "Shaped band cut in two pieces with CF seam, interfaced and faced with lining.",
+     "pom_delta": {
+      "A": 4,
+      "G": 1
+     },
+     "labour_delta_minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "vent",
+   "label": "Back opening",
+   "default": "vent",
+   "choices": [
+    {
+     "id": "vent",
+     "label": "Lapped vent (base)"
+    },
+    {
+     "id": "slit",
+     "label": "Open slit with faced edges",
+     "instructions": "Replace vent with 16 cm faced slit, edges mitred; no overlap.",
+     "pom_delta": {
+      "F": -2
+     },
+     "material_delta": -0.02,
+     "labour_delta_minutes": -5
+    },
+    {
+     "id": "kick_pleat",
+     "label": "Inverted kick pleat",
+     "instructions": "Inverted pleat with separate underlay 10 cm wide, stitched across at top.",
+     "material_delta": 0.1,
+     "labour_delta_minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "cupro",
+   "choices": [
+    {
+     "id": "cupro",
+     "label": "Cupro (base)"
+    },
+    {
+     "id": "silk",
+     "label": "Silk crepe de chine lining",
+     "instructions": "Swap lining fabric; cut with extra 0.5 cm seam allowance, French tacks as base.",
+     "cost_delta": [
+      15,
+      30
+     ],
+     "labour_delta_minutes": 10
+    },
+    {
+     "id": "unlined",
+     "label": "Unlined (half-lined at back only)",
+     "instructions": "Seat stay in lining from waist to 25 cm below at back only; all seams Hong Kong-bound. Lining use drops to ~0.3 m (saves roughly USD 5-12, not netted in costing).",
+     "labour_delta_minutes": 15
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Charcoal",
+  "Navy",
+  "Black",
+  "Camel",
+  "Grey flannel",
+  "Burgundy"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "High hip (10 cm below waist)",
+  "Full hip and its distance below waist",
+  "Thigh at fullest",
+  "Waist to knee (side)",
+  "Waist to desired hem (side and CB)",
+  "Seat shape notes (flat/prominent) and sway-back check",
+  "Preferred sitting ease (pinch test on existing skirt)"
+ ],
+ "labour_minutes": [
+  130,
+  190
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Ideal route; any tailor or experienced dressmaker. Toile in calico for one fitting focused on hip ease and seat; vent position checked while walking and sitting."
+  },
+  "mtm_factory": {
+   "notes": "Straightforward for a womenswear MTM line; standard grading from waist/hip with length change. Ask for alteration allowance at side seams."
+  },
+  "bulk_factory": {
+   "notes": "Classic bulk style for a quality womenswear factory. Main risks: dart points bubbling and vent hanging open; approve on a size set before run.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Vent hangs closed and flat, overlap 4 cm, with no pulling at bar tack",
+  "Dart points smooth with no bubbles; darts symmetrical within 0.3 cm",
+  "Invisible zip fully concealed, no puckering, waistband ends level within 0.2 cm",
+  "Lining does not show below hem and does not pull the shell (ease pleat present)",
+  "Hem stitches invisible from right side; hem level within 0.5 cm",
+  "Checks/stripes matched at side seams and CB within 0.3 cm where applicable",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Dry clean. Brush after wear and hang on a clip hanger; steam to refresh. Do not tumble dry.",
+ "labels": "Main woven label at CB inside waistband; care/content label (shell and lining composition, country of origin) at left side seam of lining 10 cm below waist.",
+ "packaging": "Hung on a clip hanger in a breathable garment bag, or folded once at the hip over tissue.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The pencil skirt with back vent is a mid-20th-century generic silhouette. No branded hardware, logo, signature lining print or proprietary fabric names used."
+ },
+ "open_questions": [
+  "Shell weight preference: tropical 240 gsm year-round vs flannel for winter.",
+  "Whether the client wants a stretch wool (changes ease and lining cut)."
+ ]
+}

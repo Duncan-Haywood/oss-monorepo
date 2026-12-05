@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -132,7 +132,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_checked</code>, <code>example_loaded</code>, <code>fixes_applied</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../camt053-to-ofx-converter/">camt.053 and MT940 to OFX converter</a> makes an OFX or QBO file from a European bank statement, the <a href="../qif-file-check/">QIF file check</a> checks a QIF file for wrong date order, missing record terminators and unbalanced splits, the <a href="../mt940-statement-check/">MT940 statement check</a> reads SWIFT MT940 statements and converts them to CSV, the <a href="../bank-csv-to-qbo-converter/">bank CSV to QBO converter</a> builds a QBO file from a CSV, the <a href="../quickbooks-import-csv-check/">QuickBooks import CSV check</a> checks customer, vendor and item imports, the <a href="../bai2-statement-reader/">BAI2 statement reader</a> opens the US bank-reporting format, and the <a href="../ics-calendar-check/">ICS calendar check</a> does the same file pre-flight for calendars.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -159,7 +159,7 @@
       const s = r.summary;
       $("#report-stats").innerHTML = `<strong>${s.errors} error${s.errors === 1 ? "" : "s"}</strong>, ${s.warnings} warning${s.warnings === 1 ? "" : "s"} · ${s.transactions} transaction${s.transactions === 1 ? "" : "s"} · ${s.fixable} problem${s.fixable === 1 ? "" : "s"} fixable automatically`;
       $("#report-summary").textContent = `${s.format === "xml" ? "OFX 2.x (XML)" : s.format === "sgml" ? "OFX 1.x (SGML)" : "Not OFX"}${s.version ? ", version " + s.version : ""} · ${s.accounts} account${s.accounts === 1 ? "" : "s"} · ${s.transactions} transactions, ${s.first ? s.first + " to " + s.last : "no dates"} · money in ${s.credits}, money out ${s.debits}, net ${s.total}`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       const fix = repair(text);
       fixedText = fix.text;
       $("#fix-box").hidden = false;

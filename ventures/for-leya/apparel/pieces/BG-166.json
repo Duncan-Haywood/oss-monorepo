@@ -1,0 +1,381 @@
+{
+ "id": "BG-166",
+ "name": "Mist-blue envelope chain pochette",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "cocktail",
+  "evening",
+  "travel"
+ ],
+ "description": "Small flat envelope pochette in pale mist-blue pebbled calf with a full-width envelope flap that ends in a softly rounded point, closed by a slim oblong push-lock. A long light-gold curb chain clips to rings at the top corners for shoulder or cross-body wear. Plain leather throughout, no print or monogram.",
+ "design_details": [
+  "Body 21 x 12 x 3 cm, flat envelope with 0.6 cm rounded corners and a 3 cm gusset that runs sides and base",
+  "Full-width envelope flap dropping 6.5 cm at CF to a rounded point (1.2 cm radius) instead of a sharp V; edge-stitched 0.5 cm from the edge",
+  "Closure: oblong push-lock 2.4 x 0.9 cm in light gold with a plain brushed face; male part on the flap point, female plate on the front",
+  "Light-gold curb chain, 6 mm links, 120 cm, on two swivel clips to 10 mm rings set in leather tabs at the top corners",
+  "Back slip pocket 15 x 7 cm, plain welt edge",
+  "Inside: one open compartment with 4 card slots on the back wall; microsuede lining"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M60 182 C64 110 104 46 150 38 C196 46 236 110 240 182\" stroke-width=\"3.6\" stroke-dasharray=\"6 2\" stroke-linecap=\"butt\"/><path d=\"M60 182 C64 110 104 46 150 38 C196 46 236 110 240 182\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-dasharray=\"6 2\" stroke-linecap=\"butt\"/><rect x=\"48\" y=\"186\" width=\"204\" height=\"118\" rx=\"6\" fill=\"#fff\" stroke-width=\"2\"/><rect x=\"53\" y=\"191\" width=\"194\" height=\"108\" rx=\"4\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><circle cx=\"60\" cy=\"186\" r=\"5\" fill=\"#fff\" stroke-width=\"1.3\"/><circle cx=\"240\" cy=\"186\" r=\"5\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M48 186 L252 186 L252 214 C252 222 247 228 238 232 L164 262 C155 266 145 266 136 262 L62 232 C53 228 48 222 48 214 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M54 192 L246 192 L246 213 C246 219 242 223 235 226 L162 255 C154 258 146 258 138 255 L65 226 C58 223 54 219 54 213 Z\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><rect x=\"138\" y=\"252\" width=\"24\" height=\"9\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"142\" y=\"254.5\" width=\"16\" height=\"4\" rx=\"2\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M60 182 C64 110 104 46 150 38 C196 46 236 110 240 182\" stroke-width=\"3.6\" stroke-dasharray=\"6 2\" stroke-linecap=\"butt\"/><path d=\"M60 182 C64 110 104 46 150 38 C196 46 236 110 240 182\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-dasharray=\"6 2\" stroke-linecap=\"butt\"/><rect x=\"48\" y=\"186\" width=\"204\" height=\"118\" rx=\"6\" fill=\"#fff\" stroke-width=\"2\"/><rect x=\"53\" y=\"191\" width=\"194\" height=\"108\" rx=\"4\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><circle cx=\"60\" cy=\"186\" r=\"5\" fill=\"#fff\" stroke-width=\"1.3\"/><circle cx=\"240\" cy=\"186\" r=\"5\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M48 200 L252 200\" stroke-width=\"1\"/><path d=\"M48 204 L252 204\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M74 222 L226 222 L226 290 L74 290 Z\" stroke-width=\"1\"/><path d=\"M78 226 L222 226\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"30\" y=\"140\" width=\"240\" height=\"140\" rx=\"10\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M30 150 L270 150\" stroke-width=\"1\"/><rect x=\"40\" y=\"160\" width=\"220\" height=\"110\" rx=\"6\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><rect x=\"110\" y=\"196\" width=\"80\" height=\"30\" rx=\"14\" fill=\"#fff\" stroke-width=\"1.8\"/><rect x=\"124\" y=\"204\" width=\"52\" height=\"14\" rx=\"7\" stroke-width=\"1\"/><path d=\"M150 196 L150 186\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Pebbled calf, mist blue (pale grey-blue)",
+   "composition": "Bovine leather, chrome or semi-veg tan, milled pebble grain",
+   "weight": "1.0-1.2 mm",
+   "consumption": 3.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    14
+   ],
+   "alternatives": [
+    "Smooth calf with a light semi-aniline finish",
+    "Coated cotton canvas with leather trim (cheaper, more structured)"
+   ],
+   "notes": "Includes ~25% cutting waste; flap cut from the hide's best area along the backbone."
+  },
+  {
+   "role": "lining",
+   "name": "Microsuede, pale grey",
+   "composition": "Polyester microfibre",
+   "width_cm": 145,
+   "consumption": 0.25,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ]
+  },
+  {
+   "role": "reinforcement",
+   "name": "Leatherboard in gusset and body, fusible fibre stiffener on flap",
+   "composition": "Cellulose/latex board; non-woven polyester",
+   "consumption": 1.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    1.5,
+    5
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Chain",
+   "spec": "Light-gold plated brass curb chain, 6 mm links, flat-filed",
+   "qty": 1.2,
+   "placement": "Shoulder strap (metres)",
+   "est_cost_each": [
+    8,
+    25
+   ]
+  },
+  {
+   "name": "Swivel clips",
+   "spec": "Light-gold 12 mm swivel clips",
+   "qty": 2,
+   "placement": "Chain ends",
+   "est_cost_each": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "name": "Rings",
+   "spec": "10 mm light-gold O-rings",
+   "qty": 2,
+   "placement": "Top corners, in leather tabs",
+   "est_cost_each": [
+    0.3,
+    1.5
+   ]
+  },
+  {
+   "name": "Push-lock",
+   "spec": "Oblong push-lock 24 x 9 mm, light gold, plain brushed face, rivet-backed",
+   "qty": 1,
+   "placement": "Flap point / front",
+   "est_cost_each": [
+    3,
+    10
+   ]
+  },
+  {
+   "name": "Edge paint and thread",
+   "spec": "Pale grey-blue edge paint; bonded nylon Tex 70 colour-matched",
+   "qty": 1,
+   "est_cost_each": [
+    3,
+    7
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Hand or die cut; skive edges to 0.6 mm for turned seams and 0.4 mm at folds. Flap and front cut from matched pebble so grain direction agrees."
+  },
+  {
+   "area": "Flap",
+   "spec": "Flap shell bonded to fibre stiffener and lined with self leather; edges skived, painted three coats and burnished; edge-stitched 0.5 cm at 3.5 mm stitch. Push-lock male part riveted through a backer."
+  },
+  {
+   "area": "Body and gusset",
+   "spec": "Leatherboard-backed front and back joined to a 3 cm gusset (sides and base in one piece) with turned seams; back slip pocket set before assembly."
+  },
+  {
+   "area": "Hardware",
+   "spec": "Ring tabs folded through 10 mm rings and stitched into the top corner seams through a leather backer; female push-lock plate set through front with a washer plate inside before lining."
+  },
+  {
+   "area": "Lining",
+   "spec": "Microsuede bag with a card-slot panel on the back wall, dropped in and topstitched at the top edge."
+  },
+  {
+   "area": "Chain",
+   "spec": "Chain cut to 120 cm, ends filed, swivel clips closed with split rings; check for sharp burrs."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Width",
+   "how": "Across the base, edge to edge",
+   "base": 21,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Height",
+   "how": "Base to top edge at CF",
+   "base": 12,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Depth",
+   "how": "Gusset width at base",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Flap drop",
+   "how": "Top edge to tip of flap point at CF",
+   "base": 6.5,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Chain length",
+   "how": "Clip end to clip end",
+   "base": 120,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Back pocket width",
+   "how": "Across pocket opening",
+   "base": 15,
+   "tol": 0.3,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "base",
+   "choices": [
+    {
+     "id": "base",
+     "label": "Pochette 21 x 12 x 3 cm (base)"
+    },
+    {
+     "id": "wallet",
+     "label": "Wallet-on-chain 19 x 11 x 3.5 cm",
+     "instructions": "Scale body 90%; add a zip-pocket insert inside on the front wall.",
+     "pom_delta": {
+      "A": -2,
+      "B": -1,
+      "C": 0.5,
+      "D": -0.5,
+      "F": -2
+     },
+     "material_delta": -0.2,
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      2,
+      6
+     ]
+    },
+    {
+     "id": "large",
+     "label": "Large 26 x 15 x 4 cm",
+     "instructions": "Scale body 124%; flap drop 8 cm; 6 card slots.",
+     "pom_delta": {
+      "A": 5,
+      "B": 3,
+      "C": 1,
+      "D": 1.5,
+      "F": 4
+     },
+     "material_delta": 0.9,
+     "labour_delta_minutes": 40
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Strap",
+   "default": "chain",
+   "choices": [
+    {
+     "id": "chain",
+     "label": "120 cm curb chain (base)"
+    },
+    {
+     "id": "short_chain",
+     "label": "60 cm shoulder chain",
+     "instructions": "Cut chain to 60 cm.",
+     "pom_delta": {
+      "E": -60
+     },
+     "cost_delta": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "leather",
+     "label": "Leather strap 1.2 cm, adjustable 105-125 cm",
+     "instructions": "Replace chain with a self-leather strap, buckle-adjustable, on the same clips (saves the chain cost; buckle reuses clip budget).",
+     "pom_delta": {
+      "E": 0
+     },
+     "material_delta": 0.5,
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "surface",
+   "label": "Leather",
+   "default": "pebbled",
+   "choices": [
+    {
+     "id": "pebbled",
+     "label": "Pebbled calf (base)"
+    },
+    {
+     "id": "smooth",
+     "label": "Smooth semi-aniline calf",
+     "instructions": "Same pattern; edges painted four coats as smooth calf shows edge flaws.",
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      5,
+      20
+     ]
+    },
+    {
+     "id": "embossed",
+     "label": "Original tonal embossed micro-pattern",
+     "instructions": "Leather embossed with the atelier's own tiny four-petal dot repeat (6 mm, tone-on-tone); emboss plate made once.",
+     "cost_delta": [
+      30,
+      120
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "gold",
+   "choices": [
+    {
+     "id": "gold",
+     "label": "Light gold (base)"
+    },
+    {
+     "id": "silver",
+     "label": "Polished silver",
+     "instructions": "Chain, rings, clips and push-lock in silver.",
+     "cost_delta": [
+      0,
+      5
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Mist blue",
+  "Ivory",
+  "Blush",
+  "Black",
+  "Sage"
+ ],
+ "mtm_measurements": [
+  "Height",
+  "Preferred chain drop (shoulder or cross-body)",
+  "Phone dimensions (must fit)",
+  "Carry style"
+ ],
+ "labour_minutes": [
+  300,
+  480
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Small leather goods workshop. Make a card/scrap mock-up to approve the flap point and drop before cutting the calf. Chain bought cut to length."
+  },
+  "mtm_factory": {
+   "notes": "Small-batch SLG factory; ask for previous envelope pochettes with painted edges. Push-lock sourced from a hardware supplier to the factory's spec; confirm no third-party marks on stock hardware."
+  },
+  "bulk_factory": {
+   "notes": "Die-cut tooling per size; pebble grain match across flap and body needs sorting of hides. Budget 4-6% leather reject.",
+   "moq": [
+    50,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Flap point centred within 0.2 cm and sits flat; push-lock engages and releases cleanly 50 times",
+  "Edge paint smooth, no cracking at corners or flap point",
+  "Chain free of burrs; clips and rings pass a 10 kg pull test",
+  "Gusset seams even, corners symmetric",
+  "No hardware or packaging bears any third-party mark",
+  "Dimensions within tolerance on POM A-F"
+ ],
+ "care": "Wipe with a soft dry cloth; condition pale leather sparingly with a colourless cream; keep away from denim (dye transfer); store stuffed in a dust bag with the chain inside.",
+ "labels": "Embossed blind maker's stamp inside on the card-slot panel; printed content tag sewn into the lining seam.",
+ "packaging": "Tissue-stuffed, chain wrapped in tissue inside, cotton dust bag.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShyApNupfAubR7kZhWmQzsKLsy7vOVJR2XzSGuBIHnLBq4YE/ (purses-19.jpg)",
+  "ip_notes": "The pin shows a branded envelope pochette covered all over in the brand's monogram canvas with a sharp-pointed flap, a round stud closure and a gold chain. This design keeps the mood (pale grey-blue, small flat envelope, long gold chain, flap closure, similar size) but changes: plain pebbled calf with no monogram or print (the optional emboss is the atelier's own four-petal dot, not any brand pattern); a flap ending in a rounded point; an oblong plain push-lock instead of the round stud; curb chain on swivel clips and rings; no logo or brand name."
+ },
+ "open_questions": [
+  "Source for the oblong push-lock in light gold without stamped marks.",
+  "Whether the client wants a detachable zip coin insert."
+ ]
+}

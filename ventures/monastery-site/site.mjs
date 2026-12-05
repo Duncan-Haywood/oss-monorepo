@@ -268,7 +268,7 @@ ${body}
 <div><h2>Pages</h2><ul>${pages.filter((p) => p.key !== "home").map((p) => `<li><a href="${p.path}">${esc(p.nav)}</a></li>`).join("")}</ul></div>
 ${social.length ? `<div><h2>Follow</h2><ul>${social.map((s) => `<li><a href="${esc(s.url)}" rel="me noopener">${esc(s.label)}</a></li>`).join("")}</ul></div>` : ""}
 <div><h2>Pray with us</h2><p>${esc(text(c.footer?.text) || "Please remember us in your prayers, as we remember you in ours.")}</p>${c.prayer !== false ? `<p><a href="prayer.html">Send a prayer request</a></p>` : ""}</div>
-</div><div class="wrap"><p>${esc(text(c.footer?.legal) || `© ${name}`)}. <a href="privacy.html">Privacy</a>. Website built with the free, open-source <a href="https://marisstella.app/monastery-site/">monastery site template</a>.</p></div></footer>
+</div><div class="wrap"><p>${esc(text(c.footer?.legal) || `© ${name}`)}. <a href="privacy.html">Privacy</a>. Website built with the free, source-available <a href="https://marisstella.app/monastery-site/">monastery site template</a>.</p></div></footer>
 ${FORM_SCRIPT}
 </body>
 </html>
@@ -325,7 +325,7 @@ ${rows}
 const FORM_SCRIPT = `<script>
 var mb=document.querySelector(".menu-btn"),nv=document.getElementById("site-nav");if(mb&&nv)mb.addEventListener("click",function(){var o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o?"true":"false");});
 document.querySelectorAll("form[data-mailto]").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault();if(f.querySelector('[name="_gotcha"]').value)return;var lines=[];f.querySelectorAll("input,select,textarea").forEach(function(el){if(!el.name||el.name.charAt(0)==="_")return;if(el.type==="checkbox"){lines.push(el.labels[0].textContent.trim()+": "+(el.checked?"yes":"no"));return;}if(el.value){var l=el.labels&&el.labels[0]?el.labels[0].textContent.replace("(optional)","").trim():el.name;lines.push(l+": "+el.value);}});location.href="mailto:"+f.dataset.mailto+"?subject="+encodeURIComponent(f.dataset.subject)+"&body="+encodeURIComponent(lines.join("\\n\\n"));});});
-var today=new Date().toISOString().slice(0,10);document.querySelectorAll("[data-ends]").forEach(function(el){if(el.dataset.ends<today)el.hidden=true;});
+var today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);document.querySelectorAll("[data-ends]").forEach(function(el){if(el.dataset.ends<today)el.hidden=true;});
 document.querySelectorAll("[data-empty-when-past]").forEach(function(el){var shown=el.parentNode.querySelectorAll("[data-ends]:not([hidden])").length;el.hidden=shown>0;});
 </script>`;
 

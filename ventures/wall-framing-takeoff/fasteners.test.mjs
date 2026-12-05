@@ -45,6 +45,26 @@ test("sheathing nails: edge ring plus intermediate studs, by hand", () => {
   assert.equal(layoutFasteners({ sheathing: false }, {}, r).sheathingCounted, false);
 });
 
+test("sheathing nails: a panel that starts past 0 counts its own intermediate studs (hand arithmetic, redteam 2026-11-26)", () => {
+  // two panels, 0-48 and 48-96, at 16 in: studs inside are 16, 32 and 64, 80; each panel 48 edge + 2 lines x 8
+  const r = { walls: [wall([])], sheathing: { walls: [{ id: "A", panels: [{ x0: 0, x1: 48, width: 48, height: 96 }, { x0: 48, x1: 96, width: 48, height: 96 }] }] } };
+  const l = layoutFasteners({ waste: 0 }, { studSpacing: 16 }, r);
+  assert.equal(l.connections.find((c) => c.name === "Sheathing nails").nails, 2 * (48 + 16));
+});
+
+test("plate straps: one or two per joint accepted, other counts refused (redteam 2026-11-26)", () => {
+  for (const ok of [1, 2]) assert.deepEqual(validateFasteners({ plateStraps: { perJoint: ok } }), []);
+  for (const bad of [0, 3, 1.5]) assert.equal(validateFasteners({ plateStraps: { perJoint: bad } }).length, 1);
+});
+
+test("brace text priced by the foot says per ft, never 'at null each' (redteam 2026-11-26)", () => {
+  const r = { walls: [{ id: "A", length: 480, height: 96, members: [] }] };
+  const foot = fastenerText(layoutFasteners({ wallBracing: { pricePerFoot: 1.5 } }, {}, r)).find((x) => x.includes("wall brace"));
+  assert.ok(!foot.includes("null") && foot.includes("at 1.5 per ft"), foot);
+  const each = fastenerText(layoutFasteners({ wallBracing: { price: 20 } }, {}, r)).find((x) => x.includes("wall brace"));
+  assert.ok(each.endsWith("40.00 at 20 each"), each);
+});
+
 test("bad inputs are refused", () => {
   assert.equal(validateFasteners({ edgeSpacing: 1 }).length, 1);
   assert.equal(layoutFasteners({ waste: 2 }, {}, { walls: [] }).ok, false);
@@ -168,3 +188,22 @@ test("wall brace price per foot: feet x price, price each wins, bounds checked (
   assert.equal(layoutFasteners({ wallBracing: { price: 20, pricePerFoot: 1.5 } }, {}, r).wallBracing.cost, 40);
   for (const bad of [-1, 1e5]) assert.ok(validateFasteners({ wallBracing: { pricePerFoot: bad } }).length > 0);
 });
+
+import { validateFasteners as _vf } from "./fasteners.mjs";
+import { validateFence as _vfence } from "./fence.mjs";
+import { validateWallTile as _vwt } from "./walltile.mjs";
+import _test from "node:test";
+import _assert from "node:assert/strict";
+_test("box sizes and per-connection counts must be whole (2026-11-08 probe)", () => {
+  assert_(_vf({ nailsPerBox: 50.5 }).length > 0);
+  assert_(_vf({ studEndNails: 2.5 }).length > 0);
+  assert_(_vf({ nailsPerBox: 1000, studEndNails: 2 }).length === 0);
+  assert_(_vfence({ runs: [100], fence: { fastenersPerBox: 10.5 } }).length > 0);
+  assert_(_vfence({ runs: [100], fence: { fastenersPerCrossing: 2.5 } }).length > 0);
+  assert_(_vfence({ runs: [100], fence: { fastenersPerBox: 500, fastenersPerCrossing: 2 } }).length === 0);
+  const s = [{ name: "a", width: 10, height: 8 }];
+  assert_(_vwt({ surfaces: s, tile: { screwsPerBox: 1e-9 } }).length > 0);
+  assert_(_vwt({ surfaces: s, tile: { screwsPerBox: 100.5 } }).length > 0);
+  assert_(_vwt({ surfaces: s, tile: { screwsPerBox: 100 } }).length === 0);
+});
+function assert_(c) { _assert.ok(c); }

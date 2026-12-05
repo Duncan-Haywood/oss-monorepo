@@ -4,9 +4,10 @@ version = "0.1.0"
 description = "Turn an organised photo/video library into edited Instagram photos and 15-second reels, with Claude making the judgment calls."
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
+license = {text = "LicenseRef-AllRightsReserved"}
 dependencies = [
     "anthropic>=0.70",
+    "defusedxml>=0.7",     # GPX tracks are parsed without entity expansion
     "librosa>=0.10",       # music: beat, tempo and character analysis (local, cached)
     "numpy>=1.26",
     "pillow>=10",

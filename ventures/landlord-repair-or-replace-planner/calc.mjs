@@ -7,7 +7,7 @@
 // the horizon. The break-even quote is the repair price at which the two paths cost the same.
 
 export const num = (v, d = 0) => (Number.isFinite(v) ? v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "n/a");
-export const money = (v) => (Number.isFinite(v) ? (v < 0 ? "-" : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : "n/a");
+export const money = (v) => (Number.isFinite(v) ? ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })) : "n/a");
 export const pct = (v, d = 1) => (Number.isFinite(v) ? (v * 100).toFixed(d) + "%" : "n/a");
 
 const MIN_ASSETS = 1;
@@ -228,7 +228,7 @@ export function analyze(assets, options = {}) {
 }
 
 export function reportCsv(result) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const head = ["asset", "type", "age_years", "life_years", "repair_quote", "replacement_cost", "verdict", "break_even_repair_quote", "chance_fail_1yr", "chance_fail_3yr", "repair_cost_per_year", "replace_cost_per_year", "advantage_of_replacing"];
   const lines = [head.join(",")];
   for (const r of result.rows) {

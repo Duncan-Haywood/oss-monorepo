@@ -151,6 +151,8 @@ export const JOB_PRESETS = Object.freeze([
 ]);
 
 function number(value, name, { min = 0, allowZero = true } = {}) {
+  // Number('') is 0: a cleared field must not silently price as zero.
+  if (value === null || value === undefined || String(value).trim() === '') throw new Error(`${name} is required`);
   const result = Number(value);
   if (!Number.isFinite(result)) throw new Error(`${name} must be a number`);
   if (result < min) throw new Error(`${name} must be at least ${min}`);
@@ -158,12 +160,19 @@ function number(value, name, { min = 0, allowZero = true } = {}) {
   return result;
 }
 
+// A checkbox arrives as a boolean from the page and as a word from a shared
+// link, a CLI or an agent calling the engine. Boolean('no') is true, so a
+// word this does not know is an error rather than a silent "yes".
+const FLAG_TRUE = ['true', '1', 'yes', 'y', 'on'];
+const FLAG_FALSE = ['false', '0', 'no', 'n', 'off', ''];
+
 function flag(value) {
-  if (value === true || value === 'true' || value === '1' || value === 1) return true;
-  if (value === false || value === 'false' || value === '0' || value === 0 || value === '' || value == null) {
-    return false;
-  }
-  return Boolean(value);
+  if (value === true || value === 1) return true;
+  if (value === false || value === 0 || value == null) return false;
+  const word = String(value).trim().toLowerCase();
+  if (FLAG_TRUE.includes(word)) return true;
+  if (FLAG_FALSE.includes(word)) return false;
+  throw new Error(`Expected yes or no, got "${value}"`);
 }
 
 /**
@@ -262,6 +271,27 @@ export function suggestedOrderSf(linerSf, wastePercent) {
   const liner = number(linerSf, 'Liner square feet');
   const waste = number(wastePercent, 'Waste percent');
   return liner * (1 + waste / 100);
+}
+
+/**
+ * The takeoff chain: water surface and perimeter feed walls and hopper,
+ * those feed liner sf, and liner sf with waste feeds order sf. `edited`
+ * maps a field the user typed over to its value; every step downstream
+ * of an edited field is rebuilt from that value, not from the geometry
+ * suggestion, so a measured liner area reaches the order and the price.
+ */
+export function takeoffChain({ lengthFeet, widthFeet, wallHeightFeet, shape, depth, stairs, pattern }, edited = {}) {
+  const pick = (id, suggested) => (Object.hasOwn(edited, id) && String(edited[id]).trim() !== ''
+    ? number(edited[id], id) : suggested);
+  const waterSurfaceSf = pick('waterSurfaceSf', suggestedWaterSurface(lengthFeet, widthFeet, shape));
+  const perimeterLf = pick('perimeterLf', suggestedPerimeter(lengthFeet, widthFeet, shape));
+  const wallSf = pick('wallSf', suggestedWallSf(perimeterLf, wallHeightFeet));
+  const hopperExtraSf = pick('hopperExtraSf', suggestedHopperExtraSf(waterSurfaceSf, depth));
+  const stairSf = pick('stairSf', suggestedStairSf(stairs));
+  const linerSf = pick('linerSf', suggestedLinerSf(waterSurfaceSf, wallSf, hopperExtraSf, stairSf));
+  const wastePercent = pick('wastePercent', suggestedWastePercent(pattern));
+  const orderSf = pick('orderSf', suggestedOrderSf(linerSf, wastePercent));
+  return { waterSurfaceSf, perimeterLf, wallSf, hopperExtraSf, stairSf, linerSf, wastePercent, orderSf };
 }
 
 /**
@@ -415,7 +445,7 @@ export function calculateBid(input) {
   const price = totalCost / (1 - targetMargin / 100);
   const profit = price - totalCost;
 
-  const hasProposed = input.proposedPrice !== null && input.proposedPrice !== undefined && input.proposedPrice !== '';
+  const hasProposed = String(input.proposedPrice ?? '').trim() !== '';
   const proposedPrice = hasProposed ? number(input.proposedPrice, 'Price you are considering') : null;
 
   const costShare = (amount) => (totalCost === 0 ? 0 : amount / totalCost * 100);

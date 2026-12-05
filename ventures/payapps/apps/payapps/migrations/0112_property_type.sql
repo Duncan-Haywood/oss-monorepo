@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `property_type` text;

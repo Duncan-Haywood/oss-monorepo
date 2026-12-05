@@ -59,7 +59,8 @@ test("official rules flag the planted defects and pass the clean invoice", { ski
 
 const addonsReady = ready && addonsFor("<CustomizationID>xrechnung</CustomizationID>", "ubl").length > 0;
 test("XRechnung add-on runs when BT-24 names XRechnung and says what is missing", { skip: !addonsReady && "run build-schematron.mjs" }, (t) => {
-  const r = runSchematron(read("ubl-invoice.xml"));
+  // The example is complete since 2026-12-01; without its seller contact (BG-6) BR-DE-2 fails.
+  const r = runSchematron(read("ubl-invoice.xml").replace(/<cac:Contact>[\s\S]*?<\/cac:Contact>/, ""));
   if (r.status === "unavailable") return t.skip("saxon-js not installed");
   assert.deepEqual(r.sets, ["en16931", "xrechnung"]);
   const de = r.findings.filter((f) => f.source === "xrechnung-schematron");

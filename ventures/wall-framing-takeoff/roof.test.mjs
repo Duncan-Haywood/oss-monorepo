@@ -368,6 +368,27 @@ test("roof sheathing H-clips: opt-in, one per 16 in bay along a 96 in edge = 6 p
   assert.equal(layoutRoof({ ...sampleRoof(), spacing: 24, sheet: { clips: true } }, plan()).sheets.clipsPerSheet, 4);
 });
 
+test("roof sheathing nails and H-clips use the spacing the roof is laid at (red team 2026-12-01)", () => {
+  // an untyped rafter spacing lays rafters at 16 in, but the nails were counted at 24 in (56 a sheet, not 64)
+  const { spacing, ...untyped } = sampleRoof();
+  const u = layoutRoof({ ...untyped, sheet: { clips: true } }, plan());
+  assert.equal(u.spacing, 16);
+  assert.equal(u.sheets.nailsPerSheet, 64);
+  assert.equal(u.sheets.clipsPerSheet, 6);
+  // trusses at 24 in with a leftover rafter spacing of 16 typed: the trusses are what the sheets bear on
+  const t = layoutRoof({ ...sampleRoof(), trusses: { spacing: 24 }, sheet: { clips: true } }, plan());
+  assert.equal(t.spacing, 24);
+  assert.equal(t.sheets.nailsPerSheet, 56); // 48 edge + 1 line x 8
+  assert.equal(t.sheets.clipsPerSheet, 4);
+});
+
+test("cross wing: sheet waste is the share of bought sheet area not on the roof", () => {
+  const l = layoutRoof(wingRoof(), plan());
+  const sheetArea = 48 * 96 / 144;
+  assert.ok(l.sheets.waste >= 0 && l.sheets.waste < 1, String(l.sheets.waste));
+  assert.ok(Math.abs(l.sheets.waste - (1 - l.sheets.area / (l.sheets.count * sheetArea))) < 1e-9);
+});
+
 test("underlayment cap nails: opt-in, typed per-square rate x squares x waste, boxes of 2000", () => {
   assert.equal(layoutRoof(sampleRoof(), plan()).roofing.underlaymentNails, undefined);
   const g = layoutRoof({ ...sampleRoof(), roofing: { underlaymentNailsPerSquare: 100 } }, plan()).roofing;
@@ -383,11 +404,26 @@ test("ice and water shield: opt-in, 24 in inside the wall, by hand", () => {
   const l = layoutRoof({ ...sampleRoof(), roofing: { iceShield: 24 } }, plan());
   const k = Math.sqrt(1 + (4 / 12) ** 2), area = l.roofing.eaveFeet * (12 + 24) * k / 12;
   assert.ok(Math.abs(l.roofing.iceShieldArea - area) < 1e-6);
-  assert.equal(l.roofing.iceShieldRolls, Math.ceil(area * 1.1 / 200 - 1e-9));
+  // 37.9 in up the slope is more than one 36 in roll: two whole courses along both eaves.
+  assert.equal(l.roofing.iceShieldCourses, 2);
+  assert.ok(Math.abs(l.roofing.iceShieldLaid - l.roofing.eaveFeet * 2 * 3) < 1e-6);
+  assert.equal(l.roofing.iceShieldRolls, Math.ceil(l.roofing.eaveFeet * 6 * 1.05 / 200 - 1e-9));
+  assert.ok(l.roofing.iceShieldRolls > Math.ceil(area * 1.1 / 200 - 1e-9), "the old area count was short");
   const t = layoutRoof({ ...sampleRoof(), roofing: { iceShield: 36, iceShieldRoll: 100, iceShieldWaste: 1 } }, plan());
-  assert.equal(t.roofing.iceShieldRolls, Math.ceil(t.roofing.eaveFeet * (12 + 36) * k / 12 / 100 - 1e-9));
+  assert.equal(t.roofing.iceShieldCourses, 2); // 50.6 in: 36 + 33
+  assert.equal(t.roofing.iceShieldRolls, Math.ceil(t.roofing.eaveFeet * 6 / 100 - 1e-9));
+  const wide = layoutRoof({ ...sampleRoof(), roofing: { iceShield: 24, iceShieldWidth: 48 } }, plan());
+  assert.equal(wide.roofing.iceShieldCourses, 1);
+  assert.ok(Math.abs(wide.roofing.iceShieldLaid - wide.roofing.eaveFeet * 4) < 1e-6);
+  assert.equal(layoutRoof({ ...sampleRoof(), roofing: { iceShield: 24, iceShieldWidth: 2 } }, plan()).ok, false);
   const h = layoutRoof(hipRoof({ roofing: { iceShield: 24 } }), plan());
-  assert.ok(h.roofing.iceShieldRolls >= 1);
+  // Hip: the second course starts 33 in up, so each of the 8 diagonal ends loses 33 / k, and every course laps 6 in over each hip.
+  const hk = Math.sqrt(1 + hipRoof().pitch ** 2 / 144), hd = (12 + 24) * hk, hc = hd <= 36 ? 1 : 1 + Math.ceil((hd - 36) / 33 - 1e-9);
+  let hin = 0;
+  for (let i = 0; i < hc; i++) hin += h.roofing.eaveFeet * 12 - 8 * (i * 33) / hk + 48;
+  assert.equal(h.roofing.iceShieldCourses, hc);
+  assert.ok(Math.abs(h.roofing.iceShieldLaid - hin * 3 / 12) < 1e-6);
+  assert.equal(h.roofing.iceShieldRolls, Math.ceil(hin * 3 / 12 * 1.05 / 200 - 1e-9));
   assert.match(roofText(l).join("\n"), /ice and water shield/);
 });
 
@@ -447,4 +483,93 @@ test("roof sheathing nail boxes: typed box size only, whole boxes (hand check)",
   assert.equal(layoutRoof({ ...sampleRoof(), sheet: { nailBox: 0 } }, plan()).sheets.nailBoxes, undefined);
   const c = layoutRoof({ ...sampleRoof(), sheet: { nailBox: 500, clips: true } }, plan());
   assert.ok(c.notes.some((n) => /H-clips/.test(n)) && c.notes.some((n) => /nail boxes/.test(n)));
+});
+
+test("layoutRoof, layoutSiding, layoutTrim and the opening fixers refuse null input with a reason, not a TypeError", async () => {
+  const { layoutRoof } = await import("./roof.mjs");
+  const { layoutSiding } = await import("./siding.mjs");
+  const { layoutTrim } = await import("./trim.mjs");
+  const { shallowHeaders, trimOpenings, doorsToFloor } = await import("./shallowheaders.mjs");
+  for (const bad of [null, undefined, 5, "x", []]) {
+    assert.equal(layoutRoof(bad, {}).ok, false);
+  }
+  assert.equal(layoutRoof({ width: 300, length: 480, pitch: 6 }, null).ok, false);
+  assert.equal(layoutSiding({}, undefined).ok, false);
+  assert.equal(layoutTrim({}, undefined).ok, false);
+  for (const f of [shallowHeaders, trimOpenings, doorsToFloor]) assert.deepEqual(f(null), []);
+});
+
+test("typed roofing settings are refused when they would order nonsense (2026-11-08)", () => {
+  // before: waste -1 ordered -39 shingle bundles, a 0 roll length or box weight gave null counts
+  const bad = [
+    [{ roofing: { waste: -1 } }, /waste/], [{ roofing: { bundlesPerSquare: 0 } }, /bundlesPerSquare/],
+    [{ roofing: { nailsPerLb: "x" } }, /nailsPerLb/], [{ roofing: { underlaymentRoll: 0 } }, /underlaymentRoll/],
+    [{ roofing: { nailBoxLb: 0 } }, /nailBoxLb/], [{ roofing: 5 }, /roofing settings/],
+  ];
+  for (const [ov, re] of bad) {
+    const l = layoutRoof({ ...sampleRoof(), ...ov }, plan());
+    assert.equal(l.ok, false, JSON.stringify(ov));
+    assert.ok(l.errors.some((m) => re.test(m)), JSON.stringify(ov) + " " + JSON.stringify(l.errors));
+  }
+  const good = layoutRoof({ ...sampleRoof(), roofing: { waste: 1.1, bundlesPerSquare: 3, underlaymentRoll: 400 } }, plan());
+  assert.ok(good.ok, JSON.stringify(good.errors));
+});
+
+test("uplift connectors: demand = (pressure - dead) x spacing x (half span + overhang), counts round up (hand arithmetic)", () => {
+  // 28 ft span, 12 in overhang: depth = (168 + 12) / 12 = 15 ft; spacing 16 in; net 20 - 5 = 15 psf
+  // demand = 15 x (16/12) x 15 = 300 lb per end; capacity 175 lb -> 2 per end; 62 rafter ends -> 124
+  const l = layoutRoof({ ...sampleRoof(), uplift: { pressure: 20, deadLoad: 5, capacity: 175, connector: "H2.5A" } }, plan());
+  assert.ok(l.ok, JSON.stringify(l.errors));
+  assert.ok(Math.abs(l.uplift.demand - 300) < 1e-9);
+  assert.equal(l.uplift.perEnd, 2);
+  assert.equal(l.uplift.total, 124);
+  assert.ok(Math.abs(l.uplift.utilization - 300 / 350) < 1e-9);
+  // one connector holds 175 / (15 x 15) ft = 0.7778 ft = 9.33 in, to 1/16
+  assert.ok(Math.abs(l.uplift.maxSpacingOneConnector - 9.3125) < 1e-9);
+  assert.ok(roofText(l).some((t) => t.includes("2 per end, 124 in all")));
+});
+
+test("uplift: one connector when it holds, trusses count both ends, no figures assumed, hip ignored", () => {
+  const one = layoutRoof({ ...sampleRoof(), uplift: { pressure: 10, capacity: 1000 } }, plan());
+  assert.equal(one.uplift.perEnd, 1);
+  const tr = layoutRoof({ ...sampleRoof(), ceilingJoist: undefined, collarTies: false, ridge: null, trusses: { spacing: 24 }, uplift: { pressure: 10, capacity: 1000 } }, plan());
+  assert.equal(tr.uplift.total, 2 * tr.trusses.count);
+  const miss = layoutRoof({ ...sampleRoof(), uplift: { pressure: 10 } }, plan());
+  assert.equal(miss.ok, false);
+  assert.ok(miss.errors.some((e) => e.includes("capacity")));
+  const none = layoutRoof({ ...sampleRoof(), uplift: { pressure: 5, deadLoad: 9, capacity: 100 } }, plan());
+  assert.equal(none.uplift.demand, 0);
+  assert.equal(none.uplift.perEnd, 1);
+  assert.equal(layoutRoof(sampleRoof(), plan()).uplift, undefined);
+});
+
+test("uplift on a hip roof is ignored with a note, not guessed", () => {
+  const l = layoutRoof({ ...sampleRoof(), shape: "hip", length: 480, ridge: null, ceilingJoist: undefined, collarTies: false, uplift: { pressure: 20, capacity: 175 } }, plan());
+  if (l.ok) { assert.equal(l.uplift, undefined); assert.ok(l.notes.some((n) => n.includes("not sized for hip roofs"))); }
+});
+
+test("2026-11-09: validateRoof reports a missing stock list instead of throwing", async () => {
+  const { validateRoof } = await import("./roof.mjs");
+  const r = { ...sampleRoof(), wing: { width: 120, projection: 120, valley: "2x8" } };
+  assert.doesNotThrow(() => validateRoof(r));
+  assert.ok(validateRoof(r).some((m) => /No 2x8 boards/.test(m)));
+});
+
+test("the notes never say nails are ignored while the takeoff counts them (gable, hip, cross wing)", () => {
+  // Until 2026-11-28 the gable and hip notes said shingle quantities "ignore ... nails" while the
+  // same result (and the roof calculator page's output) listed pounds and boxes of roofing nails.
+  const p = { ...samplePlan(), walls: [], stock: [...samplePlan().stock, { size: "2x10", length: 288, price: 30 }, { size: "2x8", length: 288, price: 30 }] };
+  const roofs = [
+    sampleRoof(),
+    { ...sampleRoof(), width: 192, length: 288, shape: "hip" },
+    { ...sampleRoof(), wing: { width: 192, projection: 144 } },
+    { ...sampleRoof(), wing: { width: 120, projection: 96, at: 96 }, wing2: { width: 120, projection: 96, at: 384 } },
+  ];
+  for (const r of roofs) {
+    const l = layoutRoof(r, p);
+    assert.ok(l.ok, l.errors?.join("; "));
+    assert.ok(l.roofing.nails > 0);
+    for (const n of l.notes) assert.doesNotMatch(n, /ignore[^.;]*\bnails\b/, n);
+    assert.equal(l.notes.filter((n) => /roofing nails use the typed rate/.test(n)).length, 1, `${r.shape ?? "gable"}${r.wing ? " wing" : ""}${r.wing2 ? "s" : ""}`);
+  }
 });

@@ -11,6 +11,7 @@
 // by starting alternate courses on a different joist, and every end joint
 // lands on a joist centre. Lumber goes out as cut rows that `takeoff(plan,
 // floorCuts(...))` pools with the walls; sheets are their own order.
+import { sheetSettingErrors, textNumberErrors } from "./numfields.mjs";
 import { THICK, EPS, DEPTH, optimizeStock, formatLength, formatInches } from "./engine.mjs";
 
 const DOUBLE = 2 * THICK;
@@ -26,11 +27,15 @@ export function sampleFloor() {
 export function validateFloor(f, plan) {
   const errors = [];
   if (f == null || typeof f !== "object" || Array.isArray(f)) return ["Floor settings are an object."];
+  if (plan == null || typeof plan !== "object" || !Array.isArray(plan.stock) || plan.stock.some((s) => s == null || typeof s !== "object")) return ["The plan needs a stock list (size and length of each board) to size the floor."];
+  if (f.openings != null && (!Array.isArray(f.openings) || f.openings.some((o) => o == null || typeof o !== "object"))) return ["Floor openings are a list of objects (x, y, width, depth)."];
   for (const k of ["width", "depth", "beam"]) if (f[k] != null && typeof f[k] !== "number") errors.push(`Floor ${k} must be a number of inches.`);
   if (!(f.width >= 24 && f.width <= 1200)) errors.push("Floor width must be between 2 ft and 100 ft.");
   if (!(f.depth >= 24 && f.depth <= 1200)) errors.push("Floor depth (the joist direction) must be between 2 ft and 100 ft.");
   if (!Object.hasOwn(DEPTH, f.joist)) errors.push(f.joist == null ? "Floor joist size is missing (for example \"2x10\")." : `Unknown joist size ${f.joist}.`);
   if (!(typeof f.spacing === "number" && f.spacing >= 4 && f.spacing <= 48)) errors.push("Joist spacing must be a number between 4 and 48 inches.");
+  errors.push(...sheetSettingErrors(f.sheet, "Floor"));
+  errors.push(...textNumberErrors(f, ["fastenerPrice", "adhesivePrice", "joistNailPrice"]));
   if (f.blockingRows != null && !(Number.isInteger(f.blockingRows) && f.blockingRows >= 0 && f.blockingRows <= 20)) errors.push("blockingRows must be a whole number from 0 to 20.");
   if (f.subfloorFasteners != null && typeof f.subfloorFasteners !== "boolean") errors.push("Subfloor fasteners must be true or false.");
   if (f.fastenerSpacing != null && !(f.fastenerSpacing >= 4 && f.fastenerSpacing <= 16)) errors.push("Fastener spacing must be between 4 and 16 inches.");
@@ -118,6 +123,7 @@ export function validateFloor(f, plan) {
  * trimmers' own load are not in it. `tailSpans[k]` is [front, back] tail length for opening k.
  */
 export function checkFloorHeaders(size, openings, tailSpans, loads) {
+  if (!loads || typeof loads !== "object") throw new TypeError("checkFloorHeaders needs a loads object");
   const d = DEPTH[size], b = 2 * THICK;
   const { liveLoad, deadLoad, Fb, Fv, E } = loads;
   const lim = loads.deflLimit ?? 360;
@@ -155,6 +161,7 @@ export function checkFloorHeaders(size, openings, tailSpans, loads) {
  * Walls above, stair stringer loads and the other header's reaction are not in it.
  */
 export function checkTrimmer(size, span, a, reaction, reactionLive, spacing, loads) {
+  if (!loads || typeof loads !== "object") throw new TypeError("checkTrimmer needs a loads object");
   const d = DEPTH[size], b = 2 * THICK, L = span;
   const { liveLoad, deadLoad, Fb, Fv, E } = loads;
   const lim = loads.deflLimit ?? 360;
@@ -190,6 +197,7 @@ export function checkTrimmer(size, span, a, reaction, reactionLive, spacing, loa
  * Doubled joists under walls, point loads on the tip (a wall or a balcony rail post) and bearing are not in it.
  */
 export function checkCantilever(size, backspan, a, spacing, loads) {
+  if (!loads || typeof loads !== "object") throw new TypeError("checkCantilever needs a loads object");
   const d = DEPTH[size], b = THICK, Lb = backspan;
   const { liveLoad, deadLoad, Fb, Fv, E } = loads;
   const lim = loads.cantDeflLimit ?? 180;
@@ -308,7 +316,8 @@ export function layoutFloor(f, plan) {
   };
   for (const [i, c] of centres.entries()) {
     const os = cutAt(c);
-    for (const [y0, y1] of spans) for (const [a, b] of runs(y0, y1, os)) joists.push({ x: c - THICK / 2, y: a, length: b - a, size: f.joist, edge: i === 0 || i === centres.length - 1, tail: os.length > 0 });
+    // A tail joist is a run that stops at an opening's header; the same joist line's run in the other span is a full joist.
+    for (const [y0, y1] of spans) for (const [a, b] of runs(y0, y1, os)) joists.push({ x: c - THICK / 2, y: a, length: b - a, size: f.joist, edge: i === 0 || i === centres.length - 1, tail: os.some((o) => Math.abs(b - o.cut[0]) < EPS || Math.abs(a - o.cut[1]) < EPS) });
   }
   const trimmers = [];
   for (const [k, o] of openings.entries()) for (const [c, i] of [[o.left, centres.indexOf(o.left)], [o.right, centres.indexOf(o.right)]]) {
@@ -340,7 +349,12 @@ export function layoutFloor(f, plan) {
   const rows = Math.max(0, Math.floor(f.blockingRows || 0));
   for (let r = 0; r < rows; r++) for (const b of bays) blocks.push({ row: r, length: Math.round(b * 16) / 16, size: f.joist });
   // Subfloor: courses of 4 ft across the joists; joints on joist centres.
-  const sheet = { ...SHEET, price: 1, kerf: plan.kerf ?? 0.125, ...(f.sheet || {}) };
+  // No saw kerf between subfloor pieces unless `sheet.kerf` is typed (2026-11-30, subfloor-sheets): the
+  // lumber kerf (plan.kerf, 1/8 in) made the two 48 in half sheets that start and end every staggered course
+  // 96-1/8 in together, so each took its own sheet, and a 24 in rip strip took a whole sheet too. A 40 x 24 ft
+  // floor, 30 sheets of area with a zero-waste stagger, counted 33. Sheets are laid with a gap of about 1/8 in
+  // at ends and edges anyway, so a half sheet 1/16 in short is the gap, not a missing piece.
+  const sheet = { ...SHEET, price: 1, ...(f.sheet || {}), kerf: f.sheet?.kerf ?? 0 };
   /** @type {{y: number, width: number, pieces?: any[]}[]} */
   const courses = [];
   const nFull = Math.floor((total + EPS) / sheet.width);
@@ -424,7 +438,9 @@ export function layoutFloor(f, plan) {
     const c = cantileverCheck;
     notes.push(`Cantilever joist, ${c.size} over a ${formatInches(c.backspan)} backspan with ${formatInches(c.overhang)} out: ${c.ok ? "passes" : "FAILS"} on your figures (bending ${c.fb.toFixed(0)} psi, shear ${c.fv.toFixed(0)} psi, tip deflection ${c.defl.toFixed(2)} in against ${c.deflAllowed.toFixed(2)}, support reaction ${c.reactions[1].toFixed(0)} lb)${c.ok ? "" : `: ${c.breaks.join("; ")}`}${c.uplift > 0 ? `. The near support lifts ${c.uplift.toFixed(0)} lb a joist: it needs a tie-down` : ""}. One joist, uniform load; a wall or post on the tip, doubled joists and the engineer's detailing are not in it.`);
   }
-  if (cant) notes.push(`Joists cantilever ${formatLength(cant)} past the back support, ${(cant / f.depth).toFixed(2)} of the ${formatLength(f.depth)} supported span${cant > f.depth / 3 + EPS ? "; that is more than a third of it, and a common rule of thumb asks for the backspan to be at least 3 times the overhang, so have the engineer check it" : ""}. Cantilever size, backspan nailing and any tie-down are the engineer's call.`);
+  // The overhang is weighed against the joist piece behind the back support: past a beam that is depth - beam, not the whole floor.
+  const backspan = f.beam != null ? f.depth - f.beam : f.depth;
+  if (cant) notes.push(`Joists cantilever ${formatLength(cant)} past the back support, ${(cant / backspan).toFixed(2)} of the ${formatLength(backspan)} backspan behind it${cant > backspan / 3 + EPS ? "; that is more than a third of it, and a common rule of thumb asks for the backspan to be at least 3 times the overhang, so have the engineer check it" : ""}. Cantilever size, backspan nailing and any tie-down are the engineer's call.`);
   const pen = f.penetrations?.length ? checkPenetrations(f.joist, f.beam != null ? Math.max(f.beam, f.depth - f.beam) : f.depth, f.penetrations, f.limits) : [];
   for (const h of pen) if (!h.ok) notes.push(`Joist ${h.type} ${h.n}: ${h.why.join("; ")}. Move it, sleeve it or ask the engineer.`);
   notes.push("Joist size and spacing are your inputs and are not checked against a span table or code; bearing, other hangers and fasteners are not in the takeoff.");
@@ -493,7 +509,7 @@ export function layoutFloor(f, plan) {
 
 /** Cut rows in the engine's shape, so `takeoff(plan, floorCuts(layout))` buys floor lumber with the walls'. */
 export function floorCuts(l) {
-  if (!l.ok) return [];
+  if (l == null || typeof l !== "object" || !l.ok) return [];
   const map = new Map();
   const add = (size, length, kind) => {
     const len = Math.round(length * 16) / 16;

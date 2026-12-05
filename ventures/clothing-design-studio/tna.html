@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Time and Action Calendar for a Clothing Line: When Must You Start to Have Stock by Launch?</title>
-  <meta name="description" content="Free time-and-action calendar for a small clothing brand: from the date you want stock, the latest start for every step from tech pack to samples, fabric, production, freight and customs, with factory closures and what a week of delay costs. Runs in your browser.">
+  <title>Time and Action Calendar for a Clothing Line: When to Start</title>
+  <meta name="description" content="Free time-and-action calendar for a clothing brand: from your stock date, the latest start for each step from tech pack to customs, and what a week late costs.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%236b1e2c'/%3E%3Cpath%20d='M8%2010h16M16%206v4M8%2010l-2%2016h20l-2-16'%20stroke='%23efe4cc'%20stroke-width='2'%20fill='none'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Time and action calendar for a clothing line">
@@ -59,12 +59,18 @@
       <p class="tag">Factory steps (samples, fabric, production) pause on closed days. Ask your factory for its dates.</p>
     </section>
     <div><section><h2>Result</h2><output id="result" aria-live="polite"></output></section></div>
-  </div>
+  </div>  <!-- journey -->
+  <nav class="journey" aria-label="Launch path" style="margin-top:24px;padding:12px 14px;border:1px solid #ddd2c4;border-radius:12px;background:#fffdf9;font-size:.9rem;line-height:1.55">
+    <strong>5. Make it and check it</strong> on the <a href="launch.html">launch path for a clothing line</a>.
+    <div>Also at this stage: <a href="timeline.html">Production timeline</a> · <a href="spec.html">Measurement spec and sample check</a> · <a href="colour.html">Colour approval: lab dip delta E</a> · <a href="testing.html">Safety tests to ask for</a></div>
+    <div>Before: <a href="timeline.html">Production timeline</a> · Next: <a href="spec.html">Measurement spec and sample check</a></div>
+  </nav>
+  <!-- /journey -->
 </main>
   <footer>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not financial, legal or professional advice, and it does not replace a qualified professional. Conversion and traffic are your estimates; the result is a forecast, not a promise. <strong>You are responsible for reviewing and verifying its output before relying on it.</strong> To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Privacy.</strong> Everything runs in your browser; your answers are not uploaded. Anonymous counts of which features are used stay in this browser.</p>
-    <p>Free and open source (MIT). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor (github.com/sponsors/Duncan-Haywood)</a></p>
+    <p>Free to use and source visible (all rights reserved). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor (github.com/sponsors/Duncan-Haywood)</a></p>
   </footer>
 
   <script type="module">
@@ -73,7 +79,7 @@
     import { applyBrief } from "./launchbrief.mjs";
     const $ = s => document.querySelector(s);
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    $("#today").value = new Date().toISOString().slice(0, 10);
+    $("#today").value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     function render() {
       const days = {};
       for (const k of ["sample", "fabric", "production", "freight"]) days[k] = +$("#d-" + k).value;

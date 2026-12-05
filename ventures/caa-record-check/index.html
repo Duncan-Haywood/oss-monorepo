@@ -22,7 +22,7 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "featureList": [
     "Follows RFC 8659's tree-walk up the DNS hierarchy to the ancestor domain whose CAA records actually apply, not just the exact hostname typed",
-    "Follows a single CNAME hop first, since CAA for an aliased name is evaluated at the alias's target",
+    "Follows a CNAME at the name you enter to its target, then climbs your own name's parent labels, as RFC 8659 section 3 specifies",
     "Decodes CAA data in both the modern presentation format and the older RFC 3597 generic-hex encoding some resolvers still return",
     "Parses the RFC 8657 CA-account-authorization parameters (accounturi, validationmethods) inside an issue/issuewild value without losing the issuer domain",
     "Flags a critical-flagged, unrecognized property tag -- a configuration that silently blocks every CA that does not implement it, per RFC 8659",
@@ -140,7 +140,7 @@
   </p>
   <pre class="cmd"><code>node check.mjs app.staging.example.com --ca letsencrypt.org --json</code></pre>
   <p class="status-note">
-    Get <a href="https://github.com/Duncan-Haywood/monorepo-projects/tree/main/ventures/caa-record-check" rel="noopener">check.mjs, lookup.mjs, parse.mjs, and analyze.mjs from the repo</a> —
+    Get <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/caa-record-check" rel="noopener">check.mjs, lookup.mjs, parse.mjs, and analyze.mjs from the repo</a> —
     exit code 1 on a malformed record, a critical unrecognized tag, or (with --ca) a blocked CA;
     exit code 2 if the lookup itself could not complete. Wire it into deploy verification or a
     recurring DNS-zone-audit job.
@@ -164,7 +164,7 @@
 <script type="module">
   import { resolveCaaSet } from './lookup.mjs';
   import { classify, buildReport, KNOWN_CAS } from './analyze.mjs';
-  import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+  import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
 
   const $ = (sel) => document.querySelector(sel);
   const els = {
@@ -208,7 +208,7 @@
         ? `${requestedCaVerdict.name} is authorized to issue for ${lookup.queriedName}.`
         : `${requestedCaVerdict.name} is NOT authorized to issue for ${lookup.queriedName}.`;
     } else if (analysis.hasFindings) {
-      els.verdict.textContent = `${analysis.malformed.length} malformed record(s), ${analysis.criticalUnknown.length} critical unrecognized tag(s) found.`;
+      els.verdict.textContent = `${analysis.malformed.length} malformed record(s), ${analysis.criticalUnknown.length} critical unrecognized tag(s), ${analysis.reservedFlag.length} record(s) with reserved flag bits found.`;
     } else {
       els.verdict.textContent = analysis.noCaaAnywhere
         ? 'No CAA record found anywhere in the tree — any CA may issue.'
@@ -222,11 +222,14 @@
     for (const c of analysis.criticalUnknown) {
       findingsHtml.push(`<div class="finding critical"><h3>Critical, unrecognized tag: ${escapeHtml(c.tag)}</h3><p>Any CA that does not implement this tag MUST refuse to issue for this name at all — in practice, every public CA that doesn't specifically support it.</p></div>`);
     }
+    for (const f of analysis.reservedFlag || []) {
+      findingsHtml.push(`<div class="finding"><h3>Reserved flag bits set: ${escapeHtml(f.tag)} (flag ${escapeHtml(f.flag)})</h3><p>Only 0 and 128 are defined. CAs ignore the extra bits (RFC 8659 section 4.1), so this record still counts toward the verdict below, but the flag should be cleared.</p></div>`);
+    }
     els.findings.innerHTML = findingsHtml.join('') || '<p>No syntax findings.</p>';
 
     els.foundAt.textContent = analysis.noCaaAnywhere
-      ? `No CAA record found from ${lookup.canonicalName} up through the top level.`
-      : `Found at: ${lookup.foundAtName}${lookup.foundAtName !== lookup.canonicalName ? ' (an ancestor of the name you entered, not the exact name)' : ''}`;
+      ? `No CAA record found from ${lookup.queriedName} up through the top level.`
+      : `Found at: ${lookup.foundAtName}${lookup.foundAtName === lookup.queriedName ? '' : lookup.foundAtName === lookup.canonicalName ? ' (the CNAME target of the name you entered)' : ' (an ancestor of the name you entered, not the exact name)'}`;
 
     els.recordsTable.innerHTML = lookup.records.map((rec) => rec.ok
       ? `<tr><td>${rec.flag}${rec.critical ? ' (critical)' : ''}</td><td>${escapeHtml(rec.tag)}</td><td>${escapeHtml(rec.value)}</td></tr>`
@@ -258,7 +261,7 @@
       els.status.textContent = result.category === 'lookup-error'
         ? ''
         : 'Done. This ran entirely in your browser; nothing was sent to us.';
-      recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
+      recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
     } catch (err) {
       els.status.innerHTML = `<span class="error">${escapeHtml(err.message || String(err))}</span>`;
     } finally {
@@ -271,7 +274,7 @@
   $('#load-example').addEventListener('click', () => {
     render(EXAMPLE_REPORT);
     els.status.textContent = "Worked example: a domain whose CAA record only names DigiCert, so Let's Encrypt (checked here) is blocked.";
-    recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
+    recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
   });
 
   $('#clear').addEventListener('click', () => {
@@ -284,8 +287,8 @@
   {
     const usageControl = document.getElementById('usageOptOut');
     if (usageControl) {
-      usageControl.checked = readOptOut(localStorage);
-      usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+      usageControl.checked = readOptOut(usageStorage());
+      usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
     }
   }
 
@@ -294,6 +297,7 @@
 
 </main>
 <footer>
+  <p>Once a CA has issued the certificate, <a href="../cert-chain-check/">Certificate Chain Check</a> reads it: chain order, a missing intermediate, the names it covers and when it expires.</p>
   <label><input id="usageOptOut" type="checkbox"> Do not keep anonymous local usage counts</label>
   <p><strong>Evidence, not a determination.</strong> This reads the CAA record set your DNS actually
   publishes and reports what RFC 8659 says it authorizes. It is not a guarantee that any particular
@@ -310,8 +314,8 @@
   Every request goes straight from your browser to Cloudflare's public DNS resolver — never through
   this site, and never logged or stored by us. The only thing stored is an anonymous local count of
   which features were used and the day — no hostnames, no CA names entered, no account, no tracking
-  cookies, no analytics vendor. Turn it off with the checkbox above.</p>
-  <p>Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a>
+  cookies. Turn it off with the checkbox above.</p>
+  <p>Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a>
   — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely
   optional and never changes what the tool does.</p>
   <p>Also worth a pass on your stack: <a href="../email-auth-check/">Email Auth checker</a> covers

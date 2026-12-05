@@ -109,11 +109,12 @@ test('the changelog page: escaped, filterable, linked, disclaimed, canonical', (
   const html = renderChangelog(data(), { baseUrl: BASE });
   assert.ok(html.includes(`<link rel="canonical" href="${BASE}${CHANGELOG_PATH}">`));
   assert.ok(html.includes('data-pfs-head'), 'carries the site header');
-  assert.match(html, /aria-current="page">Updates</);
+  assert.match(html, /aria-current="page">Blog</);
   assert.ok(html.includes('tighten the router &lt;b&gt;'), 'a merge title cannot inject markup');
   assert.ok(!html.includes('router <b>'));
   assert.ok(html.includes('href="../roofing-calc/"'));
-  assert.ok(html.includes('https://github.com/Duncan-Haywood/oss-monorepo/pull/12'));
+  const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(hrefs.some((h) => h === 'https://github.com/Duncan-Haywood/oss-monorepo/pull/12'), 'links the merge to its pull request');
   assert.ok(html.includes('data-filter="research"'));
   assert.match(html, /no warranty/i);
   assert.ok(!html.includes('too old to list'));
@@ -283,4 +284,29 @@ test('the lab notebook list keeps two entries per project and eight in all', () 
   const html = renderUpdates(data({ researchLog: log }), { baseUrl: BASE });
   assert.equal((html.match(/busy-entry-/g) || []).length, 2, 'two per project');
   assert.equal((html.match(/solo-|busy-entry-/g) || []).length, 8, 'eight in all');
+});
+
+test('changelogEntries keeps a merge dated exactly on the cutoff day, drops the day before', () => {
+  // NOW is 2026-10-19; 14 days back is 2026-10-05.
+  const edge = [
+    merge('2026-10-05', 'site: on the cutoff', ['platform/pages/site-nav.mjs'], 2),
+    merge('2026-10-04', 'site: one day too old', ['platform/pages/site-nav.mjs'], 1),
+  ];
+  const out = changelogEntries(edge, { now: NOW });
+  assert.deepEqual(out.map((e) => e.date), ['2026-10-05']);
+});
+
+test('summarise reports the oldest entry, not the second oldest', () => {
+  const s = summarise(data());
+  assert.equal(s.oldest, '2026-10-17');
+  assert.equal(summarise(data({ entries: [] })).oldest, null);
+});
+
+test('parseDirection summary skips quotes, bullets, bold leads and an empty remainder, one at a time', () => {
+  const skipped = ['"A verbatim quote."', 'Said: "an inline quote" then more.', '**Bold lead** text.', '- a bullet', '* a star bullet', 'Set by the owner on 2026-10-15.'];
+  for (const p of skipped) {
+    const src = `## Direction: x\n\n${p}\n\nThe real summary.\n`;
+    const d = parseDirection(src);
+    assert.equal(d[0].summary, 'The real summary.', `skipped: ${p}`);
+  }
 });

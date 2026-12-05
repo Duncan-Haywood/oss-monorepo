@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVPexC544zTc9RAsh67",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T06:55:53Z",
+  "ended": "2026-12-01T07:01:33Z",
+  "wall_minutes": 25.0,
+  "tokens_in": 6155611,
+  "tokens_out": 18669,
+  "cost_usd": 2.3886,
+  "tool_calls": 63,
+  "task": "payapps (bet #1): California \u00a7 8118 proof of notice PDF lists the receipts kept with the notice record [ca-proof-receipts-listed]",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20959",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [
+    "gh api core rate limit exhausted (0 remaining) when opening the PR; waited for the reset",
+    "first worker assertion matched text with parentheses, which the PDF writer escapes; narrowed the assertion",
+    "main itself failed payapps tsc (TS1117: duplicate lienState key in notices.ts loadProject, left by two PRs merging the same line); fixed in this PR's merge of main",
+    "three merges of main needed: the ROADMAP Done list's top is a conflict hot spot with ~10 payapps PRs a day"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets lists 'Not done:' gaps but not whether a later entry or a live claim already covers them; three picks in a row (rfi-answered-keep, waiver-notice-state-picker, address prefill) were taken or already done, about 10 minutes lost"
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "the 'address does not yet prefill the state forms property-description blanks' Not done looks stale: waivers.ts already joins name and location, and the notices have their own address field"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "'Start here' pointed at front-door pages, but bet #1's guides are saturated (132 pages) and this session cannot reach outside hosts for new state-law sources",
+      "did": "took a contained product gap from the ROADMAP Next list that needs no outside source",
+      "result": "shipped with tests in one run"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "No post: a small PDF feature, recorded in the ROADMAP Done entry; there is no customer-facing post this would extend in a meaningful way. Verification: lien-waivers node --test 340/340; vitest worker ca-notice-files, ca-notice-log, notices 25/25; tsc app+package clean; biome clean; risk_review nothing triggered. Full payapps worker suite 756/756.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "439996be-42ff-53eb-930d-d82dd88325f2",
+    "transcripts": 1,
+    "first": "2026-12-01T06:55:53Z",
+    "last": "2026-12-01T07:20:53Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 119,
+        "output": 18669,
+        "thinking": 3245,
+        "cache_read": 6055022,
+        "cache_write_5m": 0,
+        "cache_write_1h": 100470,
+        "api_equivalent_usd": 2.3886,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 119,
+      "output": 18669,
+      "thinking": 3245,
+      "cache_read": 6055022,
+      "cache_write_5m": 0,
+      "cache_write_1h": 100470,
+      "api_equivalent_usd": 2.3886,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 63
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 25.0,
+      "active_minutes": 25.0,
+      "model_minutes": 3.81,
+      "tool_minutes": 21.2,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "locate gap, small service+package change, two tests, PDF check",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 125.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
