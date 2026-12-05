@@ -12,6 +12,19 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The revised takeoff on the won job's own page (2026-12-02, every plan, takeoff-plan-on-won-job;
+  closes the "on the won job's own page" half of takeoff-plan-on-job's "still to do"). A job won from
+  an estimate now says so under its change orders ("Won from EST-0007", a link back to the bid) and
+  carries that bid's "Compare a revised takeoff": the plan kept on the estimate re-runs in the browser
+  (or a revised list is chosen or pasted) and the priced difference posts as a pending change order
+  on this job, the same one the won estimate's page posts, so a project manager on the job no longer
+  has to find the bid first (`src/client/components/job-takeoff-revision.tsx`). The job stores no
+  estimate id: the estimates list already carries each won bid's `projectId`, so nothing new is stored
+  or migrated. A job with no won estimate, or a member the list is refused to, sees nothing. Test:
+  `test/unit/job-takeoff-revision-ui.test.tsx` (link, re-priced rows to CO-2 at +$92.40 on the job's
+  line, nothing shown for another job's bid or a refused list). Not done: the plan edited inside the
+  suite rather than re-chosen as a file; the job page fetches the whole estimates list to find its
+  bid (fine at tens of bids; an `estimateId` on the job DTO is the fix if a company has hundreds).
 - Florida's Claim of Lien drafted from the job (2026-12-01, Crew and up to print, fl-claim-of-lien;
   closes the claim-of-lien half of the Florida Notice to Owner entry's "Not done"). A Florida sub
   that is not paid records a claim of lien within 90 days of its last day (Fla. Stat. § 713.08(5)) and
