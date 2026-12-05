@@ -762,5 +762,40 @@ class OnlyFilter(unittest.TestCase):
         self.assertIn("ignores --only", text)
 
 
+
+class ShardedContrastIsNotAFullReading(unittest.TestCase):
+    """A CONTRAST_SHARD pass covers a slice of the pages, never the site."""
+
+    def test_shard_drops_contrast_from_the_record(self):
+        import browser_state
+        with mock.patch.dict(os.environ, {"CONTRAST_SHARD": "2/6"}), \
+             mock.patch.object(browser_state, "head_commit", return_value="a" * 40), \
+             mock.patch.object(browser_state, "record") as record, \
+             contextlib.redirect_stderr(io.StringIO()) as err:
+            bc._record_reading(["contrast"], [], None, None, commit="a" * 40)
+        record.assert_not_called()
+        self.assertIn("CONTRAST_SHARD", err.getvalue())
+
+    def test_shard_keeps_the_other_checks(self):
+        import browser_state
+        with mock.patch.dict(os.environ, {"CONTRAST_SHARD": "1/6"}), \
+             mock.patch.object(browser_state, "head_commit", return_value="a" * 40), \
+             mock.patch.object(browser_state, "record", return_value={"checks": ["sweep"], "commit": "a" * 40}) as record, \
+             mock.patch.object(bc, "_count_html", return_value=1), \
+             contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            bc._record_reading(["contrast", "sweep"], [], None, None, commit="a" * 40)
+        self.assertEqual(record.call_args.args[0], ["sweep"])
+
+    def test_no_shard_records_contrast(self):
+        import browser_state
+        env = {k: v for k, v in os.environ.items() if k != "CONTRAST_SHARD"}
+        with mock.patch.dict(os.environ, env, clear=True), \
+             mock.patch.object(browser_state, "head_commit", return_value="a" * 40), \
+             mock.patch.object(browser_state, "record", return_value={"checks": ["contrast"], "commit": "a" * 40}) as record, \
+             mock.patch.object(bc, "_count_html", return_value=1), \
+             contextlib.redirect_stdout(io.StringIO()):
+            bc._record_reading(["contrast"], [], None, None, commit="a" * 40)
+        self.assertEqual(record.call_args.args[0], ["contrast"])
+
 if __name__ == "__main__":
     unittest.main()
