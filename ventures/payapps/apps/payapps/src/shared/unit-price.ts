@@ -133,16 +133,16 @@ export function unitPricingProblem(
   if (p.quantityMilli !== null && !hasPrice) return "A quantity needs a unit and a unit price";
   if (p.unit && p.unit.length > MAX_UNIT_LENGTH)
     return `The unit is at most ${MAX_UNIT_LENGTH} characters (CY, LF, TON)`;
-  if (
-    p.unitPriceMicros !== null &&
-    (p.unitPriceMicros <= 0 || p.unitPriceMicros > MAX_UNIT_PRICE_MICROS)
-  )
+  if (p.unitPriceMicros !== null && p.unitPriceMicros <= 0)
     return "The unit price must be more than zero";
+  if (p.unitPriceMicros !== null && p.unitPriceMicros > MAX_UNIT_PRICE_MICROS)
+    return `The unit price is at most ${formatUnitPrice(MAX_UNIT_PRICE_MICROS)}`;
   if (p.quantityMilli !== null) {
     if (line.isChangeOrderLine)
       return "A change-order line's quantity comes from its change order: leave the quantity blank";
-    if (p.quantityMilli <= 0 || p.quantityMilli > MAX_QUANTITY_MILLI)
-      return "The contract quantity must be more than zero";
+    if (p.quantityMilli <= 0) return "The contract quantity must be more than zero";
+    if (p.quantityMilli > MAX_QUANTITY_MILLI)
+      return `The contract quantity is at most ${formatQuantity(MAX_QUANTITY_MILLI)}`;
     const ext = extendCents(p.quantityMilli, p.unitPriceMicros as number);
     if (!Number.isSafeInteger(ext)) return "Quantity × unit price is too large";
     if (ext !== line.originalCents) {

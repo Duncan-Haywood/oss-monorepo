@@ -448,6 +448,18 @@ export function ocrScale(widthPt: number, heightPt: number, maxPixels = 16_000_0
 }
 
 /**
+ * How many OCR engines a scan is read on at once: one per core past the first (the page keeps one),
+ * at most three, and one on a device that says it has under 4 GB of memory. Each engine past the
+ * first costs about 160 MB while the read runs; a sheet's three quarter-turn reads take about 55% of
+ * the time on three engines, with every word, box and confidence the same as on one
+ * (docs/history/jobshop-quote-scan-read-pool-perf-2026-12-05.md).
+ */
+export function ocrEngines(cores: number | undefined, memoryGb: number | undefined): number {
+  if (memoryGb !== undefined && memoryGb < 4) return 1;
+  return Math.max(1, Math.min(3, Math.floor((cores ?? 1) - 1)));
+}
+
+/**
  * The turns, in degrees clockwise, of the optional angled reads: text within about 8° of a read's
  * angle is read (measured on the 45° fixture: read at 38° to 55°, not at 30°, 35° or 60°), so 15°
  * steps each way cover text at any slope between the quarter turns. Positive turns read text
