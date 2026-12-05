@@ -368,6 +368,16 @@ class Aws:
 
 class Http:
     def get(self, url: str, timeout: int = 20):
+        # No answer at all (status 0) is retried: a dropped connection on the
+        # runner's side is not the host being down (run 2026-12-05: one lost
+        # request rolled back a switch that was serving). HTTP errors are not.
+        for attempt in range(4):
+            st, hdr, body = self._get(url, timeout)
+            if st != 0 or attempt == 3:
+                return st, hdr, body
+            time.sleep(3 * (attempt + 1))
+
+    def _get(self, url: str, timeout: int):
         req = urllib.request.Request(url, headers={"User-Agent": "cutover-check"})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
