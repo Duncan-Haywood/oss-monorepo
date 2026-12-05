@@ -60,6 +60,7 @@ import {
 } from "@shared/document-control";
 import { DOCX_MIME, markdownToDocx } from "@shared/docx";
 import { MEMBER_ROLES, OBJECTIVE_RESULTS, POAM_STATUSES, SCOPE_DISCLAIMER } from "@shared/enums";
+import { FOD_KINDS, FOD_REF_MAX, FOD_RESULTS, FOD_SHORT_MAX, FOD_TEXT_MAX } from "@shared/fod-log";
 import {
   defaultExternalAuthorities,
   EMPTY_PLAN,
@@ -284,6 +285,7 @@ import {
   unlinkControlEvidence,
   uploadEvidence,
 } from "../../services/evidence";
+import { createFod, deleteFod, fodCsvFor, fodList, updateFod } from "../../services/fod-log";
 import { gettingStartedFor } from "../../services/getting-started";
 import {
   gettingStartedEmailSettings,
@@ -1332,6 +1334,56 @@ routes.patch(
 routes.delete("/suspect-parts/:id", requireRole("admin"), async (c) => {
   const t = c.var.tenant;
   await deleteSuspect(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- FOD log (foreign object prevention, AS9100D's addition inside ISO 9001 8.5.4) ----
+// Every member reads on every plan; editors record on the Level 2 + Quality plan (services/fod-log);
+// only admins delete, since a deleted row is a record gone.
+const fodBody = z.object({
+  ref: text(FOD_REF_MAX).optional(),
+  on: date,
+  kind: z.enum(FOD_KINDS).optional(),
+  area: z.string().min(1).max(FOD_SHORT_MAX),
+  by: text(FOD_SHORT_MAX).optional(),
+  result: z.enum(FOD_RESULTS).optional(),
+  what: text(FOD_TEXT_MAX).optional(),
+  partRef: text(FOD_SHORT_MAX).optional(),
+  productAffected: z.boolean().optional(),
+  action: text(FOD_TEXT_MAX).optional(),
+  ncrRef: text(FOD_REF_MAX).optional(),
+  resolvedOn: isoDay,
+  notes: text(FOD_TEXT_MAX).optional(),
+});
+routes.get("/fod-log", async (c) => c.json(await fodList(c.var.ctx, c.var.tenant.orgId)));
+routes.get("/fod-log/export.csv", async (c) => {
+  const csv = await fodCsvFor(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="fod-log.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post("/fod-log", requireRole("editor"), validate("json", fodBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createFod(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch(
+  "/fod-log/:id",
+  requireRole("editor"),
+  validate("json", fodBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateFod(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.delete("/fod-log/:id", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  await deleteFod(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
   return c.json({ ok: true });
 });
 
