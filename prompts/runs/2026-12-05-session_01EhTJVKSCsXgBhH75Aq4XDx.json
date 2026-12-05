@@ -41,13 +41,20 @@
       "issue": "Its 'not changed' list costed Playwright's GitCommitInfo probe at 3 s (the timeout); it was 25-39 s per PR job, because git lazily fetches the base commit in the blob:none clone. Splitting a step by log timestamps found it; the step total alone hid it."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "main was red for two reasons this perf PR did not cause: jobshop-site's catalogue export went stale when #21208 and #21234 crossed, and two payapps worker tests hard-coded November dates while the app reads the real clock (failing from 2026-12-05). Every jobshop-site and payapps PR was blocked.",
+      "did": "Fixed both forward in this PR (regenerated the export; pinned Date with vi.setSystemTime in the two tests, restored in afterEach) rather than waiting or opening separate PRs.",
+      "result": "jobshop-site catalogue test 4/4; payapps test:worker 799/799 locally."
+    }
+  ],
   "writeups": [
     "docs/history/bet-e2e-git-info-perf-2026-12-05.md",
     "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-05 section)"
   ],
   "goal": null,
-  "notes": "Metric: seconds from `pnpm test:e2e` start to Playwright's `Running 10 tests` line in the payapps (browser e2e) job on pull_request runs. Before (CI, 12 green PR runs via REST job logs): 33.4-50.9 s, of which 25-39 s waited on Playwright's git-commit-info plugin (`git cat-file -e <base>` lazily fetching in the depth-1 blob:none clone; 21.86 s alone when timed by hand). Before/after locally in a fresh CI-shaped clone per run with GITHUB_ACTIONS=true and a PR event whose base the clone lacks: 38.5 s / 33.9 s -> 9.9 s / 9.8 s, 10/10 tests passing each time. Fix: captureGitInfo {commit:false, diff:false} in payapps, jobshop-quote and seller-books configs. Expected saving ~25-30 s per payapps e2e PR job; this PR's own CI job is the first after reading.",
+  "notes": "Metric: seconds from `pnpm test:e2e` start to Playwright's `Running 10 tests` line in the payapps (browser e2e) job on pull_request runs. Before (CI, 12 green PR runs via REST job logs): 33.4-50.9 s, of which 25-39 s waited on Playwright's git-commit-info plugin (`git cat-file -e <base>` lazily fetching in the depth-1 blob:none clone; 21.86 s alone when timed by hand). Before/after locally in a fresh CI-shaped clone per run with GITHUB_ACTIONS=true and a PR event whose base the clone lacks: 38.5 s / 33.9 s -> 9.9 s / 9.8 s, 10/10 tests passing each time. Fix: captureGitInfo {commit:false, diff:false} in payapps, jobshop-quote and seller-books configs. Expected saving ~25-30 s per payapps e2e PR job; this PR's own CI job is the first after reading. Also fixed forward: jobshop-site catalogue export (stale on main), and payapps digest/ga-affidavit worker tests pinned to a fixed clock (date rot from 2026-12-05).",
   "corrections": [],
   "redteam": null,
   "usage": {
