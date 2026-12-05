@@ -28,7 +28,7 @@
  "ci_failures_before_green": null,
  "review_findings": null,
  "tests_added": null,
- "outcome": "success",
+ "outcome": "partial",
  "errors": [],
  "integrity_issues": [],
  "doc_friction": [
@@ -52,12 +52,12 @@
    "file": "platform/ci/land_pr.py",
    "why": "changed-ventures is red only on check_site_fresh (live site 75 h stale: every scheduled priv-portfolio-pages deploy since 2026-12-02 fails at deploy-cloudflare, expired token per open PRs #21573/#21584); this PR touches no venture or site file",
    "did": "merged with --allow-red changed-ventures; owner notified about the token",
-   "result": "merged"
+   "result": "not merged: GitHub refused (405) because required check risk-review never reported; every priv-risk-review.yml run (last 300) is startup_failure, main has had no merge since 2026-12-02 03:26 UTC (open PRs #21421, #21593, #21621 already describe it; owner action)"
   }
  ],
  "writeups": [],
  "goal": null,
- "notes": "Security queue empty (90 claimed), ideas inbox empty, backlog has only owner/blocked rows; took the top friction_rank cluster (roadmap_claim 'Finish first' race). No backlog ids touched.",
+ "notes": "Security queue empty (90 claimed), ideas inbox empty, backlog has only owner/blocked rows; took the top friction_rank cluster (roadmap_claim 'Finish first' race). No backlog ids touched. PR #21632 is green except check_site_fresh but cannot merge while the pull_request_target gates fail at startup; it is left open for the first run after the owner restores them.",
  "corrections": [],
  "redteam": null,
  "usage": {
