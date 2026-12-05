@@ -218,7 +218,8 @@ describe("Georgia affidavit of nonpayment", () => {
       `/api/orgs/${t.orgId}/reports/cash`,
       { as: t.as },
     );
-    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in 7 days/);
+    // Seven days, or the business day before when the seventh is a weekend (6 or 5 days then).
+    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in [5-7] days/);
 
     w = await call<WaiverDto>(filing, {
       method: "PUT",
