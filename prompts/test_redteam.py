@@ -197,6 +197,20 @@ class CampaignTest(unittest.TestCase):
         (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
+        # A suite that imports a.ts through a barrel (`from "."` -> index.ts ->
+        # `export { a } from "./a"`) guards it too: summary.test.ts guards payapps'
+        # sov-import/opening.ts that way and was left out (red team 2026-12-02). A
+        # barrel that only imports a.ts, without re-exporting it, does not count.
+        lib = app / "src" / "lib"
+        lib.mkdir()
+        (lib / "index.ts").write_text('export { a } from "../a";\nexport type { T } from "./t";\n')
+        (lib / "barrel.test.ts").write_text('import { a } from ".";\n')
+        (app / "src" / "other").mkdir()
+        (app / "src" / "other" / "index.ts").write_text('import { a } from "../a";\nexport const z = a;\n')
+        (app / "src" / "other" / "z.test.ts").write_text('import { z } from "./index";\n')
+        got = redteam.suite_for(app / "src" / "a.ts", self.repo)[0]
+        self.assertIn("src/lib/barrel.test.ts", got)
+        self.assertNotIn("src/other/z.test.ts", got)
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"

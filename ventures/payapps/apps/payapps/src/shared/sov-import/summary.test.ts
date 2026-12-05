@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  findSov,
   findSummary,
+  type G702Summary,
   importSovFile,
   type OpeningTargetLine,
   openingFromImport,
+  parseCsv,
   pickSov,
   readXlsx,
 } from ".";
@@ -55,6 +58,16 @@ const g702 = (over: Record<number, string[]> = {}): Grid => {
   const grid: Grid = [];
   for (const [r, cells] of Object.entries(rows)) grid[Number(r)] = cells;
   return Array.from(grid, (x) => x ?? []);
+};
+
+const noAmounts: G702Summary["amounts"] = {
+  line4: null,
+  line5: null,
+  line5a: null,
+  line5b: null,
+  line6: null,
+  line7: null,
+  line8: null,
 };
 
 const job: OpeningTargetLine[] = [
@@ -148,6 +161,40 @@ describe("mid-job start with the summary sheet", () => {
     );
     expect(f.line5aCents).toBe(946_253);
     expect(f.notes.join(" ")).toMatch(/line 5 less 5b, cell F13 less cell F12/);
+  });
+
+  it("nothing stored and a summary with only line 5: 5a is line 5, the application number comes from the summary", () => {
+    // No 5a or 5b amount on the summary; nothing stored, so 5b is $0.00 and 5a is the whole of line 5. The
+    // continuation sheet states no application number, so the summary's is taken (red team 2026-12-02).
+    const csv = [
+      "Item,Description,Scheduled value,Previous,This period,Retainage",
+      "1,Site work,20000,5000,5000,1000",
+      "2,Paving,30000,0,10000,1000",
+    ].join("\n");
+    const sheet = ok(findSov(parseCsv(csv)));
+    expect(sheet.applicationNumber).toBeNull();
+    const summary: G702Summary = {
+      sheet: "G702",
+      amounts: { ...noAmounts, line4: 2_000_000, line5: 199_000 },
+      sources: { line4: "cell F9", line5: "cell F13" },
+      errors: [],
+      applicationNumber: 4,
+      periodTo: null,
+    };
+    const f = ok(
+      openingFromImport({ ...sheet, summary }, [
+        { id: "a", itemNumber: "1", description: "Site work", currentCents: 2_000_000 },
+        { id: "b", itemNumber: "2", description: "Paving", currentCents: 3_000_000 },
+      ]),
+    );
+    expect(f.line5aCents).toBe(199_000);
+    expect(f.line6Cents).toBe(1_801_000); // line 4 less line 5
+    expect(f.applicationNumber).toBe(4);
+    expect(f.notes.join(" ")).toMatch(/line 5a \(\$1,990.00, line 5, cell F13, nothing stored\)/);
+    expect(f.notes.join(" ")).toMatch(/the application number \(4\)/);
+    expect(f.checks.map((c) => c.message).join(" ")).toMatch(
+      /gives line 5a as \$1,990.00; the continuation sheet's retainage column gives \$2,000.00/,
+    );
   });
 
   it("a summary that disagrees with the continuation sheet wins, with a check naming both figures", async () => {

@@ -164,6 +164,17 @@ describe("checkRequirements", () => {
     expect(checkRequirements([wc], [old, next], "2026-06-01")[0]?.gaps[0]?.kind).toBe(
       "not_started",
     );
+    // Expiring on the date checked is lapsed, not missing (inForce stops on the expiry day); with
+    // nothing in force, no umbrella is said to have been used, even one that would cover it.
+    const today = cert({ id: "w3", kind: "workers_comp", expiresOn: "2026-06-01" });
+    const lapsedToday = checkRequirements(
+      [{ ...wc, umbrellaCounts: true }],
+      [today, cert({ id: "u1", kind: "umbrella", eachOccurrenceCents: 5 * M })],
+      "2026-06-01",
+    )[0];
+    expect(lapsedToday?.gaps[0]?.kind).toBe("lapsed");
+    expect(lapsedToday?.gaps[0]?.message).toMatch(/expired 2026-06-01/);
+    expect(lapsedToday?.usedUmbrella).toBe(false);
     // Archived certificates are never offered.
     expect(
       checkRequirements([wc], [{ ...next, archived: true, effectiveOn: null }], "2026-06-01")[0]
