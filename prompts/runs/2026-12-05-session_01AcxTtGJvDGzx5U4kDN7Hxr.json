@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtGJvDGzx5U4kDN7Hxr",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T22:05:45Z",
+  "ended": "2026-12-05T22:13:54Z",
+  "wall_minutes": 8.33,
+  "tokens_in": 6629109,
+  "tokens_out": 61883,
+  "cost_usd": 4.1976,
+  "tool_calls": 89,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21692",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "sample listed 31 open quality round PRs (rounds 34 to 154, several from 2026-11-10 to 11-26) still unmerged; the claim-by-PR-title scheme keeps stale claims alive and a reader has to scan a very long skip list."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "flags 'new outbound host' for a datadoghq.com URL that is only a string inside an as-of note (PRICES_AS_OF), not a call; the line existed before and only its wording changed."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-155.md"
+  ],
+  "goal": null,
+  "notes": "Quality sample round 155, seed 2026-12-05-o-6f7b. Subjects: ventures/datadog-bill-estimator, ventures/pest-control-bid-calculator (no flagship or platform eligible). 0 of 2 meet the bar; sampled share now 43 of 470 (Wilson 7% to 12%). Spot-checks rerun: Datadog worked example $4,514 vs $4,872 by hand from the live list page and container doc (fetched); pest default bid 122.69/369.20/10/-12.02/859.97 matched. Fixes in PR #21692: datadog defects 0,1,2,4,5,6,7,8 (container allowance by plan, month-to-month index/container/synthetics prices, input coercion, constants pinned by tests, claims reworded); pest defects 1,3,5 (payback at proposed price + test, PestPac and house-size claims softened). Open highs: pest proposal omits the initial charge (shared generator platform/proposal/adopt.mjs), recorded in README Known gaps.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "39d89c19-153e-56bb-a2d0-1931c1d7a409",
+    "transcripts": 3,
+    "first": "2026-12-05T22:05:45Z",
+    "last": "2026-12-05T22:14:05Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 82,
+        "input": 165,
+        "output": 61883,
+        "thinking": 12855,
+        "cache_read": 6346083,
+        "cache_write_5m": 190956,
+        "cache_write_1h": 91905,
+        "api_equivalent_usd": 4.1976,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 82,
+      "input": 165,
+      "output": 61883,
+      "thinking": 12855,
+      "cache_read": 6346083,
+      "cache_write_5m": 190956,
+      "cache_write_1h": 91905,
+      "api_equivalent_usd": 4.1976,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.957,
+    "tool_calls": 89,
+    "tools": {
+      "Bash": 72,
+      "WebFetch": 6,
+      "ToolSearch": 3,
+      "Agent": 2,
+      "SubagentHandback": 2,
+      "ReadNotifications": 1,
+      "Write": 1,
+      "Read": 1,
+      "WebSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.33,
+      "active_minutes": 5.51,
+      "model_minutes": 4.27,
+      "tool_minutes": 1.24,
+      "waiting_on_human_minutes": 2.82,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 7.39
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two first audits at ~2h each plus fixes and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 142.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

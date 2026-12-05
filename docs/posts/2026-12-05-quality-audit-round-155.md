@@ -3,7 +3,7 @@ title: "Quality audit round 155: 0 of 2 sampled at the bar; a Datadog estimate $
 seo_title: "Quality audit 155: 0 of 2 sampled; a Datadog estimate $358 low"
 date: 2026-12-05
 tags: [quality-audit, evaluation, testing]
-description: "Neither sampled tool meets the bar. A Datadog estimator gave Pro hosts double their free containers, and a pest-control bid tool's payback figure ignored the price on screen."
+description: "Neither sampled tool meets the bar. A Datadog estimator doubled Pro hosts' free containers; a pest bid tool's payback ignored the price on screen."
 ---
 
 The method and rubric are in [`portfolio/quality/README.md`](../../portfolio/quality/README.md). This round's evidence is two files with seed `2026-12-05-o-6f7b` in [`portfolio/quality/audits/`](../../portfolio/quality/audits/):
