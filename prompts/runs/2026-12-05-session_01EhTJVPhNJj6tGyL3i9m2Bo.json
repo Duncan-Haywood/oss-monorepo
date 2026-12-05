@@ -29,7 +29,11 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "land_pr.py checks --wait 1800 returned exit 3 with 11 checks still pending after 30 min (runner starvation); ran run_workflow_locally.py --for-changes instead, which surfaced the red payapps worker tests"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -51,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: check_code_point_range.py now scans TypeScript (.ts/.tsx/.mts/.cts/.cjs, not .d.ts); on its first run over the tree it flagged main's copy of payapps pdf/fonts.ts (the defect fixed here) and nothing else. The WinAnsi/MacRoman test compares the whole high half with TextDecoder, so any future table typo fails too.",
+  "notes": "Guard added: check_code_point_range.py now scans TypeScript (.ts/.tsx/.mts/.cts/.cjs, not .d.ts); on its first run over the tree it flagged main's copy of payapps pdf/fonts.ts (the defect fixed here) and nothing else. The WinAnsi/MacRoman test compares the whole high half with TextDecoder, so any future table typo fails too. CI was red because of two clock-dependent payapps worker tests that are also red on main (payapps-ci on main has failed since 2026-12-02's last green). Both are fixed here, and the full payapps suite passes locally (2384 unit + 804 worker).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -122,9 +126,9 @@
             "line": 40,
             "col": 2,
             "operator": "const-plus-one",
-            "before": "137: \"\u2030\",",
-            "after": "138: \"\u2030\",",
-            "line_text": "  137: \"\u2030\",",
+            "before": "137: \"‰\",",
+            "after": "138: \"‰\",",
+            "line_text": "  137: \"‰\",",
             "caught": false,
             "seconds": 0.4,
             "triage": "gap",
@@ -136,9 +140,9 @@
             "line": 56,
             "col": 2,
             "operator": "const-plus-one",
-            "before": "156: \"\u0153\",",
-            "after": "157: \"\u0153\",",
-            "line_text": "  156: \"\u0153\",",
+            "before": "156: \"œ\",",
+            "after": "157: \"œ\",",
+            "line_text": "  156: \"œ\",",
             "caught": false,
             "seconds": 0.4,
             "triage": "gap",
@@ -359,6 +363,18 @@
       {
         "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
         "issue": "A /Differences glyph name past U+10FFFF (e.g. /u110000) made String.fromCodePoint throw a RangeError; the content-stream loop swallowed it and dropped the rest of the page, so an imported SOV PDF came back empty with chars 0 and unreadable 0 (no warning). Now such a name (or a surrogate) reads as unreadable and is counted. Class guard: platform/ci/check_code_point_range.py scanned only .js/.mjs, never the TypeScript the paid products are written in; it now scans .ts/.tsx/.mts/.cts/.cjs and flags main's copy of this file.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21699"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Red on main since about 2026-11-30: the daily-report gap preview went through GET /digest, which reads the wall clock, against report dates fixed in November, so 'last week' moved past them. It now reads previewDigest on the same pinned at('2026-11-23') clock as the send.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21699"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "Red on main on any day whose 7th day after it is a weekend or holiday (2026-12-05): the cash action correctly gives the earlier business day ('in 6 days') but the test expected 'in 7 days'. It now takes the count from the API's own gaClock.filing.copySendBy.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21699"
       }

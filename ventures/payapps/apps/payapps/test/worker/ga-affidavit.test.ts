@@ -218,7 +218,13 @@ describe("Georgia affidavit of nonpayment", () => {
       `/api/orgs/${t.orgId}/reports/cash`,
       { as: t.as },
     );
-    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in 7 days/);
+    // Seven days, or fewer when the seventh is a weekend or holiday and the send-by day moves back
+    // to the business day before it (the clock's copySendBy): this ran red on 2026-12-05, a
+    // Saturday filing whose seventh day was the next Saturday.
+    const left = w.gaClock?.filing?.copySendBy?.daysLeft ?? 7;
+    expect(cash.projects[0]?.actions.join(" ")).toMatch(
+      new RegExp(`Send a copy .* in ${left} days?`),
+    );
 
     w = await call<WaiverDto>(filing, {
       method: "PUT",
