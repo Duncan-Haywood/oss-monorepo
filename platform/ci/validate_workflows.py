@@ -261,6 +261,16 @@ def check(path, errors):
             "(store the response with `resp=$(...)`, then feed `$resp` to the parser)."
         )
 
+    for job, step, missing in sparse_missing_files(data):
+        err(
+            f"job `{job}` step `{step}` reads `{missing}`, which the job's "
+            "sparse checkout does not include, so the step fails with \"No such "
+            "file\" on every run (the adversarial-gate verdict job after PR "
+            "#21211: its PyYAML lock sat outside `.github` and `platform/ci`, and "
+            "every PR's required gate failed). Add the file's directory to "
+            "`sparse-checkout:`."
+        )
+
     for job, step in unguarded_shallow_fetches(data):
         err(
             f"job `{job}` step `{step}` runs `git fetch --depth=...` without first "
@@ -352,6 +362,77 @@ def unguarded_shallow_fetches(data):
 _CURL_PIPE_SHELL = re.compile(
     r"\b(?:curl|wget)\b[^\n]*?(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?:bash|sh|python3?|ruby|perl)\b"
 )
+
+
+# Repo files a `run:` step reads by name: `pip install -r FILE` and
+# `python3 [-I] FILE.py`. Only these two, since a guess at any other word
+# would flag paths that are output, not input.
+_READS_FILE = re.compile(
+    r"(?:(?:^|\s)(?:-r|--requirement)\s+|\bpython3?(?:\s+-[A-Za-z]+)*\s+)"
+    r"([A-Za-z0-9_./-]+)"
+)
+
+
+def _sparse_dirs(step):
+    """The cone-mode directories a root `actions/checkout` step keeps, or None."""
+    uses = step.get("uses")
+    if not (isinstance(uses, str) and uses.startswith("actions/checkout@")):
+        return None
+    opts = step.get("with") or {}
+    if not isinstance(opts, dict) or opts.get("path"):
+        return None
+    sparse = opts.get("sparse-checkout")
+    if not isinstance(sparse, str) or not sparse.strip():
+        return None
+    if str(opts.get("sparse-checkout-cone-mode", True)).lower() == "false":
+        return None
+    return [line.strip().strip("/") for line in sparse.splitlines() if line.strip()]
+
+
+def _default_workdir(node):
+    defaults = node.get("defaults")
+    run = defaults.get("run") if isinstance(defaults, dict) else None
+    return isinstance(run, dict) and bool(run.get("working-directory"))
+
+
+def sparse_missing_files(data):
+    """Every `(job, step, path)` where a step reads a repo file its sparse checkout leaves out.
+
+    Only jobs with exactly one checkout, at the workspace root, in cone mode,
+    and only steps with no `working-directory` (theirs, the job's or the
+    workflow's `defaults.run`). Cone mode always keeps the
+    root's own files, so a path without a `/` is never flagged.
+    """
+    found = []
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict):
+        return found
+    if _default_workdir(data):
+        return found
+    for job_name, body in jobs.items():
+        if not isinstance(body, dict) or not isinstance(body.get("steps"), list):
+            continue
+        if _default_workdir(body):
+            continue
+        steps = [s for s in body["steps"] if isinstance(s, dict)]
+        checkouts = [s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@")]
+        if len(checkouts) != 1:
+            continue
+        dirs = _sparse_dirs(checkouts[0])
+        if dirs is None:
+            continue
+        after = steps[steps.index(checkouts[0]) + 1:]
+        for index, step in enumerate(after):
+            run = step.get("run")
+            if not isinstance(run, str) or step.get("working-directory"):
+                continue
+            for match in _READS_FILE.finditer(re.sub(r"\\\n\s*", " ", run)):
+                path = match.group(1).removeprefix("./")
+                if "/" not in path or path.startswith(("/", "-")):
+                    continue
+                if not any(path == d or path.startswith(d + "/") for d in dirs):
+                    found.append((job_name, step.get("name") or f"#{index + 1}", path))
+    return found
 
 
 def curl_piped_to_interpreter(data):
