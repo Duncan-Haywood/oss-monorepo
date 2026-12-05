@@ -22,10 +22,11 @@ export const ASIDE = {
   // A local bank account (not an IBAN), an Australian BSB or Singapore bank code in
   // the BIC field, Singapore's Z01 GIRO means code, GST categories ZR/NG/OS that need
   // no EU exemption reason.
-  pint: ["INV-024", "INV-026", "INV-044", "INV-035"],
+  // INV-079 (no due date or terms) is EN 16931 BR-CO-25, which PINT and ZATCA do not carry.
+  pint: ["INV-024", "INV-026", "INV-044", "INV-035", "INV-079"],
   // JP T-number, MY TIN, AE TRN, OM VATIN (not EU VAT numbers); a debit note is an
   // Invoice with code 383; the branch id's country is no IBAN's.
-  local: ["INV-022", "INV-027", "INV-034"],
+  local: ["INV-022", "INV-027", "INV-034", "INV-079"],
   // A seller not registered for Japan's consumption tax states a rate and charges none.
   jpNtr: ["INV-018", "INV-038"],
   // The UAE states 5% on a reverse-charge (AE) or margin-scheme (N) row and charges none.
@@ -36,7 +37,7 @@ export const ASIDE = {
   aeVolumeDiscount: ["INV-033"],
   // A simplified (B2C) invoice names no buyer; notes are Invoices with 381/383; ZATCA's
   // cut of EN 16931 leaves out BR-33 (INV-052) and BR-61 (INV-045).
-  zatca: ["INV-024", "INV-022", "INV-005", "INV-006", "INV-034", "INV-045", "INV-052"],
+  zatca: ["INV-024", "INV-022", "INV-005", "INV-006", "INV-034", "INV-045", "INV-052", "INV-079"],
 };
 
 const volumeDiscount = (invoice) => (invoice?.credit_reason_codes || []).some((c) => String(c).trim() === "VD");

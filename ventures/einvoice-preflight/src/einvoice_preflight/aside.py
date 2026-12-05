@@ -19,12 +19,12 @@ _PINT_AE = re.compile(r"^\s*urn:peppol:pint:[a-z]+-1@ae-1\b", re.I)
 _ZATCA = re.compile(r"^\s*(?:reporting|clearance):1\.0\s*$", re.I)
 
 ASIDE = {
-    "pint": ["INV-024", "INV-026", "INV-044", "INV-035"],
-    "local": ["INV-022", "INV-027", "INV-034"],
+    "pint": ["INV-024", "INV-026", "INV-044", "INV-035", "INV-079"],
+    "local": ["INV-022", "INV-027", "INV-034", "INV-079"],
     "jpNtr": ["INV-018", "INV-038"],
     "aeZeroAtRate": ["INV-018", "INV-038"],
     "aeVolumeDiscount": ["INV-033"],
-    "zatca": ["INV-024", "INV-022", "INV-005", "INV-006", "INV-034", "INV-045", "INV-052"],
+    "zatca": ["INV-024", "INV-022", "INV-005", "INV-006", "INV-034", "INV-045", "INV-052", "INV-079"],
 }
 
 

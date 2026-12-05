@@ -57,7 +57,8 @@ test("UBL prepaid and payable map into remaining-balance checks", () => {
   const invoice = parseUblInvoice(matching);
   assert.equal(invoice.totals.prepaid, 38);
   assert.equal(invoice.totals.due, 200);
-  assert.deepEqual(checkInvoice(invoice), []);
+  // The fixture gives no due date or terms, so INV-079 warns; this test is about the totals.
+  assert.deepEqual(checkInvoice(invoice).filter((e) => e.rule !== "INV-079"), []);
 
   const mismatched = UBL_VALID.replace(
     "<cbc:TaxInclusiveAmount>238</cbc:TaxInclusiveAmount>",
