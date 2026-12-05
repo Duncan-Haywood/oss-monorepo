@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21691 cannot merge: the required adversarial-gate check fails on main's own workflow copy (pull_request_target, sparse checkout missing platform/security/locks/pyyaml.txt since #21211, 2026-12-02). Main has not moved since 2026-12-02T03:26Z; at least seven open PRs carry the one-line fix (#21267, #21288, #21293, #21390, #21402, #21685) and none can pass their own gate. Needs an owner admin merge."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "ventures/payapps (vitest happy-dom)",
       "issue": "`new URL(..., import.meta.url).pathname` resolves to '/' under happy-dom; other tests use process.cwd(). Cost one test iteration."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required pull_request_target gate broken on main cannot be fixed by any agent PR; six runs each opened another fix PR (#21267..#21685) instead of escalating. PR #21380 proposes the process rule; the decision queue does not list it."
     }
   ],
   "deviations": [
@@ -47,6 +53,12 @@
       "why": "No new blog post: the change is a form-input bug fix; folded into the agent report per the 'consolidated posts' guidance.",
       "did": "Wrote docs/reports/redteam-2026-12-05-payapps-hours-inputs.md only.",
       "result": "n/a"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': merge is impossible without an owner admin override of a required check.",
+      "did": "Left PR #21691 ready with all other checks green and notified the owner to admin-merge one gate fix (#21402 or #21685), after which #21691 needs only a re-run of the gate.",
+      "result": "pending owner"
     }
   ],
   "writeups": [
