@@ -53,7 +53,7 @@
     "docs/reports/redteam-2026-12-05-payapps-hours-inputs.md"
   ],
   "goal": null,
-  "notes": " Guard added: test/unit/hours-cell.test.tsx fails on any client input with value={...formatHours(...)}; on its first run (against main) it listed il-ctp-section.tsx:465, 495, 507.",
+  "notes": " Guard added: test/unit/hours-cell.test.tsx fails on any client input with value={...formatHours(...)}; on its first run (against main) it listed il-ctp-section.tsx:465, 495, 507. Red baseline on payapps worker tests (2 date-dependent tests) fixed in the same PR. adversarial-gate was red on every PR from a sparse checkout missing platform/security/locks; PR #21685 (another run) fixes it, so not duplicated here.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -436,6 +436,11 @@
       {
         "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
         "issue": "parseHours('.5') returned null (regex required a leading digit), so half an hour typed as '.5' was refused on timesheets and certified payroll; payroll-report.ts parseHours (payroll CSV import) refused '.5' the same way. Both now read a leading point; '.' alone stays null.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts, test/worker/ga-affidavit.test.ts",
+        "issue": "Two time-bomb tests red on main (payapps CI job): the digest test read the preview through the API with the real clock against fixed 2026-11 report dates (empty once they were over two weeks old); the GA affidavit test expected 'in 7 days' but a Saturday filing moves the send-by day to the Friday (6 days), as the product intends. Pinned the preview to previewDigest(at('2026-11-23')) and accepted 4-7 days.",
         "patched": true
       }
     ]
