@@ -408,7 +408,7 @@ export function checkInvoice(invoice) {
   const termsText = invoice.payment && typeof invoice.payment === "object" ? String(invoice.payment.terms_note || "").trim() : "";
   const hasDueDate = typeof invoice.due_date === "string" && invoice.due_date.trim() !== "";
   if (typeof invoice.source_format === "string" && typeof due === "number" && due > 0
-    && !hasDueDate && !termsText && !CREDIT_CODES.has(String(invoice.document_code || "").trim())) {
+    && !hasDueDate && !termsText && invoice.document_type !== "credit_note" && !CREDIT_CODES.has(String(invoice.document_code || "").trim())) {
     fail("INV-079", "An amount is due, but the invoice gives neither a payment due date (BT-9) nor payment terms (BT-20).",
       "Add the due date, or payment terms such as \"Zahlbar innerhalb von 30 Tagen ohne Abzug\" (EN 16931 BR-CO-25; the current official rules no longer check it).",
       "/due_date", "warning");
