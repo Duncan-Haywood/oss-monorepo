@@ -3,7 +3,7 @@
 A free tool that turns meeting notes or a transcript into **action items with an owner and a due date, the decisions made,
 the questions still open, and a follow-up email grouped by person**. It runs in your browser; nothing is uploaded unless you turn on the optional AI pass.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/meeting-action-items/
+**Live tool:** https://marisstella.app/meeting-action-items/
 
 After using this, you can **leave a meeting with a list of who does what by when, and send it the same day**, without a
 recording bot joining the call or sending your audio to a vendor's servers.
@@ -68,4 +68,4 @@ record of what anyone agreed. Review the list before you send it.
 `extract.mjs` (engine, shared by page and CLI), `ai.mjs` + `byok.mjs` (optional AI pass), `cli.mjs`, `index.html`, `how-to-write-meeting-action-items.html`,
 `usage.mjs` (opt-out local counters), tests: `node --test ventures/meeting-action-items/*.test.mjs`.
 
-MIT licensed. Free; support via GitHub Sponsors is optional.
+FSL-1.1-MIT licensed. Free; support via GitHub Sponsors is optional.

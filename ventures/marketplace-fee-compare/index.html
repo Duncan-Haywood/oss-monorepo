@@ -132,7 +132,7 @@
     th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 11rem; }
     thead th { font-size: .82rem; color: var(--muted); }
     tbody tr.best { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-    tbody tr.best td:first-child::after { content: " — best"; color: var(--accent); font-weight: 700; }
+    tbody tr.best th[scope=row]::after { content: " — best"; color: var(--accent); font-weight: 700; }
     .profit-good { color: var(--good); font-weight: 700; }
     .profit-bad { color: var(--bad); font-weight: 700; }
     .verdict { font-size: 1.05rem; margin: 0 0 .4rem; }
@@ -157,7 +157,22 @@
     .handoff .best-link { font-weight: 600; }
     .handoff .rank { color: var(--muted); font-size: .87rem; }
     @media (max-width: 640px) { .wrap { padding: 1.2rem .8rem 3rem; } }
+    /* Phone cards (the chrome's table.stack): one card per channel, so a card's
+       figures may wrap and its channel name needs no 11rem column. */
+    @media (max-width: 600px) {
+      table.stack th, table.stack td { white-space: normal; min-width: 0; }
+      table.stack tbody tr.best { border-color: var(--accent); }
+    }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 500px) { div.fields:has(#categoryId) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 261px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
 <div class="wrap">
@@ -217,7 +232,7 @@
       <h2>What each channel leaves you</h2>
       <p id="verdict" class="verdict"></p>
       <div class="scroll">
-        <table>
+        <table class="stack">
           <thead>
             <tr>
               <th scope="col">Channel</th>
@@ -366,8 +381,8 @@
         a URL will keep working. Do not use this as a system of record.
       </p>
       <p class="fine support">
-        Free and open source. If it helped you pick the right channel for an
-        item, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a>
+        Free to use and source available. If it helped you pick the right channel for an
+        item, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a>
         &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a>
         is entirely optional and never changes what the tool does.
       </p>
@@ -386,7 +401,7 @@
     loadItem,
   } from "./calc.mjs";
   import { specialistRows } from "./specialists.mjs";
-  import { recordUsage, readOptOut, writeOptOut } from "./usage.mjs";
+  import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
   import { decodeShare, encodeShare } from "./share.mjs";
   import { handoffsForRows, handoffUrl, excludedHandoffUrl, whereToSellUrl } from "./handoff.mjs";
 
@@ -398,14 +413,14 @@
   const el = (id) => document.getElementById(id);
   const money = (value) => {
     const sign = value < 0 ? "-" : "";
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const escapeHtml = (value) =>
     String(value).replace(/[&<>"']/g, (ch) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
   function count(event) {
-    recordUsage(localStorage, el("usageOptOut").checked, event);
+    recordUsage(usageStorage(), el("usageOptOut").checked, event);
   }
 
   // Built from the model rather than written into the markup, so a channel
@@ -711,16 +726,16 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl && 'checked' in usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       } else if (usageControl) {
         const paint = () => {
-          usageControl.textContent = readOptOut(localStorage)
+          usageControl.textContent = readOptOut(usageStorage())
             ? 'Usage counting is off'
             : 'Turn off local usage counting';
         };
         usageControl.addEventListener('click', () => {
-          writeOptOut(localStorage, !readOptOut(localStorage));
+          writeOptOut(usageStorage(), !readOptOut(usageStorage()));
           paint();
         });
         paint();

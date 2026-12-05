@@ -1,0 +1,456 @@
+{
+ "id": "SH-172",
+ "name": "Ribbon-laced layered low-top runner, rose pink",
+ "category": "shoe",
+ "occasion": [
+  "day",
+  "travel",
+  "active"
+ ],
+ "description": "A low-top retro running sneaker in layered pinks: pale pink suede mudguard, hot pink leather overlay bands, blush mesh underlay and a chunky off-white cushioned cupsole. Laced with wide white satin ribbons and finished with tiny ribbon bows tacked to the side panels. Stitched upper, cemented and stitched to a stock cupsole.",
+ "design_details": [
+  "Upper built in four layers: blush air-mesh base, pale pink suede mudguard, two straight hot pink nappa overlay bands running heel to toe with a slight forward rise, and a pink nappa eyestay",
+  "Overlay bands cut straight with soft radiused ends and edge-stitched 2 mm in self colour (no wavy contour lines)",
+  "Seven pairs of eyelets, hidden on the underside of the eyestay; laced with 25 mm white double-faced satin ribbon, tied in a large bow",
+  "Four 10 mm satin ribbon micro-bows per pair, hand-tacked on the lateral and medial overlay bands",
+  "Padded collar in blush suede, heel pull loop and tongue pull loop in pink webbing",
+  "Off-white cushioned cupsole (EVA midsole wrapped in rubber, solid sidewall with no window), about 30 mm at heel and 20 mm at forefoot, fine herringbone outsole"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M24 294 L268 286 C276 300 276 322 266 334 L46 334 C30 334 22 322 24 294 Z\" fill=\"#fff\"/><path d=\"M34 326 L262 326\" stroke-width=\"0.8\"/><path d=\"M60 334 L60 328 M90 334 L90 328 M120 334 L120 328 M150 334 L150 328 M180 334 L180 328 M210 334 L210 328 M240 334 L240 328\" stroke-width=\"0.8\"/><path d=\"M30 308 C80 312 180 308 266 302\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M160 216 C160 196 168 180 182 174 L196 178 C198 184 198 190 198 196 Z\" fill=\"#fff\"/><path d=\"M26 296 C24 272 44 256 84 250 C116 246 138 234 160 216 L198 196 C212 204 226 210 240 204 C250 198 256 192 262 186 C268 214 270 256 266 290 Z\" fill=\"#fff\"/><path d=\"M256 190 C254 178 258 168 266 166 C272 168 272 178 266 188\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M28 286 C40 276 70 272 110 272 L266 268\" stroke-width=\"1\"/><path d=\"M30 280 C44 270 72 266 110 266 L266 262\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M70 256 C100 252 130 248 150 248 L268 238\" stroke-width=\"1\"/><path d=\"M74 251 C102 247 130 243 150 243 L268 233\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M150 228 L198 204\" stroke-width=\"1\"/><path d=\"M156 224 L198 208\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M226 266 C222 240 230 220 244 208\" stroke-width=\"1\"/><path d=\"M156 220 L160 230 M166 215 L170 225 M176 210 L180 220 M186 205 L190 215\" stroke-width=\"3\"/><path d=\"M194 202 C180 184 170 196 192 204 C196 186 214 184 194 202 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M192 204 L184 226 M196 203 L208 224\" stroke-width=\"1\"/><path d=\"M132 258 L142 250 M132 250 L142 258\" stroke-width=\"1.2\"/><path d=\"M214 246 L224 238 M214 238 L224 246\" stroke-width=\"1.2\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M96 300 C92 326 100 344 112 348 L188 348 C200 344 208 326 204 300 Z\" fill=\"#fff\"/><path d=\"M100 334 L200 334\" stroke-width=\"0.8\"/><path d=\"M104 322 C130 326 170 326 196 322\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M110 160 C104 210 102 260 104 302 L196 302 C198 260 196 210 190 160 C172 172 128 172 110 160 Z\" fill=\"#fff\"/><path d=\"M140 166 C138 150 142 138 150 134 C158 138 162 150 160 166\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M122 300 C118 250 124 210 150 196 C176 210 182 250 178 300\" stroke-width=\"1\"/><path d=\"M128 298 C124 252 130 216 150 204 C170 216 176 252 172 298\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M150 170 L150 196\" stroke-width=\"0.8\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M150 30 C194 30 218 84 216 150 C214 220 206 300 200 342 C194 376 106 376 100 342 C94 300 86 220 84 150 C82 84 106 30 150 30 Z\" fill=\"#fff\"/><path d=\"M124 130 C124 112 136 104 150 104 C164 104 176 112 176 130 L176 300 C176 330 124 330 124 300 Z\" fill=\"#fff\"/><path d=\"M132 136 L168 136 M132 160 L168 160 M132 184 L168 184 M132 208 L168 208 M132 232 L168 232\" stroke-width=\"3\"/><path d=\"M132 136 L168 160 M168 136 L132 160 M132 160 L168 184 M168 160 L132 184 M132 184 L168 208 M168 184 L132 208 M132 208 L168 232 M168 208 L132 232\" stroke-width=\"0.8\"/><path d=\"M150 238 C124 216 110 236 148 242 C190 236 176 216 150 238 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M148 242 L136 270 M152 242 L166 272\" stroke-width=\"1\"/><path d=\"M98 120 C110 100 120 94 124 92 M202 120 C190 100 180 94 176 92\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "EU 38 (UK 5 / US 7.5)",
+ "size_range": [
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42"
+ ],
+ "materials": [
+  {
+   "role": "upper overlays",
+   "name": "Nappa leather, hot pink and pale pink",
+   "composition": "Bovine nappa, chrome-tanned",
+   "weight": "1.0-1.2 mm",
+   "consumption": 2.4,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "notes": "Per pair, two colours, ~35% waste on small overlay pieces."
+  },
+  {
+   "role": "upper mudguard and collar",
+   "name": "Split suede, pale pink",
+   "composition": "Bovine split suede",
+   "weight": "1.2-1.4 mm",
+   "consumption": 1.8,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3,
+    7
+   ],
+   "alternatives": [
+    "Recycled-PU suede for a vegan build"
+   ]
+  },
+  {
+   "role": "upper base",
+   "name": "Air mesh, blush",
+   "composition": "Polyester 3D spacer mesh",
+   "weight": "~250 gsm",
+   "width_cm": 140,
+   "consumption": 0.25,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    18
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Textile sneaker lining with foam",
+   "composition": "Polyester tricot laminated to 3-5 mm PU foam (collar, tongue)",
+   "width_cm": 140,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    14
+   ]
+  },
+  {
+   "role": "sole",
+   "name": "Stock cushioned cupsole, off-white",
+   "composition": "EVA midsole bonded to rubber cup and outsole",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    10,
+    30
+   ],
+   "notes": "Bought as a stock tooled sole in matching size run; for a one-off this is the main sourcing risk."
+  },
+  {
+   "role": "insole",
+   "name": "Strobel board and removable footbed",
+   "composition": "Non-woven strobel 2 mm; PU or ortholite-type foam footbed 5 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    3,
+    8
+   ]
+  },
+  {
+   "role": "stiffeners",
+   "name": "Heel counter and light toe puff",
+   "composition": "Thermoplastic counter 1.2 mm; textile toe puff 0.6 mm",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1,
+    3
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Satin ribbon laces",
+   "spec": "Double-faced satin ribbon 25 mm, white, 160 cm, ends heat-sealed and cut at an angle",
+   "qty": 2,
+   "placement": "Laces (one per shoe)",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Micro bows",
+   "spec": "Satin ribbon 10 mm tied into 3 cm bows, hand-tacked with 3 stitches through overlay",
+   "qty": 4,
+   "placement": "Side overlay bands",
+   "est_cost_each": [
+    0.2,
+    0.8
+   ]
+  },
+  {
+   "name": "Hidden eyelets",
+   "spec": "Brass or nylon, 6 mm internal, set under eyestay",
+   "qty": 14,
+   "placement": "Eyestay (per shoe)",
+   "est_cost_each": [
+    0.05,
+    0.2
+   ]
+  },
+  {
+   "name": "Pull loops",
+   "spec": "15 mm pink polyester webbing",
+   "qty": 0.4,
+   "placement": "Heel and tongue (metres per pair)",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Bonded nylon Tex 70 for upper; Tex 135 for sole stitch, colour matched",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Adhesive and finishing",
+   "spec": "PU/neoprene cement, primers, edge ink, wax, cream",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Shoe bags and box",
+   "spec": "Cotton dust bags (pair) and rigid box",
+   "qty": 1,
+   "placement": "Packaging",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Sneaker last matched to the stock cupsole's size run and toe spring (sole and last must be bought or chosen together). For one-off: adjust stock last with build-ups."
+  },
+  {
+   "area": "Pattern and clicking",
+   "spec": "Pattern from taped last; click mesh base, suede mudguard and collar, nappa bands and eyestay. Skive overlay edges to 0.6 mm."
+  },
+  {
+   "area": "Closing",
+   "spec": "Overlays positioned on mesh base with marking pins, edge-stitched 2 mm at 8-10 SPI, then collar foam and lining joined, tongue attached. Eyelets set under eyestay. Upper closed to strobel board (strobel stitch)."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Slip-lasted with strobel, heat-set on the last; counter and toe puff activated."
+  },
+  {
+   "area": "Soling",
+   "spec": "Cupsole buffed and primed, upper roughed at the bonding line only, cemented, pressed in a cupsole press, then sidewall stitched through the rubber cup where the sole has a stitch channel."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Clean cement lines, insert footbed, lace ribbons in straight-bar style, hand-tack micro bows, steam satin flat."
+  }
+ ],
+ "pom": [
+  {
+   "code": "HH",
+   "name": "Heel height",
+   "how": "Vertical, ground to top of heel seat at the back, top lift included",
+   "base": 3.0,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "LL",
+   "name": "Last length",
+   "how": "Heel back point to toe tip, straight",
+   "base": 27.0,
+   "tol": 0.2,
+   "grade": 0.67
+  },
+  {
+   "code": "BG",
+   "name": "Ball girth",
+   "how": "Round the shoe at the ball joints (1st to 5th metatarsal heads)",
+   "base": 23.5,
+   "tol": 0.3,
+   "grade": 0.5
+  },
+  {
+   "code": "HW",
+   "name": "Heel seat width",
+   "how": "Across heel seat at widest",
+   "base": 7.0,
+   "tol": 0.2,
+   "grade": 0.15
+  },
+  {
+   "code": "FH",
+   "name": "Forefoot sole height",
+   "how": "Ground to top of sole at the ball, outside",
+   "base": 2.0,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "CH",
+   "name": "Collar height at back",
+   "how": "Insole at back to top of collar at heel centre (pull loop excluded)",
+   "base": 7.0,
+   "tol": 0.3,
+   "grade": 0.1
+  },
+  {
+   "code": "LR",
+   "name": "Lace ribbon length",
+   "how": "End to end, flat",
+   "base": 160,
+   "tol": 2,
+   "grade": 0
+  },
+  {
+   "code": "EY",
+   "name": "Eyestay length",
+   "how": "First to last eyelet, along eyestay",
+   "base": 9.5,
+   "tol": 0.3,
+   "grade": 0.2
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "laces",
+   "label": "Laces",
+   "default": "satin",
+   "choices": [
+    {
+     "id": "satin",
+     "label": "White satin ribbon (base)"
+    },
+    {
+     "id": "flat",
+     "label": "Flat cotton laces + spare ribbons",
+     "instructions": "Lace with 8 mm flat waxed cotton laces; pack satin ribbons separately.",
+     "pom_delta": {
+      "LR": -40
+     },
+     "cost_delta": [
+      0.5,
+      2
+     ]
+    },
+    {
+     "id": "velvet",
+     "label": "Pale pink velvet ribbon",
+     "instructions": "25 mm nylon velvet ribbon laces, same length; same velvet for micro bows.",
+     "cost_delta": [
+      2,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bows",
+   "label": "Side bows",
+   "default": "four",
+   "choices": [
+    {
+     "id": "four",
+     "label": "Four micro bows (base)"
+    },
+    {
+     "id": "none",
+     "label": "No side bows",
+     "labour_delta_minutes": -15
+    },
+    {
+     "id": "pearl",
+     "label": "Micro bows with pearl centre",
+     "instructions": "Stitch a 4 mm glass pearl at each bow knot.",
+     "labour_delta_minutes": 10,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sole",
+   "label": "Sole height",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "standard",
+     "label": "30/20 mm cupsole (base)"
+    },
+    {
+     "id": "platform",
+     "label": "Platform 45/35 mm",
+     "instructions": "Use platform version of cupsole and a last with matching toe spring.",
+     "pom_delta": {
+      "HH": 1.5,
+      "FH": 1.5
+     },
+     "cost_delta": [
+      4,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "width",
+   "label": "Width fitting",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "narrow",
+     "label": "Narrow (B)",
+     "instructions": "Narrow fitting last, ball girth -0.5 cm, heel seat -0.2 cm.",
+     "pom_delta": {
+      "BG": -0.5,
+      "HW": -0.2
+     }
+    },
+    {
+     "id": "standard",
+     "label": "Standard (C/D, base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide (E)",
+     "instructions": "Wide fitting last or leather build-up at ball and toe; ball girth +0.6 cm.",
+     "pom_delta": {
+      "BG": 0.6,
+      "HW": 0.2
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Rose pink with white satin laces",
+  "Lilac with lilac ribbon",
+  "Pale grey with black satin",
+  "Butter yellow with ivory ribbon"
+ ],
+ "mtm_measurements": [
+  "Foot length, left and right, standing (heel to longest toe)",
+  "Ball girth, left and right, standing",
+  "Instep girth",
+  "Heel-to-ball length",
+  "Foot outline tracing and pressure print (standing)",
+  "Usual shoe size and a shoe of this type that fits well",
+  "Notes on bunions, high instep, narrow heel or orthotics",
+  "Preferred sock thickness when wearing sneakers"
+ ],
+ "labour_minutes": [
+  300,
+  480
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Few bespoke shoemakers make sneakers; look for a custom sneaker workshop that can buy stock cupsoles in the client's size and has a strobel or Zig-zag machine. Otherwise make the upper in the atelier and send to a sneaker resoler for soling."
+  },
+  "mtm_factory": {
+   "notes": "Best route: a sneaker factory with a made-to-order line and stock cupsoles. Send pattern, colour swatches and ribbon specs; micro bows can be added in-house afterwards."
+  },
+  "bulk_factory": {
+   "notes": "Sole tooling (or buying an open stock sole) dominates cost; stock sole avoids mould costs. Colour matching of two pinks across leather lots needs lab dips.",
+   "moq": [
+    100,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "Sole bond peel test at toe and heel; no gaps or cement lines visible",
+  "Overlay stitching straight and parallel to edges, 2 mm margin, no skipped stitches",
+  "Left and right overlay bands mirror each other within 2 mm",
+  "Bows identical, centred on bands and secure (tug test)",
+  "Satin ribbons clean, unfrayed, ends sealed",
+  "Measurements within tolerance on POM HH-EY"
+ ],
+ "care": "Brush suede dry, protect with suede spray before first wear; wipe leather with a damp cloth; hand wash satin laces cold and air dry. Do not machine wash.",
+ "labels": "Size and country of origin blind-stamped on the sock lining; composition (upper, lining, sole) label or stamp as required by the destination market (e.g. EU footwear labelling).",
+ "packaging": "Tissue-stuffed, each shoe in a cotton dust bag, satin laces wrapped on a card, in a rigid box.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShywEXH4RBIFGu6JEOudZ5fiLWhGtBGQg0MUixvToTkCGzJl/ (shoes-04.jpg)",
+  "ip_notes": "Pin shows a branded running sneaker with protected design elements (curved full-length parallel wave panels, visible full-length air window, swoosh). Kept the mood: pink and white palette, chunky retro runner proportions, satin ribbon laces and tiny side bows. Changed: overlays are straight bands with radiused ends, not wavy contour lines; sole is a solid-wall cupsole with no air window; no side logo, tongue logo, heel badge or sock print; own pull loops and hidden eyelets. No brand name in the piece."
+ },
+ "open_questions": [
+  "Which stock cupsole (supplier, size run, colour) the sneaker maker can buy in the client's size; last must be matched to it.",
+  "Whether the client wants a removable footbed with arch support."
+ ]
+}

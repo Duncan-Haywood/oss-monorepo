@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -129,7 +129,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_validated</code>, <code>example_loaded</code>, <code>controls_rebuilt</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../sepa-payment-file-validator/">SEPA payment file validator</a> does the same job for euro bank-transfer files, the <a href="../edi-x12-order-checker/">EDI X12 order checker</a> checks the purchase orders and invoices that lead to the payment, the <a href="../payroll-tax-deposit-penalty-calculator/">payroll tax deposit penalty calculator</a> prices a late deposit, the <a href="../merchant-cash-advance-true-cost-calculator/">merchant cash advance true cost calculator</a> shows what a daily ACH debit really costs, and the <a href="../1099-vendor-tracker/">1099 vendor tracker</a> keeps the vendors you pay by ACH in one list. Reading the statement file your bank sends back? The <a href="../bai2-statement-reader/">BAI2 statement reader</a> turns it into a table and checks its totals. For a euro SEPA XML file, the <a href="../sepa-pain001-validator/">SEPA pain.001 validator</a> also checks pain.008 direct debits and repairs disallowed characters.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -155,7 +155,7 @@
       const s = r.summary;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${s.records} records, ${s.batches} batch${s.batches === 1 ? "" : "es"}, ${s.entries} entr${s.entries === 1 ? "y" : "ies"}, ${s.addenda} addenda · debits ${cents(s.debit)}, credits ${cents(s.credit)}`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       $("#batches").innerHTML = s.batchList.map((b) => `<tr><td>${b.line}</td><td>${esc(b.company)}</td><td>${esc(b.service)}</td><td>${esc(b.sec)}</td><td>${esc(b.desc)}</td><td>${esc(b.effective)}</td><td class="n">${b.entries}</td><td class="n">${cents(b.debit)}</td><td class="n">${cents(b.credit)}</td></tr>`).join("") || `<tr><td colspan="9">No complete batch found.</td></tr>`;
       const fix = repair(text);
       const box = $("#fix-box");
@@ -168,7 +168,7 @@
       $("#fix-list").innerHTML = fix.changes.map((c) => `<li>${esc(c)}</li>`).join("");
       report.hidden = false;
       status.textContent = errs ? `Found ${errs} error(s) in ${s.records} record(s).` : `No errors in ${s.records} record(s).`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

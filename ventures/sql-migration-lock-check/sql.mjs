@@ -23,8 +23,14 @@
 // Everything outside those is code, and only a semicolon in code ends a
 // statement.
 
-/** Characters PostgreSQL accepts in a dollar-quote tag. */
-const TAG = /[A-Za-z0-9_-￿]/;
+/** Characters PostgreSQL accepts in a dollar-quote tag (written with escapes:
+ * the raw U+0080 this class used to hold is invisible in an editor). */
+const TAG = /[A-Za-z0-9_\u0080-\uFFFF]/;
+
+/** Characters that continue an unquoted identifier. PostgreSQL allows `$`
+ * after the first character (`a$b$c` is one name), so a `$` right after one
+ * of these is part of the name, not the start of a dollar quote. */
+const IDENT = TAG;
 
 /**
  * Strip comments and blank a copy of every string/dollar-quoted body, keeping
@@ -92,10 +98,16 @@ export function maskNonCode(text) {
       continue;
     }
 
-    // 'literal', with '' as the escape
+    // 'literal', with '' as the escape. An E'...' escape string also takes
+    // backslash escapes, so `E'it\'s'` is one literal: reading `\'` as its
+    // end opened a string at the next quote that swallowed every statement
+    // after it, and a blocking `CREATE INDEX` there went unreported.
     if (c === "'") {
+      const prev = text[i - 1];
+      const escapes = (prev === 'E' || prev === 'e') && !(i >= 2 && IDENT.test(text[i - 2]));
       let j = i + 1;
       while (j < n) {
+        if (escapes && text[j] === '\\') { j += 2; continue; }
         if (text[j] === "'" && text[j + 1] === "'") { j += 2; continue; }
         if (text[j] === "'") { j += 1; break; }
         j += 1;
@@ -108,23 +120,28 @@ export function maskNonCode(text) {
     // "identifier", with "" as the escape
     if (c === '"') {
       let j = i + 1;
+      let closed = false;
       while (j < n) {
         if (text[j] === '"' && text[j + 1] === '"') { j += 2; continue; }
-        if (text[j] === '"') { j += 1; break; }
+        if (text[j] === '"') { j += 1; closed = true; break; }
         j += 1;
       }
       // Quoted identifiers are code -- `ALTER TABLE "users"` must still match
       // -- so the characters are kept rather than blanked. Only the quotes go,
       // so `"my table"` does not read as two tokens.
+      // An unterminated identifier keeps every character: there is no closing
+      // quote to drop, and blanking its last letter renamed the table.
       out[i] = ' ';
-      for (let k = i + 1; k < j - 1; k += 1) out[k] = text[k];
-      if (j - 1 < n) out[j - 1] = ' ';
+      const end = closed ? j - 1 : Math.min(j, n);
+      for (let k = i + 1; k < end; k += 1) out[k] = text[k];
+      if (closed) out[j - 1] = ' ';
       i = j;
       continue;
     }
 
-    // $tag$ ... $tag$ / $$ ... $$
-    if (c === '$') {
+    // $tag$ ... $tag$ / $$ ... $$ -- unless the `$` continues a name: with
+    // `a$b$c` read as the quote `$b$`, the rest of the file was blanked.
+    if (c === '$' && !(i > 0 && IDENT.test(text[i - 1]))) {
       let j = i + 1;
       while (j < n && TAG.test(text[j])) j += 1;
       if (text[j] === '$') {
@@ -185,7 +202,7 @@ export function splitStatements(text) {
   const { masked, isComment } = maskNonCode(text);
   const statements = [];
   let start = 0;
-  let depth = 0; // explicit BEGIN ... COMMIT nesting
+  let open = false; // an explicit transaction block is open (they do not nest)
 
   const push = (from, to) => {
     const raw = text.slice(from, to);
@@ -201,16 +218,23 @@ export function splitStatements(text) {
     const stmt = {
       text: raw.trim(),
       display: normalize(display),
-      masked: normalize(maskedSlice),
+      // Masking turns the quotes of `"public"."users"` into spaces, which
+      // would leave `public . users`: three tokens where every check's name
+      // pattern expects one, so `ALTER TABLE "public"."users" ALTER COLUMN
+      // "email" TYPE bigint` -- a full rewrite -- matched nothing. A dot
+      // between two names is rejoined; nothing else in masked code puts
+      // spaces round a dot.
+      masked: normalize(maskedSlice).replace(/(\w) ?\. ?(?=\w)/g, '$1.'),
       line: lineAt(text, from + leading),
       index: statements.length,
-      inTransaction: depth > 0,
+      inTransaction: open,
     };
     statements.push(stmt);
     // A transaction opened by this statement applies to the *next* one, not
     // to itself -- `BEGIN;` is not inside a transaction block.
-    if (/^\s*(BEGIN|START\s+TRANSACTION)\b/i.test(stmt.masked)) depth += 1;
-    else if (/^\s*(COMMIT|END|ROLLBACK)\b/i.test(stmt.masked)) depth = Math.max(0, depth - 1);
+    const effect = transactionEffect(stmt.masked);
+    if (effect === 'begin' || effect === 'chain') open = true;
+    else if (effect === 'end') open = false;
   };
 
   for (let i = 0; i < masked.length; i += 1) {
@@ -222,6 +246,32 @@ export function splitStatements(text) {
   // A trailing statement with no final semicolon is still a statement.
   push(start, text.length);
   return statements;
+}
+
+/**
+ * What a statement does to the explicit transaction block, per PostgreSQL:
+ *
+ * - `'begin'`: `BEGIN` / `START TRANSACTION` opens one. A second `BEGIN` inside
+ *   an open block only warns -- blocks do not nest -- so one `COMMIT` ends it.
+ * - `'end'`: `COMMIT`, `END`, `ROLLBACK` or `ABORT` closes it.
+ * - `'chain'`: `COMMIT AND CHAIN` / `ROLLBACK AND CHAIN` closes it and opens a
+ *   new one at once (PG 12+), so the next statement is still inside a block.
+ * - `null`: anything else, including `ROLLBACK TO [SAVEPOINT] x` (undoes work
+ *   but leaves the block open) and `COMMIT/ROLLBACK PREPARED` (two-phase
+ *   commit, which runs outside a block and changes nothing here).
+ *
+ * @param {string} masked one statement's masked, normalized text
+ * @returns {'begin' | 'end' | 'chain' | null}
+ */
+export function transactionEffect(masked) {
+  const s = masked.trim();
+  if (/^(BEGIN|START\s+TRANSACTION)\b/i.test(s)) return 'begin';
+  if (/^(COMMIT|ROLLBACK)\s+PREPARED\b/i.test(s)) return null;
+  if (/^ROLLBACK\s+(?:WORK\s+|TRANSACTION\s+)?TO\b/i.test(s)) return null;
+  if (/^(COMMIT|END|ROLLBACK|ABORT)\b/i.test(s)) {
+    return /\bAND\s+CHAIN\b/i.test(s) && !/\bAND\s+NO\s+CHAIN\b/i.test(s) ? 'chain' : 'end';
+  }
+  return null;
 }
 
 /** Collapse whitespace so multi-line statements match single-line patterns. */

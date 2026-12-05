@@ -4,7 +4,7 @@ Price Amazon S3, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces and He
 side by side at the GB you store and the GB you serve each month, see the 12-month spend under your
 growth rate, and find the egress level where the cheapest provider changes — before you build on one.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/object-storage-pricing-calculator/
+**Live tool:** https://marisstella.app/object-storage-pricing-calculator/
 
 ```
 node cli.mjs compare --stored-gb 5000 --egress-gb 8000 --growth 5
@@ -33,7 +33,7 @@ locally and never uploads anything.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
 
 > **No warranty.** This tool is provided free and as-is, without warranty of any
 > kind. It is not financial or engineering advice; verify its output before

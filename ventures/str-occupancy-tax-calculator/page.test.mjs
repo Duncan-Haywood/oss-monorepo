@@ -132,7 +132,7 @@ test('both pages promise, and keep, that nothing is uploaded', () => {
 
 test('the usage counter is opt-out-able and never records a figure', () => {
   assert.match(index, /id="usageOptOut"/);
-  assert.match(index, /recordUsage\(localStorage, optedOut\(\)/);
+  assert.match(index, /recordUsage\(usageStorage\(\), optedOut\(\)/);
   const events = [...index.matchAll(/count\('([a-z_]+)'\)/g)].map((m) => m[1]);
   assert.deepEqual(new Set(events), new Set(['tax_worked', 'tax_rejected', 'example_cleared', 'link_copied']));
 });
@@ -172,4 +172,9 @@ test('every claim the structured data makes about the example is one the arithme
   for (const figure of [money(RESULT.taxableBase), money(RESULT.totalTax), money(RESULT.platformCollected), money(RESULT.hostMustRemit)]) {
     assert.ok(blob.includes(figure), `the FAQ answers quote ${figure}, which the calculator must still produce`);
   }
+});
+
+test('no page promises a per-layer cleaning-fee exclusion or a flag the code never raises', () => {
+  assert.doesNotMatch(index, /enter \$0 for a layer|enter \$0 there if so/);
+  assert.doesNotMatch(comparison, /raises that flag on every stay/);
 });

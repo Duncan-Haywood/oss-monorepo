@@ -5,6 +5,7 @@ import http from "node:http";
 import fs from "node:fs";
 import { createMonitor } from "./monitor.mjs";
 import { handler } from "./server.mjs";
+import { loopbackBase } from "./test-helpers.mjs";
 import { createNotifier, channelsFrom } from "./notify.mjs";
 import { dashboardHtml, publicStatusHtml } from "./dashboard.mjs";
 
@@ -53,29 +54,28 @@ test("dashboard escapes check names and public page hides reasons", () => {
 });
 
 test("server: dashboard needs the key, /s is public only when enabled, Bearer header works", async () => {
-  const spawnServer = async (port, extra) => {
+  const spawnServer = async (name, extra) => {
     const { spawn } = await import("node:child_process");
-    const p = spawn(process.execPath, [fileURLToPath(new URL("./server.mjs", import.meta.url))], { env: { ...process.env, PORT: String(port), PING_KEY: "k", CHECKS_JSON: '{"a":{"periodSeconds":60}}', STATE: `/tmp/ch-feat-${port}.json`, ...extra }, stdio: "pipe" });
-    await new Promise((r) => p.stdout.once("data", r));
-    return p;
+    const p = spawn(process.execPath, [fileURLToPath(new URL("./server.mjs", import.meta.url))], { env: { ...process.env, PORT: "0", PING_KEY: "k", CHECKS_JSON: '{"a":{"periodSeconds":60}}', STATE: `/tmp/ch-feat-${name}.json`, ...extra }, stdio: "pipe" });
+    return { p, base: await loopbackBase(p) };
   };
-  for (const p of [18791, 18792]) fs.rmSync(`/tmp/ch-feat-${p}.json`, { force: true }); // a stale file from an earlier run would inflate pings
-  const on = await spawnServer(18791, { PUBLIC_STATUS: "1" });
-  const off = await spawnServer(18792, {});
+  for (const n of ["on", "off"]) fs.rmSync(`/tmp/ch-feat-${n}.json`, { force: true }); // a stale file from an earlier run would inflate pings
+  const on = await spawnServer("on", { PUBLIC_STATUS: "1" });
+  const off = await spawnServer("off", {});
   try {
-    assert.equal((await fetch("http://127.0.0.1:18791/")).status, 401);
-    const dash = await fetch("http://127.0.0.1:18791/", { headers: { authorization: "Bearer k" } });
+    assert.equal((await fetch(`${on.base}/`)).status, 401);
+    const dash = await fetch(`${on.base}/`, { headers: { authorization: "Bearer k" } });
     assert.equal(dash.status, 200);
     assert.match(await dash.text(), /cron-heartbeat/);
-    assert.equal((await fetch("http://127.0.0.1:18791/s")).status, 200);
-    assert.equal((await fetch("http://127.0.0.1:18792/s")).status, 401);
-    assert.equal((await fetch("http://127.0.0.1:18791/ping/a?key=k", { method: "POST" })).status, 200);
-    const hist = await (await fetch("http://127.0.0.1:18791/history/a?key=k")).json();
+    assert.equal((await fetch(`${on.base}/s`)).status, 200);
+    assert.equal((await fetch(`${off.base}/s`)).status, 401);
+    assert.equal((await fetch(`${on.base}/ping/a?key=k`, { method: "POST" })).status, 200);
+    const hist = await (await fetch(`${on.base}/history/a?key=k`)).json();
     assert.equal(hist[0].kind, "success");
-  } finally { on.kill(); off.kill(); }
+  } finally { on.p.kill(); off.p.kill(); }
   // state survives a restart, written atomically
-  assert.ok(JSON.parse(fs.readFileSync("/tmp/ch-feat-18791.json", "utf8")).a.pings === 1);
-  assert.ok(!fs.existsSync("/tmp/ch-feat-18791.json.tmp"));
+  assert.ok(JSON.parse(fs.readFileSync("/tmp/ch-feat-on.json", "utf8")).a.pings === 1);
+  assert.ok(!fs.existsSync("/tmp/ch-feat-on.json.tmp"));
 });
 
 test("deploy files: Dockerfile ships every imported module and keeps state on a volume; fly and render keep one awake instance", () => {

@@ -2,7 +2,7 @@
 
 Independent process servers can use this free browser-local calculator to find real net profit for one service-of-process job — after extra-attempt, rush, and skip-trace add-ons, mileage, and the server's own vehicle cost and time — then compare two or three clients' fee schedules by what they actually pay per hour, not just their headline base fee. **After using this, you can tell which of two clients paying different base fees for the same kind of job is actually worth serving for, which used to mean a guess about how much a hard-to-find defendant and a long drive were quietly eating into a "good" flat rate.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/process-server-fee-calculator/
+**Live tool:** https://marisstella.app/process-server-fee-calculator/
 
 Open `index.html` directly, or serve this directory with `python3 -m http.server`. The deterministic calculation works with no account, API key, upload, or paid dependency.
 
@@ -27,4 +27,4 @@ Everything runs in your browser. Your job figures are saved locally on this devi
 
 This calculator produces arithmetic observations from numbers you supply. It does not determine whether service was validly effected under any state's rules of civil procedure, whether you are licensed, bonded, or registered to serve process in a jurisdiction, or whether an affidavit of service will hold up in court — verify all of that independently. It does not audit your books or replace your own insurance, bond, or accountant.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

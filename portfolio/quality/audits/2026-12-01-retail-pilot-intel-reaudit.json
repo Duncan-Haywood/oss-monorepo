@@ -1,0 +1,294 @@
+{
+ "date": "2026-12-01",
+ "subject": "ventures/retail-pilot-intel",
+ "stratum": "venture",
+ "seed": "2026-12-01-eff5",
+ "drawn_by": "reaudit",
+ "prior_audit": "portfolio/quality/audits/2026-11-28-retail-pilot-intel-reaudit.json",
+ "auditor": "agent session (Claude), see run record prompts/runs/ for 2026-12-01 quality/0",
+ "status": "audited",
+ "professional": "a senior retail analytics consultant who installs door counters and joins them to POS data for small independent stores in Italy; first checks: conversion on the store's local trading day, POS times placed on the right day whatever the export, that a real Italian till export loads, honest copy, and that the camera is lawful to switch on (Statuto dei Lavoratori art. 4, Garante)",
+ "scores": {
+  "correctness": 3,
+  "completeness": 2,
+  "verification": 3,
+  "craft": 3,
+  "claims": 3,
+  "fitness": 1,
+  "domain": 2
+ },
+ "evidence": {
+  "correctness": "On arrival (origin/main 6cdce9679): posTimeToUtcIso and importSaleEventsFromCsv run under TZ=UTC and TZ=America/New_York give the same instants, matching Python zoneinfo: 2026-08-19T23:30:00 Rome -> 21:30Z, 2026-03-29T01:30 -> 00:30Z; a receipt of 3 x 2999 plus a -500 discount stores 8497 (hand: 8997-500), 2 x 12345 stores 24690. 'usd' is stored as USD and 'US$' is rejected with a reason. Two departures from zoneinfo: the autumn repeated hour (Rome 2026-10-25T02:30) is read as the later instant 01:30Z where zoneinfo fold=0 and Temporal 'compatible' give 00:30Z; and the 2026-11-28 Havana defect still stood (the new day-bounds test fails on the old code: 2026-03-08 started at 04:00Z, zoneinfo 05:00Z). Both are night-time edge cases a shop's trading hours will rarely hit; the daily conversion arithmetic recomputed in the 2026-11-28 audit is unchanged in the code (report.ts diff since is the security fixes only).",
+  "completeness": "Prior gaps re-walked. Still no door-counter ingest (edge camera is a stub), so a conversion rate needs hand-written aggregate JSON; SKU gap, upsell and experiments remain demo data; no hourly buckets; on arrival a semicolon export still imported 0 baskets. README Known gaps states all of these plainly.",
+  "verification": "pnpm test on arrival: scripts 5, docs 6, portal 9, edge 4, pos 24, analytics 46 = 94 pass, 0 fail. quality_mutate.py on arrival code: Math.round -> Math.floor in revenue per entrant (report.ts:187) and in average basket (kpi.ts:61) are both now caught (both survived in the 11-19 and 11-28 audits). After this PR: 101 pass; the currency guard mutant and a min->max mutant in the new day-start code are caught.",
+  "craft": "Read importer.ts, csv.ts, report.ts, sync-inbox.ts, db.ts, cli.ts. On arrival syncInbox threw on the first malformed file without naming it and never closed its DatabaseSync handle; openDb still runs the schema and two ALTERs on every call; posTimeToUtcIso's two-pass offset guess did not handle the repeated hour. Otherwise typed errors, finally-closed handles in the report path, julianday comparisons.",
+  "claims": "Checked 6 claims. site/index.html meta, og and ld+json now say 'Source-visible ... prototype ... SKU-gap and experiment screens are demo data'; footer 'Source visible, all rights reserved' matches LICENSE; llms.txt says the same and that the tool is not published; disclaimer and no-warranty on the page (line 51-53); README payback line now says 0.5 to 2.5 extra sales, guarded by apps/docs/test/pricing-claims.test.mjs; README Known gaps lists the camera stub and demo screens. No unbacked claim found.",
+  "fitness": "Unchanged at the job level: a pilot owner cannot get yesterday's conversion without writing door-count JSON by hand, because no door counter or camera feeds the pipeline. The POS half works for one store with a comma (now also semicolon) export using the documented English headers and integer cents; an Italian till's own headers and euro decimals ('285,00') still need mapping first.",
+  "domain": "Conversion per store per local trading day, net of in-basket discounts, synthetic excluded, mixed currencies refused: matches retail traffic practice. On arrival the privacy page did not mention Statuto dei Lavoratori art. 4 (Law 300/1970 as amended by D.Lgs. 151/2015: union agreement or Ispettorato authorisation before installing a camera from which staff can be monitored), the first thing an Italian practitioner checks before switching a door camera on. Ambiguous autumn wall times resolved against the common convention. No counter-accuracy check against a manual count."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "offset-less closed_at 2026-08-19T23:30:00 from a Rome till, on UTC and New York hosts",
+   "method": "Python zoneinfo",
+   "command": "TZ=UTC / TZ=America/New_York npx tsx chk.ts (importSaleEventsFromCsv)",
+   "expected": "2026-08-19T21:30:00Z on both",
+   "observed": "21:30:00.000Z on both",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "spring-gap and normal wall times, receipt totals with a discount line",
+   "method": "Python zoneinfo fold=0; hand arithmetic",
+   "command": "npx tsx chk.ts",
+   "expected": "03-29T01:30 -> 00:30Z; 3*2999-500 = 8497; 2*12345 = 24690",
+   "observed": "00:30Z, 8497, 24690",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "repeated autumn wall time Rome 2026-10-25T02:30:00",
+   "method": "Python zoneinfo fold=0 (Temporal 'compatible')",
+   "command": "npx tsx chk.ts vs python3 zoneinfo",
+   "expected": "2026-10-25T00:30:00Z",
+   "observed": "2026-10-25T01:30:00Z",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "currency 'usd' and 'US$'",
+   "method": "ISO 4217",
+   "command": "npx tsx chk.ts",
+   "expected": "USD; US$ rejected",
+   "observed": "USD; 'currency must be a three-letter ISO 4217 code, got \"US$\"'",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "day start in Havana 2026-03-08 (DST skips midnight)",
+   "method": "Python zoneinfo: first instant whose local date is 03-08",
+   "command": "npx tsx --test src/__tests__/report.test.ts with the new test on the old report.ts",
+   "expected": "2026-03-08T05:00:00Z",
+   "observed": "04:00Z (test fails on old code)",
+   "result": "fail"
+  },
+  {
+   "dimension": "verification",
+   "what": "rounding in revenue per entrant and average basket",
+   "method": "seeded mutants",
+   "command": "quality_mutate.py report.ts / kpi.ts Math.round -> Math.floor -- pnpm -r --if-present run test",
+   "expected": "caught",
+   "observed": "both caught",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "test suite on arrival",
+   "method": "run",
+   "command": "cd ventures/retail-pilot-intel && pnpm test",
+   "expected": "all pass",
+   "observed": "94 pass, 0 fail",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "'Open-source' in site meta/og/ld+json/footer and llms.txt",
+   "method": "LICENSE",
+   "command": "grep -n -i 'open.source\\|description\\|footer' site/index.html llms.txt",
+   "expected": "source-visible, all rights reserved",
+   "observed": "'Source-visible', 'Source visible, all rights reserved'; no 'Open-source'",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "README payback line",
+   "method": "RoiPage arithmetic, pricing-claims test",
+   "command": "grep -n 'extra sale' README.md",
+   "expected": "about 0.5 to 2.5 extra sales a month",
+   "observed": "line 92 says 0.5 to 2.5",
+   "result": "pass"
+  },
+  {
+   "dimension": "fitness",
+   "what": "semicolon-delimited export",
+   "method": "run importer",
+   "command": "importSaleEventsFromCsv on a ';' export (test in importer.test.ts, run on old csv.ts)",
+   "expected": "1 basket",
+   "observed": "0 baskets, every row 'missing one of'",
+   "result": "fail"
+  },
+  {
+   "dimension": "craft",
+   "what": "malformed JSON in the POS inbox",
+   "method": "run sync (new sync-inbox test on old code)",
+   "command": "npx tsx --test src/__tests__/sync-inbox.test.ts",
+   "expected": "bad file named and skipped",
+   "observed": "SyntaxError thrown, sync aborted, file not named",
+   "result": "fail"
+  },
+  {
+   "dimension": "domain",
+   "what": "Statuto dei Lavoratori art. 4 on the privacy page",
+   "method": "Law 300/1970 art. 4 as amended by D.Lgs. 151/2015",
+   "command": "grep -n -i statuto apps/docs/src/pages/PrivacyPage.tsx README.md",
+   "expected": "agreement or Ispettorato authorisation stated",
+   "observed": "only in README Known gaps",
+   "result": "fail"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "packages/analytics/src/report.ts:187",
+   "change": "Math.round(revenueCents / entryCount) -> Math.floor(...)",
+   "caught": true,
+   "test_cmd": "pnpm -r --if-present run test"
+  },
+  {
+   "where": "packages/analytics/src/kpi.ts:61",
+   "change": "Math.round(summary.revenue_cents / summary.purchases) -> Math.floor(...)",
+   "caught": true,
+   "test_cmd": "pnpm -r --if-present run test"
+  },
+  {
+   "where": "packages/pos/src/importer.ts:192",
+   "change": "currency guard -> never rejects",
+   "caught": true,
+   "test_cmd": "pnpm -r --if-present run test"
+  },
+  {
+   "where": "packages/analytics/src/report.ts:92",
+   "change": "Math.min(...exact) -> Math.max(...exact) (after this PR)",
+   "caught": true,
+   "test_cmd": "pnpm -r --if-present run test"
+  }
+ ],
+ "prior_defects": [
+  {
+   "index": 0,
+   "severity": "medium",
+   "basis": "marked",
+   "status": "closed",
+   "what": "offset-less closed_at read in the server's zone",
+   "evidence": "same instants under TZ=UTC and TZ=America/New_York, equal to zoneinfo"
+  },
+  {
+   "index": 1,
+   "severity": "medium",
+   "basis": "marked",
+   "status": "closed",
+   "what": "bad currency codes became EUR",
+   "evidence": "'usd' -> USD, 'US$' rejected with a reason"
+  },
+  {
+   "index": 2,
+   "severity": "medium",
+   "basis": "marked",
+   "status": "closed",
+   "what": "'Open-source' and demo features claimed; README payback line",
+   "evidence": "site and llms.txt say source-visible, demo data; README line 92 0.5 to 2.5"
+  },
+  {
+   "index": 3,
+   "severity": "low",
+   "basis": "marked",
+   "status": "closed",
+   "what": "rounding untested",
+   "evidence": "both Math.floor mutants caught"
+  },
+  {
+   "index": 4,
+   "severity": "low",
+   "basis": "open",
+   "status": "open",
+   "what": "Havana midnight DST day bounds",
+   "evidence": "new test fails on old report.ts (04:00Z vs 05:00Z)",
+   "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+  },
+  {
+   "index": 5,
+   "severity": "low",
+   "basis": "open",
+   "status": "open",
+   "what": "no Statuto dei Lavoratori art. 4 on privacy page",
+   "evidence": "grep finds it only in README Known gaps",
+   "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+  },
+  {
+   "index": 6,
+   "severity": "low",
+   "basis": "open",
+   "status": "open",
+   "what": "semicolon export imports nothing with a misleading error",
+   "evidence": "0 baskets on old csv.ts; this PR fixes the delimiter, BOM and the header message; Italian headers and decimals remain (new defect below)",
+   "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+  },
+  {
+   "index": 7,
+   "severity": "low",
+   "basis": "open",
+   "status": "open",
+   "what": "malformed inbox JSON aborts sync; handles; openDb schema per call",
+   "evidence": "SyntaxError on old code; this PR names and skips the file and closes the handle; openDb schema per call remains (new defect below)",
+   "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "No door-counter or camera ingest: the edge camera is a stub, so the product's one job (daily conversion) needs entry counts written by hand as aggregate JSON",
+   "where": "ventures/retail-pilot-intel/packages/edge/src/sample.ts:28",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "A wall time repeated on the autumn DST night (Rome 2026-10-25T02:30) was read as the later instant (01:30Z); zoneinfo fold=0 and Temporal 'compatible' give 00:30Z",
+   "where": "ventures/retail-pilot-intel/packages/pos/src/importer.ts:76",
+   "category": "logic-error",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+  },
+  {
+   "severity": "low",
+   "what": "Day start in a zone whose DST change skips midnight (Havana, Santiago) was an hour early, inside the previous day; carried from 2026-11-28",
+   "where": "ventures/retail-pilot-intel/packages/analytics/src/report.ts:76",
+   "category": "logic-error",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+  },
+  {
+   "severity": "low",
+   "what": "Privacy page did not cover Statuto dei Lavoratori art. 4 (union agreement or Ispettorato authorisation before a camera that can see staff); carried from 2026-11-19",
+   "where": "ventures/retail-pilot-intel/apps/docs/src/pages/PrivacyPage.tsx:48",
+   "category": "domain-rule",
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+  },
+  {
+   "severity": "low",
+   "what": "A semicolon or BOM export imported 0 baskets, each row reported 'missing'; one malformed inbox JSON aborted the sync unnamed and the handle was never closed",
+   "where": "ventures/retail-pilot-intel/packages/pos/src/csv.ts:42",
+   "category": "input-handling",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+  },
+  {
+   "severity": "low",
+   "what": "Headers must be the English names and amounts integer cents, so an Italian till's own headers and euro decimals ('285,00') need mapping before import",
+   "where": "ventures/retail-pilot-intel/packages/pos/src/importer.ts:95",
+   "category": "input-handling",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "openDb runs the schema and two ALTERs on every open",
+   "where": "ventures/retail-pilot-intel/packages/analytics/src/db.ts:52",
+   "category": "code-craft",
+   "origin": "implementation"
+  }
+ ],
+ "fix_prs": [
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/20972"
+ ],
+ "verdict": "The four defects PR #20051 marked fixed on 2026-11-28 are confirmed closed: offset-less POS times land on the same instant on any host (equal to zoneinfo), bad currency codes are kept or rejected, the page and llms.txt no longer say open-source, and both rounding mutants that survived two audits are now caught. The four carried low defects (Havana day bounds, semicolon exports, a malformed inbox file, Statuto dei Lavoratori art. 4) were still open on arrival and are fixed in PR #20972, with a new autumn-hour bug found and fixed there too. On the computed gates it meets the bar (correctness, claims, verification 3; median 3), but it is not finished and scores 1 on fitness: there is still no door-counter ingest, so a store owner cannot get a conversion rate without writing entry counts by hand. Scores are as found, before this round's fixes."
+}

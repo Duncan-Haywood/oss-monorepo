@@ -6,7 +6,7 @@ shrink, drying, handling shrink, storage, interest on the money not received and
 bin loss, shows what each later price nets against selling now, and finds the
 **break-even price** for storage to pay.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/grain-store-or-sell-calculator/
+**Live tool:** https://marisstella.app/grain-store-or-sell-calculator/
 
 Open `index.html` over any static server (ES module page). No build step, no
 dependencies. `node --test *.test.mjs` runs the suite.
@@ -18,4 +18,4 @@ dependencies. `node --test *.test.mjs` runs the suite.
 **No warranty.** Free and as-is; arithmetic on the numbers you type, not marketing,
 financial or tax advice. **Privacy.** Everything runs in your browser; nothing is uploaded.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

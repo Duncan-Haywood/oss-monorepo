@@ -26,7 +26,7 @@
     body { max-width: 1120px; margin: auto; padding: 34px 18px; }
     header { max-width: 780px; }
     .eyebrow { color: #af4d29; font-weight: 800; letter-spacing: .12em; font-size: .75rem; margin: 0; }
-    h1 { font: 800 clamp(2.2rem, 6.4vw, 4.4rem)/.96 Georgia, serif; letter-spacing: -.05em; margin: 8px 0 16px; }
+    h1 { font: 800 clamp(2.2rem, 6.4vw, 3rem)/.96 Georgia, serif; letter-spacing: -.05em; margin: 8px 0 16px; }
     p { line-height: 1.55; }
     .tabs { display: flex; gap: 8px; margin-top: 26px; flex-wrap: wrap; }
     .tabs button {
@@ -118,6 +118,12 @@
       .tabs, .actions, footer label, header p { display: none; }
       section { box-shadow: none; break-inside: avoid; }
       .sheet-card { break-inside: avoid; }
+      /* Printers drop the dark fill, which left this panel's cream text at
+         2.5:1 on white paper (platform/pages/paper.mjs). Dark ink instead. */
+      .summary { background: #fff; color: #20241d; border-color: #24392b; }
+      .summary .big { color: #24392b; }
+      .bar { border-top-color: #d6d0c3; }
+      .tag-buy { background: #fff; color: #24392b; border: 1px solid #24392b; }
     }
   </style>
 </head>
@@ -354,8 +360,8 @@ Top: 31.5 x 11.25 x 2</textarea>
       writes the cut sheet for the whole shed.
     </p>
     <p>
-      Free and open source. If it saved you a sheet or a stick of stock, the
-      <a href="LICENSE">code is under an MIT licence</a> —
+      Free to use and source available. If it saved you a sheet or a stick of stock, the
+      <a href="LICENSE">code is under the FSL-1.1-MIT licence</a> —
       <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.
     </p>
   </footer>
@@ -377,7 +383,9 @@ Top: 31.5 x 11.25 x 2</textarea>
       const usagePreference = 'cut-list-optimizer-usage-preference';
       // A few ventures import this file under `node --test`, with no DOM or a
       // stub one. Remembering a preference must not be what breaks that.
-      if (typeof document === 'undefined' || typeof localStorage === 'undefined') return;
+      if (typeof document === 'undefined') return;
+      // Even `typeof localStorage` throws when the visitor blocks site data.
+      try { if (typeof localStorage === 'undefined') return; } catch { return; }
   if (typeof document.getElementById !== 'function') return;
       const usageControl = document.getElementById('optout');
       if (!usageControl || typeof usageControl.addEventListener !== 'function') return;
@@ -392,9 +400,15 @@ Top: 31.5 x 11.25 x 2</textarea>
     })();
     import { parseCuts, parseStock, optimizeCutList, formatCutPlan, formatCutPlanCSV, compareStockLengths, formatStockComparison } from './calc.mjs';
     import { parsePanels, parseOnHandSheets, optimizeSheets, formatSheetPlan, formatSheetPlanCSV, compareSheetSizes, formatSheetComparison } from './sheet.mjs';
-    import { recordUsage, clearUsage } from './usage.mjs';
+    import { recordUsage, clearUsage, usageStorage } from './usage.mjs';
     import { loadDraft, saveDraft, clearDraft, DRAFT_FIELDS } from './draft.mjs';
     import { decodeInputs, shareUrl, isSafeLength } from './share.mjs';
+    // Reading the `localStorage` global throws SecurityError when the visitor
+    // blocks site data; pass this, never the bare global, so the page still runs.
+    function pageStorage() {
+      try { return globalThis.localStorage ?? null; } catch { return null; }
+    }
+
 
     const $ = (id) => document.getElementById(id);
     const optedOut = () => $('optout').checked;
@@ -455,7 +469,7 @@ Top: 31.5 x 11.25 x 2</textarea>
       $(prefix + '-width').value = String(preset.width);
       $(prefix + '-height').value = String(preset.height);
       renderSheet();
-      if (ready.sheetCompare) recordUsage(localStorage, optedOut(), 'sheet-compares');
+      if (ready.sheetCompare) recordUsage(usageStorage(), optedOut(), 'sheet-compares');
     }
 
     /* ---------------- Sheet goods ---------------- */
@@ -607,7 +621,7 @@ Top: 31.5 x 11.25 x 2</textarea>
       const comparison = compareSheetSizes({ panels, kerf, trim, allowRotation, unit, candidates });
       const money = (value) => {
         if (value == null) return 'add a price';
-        const text = `$${Math.abs(value).toFixed(2)}`;
+        const text = `$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
       };
       const rows = comparison.rows.map((row) => {
@@ -624,7 +638,7 @@ Top: 31.5 x 11.25 x 2</textarea>
       }).join('');
       let why = 'Ranked by sheets to buy. Add a price on every size to rank by cash.';
       if (comparison.savings && comparison.savings.kind === 'cost' && comparison.savings.amount > 0) {
-        why = `${escapeHtml(comparison.winner.label)} costs $${comparison.savings.amount.toFixed(2)} less than ${escapeHtml(comparison.runnerUp.label)}. Confirm the yard's prices before you buy.`;
+        why = `${escapeHtml(comparison.winner.label)} costs $${comparison.savings.amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} less than ${escapeHtml(comparison.runnerUp.label)}. Confirm the yard's prices before you buy.`;
       } else if (comparison.savings && comparison.savings.kind === 'sheets' && comparison.savings.amount > 0) {
         why = `${escapeHtml(comparison.winner.label)} uses ${comparison.savings.amount} fewer sheet${comparison.savings.amount === 1 ? '' : 's'} than ${escapeHtml(comparison.runnerUp.label)}.`;
       } else if (comparison.winner && !comparison.winner.fitsAll) {
@@ -700,6 +714,8 @@ Top: 31.5 x 11.25 x 2</textarea>
       const unit = $('unit').value;
       const currency = $('currency').value;
       const format = (n) => `${n.toFixed(2)} ${unit}`;
+      // For innerHTML: the unit comes from the page, so escape it like every other value.
+      const formatHtml = (n) => escapeHtml(format(n));
       const money = (n) => `${currency}${n.toFixed(2)}`;
       const rawCost = Number($('stock-cost').value);
       const stockCost = Number.isFinite(rawCost) && rawCost >= 0 && $('stock-cost').value.trim() !== '' ? rawCost : null;
@@ -727,7 +743,7 @@ Top: 31.5 x 11.25 x 2</textarea>
         $('linear-total-cost').textContent = result.totalCost === null ? 'add a stock price' : money(result.totalCost);
         $('linear-oversize').innerHTML = result.oversize.length
           ? `<strong>${result.oversize.length} cut${result.oversize.length === 1 ? ' does' : 's do'} not fit any stock length on hand or to buy:</strong> `
-            + result.oversize.map((cut) => format(cut)).join(', ')
+            + result.oversize.map((cut) => formatHtml(cut)).join(', ')
             + '. Check the length, or use a longer stock size.'
           : '';
 
@@ -751,10 +767,10 @@ Top: 31.5 x 11.25 x 2</textarea>
             tag = bar.source === 'on-hand'
               ? '<span class="tag tag-onhand">FROM YOUR RACK</span>'
               : '<span class="tag tag-buy">BUY</span>';
-            label = bar.source === 'on-hand' ? format(bar.length) : `New piece ${purchaseNumber}`;
+            label = bar.source === 'on-hand' ? formatHtml(bar.length) : `New piece ${purchaseNumber}`;
           }
-          return `<div class="bar"><strong>${tag}${label}: ${bar.cuts.map(format).join(' + ')}</strong>`
-            + `<span class="muted">${format(bar.remaining)} remaining after kerf allowance</span></div>`;
+          return `<div class="bar"><strong>${tag}${label}: ${bar.cuts.map(formatHtml).join(' + ')}</strong>`
+            + `<span class="muted">${formatHtml(bar.remaining)} remaining after kerf allowance</span></div>`;
         }).join('');
         $('copy-plan').disabled = false;
         $('copy-plan').dataset.plan = formatCutPlan(result, {
@@ -794,9 +810,9 @@ Top: 31.5 x 11.25 x 2</textarea>
     }
 
     function restoreDraft() {
-      const draft = loadDraft(localStorage);
+      const draft = loadDraft(pageStorage());
       if (!draft) return false;
-      recordUsage(localStorage, optedOut(), 'draft-restores');
+      recordUsage(usageStorage(), optedOut(), 'draft-restores');
       DRAFT_FIELDS.forEach((id) => {
         if (!(id in draft)) return;
         if ($(id).type === 'checkbox') $(id).checked = Boolean(draft[id]);
@@ -809,7 +825,7 @@ Top: 31.5 x 11.25 x 2</textarea>
       if (optedOut()) return;
       // Counted on the settled 'change' edit that calls this, not per keystroke,
       // so draft-saves stays comparable to the run counts beside it.
-      if (saveDraft(localStorage, draftValues())) recordUsage(localStorage, optedOut(), 'draft-saves');
+      if (saveDraft(pageStorage(), draftValues())) recordUsage(usageStorage(), optedOut(), 'draft-saves');
     }
 
     function wireInputs(ids, render, mode, runEvent) {
@@ -818,8 +834,8 @@ Top: 31.5 x 11.25 x 2</textarea>
         $(id).addEventListener('change', () => {
           render();
           persistDraft();
-          if (ready[mode]) recordUsage(localStorage, optedOut(), runEvent);
-          if (mode === 'sheet' && ready.sheetCompare) recordUsage(localStorage, optedOut(), 'sheet-compares');
+          if (ready[mode]) recordUsage(usageStorage(), optedOut(), runEvent);
+          if (mode === 'sheet' && ready.sheetCompare) recordUsage(usageStorage(), optedOut(), 'sheet-compares');
         });
       });
     }
@@ -830,7 +846,7 @@ Top: 31.5 x 11.25 x 2</textarea>
         try {
           await navigator.clipboard.writeText($(buttonId).dataset.plan || '');
           status.textContent = 'Plan copied.';
-          recordUsage(localStorage, optedOut(), copyEvent);
+          recordUsage(usageStorage(), optedOut(), copyEvent);
         } catch {
           status.textContent = 'Clipboard access was blocked. Select the plan above and copy it manually.';
         }
@@ -875,7 +891,7 @@ Top: 31.5 x 11.25 x 2</textarea>
         const csv = $(buttonId).dataset.csv;
         if (!csv) return;
         downloadCSV(filename, csv);
-        recordUsage(localStorage, optedOut(), downloadEvent);
+        recordUsage(usageStorage(), optedOut(), downloadEvent);
         const status = $(statusId);
         status.textContent = 'CSV downloaded.';
         setTimeout(() => { status.textContent = ''; }, 4000);
@@ -894,15 +910,15 @@ Top: 31.5 x 11.25 x 2</textarea>
       if (!row) return;
       $('stock').value = row.dataset.length;
       renderLinear();
-      if (ready.linear) recordUsage(localStorage, optedOut(), 'compares');
+      if (ready.linear) recordUsage(usageStorage(), optedOut(), 'compares');
     });
 
     // Opting out is not only "stop counting" — it clears what was already
     // counted, so the checkbox means what a visitor reads it to mean.
     $('optout').addEventListener('change', () => {
       if (optedOut()) {
-        clearUsage(localStorage);
-        clearDraft(localStorage);
+        clearUsage(usageStorage());
+        clearDraft(pageStorage());
       } else {
         persistDraft();
       }
@@ -911,7 +927,7 @@ Top: 31.5 x 11.25 x 2</textarea>
     });
 
     $('clear-draft').addEventListener('click', () => {
-      clearDraft(localStorage);
+      clearDraft(pageStorage());
       $('draft-status').textContent = 'Saved draft cleared.';
       setTimeout(() => { $('draft-status').textContent = ''; }, 4000);
     });
@@ -935,7 +951,7 @@ Top: 31.5 x 11.25 x 2</textarea>
       try {
         await navigator.clipboard.writeText(url);
         status.textContent = 'Link copied. Whoever opens it sees this layout and can change it.';
-        recordUsage(localStorage, optedOut(), 'share-links');
+        recordUsage(usageStorage(), optedOut(), 'share-links');
       } catch {
         // Clipboard access is refused in more places than it is granted (an
         // insecure origin, a permissions policy, a browser wanting a closer
@@ -962,7 +978,7 @@ Top: 31.5 x 11.25 x 2</textarea>
         else $(id).value = String(shared.values[id]);
       }
       if (shared.tab) selectTab(shared.tab);
-      recordUsage(localStorage, optedOut(), 'share-opens');
+      recordUsage(usageStorage(), optedOut(), 'share-opens');
     }
     renderSheet();
     renderLinear();

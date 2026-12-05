@@ -2,7 +2,7 @@
 
 A free browser tool for optical shops and optometry practices: **type your sale types and costs and see what each kind of eyeglass sale really earns** after the frame, lenses, coatings, a remake allowance, card and vision-plan claim fees, free adjustments and the optician's time, which sales use an optician hour best, the patient price that hits your target margin, how plan sales compare with cash sales, and how many sales a month cover fixed costs.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/optical-dispensary-margin-calculator/
+**Live tool:** https://marisstella.app/optical-dispensary-margin-calculator/
 
 After using this, you can **see which vision-plan sales earn less than a cash sale after remakes and fees, and what to charge the patient to reach your target**, which used to be a spreadsheet nobody kept current.
 
@@ -32,5 +32,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

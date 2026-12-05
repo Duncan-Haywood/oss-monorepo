@@ -6,7 +6,7 @@ labour, feed, hive losses, hives that fail inspection (unpaid but still hauled),
 the income the hives would have earned at home. A second card gives growers the cost per acre and
 the yield lift that pays for it. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/pollination-contract-checker/
+**Live tool:** https://marisstella.app/pollination-contract-checker/
 
 After using this, you can now **tell whether a pollination contract clears your costs and what
 fee you need to ask for**, which used to be a gut call or a spreadsheet rebuilt every season.
@@ -21,4 +21,4 @@ Not modelled: pesticide-exposure terms, post-contract honey flow, taxes, contrac
 The tool holds no prices; the example numbers are made up. Not business, legal or tax advice.
 No warranty; see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private dependencies.
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private dependencies.

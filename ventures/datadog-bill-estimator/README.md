@@ -3,7 +3,7 @@
 Estimate a monthly Datadog bill from your own usage numbers, and see which
 changes cut it most, each with a dollar figure — before the invoice.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/datadog-bill-estimator/
+**Live tool:** https://marisstella.app/datadog-bill-estimator/
 
 ```
 node cli.mjs template > usage.csv                 # product,usage CSV to fill in
@@ -41,4 +41,4 @@ No network call, no account, no analytics vendor. The browser page
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

@@ -5,7 +5,7 @@ A free browser tool (and small Node CLI) for oyster growers and people about to 
 net per 1,000 oysters sold, the break-even price and survival, and the cash you need before the
 first sale.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/oyster-farm-growout-planner/
+**Live tool:** https://marisstella.app/oyster-farm-growout-planner/
 
 After using this, you can now **tell whether a planting will pay and how much cash it ties up for
 18 months**, which used to be a spreadsheet rebuilt for every lease and every seed order.
@@ -20,4 +20,4 @@ Not modelled: seed upsizing between gear types, harvest-closure days, price chan
 taxes, grants and regulations. The tool holds no prices; the example numbers are made up. Not
 business, legal or financial advice. No warranty; see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private dependencies.
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private dependencies.

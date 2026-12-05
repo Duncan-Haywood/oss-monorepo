@@ -3,7 +3,7 @@
 After using this, you can now see which order to do a queue of rush jobs in so that the total cost of lateness is as small
 as it can be, with every possible order checked exactly, which used to take a gut call about who shouts loudest.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/rush-job-sequencer/
+**Live tool:** https://marisstella.app/rush-job-sequencer/
 
 Free, runs in the browser, nothing is uploaded. Open `index.html`.
 
@@ -26,4 +26,4 @@ it.** To the maximum extent permitted by law, the authors accept no liability fo
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or taken offline without
 notice. Do not use this as a system of record.
 
-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood
+FSL-1.1-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood

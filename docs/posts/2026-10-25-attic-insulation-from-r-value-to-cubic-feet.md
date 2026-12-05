@@ -3,6 +3,7 @@ title: "Attic insulation from a target R-value to cubic feet"
 date: 2026-10-25
 description: "wall-framing-takeoff now sizes loose-fill attic insulation: depth from R-value, volume from ceiling area, bags only when you type the label."
 tags: [construction, takeoff, insulation]
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 wall-framing-takeoff counted wall-cavity insulation from the framing it placed,

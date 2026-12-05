@@ -5,7 +5,7 @@ hours, current rate and your honest chance that each leaves if you raise the rat
 the income change, the hours freed, the share of hours you can lose and still earn the same,
 which clients make the raise a bad bet, and the same book at other raises. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/freelance-rate-increase-calculator/
+**Live tool:** https://marisstella.app/freelance-rate-increase-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -17,4 +17,4 @@ advice. It does not model taxes, ramp-up time for new clients, contract terms, o
 raise changes the odds a client leaves. Unverified against a real business's books: tested on
 hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

@@ -6,7 +6,7 @@
   <title>Mushroom Fruiting Room Planner</title>
   <meta name="description" content="Free planner for small mushroom farms: profit per block and per fruiting-room slot-week, how many flushes to run, how many blocks the room can carry, the cash you need before the first sale, and the contamination rate and price that break even. Private, runs in your browser.">
   <meta property="og:title" content="Mushroom farm planner: flushes, room capacity, cash and break-even — free, private">
-  <meta property="og:description" content="Enter your block cost, yields, price and contamination. See profit per block, the best number of flushes, how many blocks to start a week, and how much cash you need before sales begin. Nothing leaves your device.">
+  <meta property="og:description" content="Profit per mushroom block, the best number of flushes, how many blocks to start a week, and the cash you need before sales begin. Nothing leaves your device.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Mushroom Fruiting Room Planner", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many flushes should I take from each mushroom block?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on whether fruiting-room space is the limit. If the room has spare slots, keep harvesting while each extra flush still earns more than its harvest labor. If slots are the limit, the right count is the one with the highest profit per slot-week, which is usually fewer flushes because the later ones are small but still occupy the space. The page shows both."}}, {"@type": "Question", "name": "How many blocks can my fruiting room carry?", "acceptedAnswer": {"@type": "Answer", "text": "Slots divided by the slot-weeks each surviving block uses: weeks to first flush, plus the gaps between further flushes, plus turnaround, all times the share that survive incubation. The page gives the largest whole number of blocks you can start per week and warns when your plan needs more."}}, {"@type": "Question", "name": "How much cash do I need before the first sale?", "acceptedAnswer": {"@type": "Answer", "text": "Blocks are paid for at the start, but nothing sells until incubation and the first flush are done. The page simulates week by week and prints the lowest cumulative cash point, the week it happens and the week cash turns positive again."}}, {"@type": "Question", "name": "What contamination rate can I afford?", "acceptedAnswer": {"@type": "Answer", "text": "The page solves for the contamination rate at which a started block earns exactly zero, given your yields and price, and shows a table of weekly profit across contamination and price so you can see the cliff."}}, {"@type": "Question", "name": "Does it store my numbers or contact anyone?", "acceptedAnswer": {"@type": "Answer", "text": "No. It runs in this browser tab, saves nothing and sends nothing. You can download the week-by-week plan as a CSV."}}]}</script>
@@ -32,7 +32,7 @@
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     .finding { border-bottom: 1px solid #eee5d8; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -46,7 +46,7 @@
 <body>
   <header>
     <p class="note">MUSHROOM FRUITING ROOM PLANNER · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
-    <h1>What a block earns, how many flushes to run, how many blocks the room can carry, and the cash you need first.</h1>
+    <h1>What a block earns, the flushes to run and how many blocks the room can carry.</h1>
     <p>Enter your block cost, yields per flush, price and contamination. The page works out <strong>profit per block and per fruiting-room slot-week</strong>, the <strong>best number of flushes</strong>, the <strong>most blocks you can start a week</strong>, the <strong>lowest cash point before sales begin</strong>, and the <strong>contamination rate and price that break even</strong>.</p>
     <p class="note">Your numbers are used in this browser tab and never leave your device. It does arithmetic on what you enter; it does not tell you how to grow, sterilise or sell mushrooms.</p>
   </header>
@@ -133,7 +133,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>plan_built</code>, <code>example_loaded</code>, <code>plan_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../microgreens-tray-planner/">microgreens tray planner</a> does the same weekly-slot thinking for trays, the <a href="../farmers-market-booth-calculator/">farmers market booth calculator</a> and the <a href="../csa-share-pricing-calculator/">CSA share pricing calculator</a> cover the selling side, and the <a href="../cottage-food-pricing-calculator/">cottage food pricing calculator</a> prices what you make from the harvest.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -162,14 +162,14 @@
       $("#report-stats").innerHTML = `<strong>${money(s.profitPerBlock)} per block started</strong> with ${s.flushes} flush${s.flushes === 1 ? "" : "es"} · <strong>${money(s.weeklyProfit)} a week</strong> after fixed costs · room carries up to <strong>${s.maxStarts} starts a week</strong> (you use about ${Math.ceil(s.peakSlots)} of ${s.slots} slots) · break-even contamination ${s.breakEvenContam.toFixed(0)}%, break-even price ${s.breakEvenPrice === null ? "n/a" : "$" + s.breakEvenPrice.toFixed(2)}/lb · first sale week ${s.firstSale ?? "n/a"} · lowest cash ${money(s.lowCash)} in week ${s.lowWeek || "n/a"}`;
       const pill = (l) => (l === "high" ? "high" : l === "medium" ? "medium" : "info");
       const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      $("#report-findings").innerHTML = r.warnings.map((w) => `<div class="finding"><h4><span class="pill ${pill(w.level)}">${w.level === "info" ? "note" : "check"}</span></h4><p>${esc(w.text)}</p></div>`).join("") || `<div class="finding"><h4><span class="pill ok">ok</span></h4><p>Starts fit the room and each block earns more than it costs.</p></div>`;
+      $("#report-findings").innerHTML = r.warnings.map((w) => `<div class="finding"><h3><span class="pill ${pill(w.level)}">${w.level === "info" ? "note" : "check"}</span></h3><p>${esc(w.text)}</p></div>`).join("") || `<div class="finding"><h3><span class="pill ok">ok</span></h3><p>Starts fit the room and each block earns more than it costs.</p></div>`;
       $("#flush-rows").innerHTML = r.table.map((t) => `<tr><td class="n">${t.flushes}${t.flushes === s.flushes ? " ✓" : ""}</td><td class="n">${t.yieldLb.toFixed(2)}</td><td class="n">${money(t.profit)}</td><td class="n">${t.slotWeeks}</td><td class="n">${t.profitPerSlotWeek.toFixed(2)}</td><td class="n">${money(t.marginalPerAdded)}</td></tr>`).join("");
       $("#sens-head").innerHTML = `<tr><th scope="col">Contamination</th>${r.sens[0].cells.map((c) => `<th scope="col" class="n">$${c.price.toFixed(2)}/lb</th>`).join("")}</tr>`;
       $("#sens-rows").innerHTML = r.sens.map((row) => `<tr><td>${row.contamination}%</td>${row.cells.map((c) => `<td class="n">${money(c.weekly)}</td>`).join("")}</tr>`).join("");
       $("#week-rows").innerHTML = r.weeks.map((w) => `<tr><td class="n">${w.week}</td><td class="n">${Math.round(w.occupied)}</td><td class="n">${w.harvestLb.toFixed(0)}</td><td class="n">${money(w.income)}</td><td class="n">${money(w.spend)}</td><td class="n">${money(w.cash)}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = "Plan updated.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#calc").addEventListener("click", () => { run(); record("plan_built"); });

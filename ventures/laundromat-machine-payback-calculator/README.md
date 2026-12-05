@@ -7,7 +7,7 @@ months and monthly contribution for each line, the turns per day each line needs
 to hit your target payback, store net after overhead, and how many cycles you can
 lose before a price rise costs money. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/laundromat-machine-payback-calculator/
+**Live tool:** https://marisstella.app/laundromat-machine-payback-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -19,4 +19,4 @@ financial advice. It does not model financing, taxes, depreciation, repairs,
 labor or local market prices. Unverified against a real store's books: tested on
 hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

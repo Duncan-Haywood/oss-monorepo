@@ -5,7 +5,7 @@ insurance: get the staffing, the drinks to stock, a walk-away floor, the price p
 target margin, a three-way comparison of full bar / beer and wine / service only, and a check of
 what a client's "$X a head" ask nets you.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/mobile-bartender-event-quote/
+**Live tool:** https://marisstella.app/mobile-bartender-event-quote/
 
 ```
 node cli.mjs --guests 120 --hours 5 --bartender-rate 32 --client Acme
@@ -33,7 +33,7 @@ No network call, no account, no analytics vendor.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
 
 > **No warranty.** This tool is provided free and as-is, without warranty of any
 > kind. It is not financial advice; verify its output before relying on it.

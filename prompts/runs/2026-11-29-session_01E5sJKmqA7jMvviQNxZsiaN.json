@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKmqA7jMvviQNxZsiaN",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T20:09:59Z",
+  "ended": "2026-11-29T20:29:14Z",
+  "wall_minutes": 19.44,
+  "tokens_in": 4884098,
+  "tokens_out": 29956,
+  "cost_usd": 2.317,
+  "tool_calls": 60,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20482",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First cut of the stripCount refactor left one `res.bars.length` reference (ReferenceError in 21 tests); caught by running the test file before timing, fixed."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "For an app under ventures/ (not private-monorepo) it exits 2 'no git clone at /home/user/private-monorepo' unless given --repo .; slug_dupe.py's 'next:' hint prints the command without --repo."
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 3 ranks suites by run_venture_tests.py --times, but per-file speedups in a suite that runs files 4-way parallel may not move the suite's wall time (29.5 -> 29.1 s here); the prompt could say to check the suite's long pole before choosing a file."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "No post in docs/posts: a cutting-stock bound shortcut in test time is agent-facing, not a reader-facing finding; consolidated-posts guidance argues against a thin new post.",
+      "did": "docs/history write-up only",
+      "result": "write-up landed with the PR"
+    }
+  ],
+  "writeups": [
+    "docs/history/residential-takeoff-tests-perf-2026-11-29.md"
+  ],
+  "goal": null,
+  "notes": "Metric: node --test wall time of the residential-takeoff sheathing test files, interleaved old/new, 3 runs, median, date +%s.%N in this container. outlinesheathing.test.mjs 6.45 -> 4.94 s; outlinesheathing-angled 5.88 -> 4.41 s; angled-offcut-bench 1.88 -> 1.34 s. CPU profile (node --cpu-prof, self time summed) showed boundedKnapsackMulti+LP ~2.2 s of 6.9 s, all from sheatheOnce's strip count. Cache alone saved ~3% (repeats were cheap solves); FFD-meets-bound shortcut (ceil(sum/cap) or Martello-Toth L2) skips the LP on 95% of distinct cut lists. Equivalence: 12,207 real cut lists + 45,093 cache hits checked against full optimizeStock, 0 mismatches; boardcount.test.mjs pins 600 random. Whole suite via run_venture_tests.py: 29.5 -> 29.1 s (unchanged, parallel; not the long pole). Suite: 1438 tests pass, typecheck ok.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "fe86ffba-3837-59da-9344-ff79e497c771",
+    "transcripts": 1,
+    "first": "2026-11-29T20:09:59Z",
+    "last": "2026-11-29T20:29:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 106,
+        "output": 29956,
+        "thinking": 4729,
+        "cache_read": 4789030,
+        "cache_write_5m": 0,
+        "cache_write_1h": 94962,
+        "api_equivalent_usd": 2.317,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 106,
+      "output": 29956,
+      "thinking": 4729,
+      "cache_read": 4789030,
+      "cache_write_5m": 0,
+      "cache_write_1h": 94962,
+      "api_equivalent_usd": 2.317,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 60,
+    "tools": {
+      "Bash": 56,
+      "Write": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 19.44,
+      "active_minutes": 19.44,
+      "model_minutes": 5.43,
+      "tool_minutes": 14.01,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "profile, two bound proofs, equivalence harness and timings for a senior engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 172.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

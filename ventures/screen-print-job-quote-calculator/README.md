@@ -3,7 +3,7 @@
 A free browser tool: **enter an order and your shop's costs, and get the price per piece that hits your margin, a price-break
 ladder by quantity, and the smallest order that pays at the price you were going to quote.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/screen-print-job-quote-calculator/
+**Live tool:** https://marisstella.app/screen-print-job-quote-calculator/
 
 After using this, you can now **quote a screen printing job and set quantity price breaks that still hold your margin**,
 which used to be a gut-feel price per shirt and a spreadsheet.
@@ -14,4 +14,4 @@ which used to be a gut-feel price per shirt and a spreadsheet.
 2. Pure logic is in `calc.mjs` (`plan()`); tests: `node --test`.
 
 Screens = colours per location × locations. Spoiled blanks are bought and printed, so they sit in the cost. Not modelled:
-artwork time, flash and cure, shipping, tax, payment fees. No warranty; see the page footer. MIT licensed (`LICENSE`).
+artwork time, flash and cure, shipping, tax, payment fees. No warranty; see the page footer. FSL-1.1-MIT licensed (`LICENSE`).

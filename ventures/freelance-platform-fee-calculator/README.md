@@ -8,7 +8,7 @@ backwards: pick a platform and a take-home goal, and it reports the price
 needed to clear it after that platform's fee, an optional withdrawal fee,
 and a tax reserve.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/freelance-platform-fee-calculator/
+**Live tool:** https://marisstella.app/freelance-platform-fee-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -134,4 +134,4 @@ Not affiliated with, endorsed by, or sponsored by Upwork or Fiverr. Upwork is
 a trademark of Upwork Inc.; Fiverr is a trademark of Fiverr International
 Ltd. Both are named here only to describe what this calculator compares.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

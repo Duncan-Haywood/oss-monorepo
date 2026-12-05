@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVNgt1Qg7hMMhkLduVf",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T20:56:08Z",
+  "ended": "2026-11-29T21:03:27Z",
+  "wall_minutes": 7.49,
+  "tokens_in": 5412822,
+  "tokens_out": 20569,
+  "cost_usd": 2.4384,
+  "tool_calls": 50,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20485",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggests bet #6 front-door pages as least worked, but bet #6 is not on sale (checkout waits on the owner) while bet #1 is live on Free; traffic to a live sign-up seemed the better use, so the 'fewest PRs' hint pointed the wrong way for MRR."
+    },
+    {
+      "file": "portfolio/smb/cbp_counts.py",
+      "issue": "needs www2.census.gov; the proxy refused it this session, so no establishment count could be quoted for plumbing (238220)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "took bet #1 (live, open sign-up) instead of the suggested bet #6 front door",
+      "did": "plumbing trade landing page for PayApps",
+      "result": "merged page with sign-up CTA"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "no new blog post: the trade page itself is the customer-facing marketing page, and owner direction is to consolidate posts rather than add one per PR",
+      "did": "page + llms.txt entries only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/plumbing-contractor-billing.html (customer marketing page); README row extended"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (1 claimed by another run). IDEAS empty. Routed ventures/1. Mechanical page already covered plumbing combined with HVAC, so the new page targets plumbing-only subs (inspection phases, OFCI fixtures, per-house draws) and links both ways. Tests: pay-app-guides 527 ok; industry-construction 19/19; venture-preflight started in background.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "63fbfedf-de8f-557f-830e-f606b42945e8",
+    "transcripts": 1,
+    "first": "2026-11-29T20:56:08Z",
+    "last": "2026-11-29T21:03:37Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 97,
+        "output": 20569,
+        "thinking": 5296,
+        "cache_read": 5291693,
+        "cache_write_5m": 0,
+        "cache_write_1h": 121032,
+        "api_equivalent_usd": 2.4384,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 97,
+      "output": 20569,
+      "thinking": 5296,
+      "cache_read": 5291693,
+      "cache_write_5m": 0,
+      "cache_write_1h": 121032,
+      "api_equivalent_usd": 2.4384,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 48,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.49,
+      "active_minutes": 7.49,
+      "model_minutes": 4.27,
+      "tool_minutes": 3.23,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "a construction billing writer drafting one trade landing page with example SOV and FAQ",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 82.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

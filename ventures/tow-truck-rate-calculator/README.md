@@ -3,7 +3,7 @@
 A free browser calculator for independent towing and roadside operators: **a defensible
 price per tow job from your own costs.** Entirely client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tow-truck-rate-calculator/
+**Live tool:** https://marisstella.app/tow-truck-rate-calculator/
 
 After using this, you can now **see the true cost of a tow (including the empty deadhead
 drive), your margin at the price you charge, the break-even price, the price for your
@@ -49,4 +49,4 @@ live only in local storage and can be turned off on the page.
 ## Run
 
 Static ES modules, no build step: open `index.html`, or `node --test`.
-MIT licensed; support is optional via GitHub Sponsors.
+FSL-1.1-MIT licensed; support is optional via GitHub Sponsors.

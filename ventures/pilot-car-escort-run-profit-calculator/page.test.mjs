@@ -77,7 +77,7 @@ test("the guide's worked example is the engine's answer", () => {
   const html = page(GUIDE);
   const r = solve(sampleInput());
   const c = compareJobs(sampleInput(), sampleJob());
-  for (const v of [cents(r.quoted), cents(r.revenue), cents(r.labor), cents(r.fuel), cents(r.processing), cents(r.depreciation), cents(r.fixedShare), cents(r.costs), cents(r.profit), cents(r.profitPerHour), r.breakevenRuns.toFixed(0), cents(r.needRevenue), cents(r.minQuote).replace("$", "$"), cents(c.b.profit), cents(c.b.profitPerHour), cents(c.b.revenue)]) {
+  for (const v of [cents(r.quoted), cents(r.revenue), cents(r.labor), cents(r.fuel), cents(r.processing), cents(r.depreciation), cents(r.fixedShare), cents(r.costs), cents(r.profit), cents(r.profitPerHour), r.breakevenRuns.toFixed(0), cents(r.needRevenue), cents(r.minQuote), cents(c.b.profit), cents(c.b.profitPerHour), cents(c.b.revenue)]) {
     assert.ok(html.includes(v), v);
   }
   for (const v of [cents(r.revenue), cents(r.costs), cents(r.profit), cents(r.profitPerHour), cents(r.depreciation), cents(r.fixedShare), cents(c.b.profit), cents(c.b.profitPerHour)]) assert.ok(html.includes(`<strong>${v}</strong>`), v);
@@ -100,4 +100,10 @@ test("the page links its sibling tool, and the sibling links back", () => {
   assert.match(page("index.html"), /href="\.\.\/tow-truck-rate-calculator\/"/);
   const tow = readFileSync(new URL("../tow-truck-rate-calculator/index.html", import.meta.url), "utf8");
   assert.match(tow, /href="\.\.\/pilot-car-escort-run-profit-calculator\/"/);
+});
+
+test("the page reads numbers with fieldNumber, so a cleared field is rejected (quality round 114)", () => {
+  const html = page("index.html");
+  const line = html.split("\n").find((l) => l.includes("const readMap"));
+  assert.ok(line && line.includes("fieldNumber(") && !/\bNumber\(\$/.test(line), line);
 });

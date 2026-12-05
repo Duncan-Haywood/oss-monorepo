@@ -8,7 +8,7 @@ versus large-format, you-supply versus a customer-supplied box, then
 outlet cuts, a cooktop cutout, and Schluter — and shows the margin
 before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/kitchen-tile-backsplash-bid-calculator/
+**Live tool:** https://marisstella.app/kitchen-tile-backsplash-bid-calculator/
 
 **After using this, you can now** send a walk-away kitchen-backsplash
 price that sees the wall and the pattern, **which used to take**
@@ -133,7 +133,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

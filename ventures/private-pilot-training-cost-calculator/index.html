@@ -48,7 +48,7 @@
 <body>
   <header>
     <p class="note">PRIVATE PILOT TRAINING COST CALCULATOR · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
-    <h1>What will your private pilot license really cost? Total, monthly budget and the price of every extra hour</h1>
+    <h1>What will your private pilot license really cost, in total and per extra hour?</h1>
     <p>Enter the hours you expect to fly, the aircraft and instructor rates at your school, and the exam fees. You get the <strong>total cost</strong>, the cost at <strong>40 to 100 flight hours</strong>, the price of <strong>each extra hour</strong>, a <strong>monthly budget</strong> at your lesson schedule, and whether a <strong>flying club</strong> beats renting.</p>
     <p class="note">It works from your own figures. It does not know what your school charges or how many hours you will need.</p>
   </header>
@@ -121,7 +121,7 @@
     <p>Everything runs in your browser. Your figures are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>summary_downloaded</code>, <code>csv_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../driving-instructor-lesson-pricing-calculator/">driving instructor lesson pricing calculator</a>, the instructor's side of per-lesson pricing.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -152,7 +152,7 @@
       $("#rows").innerHTML = r.scenarios.map((x) => `<tr><td class="n">${x.hours}</td><td class="n">${dollars(x.total)}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = "Worked out. Change a figure and run it again to compare.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
     $("#calc").addEventListener("click", () => { if (run()) record("analysis_run"); });

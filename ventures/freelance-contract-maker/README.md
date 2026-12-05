@@ -4,7 +4,7 @@ After using this, you have a plain-language freelance service agreement with the
 scope, the payment schedule, the revisions, who owns the work, and what happens
 if the client cancels, ready to print, save as PDF or paste into an email.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/freelance-contract-maker/
+**Live tool:** https://marisstella.app/freelance-contract-maker/
 
 Free, no account, no watermark, works offline. Everything runs in your browser;
 your answers are stored in `localStorage` on your device and never uploaded.
@@ -21,4 +21,4 @@ Run the tests: `node --test`. Serve `index.html` from any static host.
 Sibling of [Freelance Contract Checker](../freelance-contract-checker/) (for contracts a client sends you),
 [Estimate Maker](../estimate-maker/), [Time Tracker](../time-tracker/) and [Invoice Maker](../invoice-maker/).
 
-A template, not legal advice; see the disclaimer on the page. MIT licensed.
+A template, not legal advice; see the disclaimer on the page. FSL-1.1-MIT licensed.

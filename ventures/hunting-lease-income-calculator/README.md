@@ -4,7 +4,7 @@ A free browser tool (and small Node CLI) for landowners: **enter your acres, the
 costs, and see what a flat club lease, per-hunter seasonal leases and paid day hunts would each net.** It also gives
 the break-even rate per acre and shows how net moves if only some hunter seats fill. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/hunting-lease-income-calculator/
+**Live tool:** https://marisstella.app/hunting-lease-income-calculator/
 
 After using this, you can now **tell which way of leasing your land nets the most after insurance, upkeep and lost use**,
 which used to mean guessing from a neighbour's per-acre number.
@@ -25,4 +25,4 @@ which used to mean guessing from a neighbour's per-acre number.
 Not modelled: liability and its legal limits, the lease contract, game law, income tax, crop damage.
 Not legal, tax or insurance advice. No warranty; see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`).
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`).

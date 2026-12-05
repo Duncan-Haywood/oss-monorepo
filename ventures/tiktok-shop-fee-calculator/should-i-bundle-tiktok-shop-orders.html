@@ -185,12 +185,12 @@
     </label>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not tax, financial, or business advice, and it does not replace a qualified professional. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Nothing leaves your browser.</strong> Every number stays on this device. Usage counts are anonymous tallies of which features were used, stored locally, and never include your prices, costs, or creator rates.</p>
-    <p>Free and open source. <a href=".">Full TikTok Shop calculator</a> · <a href="should-i-offer-free-shipping-on-tiktok-shop.html">Free shipping example</a> · <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional.</p>
+    <p>Free to use and source available. <a href=".">Full TikTok Shop calculator</a> · <a href="should-i-offer-free-shipping-on-tiktok-shop.html">Free shipping example</a> · <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional.</p>
   </footer>
 
   <script type="module">
     import { compareBundleDiscount, bundleDiscountNote } from "./calc.mjs";
-    import { recordUsage, readOptOut, writeOptOut } from "./usage.mjs";
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
 
     const FIELD_IDS = [
       "itemPrice", "bundleQuantity", "bundleDiscountPct", "referralRate",
@@ -201,10 +201,10 @@
     const money = (value) => {
       if (value === null || value === undefined) return "n/a";
       const sign = value < 0 ? "−" : "";
-      return `${sign}$${Math.abs(value).toFixed(2)}`;
+      return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     };
     const el = (id) => document.getElementById(id);
-    const count = (event) => recordUsage(localStorage, el("usageOptOut").checked, event);
+    const count = (event) => recordUsage(usageStorage(), el("usageOptOut").checked, event);
 
     function readInput() {
       const value = (id) => el(id).value;
@@ -273,8 +273,8 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

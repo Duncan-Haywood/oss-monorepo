@@ -39,7 +39,7 @@ test("JSON-LD blocks parse and the inline module script is syntactically valid",
 });
 
 test("sibling links resolve to real ventures", () => {
-  for (const s of ["cnc-machining-quote-calculator", "screen-print-job-quote-calculator", "shop-rate-calculator", "powder-coating-job-price-calculator"]) {
+  for (const s of ["cnc-machining-quote-calculator", "screen-print-job-quote-calculator", "shop-rate-calculator", "powder-coating-job-price-calculator", "dxf-nesting"]) {
     assert.match(page("index.html"), new RegExp(`href="\\.\\./${s}/"`));
     assert.ok(existsSync(new URL(`../${s}/index.html`, import.meta.url)));
   }
@@ -54,4 +54,17 @@ test("the share link only carries known keys and the page reads it back", () => 
   const html = page("index.html");
   assert.match(html, /decodeShare\(location\.hash\)/);
   assert.match(html, /encodeShare\(read\(\)\)/);
+});
+
+test("the answer for the numbers on screen shows without a button press, and does not count a use", () => {
+  // The prefilled numbers are a real job: answer them on load and as fields
+  // change, in a strip kept in view while the long form scrolls.
+  const html = page("index.html");
+  assert.match(html, /<p class="live" id="live" hidden><\/p>/);
+  assert.match(html, /\.live \{ position: sticky; bottom: 0;/);
+  assert.match(html, /addEventListener\("input", \(\) => \{\s*clearTimeout\(previewTimer\);\s*previewTimer = setTimeout\(\(\) => run\(false, false\), 250\);/);
+  assert.match(html, /\} else run\(false, false\);\s*<\/script>/, "the page answers on load when no link was shared");
+  const fn = html.slice(html.indexOf("function run("), html.indexOf("function fill("));
+  assert.doesNotMatch(fn, /record\(/, "a preview is not a use: only the buttons record one");
+  assert.match(fn, /setAttribute\("aria-live", announce \? "polite" : "off"\)/, "previews are not read aloud on every keystroke");
 });

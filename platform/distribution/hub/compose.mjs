@@ -5,7 +5,7 @@
 // `docs/posts/` (served at `writing/<slug>/`). Every variant says only what
 // the item's own title and description say, links back with the platform's
 // `?ref=` tag (so arrivals are counted per platform by the site's counter),
-// and states that the tool is free and open source.
+// and states that the tool is free to use and source available.
 //
 // COPY TEMPLATES (the experiment)
 //
@@ -18,15 +18,17 @@
 
 import crypto from 'node:crypto';
 import { tagUrl } from '../attribution.mjs';
-import { glen, graphemes, extract, thread, longPost, redditBody, hnComment, slides, videoScript } from './content.mjs';
+import { glen, fits, graphemes, extract, thread, longPost, redditBody, hnComment, slides, videoScript } from './content.mjs';
 
-export const BASE_URL = 'https://duncan-haywood.github.io/oss-monorepo/';
+import { BASE_URL } from '../bluesky.mjs';
+
+export { BASE_URL };
 
 /** Short-post templates. `marker` must be the start of every post using it and unique among templates. */
 export const TEMPLATES = Object.freeze({
   tool: [
     { id: 'launch', marker: 'New free tool: ', head: (it) => `New free tool: ${it.name}` },
-    { id: 'free-first', marker: 'Free and open source: ', head: (it) => `Free and open source: ${it.name}` },
+    { id: 'free-first', marker: 'Free to use and source available: ', head: (it) => `Free to use and source available: ${it.name}` },
     { id: 'plain', marker: '→ ', head: (it) => `→ ${it.name}` },
   ],
   post: [
@@ -50,7 +52,8 @@ export function pickTemplate(item, platformId) {
 
 export { glen };
 export function clip(s, max) {
-  if (glen(s) <= max) return String(s);
+  // A string has no more graphemes than UTF-16 units, so a short one fits without segmenting.
+  if (fits(s, max)) return String(s);
   if (max <= 1) return '';
   return graphemes(s, max - 1).trimEnd() + '…';
 }
@@ -77,17 +80,30 @@ export function postItem(post) {
 /** Native platforms that get content from the post body (drafts the owner posts by hand, plus the carousel). */
 export const RICH = Object.freeze(['x', 'linkedin', 'reddit', 'hackernews', 'tiktok', 'youtube', 'instagram', 'medium', 'substack']);
 
+// extract() per item, remembered: a kit and the eight RICH variants of one post
+// each asked for it, so every post was extracted nine times (the real-post test
+// spent most of its 12 s there; docs/history/ci-perf-2026-11-14-hub-content-memo.md).
+// Keyed on the item object and checked against the body and description it was
+// computed from, so a changed item is extracted again.
+const extracted = new WeakMap();
+
 /** The post's own lead, findings and limits, or null when the item has no body worth extracting from. */
 export function contentOf(item) {
   if (item.type !== 'post' || !item.body) return null;
-  const c = extract(item.body, { description: item.description });
-  return c.points.length ? { ...c, title: item.title, description: item.description } : null;
+  let m = extracted.get(item);
+  if (!m || m.body !== item.body || m.description !== item.description) {
+    m = { body: item.body, description: item.description, c: extract(item.body, { description: item.description }) };
+    extracted.set(item, m);
+  }
+  const { c } = m;
+  // A fresh object and arrays per call, as before, so no caller sees another's edits.
+  return c.points.length ? { ...c, points: [...c.points], limits: [...c.limits], headings: [...c.headings], title: item.title, description: item.description } : null;
 }
 
 /** Disclosure for content the owner posts by hand in a community (Reddit, HN): affiliation and AI authorship, stated plainly. */
-export const DISCLOSURE = 'Disclosure: this is from my own open-source project; the write-up was drafted by AI agents under my direction. Everything is free and open source.';
+export const DISCLOSURE = 'Disclosure: this is from my own source-available project; the write-up was drafted by AI agents under my direction. Everything is free to use and source available.';
 
-const FREE_LINE = { tool: 'Free and open source (MIT), no account needed.', post: 'Open data and code; written by AI agents under the owner\'s direction.' };
+const FREE_LINE = { tool: 'Free to use and source available (FSL-1.1-MIT), no account needed.', post: 'Open data and code; written by AI agents under the owner\'s direction.' };
 
 /** Fit head + one sentence + link + footer into `max` graphemes; the link and footer are never clipped. */
 export function shortPost(head, description, url, footer, max) {
@@ -97,7 +113,7 @@ export function shortPost(head, description, url, footer, max) {
   // A sentence cut to a few words reads worse than none, so short room drops it and a cut ends on a word.
   const sentence = firstSentence(description);
   let body = '';
-  if (glen(sentence) <= room) body = `\n${sentence}`;
+  if (fits(sentence, room)) body = `\n${sentence}`;
   else if (room >= 40) body = `\n${clip(sentence, room).replace(/\s+\S*…$/, '…')}`;
   return headFit + body + tail;
 }
@@ -196,7 +212,7 @@ export function digest(items, platform, { date }) {
     const link = platform.ref ? tagUrl(it.url, platform.ref) : it.url;
     lines.push(`- **[${it.name}](${link})**: ${it.description}`);
   }
-  lines.push('', 'Everything here is free and open source (MIT). Tool results are estimates from the inputs you give, not professional advice.');
+  lines.push('', 'Everything here is free to use and source available (FSL-1.1-MIT). Tool results are estimates from the inputs you give, not professional advice.');
   lines.push('You get this because you subscribed; the unsubscribe link is below.');
   const subject = items.length === 1 ? `New: ${items[0].name}` : `${items.length} new free tools and write-ups`;
   return { platform: platform.id, kind: 'digest', title: clip(subject, platform.limits.title ?? 150), text: lines.join('\n'), items: items.map((i) => i.id), source: items };

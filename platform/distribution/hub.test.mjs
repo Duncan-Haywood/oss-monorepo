@@ -60,7 +60,7 @@ test('every variant fits its platform, links back with its own tag, and only aut
         assert.ok(v.text.trimStart().startsWith(TEMPLATES[it.type].find((t) => t.id === v.template).marker));
       }
       if (v.kind === 'short') assert.ok(v.text.includes(v.link), `${p.id} carries the tagged link`);
-      if (it.type === 'tool' && v.kind !== 'link') assert.match(v.text + (v.script || ''), /open source/i);
+      if (it.type === 'tool' && v.kind !== 'link') assert.match(v.text + (v.script || ''), /source available/i);
     }
   }
   assert.ok(!variant(tool, byId('instagram')).text.includes('http'), 'instagram captions carry no dead links');
@@ -173,6 +173,11 @@ test('metrics: readings carry template and page; bluesky reader needs no login',
   assert.equal(readings[0].template, pickTemplate(tool, 'bluesky').id);
   assert.equal(readings[0].engagement, 5);
   assert.match(status.threads, /skipped/);
+});
+
+test('metrics: a post linking the retired github.io host is filed under the served page', () => {
+  const r = reading('bluesky', { id: 'old', text: 'See https://duncan-haywood.github.io/oss-monorepo/mileage-log/?ref=bluesky', metrics: {} });
+  assert.equal(r.page, 'https://marisstella.app/mileage-log/');
 });
 
 test('scoreboard: unmeasured arrivals are null, small samples are not ranked, shrinkage tames lucky posts', () => {

@@ -5,7 +5,7 @@ intentions book**: record intentions and offerings, list the Masses, book
 intentions into them, and check the book against canons 948 to 958 of the
 Code of Canon Law. Runs in the browser; nothing is uploaded.
 
-**Live tool:** https://marisstella.app/parish-office/ (also at https://duncan-haywood.github.io/oss-monorepo/parish-office/, which forwards there)
+**Live tool:** https://marisstella.app/parish-office/ (also at https://marisstella.app/parish-office/, which forwards there)
 
 After using this, you can now **see which intentions are near or past a year,
 which Masses carry two offerings, and what a second Mass's offering or a short
@@ -75,4 +75,4 @@ replace your diocese's own rules, your chancery or a canon lawyer. **You are
 responsible for reviewing and verifying its output before relying on it.** To
 the maximum extent permitted by law, the authors accept no liability for any
 loss or damage arising from its use. Best-effort hosting, no SLA; do not use
-this as a system of record. MIT licensed (`LICENSE`).
+this as a system of record. FSL-1.1-MIT licensed (`LICENSE`).

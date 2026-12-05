@@ -5,7 +5,7 @@ side by side at the minutes of video you store, the minutes viewers watch each m
 monthly uploads, see the 12-month spend under your growth rate, and find the viewing level where
 the cheapest platform changes — before you build a course site or creator tool on one.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/video-hosting-pricing-calculator/
+**Live tool:** https://marisstella.app/video-hosting-pricing-calculator/
 
 ```
 node cli.mjs compare --stored-min 20000 --watched-min 500000 --uploaded-min 500 --growth 5
@@ -34,7 +34,7 @@ locally and never uploads anything.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
 
 > **No warranty.** This tool is provided free and as-is, without warranty of any
 > kind. It is not financial or engineering advice; verify its output before

@@ -5,7 +5,7 @@ A browser calculator for independent self-storage operators. It prices an
 against the move-outs it will cause — and reports the one number nobody has:
 how much induced churn the increase can absorb before it stops paying.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/self-storage-rate-increase-calculator/
+**Live tool:** https://marisstella.app/self-storage-rate-increase-calculator/
 
 Everything runs in the visitor's browser. No account, no network requests, no
 build step, no dependencies.
@@ -144,6 +144,6 @@ yourself.
 
 ## Support
 
-Free and open source under an MIT licence.
+Free to use and source available under the FSL-1.1-MIT licence.
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and
 never changes what the tool does.

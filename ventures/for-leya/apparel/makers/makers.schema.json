@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "makers.schema.json",
+  "title": "Petal & Wing maker register",
+  "description": "Ateliers, made-to-measure (MTM) factories and bulk cut-make-trim (CMT) makers being sourced or vetted. Every cost is a quote range in the stated currency, or null until a maker quotes in writing. A maker with status other than 'approved' must not receive client orders. Example and placeholder entries carry placeholder: true and must never be shown to clients as real suppliers.",
+  "type": "object",
+  "required": ["version", "updated", "scorecard_weights", "makers"],
+  "additionalProperties": false,
+  "$defs": {
+    "range": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+    "range_or_null": {"oneOf": [{"$ref": "#/$defs/range"}, {"type": "null"}]},
+    "date_or_null": {"oneOf": [{"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"type": "null"}]},
+    "route": {"enum": ["atelier_one_off", "mtm_factory", "bulk_factory"], "description": "Production route; keys match apparel/environments.json."},
+    "skill": {
+      "enum": ["bias_cut_silk", "tailoring", "leather_goods", "shoes", "beading", "knitwear", "swim", "lingerie_lounge", "outerwear", "pattern_drafting", "grading"],
+      "description": "Specialist capability. bias_cut_silk: cutting and sewing charmeuse/satin/georgette on the bias without seam twist or hem flare. tailoring: canvassed or fused jackets, trousers, suits. leather_goods: bags and small leather goods. shoes: lasted footwear. beading: hand embellishment (tambour, needle beading, sequins)."
+    },
+    "category": {"enum": ["DR", "TP", "KN", "TR", "SK", "OW", "SU", "LG", "SW", "SH", "BG", "AC"], "description": "Piece id prefixes from apparel/schema.json."},
+    "score": {"oneOf": [{"type": "integer", "minimum": 0, "maximum": 5}, {"type": "null"}], "description": "0 = fails, 1 = poor, 3 = acceptable, 5 = excellent; null = not yet assessed."},
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["not_started", "requested", "received", "pass", "fail", "n/a"]},
+        "date": {"$ref": "#/$defs/date_or_null"},
+        "evidence": {"type": "string", "description": "Where the evidence is kept (file name, audit reference), never the document's contents or personal data."},
+        "notes": {"type": "string"}
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["piece_id", "round", "status"],
+      "properties": {
+        "piece_id": {"type": "string", "pattern": "^(DR|TP|KN|TR|SK|OW|SU|LG|SW|SH|BG|AC)-[0-9]{3}$"},
+        "round": {"type": "integer", "minimum": 1},
+        "status": {"enum": ["planned", "ordered", "received", "approved", "rejected"]},
+        "cost": {"$ref": "#/$defs/range_or_null", "description": "Sample charge actually quoted or invoiced, in the maker's currency."},
+        "days": {"oneOf": [{"type": "integer", "minimum": 0}, {"type": "null"}], "description": "Calendar days from tech pack sent to sample received."},
+        "qc_findings": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  },
+  "properties": {
+    "version": {"const": 1},
+    "updated": {"$ref": "#/$defs/date_or_null"},
+    "_note": {"type": "string"},
+    "scorecard_weights": {
+      "type": "object",
+      "description": "Weight of each scorecard criterion; the weights must sum to 100. The weighted score is sum(score/5 * weight).",
+      "additionalProperties": false,
+      "required": ["quality", "specialist_skill", "fit_and_mtm", "communication", "cost", "lead_time", "flexibility", "compliance", "social_and_environment"],
+      "properties": {
+        "quality": {"type": "number", "minimum": 0},
+        "specialist_skill": {"type": "number", "minimum": 0},
+        "fit_and_mtm": {"type": "number", "minimum": 0},
+        "communication": {"type": "number", "minimum": 0},
+        "cost": {"type": "number", "minimum": 0},
+        "lead_time": {"type": "number", "minimum": 0},
+        "flexibility": {"type": "number", "minimum": 0},
+        "compliance": {"type": "number", "minimum": 0},
+        "social_and_environment": {"type": "number", "minimum": 0}
+      }
+    },
+    "makers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "placeholder", "status", "routes", "skills", "categories", "region", "terms", "compliance", "vetting", "scores", "samples"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^MK-[0-9]{3}$"},
+          "name": {"type": "string", "minLength": 1, "description": "Trading name. Placeholders must start with 'Example '."},
+          "placeholder": {"type": "boolean", "description": "true for illustrative entries. Placeholders never receive orders."},
+          "status": {"enum": ["lead", "contacted", "sampling", "approved", "on_hold", "rejected"]},
+          "routes": {"type": "array", "items": {"$ref": "#/$defs/route"}, "minItems": 1, "uniqueItems": true},
+          "skills": {"type": "array", "items": {"$ref": "#/$defs/skill"}, "uniqueItems": true},
+          "categories": {"type": "array", "items": {"$ref": "#/$defs/category"}, "uniqueItems": true},
+          "region": {"type": "string", "description": "Country or broad region of production (drives origin labelling, duty and shipping). No street address."},
+          "contact": {"type": "string", "description": "Leave empty in the repository. Contacts are personal or business data and live outside the tree."},
+          "found_via": {"type": "string", "description": "How the lead was found (trade fair, sourcing directory, referral, sample from a marketplace)."},
+          "terms": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["currency", "moq_per_style", "sample_cost", "lead_time_weeks"],
+            "properties": {
+              "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+              "moq_per_style": {"$ref": "#/$defs/range_or_null", "description": "Units per style (per colour, if they say so in moq_notes). 1 for one-off ateliers."},
+              "moq_notes": {"type": "string"},
+              "sample_cost": {"$ref": "#/$defs/range_or_null", "description": "Quoted charge per sample or toile, null until quoted."},
+              "sample_cost_refundable": {"type": ["boolean", "null"], "description": "Whether the sample charge is credited against a production order."},
+              "setup_per_style": {"$ref": "#/$defs/range_or_null", "description": "Pattern, grading, tooling (lasts, knives, moulds). Compare with environments.json."},
+              "labour_rate_per_min": {"$ref": "#/$defs/range_or_null", "description": "Only if the maker quotes by the minute; otherwise derive it from a unit CMT quote and the piece's labour_minutes."},
+              "cmt_unit_quotes": {
+                "type": "array",
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["piece_id", "unit_cost", "qty"],
+                  "properties": {
+                    "piece_id": {"type": "string", "pattern": "^(DR|TP|KN|TR|SK|OW|SU|LG|SW|SH|BG|AC)-[0-9]{3}$"},
+                    "unit_cost": {"$ref": "#/$defs/range"},
+                    "qty": {"type": "integer", "minimum": 1},
+                    "includes": {"type": "string", "description": "e.g. CMT only, or CMT plus trims, or full package (fabric sourced by the maker)."},
+                    "quoted_on": {"$ref": "#/$defs/date_or_null"}
+                  }
+                }
+              },
+              "lead_time_weeks": {"$ref": "#/$defs/range_or_null"},
+              "payment_terms": {"type": "string", "description": "e.g. 50% deposit, balance before shipping."},
+              "fittings": {"enum": ["in_person", "remote_video", "client_fitting_toile", "none", null], "description": "How a fitting can happen."},
+              "ships_to_client": {"type": ["boolean", "null"]}
+            }
+          },
+          "compliance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fibre_content_labels", "care_labels", "origin_labels", "restricted_substances", "social_audit"],
+            "properties": {
+              "fibre_content_labels": {"$ref": "#/$defs/check"},
+              "care_labels": {"$ref": "#/$defs/check"},
+              "origin_labels": {"$ref": "#/$defs/check"},
+              "footwear_material_labels": {"$ref": "#/$defs/check"},
+              "restricted_substances": {"$ref": "#/$defs/check"},
+              "animal_materials": {"$ref": "#/$defs/check"},
+              "social_audit": {"$ref": "#/$defs/check"},
+              "forced_labour_tracing": {"$ref": "#/$defs/check"},
+              "subcontracting_disclosed": {"$ref": "#/$defs/check"}
+            }
+          },
+          "vetting": {
+            "type": "object",
+            "description": "One entry per checklist id in README.md, 'Vetting checklist' (V1..V14).",
+            "propertyNames": {"pattern": "^V([1-9]|1[0-4])$"},
+            "additionalProperties": {"$ref": "#/$defs/check"}
+          },
+          "scores": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["quality", "specialist_skill", "fit_and_mtm", "communication", "cost", "lead_time", "flexibility", "compliance", "social_and_environment"],
+            "properties": {
+              "quality": {"$ref": "#/$defs/score"},
+              "specialist_skill": {"$ref": "#/$defs/score"},
+              "fit_and_mtm": {"$ref": "#/$defs/score"},
+              "communication": {"$ref": "#/$defs/score"},
+              "cost": {"$ref": "#/$defs/score"},
+              "lead_time": {"$ref": "#/$defs/score"},
+              "flexibility": {"$ref": "#/$defs/score"},
+              "compliance": {"$ref": "#/$defs/score"},
+              "social_and_environment": {"$ref": "#/$defs/score"}
+            }
+          },
+          "samples": {"type": "array", "items": {"$ref": "#/$defs/sample"}},
+          "notes": {"type": "string"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"placeholder": {"const": true}}},
+            "then": {"properties": {"name": {"pattern": "^Example "}, "status": {"not": {"const": "approved"}}}}
+          }
+        ]
+      }
+    }
+  }
+}

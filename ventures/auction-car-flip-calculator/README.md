@@ -7,7 +7,7 @@ for the max bid and the break-even bid, shows profit at a ladder of bids, and
 stress-tests the max bid against repair overruns and a lower resale price.
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/auction-car-flip-calculator/
+**Live tool:** https://marisstella.app/auction-car-flip-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -19,4 +19,4 @@ financial advice and not an appraisal. It carries no auction's fee schedule, no
 tax rate and no market value. Unverified against real auction results: tested on
 hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

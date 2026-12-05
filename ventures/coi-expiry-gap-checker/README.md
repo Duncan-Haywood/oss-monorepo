@@ -8,7 +8,7 @@ who lacks additional-insured, waiver-of-subrogation or primary-and-non-contribut
 where a renewal left a gap between policies. Downloads a chase list CSV and renewal reminders as an
 .ics calendar. The list is read locally and never uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/coi-expiry-gap-checker/
+**Live tool:** https://marisstella.app/coi-expiry-gap-checker/
 
 ## Run it
 
@@ -18,7 +18,7 @@ key; the work happens in your browser and nothing you paste is uploaded.
 To run the tests (Node 20 or newer):
 
 ```
-node --test ventures/coi-expiry-gap-checker/
+cd ventures/coi-expiry-gap-checker && node --test '*.test.mjs'
 ```
 
 ## Files
@@ -29,9 +29,19 @@ node --test ventures/coi-expiry-gap-checker/
   `portfolio/usage/README.md` in the monorepo).
 - `*.test.mjs`: tests for the logic and the page.
 
+## Known gaps
+
+The quality audit of 2026-11-12 (`portfolio/quality/audits/2026-11-12-coi-expiry-gap-checker.json`) was
+re-checked on 2026-11-28 (`portfolio/quality/audits/2026-11-28-coi-expiry-gap-checker.json`). Still open:
+
+- Employers' liability is checked on each accident only; the two disease limits printed on the
+  ACORD 25 (each employee, policy limit) are not compared.
+- A renewal that clears the lead-time warning is not itself checked for limits or endorsements
+  until it is the policy in force; the finding says to check them when its certificate arrives.
+
 ## License
 
-MIT. See `LICENSE`.
+FSL-1.1-MIT. See `LICENSE`.
 
 ## No warranty
 

@@ -5,7 +5,7 @@ prices a replacement or a broken-spring service from parts, shop hours, and
 the drive — then shows the walk-away number and whether travel is eating the
 ticket.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/garage-door-bid-calculator/
+**Live tool:** https://marisstella.app/garage-door-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -102,4 +102,4 @@ and supplier invoices and against a qualified professional before relying on
 it or submitting a bid. To the maximum extent permitted by law, the authors
 accept no liability for loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

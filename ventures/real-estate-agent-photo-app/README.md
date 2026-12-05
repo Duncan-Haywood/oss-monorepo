@@ -2,7 +2,7 @@
 
 Listing Lens is an AI-first iPhone real estate photography concept: pro-level listing media in 30 minutes, directly from an agent's phone. Its free MLS listing photo preflight check lets agents download a dated, portable findings report before delivery, without uploading photos or using an account.
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/real-estate-agent-photo-app/
+**Live page:** https://marisstella.app/real-estate-agent-photo-app/
 
 The free **MLS listing photo preflight checker** is the first usable product
 surface: select JPEG/PNG delivery files, inspect a dated floor spec for
@@ -231,4 +231,4 @@ The static export is generated in `research/out/`.
 
 ## License
 
-MIT — see `LICENSE`. [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and does not change what the preflight check does.
+All rights reserved — see `LICENSE`. [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and does not change what the preflight check does.

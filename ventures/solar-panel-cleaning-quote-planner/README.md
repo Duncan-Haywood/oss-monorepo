@@ -7,7 +7,7 @@ where your minimum call-out stops mattering, a day-by-day pack of a list of jobs
 an annual-plan estimate, and a payback check you can show the homeowner.
 Entirely client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/solar-panel-cleaning-quote-planner/
+**Live tool:** https://marisstella.app/solar-panel-cleaning-quote-planner/
 
 After using this, you can **quote any array at a price that earns your margin,
 and show the customer why the clean pays for itself** instead of guessing a flat
@@ -34,7 +34,7 @@ quality, weather, and tax. Planning arithmetic, not advice.
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
 leaves your browser; usage counts are local, opt-out-able and honour Do Not
 Track.
 

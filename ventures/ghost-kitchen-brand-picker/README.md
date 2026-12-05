@@ -4,7 +4,7 @@ After using this, you can now see which virtual brands to keep running out of on
 them all, with every combination checked exactly, which used to mean adding brands until the line jammed or dropping the one
 with the lowest sales.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ghost-kitchen-brand-picker/
+**Live tool:** https://marisstella.app/ghost-kitchen-brand-picker/
 
 Free, runs in the browser, nothing is uploaded. Open `index.html`.
 
@@ -27,4 +27,4 @@ it.** To the maximum extent permitted by law, the authors accept no liability fo
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or taken offline without
 notice. Do not use this as a system of record.
 
-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood
+FSL-1.1-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood

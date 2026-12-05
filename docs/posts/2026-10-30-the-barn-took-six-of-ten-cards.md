@@ -3,6 +3,7 @@ title: "Let the barn into the design search and it takes six of ten cards"
 date: 2026-10-30
 tags: [shed-designer, design-search, gambrel]
 description: "Under a 100 sq ft and 13 ft limit, a gambrel shed won six of the ten ready-made design cards when the search could pick it, so it now gets a card of its own."
+folded_into: writing/the-barn-gusset-was-too-small/
 ---
 
 The [shed designer](https://duncan-haywood.github.io/oss-monorepo/shed-designer/) opens with a strip of ready-made designs. Each one comes from a design search over size, roof shape, framing, siding, doors and windows, and each must pass every structural check, stay under 100 sq ft and keep its peak under 13 ft. Today the search learned the gambrel (barn) roof.

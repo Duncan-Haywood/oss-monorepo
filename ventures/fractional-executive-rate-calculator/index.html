@@ -35,6 +35,7 @@
     button.secondary { background: #e4edf1; color: #1f4a5d; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #ece7f2; }
+    @media (max-width: 480px) { th, td { padding: 8px 4px; overflow-wrap: anywhere; } }
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
@@ -83,7 +84,7 @@
       <div><label for="discount">Retainer discount (%)</label>
         <input type="number" id="discount" min="0" step="1" value="0" placeholder="0"></div>
     </div>
-    <p class="note">Payroll tax: as an employee the employer paid half of it; as a consultant you pay all of it, roughly 7.65 percent of revenue extra in the US. Time off and non-billable share come off 260 working days before any rate is set.</p>
+    <p class="note">Payroll tax: as an employee the employer paid half of it; as a consultant you pay all of it. In the US that is about 7.65 percent extra until your earnings pass the Social Security wage base ($184,500 in 2026) and about 1.45 percent above it; this field applies one flat rate to all revenue, so above the base it overstates the tax. Time off and non-billable share come off your working days before any rate is set.</p>
   </section>
 
   <section class="card">
@@ -145,7 +146,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>rate_calculated</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Pricing hourly freelance work instead? See the <a href="../freelance-retainer-calculator/">freelance retainer calculator</a> and the <a href="../freelance-retainer-vs-hourly-calculator/">retainer vs hourly calculator</a>. Weighing an employee offer? The <a href="../job-offer-total-comp-calculator/">job offer total comp calculator</a> prices the package you are leaving.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener" id="sponsorLink">GitHub Sponsors</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener" id="sponsorLink">GitHub Sponsors</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -195,7 +196,7 @@
       ].map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("");
       els.status.textContent = "";
       record("rate_calculated");
-      els.report.scrollIntoView({ behavior: "smooth", block: "start" });
+      els.report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#calculate").addEventListener("click", runCalculate);

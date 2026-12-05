@@ -5,7 +5,7 @@ a visit the way the jobs that lose money actually fail — each glass type timed
 per pane and per side, plus the travel-and-setup block that does not shrink
 when the house is small — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/window-cleaning-bid-calculator/
+**Live tool:** https://marisstella.app/window-cleaning-bid-calculator/
 
 **After using this, you can now name a visit price from your own pane times
 and drive time**, which used to take a copied per-window flyer and a guess.
@@ -106,4 +106,4 @@ supply costs and against a qualified professional before relying on it or
 submitting a bid. To the maximum extent permitted by law, the authors accept
 no liability for loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

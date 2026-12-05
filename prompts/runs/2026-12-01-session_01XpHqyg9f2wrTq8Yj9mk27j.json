@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyg9f2wrTq8Yj9mk27j",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T06:39:32Z",
+  "ended": "2026-12-01T06:48:18Z",
+  "wall_minutes": 8.97,
+  "tokens_in": 7867050,
+  "tokens_out": 33918,
+  "cost_usd": 3.3647,
+  "tool_calls": 69,
+  "task": "einvoice-pro (bet #3): official rule ids explained from the free rule-page data [official-rule-templates]",
+  "projects": [
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20956",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets listed payapps's 'address does not yet prefill the state forms' and the waiver-panel state picker as open 'Not done' gaps, but both already had live claim branches (address-prefills-property-description, waiver-notice-state-picker); I found that only with slug_dupe and ls-remote. The 'Not done' list could hide notes whose follow-up is already claimed."
+    },
+    {
+      "file": "portfolio/quality/audits/*.json",
+      "issue": "Open medium defects from quality audits are a good source of paid-product work but --bets does not surface them; I found this one by reading the latest einvoice commit log."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new or extended blog post: the change is inside the paid product (explanations in the report). The free rule pages it draws on already serve the search traffic.",
+      "did": "Wrote the ROADMAP Done entry and the pro/README row in place of a post.",
+      "result": "The work landed in the PR. No post was needed for it."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry: Official rules explained without a model)",
+    "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md (explain-catalog-official.mjs row)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); ideas inbox empty. Routed ventures/1. Both payapps Not-done gaps were claimed, so I took the open medium claims defect from the 2026-12-01 quality audit of einvoice-pro. Verification: run_venture_tests.py --changed gave einvoice-preflight 3283 tests and einvoice-pro 2991 tests, 0 failed. The two einvoice-pro-ci steps for packages/ were not run here; my change does not touch them. Site page checks, typecheck and unwired checks all ok. Writing the tests turned up a pre-existing crash on a rule id named after an Object.prototype key; fixed in the same PR.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "649dff28-3ac6-5cbf-bfba-77ff00be804b",
+    "transcripts": 1,
+    "first": "2026-12-01T06:39:32Z",
+    "last": "2026-12-01T06:48:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 67,
+        "input": 128,
+        "output": 33918,
+        "thinking": 8297,
+        "cache_read": 7724298,
+        "cache_write_5m": 0,
+        "cache_write_1h": 142624,
+        "api_equivalent_usd": 3.3647,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 67,
+      "input": 128,
+      "output": 33918,
+      "thinking": 8297,
+      "cache_read": 7724298,
+      "cache_write_5m": 0,
+      "cache_write_1h": 142624,
+      "api_equivalent_usd": 3.3647,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 69,
+    "tools": {
+      "Bash": 67,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.97,
+      "active_minutes": 8.97,
+      "model_minutes": 5.16,
+      "tool_minutes": 3.81,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "generator, explain wiring, UI link in two renderers, 7 tests, docs: a senior dev's half to most of a day",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 148.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -6,14 +6,16 @@
 // the site builds fine and the visitor simply cannot get there.
 
 import { loadRequests } from '../../portfolio/requests/requests.mjs';
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import { servedPath } from './served-path.mjs';
 import assert from 'node:assert/strict';
-import { promises as fs } from 'node:fs';
+import { promises as fs, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import zlib from 'node:zlib';
 import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const gzip = promisify(zlib.gzip);
 
@@ -22,24 +24,33 @@ import {
   exampleTools,
   researchHighlights,
   addOfflineSupport,
+  offlineCacheName,
+  offlineFileDigests,
   annotateNumberInputs,
   stepAllowsDecimals,
   buildSite,
   collectOfflineBundle,
   categoryFor,
+  SALES_SLUGS,
+  IMPORT_CHECK_SLUGS,
   DOWNLOADABLE_CLI_FILES,
   collectPageTitles,
   copyTree,
+  localOnlyPaths,
+  parseLocalOnly,
   clampMetaDescription,
   injectFavicon,
   discoverSurfaces,
   surfaceKind,
   faqEntries,
   injectChrome,
+  toolName,
   isPublishable,
   NO_SLA_PATTERN,
-  listFiles,
+  listFiles as buildListFiles,
   readMeta,
+  cardCopy,
+  CARD_MAX,
   relatedTools,
   upToRoot,
   renderHub,
@@ -54,6 +65,7 @@ import {
   indexNowKeyFileName,
   renderSitemapIndex,
   renderVentureSitemap,
+  sitemapPages,
   searchTokens,
   searchVariants,
   searchScore,
@@ -78,6 +90,7 @@ import {
   SITE_NAME,
   REPO_ROOT,
   SOURCE_URL_PREFIX,
+  SOURCE_TREE_PREFIX,
   repairLinks,
   pageHasOwnShareControl,
   categoryPagePath,
@@ -90,8 +103,10 @@ import {
   renderCatalog,
   externalCallExceptions,
   surfaceExternalFetchHosts,
+  isPlaceholderHost,
   CARD_FOOTER,
   CARD_FOOTER_EXCEPTION,
+  EXCEPTION_NOUN,
   COMPARE_PATH,
   RESEARCH_PATH,
   COMPARISON_FILE_PATTERN,
@@ -111,6 +126,9 @@ import {
   discoverGuides,
   groupGuidesByCategory,
   renderGuidesPage,
+  guideBlockHeights,
+  guideBlockStyle,
+  GUIDE_COLUMNS,
   sponsorsNote,
   SPONSORS_URL,
   SPONSOR_CLICK_EVENT,
@@ -121,20 +139,121 @@ import {
   kindPageGroups,
   SEARCH_INDEX_FILE,
   renderSearchIndex,
+  isNodeOnlyScript,
+  CATCH_ALL_MAX,
 } from './build.mjs';
+import { IN_DEVELOPMENT, LIVE_PRODUCTS, OPEN_FREE } from './company.mjs';
 import { LATE_NAV_DIRS, SITE_NAV, HEADER_MARKER, VENTURE_CHROME_CSS } from './site-nav.mjs';
+import { APP_DIRS } from './cloudflare/router.mjs';
+import { productSitemapPaths } from './products.mjs';
+
+// Paths the site Worker serves from an app of its own (Grant Autopilot at
+// grants/), so no file for them exists in the build output.
+const workerServed = (href) => Object.keys(APP_DIRS).some((dir) => href.replace(/^(\.\.\/)+/, '') .startsWith(`${dir}/`));
+import { STORIES_PATH, STORY_VENTURES } from './stories.mjs';
+import { ASSISTANT_VOICE_CSS } from './assistant.mjs';
+import { STICKY_FIT_CSS } from './sticky-fit.mjs';
 import { AGENT_POSTS_DIR, loadPosts } from './writing.mjs';
+import { isRedirectPage } from './check.mjs';
 import { renderSocialCard, SOCIAL_CARD_WIDTH, SOCIAL_CARD_HEIGHT, offlineBundleSizeLabel } from './offline.mjs';
-import { renderCard } from './sharecard.mjs';
+import { mapLimit } from './share.mjs';
+import { Worker } from 'node:worker_threads';
 import { EMBED_QUERY_PARAM, DEFAULT_EMBED_HEIGHT } from './embed.mjs';
 import { decodeEntities } from './entities.mjs';
+import { formatCount } from './count.mjs';
 // The hub embeds these rather than paraphrasing them, so the tests that used to
 // pin its transcription line by line now compare against the definitions
 // themselves. See "the hub validates a saved bid with the tested definition".
 import { normalizeBid, normalizeOutcome, stripForInjection } from './jobs.mjs';
 
 const BASE = 'https://example.test/site/';
+
+/** The page without its script elements, repeated until nothing changes. */
+function withoutScripts(html) {
+  let prev;
+  let out = html;
+  do {
+    prev = out;
+    out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, '');
+  } while (out !== prev);
+  return out;
+}
+
+/**
+ * The code a page runs: its inline scripts (not JSON-LD or other data blocks)
+ * and its on* handler attributes. Tests that ask "what does this page fetch?"
+ * read this rather than the whole page, so a post card or tool blurb that
+ * mentions fetch() or XMLHttpRequest in prose cannot turn main red (run record
+ * 2026-11-25, PR #18765: a post description saying fetch() failed
+ * "usage counting is local").
+ */
+function pageCode(html) {
+  const parts = [];
+  for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
+    const type = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs)?.[1]?.toLowerCase();
+    if (!type || type === 'module' || /javascript|ecmascript/.test(type)) parts.push(body);
+  }
+  for (const [, , value] of withoutScripts(html).matchAll(/\son[a-z]+\s*=\s*(["'])([\s\S]*?)\1/gi)) parts.push(value);
+  return parts.join('\n');
+}
+
+/** Every absolute http(s) URL written in `text`, parsed (unparseable ones skipped). */
+function urlsIn(text) {
+  const urls = [];
+  for (const [raw] of text.matchAll(/https?:\/\/[^\s"'<>`)\]]+/g)) {
+    try { urls.push(new URL(raw)); } catch { /* not a URL */ }
+  }
+  return urls;
+}
+
+/** True when `text` links to `base` or to a page under it (same origin, path inside). */
+function linksUnder(text, base) {
+  const root = new URL(base);
+  return urlsIn(text).some((u) => u.origin === root.origin && u.pathname.startsWith(root.pathname));
+}
 const VENTURES = path.join(REPO_ROOT, 'ventures');
+
+// The suite builds from the live checkout, so a file written under docs/,
+// ventures/, research/ or portfolio/ while it runs (a post drafted beside a
+// 4-minute run) lands in one build and not the other, and a test fails with a
+// cache-name or search-index mismatch that says nothing about the edit (run
+// records 2026-11-12T06:48 and 12:48). Called only once a comparison has
+// already failed, it names the files changed since the suite started, so the
+// failure reads as "re-run" rather than as a builder bug.
+//
+// Every tracked file is checked by mtime, not only the ones git calls dirty:
+// an edit that is reverted mid-run (a scratch change to try a tool, then
+// `git checkout`) leaves git clean but the builds still differ. Until
+// 2026-11-12 the check read only dirty files under docs/ and ventures/, so a
+// research/ README edited and reverted beside the suite failed the cache-name
+// test with no hint (process run, 2026-11-12). About 49k stats, under a second.
+const SUITE_START = Date.now();
+const BUILD_INPUTS = ['docs', 'ventures', 'research', 'portfolio'];
+async function editedDuringRun() {
+  let tracked, dirty;
+  try {
+    const git = (args) => promisify(execFile)('git', args, { cwd: REPO_ROOT, maxBuffer: 1 << 28 })
+      .then((r) => r.stdout);
+    [tracked, dirty] = await Promise.all([
+      git(['ls-files', '-z', '--', ...BUILD_INPUTS]),
+      git(['status', '--porcelain', '-uall', '--', ...BUILD_INPUTS]),
+    ]);
+  } catch {
+    return '';
+  }
+  const paths = new Set(tracked.split('\0').filter(Boolean));
+  for (const line of dirty.split('\n').filter(Boolean)) paths.add(line.slice(3).split(' -> ').pop());
+  const changed = [];
+  for (const rel of paths) {
+    let stat = null;
+    try { stat = statSync(path.join(REPO_ROOT, rel)); } catch { /* deleted */ }
+    if (!stat || stat.mtimeMs >= SUITE_START) changed.push(rel);
+  }
+  if (!changed.length) return '';
+  return `\n${changed.length} file(s) under ${BUILD_INPUTS.join('/, ')}/ changed while the suite ran ` +
+    `(${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ', ...' : ''}), even if since reverted: ` +
+    'the builds read different trees; re-run without editing before treating this as a builder fault';
+}
 
 // Memoise the promise, not the result: when the build throws (a post with a
 // 164-character description did this on 2026-11-01), every later test awaits
@@ -142,12 +261,111 @@ const VENTURES = path.join(REPO_ROOT, 'ventures');
 let built;
 function site() {
   if (!built) {
-    built = fs.mkdtemp(path.join(os.tmpdir(), 'pages-build-')).then((outDir) => buildSite({ outDir, baseUrl: BASE }));
+    built = fs.mkdtemp(path.join(os.tmpdir(), 'pages-build-'))
+      .then((outDir) => buildSite({ outDir, baseUrl: BASE }))
+      .then((result) => { sharedOutDir = result.outDir; return result; });
+    // Started here so it runs beside the shared build, not after it: see
+    // 'an identical build produces an identical cache name'.
+    childSite().catch(() => {});
+    // The two-venture fixture the /compare/ and /guides/ end-to-end tests read
+    // is built by custom-domain.test.mjs, which builds the same kind of fixture
+    // anyway (docs/history/pages-test-perf-2026-11-25-one-fixture-build.md).
   }
   return built;
 }
 
-const read = async (...parts) => fs.readFile(path.join((await site()).outDir, ...parts), 'utf8');
+// A second full build of the same site, in its own process. buildSite keeps
+// per-build state at module level (SITE_COUNTER_URL and friends), so a second
+// build cannot share this process. The determinism test compares its cache
+// name with the shared build's. Until 2026-11-11 that test lived in
+// build-determinism.test.mjs and built the site twice in two children, a third
+// full build of the same configuration beside this file's; comparing one child
+// against the build this file makes anyway is the same claim for one build
+// fewer (docs/history/pages-test-perf-2026-11-11-determinism-one-child.md).
+const BUILD_MODULE = pathToFileURL(fileURLToPath(new URL('./build.mjs', import.meta.url))).href;
+let childBuilt;
+function childSite() {
+  if (!childBuilt) {
+    childBuilt = fs.mkdtemp(path.join(os.tmpdir(), 'pages-sw-child-')).then(async (outDir) => {
+      const code = `import { buildSite } from ${JSON.stringify(BUILD_MODULE)};
+        const r = await buildSite({ outDir: ${JSON.stringify(outDir)}, baseUrl: ${JSON.stringify(BASE)} });
+        process.stdout.write(JSON.stringify({ outDir: r.outDir, cacheName: r.offline.cacheName }));`;
+      try {
+        const { stdout } = await promisify(execFile)(process.execPath, ['--input-type=module', '-e', code], {
+          maxBuffer: 1 << 28,
+        });
+        return JSON.parse(stdout.slice(stdout.lastIndexOf('{')));
+      } finally {
+        await fs.rm(outDir, { recursive: true, force: true });
+      }
+    });
+  }
+  return childBuilt;
+}
+
+// Draw share cards on a pool of worker threads with the build's own card
+// worker (share-worker.mjs), and return the PNGs in input order. Only the
+// thread differs from calling `renderCard` here: same function, same options.
+const CARD_WORKER = new URL('./share-worker.mjs', import.meta.url);
+async function renderCardsOnWorkers(optionsList) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-cards-'));
+  try {
+    const jobs = optionsList.map((options, i) => ({ file: path.join(dir, `${i}.png`), options }));
+    const queue = [...jobs];
+    const threads = Math.max(1, Math.min(jobs.length, os.availableParallelism()));
+    await Promise.all(Array.from({ length: threads }, () => new Promise((resolve, reject) => {
+      const worker = new Worker(CARD_WORKER, { execArgv: [] });
+      const next = () => {
+        const job = queue.shift();
+        if (job) worker.postMessage(job);
+        else worker.terminate().then(() => resolve(), reject);
+      };
+      worker.on('message', (msg) => {
+        if (msg?.error) worker.terminate().finally(() => reject(new Error(msg.error)));
+        else next();
+      });
+      worker.on('error', reject);
+      next();
+    })));
+    return await Promise.all(jobs.map((job) => fs.readFile(job.file)));
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}
+
+// The shared build is read-only once `site()` resolves: no test writes into
+// it (the ones that need a writable tree make their own). So about thirty
+// tests that each re-walked the whole output and re-read every page can share
+// one walk per directory and one read per file. Only paths under the shared
+// build are memoised; every other directory and file is read fresh, as before
+// (docs/history/pages-test-perf-2026-11-12-shared-walk-memo.md).
+let sharedOutDir;
+const underShared = (target) =>
+  sharedOutDir !== undefined && (target === sharedOutDir || target.startsWith(sharedOutDir + path.sep));
+const textMemo = new Map();
+/** `fs.readFile(file, 'utf8')`, read once per file under the shared build. */
+function readText(file) {
+  if (typeof file !== 'string' || !underShared(file)) return fs.readFile(file, 'utf8');
+  if (!textMemo.has(file)) textMemo.set(file, fs.readFile(file, 'utf8'));
+  return textMemo.get(file);
+}
+/**
+ * `walker` with its result memoised per directory under the shared build.
+ * Each call gets its own copy of the list, so a caller that sorts or splices
+ * it cannot change what the next one sees.
+ */
+function memoWalker(walker) {
+  const memo = new Map();
+  return async (dir, ...rest) => {
+    if (!underShared(dir)) return walker(dir, ...rest);
+    const key = JSON.stringify([dir, ...rest]);
+    if (!memo.has(key)) memo.set(key, walker(dir, ...rest));
+    return [...(await memo.get(key))];
+  };
+}
+const listFiles = memoWalker(buildListFiles);
+
+const read = async (...parts) => readText(path.join((await site()).outDir, ...parts));
 
 const BASE_PATH = new URL(BASE).pathname; // "/site/"
 
@@ -184,22 +402,36 @@ function offOriginResources(html) {
       .filter((href) => /^https?:\/\//.test(href)),
   ];}
 
-const exists = (target) => fs.access(target).then(() => true, () => false);
+const existsUncached = (target) => fs.access(target).then(() => true, () => false);
+// Under the shared build, which no test writes into (see `readText`), a path's
+// existence cannot change, so each path is checked once. 'relative links
+// inside each tool resolve' alone made 149k sequential fs.access calls for
+// 7.5k distinct paths, 5 s of the suite's long pole
+// (docs/history/pages-test-perf-2026-11-25-exists-memo.md). Every other path is
+// checked fresh, as before.
+const existsMemo = new Map();
+/** True when `target` exists; memoised only under the shared build. */
+function exists(target) {
+  if (typeof target !== 'string' || !underShared(target)) return existsUncached(target);
+  if (!existsMemo.has(target)) existsMemo.set(target, existsUncached(target));
+  return existsMemo.get(target);
+}
 
 /** The path component of a base URL, without the leading slash. */
 const pathOf = (baseUrl) => new URL(baseUrl).pathname.replace(/^\//, '');
 
 /** Every `.html` file in the built site, relative to its root. */
-async function allPages(dir, prefix = '') {
+async function allPagesUncached(dir, prefix = '') {
   const entries = await fs.readdir(dir, { withFileTypes: true });
   const pages = [];
   for (const entry of entries) {
     const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) pages.push(...(await allPages(path.join(dir, entry.name), relative)));
+    if (entry.isDirectory()) pages.push(...(await allPagesUncached(path.join(dir, entry.name), relative)));
     else if (entry.name.endsWith('.html')) pages.push(relative);
   }
   return pages;
 }
+const allPages = memoWalker(allPagesUncached);
 
 /**
  * Every `<loc>` across the whole sitemap tree — the index and each sitemap it
@@ -213,7 +445,7 @@ async function sitemapUrlPaths() {
   const collect = async (relative) => {
     const file = path.join(outDir, relative);
     if (!(await exists(file))) return;
-    for (const [, loc] of (await fs.readFile(file, 'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    for (const [, loc] of (await readText(file)).matchAll(/<loc>([^<]+)<\/loc>/g)) {
       const urlPath = new URL(loc).pathname.replace(/^\//, '');
       if (urlPath.endsWith('sitemap.xml') || urlPath.endsWith('sitemap-hub.xml')) {
         await collect(urlPath.slice(pathOf(BASE).length));
@@ -258,15 +490,16 @@ test('discovery is deterministic', async () => {
 // Payload hygiene
 // ---------------------------------------------------------------------------
 
-async function walk(dir) {
+async function walkUncached(dir) {
   const out = [];
   for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...(await walk(full)));
+    if (entry.isDirectory()) out.push(...(await walkUncached(full)));
     else out.push(full);
   }
   return out;
 }
+const walk = memoWalker(walkUncached);
 
 test('no test payload, CLI source, or repo bookkeeping is published', async () => {
   const { outDir } = await site();
@@ -305,13 +538,13 @@ test('LICENSE files are kept', async () => {
 
 test('no page still points at the placeholder origin', async () => {
   const { outDir } = await site();
-  const textFiles = (await walk(outDir)).filter((f) => /\.(html|xml|txt|mjs|json)$/.test(f));
+  const textFiles = (await walk(outDir)).filter((f) => /\.(html|xml|txt|mjs|json|ics)$/.test(f));
 
   const stale = [];
   for (const file of textFiles) {
     // The origin, not the bare host: a changelog line quoting a merge titled
     // "... example.invalid placeholders" is prose, not a leaked URL.
-    if ((await fs.readFile(file, 'utf8')).includes('https://example.invalid')) {
+    if (urlsIn(await readText(file)).some((u) => u.protocol === 'https:' && u.hostname === 'example.invalid')) {
       stale.push(path.relative(outDir, file));
     }
   }
@@ -340,7 +573,13 @@ test('venture sitemaps are rewritten to the real origin', async () => {
  * builds markup in script is one edit away from the same false positive.
  */
 function stripRawText(html) {
-  return html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  let prev;
+  let out = html;
+  do {
+    prev = out;
+    out = out.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\b[^>]*>/gi, '');
+  } while (out !== prev);
+  return out;
 }
 
 test('every discovered tool has a landing page in the output', async () => {
@@ -355,7 +594,8 @@ test('every hub link resolves to a file that exists', async () => {
   const { outDir } = await site();
   const hub = stripRawText(await read('index.html'));
 
-  const all = [...hub.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !h.startsWith('http'));
+  // http(s) and mailto: (the early-access links on product cards) are not files.
+  const all = [...hub.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !h.startsWith('http') && !h.startsWith('mailto:'));
   const hrefs = all.filter((h) => !h.startsWith('#'));
   assert.ok(hrefs.length > 20, 'the hub should link to every tool');
 
@@ -363,6 +603,7 @@ test('every hub link resolves to a file that exists', async () => {
   for (const href of hrefs) {
     // deploy/ and dev/ (and dev/daily/ under it) are written after the site build.
     if (LATE_NAV_DIRS.some((dir) => href.startsWith(`${dir}/`))) continue;
+    if (workerServed(href)) continue;
     // A fragment names a section of the target page, not a file.
     await fs.access(hrefTarget(href.split('#')[0], hub_, outDir));
   }
@@ -385,7 +626,7 @@ test('relative links inside each tool resolve', async () => {
   for (const surface of surfaces) {
     const dir = path.join(outDir, surface.slug);
     for (const file of (await walk(dir)).filter((f) => f.endsWith('.html'))) {
-      const html = stripRawText(await fs.readFile(file, 'utf8'));
+      const html = stripRawText(await readText(file));
       const refs = [...html.matchAll(/(?:href|src)="([^"#?]+)"/g)]
         .map((m) => m[1])
         // tel: is a scheme, not a path: monastery-site's example communities
@@ -397,9 +638,7 @@ test('relative links inside each tool resolve', async () => {
         // writes after this build.
         const target = path.relative(outDir, hrefTarget(ref, file, outDir)).split(path.sep)[0];
         if (LATE_NAV_DIRS.includes(target)) continue;
-        try {
-          await fs.access(hrefTarget(ref, file, outDir));
-        } catch {
+        if (!(await exists(hrefTarget(ref, file, outDir)))) {
           broken.push(`${path.relative(outDir, file)} -> ${ref}`);
         }
       }
@@ -417,8 +656,11 @@ test('the hub carries the required disclaimers and privacy line', async () => {
   const hub = await read('index.html');
   assert.match(hub, /No warranty/i);
   assert.match(hub, /no SLA/i);
-  assert.match(hub, /Everything runs in your browser/i);
-  assert.match(hub, /never uploaded/i);
+  // Since 2026-11-25 the footer summarises and links the legal pages
+  // (legal-pages.mjs) instead of promising nothing is collected.
+  assert.match(hub, /The free tools run in your browser/i);
+  assert.match(hub, /href="(\.\/)?privacy\/"/);
+  assert.match(hub, /href="(\.\/)?terms\/"/);
 });
 
 /**
@@ -452,7 +694,7 @@ test('every published page carries both liability clauses, not just the hub', as
   let checked = 0;
   for (const surface of surfaces) {
     for (const page of await htmlPagesUnder(path.join(outDir, surface.slug))) {
-      const markup = await fs.readFile(page, 'utf8');
+      const markup = await readText(page);
       const relative = path.relative(outDir, page);
       checked += 1;
       if (!warranty.test(markup)) missing.push(`${relative} (no-warranty)`);
@@ -465,15 +707,16 @@ test('every published page carries both liability clauses, not just the hub', as
   assert.deepEqual(missing, [], `pages missing a required clause:\n${missing.join('\n')}`);
 });
 
-async function htmlPagesUnder(dir) {
+async function htmlPagesUnderUncached(dir) {
   const found = [];
   for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) found.push(...(await htmlPagesUnder(full)));
+    if (entry.isDirectory()) found.push(...(await htmlPagesUnderUncached(full)));
     else if (entry.name.endsWith('.html')) found.push(full);
   }
   return found;
 }
+const htmlPagesUnder = memoWalker(htmlPagesUnderUncached);
 
 test('the sponsor ask is optional and does not gate anything', async () => {
   const hub = await read('index.html');
@@ -514,12 +757,12 @@ test('the hub declares structured data listing every section', async () => {
 
 test('every tool is reachable from the hub without JavaScript, in at most two clicks', async () => {
   const { surfaces } = await site();
-  const hub = (await read('index.html')).replace(/<script\b[\s\S]*?<\/script>/g, '');
+  const hub = withoutScripts(await read('index.html'));
   const reachable = new Set([...hub.matchAll(/data-tool="([^"]+)"/g)].map((m) => m[1]));
   const categories = [...hub.matchAll(/href="c\/([^"/]+)\/" data-category="\1"/g)].map((m) => m[1]);
   assert.ok(categories.length >= groupByCategory(surfaces).length, 'the hub links every category page');
   for (const id of categories) {
-    const page = (await read(CATEGORY_PATH_PREFIX, id, 'index.html')).replace(/<script\b[\s\S]*?<\/script>/g, '');
+    const page = withoutScripts(await read(CATEGORY_PATH_PREFIX, id, 'index.html'));
     for (const [, slug] of page.matchAll(/data-tool="([^"]+)" data-pf-to/g)) reachable.add(slug);
   }
   const missing = surfaces.map((s) => s.slug).filter((slug) => !reachable.has(slug));
@@ -531,11 +774,23 @@ test('usage counting is local, opt-out, and honours browser signals', async () =
   assert.match(hub, /localStorage/);
   assert.match(hub, /doNotTrack/);
   assert.match(hub, /globalPrivacyControl/);
-  assert.ok(!/XMLHttpRequest|sendBeacon/.test(hub), 'nothing about a visit leaves the device');
+  const code = pageCode(hub);
+  assert.ok(!/XMLHttpRequest|sendBeacon/.test(code), 'nothing about a visit leaves the device');
   // One request, to this site's own search index, and it carries nothing.
-  const fetches = [...hub.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]);
+  const fetches = [...code.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]);
   assert.deepEqual(fetches, ['SEARCH_INDEX']);
   assert.match(hub, new RegExp(`const SEARCH_INDEX = '${SEARCH_INDEX_FILE}';`));
+});
+
+test('pageCode reads scripts and handlers, not prose or JSON-LD', () => {
+  const html = `<p>Our post explains fetch() and XMLHttpRequest.</p>
+    <script type="application/ld+json">{"description":"uses fetch(x)"}</script>
+    <script>fetch(SEARCH_INDEX)</script><script type="module">navigator.sendBeacon(u)</script>
+    <button onclick="fetch(evil)">go</button>`;
+  const code = pageCode(html);
+  assert.deepEqual([...code.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]), ['SEARCH_INDEX', 'evil']);
+  assert.match(code, /sendBeacon/);
+  assert.doesNotMatch(code, /XMLHttpRequest/);
 });
 
 test('the hub makes no off-origin request', async () => {
@@ -668,6 +923,18 @@ test('a generated sitemap lists served URLs: directories, no .html', () => {
   assert.ok(!xml.includes('index.html'), 'index.html is served as its directory');
 });
 
+test('a venture sitemap leaves out the pages that say noindex', async () => {
+  // A sample report and an admin screen were listed in 11 venture sitemaps
+  // while refusing to be indexed (2026-11-27).
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sitemap-pages-'));
+  await fs.mkdir(path.join(dir, 'guides'));
+  await fs.writeFile(path.join(dir, 'index.html'), '<title>Tool</title>');
+  await fs.writeFile(path.join(dir, 'sample-report.html'), '<meta name="robots" content="noindex"><title>Sample</title>');
+  await fs.writeFile(path.join(dir, 'admin.html'), '<meta content="noindex, nofollow" name="robots">');
+  await fs.writeFile(path.join(dir, 'guides', 'index.html'), '<meta name="robots" content="index, follow">');
+  assert.deepEqual(await sitemapPages(dir), ['guides/index.html', 'index.html']);
+});
+
 test('pageUrlPath maps a published file to the URL it is served at', () => {
   assert.equal(pageUrlPath('tool', 'index.html'), 'tool/');
   assert.equal(pageUrlPath('tool', 'compare.html'), 'tool/compare');
@@ -718,15 +985,15 @@ test('both favicons draw the same mark', () => {
   assert.deepEqual(MARK_GEOMETRY.cardinal[0], [0.5, 0.03]);
 });
 
-test('the hub\'s top navigation links the blog and the podcast', async () => {
+test('the hub\'s top navigation links the blog; the podcast sits under it', async () => {
   // The Writing section (`writing.mjs`) is the site's blog; the footer link alone
   // left it a screen of tools away from anyone who came to read.
   const html = await read('index.html');
   const nav = html.match(/<nav class="pfs-head"[\s\S]*?<\/nav>/);
   assert.ok(nav, 'the hub has the shared site header');
   assert.match(nav[0], /<a data-pfs-nav="writing" href="writing\/"[^>]*>Blog<\/a>/);
-  // Both at the top level (owner, 2026-10-21).
-  assert.match(nav[0], /<a data-pfs-nav="podcast" href="writing\/podcast\/"[^>]*>Podcast<\/a>/);
+  // Podcast and Updates moved under Blog (owner, 2026-11-24: two reading items, Blog and Stories).
+  assert.doesNotMatch(nav[0], /data-pfs-nav="podcast"|data-pfs-nav="updates"/);
 });
 
 test('the hub links both favicons', async () => {
@@ -741,7 +1008,7 @@ test('.nojekyll is emitted so Pages serves the tree verbatim', async () => {
 
 test('a 404 page routes visitors back to the index', async () => {
   const notFound = await read('404.html');
-  assert.ok(notFound.includes(BASE));
+  assert.ok(linksUnder(notFound, BASE));
 });
 
 // ---------------------------------------------------------------------------
@@ -789,8 +1056,8 @@ test('llms-full.txt keeps each tool on one line, so no description leaks into pr
   const { surfaces } = await site();
   const bullets = (await read('llms-full.txt')).split('\n').filter((line) => line.startsWith('- ['));
 
-  // Twelve trailing bullets (the first links the other llms file) under "Optional" describe the site's own surfaces
-  // rather than a tool — About, open custom development, Ask, updates, the changelog and the work queue, the comparison
+  // Seventeen trailing bullets (the first links the other llms file) under "Optional" describe the site's own surfaces
+  // rather than a tool — About, the legal pages, Pricing and the Refund Policy, the hardware designs page, the online sellers and e-invoicing industry pages, open custom development, Ask, updates, the changelog and the work queue, the comparison
   // index, the guides index, catalog.json, the agent CLI, the sitemap and the
   // Atom feed, plus the agent-to-agent blog once `docs/agent-posts/` has a
   // post. Above the tools, one bullet per audience page; below them, one per
@@ -800,7 +1067,9 @@ test('llms-full.txt keeps each tool on one line, so no description leaks into pr
   const agentBlog = loadPosts(undefined, AGENT_POSTS_DIR).length ? 1 : 0;
   // Plus one per tool that calls the network, under "Tools that call the network".
   const network = externalCallExceptions(surfaces).length;
-  assert.equal(bullets.length, surfaces.length + 12 + audiences + topics + agentBlog + network);
+  // Plus one per live or open-free product under "Products" (company.mjs);
+  // products in development are bold, not linked, so they are not "- [" bullets.
+  assert.equal(bullets.length, surfaces.length + 17 + audiences + topics + agentBlog + network + LIVE_PRODUCTS.length + OPEN_FREE.length);
   for (const bullet of bullets) {
     assert.match(bullet, /^- \[[^\]]+\]\(https?:\/\/[^)]+\): \S/, `malformed bullet: ${bullet}`);
   }
@@ -862,7 +1131,7 @@ test('an audience page leads with its fullest tools and their own guide pages, a
   const { outDir, surfaces } = await site();
   let checked = 0;
   for (const { audience, items } of audienceGroups(surfaces)) {
-    const html = await fs.readFile(path.join(outDir, 'c', audiencePageId(audience), 'index.html'), 'utf8');
+    const html = await readText(path.join(outDir, 'c', audiencePageId(audience), 'index.html'));
     const lead = html.match(/<section class="start-here"[\s\S]*?<\/section>/);
     if (items.length < 8) {
       assert.equal(lead, null, `${audience.id} is short enough to need no lead`);
@@ -907,6 +1176,46 @@ test('readMeta keeps the whole description for search, not just the card', () =>
   assert.ok(description.endsWith('…'), 'card copy is trimmed');
   assert.ok(!description.includes('needleword'), 'the trim really does drop the tail');
   assert.ok(fullDescription.includes('needleword'), 'search copy keeps the tail');
+});
+
+test('a tool card prefers the venture\'s own og:description to a cut description', () => {
+  const long = `Free roof bid calculator. ${'Squares, pitch, waste and tear-off layers, '.repeat(6)}priced.`;
+  const og = 'Price a roof from squares, pitch and waste.';
+  const html = `<meta name="description" content="${long}"><meta property="og:description" content="${og}">`;
+  assert.equal(readMeta(html, 'x').description, og);
+  assert.equal(readMeta(html, 'x').fullDescription, long, 'search still indexes the long copy');
+  // A short description is the card as it stands, even beside an og line.
+  assert.equal(cardCopy('Fits.', og), 'Fits.');
+  // An og line that is not a whole sentence, or is too long, is not used.
+  assert.ok(cardCopy(long, 'Price a roof from squares, pitch and waste').length <= CARD_MAX);
+  assert.notEqual(cardCopy(long, `${og} `.repeat(6)), `${og} `.repeat(6).trim());
+  // The fallback cuts at a clause, not mid-phrase after the last word.
+  const clauses = `${'A first clause about the job, '.repeat(7)}and an end.`;
+  assert.match(cardCopy(clauses), /job…$/);
+});
+
+test('every category tile on the front door ends on a whole sentence', () => {
+  // The hub tile shows 140 characters of `card ?? blurb` (renderCategoryTile).
+  // 14 of 23 tiles ended "…" on 2026-11-24, before the categories got cards.
+  for (const category of [...ALL_CATEGORIES, ...KIND_PAGES]) {
+    const line = category.card ?? category.blurb;
+    assert.ok(line.length <= 140, `${category.id}: tile line is ${line.length} characters; give it a card of at most 140`);
+    assert.match(line, /[.!?]$/, `${category.id}: tile line should end on a whole sentence`);
+  }
+});
+
+test('every tool card ends on a whole sentence', async () => {
+  // 188 of 1,435 tool cards still ended "…" after cardCopy landed (2026-11-24):
+  // their og:description was over CARD_MAX or missing. Each got a one-sentence
+  // og:description, and this keeps a new or edited venture from bringing the
+  // cut back. Fix a failure in the venture: an og:description of 40 to 180
+  // characters ending in . ! or ?, using only facts the page already states.
+  const cut = [];
+  for (const surface of await discoverSurfaces(VENTURES)) {
+    const { description } = readMeta(await fs.readFile(surface.entryFile, 'utf8'), surface.slug);
+    if (description.endsWith('…')) cut.push(surface.slug);
+  }
+  assert.deepEqual(cut, [], `tool cards that end mid-phrase: ${cut.join(', ')}`);
 });
 
 test('readMeta falls back through title, then slug', () => {
@@ -1189,9 +1498,10 @@ test('the search index lists every tool and every research project, and the hub 
   }
   // The front door no longer carries the catalogue: a handful of example and
   // featured links, not one card per tool.
-  const hub = (await read('index.html')).replace(/<script\b[\s\S]*?<\/script>/g, '');
+  const hub = withoutScripts(await read('index.html'));
   const linked = new Set([...hub.matchAll(/data-tool="([^"]+)"/g)].map((m) => m[1]));
-  assert.ok(linked.size > 10 && linked.size < surfaces.length / 4, `the hub links ${linked.size} tools directly`);
+  // Since 2026-11-25 it links products and category pages, not tools.
+  assert.ok(linked.size < surfaces.length / 4, `the hub links ${linked.size} tools directly`);
   assert.doesNotMatch(hub, /data-search=/);
 });
 
@@ -1216,7 +1526,7 @@ test("a tool's guide pages and the blog's posts are their own search results", a
   assert.deepEqual(jobber, [], 'a vs page its compare/ page gathers is not listed again');
   for (const item of index.items.filter((i) => i.k === 'post')) {
     assert.equal(index.cats[item.c], 'Blog');
-    assert.ok(await exists(path.join(outDir, item.u, 'index.html')), `${item.u} did not ship`);
+    if (!(await exists(path.join(outDir, item.u, 'index.html')))) assert.fail(`${item.u} did not ship${await editedDuringRun()}`);
   }
   // Listed after every tool, so the tie-break never puts a guide above a tool.
   const lastTool = index.items.findLastIndex((i) => ['tool', 'app', 'cli'].includes(i.k));
@@ -1434,7 +1744,7 @@ test('every published page links the favicon, not just the site root', async () 
   const missing = [];
   const unresolved = [];
   for (const file of pages) {
-    const html = await fs.readFile(file, 'utf8');
+    const html = await readText(file);
     const href = html.match(/<link[^>]+rel="icon"[^>]+href="([^"]+)"/i)?.[1];
     if (!href) {
       missing.push(path.relative(outDir, file));
@@ -1490,13 +1800,16 @@ test('categories route each slug shape somewhere sensible', () => {
   assert.equal(categoryFor('einvoice-preflight').id, 'evidence');
   assert.equal(categoryFor('something-brand-new').id, 'more');
   assert.equal(categoryFor('changepoint-detector').id, 'research-algorithms');
+  for (const slug of ['machine-shop-guides', 'cnc-machining-quote-calculator', 'dxf-nesting']) {
+    assert.equal(categoryFor(slug).id, 'job-shops');
+  }
   for (const slug of ['open-floor-robots', 'open-robot-mower', 'open-tennis-robots']) {
     assert.equal(categoryFor(slug).id, 'open-hardware');
   }
 });
 
 test('every category names a distinct share-card file and accent colour', () => {
-  assert.equal(ALL_CATEGORIES.length, 16, 'the fifteen named sections plus the catch-all');
+  assert.equal(ALL_CATEGORIES.length, 23, 'the twenty-two named sections (personal-tax and household joined 2026-11-17, bookkeeping, sales and imports 2026-11-21, job-shops 2026-11-28, made-to-order 2026-12-01) plus the catch-all');
   const files = ALL_CATEGORIES.map((category) => socialCardFileFor(category.id));
   assert.equal(new Set(files).size, files.length, 'no two categories share a card file');
   const accents = ALL_CATEGORIES.map((category) => category.accent);
@@ -1573,6 +1886,111 @@ test('tools that belong to a named category are not left in the catch-all', () =
 // and `which-job-first` are read by the same contractor deciding whether and
 // what to bid as `contractor-bid-readiness`, already in "Getting paid & job
 // margin" — none of their slugs start with a trade-bid keyword.
+// US personal tax, pay and retirement tools have their own section (2026-11-17). They had been parked
+// for offline-bundle room in services, backoffice, solo-earner and food-service, so a retiree's
+// withdrawal-order planner had "Restaurant, bar & food truck pricing" as its breadcrumb.
+test('household tax and retirement tools file under personal-tax, business-side tax stays in backoffice', () => {
+  for (const slug of ['rmd-calculator', 'nanny-tax-calculator', 'retirement-withdrawal-sequencer',
+    'social-security-claiming-age-calculator', 'fers-retirement-planner', 'qcd-calculator', 'rsu-withholding-gap-calculator']) {
+    assert.equal(categoryFor(slug).id, 'personal-tax', slug);
+  }
+  for (const slug of ['self-employment-tax-calculator', 'quarterly-estimated-tax-calendar', 'solo-401k-contribution-calculator',
+    'rd-tax-credit-calculator', 'payroll-tax-deposit-penalty-calculator', 'us-freelancer-tax-set-aside-calculator']) {
+    assert.equal(categoryFor(slug).id, 'backoffice', slug);
+  }
+  assert.equal(categoryFor('uk-take-home-pay-calculator').id, 'uk-tax');
+});
+
+// Household money (home, loans, bills, family) has its own section too (2026-11-17): a patient's medical
+// bill and a tenant's deposit deadline had "Back-office money" as their breadcrumb.
+test('household bill and borrowing tools file under household, landlord and investor tools stay out', () => {
+  for (const slug of ['medical-bill-error-checker', 'insurance-denial-appeal-builder', 'tenant-security-deposit-deadline-checker',
+    'mortgage-escrow-analysis-checker', 'mortgage-points-break-even-calculator', 'rent-vs-buy-breakeven-calculator',
+    'student-loan-rap-ibr-standard-calculator', 'funeral-price-list-checker', 'texas-electricity-plan-checker']) {
+    assert.equal(categoryFor(slug).id, 'household', slug);
+  }
+  for (const slug of ['rent-roll-delinquency-analyzer', 'house-hack-calculator', 'rental-ledger', 'h1b-weighted-lottery-odds-calculator',
+    'business-loan-offer-comparator', 'self-employed-health-insurance-deduction-calculator']) {
+    assert.notEqual(categoryFor(slug).id, 'household', slug);
+  }
+  assert.equal(categoryFor('charity-bunching-planner').id, 'personal-tax');
+});
+
+// Bookkeeping has its own section (2026-11-21): the AI Bookkeeper flagship and the payout-to-journal
+// set had "Compliance checks & evidence records" as their breadcrumb, and five seller journals sat in
+// the marketplace section away from the other twenty.
+test('journal, bank-file and accounting-import tools file under bookkeeping', async () => {
+  for (const slug of ['ai-bookkeeper', 'ko-fi-payout-to-journal', 'amazon-settlement-to-journal', 'shopify-payout-to-journal',
+    'bank-statement-pdf-to-csv', 'camt053-to-ofx-converter', 'ofx-file-check', 'quickbooks-import-csv-check', '1099-vendor-tracker']) {
+    assert.equal(categoryFor(slug).id, 'bookkeeping', slug);
+  }
+  for (const slug of ['shopify-payout-profit-analyzer', 'amazon-fba-calculator', 'einvoice-preflight', 'chargeback-evidence-packet']) {
+    assert.notEqual(categoryFor(slug).id, 'bookkeeping', slug);
+  }
+  const dirs = await fs.readdir(VENTURES, { withFileTypes: true });
+  const strays = dirs.filter((d) => d.isDirectory() && /-to-journal$/.test(d.name)).map((d) => d.name)
+    .filter((slug) => categoryFor(slug).id !== 'bookkeeping');
+  assert.deepEqual(strays, []);
+});
+
+// Sales has its own section (2026-11-21): the Sales Agent flagship's breadcrumb said "Creator & solo
+// earner income", and the pipeline from lead to invoice was split over five sections.
+test('the lead-to-invoice pipeline files under sales, and no later rule still names a member', async () => {
+  for (const slug of SALES_SLUGS) assert.equal(categoryFor(slug).id, 'sales', slug);
+  for (const slug of ['expense-tracker', 'freelancer-tax-pack', 'gumroad-sales-fee-analyzer', 'xero-invoice-csv-check',
+    'square-sales-to-journal', 'thumbtack-lead-roi-calculator', 'quote-follow-up-timing', 'einvoice-preflight']) {
+    assert.notEqual(categoryFor(slug).id, 'sales', slug);
+  }
+  // An exact slug left in a later rule's list is a dead line that reads as if it still applied.
+  const source = await fs.readFile(path.join(REPO_ROOT, 'platform', 'pages', 'build.mjs'), 'utf8');
+  const rules = source.slice(source.indexOf('const CATEGORY_RULES = ['), source.indexOf('export const CATCH_ALL_MAX'));
+  const afterSales = rules.slice(rules.indexOf("test: (slug) => SALES_SLUGS.has(slug)"));
+  const dead = [...SALES_SLUGS].filter((slug) => new RegExp(`['|(]${slug}['|)]`).test(afterSales));
+  assert.deepEqual(dead, []);
+});
+
+test('pre-upload file checks file under imports, and no later rule still names a member', async () => {
+  for (const slug of IMPORT_CHECK_SLUGS) assert.equal(categoryFor(slug).id, 'imports', slug);
+  // Near-misses: product feeds stay with marketplace, accounting imports with bookkeeping, regulation checks in evidence.
+  for (const [slug, id] of [['shopify-product-csv-check', 'marketplace'], ['etsy-listing-csv-check', 'marketplace'],
+    ['quickbooks-import-csv-check', 'bookkeeping'], ['xero-contacts-csv-check', 'bookkeeping'], ['ofx-file-check', 'bookkeeping'],
+    ['pdf-accessibility-tag-check', 'evidence'], ['salary-range-posting-check', 'evidence'], ['internal-link-planner', 'evidence']]) {
+    assert.equal(categoryFor(slug).id, id, slug);
+  }
+  const source = await fs.readFile(path.join(REPO_ROOT, 'platform', 'pages', 'build.mjs'), 'utf8');
+  const rules = source.slice(source.indexOf('const CATEGORY_RULES = ['), source.indexOf('export const CATCH_ALL_MAX'));
+  const after = rules.slice(rules.indexOf('test: (slug) => IMPORT_CHECK_SLUGS.has(slug)'));
+  const dead = [...IMPORT_CHECK_SLUGS].filter((slug) => new RegExp(`['|(]${slug}['|)]`).test(after));
+  assert.deepEqual(dead, []);
+});
+
+// The `evidence` rule matches by suffix (`tracker`, `desk`, `record`, ...) and sits above the business
+// sections, so a slug a later section lists by name silently stayed in evidence (six did until
+// 2026-11-21, among them `time-tracker` and `expense-tracker` from solo-earner's own list). A new
+// overlap means either take the line out of the later section or add the slug to NOT_EVIDENCE_SLUGS.
+test('no tool in evidence is also claimed by a later section', async () => {
+  const dirs = await fs.readdir(VENTURES, { withFileTypes: true });
+  const later = ALL_CATEGORIES.slice(ALL_CATEGORIES.findIndex((c) => c.id === 'evidence') + 1).filter((c) => c.test);
+  const overlaps = dirs.filter((d) => d.isDirectory()).map((d) => d.name)
+    .filter((slug) => categoryFor(slug).id === 'evidence')
+    .flatMap((slug) => later.filter((c) => c.test(slug)).map((c) => `${slug} -> ${c.id}`));
+  assert.deepEqual(overlaps, []);
+  assert.equal(categoryFor('expense-tracker').id, 'solo-earner');
+  assert.equal(categoryFor('time-tracker').id, 'sales');
+  assert.equal(categoryFor('s-corp-basis-tracker').id, 'backoffice');
+});
+
+// A new Roth, IRA, RMD, IRMAA or Social Security tool needs one line in PERSONAL_TAX_SLUGS, or it falls to
+// whichever business rule its slug happens to match. This catches the missing line on the tool's first PR.
+// SEP-IRA tools are a self-employed owner's plan (backoffice/solo-earner); `uk-` tools have their own section.
+test('every US retirement-account and Social Security tool files under personal-tax', async () => {
+  const dirs = await fs.readdir(VENTURES, { withFileTypes: true });
+  const strays = dirs.filter((d) => d.isDirectory()).map((d) => d.name)
+    .filter((slug) => /(^|-)(roth|ira|rmd|irmaa|medicare|social-security)(-|$)/.test(slug) && !/^(uk-|sep-ira)/.test(slug))
+    .filter((slug) => categoryFor(slug).id !== 'personal-tax');
+  assert.deepEqual(strays, [], 'add these to PERSONAL_TAX_SLUGS in build.mjs');
+});
+
 test('a contractor pre-bid tool and a statement-reconciliation tool are not left in the catch-all either', () => {
   assert.equal(categoryFor('equipment-lease-buyout-calculator').id, 'backoffice');
   assert.equal(categoryFor('card-processing-fee-audit').id, 'backoffice');
@@ -1676,7 +2094,7 @@ test('every discovered tool lands on exactly one category page', async () => {
   const { surfaces } = await site();
   const counts = new Map(surfaces.map((s) => [s.slug, 0]));
   for (const { category } of groupByCategory(surfaces)) {
-    const page = (await read(CATEGORY_PATH_PREFIX, category.id, 'index.html')).replace(/<script\b[\s\S]*?<\/script>/g, '');
+    const page = withoutScripts(await read(CATEGORY_PATH_PREFIX, category.id, 'index.html'));
     for (const [, slug] of page.matchAll(/data-tool="([^"]+)"/g)) counts.set(slug, (counts.get(slug) ?? 0) + 1);
   }
   for (const [slug, n] of counts) assert.equal(n, 1, `${slug} is on ${n} category pages`);
@@ -1713,7 +2131,7 @@ test('a long category page is sub-divided with jump links, and a short one stays
 // Heading order is how a screen-reader user browses a directory this long.
 test('no heading level is skipped on the hub or a category page', async () => {
   for (const parts of [['index.html'], [CATEGORY_PATH_PREFIX, 'trades', 'index.html'], [CATEGORY_PATH_PREFIX, 'index.html']]) {
-    const html = (await read(...parts)).replace(/<script\b[\s\S]*?<\/script>/g, '');
+    const html = withoutScripts(await read(...parts));
     const levels = [...html.matchAll(/<h([1-6])[ >]/g)].map((m) => Number(m[1]));
     const skip = levels.slice(1).find((level, i) => level > levels[i] + 1);
     assert.equal(skip, undefined, `${parts.join('/')} skips a heading level`);
@@ -1763,6 +2181,15 @@ test('renderRobots allows crawling', () => {
   assert.match(renderRobots(BASE), /User-agent: \*\nAllow: \//);
 });
 
+test('renderRobots keeps Grant Autopilot private paths out and names its sitemap', () => {
+  const robots = renderRobots(BASE);
+  for (const p of ['/grants/orgs', '/grants/api', '/grants/invite', '/grants/onboarding']) {
+    assert.ok(robots.includes(`Disallow: ${p}\n`), p);
+  }
+  assert.ok(robots.includes(`Sitemap: ${BASE}grants/sitemap.xml`));
+  assert.ok(robots.includes(`Sitemap: ${BASE}sitemap.xml`));
+});
+
 test('links that escape the site are repointed at the repository, not left broken', async () => {
   // This used to read a naturally-occurring case out of real venture content
   // (ai-engineering-academy's own README link). That coupled the test to
@@ -1790,12 +2217,65 @@ test('links that escape the site are repointed at the repository, not left broke
   const repairs = await repairLinks({ publishedDir: destination, sourceDir: siteDir, repoRoot, outDir });
   assert.ok(repairs.length > 0, 'a link to a genuinely unpublished file should be repointed, not left broken');
 
-  const built = await fs.readFile(path.join(destination, 'index.html'), 'utf8');
+  const built = await readText(path.join(destination, 'index.html'));
   assert.ok(
     built.includes(`${SOURCE_URL_PREFIX}ventures/widget-co/cli.py`),
     'the escaping link should point at the file in the repository',
   );
   assert.ok(!built.includes('href="../cli.py"'));
+});
+
+test('a venture link to ../ stays the hub, not the repository folder', async () => {
+  // The hub is written after the repairs run, so `../` used to look like it
+  // left the site and became `.../blob/main/ventures`: a "More free tools"
+  // link that opened a GitHub directory listing. Isolated, like the case above.
+  const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'pf-hub-root-'));
+  const outDir = await fs.mkdtemp(path.join(os.tmpdir(), 'pf-hub-out-'));
+  const siteDir = path.join(repoRoot, 'ventures', 'widget-co');
+  await fs.mkdir(siteDir, { recursive: true });
+  await fs.writeFile(path.join(siteDir, 'index.html'), '<a href="../">More free tools</a>');
+  const destination = path.join(outDir, 'widget-co');
+  await fs.mkdir(destination, { recursive: true });
+  await fs.copyFile(path.join(siteDir, 'index.html'), path.join(destination, 'index.html'));
+
+  const repairs = await repairLinks({ publishedDir: destination, sourceDir: siteDir, repoRoot, outDir });
+  assert.deepEqual(repairs, []);
+  assert.ok((await readText(path.join(destination, 'index.html'))).includes('href="../"'));
+});
+
+test('a venture link to a research project lands on its site page, not GitHub', async () => {
+  // wall-condensation-check linked `../../research/house-dewpoint/` twice, and
+  // both became GitHub URLs while /research/house-dewpoint/ was on the site
+  // (docs/reports/polish-2026-11-19-hub-links.md, item 1). A file inside the
+  // project, or a project with no page, still goes to the repository, and a
+  // folder goes to its `tree/` URL rather than through blob's redirect.
+  const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'pf-research-root-'));
+  const outDir = await fs.mkdtemp(path.join(os.tmpdir(), 'pf-research-out-'));
+  const siteDir = path.join(repoRoot, 'ventures', 'widget-co');
+  await fs.mkdir(siteDir, { recursive: true });
+  for (const slug of ['dew', 'unbuilt']) {
+    await fs.mkdir(path.join(repoRoot, 'research', slug), { recursive: true });
+    await fs.writeFile(path.join(repoRoot, 'research', slug, 'README.md'), '# r');
+    await fs.writeFile(path.join(repoRoot, 'research', slug, 'results.md'), 'r');
+  }
+  await fs.mkdir(path.join(outDir, 'research', 'dew'), { recursive: true });
+  await fs.writeFile(path.join(outDir, 'research', 'dew', 'index.html'), '<h1>dew</h1>');
+  const links = ['../../research/dew/', '../../research/dew/README.md', '../../research/dew/results.md', '../../research/unbuilt/'];
+  await fs.writeFile(path.join(siteDir, 'guide.html'), links.map((l) => `<a href="${l}">x</a>`).join(''));
+  const destination = path.join(outDir, 'widget-co');
+  await fs.mkdir(destination, { recursive: true });
+  await fs.copyFile(path.join(siteDir, 'guide.html'), path.join(destination, 'guide.html'));
+
+  const repairs = await repairLinks({ publishedDir: destination, sourceDir: siteDir, repoRoot, outDir });
+  assert.equal(repairs.length, 4);
+  const hrefs = [...(await readText(path.join(destination, 'guide.html'))).matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(hrefs, [
+    '../research/dew/',
+    '../research/dew/',
+    `${SOURCE_URL_PREFIX}research/dew/results.md`,
+    `${SOURCE_TREE_PREFIX}research/unbuilt`,
+  ]);
+  assert.ok(SOURCE_URL_PREFIX.includes('/oss-monorepo/'), 'repaired links name the repository by its current name');
 });
 
 test('repair leaves working in-site links untouched', async () => {
@@ -1820,8 +2300,9 @@ test('hub markup escapes venture copy', () => {
     [{ slug: 'x', title: '<script>alert(1)</script>', description: 'a & b', pageCount: 1, hasSitemap: false }],
     BASE,
   );
+  // Since 2026-11-25 the front door names products, not tools, so the title
+  // is not printed there at all; it must still never arrive unescaped.
   assert.ok(!hub.includes('<script>alert(1)</script>'));
-  assert.ok(hub.includes('&lt;script&gt;'));
 });
 
 // ---------------------------------------------------------------------------
@@ -1870,7 +2351,7 @@ test('every page type carries the one site header, with every nav item', async (
   assert.ok(roofing.indexOf(HEADER_MARKER) < roofing.indexOf('data-pf-jobs-root'), 'the saved-bids band sits above the site header');
   // A deep page inside a tool gets a breadcrumb through its category.
   const deep = (await listFiles(path.join(outDir, 'ebay-fee-calculator'))).find((f) => f.endsWith('.html') && !f.endsWith('index.html'));
-  const html = await fs.readFile(deep, 'utf8');
+  const html = await readText(deep);
   assert.match(html, /aria-label="Breadcrumb"><a href="\.\.\/" data-pf-to="hub">Home<\/a>.*href="\.\.\/c\/marketplace\/".*href="\.\.\/ebay-fee-calculator\/"/s);
 });
 
@@ -1880,7 +2361,7 @@ test('every page type carries the one site header, with every nav item', async (
 test('research has a topic level, and every project page routes up and sideways', async () => {
   const { outDir } = await site();
   const project = await read('research', 'accel-kws', 'index.html');
-  assert.match(project, /aria-label="Breadcrumb"><a href="\.\.\/\.\.\/" data-pf-to="hub">Home<\/a>.*href="\.\.\/\.\.\/research\/">Research<\/a>.*href="\.\.\/\.\.\/research\/topics\/accel\/">/s);
+  assert.match(project, /aria-label="Breadcrumb"><a href="\.\.\/\.\.\/" data-pf-to="hub">Home<\/a>.*href="\.\.\/\.\.\/research\/">Research<\/a>.*href="\.\.\/\.\.\/research\/topics\/accel\/" class="pfs-mid">/s);
   assert.doesNotMatch(project, /\{\{\w+\}\}/, 'no unfilled placeholder');
   assert.doesNotMatch(project, /<title>accel-kws /, 'the title is the project, not its slug');
   // "More in <topic>", previous/next, and every topic.
@@ -1905,12 +2386,23 @@ test('every published venture page routes back to the hub', async () => {
   const { outDir, surfaces } = await site();
   const pages = (await listFiles(outDir))
     .filter((f) => f.endsWith('.html'))
-    .filter((f) => path.dirname(f) !== outDir); // the hub and 404 are the destination
+    .filter((f) => path.dirname(f) !== outDir) // the hub and 404 are the destination
+    // PayApps' own marketing site (payapps-site.mjs): a product's site with its own header and
+    // footer, copied in without the catalogue chrome on purpose.
+    .filter((f) => !path.relative(outDir, f).startsWith(`payapps${path.sep}`))
+    // Seller Books' marketing site (seller-books-site.mjs), the same kind of product site.
+    .filter((f) => !path.relative(outDir, f).startsWith(`seller-books${path.sep}`))
+    // Residential Takeoff's paid app (residential-takeoff-app.mjs), the same arrangement.
+    .filter((f) => !path.relative(outDir, f).startsWith(`residential-takeoff${path.sep}`))
+    // Job Shop Quote's (jobshop-site.mjs), the same arrangement.
+    .filter((f) => !path.relative(outDir, f).startsWith(`jobshop${path.sep}`))
+    // CMMC Workspace's own marketing site (cmmc-site.mjs), likewise.
+    .filter((f) => !path.relative(outDir, f).startsWith(`cmmc${path.sep}`));
 
   assert.ok(pages.length > surfaces.length, 'deep SEO pages are included, not just landing pages');
 
   for (const file of pages) {
-    const html = await fs.readFile(file, 'utf8');
+    const html = await readText(file);
     assert.ok(
       html.includes('data-pf-to="hub"'),
       `${path.relative(outDir, file)} ships with no way back to the hub`,
@@ -1923,14 +2415,15 @@ test('every injected link resolves to a page that exists', async () => {
   const pages = (await listFiles(outDir)).filter((f) => f.endsWith('.html'));
 
   for (const file of pages) {
-    const html = await fs.readFile(file, 'utf8');
+    const html = await readText(file);
     for (const [, ref] of html.matchAll(/href="([^"]+)"[^>]*data-pf-to=/g)) {
       // 404.html links absolutely: it is served under whatever path was mistyped.
       if (/^https?:/.test(ref)) continue;
+      if (workerServed(ref)) continue;
       const resolved = path.resolve(path.dirname(file), ref);
       const target = ref.endsWith('/') ? path.join(resolved, 'index.html') : resolved;
       assert.ok(
-        await fs.stat(target).then(() => true, () => false),
+        await exists(target),
         `${path.relative(outDir, file)} points at ${ref}, which is not published`,
       );
     }
@@ -1950,7 +2443,7 @@ test('the deepest published page still reaches the hub', async () => {
     .sort((a, b) => b.split(path.sep).length - a.split(path.sep).length)[0];
 
   assert.ok(path.relative(outDir, deepest).split(path.sep).length > 2, 'the site does nest');
-  const html = await fs.readFile(deepest, 'utf8');
+  const html = await readText(deepest);
   const ref = html.match(/href="([^"]+)"[^>]*data-pf-to="hub"/)[1];
   assert.equal(path.resolve(path.dirname(deepest), ref), outDir);
 });
@@ -1962,6 +2455,30 @@ test('wrapping a page twice does not stack two navigation bars', () => {
   assert.equal(twice, once);
   assert.equal(once.match(/<nav class="pf-chrome pf-chrome-top"/g).length, 1);
   assert.equal(once.match(/<aside class="pf-chrome pf-chrome-foot"/g).length, 1);
+});
+
+test('a tool page loads the shared chrome script deferred, as every other page does', () => {
+  // Parser-blocking here cost first paint 52 ms and blocking time 48 ms on a
+  // throttled phone (docs/history/pf-site-defer-perf-2026-11-30.md).
+  const page = '<html><head></head><body><h1>Tool</h1></body></html>';
+  const out = injectChrome(page, { slug: 'x', toRoot: '../', total: 2, related: [] });
+  const tags = [...out.matchAll(/<script\b[^>]*\bsrc="[^"]*\bpf-site\.js"[^>]*>/g)].map((m) => m[0]);
+  assert.deepEqual(tags, [`<script src="../${CHROME_MODULE_FILE}" data-pf-slug="x" defer>`]);
+});
+
+test('the header fits itself inline, before the page below it is laid out', () => {
+  // pf-site.js runs at the end of the body; the inline copy straight after the
+  // nav lets the first paint be the full-width one (VENTURE_CHROME_EARLY_JS).
+  const page = '<html><head></head><body><h1>Tool</h1></body></html>';
+  const out = injectChrome(page, { slug: 'x', toRoot: '../', total: 2, related: [] });
+  const after = /<nav class="pf-chrome pf-chrome-top"[\s\S]*?<\/nav>(<script>[\s\S]*?<\/script>)/.exec(out);
+  assert.ok(after, 'an inline script follows the header directly');
+  assert.ok(after[1].includes("querySelector('nav.pf-chrome.pf-chrome-top')"));
+  assert.equal(out.split(HEADER_MARKER).length - 1, 1, 'still one header marker on the page');
+  assert.ok(out.indexOf(after[1]) < out.indexOf('<h1>Tool</h1>'), 'it runs before the venture markup');
+  const inline = [...out.matchAll(/<script\b([^>]*)>/gi)].filter((m) => !/\bsrc\s*=/i.test(m[1]));
+  assert.equal(inline.length, 1, 'one inline script');
+  assert.doesNotThrow(() => new Function(after[1].slice(8, -9)));
 });
 
 test('a quoted "<body>...</body>" inside a script does not fool the chrome injector', () => {
@@ -2007,6 +2524,19 @@ test('a venture canonical pointing at index.html is repaired to the served URL',
 
   const found = [...out.matchAll(/<link[^>]+rel="canonical"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(found, [CANONICAL], 'exactly one canonical, and it is the served URL');
+});
+
+test("an Article's JSON-LD gets the url, card image, author and publisher it left out", () => {
+  // The pay-app guides' shape: headline and dates only (97 venture pages, 2026-11-25).
+  const page = '<html><head><title>Guide</title><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Guide", "datePublished": "2026-11-24"}</script></head><body>x</body></html>';
+  const out = injectDiscoveryTags(page, { canonical: CANONICAL, baseUrl: BASE, title: 'Guide', cardFile: 'flat-roof-bid-calculator/share-card.png' });
+  const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(out)[1]);
+  assert.equal(ld.url, CANONICAL);
+  assert.equal(ld.mainEntityOfPage['@id'], CANONICAL);
+  assert.equal(ld.image, `${BASE}flat-roof-bid-calculator/share-card.png`, 'the same card og:image names');
+  assert.equal(ld.publisher['@id'], `${BASE}#organization`);
+  assert.equal(ld.author['@id'], `${BASE}#organization`);
+  assert.equal(ld.headline, 'Guide');
 });
 
 test('an already-correct canonical is left as it stands', () => {
@@ -2238,13 +2768,15 @@ test('every published page names a canonical that resolves to its own URL', asyn
 
   const wrong = [];
   for (const relative of pages) {
-    const html = await fs.readFile(path.join(outDir, relative), 'utf8');
+    const html = await readText(path.join(outDir, relative));
     const canonical = /<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i.exec(html);
     // 404 and offline are noindex; they are meant to carry none.
     if (!canonical) {
       assert.match(html, /<meta name="robots" content="noindex">/, `${relative}: no canonical and not noindex`);
       continue;
     }
+    // A folded post's old URL is a redirect to the page that absorbed it (check.mjs, isRedirectPage).
+    if (isRedirectPage(html, canonical[1])) continue;
     const pageUrl = new URL(servedPath(relative), BASE).href;
     if (new URL(canonical[1], pageUrl).href !== pageUrl) wrong.push(`${relative} -> ${canonical[1]}`);
   }
@@ -2259,7 +2791,7 @@ test('every indexable page carries the tags a shared link previews from', async 
 
   const bare = [];
   for (const relative of pages) {
-    const html = await fs.readFile(path.join(outDir, relative), 'utf8');
+    const html = await readText(path.join(outDir, relative));
     if (/<meta name="robots" content="noindex">/.test(html)) continue;
     for (const tag of ['og:url', 'og:image', 'og:title', 'og:description', 'twitter:card']) {
       if (!html.includes(`"${tag}"`)) bare.push(`${relative}: ${tag}`);
@@ -2272,13 +2804,13 @@ test('the share card the pages name is actually published', async () => {
   const { outDir } = await site();
   const card = await fs.readFile(path.join(outDir, SOCIAL_CARD_FILE));
   assert.ok(card.length > 0);
-  const hub = await fs.readFile(path.join(outDir, 'index.html'), 'utf8');
+  const hub = await readText(path.join(outDir, 'index.html'));
   assert.ok(hub.includes(`<meta property="og:image" content="${BASE}${SOCIAL_CARD_FILE}">`));
 });
 
 test('the 404 body is noindex, so mistyped paths do not index as duplicates', async () => {
   const { outDir } = await site();
-  const html = await fs.readFile(path.join(outDir, '404.html'), 'utf8');
+  const html = await readText(path.join(outDir, '404.html'));
   assert.match(html, /<meta name="robots" content="noindex">/);
 });
 
@@ -2313,6 +2845,54 @@ test('a lone tool advertises no siblings and still renders', () => {
   });
   assert.ok(!html.includes('<ul>'), 'no empty list is emitted');
   assert.ok(html.includes('data-pf-to="hub"'));
+});
+
+// 2026-11-11: every story page marked "Tools" as its section and led through
+// "Learning & practice", though Stories has its own place in the top nav.
+test('story pages sit under Stories in the trail and the BreadcrumbList', () => {
+  const page = '<html><head><title>Aim Off</title></head><body><p>Fog.</p></body></html>';
+  const html = injectChrome(page, {
+    slug: 'hearth-and-horizon', toRoot: '../', total: 2, related: [],
+    title: 'Hearth & Horizon: free AI-written science fiction and Catholic bedtime stories, with audio',
+    pageTitle: 'Aim Off', canonical: 'https://x.test/hearth-and-horizon/aim-off', baseUrl: 'https://x.test/', isEntry: false,
+  });
+  // Stories left the header on 2026-11-25; the trail and BreadcrumbList still name it, and no tab is marked.
+  assert.doesNotMatch(html, /data-pfs-nav="stories"/);
+  assert.doesNotMatch(html, /data-pfs-nav="[a-z]+"[^>]*aria-current/);
+  assert.match(html, /<a href="\.\.\/stories\/">Stories<\/a>/);
+  assert.match(html, /<a href="\.\.\/hearth-and-horizon\/" class="pfs-mid">Hearth &amp; Horizon<\/a>/);
+  const trail = JSON.parse(html.match(/<script type="application\/ld\+json">(\{[^<]*BreadcrumbList[^<]*\})<\/script>/)[1]);
+  assert.deepEqual(trail.itemListElement.map((c) => c.name), ['Maris Stella Labs', 'Stories', 'Hearth & Horizon', 'Aim Off']);
+  assert.equal(trail.itemListElement[1].item, 'https://x.test/stories/');
+  // A tool keeps its category.
+  const tool = injectChrome(page, { slug: 'ebay-fee-calculator', toRoot: '../', total: 2, related: [], title: 'eBay', isEntry: true });
+  assert.match(tool, /data-pfs-nav="tools"[^>]*aria-current="page"/);
+});
+
+// 2026-11-15: the trail ended in the search title on 972 of 1,350 tools,
+// "Wall Framing Takeoff — free, private, in your browser" or a question.
+test('a tool crumb is its declared name, not its search title', () => {
+  const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
+  const app = ld({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Actions Runner Starvation Check' });
+  assert.equal(toolName(`<head>${app}</head>`, 'Is your red GitHub Actions check even real?'), 'Actions Runner Starvation Check');
+  // In a @graph, typed as a list, with an entity in the name.
+  const graph = ld({ '@graph': [{ '@type': 'FAQPage' }, { '@type': ['WebApplication'], name: 'Fees &amp; Margins' }] });
+  assert.equal(toolName(graph, 'x'), 'Fees & Margins');
+  // No application, broken JSON, or a name too long for a crumb: the title without its tagline.
+  assert.equal(toolName('<script type="application/ld+json">{oops</script>', 'Wall Framing Takeoff — free, private, in your browser'), 'Wall Framing Takeoff');
+  assert.equal(toolName(ld({ '@type': 'SoftwareApplication', name: 'x'.repeat(61) }), 'Short — tagline'), 'Short');
+  // A long "Name: tagline" keeps the name; a short colon is part of the name.
+  assert.equal(toolName('', 'Gaussian process regression in your browser: a curve, a band, and how far to trust it'), 'Gaussian process regression');
+  assert.equal(toolName(ld({ '@type': 'SoftwareApplication', name: 'GitHub Actions secrets: inherit Check' }), 'x'), 'GitHub Actions secrets: inherit Check');
+  const page = `<html><head><title>T</title>${app}</head><body><p>.</p></body></html>`;
+  const html = injectChrome(page, {
+    slug: 'actions-runner-starvation-check', toRoot: '../', total: 2, related: [], isEntry: true,
+    title: toolName(page, 'Is your red GitHub Actions check even real?'),
+    canonical: 'https://x.test/actions-runner-starvation-check/', baseUrl: 'https://x.test/',
+  });
+  assert.match(html, /<span aria-current="page">Actions Runner Starvation Check<\/span>/);
+  const trail = JSON.parse(html.match(/<script type="application\/ld\+json">(\{[^<]*BreadcrumbList[^<]*\})<\/script>/)[1]);
+  assert.equal(trail.itemListElement.at(-1).name, 'Actions Runner Starvation Check');
 });
 
 // Found 2026-09-23 on `git-exposure-check`'s own
@@ -2560,7 +3140,7 @@ test('the chrome counts locally, honours opt-out, and asks for nothing off-origi
   assert.ok(script.includes("localStorage.getItem('portfolio-hub-optout')"), 'the hub opt-out applies here too');
   assert.ok(script.includes('doNotTrack') && script.includes('globalPrivacyControl'));
   assert.ok(script.includes("bump('tool_viewed:'+slug)"));
-  assert.match(chrome, /<script src="\.\.\/pf-site\.js" data-pf-slug="etsy-profit-calculator">/);
+  assert.match(chrome, /<script src="\.\.\/pf-site\.js" data-pf-slug="etsy-profit-calculator" defer>/);
   assert.ok(!/fetch\(|XMLHttpRequest|navigator\.sendBeacon/.test(script), 'nothing is transmitted');
   assert.ok(!/fetch\(|XMLHttpRequest|navigator\.sendBeacon/.test(chrome), 'nothing is transmitted');
 
@@ -2636,6 +3216,13 @@ test('a click on the sponsor link is counted, under the same rules as every othe
   other.clickOn('[data-pf-to]');
   assert.equal(other.counts()[SPONSOR_CLICK_EVENT], undefined);
   assert.equal(other.counts()['cross_tool_click:roofing-bid-calculator'], 1);
+
+  // The footer's product offer (`product-offer.mjs`) is its own event, so a
+  // click toward a paid product is not read as an ordinary cross-tool click.
+  const offered = chromeCounter();
+  offered.clickOn('[data-pf-offer]');
+  assert.equal(offered.counts()['product_offer_click:roofing-bid-calculator'], 1);
+  assert.equal(offered.counts()['cross_tool_click:roofing-bid-calculator'], undefined);
 
   // A click on neither -- the ordinary case, since most clicks on these pages
   // land on a number field.
@@ -3226,7 +3813,7 @@ test('every published page registers the worker and points at the manifest', asy
 
   const missing = [];
   for (const page of pages) {
-    const html = await fs.readFile(page, 'utf8');
+    const html = await readText(page);
     if (!/serviceWorker/.test(html) || !/rel="manifest"/.test(html)) {
       missing.push(path.relative(outDir, page));
     }
@@ -3240,7 +3827,7 @@ test('the worker and manifest resolve from a page at any depth', async () => {
 
   const broken = [];
   for (const page of pages) {
-    const html = await fs.readFile(page, 'utf8');
+    const html = await readText(page);
     const refs = [
       html.match(/register\('([^']+)'\)/)?.[1],
       html.match(/rel="manifest" href="([^"]+)"/)?.[1],
@@ -3248,11 +3835,7 @@ test('the worker and manifest resolve from a page at any depth', async () => {
     ].filter(Boolean);
     for (const ref of refs) {
       const target = path.resolve(path.dirname(page), ref);
-      try {
-        await fs.access(target);
-      } catch {
-        broken.push(`${path.relative(outDir, page)} -> ${ref}`);
-      }
+      if (!(await exists(target))) broken.push(`${path.relative(outDir, page)} -> ${ref}`);
     }
   }
   assert.deepEqual(broken, [], `unreachable offline assets: ${broken.slice(0, 5).join(', ')}`);
@@ -3275,9 +3858,18 @@ test('the cache name carries the build, so a deploy cannot serve a stale mix', a
   assert.match(sw, /key !== CACHE/);
 });
 
-// 'an identical build produces an identical cache name' lives in
-// build-determinism.test.mjs: it needs a second full build, and in its own
-// file that build runs beside this file's instead of after it.
+test('an identical build produces an identical cache name', async () => {
+  // Two builds of the same site: the shared one, in this process, and one in
+  // a child process, in different temp directories, both started together by
+  // site(). They share no module state, so equal names show the hash depends
+  // on neither build order, process nor output path.
+  const [a, b] = await Promise.all([site(), childSite()]);
+  assert.notEqual(a.outDir, b.outDir);
+  if (a.offline.cacheName !== b.cacheName) {
+    assert.fail(`the hash must not depend on build order or paths: ${a.offline.cacheName} vs ${b.cacheName}` +
+      (await editedDuringRun()));
+  }
+});
 
 test('the worker only ever touches same-origin GETs', async () => {
   const sw = await read('sw.js');
@@ -3293,7 +3885,7 @@ test('a navigation that fails with nothing cached lands on the offline page', as
   assert.match(sw, /caches\.match\(OFFLINE_PAGE\)/);
   const offlinePage = await read('offline.html');
   assert.match(offlinePage, /offline/i);
-  assert.ok(offlinePage.includes(BASE), 'it routes back to the hub');
+  assert.ok(linksUnder(offlinePage, BASE), 'it routes back to the hub');
 });
 
 test('the save-for-offline bundle covers every tool and only real files', async () => {
@@ -3361,12 +3953,23 @@ test("a category's offline bundle stays small enough to fetch on mobile data", a
   // not the uncompressed size on disk -- now per category, which is bounded
   // by how many tools share a niche rather than by the catalog's total size.
   const { outDir, offline } = await site();
+  // Each asset is gzipped once, however many bundles list it, and several at
+  // a time: zlib's async gzip runs on the libuv pool, so awaiting one file
+  // after another used one of its four threads (5.7 s of a warm run,
+  // docs/history/pages-test-perf-2026-11-30-off-thread-cards-and-gzip.md).
+  // The sizes summed are the same numbers as before.
+  const sizes = new Map();
+  const unique = [...new Set([...offline.shared, ...offline.categories.flatMap((c) => c.assets)])]
+    .filter((asset) => !asset.endsWith('/'));
+  await mapLimit(unique, 8, async (asset) => {
+    const buf = await fs.readFile(path.join(outDir, asset));
+    sizes.set(asset, (await gzip(buf, { level: 9 })).length);
+  });
   const gzipBytesOf = async (assets) => {
     let bytes = 0;
     for (const asset of assets) {
       if (asset.endsWith('/')) continue;
-      const buf = await fs.readFile(path.join(outDir, asset));
-      bytes += (await gzip(buf, { level: 9 })).length;
+      bytes += sizes.get(asset);
     }
     return bytes;
   };
@@ -3387,6 +3990,26 @@ test("a category's offline bundle stays small enough to fetch on mobile data", a
       `gzipped offline bundle for category ${category.id} is ${(bytes / 1e6).toFixed(1)} MB`,
     );
   }
+});
+
+test('the offline bundle leaves out Node-only eval/, build-*.mjs, *.test.mjs and server.mjs scripts, keeps browser modules', async () => {
+  assert.equal(isNodeOnlyScript('eval/nav-xsd-diff.mjs'), true);
+  assert.equal(isNodeOnlyScript('eval/sub/x.js'), true);
+  assert.equal(isNodeOnlyScript('build-nav-schema.mjs'), true);
+  assert.equal(isNodeOnlyScript('nav-xsd.mjs'), false);
+  assert.equal(isNodeOnlyScript('src/build-x.mjs'), false);
+  assert.equal(isNodeOnlyScript('builder.mjs'), false);
+  assert.equal(isNodeOnlyScript('eval/data.json'), false);
+  assert.equal(isNodeOnlyScript('audit.test.mjs'), true);
+  assert.equal(isNodeOnlyScript('test/sub.test.js'), true);
+  assert.equal(isNodeOnlyScript('latest.mjs'), false);
+  assert.equal(isNodeOnlyScript('server.mjs'), true);
+  assert.equal(isNodeOnlyScript('src/server.mjs'), false);
+  assert.equal(isNodeOnlyScript('observer.mjs'), false);
+  const { offline } = await site();
+  const all = offline.categories.flatMap((c) => c.assets);
+  assert.ok(!all.some((a) => /^[^/]+\/(eval\/.*|build-[^/]+)\.m?js$/.test(a) || /\.test\.m?js$/.test(a) || /^[^/]+\/server\.mjs$/.test(a)), 'a Node-only script is in an offline bundle');
+  assert.ok(all.includes('einvoice-preflight/hu-xsd.mjs'), 'a browser module went missing from the offline bundle');
 });
 
 test('the hub tells a visitor the real offline size per category, not a stale guess', async () => {
@@ -3476,8 +4099,9 @@ test('the offline offer is honest and gates nothing', async () => {
   assert.match(hub, /Nothing is uploaded either way/);
   // Still no request about a visit leaving the device: the worker fetches
   // pages, and the page fetches only its own search index.
-  assert.ok(!/XMLHttpRequest|sendBeacon/.test(hub));
-  assert.deepEqual([...hub.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]), ['SEARCH_INDEX']);
+  const code = pageCode(hub);
+  assert.ok(!/XMLHttpRequest|sendBeacon/.test(code));
+  assert.deepEqual([...code.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]), ['SEARCH_INDEX']);
 });
 
 test('the offline widget is hidden unless the browser can honour it', async () => {
@@ -3499,7 +4123,7 @@ test('the worker can be withdrawn from devices that already have it', async () =
     await fs.writeFile(path.join(outDir, file), '');
   }
   await addOfflineSupport({ outDir, base: BASE, surfaces: [], disableWorker: true });
-  const sw = await fs.readFile(path.join(outDir, 'sw.js'), 'utf8');
+  const sw = await readText(path.join(outDir, 'sw.js'));
 
   assert.match(sw, /registration\.unregister\(\)/);
   assert.match(sw, /caches\.delete/);
@@ -3520,19 +4144,39 @@ test('changing the worker itself changes the cache name', async () => {
   // no old cache is deleted, and every existing visitor keeps being served the
   // previous behaviour from cache indefinitely.
   //
-  // addOfflineSupport rewrites every page in place, so it runs on a copy of
-  // the shared build rather than on the build the other tests read.
+  // Only the name is under test, so it is computed by the same function
+  // addOfflineSupport calls, over the shared build, read-only. (This used to
+  // copy the whole site and rewrite the copy, about 33 s for one inequality.)
+  // The site is read twice, not three times: once by the name as the build
+  // computes it, once into `digests`, which the second and third names reuse.
+  // Two independent reads agreeing is the purity check; `again` agreeing with
+  // `edited` also pins the `digests` path to the one the build takes.
   const built = await site();
-  const outDir = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-version-'));
-  await fs.cp(built.outDir, outDir, { recursive: true });
-  const rebuilt = await addOfflineSupport({
-    outDir,
-    base: BASE,
-    surfaces: built.surfaces,
-    codeVersion: 'pretend the worker was edited',
-  });
-  assert.notEqual(rebuilt.cacheName, built.offline.cacheName);
-  await fs.rm(outDir, { recursive: true, force: true });
+  const digests = await offlineFileDigests(built.outDir);
+  const edited = await offlineCacheName(built.outDir, 'pretend the worker was edited');
+  const again = await offlineCacheName(built.outDir, 'pretend the worker was edited', digests);
+  const other = await offlineCacheName(built.outDir, 'pretend the worker was edited twice', digests);
+  assert.equal(edited, again, 'the cache name must be a pure function of the build');
+  assert.notEqual(edited, other);
+  assert.notEqual(edited, built.offline.cacheName);
+
+  // And addOfflineSupport really passes codeVersion through, on a tiny tree.
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-version-'));
+  try {
+    const names = [];
+    await fs.writeFile(path.join(dir, 'index.html'), '<!doctype html><title>x</title><body></body>');
+    for (const file of (await collectOfflineBundle(dir, [])).shared) {
+      await fs.mkdir(path.dirname(path.join(dir, file)), { recursive: true });
+      await fs.writeFile(path.join(dir, file), '');
+    }
+    for (const codeVersion of ['one', 'two']) {
+      await fs.writeFile(path.join(dir, 'index.html'), '<!doctype html><html><head></head><body>x</body></html>');
+      names.push((await addOfflineSupport({ outDir: dir, base: BASE, surfaces: [], codeVersion })).cacheName);
+    }
+    assert.notEqual(names[0], names[1]);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -3554,7 +4198,7 @@ test('no canonical tag names an origin other than the one the site was built wit
   const offenders = [];
 
   for (const file of (await walk(outDir)).filter((f) => f.endsWith('.html'))) {
-    const html = await fs.readFile(file, 'utf8');
+    const html = await readText(file);
     const canonical = /<link\b[^>]*\brel="canonical"[^>]*\bhref="([^"]+)"/i.exec(html);
     if (canonical && /^https?:/i.test(canonical[1]) && !canonical[1].startsWith(BASE)) {
       offenders.push(`${path.relative(outDir, file)} -> ${canonical[1]}`);
@@ -3574,7 +4218,7 @@ const everyToolPage = async () => {
   const out = [];
   for (const surface of surfaces) {
     for (const f of await htmlPagesUnder(path.join(outDir, surface.slug))) {
-      out.push({ rel: path.relative(outDir, f), html: await fs.readFile(f, 'utf8') });
+      out.push({ rel: path.relative(outDir, f), html: await readText(f) });
     }
   }
   return out;
@@ -3613,10 +4257,38 @@ test('each tool entry page carries breadcrumb structured data', async () => {
       .find((b) => b['@type'] === 'BreadcrumbList');
     assert.ok(crumb, `${surface.slug} has no BreadcrumbList`);
     assert.equal(crumb.itemListElement[0].item, BASE, 'the first crumb is the hub');
-    assert.match(crumb.itemListElement[1].item, new RegExp(`^${BASE}c/[a-z0-9-]+/$`), 'the second crumb is the category shelf');
+    // Fiction sits under Stories, with its shelf's short name (stories.mjs).
+    const shelf = Object.hasOwn(STORY_VENTURES, surface.slug) ? STORY_VENTURES[surface.slug] : null;
+    if (shelf) assert.equal(crumb.itemListElement[1].item, `${BASE}${STORIES_PATH}`, 'a story shelf sits under Stories');
+    else assert.match(crumb.itemListElement[1].item, new RegExp(`^${BASE}c/[a-z0-9-]+/$`), 'the second crumb is the category shelf');
     assert.equal(crumb.itemListElement.at(-1).item, `${BASE}${surface.slug}/`);
-    assert.equal(crumb.itemListElement.at(-1).name, surface.title);
+    assert.equal(crumb.itemListElement.at(-1).name, shelf ?? toolName(html, surface.title));
   }
+});
+
+test('footer related links and the embed offer use the tool name the trail shows', async () => {
+  // Until 2026-11-15 the trail used `toolName` but the "More free tools" links
+  // and the embed iframe's title used the search `<title>`, so a link read
+  // "Wall Framing Takeoff — free, private, in your browser".
+  const { surfaces } = await site();
+  const nameOf = new Map();
+  for (const surface of surfaces) nameOf.set(surface.slug, toolName(await read(surface.slug, 'index.html'), surface.title));
+  const text = (v) => v.replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" })[e]);
+  const wrong = [];
+  let links = 0;
+  for (const surface of surfaces) {
+    const html = await read(surface.slug, 'index.html');
+    const foot = /<aside class="pf-chrome pf-chrome-foot"[\s\S]*?<\/aside>/.exec(html)?.[0] ?? '';
+    for (const [, slug, label] of foot.matchAll(/<li><a href="[^"]*" data-pf-to="([^"]+)">([^<]*)<\/a><\/li>/g)) {
+      if (!nameOf.has(slug)) continue;
+      links += 1;
+      if (text(label) !== nameOf.get(slug)) wrong.push(`${surface.slug} -> ${slug}: ${label}`);
+    }
+    const embed = /data-pf-embed-title="([^"]*)"/.exec(html)?.[1];
+    if (embed !== undefined && text(embed) !== nameOf.get(surface.slug)) wrong.push(`${surface.slug} embed: ${embed}`);
+  }
+  assert.ok(links > 0, 'fixture assumption: some footer links to other tools');
+  assert.deepEqual(wrong, []);
 });
 
 test('every tool page declares the breadcrumb trail it shows', async () => {
@@ -3632,10 +4304,10 @@ test('every tool page declares the breadcrumb trail it shows', async () => {
     const crumb = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
       .map((m) => { try { return JSON.parse(m[1]); } catch { return null; } })
       .find((b) => b?.['@type'] === 'BreadcrumbList');
-    const visible = /class="pfs-crumbs"[^>]*>([\s\S]*?)<\/span><\/nav>/.exec(html);
+    const visible = /class="pfs-crumbs(?: [^"]*)?"[^>]*>([\s\S]*?)<\/span><\/nav>/.exec(html);
     if (!crumb || !visible) { mismatched.push(`${rel}: ${crumb ? 'no visible trail' : 'no BreadcrumbList'}`); continue; }
     const labels = [...visible[1].matchAll(/<(?:a|span aria-current="page")[^>]*>([^<]*)</g)].map((m) =>
-      m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
+      m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
     // A venture that wrote its own trail keeps it; only the build's must match.
     if (crumb.itemListElement[0].name !== 'Maris Stella Labs') continue;
     const names = crumb.itemListElement.map((i) => i.name);
@@ -3665,10 +4337,22 @@ test('chrome takes its theme from the host page, not the operating system', asyn
   // (`VENTURE_CHROME_CSS`), light by default and dark only where pf-site.js
   // measured the host page's background as dark; and the logo square's
   // fallback gradient, a 20px mark rather than text or a band. Everything else
-  // the chrome draws still takes its colours from the page.
+  // the chrome draws still takes its colours from the page. The floating voice
+  // button (assistant.mjs, `ASSISTANT_VOICE_CSS`) is the third: it sets both
+  // its fill and its ink (white on #1f4e8c, 8.3:1), so no host palette reaches it.
+  // The capped result card's scroll hint (sticky-fit.mjs, `STICKY_FIT_CSS`) names
+  // #000 only inside a mask gradient, where a colour is read for its alpha and
+  // never painted. The shared jump row (jump-row.mjs, `JUMP_ROW_CSS`) takes every
+  // colour from the page's --jump-* properties or its text colour; only its
+  // filled main pill names a fallback pair, fill and ink together (white on
+  // #1f4e8c, 8.3:1), for the same reason as the voice button.
   assert.ok(style.includes(VENTURE_CHROME_CSS), 'the venture header carries the site palette');
+  assert.ok(style.includes(ASSISTANT_VOICE_CSS), 'the voice button carries its own palette');
+  assert.ok(style.includes(STICKY_FIT_CSS), 'the scroll hint rides in the chrome stylesheet');
+  assert.ok(!/(?:^|[;{])\s*(?:color|background(?:-color)?|border(?:-color)?|fill|stroke)\s*:/m.test(STICKY_FIT_CSS),
+    'the scroll hint paints nothing: it only masks');
   assert.match(VENTURE_CHROME_CSS, /\[data-pfs-theme="dark"\]/, 'dark only on a measured dark host');
-  const rest = style.replace(VENTURE_CHROME_CSS, '').replace(/\.pf-chrome-top \.pfs-mark\{[^}]*\}/, '');
+  const rest = style.replace(VENTURE_CHROME_CSS, '').replace(ASSISTANT_VOICE_CSS, '').replace(STICKY_FIT_CSS, '').replace(/\.pf-chrome-top \.pfs-mark\{[^}]*\}/, '').replace(/\.pf-jump a\.pf-jump-main\{[^}]*\}/, '');
   assert.ok(!/#[0-9a-f]{3,8}\b/i.test(rest),
     `the chrome must not hard-code a colour: ${rest.match(/#[0-9a-f]{3,8}\b/i)?.[0]}`);
   assert.match(style, /color:inherit/, 'text colour comes from the page');
@@ -3792,7 +4476,7 @@ test('every number input on the built site carries an inputmode', async () => {
   const missing = [];
   for (const surface of surfaces) {
     for (const page of await htmlPagesUnder(path.join(outDir, surface.slug))) {
-      const markup = await fs.readFile(page, 'utf8');
+      const markup = await readText(page);
       for (const tag of markup.match(/<input\b[^>]*>/gi) ?? []) {
         if (!/\btype\s*=\s*["']?number\b/i.test(tag)) continue;
         inputs += 1;
@@ -3860,7 +4544,7 @@ test('the saved-bids script is one file the whole site loads, not 234 copies', a
   const pages = (await walk(outDir)).filter((f) => f.endsWith('.html') && !f.endsWith('offline.html'));
   let tagged = 0;
   for (const file of pages) {
-    const html = await fs.readFile(file, 'utf8');
+    const html = await readText(file);
     if (!html.includes('data-pf-jobs-root')) continue;
     tagged += 1;
 
@@ -3916,7 +4600,7 @@ test('every stylesheet and script this build injects is one file, at the right d
 
     let carrying = 0;
     for (const file of pages) {
-      const html = await fs.readFile(file, 'utf8');
+      const html = await readText(file);
       const rel = path.relative(outDir, file);
       if (rel === 'index.html' || rel === '404.html') continue; // the hub is its own document
       // The chrome's own markup, not the bare word: the changelog quotes commit
@@ -3938,7 +4622,7 @@ test('every stylesheet and script this build injects is one file, at the right d
   // And the copies they replaced are gone. A page carrying both would pay for
   // the bytes twice and, for the scripts, run the feature twice.
   for (const file of pages) {
-    const html = await fs.readFile(file, 'utf8');
+    const html = await readText(file);
     const rel = path.relative(outDir, file);
     if (rel === 'index.html' || rel === '404.html') continue;
     assert.ok(!html.includes('<style id="pf-chrome-style">'), `${rel} still inlines the chrome CSS`);
@@ -3968,7 +4652,10 @@ test('the injected chrome never dims text it did not choose the colour of', asyn
   // have gone quiet the moment the block moved, and passed on every page.
   const style = await read('pf-chrome.css');
   assert.ok(/\.pf-chrome-foot/.test(style), 'pf-chrome.css is not the chrome stylesheet');
-  assert.ok(!/opacity\s*:/.test(style),
+  // Except the voice button, which owns both its colours: its opacity is the
+  // fade to 0 as it steps aside on scroll, not a tint of host text.
+  assert.ok(style.includes(ASSISTANT_VOICE_CSS));
+  assert.ok(!/opacity\s*:/.test(style.replace(ASSISTANT_VOICE_CSS, '')),
     'the chrome sets an opacity on text whose colour comes from the host page, ' +
     'so its contrast depends on a palette it cannot see');
 });
@@ -3998,7 +4685,7 @@ test('the hub names its quietest ink rather than tinting it', async () => {
 
 test('a sideways-scrolling box is given keyboard access, and only when it scrolls', async () => {
   const { outDir } = await site();
-  const pass = await fs.readFile(path.join(outDir, 'pf-site.js'), 'utf8');
+  const pass = await readText(path.join(outDir, 'pf-site.js'));
 
   // Measured, not asserted statically: whether a box overflows depends on the
   // viewport and on how long the numbers rendered, so a `tabindex="0"` in the
@@ -4010,8 +4697,16 @@ test('a sideways-scrolling box is given keyboard access, and only when it scroll
 
   // `role="region"` on a <table> replaces its table semantics, so a screen
   // reader stops announcing rows and columns. The tab stop is the whole fix.
-  assert.ok(!/setAttribute\('role'/.test(pass),
+  // The one role writer allowed is the phone-card labeller (stack-labels.mjs),
+  // which puts table/row/cell roles back where `display:block` drops them, and
+  // only where the venture set none.
+  assert.ok(!/['"]region['"]/.test(pass),
     'the pass overrides the role of the box it makes focusable');
+  const roleWriters = pass.match(/setAttribute\('role'[^)]*\)/g) || [];
+  assert.deepEqual(roleWriters, ["setAttribute('role',role)"],
+    'only the phone-card labeller may set a role, and only through stackRole');
+  assert.match(pass, /stackRole=function\(el,role\)\{if\(!el\.hasAttribute\('role'\)\)/,
+    'the labeller must never replace a role the page set');
 
   // The pass is one file now, so what each page has to carry is the tag that
   // loads it. A page that lost the tag loses keyboard access to every wide
@@ -4019,7 +4714,7 @@ test('a sideways-scrolling box is given keyboard access, and only when it scroll
   const pages = (await walk(outDir)).filter((f) => f.endsWith('.html') && !f.endsWith('offline.html'));
   let carrying = 0;
   for (const file of pages) {
-    const html = await fs.readFile(file, 'utf8');
+    const html = await readText(file);
     if (/<script src="[^"]*pf-site\.js"/.test(html)) carrying += 1;
   }
   assert.ok(carrying > 200, `only ${carrying} pages carry the keyboard-scroll pass`);
@@ -4030,7 +4725,7 @@ test('no published page hides a link inside a panel that sets no link colour', a
   const pages = (await walk(outDir)).filter((f) => f.endsWith('.html'));
   const offenders = [];
   for (const file of pages) {
-    const html = await fs.readFile(file, 'utf8');
+    const html = await readText(file);
     // The shape that produced 1.1:1 links: a result panel painting its own dark
     // fill, with no colour for the anchors inside it, so they fall back to the
     // browser default blue on a near-black background.
@@ -4127,7 +4822,7 @@ test('every category gets a landing page at its own URL', async () => {
     const file = path.join(outDir, categoryPagePath(category.id), 'index.html');
     assert.ok(await exists(file), `${category.id} has no landing page`);
 
-    const html = await fs.readFile(file, 'utf8');
+    const html = await readText(file);
     // Every tool in the category, and only tools in the category.
     const linked = new Set([...html.matchAll(/data-tool="([^"]+)"/g)].map((m) => m[1]));
     assert.deepEqual(
@@ -4199,7 +4894,7 @@ test('every tool points at a share card of its own, and that card exists', async
   for (const surface of surfaces) {
     const entry = path.join(outDir, surface.slug, 'index.html');
     if (!(await exists(entry))) continue;
-    const html = await fs.readFile(entry, 'utf8');
+    const html = await readText(entry);
     const expected = `${BASE}${toolCardFileFor(surface.slug)}`;
     // A venture that names its own picture (shed-designer's render) keeps it,
     // as injectDiscoveryTags intends; it must be on this site and exist.
@@ -4266,7 +4961,7 @@ test("a deep page inside a tool shares the tool's card, not the site's", async (
       (f) => f.endsWith('.html') && path.relative(outDir, f) !== path.join(surface.slug, 'index.html'),
     );
     if (!deep) continue;
-    const html = await fs.readFile(deep, 'utf8');
+    const html = await readText(deep);
     assert.ok(
       html.includes(`<meta property="og:image" content="${BASE}${toolCardFileFor(surface.slug)}">`),
       `${path.relative(outDir, deep)} does not point at its tool's card`,
@@ -4279,7 +4974,7 @@ test("a deep page inside a tool shares the tool's card, not the site's", async (
 test("a tool page's card alt text names the tool, not just the site", async () => {
   const { outDir, surfaces } = await site();
   const surface = surfaces.find((s) => s.slug === 'ebay-fee-calculator') ?? surfaces[0];
-  const html = await fs.readFile(path.join(outDir, surface.slug, 'index.html'), 'utf8');
+  const html = await readText(path.join(outDir, surface.slug, 'index.html'));
   const alt = html.match(/<meta property="og:image:alt" content="([^"]+)">/);
   assert.ok(alt, `${surface.slug} has no og:image:alt`);
   // The card really does carry these words now, so the alt describing them is
@@ -4290,8 +4985,8 @@ test("a tool page's card alt text names the tool, not just the site", async () =
 
 test('the hub keeps the site-wide card, and About gets its own rather than a category one', async () => {
   const { outDir } = await site();
-  const hub = await fs.readFile(path.join(outDir, 'index.html'), 'utf8');
-  const about = await fs.readFile(path.join(outDir, 'about', 'index.html'), 'utf8');
+  const hub = await readText(path.join(outDir, 'index.html'));
+  const about = await readText(path.join(outDir, 'about', 'index.html'));
   assert.ok(hub.includes(`<meta property="og:image" content="${BASE}${SOCIAL_CARD_FILE}">`));
   // About belongs to no category, so `share.mjs` draws it a card of its own.
   assert.ok(about.includes(`<meta property="og:image" content="${BASE}about/share-card.png">`));
@@ -4347,11 +5042,11 @@ test('surfaceExternalFetchHosts catches a browser-level third-party request an H
     `<!doctype html><html><head>
       <link rel="canonical" href="https://example.test/site/should-not-count/">
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">
-      <script src="https://cdn.example.com/widget.js"></script>
+      <script src="https://cdn.widgetvendor.net/widget.js"></script>
     </head><body></body></html>`,
   );
   const hosts = await surfaceExternalFetchHosts(dir);
-  assert.deepEqual(hosts, ['cdn.example.com', 'fonts.googleapis.com']);
+  assert.deepEqual(hosts, ['cdn.widgetvendor.net', 'fonts.googleapis.com']);
 });
 
 test('surfaceExternalFetchHosts ignores an HTML file with no off-origin request', async () => {
@@ -4466,6 +5161,33 @@ test('surfaceExternalFetchHosts does not report an un-resolved template placehol
   assert.deepEqual(await surfaceExternalFetchHosts(dir), []);
 });
 
+test('surfaceExternalFetchHosts drops parsing bases, reserved test names and XML namespaces, and keeps a local model', async () => {
+  // Six tool pages said "what you type here also goes to x" because their
+  // self-hosted server parses its path with `new URL(req.url, "http://x")`;
+  // llm-spend-guard said "proxy.local" for the same reason. None of these is a
+  // request a visitor's browser makes.
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pf-fetch-scan-reserved-'));
+  await fs.writeFile(
+    path.join(dir, 'server.mjs'),
+    `const url = new URL(req.url, "http://x");
+    const base = new URL(req.url, 'http://proxy.local');
+    const hook = "https://hook.example/in"; const t = "https://s.test/a";
+    const bad = "https://receiver.invalid/"; const ex = "https://www.example.com/";
+    const ns = "http://www.w3.org/2000/svg";
+    const ollama = "http://localhost:11434/api/chat";
+    const real = "https://api.resend.com/emails";
+    await fetch(real);`,
+  );
+  assert.deepEqual(await surfaceExternalFetchHosts(dir), ['api.resend.com', 'localhost:11434']);
+});
+
+test('isPlaceholderHost keeps real hosts that only look like the reserved names', () => {
+  for (const url of ['https://examples.com/', 'https://example.co.uk/', 'https://www.w3.org/TR/', 'http://127.0.0.1:8080/', 'https://my.testing.org/'])
+    assert.equal(isPlaceholderHost(url), false, url);
+  for (const url of ['http://x', 'https://evil.example', 'https://a.test', 'http://foo.localhost', 'https://example.org/', 'http://www.w3.org/1999/xlink'])
+    assert.equal(isPlaceholderHost(url), true, url);
+});
+
 test('a category holding a documented external-call exception says so, not "nothing you type is uploaded" unconditionally', async () => {
   // A category's "nothing you type is uploaded" line is a privacy claim, not
   // decoration -- and it is false for a category that files a tool like
@@ -4491,7 +5213,7 @@ test('a category holding a documented external-call exception says so, not "noth
       // (privacyClaimParts); the line itself then counts them.
       const [, folded] = html.match(/<\/p>\s*<details class="count-exceptions">[\s\S]*?<p>([\s\S]*?)<\/p><\/details>/) ?? [];
       if (exceptions.length > 3) {
-        assert.ok(count.includes(`except on the ${exceptions.length} lookup tools listed below`), `${category.id}: "${count}"`);
+        assert.ok(count.includes(`except on the ${exceptions.length} ${EXCEPTION_NOUN} listed below`), `${category.id}: "${count}"`);
         assert.ok(folded, `${category.id} counts ${exceptions.length} exceptions but lists none under the count line`);
       }
       const named = exceptions.length > 3 ? folded : count;
@@ -4506,9 +5228,39 @@ test('a category holding a documented external-call exception says so, not "noth
     } else {
       assert.equal(
         count,
-        `${items.length} free tool${items.length === 1 ? '' : 's'} · no account · nothing you type is uploaded`,
+        `${items.length} tool${items.length === 1 ? '' : 's'} · free, no account · nothing you type is uploaded`,
         `${category.id} holds no exception, so its count line should make the unconditional claim`,
       );
+    }
+  }
+});
+
+test('the shared footer counts the external-call exceptions and folds their names, so its Privacy paragraph stays short', async () => {
+  // Inlined, the ~50 tool names and ~40 hosts made the footer's Privacy
+  // paragraph 499 words (1,742 px on a 390 px phone) on every page that
+  // carries it, and called every one of them "a live public API as its whole
+  // job", which most are not. polish-2026-11-14-footer-fold.md.
+  const { surfaces } = await site();
+  const exceptions = externalCallExceptions(surfaces);
+  assert.ok(exceptions.length > 1, 'expected several externalCallExceptions entries to exercise this test');
+  for (const page of [['index.html'], ['about', 'index.html']]) {
+    const html = await read(...page);
+    const footer = html.slice(html.lastIndexOf('<footer'));
+    // Since 2026-11-25 the section is "Privacy and terms": a summary paragraph
+    // linking the legal pages, then the exceptions paragraph.
+    const section = footer.slice(footer.indexOf('<h2>Privacy and terms</h2>'));
+    const privacy = [...section.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1]).find((p) => p.includes('Except on'));
+    assert.ok(privacy, `${page.join('/')}: no Privacy paragraph in the footer`);
+    const words = privacy.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    assert.ok(words < 260, `${page.join('/')}: footer Privacy paragraph is ${words} words`);
+    assert.ok(privacy.includes(`Except on ${exceptions.length} ${EXCEPTION_NOUN}`), `${page.join('/')}: the paragraph must still count the exceptions`);
+    assert.doesNotMatch(privacy, /whole job/);
+    const [, folded] = footer.match(/<details class="pfs-exceptions">([\s\S]*?)<\/details>/) ?? [];
+    assert.ok(folded, `${page.join('/')}: the exception list is not in the footer`);
+    for (const x of exceptions) {
+      const name = toolProseName(x.title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      assert.ok(folded.includes(name), `${page.join('/')}: footer list omits ${name}`);
+      for (const h of x.hosts) assert.ok(folded.includes(h), `${page.join('/')}: footer list omits host ${h}`);
     }
   }
 });
@@ -4523,12 +5275,29 @@ test('a tool or category with a documented external-call exception gets the exce
   const exceptions = externalCallExceptions(surfaces);
   assert.ok(exceptions.length > 0, 'expected at least one externalCallExceptions entry to exercise this test');
 
-  for (const ex of exceptions) {
+  // Every expected card is drawn up front on a pool of worker threads, by the
+  // same share-worker.mjs the build draws with, then compared in the same
+  // order as before. Drawn one by one on this thread they took 9 to 13 s
+  // while three cores sat idle
+  // (docs/history/pages-test-perf-2026-11-30-off-thread-cards-and-gzip.md).
+  const toolOptions = exceptions.map((ex) => {
     const surface = surfaces.find((s) => s.slug === ex.slug);
     const options = toolCardOptions(surface, { baseUrl: BASE });
     assert.equal(options.footer, CARD_FOOTER_EXCEPTION);
-    const withExceptionFooter = renderCard(options);
-    const withDefaultFooter = renderCard({ ...options, footer: CARD_FOOTER });
+    return { surface, options };
+  });
+  const categories = groupByCategory(surfaces).map(({ category, items }) => {
+    const expectedFooter = externalCallExceptions(items).length ? CARD_FOOTER_EXCEPTION : CARD_FOOTER;
+    return { category, options: categoryCardOptions(category, { footer: expectedFooter, baseUrl: BASE }) };
+  });
+  const drawn = await renderCardsOnWorkers([
+    ...toolOptions.flatMap(({ options }) => [options, { ...options, footer: CARD_FOOTER }]),
+    ...categories.map(({ options }) => options),
+  ]);
+
+  for (const [i, { surface }] of toolOptions.entries()) {
+    const withExceptionFooter = drawn[2 * i];
+    const withDefaultFooter = drawn[2 * i + 1];
     const actual = await fs.readFile(path.join(outDir, toolCardFileFor(surface.slug)));
     assert.ok(
       actual.equals(withExceptionFooter),
@@ -4540,9 +5309,8 @@ test('a tool or category with a documented external-call exception gets the exce
     );
   }
 
-  for (const { category, items } of groupByCategory(surfaces)) {
-    const expectedFooter = externalCallExceptions(items).length ? CARD_FOOTER_EXCEPTION : CARD_FOOTER;
-    const expected = renderCard(categoryCardOptions(category, { footer: expectedFooter, baseUrl: BASE }));
+  for (const [i, { category }] of categories.entries()) {
+    const expected = drawn[2 * toolOptions.length + i];
     const actual = await fs.readFile(path.join(outDir, socialCardFileFor(category.id)));
     assert.ok(actual.equals(expected), `${category.id}'s share card footer does not match its exceptions`);
   }
@@ -4550,7 +5318,7 @@ test('a tool or category with a documented external-call exception gets the exce
 
 test('the manifest description matches whether the site has a documented external-call exception', async () => {
   const { outDir, surfaces } = await site();
-  const manifest = JSON.parse(await fs.readFile(path.join(outDir, 'manifest.webmanifest'), 'utf8'));
+  const manifest = JSON.parse(await readText(path.join(outDir, 'manifest.webmanifest')));
   if (externalCallExceptions(surfaces).length) {
     assert.ok(
       !manifest.description.includes('nothing you type is uploaded'),
@@ -4565,7 +5333,7 @@ test('the hub links every category page, and the sitemap lists them', async () =
   const { outDir, surfaces } = await site();
   const ids = groupByCategory(surfaces).map(({ category }) => category.id);
 
-  const hub = await fs.readFile(path.join(outDir, 'index.html'), 'utf8');
+  const hub = await readText(path.join(outDir, 'index.html'));
   for (const id of ids) {
     assert.ok(hub.includes(`data-category="${id}"`), `the hub does not link ${id}`);
   }
@@ -4577,6 +5345,31 @@ test('the hub links every category page, and the sitemap lists them', async () =
       `${id} is in no sitemap, so it is built and never found`,
     );
   }
+});
+
+test('llms.txt leads with the company, its products and industries, and puts the free tools after', () => {
+  const surfaces = [{ slug: 'a-tool', title: 'A tool', description: 'Does a thing.' }];
+  const llms = renderLlmsTxt(surfaces, BASE);
+  const quote = llms.split('\n').find((line) => line.startsWith('> '));
+  assert.match(quote, /one owner with AI agents/);
+  for (const p of LIVE_PRODUCTS) {
+    assert.ok(quote.includes(p.name), `the summary names live product ${p.name}`);
+    assert.ok(llms.includes(`- [${p.name}](${BASE}${p.path}): `), `${p.name} is linked under Products`);
+  }
+  for (const p of OPEN_FREE) {
+    assert.ok(quote.includes(p.name), `the summary names open product ${p.name}`);
+    assert.ok(llms.includes(`- [${p.name}](${p.url}): `), `${p.name} is linked under Products`);
+    assert.match(p.summary, /not on sale yet/, `${p.name}: says paid plans are not on sale`);
+  }
+  const full = renderLlmsTxt(surfaces, BASE, [], [], { full: true });
+  for (const [name] of IN_DEVELOPMENT) {
+    assert.ok(llms.includes(name), `${name} is named as in development`);
+    assert.ok(full.includes(`- **${name}**`), `${name} is described in llms-full.txt`);
+    assert.ok(!llms.includes(`[${name}](`), `${name} is in development and must not be linked as if live`);
+  }
+  const at = (h) => llms.indexOf(h);
+  assert.ok(at('## Products') > 0 && at('## Products') < at('## Free tools'), 'products come before the free tools');
+  assert.ok(at('## Free tools') < at(`](${BASE}a-tool/)`), 'the tools sit under the free-tools heading');
 });
 
 test('llms.txt links a product\'s own LLM docs only when it ships them', () => {
@@ -4624,10 +5417,17 @@ test('the About page ships, carries the disclaimer, and states the real catalogu
   const about = await read('about', 'index.html');
 
   assert.match(about, /no warranty/i, 'About must carry the liability disclaimer like every page');
-  assert.match(about, new RegExp(`${surfaces.length} free calculators`));
+  // The company voice: who runs it, what is live, what is not yet.
+  assert.match(about, /one owner and a team of AI agents/);
+  for (const p of LIVE_PRODUCTS) assert.ok(about.includes(`href="${BASE}${p.path}"`), `About links live product ${p.name}`);
+  for (const [name] of IN_DEVELOPMENT) assert.ok(about.includes(`<strong>${name}</strong>`), `About lists ${name} as in development`);
+  for (const p of OPEN_FREE) assert.ok(about.includes(`href="${p.url.replace(/&/g, '&amp;')}"`), `About links open product ${p.name}`);
+  assert.match(about, /Open on a free plan/);
+  assert.match(about, /None of them takes payment or sign-ups yet/);
+  assert.match(about, new RegExp(`${formatCount(surfaces.length)} free calculators`));
   // The copy-paste boilerplate: its numbers come from `surfaces`, so they
   // cannot drift from the catalogue the way hand-written blurbs do.
-  assert.match(about, new RegExp(`${surfaces.length} free, private calculators`));
+  assert.match(about, new RegExp(`${formatCount(surfaces.length)} free, private calculators`));
   assert.ok(
     about.includes(`<link rel="canonical" href="${BASE}about/">`),
     'About needs its own canonical, not the hub\'s',
@@ -4643,11 +5443,11 @@ test('the About page lede states the device-privacy claim honestly, with any doc
   const about = await read('about', 'index.html');
   const [, ledeOnly] = about.match(/<p class="lede">([^<]+)<\/p>/) ?? [];
   assert.ok(ledeOnly, 'About page has no .lede paragraph to check');
-  // The lede itself stays short; the named exceptions sit directly under it,
-  // in the hero, in a disclosure the lede points at. Both are read together:
-  // the claim and its exceptions must still be in the first thing a visitor sees.
-  const [, disclosure = ''] = about.match(/<details class="exceptions">([\s\S]*?)<\/details>/) ?? [];
-  const lede = `${ledeOnly} ${disclosure}`;
+  // The lede itself stays short and says the exceptions are "listed below";
+  // they are named once, in the list under the privacy panel. Both are read
+  // together: the claim and every exception it carves out.
+  const [, listing = ''] = about.match(/<h3 id="outside-services">[\s\S]*?<ul class="callers">([\s\S]*?)<\/ul>/) ?? [];
+  const lede = `${ledeOnly} ${listing}`;
 
   const exceptions = externalCallExceptions(surfaces);
   assert.ok(!lede.includes('nothing you type into them is uploaded anywhere'), 'lede still makes the old unconditional claim');
@@ -4697,11 +5497,31 @@ test('the About page privacy panel counts its exceptions instead of assuming one
       !about.includes('one documented exception'),
       `About page has ${exceptions.length} exceptions but still says "one documented exception" somewhere`,
     );
-    assert.match(
-      about,
-      /Besides the live API calls .+ make, above, the/,
-      'plural exceptions need "calls ... make", not the singular "call ... makes"',
-    );
+  }
+});
+
+test('the About page names each external-call exception once, in one list, not in every sentence', async () => {
+  // Regression target: the 54 exception names were spliced into four sentences
+  // (three panel lines and the press kit's facts) and a hero disclosure, which
+  // made the phone page 19,771 px, half of it the same list of links.
+  const { surfaces } = await site();
+  const about = await read('about', 'index.html');
+  const exceptions = externalCallExceptions(surfaces);
+  if (!exceptions.length) return;
+  const [main] = about.match(/<main class="prose">[\s\S]*?<\/main>/);
+  assert.match(main, /<h3 id="outside-services">/);
+  const [, list] = main.match(/<ul class="callers">([\s\S]*?)<\/ul>/) ?? [];
+  assert.ok(list, 'no list of the exceptions under the privacy panel');
+  assert.equal((list.match(/<li>/g) ?? []).length, exceptions.length);
+  for (const x of exceptions) {
+    const href = `href="../${x.slug}/"`;
+    const times = main.split(href).length - 1;
+    const most = exceptions.length > 3 ? 1 : 4;
+    assert.ok(times >= 1 && times <= most, `${x.slug} is linked ${times} times in About's main column (want 1 to ${most})`);
+  }
+  if (exceptions.length > 3) {
+    assert.ok(!/<details class="exceptions">/.test(about), 'the hero repeats the list the panel already shows');
+    assert.ok((main.match(/href="#outside-services"/g) ?? []).length >= 3, 'the panel lines should point at the list');
   }
 });
 
@@ -4718,14 +5538,14 @@ test('the About page is reachable from the hub, the categories and every tool pa
   // The shared chrome is what puts the link on all 164 tool pages; without it
   // the privacy statement is unreachable from the pages that collect input.
   const tool = surfaces[0].slug;
-  const toolHtml = await fs.readFile(path.join(outDir, tool, 'index.html'), 'utf8');
+  const toolHtml = await readText(path.join(outDir, tool, 'index.html'));
   assert.match(toolHtml, /href="\.\.\/about\/"/, `${tool} links About from its chrome footer`);
 });
 
 test('every link the About page makes resolves', async () => {
   const { outDir } = await site();
   const file = path.join(outDir, 'about', 'index.html');
-  const html = await fs.readFile(file, 'utf8');
+  const html = await readText(file);
   const hrefs = [...html.matchAll(/href="([^"#]+)"/g)]
     .map((m) => m[1])
     .filter((href) => !/^(https?:|mailto:|data:)/.test(href))
@@ -4755,14 +5575,14 @@ test('the About page documents the embed feature that #2561 shipped, not just th
   const about = await read('about', 'index.html');
 
   assert.match(about, /Embedding a tool on your own page/);
-  assert.match(about, new RegExp(`Every one of the ${surfaces.length} tools here can be framed`));
+  assert.match(about, new RegExp(`Every one of the ${formatCount(surfaces.length)} tools here can be framed`));
   // The illustrated snippet uses the real query param and default height the
   // shipped feature uses, not numbers written by hand that could drift from it.
   assert.match(about, new RegExp(`\\?${EMBED_QUERY_PARAM}=1`));
   assert.match(about, new RegExp(`min-height:${DEFAULT_EMBED_HEIGHT}px`));
 });
 
-test('the hub sitemap holds the hub, the Tools index, the categories, About, Ask, custom development and its request pages, /compare/, /research/, Stories, updates, the changelog, the work queue and /guides/, and nothing else', () => {
+test('the hub sitemap holds the hub, the product pages, the Tools index, the categories, About, Ask, custom development, /hardware/, the request pages, /compare/, /research/, Stories, updates, the changelog, the work queue and /guides/, and nothing else', () => {
   const xml = renderHubSitemap(BASE, ['marketplace', 'trades']);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   // About, the comparison index and the guides index are hub-level pages
@@ -4770,12 +5590,23 @@ test('the hub sitemap holds the hub, the Tools index, the categories, About, Ask
   // any of them.
   assert.deepEqual(locs, [
     BASE,
+    // The product pages (products.mjs): /products/, /industries/ and each industry.
+    ...productSitemapPaths().map((p) => `${BASE}${p}`),
     `${BASE}c/`,
     `${BASE}c/marketplace/`,
     `${BASE}c/trades/`,
     `${BASE}about/`,
+    // The legal pages (legal-pages.mjs), hub-level like About.
+    `${BASE}privacy/`,
+    `${BASE}terms/`,
+    `${BASE}cookies/`,
+    `${BASE}refunds/`,
+    `${BASE}pricing/`,
     `${BASE}ask/`,
     `${BASE}custom-development/`,
+    // The construction industry landing page (industry-construction.mjs).
+    `${BASE}industries/construction/`,
+    `${BASE}hardware/`,
     // Each request's own page, one per entry in portfolio/requests/requests.json.
     ...loadRequests().map((r) => `${BASE}custom-development/${r.id}/`),
     `${BASE}${COMPARE_PATH}`,
@@ -4818,9 +5649,21 @@ test('tools whose audience browses a section are filed in it', async () => {
     // Whatnot livestream payout is the same marketplace-seller job; slug starts
     // with the storefront name the marketplace rule now catches.
     'whatnot-seller-payout': ['marketplace', null],
-    'notary-trip-quote': ['services', null],
-    'booth-rent-vs-commission': ['services', null],
-    'translator-project-quote': ['services', null],
+    'notary-trip-quote': ['services', 'services-other'],
+    'booth-rent-vs-commission': ['services', 'services-other'],
+    'translator-project-quote': ['services', 'services-other'],
+    // Parked under "Marketplace seller tools" from 2026-10-11 while `services`
+    // and `backoffice` were near their offline-bundle ceiling; the breadcrumb
+    // on a driving school's page read "Marketplace seller tools" (polish,
+    // 2026-11-17). Each is back in the section its reader browses.
+    'driving-school-profit-calculator': ['services', 'services-other'],
+    'barbershop-chair-profit-calculator': ['services', 'services-other'],
+    'axe-throwing-bar-profit-calculator': ['services', 'services-other'],
+    'tournament-pairing-manager': ['services', 'services-other'],
+    'bail-bond-agency-exposure-calculator': ['services', 'services-other'],
+    'commercial-lease-abstract-reader': ['backoffice', null],
+    'severance-package-calculator': ['backoffice', null],
+    'payment-processor-fee-comparison-calculator': ['backoffice', null],
   };
 
   for (const [slug, [category, subcategory]] of Object.entries(placements)) {
@@ -4828,6 +5671,20 @@ test('tools whose audience browses a section are filed in it', async () => {
     const sub = subcategoryFor(slug);
     assert.equal(sub ? sub.id : null, subcategory, `${slug} is in the wrong sub-group`);
   }
+});
+
+test('no shop, studio or salon profit calculator is filed as a marketplace seller tool', async () => {
+  // The marketplace section is for people selling through someone else's
+  // storefront. A bench, chair or studio business prices its own time; filing
+  // one there to dodge a bundle ceiling put "Marketplace seller tools" in the
+  // breadcrumb of eleven local-service pages until 2026-11-17. Raise the
+  // ceiling or split the section instead.
+  const { surfaces } = await site();
+  const misfiled = surfaces
+    .map((s) => s.slug)
+    .filter((slug) => /-(shop|studio|chair|school|salon|bar)-(service-)?profit-calculator$/.test(slug))
+    .filter((slug) => categoryFor(slug).id === 'marketplace');
+  assert.deepEqual(misfiled, []);
 });
 
 test('the catch-all holds only what no section claims', async () => {
@@ -4909,7 +5766,7 @@ test('the catch-all holds only what no section claims', async () => {
   // came out coherent — which is the behaviour the paragraph above asks for,
   // arrived at independently three times.
   assert.ok(
-    more.items.length <= 5,
+    more.items.length <= CATCH_ALL_MAX,
     `the catch-all has grown to ${more.items.length} tools — time for another category`,
   );
 });
@@ -4929,32 +5786,25 @@ test('no link to a published venture is repaired out to the private repository',
   // shopify-fee-calculator, quote-margin-check, and one
   // invoice-payment-terms-calculator page.
   //
-  // Asserted over the whole built site rather than over those seven, so the
-  // same mistake cannot return through a venture nobody was watching.
-  const { surfaces, outDir } = await site();
+  // Asserted over every repair the build made rather than over those seven,
+  // so the same mistake cannot return through a venture nobody was watching.
+  // It reads the build's own list (`repairs`), not a grep of the built HTML:
+  // once SOURCE_URL_PREFIX named the repository by its current name
+  // (2026-11-19), the grep also matched the hand-written "source" links in
+  // posts and tool pages, which are not repairs.
+  const { outDir, surfaces, repairs } = await site();
   const published = new Set(surfaces.map((s) => s.slug));
   const offenders = [];
 
-  for (const file of await listFiles(outDir)) {
-    if (!file.endsWith('.html')) continue;
-    const html = await fs.readFile(file, 'utf8');
-    for (const [, target] of html.matchAll(
-      new RegExp(`${SOURCE_URL_PREFIX.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}ventures/([^"'\\s>]+)`, 'g'),
-    )) {
-      const [slug, ...rest] = target.split('/');
-      if (!published.has(slug)) continue;
-      // A link into a published venture is only legitimate when it names a file
-      // that venture does not publish -- its README or LICENCE, say.
-      const asPublished = path.join(outDir, slug, ...rest);
-      const candidates = rest.length ? [asPublished] : [path.join(outDir, slug, 'index.html')];
-      for (const candidate of candidates) {
-        try {
-          await fs.access(candidate);
-          offenders.push(`${path.relative(outDir, file)} -> ventures/${target}`);
-        } catch { /* genuinely unpublished: the repair is correct */ }
-      }
-    }
+  for (const { file, repoPath } of repairs) {
+    const m = /^ventures\/([^/]+)(?:\/(.*))?$/.exec(repoPath || '');
+    if (!m || !published.has(m[1])) continue;
+    // A link into a published venture is only legitimate when it names a file
+    // that venture does not publish -- its README or LICENCE, say.
+    const candidate = m[2] ? path.join(outDir, m[1], ...m[2].split('/')) : path.join(outDir, m[1], 'index.html');
+    if (existsSync(candidate) && !statSync(candidate).isDirectory()) offenders.push(`${file} -> ${repoPath}`);
   }
+  assert.ok(repairs.every((r) => r.to), 'every repair records where it sent the link');
 
   assert.deepEqual(offenders, [], `links sent off-site to a private repo: ${offenders.slice(0, 8).join(', ')}`);
 });
@@ -4976,7 +5826,7 @@ test('every DOWNLOADABLE_CLI_FILES entry is published, and no page still links o
 
       for (const file of await listFiles(path.join(outDir, slug))) {
         if (!file.endsWith('.html')) continue;
-        const html = await fs.readFile(file, 'utf8');
+        const html = await readText(file);
         assert.ok(
           !html.includes(`${SOURCE_URL_PREFIX}ventures/${slug}/${name}`),
           `${path.relative(outDir, file)} still links ${name} off-site to the private repo`,
@@ -5087,7 +5937,7 @@ test('the venture tree still has comparison pages, and every one names a product
   assert.ok(entries.length > 100, `only ${entries.length} comparison pages discovered`);
   for (const entry of entries) {
     const surface = surfaces.find((s) => s.slug === entry.slug);
-    const html = await fs.readFile(path.join(surface.sourceDir, entry.file), 'utf8');
+    const html = await readText(path.join(surface.sourceDir, entry.file));
     // Normalised on both sides — see `comparisonText`. `entry.subject` has
     // already had its entities decoded, so `html.includes` was asking the page
     // to carry the heading a second time in raw form.
@@ -5170,6 +6020,11 @@ test('isGuidePage lists the pages beside a tool and nothing already indexed else
   assert.ok(!isGuidePage('sitemap.xml'));
   // ...but a page that merely starts with the letters is not a comparison.
   assert.ok(isGuidePage('vsat-link-budget.html'));
+  // A builder's sample site is a fictional community's page, not a guide.
+  assert.ok(!isGuidePage('demo/abbey/about.html'));
+  assert.ok(!isGuidePage('demos/sisters/shop.html'));
+  // ...but a guide whose name merely contains the word stays.
+  assert.ok(isGuidePage('demo-day-pricing.html'));
 });
 
 test('guidePageMeta takes a guide’s label from the page’s own words, or drops it', () => {
@@ -5204,6 +6059,12 @@ test('discoverGuides reads what shipped, and groupGuidesByCategory puts the deep
   await fs.mkdir(path.join(outDir, 'deck-bid-calculator'), { recursive: true });
   await fs.writeFile(path.join(outDir, 'deck-bid-calculator', 'index.html'), page('Tool', 'x'));
   await fs.writeFile(path.join(outDir, 'deck-bid-calculator', 'c.html'), page('C question', 'See.'));
+  // Fiction and video shelves publish pages too, and none is a guide: the
+  // index promises how a price is built, from calculators.
+  for (const slug of ['hearth-and-horizon', 'catholic-shorts']) {
+    await fs.mkdir(path.join(outDir, slug), { recursive: true });
+    await fs.writeFile(path.join(outDir, slug, 'a-story.html'), page('A story', 'Once.'));
+  }
   // A tool with no guide page contributes no empty block.
   await fs.mkdir(path.join(outDir, 'shop-rate-calculator'), { recursive: true });
   await fs.writeFile(path.join(outDir, 'shop-rate-calculator', 'index.html'), page('Tool', 'x'));
@@ -5212,6 +6073,8 @@ test('discoverGuides reads what shipped, and groupGuidesByCategory puts the deep
     { slug: 'deck-bid-calculator', title: 'Deck Bid Calculator', description: 'Decks.' },
     { slug: 'ebay-fee-calculator', title: 'eBay Fee Calculator', description: 'Fees.' },
     { slug: 'shop-rate-calculator', title: 'Shop Rate Calculator', description: 'Rates.' },
+    { slug: 'hearth-and-horizon', title: 'Hearth & Horizon', description: 'Stories.' },
+    { slug: 'catholic-shorts', title: 'Catholic Shorts', description: 'Videos.' },
     // A surface with no directory in the artifact must not throw.
     { slug: 'never-published', title: 'Never Published', description: '' },
   ];
@@ -5223,7 +6086,7 @@ test('discoverGuides reads what shipped, and groupGuidesByCategory puts the deep
       ['deck-bid-calculator', ['c.html']],
       ['ebay-fee-calculator', ['a.html', 'b.html']],
     ],
-    'entry pages, comparison pages and guide-less tools are all excluded',
+    'entry pages, comparison pages, story shelves and guide-less tools are all excluded',
   );
   assert.equal(groups[1].items[0].label, 'A question');
   assert.equal(groups[1].items[0].description, 'Ay.');
@@ -5254,7 +6117,7 @@ test('the built tree still has guide pages, and every label is text its own page
   assert.ok(groups.length > 0, 'no guide pages discovered in the first six ventures');
   for (const group of groups) {
     for (const item of group.items) {
-      const html = await fs.readFile(path.join(outDir, group.slug, item.file), 'utf8');
+      const html = await readText(path.join(outDir, group.slug, item.file));
       assert.ok(
         decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').includes(item.label),
         `"${item.label}" is not text ${group.slug}/${item.file} contains`,
@@ -5309,6 +6172,43 @@ test('renderGuidesPage links every guide, disclaims, and counts itself honestly'
   assert.ok(!/href="https?:\/\/fonts\./.test(html));
   // The index says only what the pages it links already say.
   assert.ok(html.includes('adds no'), 'the index must say it adds nothing of its own');
+});
+
+test('guides page sizes each off-screen tool block from its own text, never short', () => {
+  const card = (label, description = '') => ({ slug: 'ebay-fee-calculator', file: `${label.length}.html`, label, title: label, description });
+  // One line of everything at the narrowest width: h3 20 + 3, note 16 + 10,
+  // one card 26 + 21.81 + 5 + 20.42, then the 1.2% and 4 px margin.
+  const one = guideBlockHeights('Fees', [card('A question', 'Short.')]);
+  assert.equal(one.length, GUIDE_COLUMNS.length);
+  assert.equal(one[0], Math.ceil((20 + 3 + 16 + 10 + 26 + 21.81 + 5 + 20.42) * 1.012 + 4));
+  // A longer description takes more lines, so more height, and more at a
+  // narrow width than a wide one.
+  const long = guideBlockHeights('Fees', [card('A question', 'x'.repeat(130))]);
+  assert.ok(long[0] > one[0]);
+  assert.ok(long[0] > long[long.length - 1]);
+  // Two columns: a row is as tall as its tallest card, plus one 10 px gap per
+  // extra row, so four cards in two columns are two rows, not four.
+  const four = [card('a'), card('b', 'x'.repeat(130)), card('c'), card('d')];
+  const at = GUIDE_COLUMNS.findIndex((c) => c.columns === 2);
+  const h = guideBlockHeights('Fees', four)[at];
+  const tall = 26 + 21.81 + 5 + 4 * 20.42;
+  assert.equal(h, Math.ceil((20 + 3 + 16 + 10 + tall + (26 + 21.81) + 10) * 1.012 + 4));
+  assert.equal(guideBlockStyle('Fees', [card('A question', 'Short.')]).split(';').length, GUIDE_COLUMNS.length);
+
+  const groups = [{
+    slug: 'ebay-fee-calculator', title: 'eBay Fee Calculator', description: 'Fees.',
+    category: categoryFor('ebay-fee-calculator'),
+    items: ['a', 'b', 'c', 'd'].map((f) => ({ ...card(`${f} question`, 'Short.'), file: `${f}.html` })),
+  }];
+  const html = renderGuidesPage({ groups, surfaces: [{ slug: 'ebay-fee-calculator', title: 'eBay Fee Calculator' }], categoryGroups: [], baseUrl: 'https://example.test/' });
+  assert.ok(html.includes(`<div class="tool" style="${guideBlockStyle(groups[0].title, groups[0].items)}">`));
+  // One media rule per width step, each reading its own property.
+  for (const [i, c] of GUIDE_COLUMNS.entries()) {
+    if (i) assert.ok(html.includes(`@media (min-width: ${c.minWidth}px) { .tool { contain-intrinsic-size: auto var(--h${i + 1}, 400px); } }`));
+  }
+  // Skipped rendering, never hidden content: every card is still in the HTML.
+  assert.match(html, /\.tool \{ content-visibility: auto;/);
+  for (const f of ['a', 'b', 'c', 'd']) assert.ok(html.includes(`href="../ebay-fee-calculator/${f}.html"`));
 });
 
 test('renderGuidesPage names an external-call exception by its prose name, not its raw tagline', () => {
@@ -5464,109 +6364,14 @@ test('the hub sitemap lists every product page the build writes', () => {
   assert.ok(xml.includes('<loc>https://example.test/compare/housecall-pro/</loc>'));
 });
 
-test('the built site publishes /compare/, links it, and lists it in the sitemap', async () => {
-  const out = await fs.mkdtemp(path.join(os.tmpdir(), 'compare-'));
-  const ventures = path.join(out, 'ventures');
-  const mk = async (slug, files) => {
-    await fs.mkdir(path.join(ventures, slug), { recursive: true });
-    for (const [name, body] of Object.entries(files)) {
-      await fs.writeFile(path.join(ventures, slug, name), body);
-    }
-  };
-  const page = (title, body) =>
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>` +
-    `<meta name="description" content="A free calculator that does arithmetic in your browser."></head>` +
-    `<body>${body}<p>No warranty: this is an estimate, not advice.</p></body></html>`;
-  await mk('alpha-calculator', {
-    'index.html': page('Alpha Calculator', '<h1>Alpha Calculator</h1>'),
-    'vs-jobber.html': page('This calculator vs. Jobber', '<h1>This calculator vs. Jobber</h1>'),
-  });
-  await mk('beta-calculator', {
-    'index.html': page('Beta Calculator', '<h1>Beta Calculator</h1>'),
-    'vs-jobber.html': page('This calculator vs. Jobber', '<h1>This calculator vs. Jobber</h1>'),
-  });
-
-  const result = await buildSite({
-    venturesDir: ventures,
-    outDir: path.join(out, 'dist'),
-    baseUrl: 'https://example.test/',
-    log: () => {},
-    disableWorker: true,
-  });
-  assert.equal(result.comparisons.length, 1, 'both tools compare with one product');
-  assert.equal(result.comparisons[0].subject, 'Jobber');
-
-  const compare = await fs.readFile(path.join(out, 'dist', COMPARE_PATH, 'index.html'), 'utf8');
-  assert.ok(compare.includes('href="../alpha-calculator/vs-jobber.html"'));
-  assert.ok(compare.includes('href="../beta-calculator/vs-jobber.html"'));
-
-  const hub = await fs.readFile(path.join(out, 'dist', 'index.html'), 'utf8');
-  assert.ok(hub.includes(`href="${COMPARE_PATH}"`), 'the hub must link /compare/');
-
-  const hubSitemap = await fs.readFile(path.join(out, 'dist', 'sitemap-hub.xml'), 'utf8');
-  assert.ok(hubSitemap.includes(`<loc>https://example.test/${COMPARE_PATH}</loc>`));
-
-  const llms = await fs.readFile(path.join(out, 'dist', 'llms.txt'), 'utf8');
-  assert.ok(llms.includes(`https://example.test/${COMPARE_PATH}`), 'llms.txt must name /compare/');
-
-  await fs.rm(out, { recursive: true, force: true });
-});
-
-test('the built site publishes /guides/, links it, and lists it in the sitemap', async () => {
-  // The end-to-end half of the guides index: the three places a page has to
-  // appear before anyone reaches it — a link a visitor can click, a sitemap
-  // entry a crawler follows, and an llms.txt line an assistant reads. Before
-  // this page existed the guide pages had none of the three, only their own
-  // tool's entry page.
-  const out = await fs.mkdtemp(path.join(os.tmpdir(), 'guides-'));
-  const ventures = path.join(out, 'ventures');
-  const mk = async (slug, files) => {
-    await fs.mkdir(path.join(ventures, slug), { recursive: true });
-    for (const [name, body] of Object.entries(files)) {
-      await fs.writeFile(path.join(ventures, slug, name), body);
-    }
-  };
-  const page = (title, body) =>
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>` +
-    `<meta name="description" content="A free calculator that does arithmetic in your browser."></head>` +
-    `<body>${body}<p>No warranty: this is an estimate, not advice.</p></body></html>`;
-  await mk('alpha-calculator', {
-    'index.html': page(
-      'Alpha Calculator',
-      '<h1>Alpha Calculator</h1><a href="how-much-to-charge.html">How much to charge</a>',
-    ),
-    'how-much-to-charge.html': page('How much to charge', '<h1>How much to charge</h1>'),
-    // A comparison page belongs to /compare/, not here.
-    'vs-jobber.html': page('This calculator vs. Jobber', '<h1>This calculator vs. Jobber</h1>'),
-  });
-
-  const dist = path.join(out, 'dist');
-  await buildSite({
-    venturesDir: ventures,
-    outDir: dist,
-    baseUrl: 'https://example.test/',
-    log: () => {},
-    disableWorker: true,
-  });
-
-  const guides = await fs.readFile(path.join(dist, GUIDES_PATH, 'index.html'), 'utf8');
-  assert.ok(guides.includes('href="../alpha-calculator/how-much-to-charge.html"'));
-  assert.ok(guides.includes('How much to charge'), 'the page’s own heading is the entry');
-  assert.ok(
-    !guides.includes('vs-jobber.html'),
-    'a comparison page has /compare/ and must not be listed twice',
-  );
-
-  const hub = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
-  assert.ok(hub.includes(`href="${GUIDES_PATH}"`), 'the hub must link /guides/');
-
-  const hubSitemap = await fs.readFile(path.join(dist, 'sitemap-hub.xml'), 'utf8');
-  assert.ok(hubSitemap.includes(`<loc>https://example.test/${GUIDES_PATH}</loc>`));
-
-  const llms = await fs.readFile(path.join(dist, 'llms.txt'), 'utf8');
-  assert.ok(llms.includes(`https://example.test/${GUIDES_PATH}`), 'llms.txt must name /guides/');
-
-  await fs.rm(out, { recursive: true, force: true });
+after(async () => {
+  // The shared build is about 1.6 GB; left behind, every run of this file
+  // filled the session's fixed disk allowance by that much
+  // (docs/history/pages-test-perf-2026-11-18-temp-dirs-and-one-read.md).
+  if (built) {
+    const outDir = await built.then((r) => r.outDir, () => null);
+    if (outDir) await fs.rm(outDir, { recursive: true, force: true });
+  }
 });
 
 // The hub pages are where a stranger from a search query lands first, and until
@@ -5727,30 +6532,75 @@ test('copyTree drops dot-directory tool caches but keeps .well-known', async () 
   );
 });
 
+// A local build published git-ignored files CI's fresh checkout never has
+// (ids-model-check's fetched eval/corpus, csshound's cargo target/), and
+// check.mjs failed on their types locally only: four sessions, 2026-11-16/17.
+test('parseLocalOnly keeps root ventures/ build-output rules and drops the rest', () => {
+  const out = [
+    'ventures/ids-model-check/.gitignore:1:eval/corpus/\tventures/ids-model-check/eval/corpus/',
+    'ventures/csshound/.gitignore:1:/target\tventures/csshound/target/',
+    '.gitignore:70:ventures/einvoice-preflight/browser/\tventures/einvoice-preflight/browser/',
+    '.gitignore:2:__pycache__/\tventures/x/__pycache__/',
+  ].join('\n');
+  assert.deepEqual([...parseLocalOnly(out, '/r')].sort(), [
+    '/r/ventures/csshound/target',
+    '/r/ventures/ids-model-check/eval/corpus',
+    '/r/ventures/x/__pycache__',
+  ]);
+});
+
+test('copyTree leaves out git-ignored local-only paths, and localOnlyPaths finds them', async (t) => {
+  const repo = await fs.mkdtemp(path.join(os.tmpdir(), 'localonly-'));
+  const git = (...args) => promisify(execFile)('git', args, { cwd: repo });
+  try { await git('init', '-q'); } catch { t.skip('git unavailable'); return; }
+  const v = path.join(repo, 'ventures', 'tool');
+  await fs.mkdir(path.join(v, 'eval', 'corpus'), { recursive: true });
+  await fs.writeFile(path.join(repo, '.gitignore'), 'ventures/tool/built/\n');
+  await fs.writeFile(path.join(v, '.gitignore'), 'eval/corpus/\nlocal.html\n');
+  await fs.writeFile(path.join(v, 'index.html'), '<!doctype html><p>tool</p>');
+  await fs.writeFile(path.join(v, 'local.html'), '<!doctype html><p>mine</p>');
+  await fs.writeFile(path.join(v, 'eval', 'corpus', 'a.html'), '<!doctype html><p>fetched</p>');
+  await fs.mkdir(path.join(v, 'built'));
+  await fs.writeFile(path.join(v, 'built', 'app.js'), 'export {};');
+  await fs.writeFile(path.join(v, 'new.html'), '<!doctype html><p>untracked, not ignored</p>');
+
+  const skip = localOnlyPaths(path.join(repo, 'ventures'));
+  assert.deepEqual([...skip].map((p) => path.relative(repo, p)).sort(),
+    ['ventures/tool/eval/corpus', 'ventures/tool/local.html']);
+
+  const to = await fs.mkdtemp(path.join(os.tmpdir(), 'localonly-out-'));
+  const copied = (await copyTree(v, to, 'https://example.test/', skip)).map((f) => path.relative(to, f)).sort();
+  assert.deepEqual(copied.filter((f) => f !== '.gitignore'), ['built/app.js', 'index.html', 'new.html']);
+
+  process.env.PAGES_KEEP_IGNORED = '1';
+  try { assert.equal(localOnlyPaths(path.join(repo, 'ventures')).size, 0); }
+  finally { delete process.env.PAGES_KEEP_IGNORED; }
+  assert.equal(localOnlyPaths(os.tmpdir()).size, 0, 'outside a git tree nothing is skipped');
+});
+
 // P019: the home page is a home for everything, not a calculator list. These
 // pin the sections, so the framing cannot drift back one venture at a time.
-test('the hub is a home for everything: apps, CLIs, research and self-deploy have their own place', () => {
+test('the hub is a finder first, and the catalogue, apps, CLIs and research are one link away', () => {
   const surfaces = [
     { slug: 'ebay-fee-calculator', title: 'eBay fee calculator', description: 'Fees.', kind: 'browser' },
     { slug: 'dunning-engine', title: 'Dunning engine', description: 'Failed-payment recovery.', kind: 'app' },
     { slug: 'pinned-actions-check', title: 'Pinned actions check', description: 'CI check.', kind: 'cli' },
   ];
   const hub = renderHub(surfaces, 'https://example.test/', { researchCount: 461 });
-  assert.match(hub, /<dl class="stats" id="overview">/);
-  assert.match(hub, /<dt>Browser tools<\/dt><dd><a href="c\/">1<\/a>/);
-  assert.match(hub, /<dt>Self-hostable apps<\/dt><dd><a href="c\/apps\/">1<\/a>/);
-  assert.match(hub, /<dt>Command-line tools<\/dt><dd><a href="c\/cli\/">1<\/a>/);
-  assert.match(hub, /<dt>Research projects<\/dt><dd><a href="research\/">461<\/a>/);
-  // A front door, in order: what it is and the search over everything, then
-  // the browse grid by job and by type, then research and self-deploy.
   const at = (re) => hub.search(re);
-  assert.ok(at(/<h1>/) < at(/id="q"/), 'the search sits in the hero');
-  assert.ok(at(/id="q"/) < at(/id="browse"/));
-  assert.ok(at(/id="browse"/) < at(/id="types"/));
-  assert.ok(at(/id="types"/) < at(/id="research"/));
-  assert.match(hub, /href="c\/apps\/" data-category="apps"[\s\S]*Dunning engine/);
-  assert.match(hub, /href="c\/cli\/" data-category="cli"[\s\S]*Pinned actions check/);
-  assert.match(hub, /href="deploy\/"/);
+  // Owner, 2026-11-25: a sales funnel, not a catalogue. Business, then problem, then product.
+  assert.ok(at(/<h1>/) < at(/id="find"/), 'the finder sits in the hero');
+  assert.ok(at(/id="find"/) < at(/id="products"/));
+  assert.ok(at(/id="products"/) < at(/id="free-tools"/));
+  assert.ok(at(/id="free-tools"/) < at(/id="q"/), 'search is for the free tools, below the products');
+  assert.match(hub, /href="c\/"/);
+  // Standalone research paused on 2026-11-25: one quiet link to the archive.
+  assert.match(hub, /href="research\/">Research archive</);
+  // Gone from the front door: catalogue tiles, stats, and self-deploy (retired 2026-11-24).
+  assert.doesNotMatch(hub, /id="overview"|id="types"|id="featured"|class="marquee"/);
+  const more = hub.slice(hub.indexOf('id="more"'));
+  assert.match(more, /href="about\/"/);
+  assert.doesNotMatch(more.slice(0, more.indexOf('</section>')), /href="deploy\//);
   assert.ok(!/<h1>[^<]*Calculators/.test(hub), 'the headline names more than calculators');
   // The site header, with no second top bar.
   assert.equal(hub.match(/<nav\b[^>]*aria-label="Site"/g).length, 1);
@@ -5808,17 +6658,151 @@ test('clampMetaDescription cuts at a word with an ellipsis when no sentence fits
 
 // Ranking by page count alone put a day-count adder with ten explainer pages
 // at the front of the featured row (2026-10-21). Flagships lead it now.
-test('the featured row leads with the flagships, then fills by page count', () => {
-  const surfaces = [
-    { slug: 'state-residency-day-counter', title: 'State residency day counter', description: 'Days.', kind: 'browser', pageCount: 11 },
-    { slug: 'changepoint-detector', title: 'Changepoint detector', description: 'PELT.', kind: 'browser', pageCount: 2 },
-    { slug: 'einvoice-preflight', title: 'E-invoice preflight', description: 'EN 16931.', kind: 'browser', pageCount: 19 },
-  ];
-  const featuredRow = (hub) => hub.slice(hub.indexOf('id="featured"')).match(/data-tool="([^"]+)"/g).map((m) => m.slice(11, -1));
-  const hub = renderHub(surfaces, 'https://example.test/', { flagships: ['changepoint-detector', 'einvoice-preflight', 'not-a-surface'] });
-  const row = featuredRow(hub);
-  assert.deepEqual(row.slice(0, 2), ['changepoint-detector', 'einvoice-preflight']);
-  assert.equal(new Set(row).size, row.length, 'no tool twice');
-  assert.ok(row.includes('state-residency-day-counter'), 'room left is filled by page count');
+// The hub's featured row left on 2026-11-25 with the rest of the catalogue
+// (the front door is a business -> problem -> product finder now).
+test('the flagships file parses', () => {
   assert.ok(flagshipSlugs().includes('changepoint-detector'), 'the real file parses');
+});
+
+test('catalogue llms.txt carries a source date line only when given a date', async () => {
+  const { surfaces } = await site();
+  assert.match(renderLlmsTxt(surfaces, BASE, [], [], { updated: '2026-11-04T10:00:00Z' }), /Source last changed: 2026-11-04/);
+  assert.doesNotMatch(renderLlmsTxt(surfaces, BASE), /Source last changed/);
+});
+
+test('copyTree rewrites the placeholder in .ics files, even across a folded line', async () => {
+  const src = await fs.mkdtemp(path.join(os.tmpdir(), 'ics-src-'));
+  const dst = await fs.mkdtemp(path.join(os.tmpdir(), 'ics-dst-'));
+  await fs.writeFile(path.join(src, 'cal.ics'),
+    'BEGIN:VCALENDAR\r\nURL:https://example.inv\r\n alid/tool/page.html\r\nEND:VCALENDAR\r\n');
+  await copyTree(src, dst, 'https://real.test/');
+  const out = await readText(path.join(dst, 'cal.ics'));
+  assert.match(out, /URL:https:\/\/real\.test\/tool\/page\.html/);
+  assert.ok(!out.includes('example.invalid'));
+});
+
+/**
+ * Runs the shared chrome file's scroll pass against a stub page and returns the
+ * elements it asked getComputedStyle about and the ones it gave a tab stop.
+ *
+ * Why it is executed, not read: the 2026-11-11 change made the sweep ask only
+ * the elements a stylesheet rule (or a style attribute) could make scroll,
+ * with the full sweep as the fallback. Both halves are behaviour a string
+ * match cannot see: that a cross-origin sheet other than Google Fonts' falls
+ * back, and that the sweep runs after a frame, not inside DOMContentLoaded.
+ */
+function scrollPass({ sheets, elements, matches = (sel) => elements.filter((e) => sel.split(',').some((s) => e.matches.includes(s.trim()))) }) {
+  const asked = [];
+  const frames = [];
+  const timers = [];
+  const el = (e) => Object.assign(e, {
+    attrs: {},
+    hasAttribute(k) { return k in this.attrs; },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    removeAttribute(k) { delete this.attrs[k]; },
+  });
+  elements.forEach(el);
+  const document = {
+    readyState: 'complete',
+    styleSheets: sheets,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: () => {},
+    getElementsByTagName: () => [],
+    head: { appendChild() {} },
+    body: {
+      getElementsByTagName: () => elements,
+      querySelectorAll: (sel) => matches(sel),
+      appendChild() {},
+    },
+  };
+  new Function('navigator', 'localStorage', 'document', 'addEventListener', 'getComputedStyle', 'requestAnimationFrame', 'setTimeout',
+    renderChromeModule())(
+    {}, { getItem: () => null, setItem() {} }, document, () => {},
+    (e) => { asked.push(e.id); return { overflowX: e.overflowX || 'visible', display: e.display, backgroundColor: e.bg }; },
+    (fn) => frames.push(fn), (fn) => timers.push(fn),
+  );
+  const flush = () => { while (frames.length || timers.length) { (frames.shift() || timers.shift())(); } };
+  return { asked, frames, flush, stops: () => elements.filter((e) => e.attrs.tabindex === '0').map((e) => e.id) };
+}
+
+const rule = (selectorText, overflowX = '') => ({ selectorText, style: { overflowX, getPropertyValue: () => '' } });
+const wide = (id, extra = {}) => ({ id, scrollWidth: 900, clientWidth: 300, ...extra });
+
+test('the scroll pass asks only the elements a rule could make scroll, and after a frame', () => {
+  const elements = [
+    wide('scroller', { overflowX: 'auto', matches: ['.table-wrap'] }),
+    wide('plain', { matches: ['p'] }),
+    wide('inline', { overflowX: 'scroll', matches: ['[style*="overflow"]'] }),
+    { id: 'fits', overflowX: 'auto', scrollWidth: 300, clientWidth: 300, matches: ['.table-wrap'] },
+  ];
+  const page = scrollPass({
+    sheets: [
+      { href: 'https://fonts.googleapis.com/css2?family=x', get cssRules() { throw new Error('SecurityError'); } },
+      { href: null, cssRules: [rule('p'), { cssRules: [rule('.table-wrap', 'auto')] }] },
+    ],
+    elements,
+  });
+  assert.deepEqual(page.asked, [], 'nothing is measured inside the event that asked for it');
+  // Two frames: this pass's, and the sticky-card fit's (sticky-fit.mjs), which
+  // shares pf-site.js and also waits for the paint. Neither measures before it.
+  assert.equal(page.frames.length, 2, 'it waits for the next frame');
+  page.flush();
+  assert.deepEqual(page.asked.sort(), ['fits', 'inline', 'scroller'],
+    'a <p> no overflow rule names is never asked; a rule inside @media is');
+  assert.deepEqual(page.stops().sort(), ['inline', 'scroller'], 'only a box that really scrolls gets a tab stop');
+});
+
+/**
+ * A wide table in our own scrolling box, for the row-name pin
+ * (docs/reports/polish-2026-11-19-pinned-row-names.md).
+ */
+function pinBox(id, { firstWidth = 80, tableDisplay = 'table', rowDisplay = 'table-row', rowSpan = 1, boxBg = 'rgba(0, 0, 0, 0)' } = {}) {
+  const cell = (w, extra = {}) => ({ colSpan: 1, rowSpan: 1, offsetWidth: w, ...extra });
+  const rows = [0, 1, 2].map((r) => ({ id: `${id}-row`, display: rowDisplay, cells: [cell(firstWidth, r === 1 ? { rowSpan } : {}), cell(120), cell(120)] }));
+  const props = {};
+  const box = wide(id, {
+    className: 'pf-table-scroll', overflowX: 'auto', matches: ['.pf-table-scroll'], nodeType: 1, bg: boxBg,
+    style: { getPropertyValue: (k) => props[k] || '', setProperty: (k, v) => { props[k] = v; } },
+    parentElement: { id: `${id}-card`, nodeType: 1, bg: 'rgb(250, 248, 240)', parentElement: null },
+  });
+  const table = { id: `${id}-table`, tagName: 'TABLE', nodeType: 1, display: tableDisplay, rows, parentElement: box };
+  box.firstElementChild = table;
+  box.children = [table];
+  box.props = props;
+  return box;
+}
+
+test('a scrolling table keeps its row names in view, with the background it sits on', () => {
+  const elements = [
+    pinBox('ok'),
+    pinBox('widefirst', { firstWidth: 200 }),
+    pinBox('cards', { tableDisplay: 'block', rowDisplay: 'block' }),
+    pinBox('rowspan', { rowSpan: 2 }),
+  ];
+  const page = scrollPass({ sheets: [{ href: null, cssRules: [rule('.pf-table-scroll', 'auto')] }], elements });
+  page.flush();
+  assert.deepEqual(page.stops().sort(), ['cards', 'ok', 'rowspan', 'widefirst'], 'every scrolling box still gets its tab stop');
+  assert.deepEqual(elements.filter((e) => 'data-pf-pin' in e.attrs).map((e) => e.id), ['ok'],
+    'not when the first column is over half the box, a venture lays rows out as cards, or a cell spans rows');
+  assert.equal(elements[0].props['--pf-pin-bg'], 'rgb(250, 248, 240)', 'a transparent box is skipped for the card it sits in');
+});
+
+test('the scroll pass sweeps every element when a stylesheet hides its rules', () => {
+  const elements = [wide('a', { overflowX: 'auto', matches: [] }), wide('b', { matches: [] })];
+  const page = scrollPass({
+    sheets: [{ href: 'https://cdn.example/x.css', get cssRules() { throw new Error('SecurityError'); } }],
+    elements,
+  });
+  page.flush();
+  assert.deepEqual(page.asked, ['a', 'b'], 'a cross-origin sheet that is not Google Fonts could hold an overflow rule');
+  assert.deepEqual(page.stops(), ['a']);
+
+  const bad = scrollPass({
+    sheets: [{ href: null, cssRules: [rule('pre::-webkit-scrollbar', 'auto')] }],
+    elements,
+    matches: () => { throw new Error('SyntaxError'); },
+  });
+  bad.flush();
+  assert.deepEqual(bad.asked, ['a', 'b'], 'a selector querySelectorAll rejects falls back too');
 });

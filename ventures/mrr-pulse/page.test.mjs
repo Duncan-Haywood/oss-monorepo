@@ -87,13 +87,36 @@ test("forecast table prints every scenario and escapes labels", () => {
 import { concentrationCard } from "./page.mjs";
 test("concentration card prints shares and escapes nothing dynamic but numbers", () => {
   assert.equal(concentrationCard(null), "");
-  const html = concentrationCard({ subscriptions: 4, top1: 0.5, top5: 1, top10: 1, top: [0.5, 0.3], risk: "high" });
+  const html = concentrationCard({ customers: 4, top1: 0.5, top5: 1, top10: 1, top: [0.5, 0.3], risk: "high" });
   assert.match(html, /50\.0%/);
   assert.match(html, /high<\/span> risk/);
+  assert.match(html, /Across 4 paying customers/);
 });
 
 test("footer links rev-rec and trial-converter", () => {
   const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
   assert.match(html, /href="\.\.\/rev-rec\/"/);
   assert.match(html, /href="\.\.\/trial-converter\/"/);
+});
+
+test("dashboard labels NRR as monthly and the quick ratio includes reactivation; clone command names this repo", async () => {
+  const { renderDashboard } = await import("./page.mjs");
+  const summary = { mrr: 1000, arr: 12000, customers: 1, arpa: 1000, netNew: 0, month: "2026-11", growthPct: null,
+    rates: { nrr: 1, logoChurn: 0, quickRatio: 1, basis: "2026-10" } };
+  const html = renderDashboard({ company: "X", summary, months: [], currency: "usd", lastSyncAt: null, skipped: 0 });
+  assert.match(html, /Net revenue retention \(monthly\)/);
+  assert.match(html, /\(new\+expansion\+reactivation\) ÷ \(churn\+contraction\)/);
+  assert.match(page("index.html"), /git clone https:\/\/github\.com\/Duncan-Haywood\/oss-monorepo /);
+  assert.doesNotMatch(page("index.html"), /fp-monorepo/);
+});
+
+test("the browser demo labels NRR as a monthly figure, like the dashboard (re-audit 2026-11-21)", () => {
+  assert.match(page("index.html"), /"Net revenue retention \(monthly\) " \+ r\.basis/);
+});
+
+test("the dashboard says when tiered items are left out of MRR (re-audit 2026-11-21)", async () => {
+  const { renderDashboard } = await import("./page.mjs");
+  const summary = { month: "2026-11", mrr: 1000, arr: 12000, customers: 1, arpa: 1000, netNew: 0, growthPct: null, rates: { nrr: 1, logoChurn: 0, quickRatio: null, basis: "2026-10" } };
+  assert.match(renderDashboard({ company: "X", summary, months: [], currency: "usd", lastSyncAt: null, skipped: 0, uncounted: 2 }), /2 live subscription item\(s\) use tiered prices and are not in MRR/);
+  assert.doesNotMatch(renderDashboard({ company: "X", summary, months: [], currency: "usd", lastSyncAt: null, skipped: 0 }), /tiered prices/);
 });

@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqydqScMRdgHtZUcwWfE",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T12:39:34Z",
+  "ended": "2026-11-30T12:48:40Z",
+  "wall_minutes": 10.21,
+  "tokens_in": 5170413,
+  "tokens_out": 30015,
+  "cost_usd": 2.3697,
+  "tool_calls": 58,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20676",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Shipped the media-less ventures-tests checkout before finding docs/history/ci-perf-2026-11-27-validate-media-sparse.md, which had measured the same idea as a no-gain; the PR's own CI run showed it slower (checkout 94 s vs 48 s, base fetch 43 s vs 1 s, unwired checks 10 min) and it was reverted in the same PR.",
+    "test_sparse_media.py first draft re-sparsed once for two bases; fixed before commit (file since removed with the revert)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/backlog/P063-ventures-tests-sparse-checkout.json",
+      "issue": "The row never linked docs/history/ci-perf-2026-11-27-validate-media-sparse.md, which names P063 and records the same negative result; slug_dupe.py P063 does not search write-ups, and a git grep for P063 in docs/history hits 259 files of 'P063 and P064 remain owner-gated' boilerplate, so the note was unfindable by id."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "Said 'nothing here can observe the live site' (github.io 403); marisstella.app/llms.txt and sitemap.xml answered 200 in this session. Fixed here: probe with egress_probe.py marisstella, fall back to the verify-live.sh deploy step when refused."
+    },
+    {
+      "file": "prompts/process/prompt-1.md",
+      "issue": "'Verify from a cloud session' told runs the live metric cannot be read (proxy 403 for duncan-haywood.github.io); stale since hosting moved to marisstella.app. Fixed here to probe first."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Top friction cluster (26 sessions): cloud sessions have working `gh api` and no GitHub MCP PR tools; PR #20664 (gh-api-landing) merged during this run."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/backlog/P063-ventures-tests-sparse-checkout.json",
+      "why": "Its suggested cone sparse checkout would narrow the unwired tree checks (they walk research/, prompts/, docs/).",
+      "did": "Excluded only *.mp3/*.mp4 with filter blob:none and restored media for the ventures under test.",
+      "result": "Worse on a real runner (see errors); reverted, P063 dropped with the measurement."
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-11-27-validate-media-sparse.md (extended with the 2026-11-30 ventures-tests result)"
+  ],
+  "goal": null,
+  "notes": "Backlog: P063 (dropped, result written). Security queue: 245 queued, all claimed (exit 3). Ideas inbox empty. Measured checkout 43-53 s over 8 ventures-tests runs 2026-11-30. Local proof before CI: unwired_checks.py on the media-less tree 335/338 pass; hearth-and-horizon stories.test.mjs fails sparse and passes after restore. CI run on PR 20676 (job 141860773336) disproved the speedup. Shipped instead: cloud-session.md and process/prompt-1.md now say to probe marisstella.app (egress_probe.py) rather than assume the live site is unreachable (friction cluster 3, 5 sessions). A slug_dupe.py write-up search was prototyped and dropped: P063 matches 259 boilerplate notes, more noise than signal. No customer post: process/CI-internal work.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "539195fe-8e7b-5f73-91fe-eb0b6c912cf3",
+    "transcripts": 1,
+    "first": "2026-11-30T12:39:34Z",
+    "last": "2026-11-30T12:49:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 103,
+        "output": 30015,
+        "thinking": 10479,
+        "cache_read": 5076090,
+        "cache_write_5m": 0,
+        "cache_write_1h": 94220,
+        "api_equivalent_usd": 2.3697,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 103,
+      "output": 30015,
+      "thinking": 10479,
+      "cache_read": 5076090,
+      "cache_write_5m": 0,
+      "cache_write_1h": 94220,
+      "api_equivalent_usd": 2.3697,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 58,
+    "tools": {
+      "Bash": 54,
+      "Edit": 2,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.21,
+      "active_minutes": 10.21,
+      "model_minutes": 4.9,
+      "tool_minutes": 5.31,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "measure checkout, audit 339 checks for media reads, sparse script+tests, local proof",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 168.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

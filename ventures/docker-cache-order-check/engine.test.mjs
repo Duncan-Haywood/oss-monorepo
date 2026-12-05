@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   parseInstructions,
+  heredocTerminators,
   parseCopyArgs,
   isBroadCopy,
   scanText,
+  escapeChar,
   scanFiles,
   hasRisk,
   summarize,
@@ -180,4 +182,90 @@ test("hasRisk / summarize / describeFinding agree with scanText's findings", () 
   assert.match(describeFinding(findings[0]), /Dockerfile:3/);
   assert.equal(hasRisk([]), false);
   assert.equal(summarize([]), "No cache-order issues found.");
+});
+
+// Quality round 89 (portfolio/quality/audits/2026-11-19-docker-cache-order-check.json):
+// each layout below was rebuilt under BuildKit and the expected verdict is
+// what the real cache did after a source-only edit.
+const kindsOf = (lines) => scanText(lines.join("\n")).map((f) => f.kind);
+
+test("glob manifest copy (Docker's Node.js guide layout) is clean", () => {
+  assert.deepEqual(kindsOf(["FROM node:20", "WORKDIR /app", "COPY package*.json ./", "RUN npm ci", "COPY . .", "RUN npm run build"]), []);
+  assert.deepEqual(kindsOf(["FROM python:3.12", "COPY requirements*.txt ./", "RUN pip install -r requirements.txt", "COPY . ."]), []);
+  assert.deepEqual(kindsOf(["FROM ruby:3.3", "COPY Gemfile* ./", "RUN bundle install", "COPY . ."]), []);
+});
+
+test("broad copy between the manifest copy and the install is flagged", () => {
+  const findings = scanText(["FROM node:20", "COPY package.json ./", "COPY . .", "RUN npm ci"].join("\n"));
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].kind, FINDING_KINDS.MANIFEST_AFTER_BROAD_COPY);
+  assert.equal(findings[0].installLine, 4);
+  assert.equal(findings[0].broadCopyLine, 3);
+});
+
+test("tool-setup installs are not the dependency install", () => {
+  assert.deepEqual(kindsOf(["FROM python:3.12", "RUN pip install --upgrade pip", "COPY requirements.txt .", "RUN pip install -r requirements.txt", "COPY . ."]), []);
+  assert.deepEqual(kindsOf(["FROM python:3.12", "RUN pip install --no-cache-dir poetry==1.8.3", "COPY pyproject.toml poetry.lock ./", "RUN poetry install"]), []);
+  assert.deepEqual(kindsOf(["FROM node:20", "RUN npm install -g pnpm", "COPY package.json pnpm-lock.yaml ./", "RUN pnpm install", "COPY . ."]), []);
+  // ...but the real install after a setup install is still checked.
+  assert.deepEqual(kindsOf(["FROM python:3.12", "RUN pip install -U pip", "COPY . .", "RUN pip install -r requirements.txt"]),
+    [FINDING_KINDS.INSTALL_MISSING_MANIFEST_COPY]);
+});
+
+test("a requirements/ directory copy names the manifest", () => {
+  assert.deepEqual(kindsOf(["FROM python:3.12", "COPY requirements/ requirements/", "RUN pip install -r requirements/prod.txt", "COPY . ."]), []);
+});
+
+test("yarn build is not an install; bare yarn is", () => {
+  assert.deepEqual(kindsOf(["FROM node:20", "COPY . .", "RUN yarn build"]), []);
+  assert.deepEqual(kindsOf(["FROM node:20", "COPY . .", "RUN yarn --frozen-lockfile"]), [FINDING_KINDS.INSTALL_MISSING_MANIFEST_COPY]);
+});
+
+test("apt-get update with flags, alone in its RUN, is flagged", () => {
+  assert.deepEqual(kindsOf(["FROM debian:12", "RUN apt-get -qq update", "RUN apt-get -qq install -y curl"]), [FINDING_KINDS.APT_UPDATE_INSTALL_SPLIT]);
+  assert.deepEqual(kindsOf(["FROM debian:12", "RUN apt-get -qq update && apt-get -y install curl"]), []);
+});
+
+// Red-team 2026-11-22, real defect: under `# escape=`` (Windows Dockerfiles)
+// `COPY . C:\app\` ends with a backslash that is not a continuation. The
+// parser glued `RUN npm install` onto the COPY and reported nothing.
+test("an escape=` directive stops a trailing backslash hiding the install step", () => {
+  const windows = "# escape=`\nFROM mcr.microsoft.com/windows/servercore:ltsc2022\nWORKDIR C:\\app\\\nCOPY . C:\\app\\\nRUN npm install\n";
+  const linux = "FROM node:20\nWORKDIR /app\nCOPY . /app/\nRUN npm install\n";
+  // Same finding; the Windows file is one line longer (the directive).
+  assert.deepEqual(scanText(windows).map((f) => [f.line - 1, f.kind]), scanText(linux).map((f) => [f.line, f.kind]));
+  assert.deepEqual(scanText(windows).map((f) => f.line), [5]);
+  assert.equal(escapeChar("# hello\n# escape=`\n"), "\\");
+  assert.equal(escapeChar("# syntax=docker/dockerfile:1\r\n#  ESCAPE = `\r\n"), "`");
+  assert.equal(escapeChar("FROM x\n# escape=`\n"), "\\");
+});
+
+// Red team 2026-11-22 (second run): a RUN heredoc's body is the script it
+// runs. `COPY . .` then `RUN <<EOF` / `npm ci` / `EOF` used to parse as a
+// RUN of "<<EOF" plus two stray instructions, so the install was never seen
+// and the file passed clean while a plain `RUN npm ci` was flagged.
+test("an install inside a RUN heredoc is read as that RUN's command", () => {
+  const plain = scanText("FROM node:20\nWORKDIR /app\nCOPY . .\nRUN npm ci\n");
+  const heredoc = scanText("FROM node:20\nWORKDIR /app\nCOPY . .\nRUN <<EOF\nset -e\nnpm ci\nEOF\n");
+  assert.equal(plain.length, 1);
+  assert.deepEqual(heredoc, plain);
+  const chomp = scanText("FROM node:20\r\nCOPY . .\r\nRUN <<-\"SH\"\r\n\tnpm ci\r\n\tSH\r\n");
+  assert.deepEqual(chomp.map((f) => [f.line, f.kind]), [[3, plain[0].kind]]);
+});
+
+test("a COPY heredoc's body is file content, not instructions", () => {
+  const text = [
+    "FROM node:20", "WORKDIR /app", "COPY package*.json ./", "RUN npm ci",
+    "COPY <<EOF /srv/Dockerfile", "FROM node:20", "COPY . .", "RUN npm install", "EOF",
+    "COPY . .",
+  ].join("\n");
+  assert.deepEqual(scanText(text), []);
+  assert.deepEqual(parseInstructions(text).map((x) => x.lineNumber), [1, 2, 3, 4, 5, 10]);
+});
+
+test("heredocTerminators reads only RUN, COPY and ADD openers", () => {
+  assert.deepEqual(heredocTerminators("RUN <<EOF"), [{ name: "EOF", chomp: false }]);
+  assert.deepEqual(heredocTerminators("ADD <<a /a 2<<-'b' /b"), [{ name: "a", chomp: false }, { name: "b", chomp: true }]);
+  assert.deepEqual(heredocTerminators("RUN echo $((1<<2)) '<<EOF' <<< x"), []);
+  assert.deepEqual(heredocTerminators("ENV X=<<EOF"), []);
 });

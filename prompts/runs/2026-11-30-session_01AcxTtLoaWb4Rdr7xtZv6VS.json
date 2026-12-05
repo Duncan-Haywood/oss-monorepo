@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtLoaWb4Rdr7xtZv6VS",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T01:06:58Z",
+  "ended": "2026-11-30T01:16:44Z",
+  "wall_minutes": 10.14,
+  "tokens_in": 7742678,
+  "tokens_out": 46667,
+  "cost_usd": 3.7582,
+  "tool_calls": 63,
+  "task": "cmmc-site front door: free media sanitization log + certificate of sanitization (MP.L1-b.1.vii, NIST SP 800-88 Rev. 2)",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20534",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [
+    "First venture test run failed site.test's internal-link check: the new .xlsx was not in its list of served files; added.",
+    "check_agent_text_on_pages.py hit FileNotFoundError on dist/404.html while the site tests were rebuilding dist in parallel; passed when re-run on its own."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "Its unwired checks read ventures/*/dist while the venture's own tests delete and rebuild dist, so check_agent_text_on_pages.py can fail with FileNotFoundError on a race; a re-run passes."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "The SSP template, the obvious CMMC front-door gap, had been claimed 4 minutes earlier; --bets correctly pointed at bet #4 but every parallel run gets the same pointer, so the next pick needs judgment (took media sanitization)."
+    },
+    {
+      "file": "platform/pages/venture-preflight.mjs",
+      "issue": "Stops before the venture's own build when a repo-wide check (check_site_fresh) is red for unrelated reasons, so it cannot check the change at hand while main's deploy is broken."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-25-cmmc-level-1-self-assessment-checklist.md (Update, 30 November 2026: sanitization log on SP 800-88 Rev. 2)"
+  ],
+  "goal": "bet #4 front door: a page for a search its buyers make",
+  "notes": "Security queue empty (exit 3), ideas inbox empty, route drew ventures/1. All bets' Next items wait on demand; --bets named bet #4 as least front-door work. Found NIST SP 800-88 Rev. 1 withdrawn 2025-09-26 (Rev. 2 is current), so the template is built on Rev. 2 section 4.6 and Appendix C, saved in fixtures/sanitization/. Verification: node --test test/media-sanitization.test.mjs 7/7 incl. LibreOffice recalc; run_venture_tests.py cmmc 224 tests 0 failed; venture_lint clean; check_agent_text_on_pages ok on re-run; venture-preflight stopped at repository checks on check_site_fresh.py (live site 5.6 h stale: Worker over 20,000 files, being fixed in PR #20533, not this change); the build steps it would have run are the ones run_venture_tests and CI cover.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "39385a35-2aa0-5869-adf0-f578ed276f39",
+    "transcripts": 1,
+    "first": "2026-11-30T01:06:58Z",
+    "last": "2026-11-30T01:17:06Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 119,
+        "output": 46667,
+        "thinking": 6637,
+        "cache_read": 7578985,
+        "cache_write_5m": 0,
+        "cache_write_1h": 163574,
+        "api_equivalent_usd": 3.7582,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 119,
+      "output": 46667,
+      "thinking": 6637,
+      "cache_read": 7578985,
+      "cache_write_5m": 0,
+      "cache_write_1h": 163574,
+      "api_equivalent_usd": 3.7582,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 59,
+      "Read": 1,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.14,
+      "active_minutes": 10.14,
+      "model_minutes": 7.45,
+      "tool_minutes": 2.69,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "read SP 800-88r2 and its FAQ, design a 21-column log with checks and a print certificate, page, tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 159.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

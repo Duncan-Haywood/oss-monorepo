@@ -5,7 +5,7 @@ Everyone privately says what each room is worth to them; the tool gives the room
 to the people who want them most and sets rents that add up to the total so that
 **nobody would rather have someone else's room** (envy-free rent division).
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/roommate-rent-splitter/
+**Live tool:** https://marisstella.app/roommate-rent-splitter/
 
 - 2 to 8 people, any room names, optional shared costs split evenly on top;
 - whole-dollar or to-the-cent rents that still add up exactly;
@@ -29,4 +29,4 @@ room assignment matches a brute-force search.
 **Privacy.** Everything runs in your browser; names and values are never uploaded.
 Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

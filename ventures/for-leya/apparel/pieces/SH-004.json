@@ -1,0 +1,380 @@
+{
+  "id": "SH-004",
+  "name": "Leather ballet flat",
+  "category": "shoe",
+  "occasion": [
+    "day",
+    "work",
+    "travel"
+  ],
+  "description": "Soft ballet flat with a low rounded toe, a bound topline with a fine adjustable drawstring tied in a small flat bow, and a 5 mm stacked heel lift. Built in the turned-leather tradition but cement-lasted on a flexible leather sole for durability and resoling. Fully lined in kid with a padded sock.",
+  "design_details": [
+    "Rounded, slightly squared toe on a flat last with 8 mm toe spring",
+    "Topline bound in 10 mm self-leather binding with a fine 2 mm leather drawstring threaded through",
+    "Small flat knotted bow at the throat, made from the drawstring ends (no hardware)",
+    "Single back seam, closed and rubbed flat, with a thin heel counter for shape",
+    "Flexible leather outsole with a 5 mm stacked leather heel lift and rubber top piece",
+    "Padded kid sock lining with 3 mm latex foam full length"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M34 302 L80 302 L80 310 L36 310 C34 308 34 305 34 302 Z\" fill=\"#fff\"/><path d=\"M32 292 L262 292 C272 292 276 300 268 304 L40 304 C32 304 28 298 32 292 Z\" fill=\"#fff\"/><path d=\"M32 292 C30 272 31 256 38 246 C62 252 92 266 120 268 C146 268 160 262 172 254 C206 252 240 260 260 274 C272 282 274 290 266 292 Z\" fill=\"#fff\"/><path d=\"M40 251 C62 257 92 271 120 273 C146 273 162 266 172 259\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M36 288 L262 288\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M34 250 L34 290\" stroke-width=\"1\"/><path d=\"M172 254 C164 246 160 254 164 258 C166 260 170 258 172 254 C176 248 184 250 182 256 C180 260 176 258 172 254 Z\" fill=\"#fff\"/><path d=\"M172 254 L168 264 M172 254 L177 264\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M114 322 C98 320 90 324 90 330 C90 336 98 338 114 338 M186 322 C202 320 210 324 210 330 C210 336 202 338 186 338\" fill=\"#fff\"/><path d=\"M114 330 C108 300 110 272 118 250 C132 258 168 258 182 250 C190 272 192 300 186 330 Z\" fill=\"#fff\"/><path d=\"M120 256 C134 263 166 263 180 256\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 258 L150 330\" stroke-width=\"1\"/><path d=\"M110 330 L190 330 L190 338 L110 338 Z\" fill=\"#fff\"/><path d=\"M118 338 L182 338 L180 346 L120 346 Z\" fill=\"#fff\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 380 C120 380 108 356 108 322 C108 282 100 242 98 200 C96 150 100 110 112 72 C122 42 140 26 158 28 C188 32 202 62 202 102 C202 152 196 202 194 242 C192 292 194 330 190 352 C186 372 170 380 150 380 Z\" fill=\"#fff\"/><path d=\"M150 366 C130 366 124 346 124 322 C124 282 120 240 120 200 C120 176 132 160 150 158 C168 160 180 176 180 200 C180 240 176 282 176 322 C176 346 170 366 150 366 Z\" fill=\"#fff\"/><path d=\"M150 359 C135 359 130 344 130 322 C130 282 126 240 126 202 C126 182 136 166 150 165 C164 166 174 182 174 202 C174 240 170 282 170 322 C170 344 165 359 150 359 Z\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 158 C138 146 130 156 136 162 C140 166 146 162 150 158 C154 162 160 166 164 162 C170 156 162 146 150 158 Z\" fill=\"#fff\"/><path d=\"M150 158 L144 174 M150 158 L156 174\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "EU 38 (UK 5 / US 7.5)",
+  "size_range": [
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42"
+  ],
+  "materials": [
+    {
+      "role": "upper",
+      "name": "Soft nappa calf or lambskin",
+      "composition": "Chrome-tanned calfskin",
+      "weight": "0.8-1.0 mm",
+      "consumption": 2.2,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        6,
+        13
+      ],
+      "alternatives": [
+        "Suede kid",
+        "Patent calf"
+      ],
+      "notes": "Vamp cut along the backbone with stretch running across the foot."
+    },
+    {
+      "role": "lining",
+      "name": "Kid lining",
+      "composition": "Chrome-tanned goatskin",
+      "weight": "0.5-0.6 mm",
+      "consumption": 1.8,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ]
+    },
+    {
+      "role": "sock lining",
+      "name": "Kid sock with 3 mm latex foam",
+      "composition": "Goatskin over latex",
+      "consumption": 0.6,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        3,
+        7
+      ]
+    },
+    {
+      "role": "outsole",
+      "name": "Flexible leather outsole",
+      "composition": "Vegetable-tanned leather",
+      "weight": "3 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        6,
+        14
+      ]
+    },
+    {
+      "role": "counter and toe puff",
+      "name": "Thermoplastic counter and light toe puff",
+      "composition": "Thermoplastic sheet",
+      "weight": "0.8 mm / 0.5 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        1,
+        3
+      ]
+    },
+    {
+      "role": "insole",
+      "name": "Flexible cellulose insole",
+      "composition": "Cellulose board",
+      "weight": "1.5 mm",
+      "consumption": 1,
+      "unit": "pair",
+      "est_cost_per_unit": [
+        1,
+        3
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Leather drawstring",
+      "spec": "2 mm round or flat lace in upper leather",
+      "qty": 2,
+      "placement": "Topline binding",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Stacked heel lift",
+      "spec": "5 mm stacked leather with 3 mm rubber top piece",
+      "qty": 2,
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Bonded nylon Tex 40",
+      "qty": 1,
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Adhesive and edge finish",
+      "spec": "PU cement, water-based edge stain",
+      "qty": 1,
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Last",
+      "spec": "Flat ballet last, 8 mm toe spring, low heel pitch (5 mm). Throat line low enough to show toe cleavage only lightly; check against foot tracing."
+    },
+    {
+      "area": "Closing",
+      "spec": "Vamp and quarters in one piece with a single back seam, closed with a 1 mm edge seam then rubbed flat and taped. Topline bound with 10 mm skived binding, edge-stitched at 12 SPI, leaving a channel for the drawstring."
+    },
+    {
+      "area": "Reinforcement",
+      "spec": "Thin thermoplastic counter at heel, light toe puff to hold the toe shape without stiffness."
+    },
+    {
+      "area": "Lasting",
+      "spec": "Cement-lasted onto a flexible insole, lasting margin 12 mm, pleats skived out at the toe."
+    },
+    {
+      "area": "Bottoming",
+      "spec": "Flexible leather outsole cemented and pressed; edges trimmed, stained and burnished. Stacked heel lift nailed and cemented."
+    },
+    {
+      "area": "Finishing",
+      "spec": "Padded sock lining; drawstring threaded and tied in a flat bow, ends skived and knotted; cream polish."
+    }
+  ],
+  "pom": [
+    {
+      "code": "LL",
+      "name": "Last length",
+      "how": "Heel point to toe point along the last bottom",
+      "base": 25.3,
+      "tol": 0.2,
+      "grade": 0.67
+    },
+    {
+      "code": "HH",
+      "name": "Heel height",
+      "how": "Ground to top of insole at heel seat",
+      "base": 0.5,
+      "tol": 0.1,
+      "grade": 0
+    },
+    {
+      "code": "TS",
+      "name": "Toe spring",
+      "how": "Ground to underside of toe tip",
+      "base": 0.8,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "BH",
+      "name": "Back height",
+      "how": "Insole at heel seat to top of topline at back seam",
+      "base": 4.5,
+      "tol": 0.2,
+      "grade": 0.1
+    },
+    {
+      "code": "VL",
+      "name": "Vamp length",
+      "how": "Toe point to throat along centre of vamp",
+      "base": 9.5,
+      "tol": 0.2,
+      "grade": 0.25
+    },
+    {
+      "code": "BW",
+      "name": "Ball width (sole)",
+      "how": "Straight across sole at the joints",
+      "base": 8.4,
+      "tol": 0.15,
+      "grade": 0.2
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "toe",
+      "label": "Toe shape",
+      "default": "round",
+      "choices": [
+        {
+          "id": "round",
+          "label": "Rounded (base)"
+        },
+        {
+          "id": "almond",
+          "label": "Almond / softly pointed",
+          "instructions": "Use an almond-toe flat last with 15 mm extra toe extension; upper pattern lengthened at vamp.",
+          "pom_delta": {
+            "LL": 1.5,
+            "VL": 1.5
+          },
+          "material_delta": 0.1
+        }
+      ]
+    },
+    {
+      "id": "vamp",
+      "label": "Vamp coverage",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "low",
+          "label": "Low cut (more toe cleavage)",
+          "instructions": "Lower throat 1.5 cm; tighten drawstring setting; recommended only for low-volume feet.",
+          "pom_delta": {
+            "VL": -1.5
+          }
+        },
+        {
+          "id": "standard",
+          "label": "Standard (base)"
+        },
+        {
+          "id": "high",
+          "label": "Higher vamp for grip",
+          "instructions": "Raise throat 1.5 cm; better hold on high-volume or narrow-heeled feet.",
+          "pom_delta": {
+            "VL": 1.5
+          },
+          "material_delta": 0.1
+        }
+      ]
+    },
+    {
+      "id": "trim",
+      "label": "Throat trim",
+      "default": "bow",
+      "choices": [
+        {
+          "id": "bow",
+          "label": "Leather drawstring bow (base)"
+        },
+        {
+          "id": "none",
+          "label": "Plain, elastic topline",
+          "instructions": "Replace drawstring with a 6 mm covered elastic in the binding channel; no bow.",
+          "labour_delta_minutes": -10
+        },
+        {
+          "id": "strap",
+          "label": "Elastic instep strap",
+          "instructions": "Add 12 mm leather-covered elastic strap across instep, stitched into quarters.",
+          "labour_delta_minutes": 20,
+          "cost_delta": [
+            0.5,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sole",
+      "label": "Sole",
+      "default": "leather",
+      "choices": [
+        {
+          "id": "leather",
+          "label": "Flexible leather (base)"
+        },
+        {
+          "id": "rubber",
+          "label": "Leather with thin rubber half-sole",
+          "instructions": "Cement and stitch a 1.5 mm rubber half-sole on the forepart for grip in wet weather.",
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black nappa",
+    "Camel nappa",
+    "Navy suede",
+    "Burgundy patent",
+    "Bone nappa"
+  ],
+  "mtm_measurements": [
+    "Foot length, standing, both feet (heel to longest toe)",
+    "Ball girth (joint girth round 1st and 5th metatarsal heads), both feet",
+    "Ball width (straight across the joints, standing)",
+    "Waist and instep girth",
+    "Heel width (back of heel, standing)",
+    "Foot tracing standing",
+    "Whether the heel slips in existing flats (sets vamp and counter height)"
+  ],
+  "labour_minutes": [
+    180,
+    260
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "A bespoke shoemaker can adapt a stock flat last with build-ups; one fitting shoe in scrap leather to check heel grip."
+    },
+    "mtm_factory": {
+      "notes": "Good fit for an MTM shoe factory offering widths; heel slip is the key complaint, so collect heel width and adjust counter and vamp height."
+    },
+    "bulk_factory": {
+      "notes": "Mainstream construction; ballet flats are an efficient bulk style. Watch for glue marks on light nappa.",
+      "moq": [
+        100,
+        300
+      ]
+    }
+  },
+  "qc": [
+    "Heel grip: no visible gap at back topline on the base last; topline binding even width +/- 0.5 mm",
+    "Toe shape symmetrical across the pair, no puckering at the lasting pleats",
+    "Back seam vertical and flat, no ridge felt inside",
+    "Sole flexes at the ball without cracking the finish",
+    "Pair matched for colour and stitch line within 1 mm",
+    "Drawstring threads freely and bow sits centred"
+  ],
+  "care": "Wipe nappa with a damp cloth and condition; brush suede. Add a rubber half-sole for regular outdoor wear; resoleable.",
+  "labels": "Size and country of origin blind-stamped on the sock lining; content information on the box.",
+  "packaging": "Dust bags, tissue-stuffed toes, rigid box.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Ballet flat with a drawstring bow is a decades-old public-domain archetype. No metal plaque on the bow, no logo hardware, no brand-specific cap-toe contrast or signature bow shape."
+  },
+  "open_questions": [
+    "Leather or rubber outsole by default for this client's use (city walking vs indoor/occasion)"
+  ]
+}

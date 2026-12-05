@@ -4,7 +4,7 @@ A free browser tool for small merchants, market vendors, food trucks, salons and
 processor's quote, and see the monthly bill, the yearly bill and the effective rate on your sales**, plus how that rate moves as your average sale shrinks or
 grows. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/payment-processor-fee-comparison-calculator/
+**Live tool:** https://marisstella.app/payment-processor-fee-comparison-calculator/
 
 After using this, you can now **compare flat-rate, interchange-plus and subscription quotes on the same footing**, which used to be reading three pricing
 pages and guessing how a 30-cent fixed fee behaves on a $6 coffee.
@@ -17,4 +17,4 @@ pages and guessing how a 30-cent fixed fee behaves on a $6 coffee.
 
 Modelled: percentage and fixed fees split by in-person/online, monthly fee, dispute fees, refund-fee policy, effective rate, yearly cost, sensitivity to
 average sale. Not modelled: per-card interchange, PCI and add-on fees, payout and currency fees, hardware, taxes. Not financial advice.
-No warranty; see the page footer. MIT licensed (`LICENSE`).
+No warranty; see the page footer. FSL-1.1-MIT licensed (`LICENSE`).

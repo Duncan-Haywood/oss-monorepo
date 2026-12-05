@@ -8,7 +8,7 @@ charter, margin and profit per vehicle hour**, the **lowest quote that earns you
 margin**, how many charters a vehicle needs to **pay for itself**, break-even charters a year,
 and compares two charters side by side.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/party-bus-charter-profit-calculator/
+**Live tool:** https://marisstella.app/party-bus-charter-profit-calculator/
 
 Open `index.html` over any static server (ES module page). No build step, no
 dependencies. `node --test *.test.mjs` runs the suite.
@@ -21,4 +21,4 @@ dependencies. `node --test *.test.mjs` runs the suite.
 or financial advice. Not affiliated with any vehicle maker or booking platform. **Privacy.**
 Everything runs in your browser; nothing is uploaded.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

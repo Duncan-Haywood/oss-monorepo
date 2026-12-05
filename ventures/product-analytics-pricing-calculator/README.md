@@ -4,7 +4,7 @@ Price PostHog, Mixpanel, Plausible, Fathom and Umami Cloud side by side at your 
 event volume, see the 12-month spend under your growth rate, and find the volumes where the
 cheapest provider changes — before you build on one.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/product-analytics-pricing-calculator/
+**Live tool:** https://marisstella.app/product-analytics-pricing-calculator/
 
 ```
 node cli.mjs compare --events 30000000 --growth 6
@@ -32,7 +32,7 @@ locally and never uploads anything.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
 
 > **No warranty.** This tool is provided free and as-is, without warranty of any
 > kind. It is not financial or engineering advice; verify its output before

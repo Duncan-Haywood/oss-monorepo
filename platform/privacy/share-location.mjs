@@ -114,7 +114,11 @@ const WRITE_PATTERNS = [
       const match = /\.search\s*=\s*(.*)$/.exec(line);
       if (!match) return false;
       const rhs = match[1].trim().replace(/;$/, "").trim();
-      return !/^(""|''|``)$/.test(rhs);
+      if (/^(""|''|``)$/.test(rhs)) return false;
+      // A boolean, number or null is never a query string: it is an options
+      // object's `search` flag (`opts.search = true` in a venture CLI read as a
+      // share leak and first went red in CI; run-record doc friction, 2026-11-14).
+      return !/^(true|false|null|undefined|-?\d+(\.\d+)?)$/.test(rhs);
     },
     why: "assigns a non-empty query string, which the server sees",
   },
@@ -130,16 +134,36 @@ const WRITE_PATTERNS = [
     test: (line) => {
       if (!URL_CONTEXT.test(line)) return false;
       // `?` followed by an interpolation, immediately preceded by the end of a
-      // path segment: a closing interpolation, a quote, or a `]` from
-      // `split("?")[0]`. A bare ` ? ` with spaces is a ternary.
+      // path segment: a closing interpolation, a quote, a `]` from
+      // `split("?")[0]`, a `/` or a path word. A bare ` ? ` with spaces is a
+      // ternary. Named parameters count too when the link is built from the
+      // page's own address: `${location.pathname}?d=${x}` is the commonest
+      // spelling of a share link and, until a red-team run on 2026-11-23,
+      // passed this check, which only knew `?${`. (Widened to every URL, the
+      // rule drew 116 hits, nearly all server routes, DNS-over-HTTPS API
+      // calls and mailto: links, which carry a query string by design.)
       if (/[}\]'"`]\?\$\{/.test(line)) return true;
-      // `"?" +` / `'?' +` string concatenation.
+      if (ownPageLink(line) && /[}\]'"`\/\w]\?(?:[\w.\-]+=[^`\s]*?)?\$\{/.test(line)) return true;
+      // `"?" +` string concatenation, with or without a path before the `?`
+      // and named parameters after it: `"?" +`, `"?price=" +`,
+      // `"/tool/?d=" +`. A word before the `?` with no `/` ("Really?" +) is
+      // prose, not a path, so it is left alone.
       if (/(["'`])\?\1\s*\+/.test(line)) return true;
+      if (ownPageLink(line) && /(["'`])(?:[^"'`\s]*\/)?\?(?:[\w.\-]+=[^"'`\s]*)?\1\s*\+/.test(line)) return true;
       return false;
     },
     why: "builds a URL whose query string carries an interpolated payload",
   },
 ];
+
+/**
+ * A line that builds a link to the page the visitor is on: it reads the
+ * page's own address and is not a `mailto:` link (whose `?subject=` goes to
+ * the visitor's mail app, not to a server).
+ */
+function ownPageLink(line) {
+  return /\blocation\.(?:origin|pathname|href|host)\b/.test(line) && !/mailto:/i.test(line);
+}
 
 /** Lines that name a write pattern but cannot be building a share link. */
 function isExempt(line) {
@@ -230,7 +254,12 @@ export async function findShareSources(root) {
 export function checkSource(text) {
   /** @type {{line: number, id: string, why: string, source: string}[]} */
   const findings = [];
-  const lines = String(text ?? "").split(/\r?\n/);
+  text = String(text ?? "");
+  // Perf (2026-11-07): every write pattern needs a `?`, `.search` or
+  // `searchParams` on the line (searchParams contains `.search`), so a file
+  // with none of them has no findings and skips the per-line regexes.
+  if (!text.includes("?") && !text.includes(".search")) return findings;
+  const lines = text.split(/\r?\n/);
   lines.forEach((line, index) => {
     if (isExempt(line)) return;
     for (const { id, test: matches, why } of WRITE_PATTERNS) {
@@ -258,10 +287,15 @@ export async function checkVentures(root) {
   const files = await findShareSources(root);
   /** @type {{file: string, line: number, id: string, why: string, source: string}[]} */
   const findings = [];
-  for (const file of files) {
-    for (const finding of await checkFile(file)) {
-      findings.push({ file, ...finding });
-    }
+  // Perf (2026-11-07): read in bounded parallel batches (the serial awaits
+  // over ~8k files were mostly idle); results keep the sorted file order.
+  const BATCH = 64;
+  for (let i = 0; i < files.length; i += BATCH) {
+    const batch = files.slice(i, i + BATCH);
+    const results = await Promise.all(batch.map((file) => checkFile(file)));
+    results.forEach((found, j) => {
+      for (const finding of found) findings.push({ file: batch[j], ...finding });
+    });
   }
   return { checked: files.length, findings };
 }

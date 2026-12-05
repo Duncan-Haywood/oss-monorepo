@@ -22,7 +22,7 @@
     .card { background: #fff; border: 1px solid #d9dfe6; border-radius: 14px; padding: 22px; box-shadow: 0 8px 24px #1f4a5d10; margin: 18px 0; }
     label { display: block; font-weight: 600; margin: 12px 0 4px; }
     select, input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #6c8896; border-radius: 7px; font: 15px system-ui, sans-serif; background: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
     @media (max-width: 720px) { body { padding: 16px; } }
     button { border: 0; border-radius: 8px; padding: 11px 15px; background: #1f5f86; color: #fff; font-weight: 700; cursor: pointer; margin: 14px 8px 0 0; }
     button.secondary { background: #e4edf1; color: #1f4a5d; }
@@ -32,7 +32,7 @@
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
     .pill.info { background: #e3e9ef; color: #1f4a5d; }
@@ -156,7 +156,7 @@
     <p>Everything runs in your browser. Your figures are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>report_downloaded</code>) are counted only on this device, never with any of your data, and can be switched off below; Do Not Track is honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Weighing a clinical job? See the <a href="../physician-wrvu-contract-calculator/">physician wRVU contract calculator</a>, the <a href="../travel-nurse-contract-comparison-calculator/">travel nurse contract comparison calculator</a>, the <a href="../solo-401k-contribution-calculator/">solo 401(k) contribution calculator</a> and the <a href="../self-employment-tax-calculator/">self-employment tax calculator</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -188,7 +188,7 @@
       f.push({ severity: "medium", title: "You are unpaid for " + r.weeksGap + " week" + (r.weeksGap === 1 ? "" : "s") + " a year between assignments", detail: r.breakEvenWeeks == null ? "Even a full 52 weeks at this rate does not match the employed offer." : "At this rate you need about " + r.breakEvenWeeks + " paid weeks a year to match the employed offer. Health insurance, malpractice and retirement contributions keep running through gaps." });
       f.push({ severity: "info", title: "Self-employment tax on the locum side is " + money(l.seTax) + " against " + money(e.fica) + " of FICA on the employed side", detail: "Federal income tax is " + money(l.incTax) + " (locum) against " + money(e.incTax) + " (employed). State tax and the QBI deduction are not modelled." });
       if (l.retireClamped) f.push({ severity: "medium", title: "Your locum retirement contribution was reduced to " + money(l.retire), detail: "The tool caps it at the $24,500 deferral plus about 20% of net earnings, and at $72,000." });
-      $("#report-findings").innerHTML = f.map((x) => `<div class="finding"><h4><span class="pill ${x.severity}">${x.severity}</span>${esc(x.title)}</h4><p>${esc(x.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = f.map((x) => `<div class="finding"><h3><span class="pill ${x.severity}">${x.severity}</span>${esc(x.title)}</h3><p>${esc(x.detail)}</p></div>`).join("");
       const side = [
         ["Gross pay / salary", l.gross, e.salary],
         ["Business costs and travel shortfall", -l.costs, 0],
@@ -206,7 +206,7 @@
       $("#rows tbody").innerHTML = r.rows.map((x) => `<tr><td class="n">${x.weeks}</td><td class="n">${x.gap}</td><td class="n">${money(x.takeHome)}</td><td class="n">${money(x.total)}</td><td class="n">${x.delta >= 0 ? "+" : ""}${money(x.delta)}</td><td class="n">${x.breakEven == null ? "n/a" : money(x.breakEven) + "/h"}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = "Done. Scroll down for the result.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

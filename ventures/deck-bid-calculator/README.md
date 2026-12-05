@@ -5,7 +5,7 @@ way the trade actually loses money when they skip it — each surface by height
 and material, then railing lineal feet and stairs — and shows the walk-away
 number before a $28-a-foot postcard goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/deck-bid-calculator/
+**Live tool:** https://marisstella.app/deck-bid-calculator/
 
 **After using this, you can now hold a walk-away price that includes height,
 rail, and stairs, which used to take a spreadsheet that most crews never
@@ -114,4 +114,4 @@ damage arising from its use.
 It does not tell anyone what to charge or whether a deck may be built. It is
 not a building-code, structural, guardrail, permit, or insurance inspection.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

@@ -7,9 +7,9 @@ get an honest price-and-date heads-up, trials without one get a scheduled
 paying a lifecycle-email tool that bills by contact count, or hand-writing
 webhook glue.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/trial-converter/
+**Live tool:** https://marisstella.app/trial-converter/
 
-Two parts, both free and MIT:
+Two parts, both free and FSL-1.1-MIT:
 
 - **`index.html`** — pick card or no card, trial length and start, see the exact
   schedule of emails Trial Converter would send, preview each one, and estimate

@@ -5,7 +5,7 @@ average sale and international share. The cost of filing sales tax and VAT yours
 platform is not the seller, so you can see **what you keep** and the monthly revenue where the cheapest
 option changes.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/merchant-of-record-fee-calculator/
+**Live tool:** https://marisstella.app/merchant-of-record-fee-calculator/
 
 ```
 node cli.mjs compare --revenue 5000 --price 29 --intl 60 --growth 5
@@ -33,7 +33,7 @@ locally and never uploads anything.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
 
 > **No warranty.** This tool is provided free and as-is, without warranty of any
 > kind. It is not financial, legal or tax advice; verify its output before

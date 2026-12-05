@@ -36,6 +36,15 @@
     footer { margin-top: 28px; border-top: 1px solid #d5dfeb; padding-top: 16px; }
     .scroll { overflow-x: auto; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#era) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 283px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -79,9 +88,9 @@
     <p class="big" id="modBig"></p>
     <div id="advice"></div>
     <h3>What each claim costs you</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Year</th><th scope="col">Type</th><th scope="col">Incurred</th><th scope="col">Counted</th><th scope="col">Mod without it</th><th scope="col">Mod points</th><th scope="col">Per year</th><th scope="col">Over 3 years</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Year</th><th scope="col">Type</th><th scope="col">Incurred</th><th scope="col">Counted</th><th scope="col">Mod without it</th><th scope="col">Mod points</th><th scope="col">Per year</th><th scope="col">Over 3 years</th></tr></thead><tbody id="rows"></tbody></table></div>
     <h3>If one more indemnity claim lands</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Claim size</th><th scope="col">New mod</th><th scope="col">Extra premium per year</th></tr></thead><tbody id="hypo"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Claim size</th><th scope="col">New mod</th><th scope="col">Extra premium per year</th></tr></thead><tbody id="hypo"></tbody></table></div>
     <p><button type="button" class="secondary" id="download">Download as CSV</button></p>
   </section>
 
@@ -119,7 +128,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>mod_estimated</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: <a href="../workers-comp-premium-calculator/">workers' comp premium and audit</a>, <a href="../osha-trir-dart-calculator/">OSHA TRIR and DART rates</a>, <a href="../surety-bond-capacity-calculator/">surety bond capacity</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -130,7 +139,12 @@
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const keys = ["expected", "dRatio", "weight", "ballast", "manualPremium", "splitPoint", "claimLimit", "era", "claims"];
-    const usd = (x) => x === null ? "—" : "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const usd = (x) => {
+      const format = (x) => x === null ? "—" : "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (!(Number(x) < 0)) return format(x);
+      const text = format(Math.abs(x));
+      return /[1-9]/.test(text) ? `-${text}` : text;
+    };
     let last = null;
 
     function read() {
@@ -149,7 +163,7 @@
       $("#hypo").innerHTML = r.hypo.map((h) => `<tr><th scope="row">${usd(h.amount)}</th><td>${h.mod.toFixed(3)}</td><td>${usd(h.perYear)}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = "Estimated mod " + r.mod.toFixed(3) + ".";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

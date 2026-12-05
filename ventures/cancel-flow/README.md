@@ -7,9 +7,9 @@ tells you which reasons you are actually winning. That used to mean paying a
 retention service a monthly fee that grows with your revenue and handing it
 your customer list.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cancel-flow/
+**Live tool:** https://marisstella.app/cancel-flow/
 
-Two parts, both free and MIT:
+Two parts, both free and FSL-1.1-MIT:
 
 - **`index.html`** — the customer's view of the flow for any reason, plan price
   and offer settings, plus a revenue estimate from your own numbers. Runs in the

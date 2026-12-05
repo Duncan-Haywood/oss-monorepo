@@ -5,7 +5,7 @@ Produced with AI assistance. **Stylised, simulated results only**: every paramet
 chose, nothing is fitted to people or measured on a device, and nothing is a claim about a real user or
 product.
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/research/ambient-rechime/
+**Live page:** https://marisstella.app/research/ambient-rechime/
 
 **Headline.** Allowing up to four tones, instead of one, raises mean utility per message from 0.387 to
 0.409 (best of plain glance or one tone, against best of 0 to 4 tones). The gain is nil for low urgency
@@ -75,6 +75,14 @@ python3 experiments/figure.py
   first. Urgency is assumed known; there is no speech or haptic mode here, no queueing, one message at a
   time.
 - The context grid is uniform, so shares describe the grid only.
+
+## Known gaps (quality round 106)
+
+From the [audit](../../portfolio/quality/audits/2026-11-23-ambient-rechime.json): an independent
+recomputation matched results sections 1, 2, 3, 5 and 6 to 4 decimals, but every rate and cost
+behind the headline is an uncited round figure and only gap and masking are swept; no test pins a
+results number (3 of 5 seeded bugs survived); prior work (probability summation, IEC 60601-1-8 alarm
+repetition, attention-aware notification models) is not cited.
 
 ## Next steps
 

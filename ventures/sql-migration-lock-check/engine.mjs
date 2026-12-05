@@ -38,7 +38,7 @@
 //                                   errors at runtime
 // ---------------------------------------------------------------------------
 
-import { splitStatements, normalize, leadingKeyword } from './sql.mjs';
+import { splitStatements, maskNonCode, normalize, leadingKeyword, transactionEffect } from './sql.mjs';
 
 export const RISK = 'risk';
 export const WARN = 'warn';
@@ -114,7 +114,17 @@ function takesExclusiveLock(masked) {
     // direction for a warning about a timeout.
     return true;
   }
-  if (/^\s*DROP\s+(TABLE|INDEX|VIEW|SEQUENCE)\b/.test(s)) return true;
+  // DROP INDEX CONCURRENTLY takes SHARE UPDATE EXCLUSIVE, the same as
+  // CREATE INDEX CONCURRENTLY: warning it lacks a lock_timeout is a false
+  // finding on the statement written the safe way.
+  if (/^\s*DROP\s+INDEX\s+CONCURRENTLY\b/.test(s)) return false;
+  if (/^\s*DROP\s+(TABLE|INDEX|VIEW|MATERIALIZED\s+VIEW|SEQUENCE)\b/.test(s)) return true;
+  // REFRESH MATERIALIZED VIEW without CONCURRENTLY holds ACCESS EXCLUSIVE for
+  // the whole rebuild; the CONCURRENTLY form takes EXCLUSIVE, which readers
+  // pass.
+  if (/^\s*REFRESH\s+MATERIALIZED\s+VIEW\b/.test(s) && !/\bCONCURRENTLY\b/.test(s)) return true;
+  // LOCK TABLE with no mode is ACCESS EXCLUSIVE, PostgreSQL's default.
+  if (/^\s*LOCK\b/.test(s)) return !/\bIN\b/.test(s) || /\bIN\s+ACCESS\s+EXCLUSIVE\s+MODE\b/.test(s);
   if (/^\s*TRUNCATE\b/.test(s)) return true;
   if (/^\s*(VACUUM\s+FULL|CLUSTER)\b/.test(s)) return true;
   if (/^\s*REINDEX\b/.test(s) && !/\bCONCURRENTLY\b/.test(s)) return true;
@@ -122,9 +132,10 @@ function takesExclusiveLock(masked) {
 }
 
 /**
- * `SET lock_timeout` / `SET LOCAL lock_timeout`, with a non-zero value.
+ * `SET lock_timeout` / `SET LOCAL lock_timeout` / `RESET`: returns null for
+ * any other statement, else `{ local, on }` (on = a non-zero timeout).
  *
- * Reads the *raw* statement text, not the masked copy, and that is the whole
+ * Reads the statement's `display` text (comments removed, literals kept), not the masked copy, and that is the whole
  * subtlety: the idiomatic spelling is `SET lock_timeout = '3s'`, and the
  * masker blanks string literals — so against masked text this function sees
  * `SET lock_timeout =` with the value gone, decides no timeout was set, and
@@ -132,20 +143,58 @@ function takesExclusiveLock(masked) {
  * the first smoke test written against this engine.
  */
 function setsLockTimeout(raw) {
-  const m = /^\s*SET\s+(?:LOCAL\s+|SESSION\s+)?lock_timeout\s*(?:=|TO)\s*(.+)$/i.exec(raw.trim());
-  if (!m) return false;
-  const value = m[1].trim().replace(/;$/, '').replace(/^'|'$/g, '').trim();
-  // `SET lock_timeout = 0` disables it, which is the default and is not a
-  // timeout. Treating it as one would let a migration silence this check by
-  // explicitly asking for the dangerous behaviour.
-  return !/^0(\s*(ms|s|min))?$/i.test(value) && value.toLowerCase() !== 'default';
+  const t = raw.trim();
+  // `RESET lock_timeout` and `RESET ALL` put it back to the default, 0: off.
+  // `DISCARD ALL` runs RESET ALL among other things (red team 2026-11-19: it
+  // left the timeout "on" for every statement below it).
+  if (/^(?:RESET\s+(?:lock_timeout|ALL)|DISCARD\s+ALL)\s*;?$/i.test(t)) return { local: false, on: false };
+  // The function form: set_config('lock_timeout', value, is_local), where
+  // is_local true behaves like SET LOCAL. Unrecognised before 2026-11-19, so
+  // a file using it got a false no-lock-timeout below.
+  const f = /^SELECT\s+(?:pg_catalog\.)?set_config\s*\(\s*'lock_timeout'\s*,\s*'([^']*)'\s*,\s*(true|false)\s*\)\s*;?$/i.exec(t);
+  if (f) return { local: /^true$/i.test(f[2]), on: timeoutIsOn(f[1].trim()) };
+  const m = /^\s*SET\s+(LOCAL\s+|SESSION\s+)?lock_timeout\s*(?:=|TO)\s*(.+)$/i.exec(t);
+  if (!m) return null;
+  const value = m[2].trim().replace(/;$/, '').replace(/^'|'$/g, '').trim();
+  return { local: /^LOCAL/i.test(m[1] || ''), on: timeoutIsOn(value) };
+}
+
+/** lock_timeout's units, in milliseconds (PostgreSQL's time units for a GUC). */
+const TIMEOUT_UNIT_MS = { us: 0.001, ms: 1, s: 1000, min: 60000, h: 3600000, d: 86400000 };
+
+/**
+ * Does this lock_timeout value set a timeout? `0` (in any unit or spelling:
+ * `00`, `'0.0'`, `'0us'`, `'0h'`) disables it, which is the default, and so
+ * does `DEFAULT`. Treating either as a timeout let a migration silence this
+ * check by explicitly asking for the dangerous behaviour. lock_timeout is an
+ * integer of milliseconds and PostgreSQL rounds a fraction to the nearest
+ * one (half to even), so `'0.4ms'` and `'400us'` are 0 too. A value this
+ * cannot parse is taken as a timeout, as before: PostgreSQL rejects garbage,
+ * and a false all-clear on a typo beats a false finding on a unit we missed.
+ */
+function timeoutIsOn(value) {
+  if (value.toLowerCase() === 'default') return false;
+  const m = /^([+-]?(?:\d+\.?\d*|\.\d+))\s*(us|ms|s|min|h|d)?$/i.exec(value);
+  if (!m) return true;
+  const ms = Number(m[1]) * TIMEOUT_UNIT_MS[(m[2] || 'ms').toLowerCase()];
+  return ms > 0.5;
 }
 
 function tableOf(masked) {
   const m = /^\s*(?:ALTER|DROP)\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([A-Za-z0-9_."]+)/i.exec(masked)
     || /^\s*TRUNCATE\s+(?:TABLE\s+)?([A-Za-z0-9_."]+)/i.exec(masked)
-    || /\bON\s+([A-Za-z0-9_."]+)/i.exec(masked);
+    || /\bON\s+(?:ONLY\s+)?([A-Za-z0-9_."]+)/i.exec(masked);
   return m ? m[1].replace(/"/g, '') : null;
+}
+
+/**
+ * One spelling per table for the created-in-this-file lookup: quotes gone,
+ * lowercased, and the default `public.` schema dropped, so
+ * `CREATE TABLE public.t` and a later `CREATE INDEX ... ON t` (or the other
+ * way round) name the same table, as they do on a default search_path.
+ */
+function relationKey(name) {
+  return String(name).replace(/"/g, '').toLowerCase().replace(/^public\./, '');
 }
 
 function finding(id, statement, extra = {}) {
@@ -174,6 +223,65 @@ function shorten(text, limit = 160) {
 }
 
 /**
+ * The statements inside `DO $tag$ ... $tag$` blocks, spliced in after the DO
+ * statement itself (red team 2026-11-20). Conditional DDL is idiomatic in
+ * hand-written migrations (`DO $$ BEGIN IF NOT EXISTS (...) THEN CREATE INDEX
+ * ...; END IF; END $$;`), and the body is a dollar-quoted string, so the
+ * masker blanked it and a blocking statement inside came back "clean".
+ *
+ * The body is PL/pgSQL, not SQL, so it is split at `;` and also after the
+ * control words that run straight into a statement (`BEGIN`, `THEN`, `ELSE`,
+ * `LOOP`, `EXCEPTION`, `DECLARE`) when they sit outside parentheses, so a
+ * `CASE WHEN ... THEN` inside a DDL expression is left whole. Pieces led by a
+ * control word are dropped. Every piece runs inside the block's single
+ * transaction, which is what PostgreSQL does: so `CREATE INDEX CONCURRENTLY`
+ * there fails and two exclusive locks there are held together. Marker
+ * statements (`doBlock: 'start' | 'end'`) let the walk open and close that
+ * implicit transaction. `EXECUTE '...'` (dynamic SQL) is not followed.
+ */
+const PLPGSQL_BREAK = /^(?:BEGIN|THEN|ELSE|LOOP|EXCEPTION|DECLARE)$/i;
+const PLPGSQL_LEAD = /^(?:BEGIN|DECLARE|IF|ELSIF|ELSEIF|ELSE|END|LOOP|FOR|FOREACH|WHILE|EXIT|CONTINUE|EXCEPTION|WHEN|RAISE|PERFORM|RETURN|NULL|EXECUTE|GET|ASSERT|CASE|OPEN|CLOSE|FETCH|MOVE|CALL|COMMIT|ROLLBACK)$/i;
+
+function expandDoBlocks(statements) {
+  const out = [];
+  for (const st of statements) {
+    out.push(st);
+    if (!/^\s*DO\b/i.test(st.masked)) continue;
+    const m = /\bDO\s+(?:LANGUAGE\s+"?plpgsql"?\s+)?(\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$)([\s\S]*?)\1/i.exec(st.text);
+    if (!m) continue;
+    const bodyStart = m.index + m[0].length - m[1].length - m[2].length;
+    const baseLine = st.line + (st.text.slice(m.index, bodyStart).match(/\n/g) || []).length;
+    const body = splitAtControlWords(m[2]);
+    const inner = splitStatements(body)
+      .filter((sub) => !PLPGSQL_LEAD.test(leadingKeyword(sub.masked)))
+      .map((sub) => ({ ...sub, line: baseLine + sub.line - 1, inTransaction: true, inDoBlock: true }));
+    if (!inner.length) continue;
+    out.push({ ...st, doBlock: 'start' }, ...inner, { ...st, doBlock: 'end' });
+  }
+  return out;
+}
+
+/** Put a `;` after each PL/pgSQL control word that leads into a statement. */
+function splitAtControlWords(body) {
+  const { masked } = maskNonCode(body);
+  let depth = 0;
+  let out = '';
+  let last = 0;
+  const word = /[A-Za-z_][A-Za-z0-9_$]*|[()]/g;
+  let w;
+  while ((w = word.exec(masked))) {
+    if (w[0] === '(') { depth += 1; continue; }
+    if (w[0] === ')') { depth = Math.max(0, depth - 1); continue; }
+    if (depth === 0 && PLPGSQL_BREAK.test(w[0])) {
+      const end = w.index + w[0].length;
+      out += `${body.slice(last, end)};`;
+      last = end;
+    }
+  }
+  return out + body.slice(last);
+}
+
+/**
  * Analyse one migration file's text.
  *
  * @param {string} text
@@ -181,12 +289,22 @@ function shorten(text, limit = 160) {
  */
 export function analyzeSql(text) {
   const statements = splitStatements(text);
+  const walk = expandDoBlocks(statements);
   const findings = [];
 
   // Session state, accumulated as we walk the file in order. A `SET
   // lock_timeout` protects the statements *after* it, so this cannot be
   // answered by looking at any statement alone.
-  let lockTimeout = false;
+  //
+  // PostgreSQL scopes the setting, so this is three values, not one flag (red
+  // team 2026-11-18: a single latch kept every later statement "protected"
+  // after `SET lock_timeout = 0`, `RESET`, or the COMMIT that ended a
+  // `SET LOCAL`). `localTimeout` is null outside an explicit block or when no
+  // SET LOCAL ran in it; a ROLLBACK restores `sessionAtBegin`.
+  let sessionTimeout = false;
+  let localTimeout = null;
+  let sessionAtBegin = false;
+  const lockTimeoutOn = () => localTimeout ?? sessionTimeout;
   // Exclusive-lock statements seen inside the current explicit transaction.
   let exclusiveInTx = [];
   let reportedManyLocks = false;
@@ -220,7 +338,7 @@ export function analyzeSql(text) {
    * reported nothing at all.
    */
   const noteExclusive = (st) => {
-    if (!lockTimeout) pushNoTimeout(findings, st);
+    if (!lockTimeoutOn()) pushNoTimeout(findings, st);
     if (!st.inTransaction) return;
     exclusiveInTx.push(st);
     if (exclusiveInTx.length === 2 && !reportedManyLocks) {
@@ -232,39 +350,65 @@ export function analyzeSql(text) {
     }
   };
 
-  for (const st of statements) {
+  for (const st of walk) {
+    // A DO block outside an explicit transaction runs in one of its own:
+    // locks taken in it are held together until it ends, then released.
+    if (st.doBlock) {
+      if (!st.inTransaction) {
+        if (st.doBlock === 'start') sessionAtBegin = sessionTimeout;
+        exclusiveInTx = [];
+        reportedManyLocks = false;
+        if (st.doBlock === 'end') notValid.clear();
+      }
+      continue;
+    }
     const s = st.masked;
     const upper = s.toUpperCase();
 
-    if (setsLockTimeout(st.text)) {
-      lockTimeout = true;
+    // `display`: comments gone (a comment above the SET hid it), string
+    // literals kept (the value is usually one, `'3s'`).
+    const timeout = setsLockTimeout(st.display ?? st.text);
+    if (timeout) {
+      // SET LOCAL outside an explicit block is kept for the rest of the file:
+      // a migration runner usually wraps the whole file in its own transaction.
+      if (timeout.local && st.inTransaction) localTimeout = timeout.on;
+      else { sessionTimeout = timeout.on; if (st.inTransaction && localTimeout !== null) localTimeout = null; }
       continue;
     }
 
     // Leaving a transaction clears both the per-transaction lock set and the
     // LOCAL-scoped timeout. Tracked conservatively: a `SET LOCAL` inside a
     // transaction stops applying at COMMIT.
-    if (/^\s*(COMMIT|END|ROLLBACK)\b/i.test(s)) {
+    const txEffect = transactionEffect(s);
+    if (txEffect === 'end' || txEffect === 'chain') {
+      if (/^\s*(ROLLBACK|ABORT)\b/i.test(s)) sessionTimeout = sessionAtBegin;
+      localTimeout = null;
+      sessionAtBegin = sessionTimeout;
       exclusiveInTx = [];
       reportedManyLocks = false;
       notValid.clear();
       continue;
     }
-    if (/^\s*(BEGIN|START\s+TRANSACTION)\b/i.test(s)) {
-      exclusiveInTx = [];
-      reportedManyLocks = false;
+    if (txEffect === 'begin') {
+      // A BEGIN inside an open block only warns; the locks it holds stay held.
+      if (!st.inTransaction) {
+        sessionAtBegin = sessionTimeout;
+        localTimeout = null;
+        exclusiveInTx = [];
+        reportedManyLocks = false;
+      }
       continue;
     }
 
     // ---- remember facts later statements depend on -------------------------
     const created = /^\s*CREATE\s+(?:UNLOGGED\s+|TEMP(?:ORARY)?\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z0-9_."]+)/i.exec(s);
-    if (created) createdHere.add(created[1].replace(/"/g, '').toLowerCase());
+    if (created) createdHere.add(relationKey(created[1]));
 
     // A statement against a table this file just created touches no existing
     // rows and contends with nothing, so none of the cost checks apply.
     const targetsNewTable = () => {
       const t = tableOf(s);
-      return t !== null && createdHere.has(t.toLowerCase());
+      return t !== null && createdHere.has(relationKey(t));
     };
 
     const concurrentIdx = /^\s*CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z0-9_."]+)/i.exec(s);
@@ -323,6 +467,9 @@ export function analyzeSql(text) {
         impact: 'Dropping an index takes an ACCESS EXCLUSIVE lock on its table, which blocks reads as well as writes. The drop itself is fast, so this is usually brief — but it still has to reach the front of the lock queue, and while it waits every later query queues behind it.',
         fix: 'Use `DROP INDEX CONCURRENTLY`, which takes a weaker lock. It cannot run inside a transaction block.',
       }));
+      // The lock it describes is ACCESS EXCLUSIVE, so it needs a lock_timeout
+      // and counts toward the locks one transaction holds, like TRUNCATE.
+      if (takesExclusiveLock(s)) noteExclusive(st);
       continue;
     }
 

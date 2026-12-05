@@ -6,7 +6,7 @@ to commit, not just whether to.** Every committed hour is paid whether used or n
 shape of your usage. The tool finds the commitment that saves the most, draws the savings curve around it, shows
 when an upfront payment pays back, and stress-tests the choice if usage falls. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/aws-commitment-breakeven-calculator/
+**Live tool:** https://marisstella.app/aws-commitment-breakeven-calculator/
 
 After using this, you can now **pick a commitment level from your own usage curve, compare 1-year and 3-year and
 upfront options on a present-value basis, and see the downside before you buy**.
@@ -39,5 +39,5 @@ the tool models.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

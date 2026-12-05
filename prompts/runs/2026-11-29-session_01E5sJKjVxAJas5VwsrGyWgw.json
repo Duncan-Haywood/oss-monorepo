@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKjVxAJas5VwsrGyWgw",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-11-29T13:26:20Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "seller-books (bet #5) front door: /square-taxes page from the importer's Square fixture",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20405",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "square-taxes test compared -0 with 0 (a refund row's $0.00 negated)",
+      "fix": "normalised with `|| 0`"
+    },
+    {
+      "what": "page description 172 characters, over the site's 160 budget",
+      "fix": "shortened to 156"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "It pointed at the untouched cmmc topic 'AS9100 additions' as the open product item, but that topic waits on an AS9100D source (sae.org, iaqg.org), and both were refused by this session's egress. It cost a detour; the hint could probe the source host the way gated ROADMAP items are probed."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "irs.gov, ecfr.gov, govinfo.gov, law.cornell.edu and squareup.com were all refused this session, so no new tax-rule page could be checked. The fix was to reuse quotes earlier runs had checked; it works, but the doc does not mention reusing them."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The default is the top bet's product work, but every Next item on bets #1 to #6 waits on demand, an owner step or a source. roadmap_claim said demand work (front doors) is the bet's work now.",
+      "did": "Took bet #5's front door: the one importer-backed platform with no taxes page.",
+      "result": "Page shipped, tested against the importer and fixture."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site: /square-taxes (a customer-facing SEO page, the post for this run; no separate dev post, per the 2026-11-24 consolidation direction)"
+  ],
+  "goal": "North star: traffic into a paid bet (seller-books, bet #5) from a search market and pop-up sellers make",
+  "notes": "Security queue empty (security_next exit 3); IDEAS empty. Route: ventures/1. bets: payapps has 0 free Next items; cmmc AS9100 blocked on source egress. Verification: seller-books-site node --test 190/190 pass; biome 2.6.8 clean; venture-preflight seller-books run in background (result below).",
+  "corrections": [],
+  "redteam": null
+}

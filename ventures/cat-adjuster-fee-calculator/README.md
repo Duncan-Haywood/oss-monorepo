@@ -2,7 +2,7 @@
 
 Independent catastrophe (CAT) claims adjusters can use this free browser-local calculator to find real net profit for a storm deployment — after estimating-software, lodging, per diem, vehicle, and mileage cost, including the unpaid travel days spent driving to and from the disaster zone before the first claim closes — then compare two or three IA (independent-adjusting) firms' fee-schedule offers by what they actually pay per hour, not just their headline per-claim rate. **After using this, you can tell which of two offers with different per-claim rates and different claim pace is actually the better trip, which used to mean a spreadsheet or a guess about how much travel days and daily costs were quietly eating into a "good" fee.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cat-adjuster-fee-calculator/
+**Live tool:** https://marisstella.app/cat-adjuster-fee-calculator/
 
 Open `index.html` directly, or serve this directory with `python3 -m http.server`. The deterministic calculation works with no account, API key, upload, or paid dependency.
 
@@ -27,4 +27,4 @@ Everything runs in your browser. Your deployment figures are saved locally on th
 
 This calculator produces arithmetic observations from numbers you supply. It does not determine your licensing, appointment, or authority to handle a claim in any state, and it does not evaluate an IA firm's reputation, timeliness of payment, or claim-volume promises — verify those independently before accepting a deployment. It does not audit your books or replace your own insurance, licensing, or accountant.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

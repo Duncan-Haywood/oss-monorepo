@@ -5,7 +5,7 @@ residential foam job from the board feet an attic-square-foot special cannot
 see, the cell (open, closed, or hybrid), the rim joists, and the ignition
 coating — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/spray-foam-bid-calculator/
+**Live tool:** https://marisstella.app/spray-foam-bid-calculator/
 
 **After using this, you can now send a spray-foam price that includes board
 feet, the rim, and the coating**, which used to take a spreadsheet that still
@@ -114,4 +114,4 @@ survive, export your inputs and run it yourself.
 Optional support: [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
 Refusing to sponsor does not change the tool.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

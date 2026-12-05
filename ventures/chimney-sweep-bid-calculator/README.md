@@ -6,7 +6,7 @@ times the height and roof access, then creosote, inspection, travel, and
 margin — and shows the walk-away number before a neighborhood special goes
 out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/chimney-sweep-bid-calculator/
+**Live tool:** https://marisstella.app/chimney-sweep-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -111,4 +111,4 @@ verifying its output before relying on it**, and for meeting any obligation
 it helps you prepare for. To the maximum extent permitted by law, the
 authors accept no liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

@@ -6,7 +6,7 @@ loses money — wall and floor tile, then the drain, the slope, the niches,
 the bench, and the glass as their own hours — and shows whether Saturday
 still pays after overtime before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/walk-in-shower-bid-calculator/
+**Live tool:** https://marisstella.app/walk-in-shower-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -142,7 +142,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

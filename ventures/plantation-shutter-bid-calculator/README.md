@@ -8,7 +8,7 @@ stain-grade, then openings, panels, a second story, treatment
 removal, and a bypass track — and shows the margin before the price
 goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/plantation-shutter-bid-calculator/
+**Live tool:** https://marisstella.app/plantation-shutter-bid-calculator/
 
 **After using this, you can now** send a walk-away shutter-install
 price that sees the openings and the extras, **which used to take**
@@ -127,7 +127,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

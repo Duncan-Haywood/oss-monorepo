@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { extname, join } from "node:path";
+import { extname, join, resolve } from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 let chromium;
@@ -23,7 +23,8 @@ if (!chromium) { console.log("skipped: playwright not installed"); process.exit(
 const types = { ".html": "text/html", ".mjs": "text/javascript", ".json": "application/json" };
 const server = createServer(async (req, res) => {
   try {
-    const p = join(root, decodeURIComponent(req.url.split("?")[0]));
+    const p = resolve(root, "." + decodeURIComponent(req.url.split("?")[0]));
+    if (!p.startsWith(root)) throw new Error("path outside the served root");
     const body = await readFile(p);
     res.writeHead(200, { "content-type": types[extname(p)] || "text/plain" }).end(body);
   } catch { res.writeHead(404).end(); }
@@ -93,8 +94,13 @@ const w = await page.locator("#fairnessWeight").inputValue();
 check(w !== "" && Number.isFinite(Number(w)), `suggest button fills the weight box (${sug.slice(0, 60)})`);
 check(await page.locator("#venueFairness").isChecked(), "suggest button turns venue fairness on");
 
+await page.fill("#duties", "Snack stand: 2\nScoreboard: 1");
 for (const [btn, name, test] of [
+  ["#dl-duties", "team-duty-rota.txt", (t) => /Snack stand/.test(t) && /Scoreboard/.test(t)],
+  ["#dl-team-sheets", "team-sheets.html", (t) => /Duty rota/.test(t) && /Your duty/.test(t) && (t.match(/class="sheet"/g) || []).length > 2],
   ["#dl-grid", "division-season-grid.csv", (t) => t.split("\n").length > 2 && t.includes(",")],
+  ["#dl-cost", "season-cost.txt", (t) => /Total: /.test(t) && /Fee per team/.test(t)],
+  ["#dl-bookings", "facility-booking-request.txt", (t) => t.startsWith("Facility booking request (") && /venue/.test(t) && t.split("\n").length > 3],
 ]) {
   const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 10000 }), page.click(btn)]);
   const path = await dl.path();
@@ -124,6 +130,8 @@ check(/^ ?1\. /m.test(po) && /Final/.test(po) && /place 1/.test(po), "play-off: 
 
 for (const [btn, name, test, what] of [
   ["#dl-weekly", "weekly-update.txt", (t) => /Hawks/.test(t) && t.length > 20, "names a team from the results"],
+  ["#dl-remaining", "remaining-schedule.txt", (t) => /left/.test(t) && /pts\/game/.test(t), "lists games left and opponents' points per game"],
+  ["#dl-notices", "rainout-change-notices.txt", (t) => /^Schedule change:/.test(t) && /Hi \w+ \(\w+\), a change/.test(t), "has the league post and a note for a rained-out team"],
   ["#dl-overdue", "missing-scores.txt", (t) => t.length > 0, "is not empty (a list, or the no-scores-overdue line)"],
 ]) {
   const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 10000 }), page.click(btn)]);

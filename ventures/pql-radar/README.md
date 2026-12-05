@@ -6,7 +6,7 @@ which first-week behaviour came before paying, scores every signup that has
 finished its first week, and says which look like your best customers and why.
 MIT, one Node process, no dependencies, state in a JSON file.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/pql-radar/
+**Live tool:** https://marisstella.app/pql-radar/
 
 Try it on an export first: open `index.html` (nothing is uploaded; the page
 makes no network requests).
@@ -126,7 +126,7 @@ Fly.io: the steps are at the top of `fly.toml`.
 
 ## Disclaimer
 
-Free and MIT, provided as-is with no warranty and no uptime guarantee. Scores
+Free and FSL-1.1-MIT, provided as-is with no warranty and no uptime guarantee. Scores
 are statistical estimates and can be wrong. You run it, so you are responsible
 for how you contact people, for backups and for your users' privacy. Not legal,
 tax or financial advice. If it helps,

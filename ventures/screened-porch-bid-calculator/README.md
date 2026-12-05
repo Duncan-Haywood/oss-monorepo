@@ -5,7 +5,7 @@ prices a residential screened porch from the wall-screen square feet a
 floor-square-foot special cannot see, the knee wall, the roof, the ceiling,
 and the mesh — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/screened-porch-bid-calculator/
+**Live tool:** https://marisstella.app/screened-porch-bid-calculator/
 
 **After using this, you can now send a screened-porch price that includes the
 panels, knee wall, and roof**, which used to take a spreadsheet that still
@@ -107,4 +107,4 @@ on it**, and for meeting any obligation it helps you prepare for. To the
 maximum extent permitted by law, the authors accept no liability for any
 loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

@@ -6,7 +6,7 @@ on consignment**, after fees, shipping, your time, payment terms and sell-throug
 It also gives the wholesale price that reaches your target margin and a table of
 how profit moves as the wholesale share of retail changes. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/wholesale-vs-retail-pricing-calculator/
+**Live tool:** https://marisstella.app/wholesale-vs-retail-pricing-calculator/
 
 ## Model
 
@@ -18,5 +18,5 @@ Not modelled: returns, markdown support, sales tax, unpaid invoices, brand effec
 
 ## Run
 
-Open `index.html` in a browser. Tests: `node --test`. MIT licensed; no secrets,
+Open `index.html` in a browser. Tests: `node --test`. FSL-1.1-MIT licensed; no secrets,
 no accounts, no network calls.

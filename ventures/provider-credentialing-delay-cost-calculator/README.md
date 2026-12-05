@@ -2,7 +2,7 @@
 
 A free browser tool for medical, dental and therapy practices: **list each new clinician and the days they wait for payer enrollment, and see what the wait costs** in lost and deferred revenue, pay going out while visits cannot be billed, and what filing applications earlier would have saved.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/provider-credentialing-delay-cost-calculator/
+**Live tool:** https://marisstella.app/provider-credentialing-delay-cost-calculator/
 
 After using this, you can **put a dollar figure on starting credentialing paperwork during recruiting instead of on day one**, which used to be a gut feeling in a hiring meeting.
 
@@ -30,5 +30,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

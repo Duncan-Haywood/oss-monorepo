@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231d4e89'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free DXF Nesting Online — Nest Laser, Plasma &amp; CNC Parts on a Sheet</title>
+  <meta name="description" content="Free DXF nesting in your browser: drop in DXF parts, set quantities, sheet size, gap and margin, and get nested sheets as DXF with utilisation, cut length and pierce counts. Parts go inside holes. Nothing is uploaded.">
+  <meta property="og:title" content="Free DXF nesting for laser, plasma and CNC router parts">
+  <meta property="og:description" content="True-shape nesting of DXF parts on sheets, in the browser: every gap checked, sheets out as DXF, utilisation, cut length and pierces per sheet.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="./index.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "DXF Nesting", "applicationCategory": "DesignApplication", "operatingSystem": "Any modern browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free true-shape nesting of DXF parts on rectangular sheets for laser, plasma, waterjet and CNC router shops. Reads LINE, ARC, CIRCLE, polylines with bulges, ELLIPSE, SPLINE and blocks; writes the nested sheets as R12 DXF; checks every gap independently."}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I nest DXF parts for free?", "acceptedAnswer": {"@type": "Answer", "text": "Open this page, drop in one or more ASCII DXF files, give each part a quantity, enter the sheet size, the gap between parts and the edge margin, and press Nest. You get each sheet as a picture and as a DXF file for your CAM, with utilisation, cut length and pierces per sheet. Nothing is uploaded."}}, {"@type": "Question", "name": "Will it put small parts inside the holes of big ones?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Holes in a part stay free, so washers, slugs and small brackets are placed inside large cut-outs when they fit with the gap you set."}}, {"@type": "Question", "name": "How is the gap between parts guaranteed?", "acceptedAnswer": {"@type": "Answer", "text": "Parts are placed on a fine grid that always covers the whole shape, and each placed part reserves extra cells for the gap plus the arc flattening error. After nesting, a separate check measures the distance between every pair of placed outlines from their edges and reports any pair closer than the gap."}}, {"@type": "Question", "name": "Is it as good as SigmaNEST, ProNest or Deepnest?", "acceptedAnswer": {"@type": "Answer", "text": "No. On 13 standard nesting benchmarks its layouts come out about 20% longer than the best published ones with the default search (24% with it off, 17% with the search at 100 orders and the last sheet squeezed), and the gap is widest on interlocking, concave parts; a commercial true-shape nester with a long search gets closer to those. It is free, quick, private and its sheets come out as plain DXF; the page also shows the area bound, the fewest sheets any nester could use."}}, {"@type": "Question", "name": "How do I price a laser or plasma cutting job from a DXF?", "acceptedAnswer": {"@type": "Answer", "text": "Nest the parts here, then open “Price this nest” and enter your machine rate, cutting speed for the material and thickness, pierce time, sheet price, setup and handling minutes, markup and minimum charge. The page adds cutting, pierce and marking time from the nest's own cut length and pierce count, charges whole sheets, the length used or the parts' area, and splits the total into a price for each part. Every rate is yours; nothing is built in."}}, {"@type": "Question", "name": "Which DXF entities are read?", "acceptedAnswer": {"@type": "Answer", "text": "LINE, ARC, CIRCLE, LWPOLYLINE and POLYLINE with bulges, ELLIPSE, SPLINE and INSERT of blocks (with scale, rotation, mirroring and arrays). Text, dimensions and hatches are skipped and counted. Binary DXF is not read; save as ASCII DXF."}}, {"@type": "Question", "name": "Are my drawings uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The files are read and nested in your browser tab and never leave your computer."}}]}</script>
+  <style>
+    :root { font: 16px system-ui, sans-serif; color: #17202a; background: #f2f5f9; }
+    body { max-width: 1100px; margin: auto; padding: 24px; }
+    a { color: #0b4f9c; }
+    h1 { font-size: clamp(1.8rem, 4.6vw, 2.7rem); line-height: 1.08; margin: 0 0 14px; color: #0f2c4f; }
+    h2 { font-size: 1.15rem; margin: 0 0 10px; color: #0f2c4f; }
+    h3 { font-size: 1rem; margin: 18px 0 4px; }
+    p, li { line-height: 1.55; }
+    .note, footer { font-size: .86rem; color: #46566a; }
+    .card { background: #fff; border: 1px solid #d5dfeb; border-radius: 14px; padding: 20px; box-shadow: 0 8px 24px #0b2e5510; margin: 18px 0; }
+    label { display: block; font-weight: 600; margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #aebdd0; border-radius: 7px; font: 15px system-ui, sans-serif; }
+    input[type=file] { padding: 14px; border-style: dashed; background: #f7fafd; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    button { border: 0; border-radius: 8px; padding: 11px 15px; background: #0b4f9c; color: #fff; font-weight: 700; cursor: pointer; margin: 14px 8px 0 0; }
+    button.secondary { background: #e3ebf5; color: #0f2c4f; }
+    button:disabled { opacity: .55; cursor: default; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e6edf5; vertical-align: middle; }
+    th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: #46566a; }
+    td input { width: 6em; }
+    textarea { font-family: ui-monospace, monospace; }
+    details { margin: 14px 0; } summary { cursor: pointer; font-weight: 600; }
+    label[for=fullAfter] { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+    label[for=fullAfter] input { width: auto; }
+    .thumb svg { width: 64px; height: 48px; display: block; }
+    .sheet svg { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .ok { color: #1c6b2f; font-weight: 600; }
+    .bad { color: #9a3412; font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    footer { margin-top: 28px; border-top: 1px solid #d5dfeb; padding-top: 16px; }
+    #status { min-height: 1.4em; font-weight: 600; }
+    /* Phone cards (table.stack): the sheet number is the card title, so say what it is. */
+    @media (max-width: 600px) { #sheetRows th[scope=row]::before { content: "Sheet "; } }
+    /* The card already labels the field "Quantity"; keep the input's own "Qty" label for screen readers only. */
+    @media (max-width: 600px) { #partRows label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="note">DXF NESTING · LASER, PLASMA, WATERJET, CNC ROUTER · RUNS IN YOUR BROWSER · NOTHING IS UPLOADED</p>
+    <h1>Nest your DXF parts on a sheet, free</h1>
+    <p>Drop in the DXF files for a job, set how many of each, the sheet size, the gap between parts and the edge margin. You get <strong>nested sheets as DXF for your CAM, how much of each sheet is used, the cut length and the pierce count</strong>, with every gap checked. Small parts go inside the holes of big ones.</p>
+    <p class="note">For shops quoting or cutting small batches that do not have a nesting module, and for anyone checking how many sheets a job needs before buying them. A greedy nester, not an optimiser: see <a href="#limits">what it does not do</a>.</p>
+  </header>
+<main>
+  <section class="card">
+    <h2>1. Parts</h2>
+    <label for="files">DXF files (ASCII DXF, any number)</label>
+    <input type="file" id="files" accept=".dxf" multiple>
+    <div class="grid">
+      <div><label for="skipLayers">Ignore layers matching (optional)</label><input type="text" id="skipLayers" placeholder="e.g. DIM|TEXT|NOTES" spellcheck="false"></div>
+      <div><label for="defaultQty">Quantity for new parts</label><input type="number" id="defaultQty" min="0" step="1" value="1"></div>
+    </div>
+    <p><button type="button" class="secondary" id="load-example">Load the worked example (mm)</button><button type="button" class="secondary" id="clear">Clear parts</button></p>
+    <div class="scroll"><table id="partsTable" class="stack" hidden>
+      <thead><tr><th scope="col">Shape</th><th scope="col">Part</th><th scope="col">Size</th><th scope="col">Holes</th><th scope="col">Quantity</th></tr></thead>
+      <tbody id="partRows"></tbody>
+    </table></div>
+    <p class="note" id="readNotes"></p>
+  </section>
+
+  <section class="card">
+    <h2>2. Sheet and spacing</h2>
+    <p class="note">Use the drawing's units. <span id="unitsNote"></span></p>
+    <div class="grid">
+      <div><label for="sheetW">Sheet length</label><input type="number" id="sheetW" min="0" step="any" value="2500"></div>
+      <div><label for="sheetH">Sheet width</label><input type="number" id="sheetH" min="0" step="any" value="1250"></div>
+      <div><label for="gap">Gap between parts</label><input type="number" id="gap" min="0" step="any" value="5"></div>
+      <div><label for="margin">Margin from sheet edge</label><input type="number" id="margin" min="0" step="any" value="10"></div>
+      <div><label for="rotations">Allowed turns</label>
+        <select id="rotations">
+          <option value="0,90,180,270" selected>0, 90, 180, 270°</option>
+          <option value="0,180">0 and 180° (keep grain or brushing)</option>
+          <option value="0">None</option>
+          <option value="every 45">Every 45°</option>
+          <option value="every 15">Every 15° (slower)</option>
+        </select></div>
+      <div><label for="res">Grid cell (blank = automatic)</label><input type="number" id="res" min="0" step="any" placeholder="auto"></div>
+      <div><label for="maxSheets">Most sheets to use</label><input type="number" id="maxSheets" min="1" step="1" value="50"></div>
+      <div><label for="search">Search for a shorter nest</label>
+        <select id="search">
+          <option value="0">Off (fastest)</option>
+          <option value="60" selected>60 more orders</option>
+          <option value="300">300 more orders (slower)</option>
+        </select></div>
+      <div><label for="compact">Squeeze the last sheet shorter</label>
+        <select id="compact">
+          <option value="0" selected>Off (fastest)</option>
+          <option value="2000">2,000 moves</option>
+          <option value="5000">5,000 moves (slower)</option>
+        </select></div>
+    </div>
+    <details id="stockBox">
+      <summary>Remnants and other sheets on hand (optional)</summary>
+      <p class="note">Offcuts and odd sheets are used first, in the order listed, before any new sheet of the size above. A remnant DXF can be any closed outline, with cut-outs where parts already came out; each closed outline in the file is one remnant. Draw it in the same units as the parts.</p>
+      <label for="remnantFiles">Remnant DXF files</label>
+      <input type="file" id="remnantFiles" accept=".dxf" multiple>
+      <p><button type="button" class="secondary" id="load-remnant">Add the example offcut (mm)</button><button type="button" class="secondary" id="clear-remnants">Clear remnants</button></p>
+      <p class="note" id="remnantNotes"></p>
+      <label for="stockList">Other rectangular sheets, one per line: length x width x quantity, then a name (no quantity = as many as needed)</label>
+      <textarea id="stockList" rows="3" spellcheck="false" placeholder="1200 x 800 x 2 offcut rack A&#10;3000 x 1500 x 1"></textarea>
+      <p><label for="fullAfter"><input type="checkbox" id="fullAfter" checked> Then new sheets of the size above, as many as needed</label></p>
+    </details>
+    <p><button type="button" id="nest">Nest</button></p>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="report" hidden>
+    <h2>3. Nested sheets</h2>
+    <p id="summary"></p>
+    <p id="checkLine"></p>
+    <div class="scroll"><table class="stack compact">
+      <thead><tr><th scope="col">Sheet</th><th scope="col">Stock</th><th scope="col">Parts</th><th scope="col">Length used</th><th scope="col">Of sheet</th><th scope="col">Of length used</th><th scope="col">Cut length</th><th scope="col">Pierces</th></tr></thead>
+      <tbody id="sheetRows"></tbody>
+    </table></div>
+    <p id="unplaced" class="bad"></p>
+    <p><button type="button" id="dl-all">Download all sheets (DXF)</button><button type="button" class="secondary" id="dl-csv">Download report (CSV)</button></p>
+    <div id="sheets"></div>
+    <p class="note">Layers in the DXF: <code>CUT_OUTER</code> (part outlines), <code>CUT_INNER</code> (holes, cut first), <code>MARK</code> (open lines inside a part, such as engraving), <code>SHEET</code> (the sheet or remnant outline). The green strip is the offcut past the last part. A remnant's DXF is drawn with its bounding box at (0, 0): line the real offcut up the same way on the bed.</p>
+  </section>
+
+  <section class="card" id="quoteCard" hidden>
+    <h2>4. Price this nest (optional)</h2>
+    <p class="note">Laser, plasma and waterjet jobs are priced on cut length, pierces and sheets. Enter your own rates; nothing here is a built-in speed or price, and the speeds are in the drawing's units per minute. <span id="quoteUnits"></span></p>
+    <div class="grid">
+      <div><label for="machineRate">Machine rate ($ per hour)</label><input type="number" id="machineRate" min="0" step="any" placeholder="your shop rate"></div>
+      <div><label for="cutSpeed">Cutting speed (units per minute)</label><input type="number" id="cutSpeed" min="0" step="any" placeholder="for this material and thickness"></div>
+      <div><label for="pierceSeconds">Pierce time (seconds each)</label><input type="number" id="pierceSeconds" min="0" step="any" placeholder="0"></div>
+      <div><label for="markSpeed">Marking speed (blank = cutting speed)</label><input type="number" id="markSpeed" min="0" step="any" placeholder="same as cutting"></div>
+      <div><label for="sheetPrice">Price of one sheet of the size above ($)</label><input type="number" id="sheetPrice" min="0" step="any" placeholder="0"></div>
+      <div><label for="materialBasis">Charge material for</label>
+        <select id="materialBasis">
+          <option value="sheet" selected>Whole sheets used</option>
+          <option value="used">Length of sheet used (offcut back to stock)</option>
+          <option value="parts">The parts' own area only</option>
+        </select></div>
+      <div><label for="handlingMinutes">Load and unload (minutes per sheet)</label><input type="number" id="handlingMinutes" min="0" step="any" placeholder="0"></div>
+      <div><label for="setupMinutes">Setup and programming (minutes per job)</label><input type="number" id="setupMinutes" min="0" step="any" placeholder="0"></div>
+      <div><label for="markupPct">Markup (%)</label><input type="number" id="markupPct" min="0" step="any" placeholder="0"></div>
+      <div><label for="minimumCharge">Minimum charge ($)</label><input type="number" id="minimumCharge" min="0" step="any" placeholder="0"></div>
+    </div>
+    <p><button type="button" id="price">Price the nest</button><button type="button" class="secondary" id="dl-quote" disabled>Download quote (CSV)</button></p>
+    <p id="quoteSummary" role="status" aria-live="polite"></p>
+    <div class="scroll"><table id="quoteTable" hidden>
+      <thead><tr><th scope="col">Part</th><th scope="col">Quantity</th><th scope="col">Machine minutes each</th><th scope="col">Material each</th><th scope="col">Price each</th><th scope="col">Line</th></tr></thead>
+      <tbody id="quoteRows"></tbody>
+    </table></div>
+    <p class="note">Each part pays for its own cutting, pierces and marking; material (scrap included) is shared by part area; setup and sheet handling are shared by machine time. Rates are kept in this browser only. Not modelled here: lead-ins, rapid moves between cuts, gas and consumables apart from what your hourly rate covers, finishing and bending.</p>
+    <p class="note"><strong>Open now, free to start:</strong> Job Shop Quote, our RFQ-to-quote app for job shops, reads a DXF flat pattern and prices the cut, the bends and the nest on your sheet from your own rate card, then writes the quote PDF. Free early access is 40 RFQs a month for 3 users, no card; paid plans are not on sale yet, and reading an RFQ with AI is not switched on. <a href="https://jobshop-quote.marisstella.app/sign-up?from=dxf-nesting">Start free in Job Shop Quote</a>, or see the <a href="https://marisstella.app/industries/manufacturing/">manufacturing page</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Worked example</h2>
+    <p>The example job is 72 mild steel parts in millimetres: 12 square flanges (200 mm, 110 mm bore, four bolt holes), 16 gussets, 10 L brackets, 30 washers (80 mm) and 4 base plates (600 × 140), on a 2500 × 1250 sheet with a 5 mm gap and a 10 mm margin. It nests on one sheet using about 1,912 mm of its length (about 80% of that length is parts), with washers placed inside the flange bores and gussets turned to pair up. Cut length is about 59.5 m and there are 206 pierces, which is what a laser or plasma quote is priced on.</p>
+  </section>
+
+  <section class="card" id="limits">
+    <h2>What it does and does not do</h2>
+    <p><strong>Does:</strong> true-shape nesting of closed outlines with their holes on rectangular sheets, parts inside holes, rotation in steps you choose, a minimum gap and edge margin, several sheets, offcuts of any shape (with cut-outs) and a list of mixed sheet sizes used first, the remnant left at the far end, an independent gap check, DXF out on separate cut and mark layers, utilisation, cut length and pierce counts, a price for the nest and each part from your own rates, and the area bound (no nester can use fewer sheets than the parts' area divided by a sheet's usable area).</p>
+    <p><strong>Not modelled:</strong> common-line cutting, lead-ins and lead-outs, kerf compensation (your CAM does that; set the gap at least to the kerf plus what your material needs), cut order and heat, micro-joints and tabs, grain beyond 0/180° turns, mirroring parts, choosing which stock is cheapest (sheets are used in the order you list them), saving the new offcut back to a remnant list, and the squeeze on a remnant's outline (it runs on rectangular last sheets only). Placement is greedy on a grid with a short search and an optional squeeze of the last sheet: on 13 standard benchmarks its layouts are about 17 to 20% longer than the best published ones, so treat the sheet count as a cautious estimate.</p>
+    <p><strong>When to use something else:</strong> production runs where the material a stronger nester saves is worth a licence (SigmaNEST, ProNest, Lantek, your machine's own software), or when you need lead-ins and cut order in the same step.</p>
+  </section>
+
+  <section class="card">
+    <h2>Questions</h2>
+    <h3>How do I nest DXF parts for free?</h3>
+    <p>Open this page, drop in one or more ASCII DXF files, give each part a quantity, enter the sheet size, the gap between parts and the edge margin, and press Nest. You get each sheet as a picture and as a DXF file for your CAM, with utilisation, cut length and pierces per sheet. Nothing is uploaded.</p>
+    <h3>Will it put small parts inside the holes of big ones?</h3>
+    <p>Yes. Holes in a part stay free, so washers, slugs and small brackets are placed inside large cut-outs when they fit with the gap you set.</p>
+    <h3>How is the gap between parts guaranteed?</h3>
+    <p>Parts are placed on a fine grid that always covers the whole shape, and each placed part reserves extra cells for the gap plus the arc flattening error. After nesting, a separate check measures the distance between every pair of placed outlines from their edges and reports any pair closer than the gap.</p>
+    <h3>Is it as good as SigmaNEST, ProNest or Deepnest?</h3>
+    <p>No. On 13 standard nesting benchmarks its layouts come out about 20% longer than the best published ones with the default search (24% with it off, 17% with the search at 100 orders and the last sheet squeezed), and the gap is widest on interlocking, concave parts; a commercial true-shape nester with a long search gets closer to those. It is free, quick, private and its sheets come out as plain DXF; the page also shows the area bound, the fewest sheets any nester could use.</p>
+    <h3>Can it nest into my offcuts and remnants first?</h3>
+    <p>Yes. Under "Remnants and other sheets on hand", load a DXF of each offcut (any closed outline, with holes where parts were already cut) or type the sizes of rectangular sheets you have, with quantities. They are filled in the order listed before a new sheet is opened, and the gap check measures every part's distance from the offcut's real edge and its cut-outs. On the worked example, an L-shaped offcut takes 35 of the 72 parts and the new sheet's used length falls from 1,912 to 1,124 mm.</p>
+    <h3>How do I price a laser or plasma cutting job from a DXF?</h3>
+    <p>Nest the parts here, then open “Price this nest” and enter your machine rate, cutting speed for the material and thickness, pierce time, sheet price, setup and handling minutes, markup and minimum charge. The page adds cutting, pierce and marking time from the nest's own cut length and pierce count, charges whole sheets, the length used or the parts' area, and splits the total into a price for each part. Every rate is yours; nothing is built in.</p>
+    <h3>Which DXF entities are read?</h3>
+    <p>LINE, ARC, CIRCLE, LWPOLYLINE and POLYLINE with bulges, ELLIPSE, SPLINE and INSERT of blocks (with scale, rotation, mirroring and arrays). Text, dimensions and hatches are skipped and counted. Binary DXF is not read; save as ASCII DXF.</p>
+    <h3>Are my drawings uploaded?</h3>
+    <p>No. The files are read and nested in your browser tab and never leave your computer.</p>
+    <p class="note">Command line: <code>node cli.mjs part.dxf:20 --sheet 2500x1250 --gap 5 --margin 10 --out nest.dxf</code> (in the <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/dxf-nesting" rel="noopener">source</a>).</p>
+  </section>
+</main>
+<footer>
+  <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not engineering, fabrication or financial advice, and it does not replace your CAM software's checks or a qualified operator. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, including every nest before you cut it. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
+  <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record — nothing you load is saved anywhere by this tool.</p>
+  <p>Everything runs in your browser. Your drawings are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>dxf_loaded</code>, <code>example_loaded</code>, <code>remnant_loaded</code>, <code>sheets_nested</code>, <code>dxf_downloaded</code>, <code>csv_downloaded</code>, <code>nest_priced</code>, <code>quote_downloaded</code>) are counted only in local storage on your device. Do Not Track and Global Privacy Control are honoured.</p>
+  <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
+  <p>Related: <a href="../laser-cutting-engraving-job-price-calculator/">laser job price</a>, <a href="../cnc-machining-quote-calculator/">CNC machining quote</a>, <a href="../cut-list-optimizer/">cut list for sheet goods (saw cuts)</a>.</p>
+  <p class="support">Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+</footer>
+
+<script type="module">
+  import { partsFromDxf, exampleParts, runJob, sheetSvg, sheetDxf, allSheetsDxf, reportCsv, remnantsFromDxf, exampleRemnantDxf, parseStock } from "./job.mjs";
+  import { previewPoints } from "./dxf.mjs";
+  import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
+  import { quoteNest, quoteCsv, money } from "./quote.mjs";
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const n = (x, d = 1) => Number(x).toLocaleString("en-US", { maximumFractionDigits: d });
+  const keys = ["sheetW", "sheetH", "gap", "margin", "rotations", "res", "maxSheets", "search", "compact", "skipLayers", "defaultQty"];
+  let items = [], remnants = [], units = "unitless", insunits = 0, job = null, jobItems = [];
+
+  function addRemnants(text, name) {
+    const r = remnantsFromDxf(text, name);
+    if (!r.ok) return `${name}: ${r.error}`;
+    remnants.push(...r.remnants);
+    record("remnant_loaded");
+    return `${name}: ${r.remnants.length} remnant${r.remnants.length > 1 ? "s" : ""}.`;
+  }
+  function drawRemnants(extra = "") {
+    $("#remnantNotes").textContent = (remnants.length ? `Remnants used first: ${remnants.map((x) => x.name).join(", ")}. ` : "") + extra;
+  }
+  $("#remnantFiles").addEventListener("change", async (e) => {
+    const notes = [];
+    for (const f of e.target.files) notes.push(addRemnants(await f.text(), f.name));
+    e.target.value = "";
+    drawRemnants(notes.join(" "));
+  });
+  $("#load-remnant").addEventListener("click", () => { drawRemnants(addRemnants(exampleRemnantDxf(), "example offcut.dxf")); $("#stockBox").open = true; });
+  $("#clear-remnants").addEventListener("click", () => { remnants = []; drawRemnants(); });
+
+  function thumb(part) {
+    const tol = Math.max(part.width, part.height) / 200 || 0.01;
+    const s = 60 / Math.max(part.width, part.height, 1e-9);
+    const P = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${(x * s + 2).toFixed(1)} ${(46 - y * s).toFixed(1)}`).join("") + "Z";
+    const d = P(previewPoints(part.outer, tol)) + part.holes.map((h) => P(previewPoints(h, tol))).join("");
+    return `<svg viewBox="0 0 64 48" aria-hidden="true"><path d="${d}" fill="#cfe3f7" fill-rule="evenodd" stroke="#1d2b3a" stroke-width="0.8"/></svg>`;
+  }
+
+  function drawParts() {
+    $("#partsTable").hidden = items.length === 0;
+    $("#partRows").innerHTML = items.map((it, i) => `<tr><td class="thumb">${thumb(it.part)}</td><td>${esc(it.name)}</td><td>${n(it.part.width, 2)} × ${n(it.part.height, 2)}</td><td>${it.part.holes.length}</td><td><label class="note" for="q${i}" style="margin:0">Qty</label><input type="number" id="q${i}" data-i="${i}" min="0" step="1" value="${it.qty}"></td></tr>`).join("");
+    $("#unitsNote").textContent = units !== "unitless" ? `Your drawings say ${units}.` : "";
+  }
+  $("#partRows").addEventListener("input", (e) => {
+    const i = e.target.dataset.i;
+    if (i !== undefined) items[+i].qty = Math.max(0, Math.floor(+e.target.value || 0));
+  });
+
+  $("#files").addEventListener("change", async (e) => {
+    const notes = [];
+    for (const f of e.target.files) {
+      const text = await f.text();
+      const r = partsFromDxf(text, f.name, { skipLayers: $("#skipLayers").value.trim() || null });
+      if (!r.ok) { notes.push(`${f.name}: ${r.error}`); continue; }
+      if (r.units !== "unitless") {
+        if (units !== "unitless" && units !== r.units && items.length) notes.push(`${f.name} is in ${r.units} but the parts already loaded are in ${units}: scale it in your CAD program first, or the sizes will not match.`);
+        units = r.units; insunits = r.insunits;
+      }
+      for (const w of r.warnings) notes.push(`${f.name}: ${w}`);
+      const q = Math.max(0, Math.floor(+$("#defaultQty").value || 0));
+      for (const p of r.parts) items.push({ ...p, qty: q });
+      notes.push(`${f.name}: ${r.parts.length} part${r.parts.length > 1 ? "s" : ""}.`);
+      record("dxf_loaded");
+    }
+    $("#readNotes").textContent = notes.join(" ");
+    e.target.value = "";
+    drawParts();
+  });
+
+  $("#load-example").addEventListener("click", () => {
+    items = exampleParts();
+    units = "mm"; insunits = 4;
+    $("#sheetW").value = 2500; $("#sheetH").value = 1250; $("#gap").value = 5; $("#margin").value = 10;
+    $("#readNotes").textContent = "Worked example: made-up parts in mm.";
+    drawParts();
+    record("example_loaded");
+    run();
+  });
+  $("#clear").addEventListener("click", () => { items = []; job = null; $("#report").hidden = true; $("#quoteCard").hidden = true; lastQuote = null; $("#readNotes").textContent = ""; drawParts(); });
+
+  function rotationsOf(v) {
+    const m = /^every (\d+)$/.exec(v);
+    if (m) { const out = []; for (let a = 0; a < 360; a += +m[1]) out.push(a); return out; }
+    return v.split(",").map(Number);
+  }
+
+  function run() {
+    if (!items.some((x) => x.qty > 0)) { $("#status").textContent = "Load a DXF (or the example) and give at least one part a quantity."; return; }
+    $("#status").textContent = "Nesting…";
+    $("#nest").disabled = true;
+    setTimeout(() => {
+      try {
+        const res = parseFloat($("#res").value);
+        const lines = parseStock($("#stockList").value);
+        if (!lines.ok) { $("#status").textContent = lines.error; return; }
+        let stock = [...remnants, ...lines.stock];
+        if (stock.length && $("#fullAfter").checked) stock.push({ w: +$("#sheetW").value, h: +$("#sheetH").value });
+        job = runJob(items, {
+          ...(stock.length ? { stock } : {}),
+          sheetW: +$("#sheetW").value, sheetH: +$("#sheetH").value, gap: +$("#gap").value || 0, margin: +$("#margin").value || 0,
+          rotations: rotationsOf($("#rotations").value), res: res > 0 ? res : undefined, maxSheets: Math.max(1, Math.floor(+$("#maxSheets").value || 50)),
+          searchIters: Math.max(0, Math.floor(+$("#search").value || 0)),
+          compactMoves: Math.max(0, Math.floor(+$("#compact").value || 0)),
+          timeLimitMs: 60000,
+        });
+        if (!job.ok) { $("#status").textContent = job.error; $("#report").hidden = true; return; }
+        jobItems = items.map((x) => ({ name: x.name, qty: x.qty }));
+        show();
+        record("sheets_nested");
+      } finally { $("#nest").disabled = false; }
+    }, 30);
+  }
+  $("#nest").addEventListener("click", run);
+  const RATE_KEYS = ["machineRate", "cutSpeed", "pierceSeconds", "markSpeed", "sheetPrice", "materialBasis", "handlingMinutes", "setupMinutes", "markupPct", "minimumCharge"];
+  const RATE_STORE = "dxf-nesting-rates";
+  let lastQuote = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(RATE_STORE) || "{}");
+    for (const k of RATE_KEYS) if (typeof saved[k] === "string" && saved[k] !== "") $("#" + k).value = saved[k];
+  } catch { /* storage blocked: start blank */ }
+  function price(count = true) {
+    const rates = Object.fromEntries(RATE_KEYS.map((k) => [k, $("#" + k).value.trim()]));
+    try { localStorage.setItem(RATE_STORE, JSON.stringify(rates)); } catch { /* storage blocked: not kept */ }
+    const q = quoteNest(job, jobItems, rates);
+    lastQuote = q.ok ? q : null;
+    $("#dl-quote").disabled = !q.ok;
+    $("#quoteTable").hidden = !q.ok;
+    if (!q.ok) { $("#quoteSummary").textContent = q.errors.join(" "); $("#quoteRows").textContent = ""; return; }
+    const m = q.minutes;
+    $("#quoteSummary").textContent = `Job total ${money(q.cost.total)}: machine ${money(q.cost.machine)} for ${n(m.total, 1)} minutes (cutting ${n(m.cut, 1)}, pierces ${n(m.pierce, 1)}, marking ${n(m.mark, 1)}, sheet handling ${n(m.handling, 1)}, setup ${n(m.setup, 1)}), material ${money(q.cost.material)}, markup ${money(q.cost.markup)}. ${q.warnings.join(" ")}`;
+    $("#quoteRows").innerHTML = q.lines.map((l) => `<tr><th scope="row">${esc(l.name)}</th><td>${l.qty}</td><td>${n(l.unitMinutes, 2)}</td><td>${esc(money(l.unitMaterial))}</td><td>${esc(money(l.unitPrice))}</td><td>${esc(money(l.linePrice))}</td></tr>`).join("");
+    if (count) record("nest_priced");
+  }
+  $("#price").addEventListener("click", () => price());
+  $("#dl-quote").addEventListener("click", () => { if (lastQuote) { save(quoteCsv(lastQuote), "nest-quote.csv", "text/csv"); record("quote_downloaded"); } });
+
+  function show() {
+    const r = job.report, u = units !== "unitless" ? " " + units : "";
+    $("#summary").innerHTML = `<strong>${r.totalParts} parts on ${r.totalSheets} sheet${r.totalSheets === 1 ? "" : "s"}</strong>${r.sheetLowerBound !== null ? ` (the area bound says no nester can use fewer than ${r.sheetLowerBound})` : ""}. Parts are ${n(r.utilisation * 100)}% of the sheets used. Cut length ${n(r.cutLength)}${u}, ${r.pierces} pierces. Grid ${job.result.res}${u}, ${job.result.ordersTried} orders tried${job.result.searched ? ` (${job.result.searched} by the search)` : ""}${job.result.compaction ? `, ${job.result.compaction.successes} of ${job.result.compaction.attempts} squeezes of the last sheet kept` : ""} in ${n(job.result.ms / 1000, 1)} s.`;
+    $("#checkLine").innerHTML = job.check.ok
+      ? `<span class="ok">Checked: every pair of parts is at least ${job.result.gap}${u} apart and every part at least ${job.result.margin}${u} from the edge${job.result.stock.some((x) => x.outline) ? " (a remnant's real outline and cut-outs)" : ""}.</span>`
+      : `<span class="bad">Check failed (please report this): ${esc(job.check.problems.slice(0, 5).join(" "))}</span>`;
+    $("#sheetRows").innerHTML = r.sheets.map((s) => `<tr><th scope="row">${s.sheet}</th><td>${esc(s.stock || "")}</td><td>${s.parts}</td><td>${n(s.usedLength)}${u}</td><td>${n(s.utilisation * 100)}%</td><td>${n(s.utilisationOfUsed * 100)}%</td><td>${n(s.cutLength)}${u}</td><td>${s.pierces}</td></tr>`).join("");
+    $("#unplaced").textContent = job.result.unplaced.map((x) => `Not placed: ${x.count} × ${x.name} (${x.reason}).`).join(" ");
+    $("#sheets").innerHTML = r.sheets.map((s, i) => `<div class="sheet card"><h3>Sheet ${s.sheet}${job.result.stock.length > 1 ? ` (${esc(s.stock)})` : ""}: ${Object.entries(s.counts).map(([k, v]) => `${v} × ${esc(k)}`).join(", ")}</h3>${sheetSvg(job, i)}<button type="button" class="secondary" data-sheet="${i}">Download sheet ${s.sheet} (DXF)</button></div>`).join("");
+    $("#report").hidden = false;
+    $("#quoteCard").hidden = false;
+    $("#quoteUnits").textContent = units !== "unitless" ? `Your drawings are in ${units}, so enter ${units} per minute.` : "";
+    if (lastQuote) price(false);
+    $("#status").textContent = `${r.totalParts} parts on ${r.totalSheets} sheet${r.totalSheets === 1 ? "" : "s"}.`;
+    $("#report").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+
+  function save(text, name, type) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $("#sheets").addEventListener("click", (e) => {
+    const i = e.target.dataset && e.target.dataset.sheet;
+    if (i === undefined || !job) return;
+    save(sheetDxf(job, +i, insunits), `nest-sheet-${+i + 1}.dxf`, "application/dxf");
+    record("dxf_downloaded");
+  });
+  $("#dl-all").addEventListener("click", () => { if (job) { save(allSheetsDxf(job, insunits), "nest-all-sheets.dxf", "application/dxf"); record("dxf_downloaded"); } });
+  $("#dl-csv").addEventListener("click", () => { if (job) { save(reportCsv(job, units === "unitless" ? "" : units), "nest-report.csv", "text/csv"); record("csv_downloaded"); } });
+
+  $("#optout").addEventListener("click", (event) => { setUsageOptOut(true); event.target.textContent = "Usage counting is off"; event.target.disabled = true; });
+  if (usageOptedOut()) { const c = $("#optout"); c.textContent = "Usage counting is off"; c.disabled = true; }
+  void keys;
+</script>
+</body>
+</html>

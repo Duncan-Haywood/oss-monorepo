@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVND5vhuvTsUxnZvxWi",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T22:56:09Z",
+  "ended": "2026-11-29T23:17:08Z",
+  "wall_minutes": 21.15,
+  "tokens_in": 4104654,
+  "tokens_out": 16951,
+  "cost_usd": 1.9238,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20508",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/friction_rank.py",
+      "issue": "--live kept doc-only rows (bets.md '#3 has none yet', wall-framing ROADMAP item 1) listed after venture commits fixed them, because annotate counts only code files; fixed here with edit_hints"
+    },
+    {
+      "file": "platform/ci/friction_rank.py",
+      "issue": "the top cluster (102 sessions, every bet waits on demand) cannot be settled by --record-verdict: the 47-cluster single-link blob mixes the demand state with real roadmap_claim bugs, so the guard refuses any by-design regex; the clustering, not the guard, is what needs work"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-1.md",
+      "why": "no agent-owned backlog item was workable",
+      "did": "critique mode on friction_rank's live list instead of solve",
+      "result": "shipped a tool fix plus 3 verdicts"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. main_health.py: 359/359 on main. pytest test_friction_rank.py: 34 passed. run_workflow_locally --for-changes: 11/11 passed, 3 no verdict (uses: steps skipped). risk_review: nothing blocked. No backlog id; slug friction-doc-edit-hints. No post: a process tool fix with no reader-facing story (goals.md 'Write about the work': the evidence is in the PR and this record).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e3f2f888-d861-5056-af72-49301857c9a4",
+    "transcripts": 1,
+    "first": "2026-11-29T22:56:09Z",
+    "last": "2026-11-29T23:17:18Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 86,
+        "output": 16951,
+        "thinking": 5205,
+        "cache_read": 4006675,
+        "cache_write_5m": 0,
+        "cache_write_1h": 97893,
+        "api_equivalent_usd": 1.9238,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 86,
+      "output": 16951,
+      "thinking": 5205,
+      "cache_read": 4006675,
+      "cache_write_5m": 0,
+      "cache_write_1h": 97893,
+      "api_equivalent_usd": 1.9238,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 43,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 21.15,
+      "active_minutes": 21.15,
+      "model_minutes": 2.87,
+      "tool_minutes": 18.29,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "read a ranking tool, add a hint pass with tests, check 3 doc rows by hand",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 104.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

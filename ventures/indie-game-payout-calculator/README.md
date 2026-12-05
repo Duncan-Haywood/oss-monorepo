@@ -6,7 +6,7 @@ pay you on Steam, Epic Games Store, itch.io and GOG after tax, refunds, the
 store's cut, payment-processor fees and withholding — plus copies to break
 even and copies to reach a profit you name.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/indie-game-payout-calculator/
+**Live tool:** https://marisstella.app/indie-game-payout-calculator/
 
 After using this, you can now see which storefront's terms leave you the most
 per copy and how many copies pay for the game, which used to take a spreadsheet
@@ -22,4 +22,4 @@ and a re-read of four partner agreements.
 headline terms; no live fetch and no real payout statement were available.
 Every rate the terms turn on is editable on the page.
 
-Run the tests with `node --test`. MIT licensed.
+Run the tests with `node --test`. FSL-1.1-MIT licensed.

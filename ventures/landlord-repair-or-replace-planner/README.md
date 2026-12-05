@@ -5,7 +5,7 @@ AC, roofs, appliances) with age, repair quote and replacement cost, and see whet
 over the years you will own the property, the most a repair can cost before replacing wins, and which replacements to
 make first within a budget.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/landlord-repair-or-replace-planner/
+**Live tool:** https://marisstella.app/landlord-repair-or-replace-planner/
 
 After using this, you can now **decide a repair quote in a minute with a number behind it, and plan replacements
 before they fail**, which used to take a rule of thumb and a guess.
@@ -36,4 +36,4 @@ Open `index.html`, or `node --test` to run the tests. No build step, no dependen
 
 ## No warranty
 
-Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. MIT licensed.
+Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. FSL-1.1-MIT licensed.

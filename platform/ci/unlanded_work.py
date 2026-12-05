@@ -76,7 +76,7 @@ PROBE_DIRNAME = "unlanded-probe.git"
 DEFAULT_SINCE_DAYS = 14
 # Branches that are never anyone's unlanded work.
 # security-alerts and usage-data hold generated files only and are never merged
-# (.github/workflows/security-alert-queue.yml, site-usage-pull.yml).
+# (.github/workflows/priv-security-alert-queue.yml, priv-site-usage-pull.yml).
 NOT_WORK_BRANCHES = ("gh-pages", "security-alerts", "usage-data")
 # Prefixes of branches that only preserve history, such as the copies of
 # oss-research-monorepo's branches (research/_mirror/archive.py).
@@ -436,6 +436,9 @@ def print_sweep(found, since):
             "was left on purpose,\nand a new venture may duplicate one already on "
             "main (portfolio/pipeline/duplicate_check.py)."
         )
+    # Branches with a PR are the other half of land-your-work.md's sweep.
+    print("Open PRs that stopped moving (green and quiet, orphan drafts): "
+          "python3 platform/ci/stalled_prs.py")
 
 
 def main(argv=None):

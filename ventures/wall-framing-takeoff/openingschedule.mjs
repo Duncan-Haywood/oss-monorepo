@@ -38,6 +38,10 @@ export function validateSchedulePlan(plan) {
       const at = `Wall ${w.id ?? i + 1}, opening ${j + 1}`;
       if (op == null || typeof op !== "object" || Array.isArray(op)) { e.push(`${at}: not an object.`); return; }
       for (const k of ["width", "height"]) if (!(typeof op[k] === "number" && Number.isFinite(op[k]) && op[k] > 0)) e.push(`${at}: ${k} must be a positive number of inches.`);
+      if (op.headerHeight != null) {
+        if (!(typeof op.headerHeight === "number" && Number.isFinite(op.headerHeight) && op.headerHeight > 0)) e.push(`${at}: headerHeight must be a positive number of inches.`);
+        else if (op.kind !== "door" && typeof op.height === "number" && op.headerHeight < op.height) e.push(`${at}: headerHeight (${op.headerHeight}) is below the opening's height (${op.height}), so the sill would be negative.`);
+      }
     });
   });
   return e;
@@ -51,6 +55,13 @@ const fmt = (/** @type {number} */ n) => String(Math.round(n * 1000) / 1000);
  */
 export function layoutOpeningSchedule(d, plan) {
   const errors = [...validateOpeningSchedule(d), ...validateSchedulePlan(plan)];
+  const dh = plan && plan.defaultHeaderHeight;
+  if (dh != null && !(typeof dh === "number" && Number.isFinite(dh) && dh > 0)) errors.push("defaultHeaderHeight must be a positive number of inches.");
+  if (!errors.length && typeof dh === "number") {
+    plan.walls.forEach((/** @type {any} */ w, /** @type {number} */ i) => (w.openings || []).forEach((/** @type {any} */ op, /** @type {number} */ j) => {
+      if (op.headerHeight == null && op.kind !== "door" && op.height > dh) errors.push(`Wall ${w.id ?? i + 1}, opening ${j + 1}: defaultHeaderHeight (${dh}) is below the opening's height (${op.height}), so the sill would be negative.`);
+    }));
+  }
   if (errors.length) return { ok: false, errors };
   const allow = d.unitAllowance ?? 0.5, dp = d.doorPrefix ?? "D", wp = d.windowPrefix ?? "W";
   /** @type {Map<string, any>} */ const groups = new Map();
@@ -95,7 +106,8 @@ export function openingScheduleText(s) {
 
 /** @param {any} s */
 export function openingScheduleCsv(s) {
-  const q = (/** @type {any} */ v) => { const t = String(v ?? ""); return /^[=+\-@\t\r]/.test(t) || /[",\n]/.test(t) ? `"${(/^[=+\-@\t\r]/.test(t) ? "'" : "") + t.replace(/"/g, '""')}"` : t; };
+  const q = (/** @type {any} */ v) => { const t = String(v ?? ""); return /^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t) || /[",\n]/.test(t) ? `"${(/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t) ? "'" : "") + t.replace(/"/g, '""')}"` : t; };
+  if (!s || !Array.isArray(s.rows)) throw new TypeError("openingScheduleCsv needs an opening schedule result");
   const out = ["mark,kind,count,ro_width_in,ro_height_in,unit_width_in,unit_height_in,header,header_plies,header_height_in,sill_height_in,locations"];
   for (const r of s.rows) out.push([r.mark, r.kind, r.count, fmt(r.width), fmt(r.height), fmt(r.unitWidth), fmt(r.unitHeight), r.header, r.headerPlies, r.headerHeight ?? "", r.sillHeight ?? "", r.locations.map((/** @type {any} */ x) => `${x.wall}: ${x.label}`).join("; ")].map(q).join(","));
   return out.join("\n");

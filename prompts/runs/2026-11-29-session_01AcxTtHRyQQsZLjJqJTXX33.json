@@ -1,0 +1,140 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtHRyQQsZLjJqJTXX33",
+  "track": "polish",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T13:07:04Z",
+  "ended": "2026-11-29T13:17:05Z",
+  "wall_minutes": 10.2,
+  "tokens_in": 7061228,
+  "tokens_out": 25688,
+  "cost_usd": 2.9005,
+  "tool_calls": 69,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20402",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First stills run failed: card(page, 'Job') matched both 'Job' and 'Job traveler' sections (strict mode); fixed with /^Job$/."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/polish_next.py",
+      "issue": "--claim took item 2 of polish-2026-11-28-seller-books-sized-fields.md although both guide pages it asks for (/reseller-sell-through-rate, /reconcile-payouts) were already on main; the tool only sees items cited in later notes or PR bodies, not items done without a citation."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/polish/prompt-0.md",
+      "why": "The claimed item was already done on main",
+      "did": "Took the carried jobshop item (win/loss and shop load stills) instead, and cited both in the report",
+      "result": "Shipped two stills and a field-width fix that affects every page of the app"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No docs/posts post: a screenshot and CSS-sizing fix isn't worth a reader's time as a post, and customer posts belong to the product line",
+      "did": "Wrote the docs/reports polish note only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/polish-2026-11-29-jobshop-win-loss-shop-load-stills.md"
+  ],
+  "goal": null,
+  "notes": "Verification: pnpm stills passes; new e2e 23-input-widths failed 2/2 before the fix and passes 2/2 after; full jobshop-quote e2e suite 30 passed (2.4m); jobshop-site unit 200 pass; tsc both apps clean; biome clean on changed files. Security queue empty (exit 3); ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "6784c31f-31a4-58a4-82ee-17c8b43ceffa",
+    "transcripts": 1,
+    "first": "2026-11-29T13:07:04Z",
+    "last": "2026-11-29T13:17:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 127,
+        "output": 25688,
+        "thinking": 5743,
+        "cache_read": 6936228,
+        "cache_write_5m": 0,
+        "cache_write_1h": 124873,
+        "api_equivalent_usd": 2.9005,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 127,
+      "output": 25688,
+      "thinking": 5743,
+      "cache_read": 6936228,
+      "cache_write_5m": 0,
+      "cache_write_1h": 124873,
+      "api_equivalent_usd": 2.9005,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 69,
+    "tools": {
+      "Bash": 59,
+      "Read": 5,
+      "Write": 2,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.2,
+      "active_minutes": 10.2,
+      "model_minutes": 5.51,
+      "tool_minutes": 4.69,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "capture two app stills with seeded data, diagnose and fix a Tailwind sizing bug, write an e2e spec",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 137.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

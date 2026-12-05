@@ -2,7 +2,9 @@
 
 Track 16 (energy), next step 2 of [`energy-store-flip`](../energy-store-flip) ("a measured heat-pump COP by temperature"; the heat exchanger is not added here). The earlier comparisons ([`energy-thermal-real`](../energy-thermal-real), [`energy-store-flip`](../energy-store-flip)) charge the air-source heat pump the November to March mean price divided by one table COP of 3.6. This project replaces that with hourly prices divided by an hourly COP that follows the weather. Produced with AI assistance (Claude). No CU Boulder group's work is built on; no connection is claimed.
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/research/energy-store-cop/
+**Live page:** https://marisstella.app/research/energy-store-cop/
+
+**Known gap (inherited, found 2026-11-17, corrected at source 2026-11-18):** this project prices the store with [`energy-thermal-cost`](../energy-thermal-cost)'s `store_lcoh`, which until 2026-11-18 billed every cycle as a first charge from 10 &deg;C and sized the store with cold insulation. A cycling store only discharges to 100 &deg;C, so the store's electricity here is overstated for daily and weekly cycling (at house size, daily: 0.63 of the heat put in comes back on the old rule, 0.81 at cyclic steady state). The code pins `accounting="first-charge"` so the committed results still reproduce; rerunning with the default `"steady"` and rewriting the headline is the next step. The direction is known: every store result below is too pessimistic for short cycles. See the [audit file](../../portfolio/quality/audits/2026-11-17-energy-thermal-cost.json).
 
 ## Headline (German day-ahead prices and weather 2015 to 2019, house scale, EUR/kWh of heat)
 All numbers are in `experiments/results.txt` (deterministic, stdlib only, about 40 s).

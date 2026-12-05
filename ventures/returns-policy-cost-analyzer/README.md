@@ -5,7 +5,7 @@ optional return label) and see what each return costs you, which product categor
 returns are counted, and whether a return fee or restocking fee would pay against free returns. Browser
 page or zero-dependency CLI.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/returns-policy-cost-analyzer/
+**Live tool:** https://marisstella.app/returns-policy-cost-analyzer/
 
 ```
 node cli.mjs analyze orders.csv
@@ -55,4 +55,4 @@ locally and never uploads it.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

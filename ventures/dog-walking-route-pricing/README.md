@@ -2,7 +2,7 @@
 
 Independent dog walkers and pet sitters can use this free browser-local calculator to price a walk, drop-in visit, or overnight stay from on-site time, drive time, mileage, extra-pet surcharges, and overhead — then roll a client list up into monthly route revenue and check it against an income goal. **After using this, you can set a defensible per-visit price and know how many more visits it takes to hit your income goal, which used to take a spreadsheet and a guess about drive time and on-call nights.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dog-walking-route-pricing/
+**Live tool:** https://marisstella.app/dog-walking-route-pricing/
 
 Open `index.html` directly, or serve this directory with `python3 -m http.server`. The deterministic calculation works with no account, API key, upload, or paid dependency.
 
@@ -28,4 +28,4 @@ Everything runs in your browser and nothing is ever uploaded. Your visit inputs 
 
 This calculator produces arithmetic observations from numbers you supply. It does not evaluate whether an animal is fit to be walked or boarded, does not screen clients, and does not replace your own judgment, contract, or insurance.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

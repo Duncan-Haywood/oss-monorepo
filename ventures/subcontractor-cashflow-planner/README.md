@@ -9,7 +9,7 @@ borrow. The planner shows the expected collection day, retained cash release
 day, cash needed before payment, any funding gap, what that gap costs to carry,
 and how many further days of late payment the scenario survives.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/subcontractor-cashflow-planner/
+**Live tool:** https://marisstella.app/subcontractor-cashflow-planner/
 
 **After using this, you can now** see the cash a subcontract needs, what
 bridging it costs, and how much late payment it survives, **which used to take**
@@ -102,4 +102,4 @@ Refusing to sponsor does not change the calculator.
 node --test
 ```
 
-MIT licensed; see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed; see [`LICENSE`](LICENSE).

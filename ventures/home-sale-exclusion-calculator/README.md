@@ -4,7 +4,7 @@ A free browser tool for people selling their main home: **enter the sale, purcha
 see how much of the gain the $250,000 / $500,000 section 121 exclusion covers, the federal tax on the rest, and
 what waiting a few months to reach two years would save.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/home-sale-exclusion-calculator/
+**Live tool:** https://marisstella.app/home-sale-exclusion-calculator/
 
 After using this, you can now **time a home sale around the two-year test and know the tax before listing**,
 which used to take a tax preparer working Publication 523 by hand.
@@ -43,5 +43,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

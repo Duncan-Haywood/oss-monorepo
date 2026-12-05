@@ -7,7 +7,7 @@ properties that are missing and the recommended ones that would help, and flags 
 plain string, an Event with no location, a remote job with no applicant location. A second panel builds starter
 JSON-LD (FAQ, Product, local business, article, breadcrumbs) and checks it as you type. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/json-ld-rich-result-validator/
+**Live tool:** https://marisstella.app/json-ld-rich-result-validator/
 
 After using this, you can now **fix structured data that Google ignores, and ship valid markup for a new page
 in minutes**.
@@ -27,6 +27,15 @@ and health sites; the tool says so rather than promising otherwise.
 
 Open `index.html` through any static server. Tests: `node --test`.
 
+## Known gaps
+
+From the quality audit of 2026-11-19 ([`2026-11-19-json-ld-rich-result-validator.json`](../../portfolio/quality/audits/2026-11-19-json-ld-rich-result-validator.json)); the SoftwareApplication rule it found too lenient is fixed (it now needs `offers.price` and a rating or review).
+
+- Only top-level and `@graph` nodes are checked: a Product under `WebPage.mainEntity` or inside an ItemList is not validated.
+- A node with several types is checked against the first type that has a rule, so `["Organization","LocalBusiness"]` skips the LocalBusiness checks.
+- `@id` references are not resolved, so `@graph` markup from SEO plugins can get false "missing name" warnings.
+- Dates are checked for shape only (`2026-13-45` passes), decimal durations such as `PT1.5H` are rejected, and the review-snippet properties are not checked.
+
 ## Disclaimer
 
 **No warranty.** This tool is provided free and as-is, without warranty of any kind, express or
@@ -43,5 +52,5 @@ Independent of Google, Schema.org and all search engines.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

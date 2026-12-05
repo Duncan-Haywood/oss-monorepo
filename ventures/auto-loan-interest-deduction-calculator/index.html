@@ -6,7 +6,7 @@
   <title>Auto Loan Interest Deduction Calculator — 2026 QPVLI Estimator, Free</title>
   <meta name="description" content="Free calculator for the new federal auto loan interest deduction (One Big Beautiful Bill Act, tax years 2025-2028): applies the $10,000 cap, the $200-per-$1,000 MAGI phase-out, and the 8-item new/US-assembled/personal-use/first-lien eligibility checklist -- including the MFS treatment most people get wrong.">
   <meta property="og:title" content="Auto Loan Interest Deduction Calculator — free 2026 estimator">
-  <meta property="og:description" content="Estimate the new federal qualified passenger vehicle loan interest deduction, including the income phase-out, the 8-item eligibility checklist, and the married-filing-separately rule most calculators get wrong. Entirely client-side.">
+  <meta property="og:description" content="Estimate the new federal qualified passenger vehicle loan interest deduction, with the income phase-out, the 8-item eligibility checklist and the married-filing-separately rule.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Auto Loan Interest Deduction Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any modern browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Estimates the new federal qualified passenger vehicle loan interest (QPVLI) deduction enacted by the One Big Beautiful Bill Act for tax years 2025-2028: up to $10,000/year of interest on a loan for a new, US-assembled, personal-use vehicle, phased out by $200 per $1,000 of MAGI over $100,000 single/head-of-household/married-filing-separately or $200,000 married filing jointly. Applies the full 8-item eligibility checklist (new, US final assembly, personal use, first-lien secured loan, not a lease, not salvage/parts, vehicle type and GVWR, debt incurred after 2024) and the married-filing-separately rule, which differs from this portfolio's own tips/overtime deduction calculator. Entirely client-side; nothing is uploaded.","featureList":"Qualified vehicle loan interest deduction with $10,000 cap and MAGI phase-out, 8-item eligibility checklist with plain-English explanations, per-criterion findings when a vehicle does not qualify, married-filing-separately support with its own per-spouse cap, rough tax-savings estimate at a chosen marginal rate"}
@@ -36,7 +36,7 @@
     .price { font-weight: 800; font-size: 1.15rem; color: #14532d; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -49,14 +49,16 @@
   <header>
     <p class="note">AUTO LOAN INTEREST DEDUCTION CALCULATOR · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>What's the new car loan interest deduction worth?</h1>
-    <p>A new federal deduction applies to tax years 2025 through 2028: up to
+    <p class="answer-source" data-answer-lead>A new federal deduction applies to tax years 2025 through 2028: up to
     <strong>$10,000/year</strong> of interest paid on a loan for a
     <strong>new</strong>, <strong>US-assembled</strong>, personal-use
     vehicle — but only if <strong>eight eligibility conditions</strong> are
     all met, and it shrinks once your income clears $100,000 (single/HoH/MFS)
     or $200,000 (joint). This checks every condition and estimates the
     deduction, including the married-filing-separately rule most people
-    assume works the opposite way it actually does.</p>
+    assume works the opposite way it actually does. Source: 26 U.S.C.
+    section 163(h)(4) as added by Public Law 119-21 (2025), and Treasury's
+    proposed regulations of 2026-01-02. As of 2026-09-24.</p>
     <p class="note">Nothing is uploaded. Your numbers are read in this
     browser and never leave your device — see the privacy note in the
     footer.</p>
@@ -209,7 +211,7 @@
     <p>Also claiming the "no tax on tips" or "no tax on overtime" deductions? See the <a href="../no-tax-on-tips-overtime-calculator/">tips &amp; overtime calculator</a> — note it treats married filing separately differently than this one does. Turning 65 (or married to someone who is)? See the <a href="../senior-deduction-calculator/">senior deduction calculator</a> — it excludes MFS entirely, the opposite of this one.</p>
     <p>Estimating this by hand instead? See <a href="./vs-estimating-the-deduction-by-hand.html">where a hand calculation of this deduction usually goes wrong</a>. Filing separately from your spouse? See <a href="./does-married-filing-separately-get-this-deduction.html">does married filing separately get this deduction?</a></p>
     <p>Leasing instead of financing? The <a href="../car-lease-deal-checker/">car lease deal checker</a> turns a money factor into an APR and compares leasing with buying.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -241,12 +243,18 @@
     function renderFindings(container, findings) {
       container.innerHTML = findings.map((f) => `
         <div class="finding">
-          <h4><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h4>
+          <h3><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h3>
           <p>${f.detail}</p>
         </div>`).join("");
     }
 
     function runCalculate() {
+      // Quality audit 2026-11-22 (round 96): a blank MAGI used to count as $0 and showed the full deduction.
+      if (els.magi.value.trim() === "" || els.interestPaid.value.trim() === "") {
+        els.status.textContent = "Enter your MAGI and the interest you paid first.";
+        els.report.hidden = true;
+        return;
+      }
       const filingStatus = els.filingStatus.value;
       const magi = Number(els.magi.value) || 0;
       const result = computeQualifiedVehicleInterestDeduction({
@@ -262,7 +270,7 @@
       els.report.hidden = false;
       els.status.textContent = "";
       record("estimate_calculated");
-      els.report.scrollIntoView({ behavior: "smooth", block: "start" });
+      els.report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#calculate").addEventListener("click", runCalculate);

@@ -1,0 +1,386 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKiTihEBB19ABGnHnyV",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T07:18:47Z",
+  "ended": "2026-11-29T07:19:35Z",
+  "wall_minutes": 5.19,
+  "tokens_in": 4535945,
+  "tokens_out": 19582,
+  "cost_usd": 1.9774,
+  "tool_calls": 53,
+  "task": "redteam: payapps tm-tickets.ts and lien-deadline.ts (bet #1)",
+  "projects": [
+    "payapps",
+    "prompts"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20338",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam.py",
+      "issue": "_vitest_suite ran only the sibling <name>.test.ts, so mutants caught by other same-directory suites (state-bond.test.ts) read as escaped; fixed in this PR"
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "triage allows only gap/equivalent; a mutant escaped only because the tool ran too narrow a suite fits neither, so it was triaged gap with a note"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no blog post: a one-cent rounding fix and red-team measurement change give a customer reader nothing new; the PR body and this record carry the details",
+      "did": "recorded in notes and PR",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: nothing to claim (exit 3). Ideas inbox empty. Two campaigns (8 mutants each, ~0.6 s per mutant). Real defect: materialCents rounded 0.145 x 100c to 14c (float product 14.4999...), 250 of 180k pairs off a cent; fixed by integer thousandths. Guard: redteam.py vitest suites now include same-directory importers (test in test_redteam.py); a lint for the rounding pattern found no other copy in ventures/, so none added. Verified: payapps unit 173 files 1757 passed; worker T&M suites 30/30; pnpm typecheck clean; biome clean; prompts.test_redteam 31 OK.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/tm-tickets.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 1058902140,
+        "commit": "ebc0b19fe",
+        "sites": 307,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+            "line": 186,
+            "col": 37,
+            "operator": "or-to-and",
+            "before": "if (!Number.isInteger(l.workers) || l.workers < 1 || l.workers > MAX_TM_WORKERS) {",
+            "after": "if (!Number.isInteger(l.workers) && l.workers < 1 || l.workers > MAX_TM_WORKERS) {",
+            "line_text": "    if (!Number.isInteger(l.workers) || l.workers < 1 || l.workers > MAX_TM_WORKERS) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+            "line": 215,
+            "col": 31,
+            "operator": "or-to-and",
+            "before": "if (!Number.isInteger(bps) || bps < 0 || bps > MAX_TM_MARKUP_BPS) {",
+            "after": "if (!Number.isInteger(bps) && bps < 0 || bps > MAX_TM_MARKUP_BPS) {",
+            "line_text": "    if (!Number.isInteger(bps) || bps < 0 || bps > MAX_TM_MARKUP_BPS) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: a non-integer or NaN markup passed; tm-tickets.test.ts now refuses 1250.5 and NaN"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+            "line": 260,
+            "col": 22,
+            "operator": "neq-flip",
+            "before": "if (l.rateCents !== null && k && !(k in equipment)) equipment[k] = l.rateCents;",
+            "after": "if (l.rateCents === null && k && !(k in equipment)) equipment[k] = l.rateCents;",
+            "line_text": "      if (l.rateCents !== null && k && !(k in equipment)) equipment[k] = l.rateCents;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+            "line": 365,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "if (t === \"\") return 0;",
+            "after": "if (t === \"\") return 1;",
+            "line_text": "  if (t === \"\") return 0;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+            "line": 395,
+            "col": 27,
+            "operator": "plus-to-minus",
+            "before": "const marker = bytes[i + 1] as number;",
+            "after": "const marker = bytes[i - 1] as number;",
+            "line_text": "    const marker = bytes[i + 1] as number;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+            "line": 413,
+            "col": 35,
+            "operator": "lt-to-le",
+            "before": "if (precision !== 8 || width < 1 || height < 1) return null;",
+            "after": "if (precision !== 8 || width <= 1 || height < 1) return null;",
+            "line_text": "      if (precision !== 8 || width < 1 || height < 1) return null;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: no test of a 1-pixel frame; tm-tickets.test.ts now accepts a 1 x 40 frame"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+            "line": 424,
+            "col": 58,
+            "operator": "const-plus-one",
+            "before": "if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b64) || b64.length % 4 !== 0) return null;",
+            "after": "if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b64) || b64.length % 5 !== 0) return null;",
+            "line_text": "  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b64) || b64.length % 4 !== 0) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+            "line": 437,
+            "col": 51,
+            "operator": "gt-to-ge",
+            "before": "if (info.width > MAX_SIGNATURE_PX || info.height > MAX_SIGNATURE_PX) {",
+            "after": "if (info.width > MAX_SIGNATURE_PX || info.height >= MAX_SIGNATURE_PX) {",
+            "line_text": "  if (info.width > MAX_SIGNATURE_PX || info.height > MAX_SIGNATURE_PX) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: no test at the 1600 px edge; tm-tickets.test.ts now accepts 1600 high and refuses 1601"
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/lien-deadline.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 782052430,
+        "commit": "ebc0b19fe",
+        "sites": 182,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 239,
+            "col": 49,
+            "operator": "const-plus-one",
+            "before": "commercial: { type: \"days_after_last\", days: 90 },",
+            "after": "commercial: { type: \"days_after_last\", days: 91 },",
+            "line_text": "    commercial: { type: \"days_after_last\", days: 90 },",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 310,
+            "col": 49,
+            "operator": "const-plus-one",
+            "before": "commercial: { type: \"days_after_last\", days: 120 },",
+            "after": "commercial: { type: \"days_after_last\", days: 121 },",
+            "line_text": "    commercial: { type: \"days_after_last\", days: 120 },",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 489,
+            "col": 60,
+            "operator": "const-plus-one",
+            "before": "return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);",
+            "after": "return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 11);",
+            "line_text": "  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 620,
+            "col": 71,
+            "operator": "and-to-or",
+            "before": "const notice = dates.noticeOn !== null && dates.noticeDueOn !== null && givenOn === null;",
+            "after": "const notice = dates.noticeOn !== null && dates.noticeDueOn !== null || givenOn === null;",
+            "line_text": "  const notice = dates.noticeOn !== null && dates.noticeDueOn !== null && givenOn === null;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: miller-log.test.ts / state-bond.test.ts / public-jobs.test.ts (same directory, import ./lien-deadline) catch it; the campaign ran only the sibling lien-deadline.test.ts. redteam.py's vitest suite now adds same-directory importers, so rerun counts them"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 737,
+            "col": 44,
+            "operator": "and-to-or",
+            "before": "if (rule.type === \"earlier_of_completion\" && !input.completedOn) {",
+            "after": "if (rule.type === \"earlier_of_completion\" || !input.completedOn) {",
+            "line_text": "  if (rule.type === \"earlier_of_completion\" && !input.completedOn) {",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: nothing checked the completion-date note's absence; lien-deadline.test.ts now checks WY with and without completedOn and three other states"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 811,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "if (d.state === \"US\") {",
+            "after": "if (d.state !== \"US\") {",
+            "line_text": "  if (d.state === \"US\") {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 818,
+            "col": 13,
+            "operator": "const-plus-one",
+            "before": "if (left < 0) {",
+            "after": "if (left < 1) {",
+            "line_text": "  if (left < 0) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 866,
+            "col": 11,
+            "operator": "and-to-or",
+            "before": "next && left(next) <= 366",
+            "after": "next || left(next) <= 366",
+            "line_text": "      next && left(next) <= 366",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "measurement gap, not a test gap: state-bond.test.ts (Kentucky public-funds case) catches it; the campaign ran only the sibling test file. Fixed in redteam.py's _vitest_suite"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/tm-tickets.ts",
+        "issue": "materialCents used Math.round(quantity * unitCostCents): 0.145 x 100c = 14.4999... rounded to 14c, not the documented half-up 15c (250 of 180,000 quantity/cost pairs off by a cent)",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20338"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "6817c41a-867d-58a4-989a-46e4aa7364e4",
+    "transcripts": 1,
+    "first": "2026-11-29T07:18:47Z",
+    "last": "2026-11-29T07:23:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 100,
+        "output": 19582,
+        "thinking": 4539,
+        "cache_read": 4448893,
+        "cache_write_5m": 0,
+        "cache_write_1h": 86952,
+        "api_equivalent_usd": 1.9774,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 100,
+      "output": 19582,
+      "thinking": 4539,
+      "cache_read": 4448893,
+      "cache_write_5m": 0,
+      "cache_write_1h": 86952,
+      "api_equivalent_usd": 1.9774,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 51,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.19,
+      "active_minutes": 5.19,
+      "model_minutes": 3.83,
+      "tool_minutes": 1.36,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

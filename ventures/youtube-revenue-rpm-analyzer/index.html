@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -59,7 +59,7 @@
 
   <section class="card">
     <h2>1. Your Studio export</h2>
-    <p class="note">In Studio, open <strong>Analytics</strong>, then <strong>Revenue</strong> (or Advanced mode), pick a table (Videos, Geography, Traffic source or a by-day chart) and choose <strong>Export current view</strong>, comma-separated values. Needs <strong>Views</strong> and <strong>Estimated revenue</strong> columns. Watch time, Subscribers, Impressions, click-through rate, Duration and RPM are used when present. Comma, tab and semicolon files and UTF-16 exports are read. Rows that cannot be read are listed with a line number and reason.</p>
+    <p class="note">In Studio, open <strong>Analytics</strong>, then <strong>Revenue</strong> (or Advanced mode), pick a table (Videos, Geography, Traffic source or a by-day chart) and choose <strong>Export current view</strong>, comma-separated values. Needs <strong>Views</strong> and <strong>Estimated revenue</strong> columns. Watch time, Subscribers, Impressions, click-through rate and Duration are used when present; an RPM column is ignored, because RPM is always worked out from revenue and views. Comma, tab and semicolon files and UTF-16 exports are read. Rows that cannot be read are listed with a line number and reason.</p>
     <label for="file">Choose a CSV file</label>
     <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv">
     <label for="paste">…or paste the file text</label>
@@ -129,11 +129,11 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Publishing videos? The <a href="../youtube-chapters-check/">YouTube chapters check</a> finds why chapters do not show and converts editor markers to a chapter list.</p>
     <p>Earning from content? See the <a href="../newsletter-sponsorship-rate-calculator/">newsletter sponsorship rate calculator</a>, the <a href="../podcast-sponsorship-rate-calculator/">podcast sponsorship rate calculator</a> and the <a href="../quarterly-estimated-tax-calendar/">quarterly estimated tax calendar</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
-    import { parseCsv, detectDelimiter, decodeBuffer, normalizeRows, analyze, sampleCsv, money, pct, dateStr } from "./calc.mjs";
+    import { parseCsv, detectDelimiter, decodeBuffer, normalizeRows, analyze, sampleCsv, money, pct, dateStr, detectDecimalComma } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -144,13 +144,13 @@
 
     function run(text) {
       const delim = detectDelimiter(text);
-      const n = normalizeRows(parseCsv(text, delim), { decimalComma: delim === ";" });
+      const n = normalizeRows(parseCsv(text, delim), { decimalComma: detectDecimalComma(parseCsv(text, delim), delim) });
       if (n.error) { status.textContent = n.error; report.hidden = true; return false; }
       const r = analyze(n.rows, { minViews: $("#minviews").value === "" ? 100 : Number($("#minviews").value) }, n);
       last = r;
       const s = r.summary;
       $("#report-stats").innerHTML = `${s.rows} ${esc(r.dimension)} rows` + (s.from !== null ? `, ${dateStr(s.from)} to ${dateStr(s.to)}` : "") + `. ${s.views.toLocaleString("en-US")} views earned <strong>$${money(s.revenue)}</strong>, <strong>RPM $${dash(s.rpm, money)}</strong>` + (r.medianRpm !== null ? ` (median row $${money(r.medianRpm)})` : "") + (r.rpmGap ? `. Rows under half the median leave about <strong>$${money(r.rpmGap.revenue)}</strong> on the table at the median rate` : "") + ".";
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       $("#label-head").textContent = r.dimension[0].toUpperCase() + r.dimension.slice(1);
       $("#rows-title").textContent = `By ${r.dimension} (highest revenue first)`;
       $("#rows").innerHTML = r.byRev.slice(0, 200).map((x) => `<tr><th scope="row">${esc(x.label)}</th><td class="n">${x.views.toLocaleString("en-US")}</td><td class="n">${money(x.revenue)}</td><td class="n">${s.revenue > 0 ? pct(x.revenue / s.revenue) : "–"}</td><td class="n">${dash(x.rpm, money)}</td><td class="n">${dash(x.perHour, money)}</td><td class="n">${dash(x.ctr, (v) => v.toFixed(1) + "%")}</td></tr>`).join("");
@@ -164,7 +164,7 @@
       $("#skipped").textContent = notes.join(" ");
       report.hidden = false;
       status.textContent = `Read ${n.rows.length} rows.`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

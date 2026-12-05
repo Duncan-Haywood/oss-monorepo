@@ -1,0 +1,235 @@
+{
+  "date": "2026-11-30",
+  "subject": "ventures/wildlife-exclusion-bid-calculator",
+  "stratum": "venture",
+  "seed": "2026-11-30-5726",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 120, see run record",
+  "status": "audited",
+  "professional": "an owner-operator of a nuisance-wildlife control / exclusion company who bids exclusion jobs; they check first that the visit count (inspection, install, daily trap checks, device pull) and crew per visit are priced, that height changes seal labor only, that margin is margin and not markup, and that the marketing pages' worked numbers are the numbers the tool gives",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Own Python recompute (scratchpad wl/recompute.py, written this session from the page's stated inputs, not from calc.mjs) of the shipped default raccoon job: drive $306.53, seal+device labor $264.86, trap labor $124.77, labor $895.66, vehicle $190.40, materials $1,422.50, direct $2,508.56, reserve $36.31 (8% of $453.86), overhead $351.20, walk-away $2,896.07, bid $3,712.91, 23.57 crew h, $157.53/crew h; all equal calculateBid() to the cent. Margin check: (price-BE)/price = 0.2200 exactly, i.e. a true margin (markup on BE is 28.2%), correct. The engine is right; the wrong numbers are on the marketing pages (claims).",
+    "completeness": "Checked: visit count, separate trap-check crew, height multiplier on exclusion/door/removal only, lift cost only on the lift tier, decon/insulation per area, warranty reserve on warranted work, proposed-price margin check, flat-fee gap, five flags, printable proposal, share link: all work (178 tests, own node runs). Gaps: the 'inspection is billed (unchecked = free)' checkbox does nothing (calc.mjs:241 reads it, never uses or returns it; index.html:185); species presets' exclusionLinearFeet/deconSquareFeet/oneWayDoors (calc.mjs:84-126) are never read, so picking Bats keeps 3 traps and 5 trap days (flag fires, visits stay 8).",
+    "verification": "`node --test '*.test.mjs'` in the subject dir: 178 pass, 0 fail, 0.44 s. quality_mutate.py: margin->markup (calc.mjs:351) caught; height multiplier dropped from device removal (calc.mjs:299) caught; door material dropped from warranted work (calc.mjs:345) caught; trapsWithoutChecks threshold >0 -> >1 (calc.mjs:356) SURVIVED. 3 of 4 caught. But the page-figure test for the vs-flat page asserts against a job that is not the shipped default while its comment says it is (vs-a-flat-395-removal-fee.test.mjs:60-61), so tests lock in a wrong claim.",
+    "craft": "Read calc.mjs (450 lines, pure, validated inputs, clear comments), index.html wiring (readInput, flags, render), the three test files for pages. Clean single engine shared by page and tests. Defects: a dead input (inspectionBillable) and dead preset data; trap-check visits are counted when trapsSet is 0 but trapDays > 0 (node run: trapsSet 0 -> still 8 visits, no flag).",
+    "claims": "Disclaimer, no-warranty, not-affiliated (PestPac/WorkWave) lines present on all pages; README and what-to-charge worked tables match the engine to the cent. Wrong: what-to-charge-for-wildlife-exclusion.html:98 says dropping insulation turns $3,712.91 into 'a $2,700 bid', engine gives $2,507.14; vs-a-flat-395-removal-fee.html:94 calls $2,740.42 'this calculator's own default job', but the default opens at $2,896.07 break-even (the test's 'mid' job has separateInspection false, index.html:183 ships it checked); vs-a-flat page lines 93/99/110/116 call the groundhog job 'one check' and 'single-visit', but its inputs are trapDays 2 and a removal visit: 4 visits, 2 checks (node run). index.html:155 hero says 'sixty feet of seal' for a 45 ft default job. vs-pestpac.html:36 'none describe working out what ... should cost' is a negative claim about a competitor's public descriptions with no file backing it. llms.txt lists the four pages; served-copy shows no placeholder origins.",
+    "fitness": "Walked the default raccoon job: an operator can type crew, wage/burden, miles, trap days, footage, height, attic area and warranty and get a walk-away price, bid, visit count and a printable proposal in a minute. Limits a working NWCO hits: no per-animal charge (each catch, relocation/euthanasia, carcass handling), no minimum-trip charge, no sales tax on materials, no callback-visit cost model behind the reserve %. Usable for a bid with those added by hand.",
+    "domain": "Compared with how exclusion is bid in the trade (per-visit trapping plus per-foot exclusion plus attic restoration, warranty on the seal): the structure matches and the margin/overhead math is standard (overhead as % of direct cost, then true margin on price). Constants (height multipliers 1.0-2.4, maternity months, $1.40/$1.90 insulation, 1.4 min/ft) are uncited but labelled illustrative defaults in code and on page; maternity flag is explicitly a prompt, not a rule. 'Bats are not trapped anywhere in the United States' (calc.mjs:64) is broadly right in practice (protected; exclusion by one-way device) though stated absolutely. Departure: checks counted with no traps; no per-catch handling."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "drive, seal, trap labor lines on the default raccoon job",
+      "method": "independent Python recompute from the page's stated inputs (crew 2, check crew 1, $25 x 1.52, 22 min, 8 visits, 1.7 tier)",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/wl/recompute.py",
+      "expected": "drive 306.53, seal+device 264.86, trap 124.77",
+      "observed": "calculateBid: 306.53, 264.86, 124.77",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "direct cost, reserve, overhead, walk-away, bid",
+      "method": "same independent recompute; reserve on exclusion labor + material + device only",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/wl/recompute.py",
+      "expected": "direct 2508.56, reserve 36.31, overhead 351.20, BE 2896.07, price 3712.91",
+      "observed": "identical (README, what-to-charge page and calc agree)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "target margin is true net margin, not markup",
+      "method": "definition: margin = profit / price; recomputed (price-BE)/price",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/wl/recompute.py",
+      "expected": "0.2200",
+      "observed": "0.2200 (markup on BE would be 0.2821)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "crew hours and price per crew hour",
+      "method": "independent recompute: sum of crew-hours by visit type",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/wl/recompute.py",
+      "expected": "23.57 h, $157.53/h",
+      "observed": "23.57, 157.53; page says 23.6 and $157.53",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "bid with insulation removed (what-to-charge page)",
+      "method": "independent recompute with insulation sq ft set to 0",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/wl/recompute.py noins",
+      "expected": "page: 'a $2,700 bid'",
+      "observed": "2507.14 (calculateBid agrees)",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "vs-flat page middle row is 'this calculator's own default job'",
+      "method": "calculateBid on index.html's shipped values (separateInspection checked) vs the test's 'mid' job",
+      "command": "node -e (calculateBid on index.html default values)",
+      "expected": "break-even 2,740.42 as the page states",
+      "observed": "2896.07; 2,740.42 is the same job without the inspection trip",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "vs-flat groundhog row is 'one check' / 'single-visit'",
+      "method": "calculateBid on the test's 'easy' inputs",
+      "command": "node -e (calculateBid groundhog inputs from vs-a-flat-395-removal-fee.test.mjs)",
+      "expected": "1 visit, 1 check",
+      "observed": "4 visits, 2 checks",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "PestPac comparison: identity, not-affiliated line, no prices",
+      "method": "read vs-pestpac.html",
+      "command": "sed 's/<[^>]*>//g' vs-pestpac.html",
+      "expected": "category description only, disclaimer present, no unbacked negatives",
+      "observed": "category and disclaimer fine; 'none describe working out what ... should cost' (line 36) has no backing file",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "inspection-billed checkbox changes anything",
+      "method": "calculateBid with inspectionBillable false vs true; grep of index/proposal",
+      "command": "node -e (calculateBid W vs {...W,inspectionBillable:true})",
+      "expected": "some visible effect (code comment: makes the 'free inspection' line visible)",
+      "observed": "identical price; no output or proposal line uses it",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "178 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "served llms.txt, sitemap and canonicals",
+      "method": "deploy rewrite",
+      "command": "node platform/pages/served-copy.mjs wildlife-exclusion-bid-calculator",
+      "expected": "no placeholder or retired origin",
+      "observed": "none left",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "trap-check visits with zero traps",
+      "method": "calculateBid default with trapsSet 0",
+      "command": "node -e (calculateBid {...W,trapsSet:0})",
+      "expected": "0 trap-check visits or a flag",
+      "observed": "8 visits, 5 checks still priced, no flag",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:351",
+      "change": "breakEvenPrice / (1 - m) -> breakEvenPrice * (1 + m)",
+      "caught": true,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "calc.mjs:299",
+      "change": "doorRemovalMinutes * reachMultiplier -> doorRemovalMinutes",
+      "caught": true,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "calc.mjs:345",
+      "change": "drop doorMaterialCost from warrantedWork",
+      "caught": true,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "calc.mjs:356",
+      "change": "trapsSet > 0 -> trapsSet > 1 in trapsWithoutChecks",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Page calls $2,740.42 'this calculator's own default job', but the calculator opens at $2,896.07 break-even; the test's 'mid' job has separateInspection false while index.html ships it checked, and the test comment claims it matches the defaults exactly",
+      "where": "ventures/wildlife-exclusion-bid-calculator/vs-a-flat-395-removal-fee.html:94",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"
+    },
+    {
+      "severity": "medium",
+      "what": "'Removing [insulation] makes a $3,712.91 bid into a $2,700 bid': the engine gives $2,507.14",
+      "where": "ventures/wildlife-exclusion-bid-calculator/what-to-charge-for-wildlife-exclusion.html:98",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"
+    },
+    {
+      "severity": "medium",
+      "what": "Groundhog row described as 'one trap, one check' and 'single-visit', but its inputs (trapDays 2, removal visit) give 4 visits and 2 checks",
+      "where": "ventures/wildlife-exclusion-bid-calculator/vs-a-flat-395-removal-fee.html:93",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"
+    },
+    {
+      "severity": "low",
+      "what": "Inspection-billed checkbox is a dead control: read but never used or reported, though the code comment says it makes the free-inspection line visible",
+      "where": "ventures/wildlife-exclusion-bid-calculator/calc.mjs:241",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Species presets' footage, decon area and device counts are never read; choosing Bats keeps 3 traps and 5 trap days",
+      "where": "ventures/wildlife-exclusion-bid-calculator/calc.mjs:84",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Trap-check visits are priced when trapsSet is 0 and trapDays > 0, with no flag",
+      "where": "ventures/wildlife-exclusion-bid-calculator/calc.mjs:284",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Hero copy says 'sixty feet of seal' for the 45 ft default job",
+      "where": "ventures/wildlife-exclusion-bid-calculator/index.html:155",
+      "category": "stale-docs",
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"
+    },
+    {
+      "severity": "low",
+      "what": "Unbacked negative claim that no public description of PestPac covers pricing an exclusion job",
+      "where": "ventures/wildlife-exclusion-bid-calculator/vs-pestpac.html:36",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "trapsWithoutChecks threshold mutant survives: no test sets exactly one trap with zero checks",
+      "where": "ventures/wildlife-exclusion-bid-calculator/calc.mjs:356",
+      "category": "untested-core",
+      "origin": "tests"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"],
+  "verdict": "The pricing engine is right: an independent recompute of the shipped raccoon job reproduces every line to the cent (walk-away $2,896.07, bid $3,712.91, a true 22% margin), and 3 of 4 seeded mutants are caught. It misses the bar on claims: two marketing pages quote numbers the engine does not give ($2,700 vs $2,507.14 with insulation removed; a '$2,740.42 default job' that actually opens at $2,896.07; a 'single-visit' groundhog job that is four visits), and a test locks one of them in. Smaller issues: a dead inspection-billed toggle, unused species presets, checks priced with no traps. Constants are uncited but labelled illustrative. Fix the page copy and this is a 3 across."
+}

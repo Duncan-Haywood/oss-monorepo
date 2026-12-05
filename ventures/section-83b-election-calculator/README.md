@@ -5,7 +5,7 @@ shares, the price you pay, the value per share at grant and at sale, and see the
 83(b) election, the tax you would pay at each vest date without one, the break-even sale value, the tax
 wasted if you leave before vesting, and your 30-day filing deadline.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/section-83b-election-calculator/
+**Live tool:** https://marisstella.app/section-83b-election-calculator/
 
 After using this, you can now **see that electing costs $0 in tax when you pay full value for the shares,
 and how much tax you would put at risk if you had to pay on a spread and then left early**.
@@ -40,5 +40,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

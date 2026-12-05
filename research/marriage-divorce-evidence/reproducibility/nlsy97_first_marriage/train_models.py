@@ -28,6 +28,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(ROOT / 'app' / 'tools'))
+import array_cache  # noqa: E402
 import build_marriages  # noqa: E402
 from bundle_export import export as export_pipe  # noqa: E402
 import ood  # noqa: E402
@@ -346,19 +347,20 @@ def wquant(x, w, qs):
 # ---------------------------------------------------------------- main
 def main():
     t0 = time.time()
-    raw = pd.read_pickle(WORK / 'marriages.pkl') if (WORK / 'marriages.pkl').exists() else build_marriages.build(WORK)
+    raw = build_marriages.build(WORK)  # rebuilt from extract.csv, not read from a pickle cache (pickles run code on load)
     m = prepare(raw)
     iv = intervals(m)
     assert abs(iv.exposure.sum() - m.years.sum()) < 1e-6 and iv.event.sum() == m.event.sum()
     print(f'{len(m)} marriages, {int(m.event.sum())} dissolutions, {len(iv)} intervals ({time.time() - t0:.0f}s)', flush=True)
 
     keys = ['constant'] + [k for k, _ in MODELS]
-    cache = WORK / f'cv_cache_r{REPEATS}.pkl'
+    cache = WORK / f'cv_cache_r{REPEATS}.npz'
     if os.environ.get('NLSY97_RESUME') and cache.exists():
-        preds, Hs, folds = pd.read_pickle(cache)
+        c = array_cache.load(cache)
+        preds, Hs, folds = c['preds'], c['Hs'], c['folds']
     else:
         preds, Hs, folds = cross_validate(m, iv, keys, t0)
-        pd.to_pickle((preds, Hs, folds), cache)
+        array_cache.save(cache, dict(preds=preds, Hs=Hs, folds=folds))
     main_rest(m, iv, raw, keys, preds, Hs, folds, t0)
 
 
@@ -500,8 +502,11 @@ def main_rest(m, iv, raw, keys, preds, Hs, folds, t0):
                      [c for c in FEATURES if c not in GROUPS['partner traits'] + GROUPS['relationship history']]))
     if os.environ.get('NLSY97_SMOKE'):
         variants = [v for v in variants if v[0] in ('duration + demographics', 'all blocks', 'all blocks minus cognitive (AFQT)')]
-    abl_cache = WORK / f'ablation_cache_{len(variants)}.pkl'
-    abl_pred, abl_H = pd.read_pickle(abl_cache) if os.environ.get('NLSY97_RESUME') and abl_cache.exists() else ({}, {})
+    abl_cache = WORK / f'ablation_cache_{len(variants)}.npz'
+    abl_pred, abl_H = {}, {}
+    if os.environ.get('NLSY97_RESUME') and abl_cache.exists():
+        c = array_cache.load(abl_cache)
+        abl_pred, abl_H = c.get('pred', {}), c.get('H', {})
     for name, feats in variants:
         if name in abl_pred:
             continue
@@ -513,7 +518,7 @@ def main_rest(m, iv, raw, keys, preds, Hs, folds, t0):
             H[folds[0] == f] = cumulative(p, m[folds[0] == f])
         abl_pred[name], abl_H[name] = p_iv, H
         print('  ', name, f'({time.time() - t0:.0f}s)', flush=True)
-        pd.to_pickle((abl_pred, abl_H), abl_cache)
+        array_cache.save(abl_cache, dict(pred=abl_pred, H=abl_H))
     base0 = preds[0]['constant']
     aboot, _ = bootstrap(iv_pix, len(m), y, e, w, {**abl_pred, 'duration_only': preds[0]['duration_only']}, base0,
                          {}, T, EV, WP, BOOT, SEED + 1)
@@ -570,16 +575,16 @@ def main_rest(m, iv, raw, keys, preds, Hs, folds, t0):
     nb = int(os.environ.get('NLSY97_RR_BOOT', 100))
     groups = iv.groupby('id').indices
     idlist = m.id.to_numpy()
-    rr_cache = WORK / f'rr_cache_{nb}_{len(contrasts)}.pkl'
+    rr_cache = WORK / f'rr_cache_{nb}_{len(contrasts)}.npz'
     if os.environ.get('NLSY97_RESUME') and rr_cache.exists():
-        rb = pd.read_pickle(rr_cache)
+        rb = array_cache.load(rr_cache)
     else:
         for b in range(nb):
             pick = rng.choice(idlist, size=len(idlist), replace=True)
             ix = np.concatenate([groups[i] for i in pick])
             rb.append(rr_table(fit('additive_spline', iv.iloc[ix], FEATURES, ALPHA)))
         rb = np.array(rb)
-        pd.to_pickle(rb, rr_cache)
+        array_cache.save(rr_cache, rb)
     rr_df = pd.DataFrame([dict(input=c, reference=a, value=b, rate_ratio=rr[j],
                                ci95_low=np.quantile(rb[:, j], 0.025), ci95_high=np.quantile(rb[:, j], 0.975))
                           for j, (c, a, b, _, _) in enumerate(contrasts)])

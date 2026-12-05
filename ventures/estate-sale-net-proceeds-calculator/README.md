@@ -8,7 +8,7 @@ minimum guarantee, and compare two companies' quotes side by side against the
 same sale estimate. Nothing is uploaded; the arithmetic runs on the visitor's
 own device.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/estate-sale-net-proceeds-calculator/
+**Live tool:** https://marisstella.app/estate-sale-net-proceeds-calculator/
 
 See [`vs-headline-commission-rate.html`](vs-headline-commission-rate.html)
 for why the lower headline rate can retain more, or
@@ -61,6 +61,6 @@ Track/Global Privacy Control browser signals.
 
 ## License
 
-MIT — see [`LICENSE`](./LICENSE). Free and open source; a
+FSL-1.1-MIT — see [`LICENSE`](./LICENSE). Free to use and source available; a
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) link is
 present in the footer and entirely optional.

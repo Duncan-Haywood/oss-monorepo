@@ -92,7 +92,7 @@
     <h2>Result</h2>
     <p class="stats" id="report-stats"></p>
     <p class="note" id="deadline"></p>
-    <div class="scroll"><table><thead><tr><th scope="col">Donor</th><th scope="col" class="n">Gifts</th><th scope="col" class="n">Cash</th><th scope="col">Letter</th></tr></thead><tbody id="donors"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Donor</th><th scope="col" class="n">Gifts</th><th scope="col" class="n">Cash</th><th scope="col">Letter</th></tr></thead><tbody id="donors"></tbody></table></div>
     <h3>Preview</h3>
     <label for="preview-pick">Donor</label>
     <select id="preview-pick"></select>
@@ -140,7 +140,7 @@
     <p>Everything runs in your browser. Your list is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>list_checked</code>, <code>example_loaded</code>, <code>letters_downloaded</code>, <code>summary_downloaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../donor-retention-analyzer/">donor retention analyzer</a> and the <a href="../charitable-deduction-calculator/">charitable deduction calculator</a> cover the other sides of giving.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -151,7 +151,7 @@
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     let last = null;
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     $("#org-year").value = new Date().getFullYear() - (new Date().getMonth() < 6 ? 1 : 0);
 
     function download(name, body, type) {
@@ -186,7 +186,7 @@
       $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.donor ? esc(f.donor) + ": " : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || "<p>No findings.</p>";
       report.hidden = false;
       status.textContent = `${s.letters} letter${s.letters === 1 ? "" : "s"} required.`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#validate").addEventListener("click", async () => {

@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVNxFEND3DvXqJXKjzH",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T22:55:59Z",
+  "ended": "2026-12-01T23:04:18Z",
+  "wall_minutes": 8.52,
+  "tokens_in": 6053007,
+  "tokens_out": 37263,
+  "cost_usd": 2.9967,
+  "tool_calls": 57,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21205",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Writing the test file through a bash heredoc was refused by the harness's removal safety check (the file contains rmSync in its after() hook); wrote it with the Write tool instead.",
+    "First draft of the example used cents as if dollars ($554 of sales, an $11 jacket); caught when proofreading the rendered text and reset to realistic per-item figures before commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Nothing wrong; security queue empty (13/13 claimed) and the --bets 'Start here' line pointed straight at bet #5 front-door pages, which made picking work quick."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No separate blog post: the deliverable is itself a customer-facing SEO page for the paid product (the 'For your business' kind of writing the goals ask for).",
+      "did": "Shipped the page plus a ROADMAP Done entry instead of a post.",
+      "result": "One consolidated customer page, no thin post."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/reseller-tax-software page)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take. Route: ventures/1 (draw). Bet #5 seller-books front door. Site suite 363 pass 0 fail; biome clean on changed files. Venture preflight run in background (result in PR follow-up if it fails).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c13e3efc-98cd-5c1b-8dc6-41f25b7d1d2f",
+    "transcripts": 1,
+    "first": "2026-12-01T22:55:59Z",
+    "last": "2026-12-01T23:04:30Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 102,
+        "output": 37263,
+        "thinking": 8650,
+        "cache_read": 5919516,
+        "cache_write_5m": 0,
+        "cache_write_1h": 133389,
+        "api_equivalent_usd": 2.9967,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 102,
+      "output": 37263,
+      "thinking": 8650,
+      "cache_read": 5919516,
+      "cache_write_5m": 0,
+      "cache_write_1h": 133389,
+      "api_equivalent_usd": 2.9967,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 57,
+    "tools": {
+      "Bash": 56,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.52,
+      "active_minutes": 8.52,
+      "model_minutes": 6.68,
+      "tool_minutes": 1.85,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "an SEO writer with tax knowledge drafting a worked page plus a test against the app",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 133.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

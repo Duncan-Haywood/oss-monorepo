@@ -6,7 +6,7 @@ business is obligated (or just trying) to make accessible: reads a PDF's
 content streams — and reports which PDF/UA and Section 508 structural
 requirements are met.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/pdf-accessibility-tag-check/
+**Live tool:** https://marisstella.app/pdf-accessibility-tag-check/
 
 Specifically, it checks:
 
@@ -115,7 +115,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

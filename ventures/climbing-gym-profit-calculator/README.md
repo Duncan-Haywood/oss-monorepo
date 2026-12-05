@@ -7,7 +7,7 @@ setting, rent, insurance, the build cost and any loan. It shows **monthly profit
 membership fee for your target margin**, the day pass that reaches your payback target, a crowding
 check against comfortable capacity, what 10% and 20% less demand does, and compares a second scenario.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/climbing-gym-profit-calculator/
+**Live tool:** https://marisstella.app/climbing-gym-profit-calculator/
 
 Open `index.html` over any static server (ES module page). No build step, no
 dependencies. `node --test *.test.mjs` runs the suite.
@@ -20,4 +20,4 @@ dependencies. `node --test *.test.mjs` runs the suite.
 financial advice. Not affiliated with any gym chain, franchise or wall builder. **Privacy.**
 Everything runs in your browser; nothing is uploaded.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

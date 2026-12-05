@@ -8,7 +8,7 @@ empty goes back), gives each clock's last free day, what one more day costs, and
 what pulling the whole chain earlier is worth. Entirely client-side; no shipment
 numbers or company names are asked for.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/container-demurrage-detention-calculator/
+**Live tool:** https://marisstella.app/container-demurrage-detention-calculator/
 
 After using this, you can **see the bill before the container is late, and know
 the most a rush fee for an earlier pickup is worth paying** — which used to mean
@@ -59,5 +59,5 @@ law, the authors accept no liability for any loss or damage arising from its use
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be
 slow, broken, moved, or taken offline without notice.
 
-Everything runs in your browser. Your data is never uploaded. Free and MIT
+Everything runs in your browser. Your data is never uploaded. Free and FSL-1.1-MIT
 licensed; optional support: <https://github.com/sponsors/Duncan-Haywood>.

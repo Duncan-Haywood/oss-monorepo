@@ -5,7 +5,7 @@ the cash you actually put in, the cash the refinance pays back, the cash left in
 the highest purchase price that pulls every dollar out.** Stress tables show a low appraisal, a rehab overrun and a higher refinance
 rate. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/brrrr-calculator/
+**Live tool:** https://marisstella.app/brrrr-calculator/
 
 After using this, you can now **see how much cash a buy-rehab-rent-refinance deal really leaves in it and how far a low appraisal or a
 rehab overrun moves that**, which used to take a spreadsheet you had to build and trust yourself.
@@ -21,6 +21,12 @@ rehab overrun moves that**, which used to take a spreadsheet you had to build an
 
 Not modelled: income tax, depreciation, lender seasoning rules, appraisal fees, lender cash-out limits, rent during rehab, rate
 changes before the refinance, lender-specific rules.
+
+**Known gaps** (quality audit 2026-11-22, [`portfolio/quality/audits/2026-11-22-brrrr-calculator.json`](../../portfolio/quality/audits/2026-11-22-brrrr-calculator.json)):
+the refinance is always sized on ARV. Many lenders cap a refinance within 6 to 12 months of purchase at the cost basis (price plus
+documented rehab) or require title seasoning before a cash-out, so with the default 6-month hold the tool shows the optimistic case.
+Hard-money interest is charged on the whole rehab amount from day one (real draws are paid in arrears), and the DSCR tile is NOI-based
+while the lender cap uses rent over PITIA.
 
 ## Run
 
@@ -43,5 +49,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

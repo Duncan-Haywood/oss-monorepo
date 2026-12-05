@@ -2,7 +2,7 @@
 
 Cut List Optimizer is a free browser tool for woodworkers, sign shops, and makers who need to turn a list of required pieces into a practical low-waste plan before buying stock. It covers the two jobs a shop actually has:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cut-list-optimizer/
+**Live tool:** https://marisstella.app/cut-list-optimizer/
 
 - **Sheet goods** — plywood, MDF, acrylic, ACM, coroplast. Paste your parts and get a labelled layout diagram for every sheet, the offcuts worth racking, and what the material will cost.
 - **Linear stock** — boards, extrusion, trim, tube. Paste your lengths and get a bar-by-bar plan.
@@ -107,6 +107,6 @@ they reach the DOM.
 
 ## Support
 
-Free and open source, with no gated features. If it saved you a trip to the lumber yard, [sponsoring its upkeep](https://github.com/sponsors/Duncan-Haywood) is welcome and entirely optional — declining changes nothing about what the tool does.
+Free to use and source available, with no gated features. If it saved you a trip to the lumber yard, [sponsoring its upkeep](https://github.com/sponsors/Duncan-Haywood) is welcome and entirely optional — declining changes nothing about what the tool does.
 
 **No warranty.** This tool is provided free and as-is, without warranty of any kind, express or implied. It is not engineering, financial, or business advice, and it does not replace a qualified professional. **You are responsible for reviewing and verifying its output before relying on it**, including dimensions, tool setup, material, and prices, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.

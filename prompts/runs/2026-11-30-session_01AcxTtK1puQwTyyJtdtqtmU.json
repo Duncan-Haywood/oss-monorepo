@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtK1puQwTyyJtdtqtmU",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T05:06:52Z",
+  "ended": "2026-11-30T05:15:29Z",
+  "wall_minutes": 8.8,
+  "tokens_in": 7389450,
+  "tokens_out": 30730,
+  "cost_usd": 3.1485,
+  "tool_calls": 65,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20576",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets listed the payapps launch item 'cut billed again ... credit memo' as [free], but its ROADMAP text ends '(if people ask)', and another run claimed it a minute before this one did. A demand gate written inline in a Done entry is not read as a gate."
+    },
+    {
+      "file": "portfolio/monetization/bets.md",
+      "issue": "Every bet's ROADMAP Next list (payapps 25, jobshop 15, cmmc 14, seller-books 5) is all 'waits on demand' or an owner step, so a scheduled venture run has nothing free to claim. With no customers yet, the gate never opens."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "No bet had a free, ungated item, so this run did a correctness audit of seller-books' estimated-tax and penalty engines instead of a growth-path feature.",
+      "did": "Read the engines against the Form 2210 rules and irs.gov. The IRS 2027 Q1 rate (8%, announced 2026-11-24) was missing from both engines; added it and a checker script.",
+      "result": "Real user-facing fix, verified against the IRS release; the checker catches the next quarter."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-reseller-payouts-cost-of-goods-and-schedule-c.md (extended: the 8% update)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry for the next run)"
+  ],
+  "goal": null,
+  "notes": "seller-books unit 526/526 and worker 202/202 (before the new pinned case; that file 19/19 after), ai-bookkeeper penalty2210 10/10 and annualized 17/17, pytest test_check_irs_underpayment_rates 6/6, check_posts ok. The live checker exits 1 on the old tables (names 2027-1) and 0 on the new ones.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d5c98c78-89ab-58ab-ad40-8ba8a8067d6c",
+    "transcripts": 1,
+    "first": "2026-11-30T05:06:52Z",
+    "last": "2026-11-30T05:15:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 120,
+        "output": 30730,
+        "thinking": 9397,
+        "cache_read": 7253997,
+        "cache_write_5m": 0,
+        "cache_write_1h": 135333,
+        "api_equivalent_usd": 3.1485,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 120,
+      "output": 30730,
+      "thinking": 9397,
+      "cache_read": 7253997,
+      "cache_write_5m": 0,
+      "cache_write_1h": 135333,
+      "api_equivalent_usd": 3.1485,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 65,
+    "tools": {
+      "Bash": 62,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.8,
+      "active_minutes": 8.8,
+      "model_minutes": 5.64,
+      "tool_minutes": 3.15,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "read IRS release, update two engines and tests, write checker",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 95.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -15,7 +15,7 @@
 // cutting-stock problem over a stock of 48 in boards, so it goes through the
 // same optimiser as the lumber, across every wall of the house at once. A
 // strip's remainder is the offcut the next wall's strip is cut from.
-import { THICK, EPS, DEPTH, optimizeStock, formatInches } from "./engine.mjs";
+import { THICK, EPS, DEPTH, optimizeStock, formatInches, samplePlan, defaultStock } from "./engine.mjs";
 
 /**
  * Sheathing past a wall's end at a corner (`sheathing.overhang`). The walls are
@@ -54,6 +54,10 @@ export function defaultSheathing() {
     // Inches the sheathing runs down past the underside of the bottom plate to cover the rim (band) board
     // of the floor below, tying wall to floor. Vertical sheets; the sheet is chosen for wall height plus this.
     rimLap: 0,
+    // Saw kerf between strips ripped (vertical) or cut (horizontal) from one sheet. Blank: none, as for the
+    // subfloor: sheets go up with about a 1/8 in gap at their ends and edges anyway, so a strip 1/16 in shy of a
+    // stud centre on each side is that gap, not a missing piece. Type 0.125 to charge the saw blade.
+    kerf: null,
   };
 }
 
@@ -92,6 +96,16 @@ function bearingCentres(plan, w, ops, cover) {
 }
 
 /**
+ * Kerf between the strips one sheet is cut into (`sheathing.kerf`, 0 unless typed). Before 2026-12-01 the
+ * lumber's 1/8 in was charged, so a 32 in and a 16 in strip (48-1/8 in together) took a sheet each: a 12 ft
+ * wall with a 36 in window 12 in from its end bought 4 sheets for 3 sheets' width (quality audit 2026-12-01).
+ * @param {{ kerf?: number | null }} cfg
+ */
+export function stripKerf(cfg) {
+  return typeof cfg.kerf === "number" && Number.isFinite(cfg.kerf) && cfg.kerf >= 0 ? cfg.kerf : 0;
+}
+
+/**
  * Refuses sheathing settings that are not real numbers in range. Before this a
  * text or negative `minStrip`, `minCourse` or `rimLap` was accepted and gave a
  * layout built on coerced values. Ranges are guard limits, not code values.
@@ -99,6 +113,7 @@ function bearingCentres(plan, w, ops, cover) {
  * @returns {string[]}
  */
 export function sheathingErrors(cfg) {
+  if (cfg == null || typeof cfg !== "object" || Array.isArray(cfg)) return ["Sheathing settings are an object."];
   const e = [];
   const num = (k, lo, hi, nullOk = true) => {
     const v = cfg[k];
@@ -110,6 +125,7 @@ export function sheathingErrors(cfg) {
   num("minCourse", 0, 240);
   num("rimLap", 0, 48);
   num("coverHeight", 0, 1200);
+  num("kerf", 0, 1);
   if (cfg.sheets != null && !Array.isArray(cfg.sheets)) e.push("sheathing sheets must be a list.");
   else for (const [i, s] of (cfg.sheets || []).entries()) {
     if (!s || typeof s !== "object") { e.push(`sheathing sheet ${i + 1} must be an object.`); continue; }
@@ -158,6 +174,39 @@ export function panelBreaks(length, centres, width = SHEET_WIDTH, minStrip = 12,
   }
   const edges = [0, ...joints, length];
   return { breaks: edges.slice(1).map((e, i) => [edges[i], e]), nailers };
+}
+
+/**
+ * Joints on stud centres that leave the most whole-sheet panels, among layouts with no more panels than
+ * `most` (the greedy layout's count) and none narrower than `minStrip`. `panelBreaks` takes the furthest stud
+ * in reach, which is fewest panels but not fewest sheets: on a 12 ft wall with a 36 in window 48 in from its
+ * end the furthest studs are the window's king (45-3/4 in) and the far king (86-1/4 in), giving four strips
+ * of 45-3/4, 40-1/2, 41-3/4 and 16 in that need four sheets, where joints at 16, 64 and 96 in give two whole
+ * sheets and a 16 and a 32 in strip from a third (2026-12-01, wall-sheathing-no-rip-kerf). Returns
+ * `panelBreaks`' shape with no nailers, or null when no such layout exists.
+ */
+export function wholeSheetBreaks(length, centres, width = SHEET_WIDTH, minStrip = 12, most = Infinity) {
+  const pts = [0, ...[...new Set(centres)].filter((c) => c > EPS && c < length - EPS).sort((a, b) => a - b), length];
+  const n = pts.length;
+  // best[i]: [panels, -whole] to reach pts[i]; lexicographic, fewer panels then more whole sheets.
+  const best = Array(n).fill(null);
+  const prev = Array(n).fill(-1);
+  best[0] = [0, 0];
+  for (let i = 0; i < n - 1; i++) {
+    if (!best[i]) continue;
+    for (let j = i + 1; j < n; j++) {
+      const w = pts[j] - pts[i];
+      if (w > width + EPS) break;
+      if (w < minStrip - EPS) continue;
+      const cand = [best[i][0] + 1, best[i][1] - (w >= width - EPS ? 1 : 0)];
+      const cur = best[j];
+      if (!cur || cand[0] < cur[0] || (cand[0] === cur[0] && cand[1] < cur[1])) { best[j] = cand; prev[j] = i; }
+    }
+  }
+  if (!best[n - 1] || best[n - 1][0] > most) return null;
+  const edges = [];
+  for (let k = n - 1; k >= 0; k = prev[k]) { edges.unshift(pts[k]); if (k === 0) break; }
+  return { breaks: edges.slice(1).map((e, i) => [edges[i], e]), nailers: [], whole: -best[n - 1][1] };
 }
 
 /**
@@ -222,13 +271,16 @@ export function jointBlocking(w, ops, plan, y) {
  * @param {any} result the output of takeoff() (its `walls`)
  */
 export function sheathe(plan, result) {
+  if (!plan || typeof plan !== "object" || !result || !Array.isArray(result.walls)) return { ok: false, errors: ["Sheathing needs a plan and its framing result (with a list of walls)."] };
   const cfg = { ...defaultSheathing(), ...(plan.sheathing || {}) };
   const notes = [];
   const bad = sheathingErrors(cfg);
   if (bad.length) return { ok: false, errors: bad };
   const sheets = (cfg.sheets || []).filter((s) => s.width > 0 && s.length > 0 && s.price >= 0 && s.width <= SHEET_WIDTH + EPS);
   if (!sheets.length) return { ok: false, errors: ["List at least one sheet size for sheathing."] };
-  const wallHeight = result.walls.find((w) => !w.gable)?.height ?? (plan.studLength + 3 * THICK); // gable-only plan: the eave height
+  const flat = result.walls.filter((w) => !w.gable).map((w) => w.height);
+  const wallHeight = flat.length ? Math.max(...flat) : (plan.studLength + 3 * THICK); // gable-only plan: the eave height
+  if (flat.length && Math.min(...flat) < wallHeight - EPS) notes.push(`walls differ in height (${formatInches(Math.min(...flat))} to ${formatInches(wallHeight)}): sheets are cut for the tallest wall, so a shorter wall's panels are ordered at that height and trimmed on site.`);
   const cover = cfg.coverHeight > 0 ? cfg.coverHeight : wallHeight;
   if (cfg.orientation === "horizontal" && cfg.overhang) notes.push("Corner overhang is for vertical sheets; the horizontal layout ignores it.");
   if (cfg.orientation === "horizontal") return sheatheHorizontal(plan, result, cfg, sheets, cover);
@@ -254,7 +306,12 @@ export function sheathe(plan, result) {
     const centres = bearingCentres(plan, w, ops, cover);
     const over = cfg.overhang ? cornerOverhang(plan, plan.walls.find((x) => x.id === w.id)) : 0;
     const len = w.length + over;
-    const found = panelBreaks(len, centres, width, cfg.minStrip, ops.map((o) => [o.offset, o.offset + o.width]));
+    let found = panelBreaks(len, centres, width, cfg.minStrip, ops.map((o) => [o.offset, o.offset + o.width]));
+    if (found) {
+      const whole = wholeSheetBreaks(len, centres, width, cfg.minStrip, found.breaks.length);
+      const greedyWhole = found.breaks.filter(([a, b]) => b - a >= width - EPS).length;
+      if (whole && whole.whole > greedyWhole) found = whole;
+    }
     if (!found) {
       notes.push(`${w.id}: no framing within ${formatInches(width)} of a panel edge; sheathe this wall by hand.`);
       continue;
@@ -267,6 +324,12 @@ export function sheathe(plan, result) {
       const length = hdr && Number.isFinite(plateY) ? Math.round((plateY - (hdr.y + hdr.h)) * 16) / 16 : null;
       return { wall: w.id, x: n, size: w.stud, length };
     });
+    // A header that comes within a board's thickness of the top plate leaves no room for a nailer: a 3/8 in
+    // "nailer" was listed over a 2x12 patio-door header on 8 ft walls (2026-11-29). The joint nails to the
+    // header and the plate instead, and no piece goes on the lumber order.
+    const tight = nailerPieces.filter((p) => p.length != null && p.length < THICK - EPS);
+    for (const p of tight) notes.push(`${w.id}: a panel joint at ${formatInches(p.x)} falls over an opening, and its header comes within ${formatInches(p.length)} of the top plate, too little for a nailer: nail both panel edges to the header and the top plate there.`);
+    for (const p of tight) nailerPieces.splice(nailerPieces.indexOf(p), 1);
     for (const p of nailerPieces) notes.push(`${w.id}: a panel joint at ${formatInches(p.x)} falls over an opening with no cripple under it; fit a ${p.size} nailer${p.length > EPS ? ` ${formatInches(p.length)} long` : ""} on end between the header and the top plate there.`);
     const panels = [];
     courses.forEach((course, ci) => {
@@ -307,7 +370,7 @@ export function sheathe(plan, result) {
     const pieces = piecesBy[ci];
     const per = course.perSheet;
     const stock = [{ length: width, price: course.sheet.price / per }];
-    const res = pieces.length ? optimizeStock(pieces, stock, 0.125) : { bars: [], cost: 0, bound: 0, proven: true, method: "none" };
+    const res = pieces.length ? optimizeStock(pieces, stock, stripKerf(cfg)) : { bars: [], cost: 0, bound: 0, proven: true, method: "none" };
     const qty = Math.ceil(res.bars.length / per - 1e-9);
     const cost = qty * course.sheet.price;
     const label = course.sheet.label || `${formatInches(course.sheet.width)} x ${formatInches(course.sheet.length)}`;
@@ -441,7 +504,7 @@ function sheatheHorizontal(plan, result, cfg, sheets, cover) {
     for (const idxs of groups) {
       const per = courses[idxs[0]].perSheet;
       const pieces = idxs.flatMap((i) => piecesBy[i]);
-      const res = pieces.length ? optimizeStock(pieces, [{ length: sheet.length, price: sheet.price / per }], 0.125) : { bars: [], cost: 0, bound: 0, proven: true, method: "none" };
+      const res = pieces.length ? optimizeStock(pieces, [{ length: sheet.length, price: sheet.price / per }], stripKerf(cfg)) : { bars: [], cost: 0, bound: 0, proven: true, method: "none" };
       const qty = Math.ceil(res.bars.length / per - 1e-9);
       const height = courses[idxs[0]].y1 - courses[idxs[0]].y0;
       orders.push({ course: idxs[0], courses: idxs, label, qty, price: sheet.price, cost: qty * sheet.price, bands: res.bars.length, perSheet: per, height });
@@ -522,7 +585,7 @@ function sheatheGables(plan, result, cfg, sheets, notes) {
     const mid = w.gable.peak;
     const base = THICK + plan.studLength;
     const slopeL = w.gable.pitch / 12;
-    const slopeR = (slopeL * mid) / (L - mid);
+    const slopeR = L - mid < EPS ? 0 : (slopeL * mid) / (L - mid);
     const topAt = (x) => {
       const slope = x <= mid ? slopeL : slopeR;
       return base + (x <= mid ? slopeL * x : slopeR * (L - x)) + 2 * THICK * Math.sqrt(1 + slope * slope);
@@ -559,10 +622,12 @@ function sheatheGables(plan, result, cfg, sheets, notes) {
       cutOut += area(open, 1);
       panels.push({ id: `${w.id}-${i + 1}`, x0: a, x1: b, width: b - a, height, bandHeights: courses.map((c) => c.y1 - c.y0), cutouts: ops.filter((op) => Math.min(b, op.offset + op.width) - Math.max(a, op.offset) > EPS).map((op) => op.label || op.kind), sheets: courses.map((c) => c.sheet.label || `${formatInches(c.sheet.width)} x ${formatInches(c.sheet.length)}`) });
       courses.forEach((c, ci) => {
-        // The top course is a trapezoid; two of them can nest when neither straddles the peak and the roof line stays above the course's bottom.
+        // The top course is a trapezoid; two of them can nest when it may straddle the peak (a three-point top) and the roof line stays above the course's bottom.
         const e1 = topAt(a) - c.y0, e2 = topAt(b) - c.y0;
-        const nestable = ci === courses.length - 1 && !(mid > a && mid < b) && Math.min(e1, e2) > EPS;
-        units.push({ panel: panels[panels.length - 1], ci, sheet: c.sheet, per: c.perSheet, height: c.y1 - c.y0, width: b - a, ref: `${w.id}-${i + 1}${ci ? "U" : ""}`, ...(nestable ? { e: [Math.min(e1, e2), Math.max(e1, e2)] } : {}) });
+        const straddle = mid > a && mid < b;
+        const eMid = topAt(mid) - c.y0;
+        const nestable = ci === courses.length - 1 && Math.min(e1, e2) > EPS;
+        units.push({ panel: panels[panels.length - 1], ci, sheet: c.sheet, per: c.perSheet, height: c.y1 - c.y0, width: b - a, ref: `${w.id}-${i + 1}${ci ? "U" : ""}`, ...(nestable ? { e: [Math.min(e1, e2), Math.max(straddle ? eMid : Math.max(e1, e2), e1, e2)], ...(straddle ? { prof: [[0, e1], [mid - a, eMid], [b - a, e2]] } : {}) } : {}) });
       });
     });
     if (bad) { notes.push(`${w.id}: a gable panel is taller than the listed sheets can cover; sheathe it by hand or list a longer sheet.`); continue; }
@@ -601,14 +666,28 @@ function sheatheGables(plan, result, cfg, sheets, notes) {
  * Returns `{height, width}`, the saw kerf included.
  */
 export function nestedHeight(p, q, kerf = 0.125) {
-  const at = (u, x, mirror) => u.e[0] + ((u.e[1] - u.e[0]) * (mirror ? u.width - x : x)) / u.width;
+  // A course's top is a polyline `prof` of [distance from the left edge, height]; a plain `e` is a straight top.
+  const profOf = (u) => u.prof || [[0, u.e[0]], [u.width, u.e[1]]];
+  const val = (pts, x) => {
+    if (x <= pts[0][0]) return pts[0][1];
+    for (let k = 1; k < pts.length; k++) {
+      if (x <= pts[k][0]) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k]; return x1 > x0 ? y0 + ((y1 - y0) * (x - x0)) / (x1 - x0) : y1; }
+    }
+    return pts[pts.length - 1][1];
+  };
+  const top = (u) => Math.max(...profOf(u).map((pt) => pt[1]));
   let best = Infinity;
   for (const [fixed, turned] of [[p, q], [q, p]]) {
+    const fp = profOf(fixed), tp = profOf(turned);
     for (const mirror of [false, true]) {
       for (const d of [0, fixed.width - turned.width]) { // the turned course's left edge, from the fixed one's
         const lo = Math.max(0, d), hi = Math.min(fixed.width, d + turned.width);
-        let need = Math.max(p.e[1], q.e[1]);
-        if (hi > lo) for (const x of [lo, hi]) need = Math.max(need, at(fixed, x, false) + at(turned, d + turned.width - x, mirror));
+        let need = Math.max(top(p), top(q));
+        if (hi > lo) {
+          // The sum of two straight pieces is straight between breakpoints, so the worst case is at one.
+          const xs = [lo, hi, ...fp.map((pt) => pt[0]), ...tp.map((pt) => (mirror ? d + pt[0] : d + turned.width - pt[0]))].filter((x) => x >= lo - 1e-9 && x <= hi + 1e-9);
+          for (const x of xs) need = Math.max(need, val(fp, x) + val(tp, mirror ? x - d : d + turned.width - x));
+        }
         best = Math.min(best, need);
       }
     }
@@ -801,4 +880,50 @@ export function sheathingText(s) {
   }
   for (const n of s.notes) out.push(`  - ${n}`);
   return out;
+}
+
+/**
+ * A plan for a plain rectangular house, for the sheathing page: four sheathed
+ * walls (front and back `length` long, sides `width`), corners and no tees,
+ * `windows` of 36 x 48 in and `doors` of 36 x 82.5 in spread evenly along the
+ * walls (doors on the front first, then the back; windows round robin from the
+ * front). Wall height is a precut stud length plus the plates. Openings are
+ * spaced with equal gaps (at least 12 in) along their wall; ones that would not fit are refused.
+ * @param {{length:number,width:number,height:"8ft"|"9ft"|"10ft",windows:number,doors:number,orientation?:string,sheetLength?:number}} o inches except counts
+ */
+export function houseSheathingPlan(o) {
+  const pre = { "8ft": 92.625, "9ft": 104.625, "10ft": 116.625 }[o?.height];
+  if (!pre) return { ok: false, errors: ["Wall height must be 8ft, 9ft or 10ft (precut studs)."] };
+  const whole = (v) => Number.isInteger(v) && v >= 0 && v <= 40;
+  if (!whole(o.windows) || !whole(o.doors)) return { ok: false, errors: ["Windows and doors must be whole numbers from 0 to 40."] };
+  const side = (v) => typeof v === "number" && v >= 96 && v <= 1200;
+  if (!side(o.length) || !side(o.width)) return { ok: false, errors: ["House sides must be numbers from 8 ft to 100 ft (96 to 1200 in)."] };
+  if (o.orientation !== undefined && o.orientation !== "vertical" && o.orientation !== "horizontal") return { ok: false, errors: ['Orientation must be "vertical" or "horizontal".'] };
+  if (o.sheetLength !== undefined && o.sheetLength !== null && /** @type {any} */ (o.sheetLength) !== "" && o.sheetLength !== 0 && !(typeof o.sheetLength === "number" && o.sheetLength >= 48 && o.sheetLength <= 240)) return { ok: false, errors: ["Sheet length must be a number from 48 to 240 in."] };
+  // Each opening takes 36 in plus 12 in of wall either side, on its own wall.
+  const perWall = [0, 0, 0, 0];
+  for (let i = 0; i < o.doors; i++) perWall[i % 2 ? 2 : 0]++;
+  for (let i = 0; i < o.windows; i++) perWall[i % 4]++;
+  const lens = [o.length, o.width, o.length, o.width];
+  for (let wi = 0; wi < 4; wi++) {
+    if (perWall[wi] * 36 + (perWall[wi] + 1) * 12 > lens[wi]) return { ok: false, errors: [`${["Front", "Right", "Back", "Left"][wi]} wall (${lens[wi]} in) cannot fit ${perWall[wi]} openings of 36 in with 12 in between and at the ends; use fewer or a bigger house.`] };
+  }
+  const plan = samplePlan();
+  plan.studLength = pre;
+  plan.stock = defaultStock(pre);
+  const walls = /** @type {any[]} */ ([["Front", o.length], ["Right", o.width], ["Back", o.length], ["Left", o.width]]).map(([id, length]) => ({ id, length, stud: "2x4", corner: true, openings: [] }));
+  const place = [[], [], [], []];
+  for (let i = 0; i < o.doors; i++) place[i % 2 ? 2 : 0].push("door");
+  for (let i = 0; i < o.windows; i++) place[i % 4].push("window");
+  place.forEach((kinds, wi) => {
+    // Equal gaps, floored, so the 12 in promised above holds: centring on equal
+    // divisions left 0 in between two windows on a 108 in wall (kings overlapped).
+    const width = 36, gap = (walls[wi].length - kinds.length * width) / (kinds.length + 1);
+    kinds.forEach((kind, k) => {
+      walls[wi].openings.push({ kind, label: `${kind} ${wi + 1}.${k + 1}`, offset: Math.floor(gap * (k + 1) + width * k), width, height: kind === "door" ? 82.5 : 48, header: "2x10" });
+    });
+  });
+  plan.walls = /** @type {any} */ (walls);
+  /** @type {any} */ (plan).sheathing = { ...defaultSheathing(), ...(o.orientation === "horizontal" ? { orientation: "horizontal" } : {}), ...(o.sheetLength ? { sheets: [{ label: `4x${o.sheetLength / 12}`, width: SHEET_WIDTH, length: o.sheetLength, price: (SHEET_WIDTH * o.sheetLength) / 144 }] } : {}) };
+  return { ok: true, plan };
 }

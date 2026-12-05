@@ -246,9 +246,11 @@ function historyStart(root) {
 }
 
 /** Everything the two pages read, in one object (the tests build their own). */
-export function loadUpdates(root = DEFAULT_ROOT, { published = new Set(), researchSlugs = new Set(), titles = new Map(), now = Date.now() } = {}) {
+// `merges`, when given, is `loadMerges(root, CHANGELOG_MERGES)` already read
+// (build.mjs starts that git log early, off the main thread, with loadMergesAsync).
+export function loadUpdates(root = DEFAULT_ROOT, { published = new Set(), researchSlugs = new Set(), titles = new Map(), now = Date.now(), merges: loaded } = {}) {
   const goals = existsSync(path.join(root, 'prompts', 'goals.md')) ? readFileSync(path.join(root, 'prompts', 'goals.md'), 'utf8') : null;
-  const merges = loadMerges(root, CHANGELOG_MERGES);
+  const merges = loaded === undefined ? loadMerges(root, CHANGELOG_MERGES) : loaded;
   return {
     now,
     // History may end inside the window: a shallow checkout, or the merge cap.
@@ -317,7 +319,8 @@ const STYLE = `
     --accent:#8fb0ff; --soft:#1c2531; --k-tools:#7fd8c0; --k-research:#d2b0f5; --k-site:#8fb0ff; --k-platform:#e7c76a; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .wrap { max-width:960px; margin:0 auto; padding:24px 16px 72px; --pf-hero-pull:24px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:24px 16px 72px; --pf-hero-pull:24px; }
+  main :is(p, li) { max-width:78ch; }
   a { color:var(--accent); }
   h1 { font-size:2.1rem; line-height:1.15; margin:.3em 0 .25em; letter-spacing:-.015em; }
   h2 { font-size:1.4rem; margin:2.2em 0 .5em; letter-spacing:-.01em; }
@@ -328,7 +331,7 @@ const STYLE = `
   .jump a { display:inline-block; padding:5px 12px; border:1px solid var(--line); border-radius:999px; background:var(--panel);
     text-decoration:none; color:var(--ink); font-size:.9rem; }
   .jump a:hover { border-color:var(--accent); }
-  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap:12px; margin:1em 0; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:12px; margin:1em 0; }
   @media (max-width:600px) { .tiles { grid-template-columns:repeat(2, minmax(0, 1fr)); } .tile b { font-size:1.6rem; } }
   .tile { position:relative; overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px 15px;
     transition:transform .18s, border-color .18s, box-shadow .18s; }
@@ -340,7 +343,7 @@ const STYLE = `
   .pf-hero h1 { font-size:clamp(2rem,4.6vw,2.8rem); } .pf-hero .jump a { background:var(--panel); color:var(--ink); border-color:var(--line); }
   .pf-hero .jump a:hover { border-color:var(--accent); }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:0 0 14px; }
-  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:14px; }
   .cols .card { margin:0; }
   .log { list-style:none; margin:0; padding:0; }
   .log li { padding:9px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
@@ -392,7 +395,7 @@ ${body}
 <footer>
   <p>Generated on every publish from the <a href="${REPO_URL}">repository</a>: merge history, research logs, run records and the
   owner's goals file. Nothing on this page is typed by hand. Provided as-is, with no warranty of accuracy or completeness,
-  and not advice of any kind. MIT-licensed, like everything here.</p>
+  and not advice of any kind. FSL-1.1-MIT-licensed, like the tools.</p>
   ${renderSiteFooterNav({ toRoot })}
 </footer>
 </div>
@@ -407,7 +410,7 @@ function entryHtml(e, toRoot, { pill = true } = {}) {
   const pages = e.pages
     .map((p) => `<a class="goto" href="${esc(toRoot + p.href)}">${p.kind === 'tool' ? 'Open' : 'Read'} ${esc(p.label)} →</a>`)
     .join(' ');
-  return `<li data-kind="${e.kind}">${pill ? `<span class="pill k-${e.kind}">${esc(KIND_LABEL[e.kind])}</span>` : ''}${inline(e.title, '', { linkPrs: false })}
+  return `<li data-kind="${e.kind}">${pill ? `<span class="pill k-${e.kind}">${esc(KIND_LABEL[e.kind])}</span>` : ''}${inline(e.title, '', { linkPrs: false, entities: false })}
 <span class="meta"> · ${pr}</span>${pages ? `<br>${pages}` : ''}</li>`;
 }
 
@@ -478,7 +481,7 @@ ${KINDS.map((k) => `<button type="button" data-filter="${k.id}" aria-pressed="fa
     canonical,
     socialCard,
     toRoot,
-    current: 'updates',
+    current: 'writing',
     feedHref: 'feed.xml',
     script,
     jsonLd: {
@@ -685,7 +688,7 @@ and keeps what works. Experiments and their verdicts are on the <a href="../dev/
     canonical,
     socialCard,
     toRoot,
-    current: 'updates',
+    current: 'writing',
     feedHref: `../${CHANGELOG_PATH}feed.xml`,
     script,
     jsonLd: {
@@ -752,8 +755,8 @@ ${processHtml}`,
 }
 
 /** Write `updates/` and `changelog/` into outDir. */
-export async function buildUpdates(outDir, baseUrl = '', { root = DEFAULT_ROOT, published, researchSlugs, titles, socialCard = '', now } = {}) {
-  const data = loadUpdates(root, { published, researchSlugs, titles, now });
+export async function buildUpdates(outDir, baseUrl = '', { root = DEFAULT_ROOT, published, researchSlugs, titles, socialCard = '', now, merges } = {}) {
+  const data = loadUpdates(root, { published, researchSlugs, titles, now, merges: await merges });
   const updatesDir = path.join(outDir, UPDATES_PATH);
   const changelogDir = path.join(outDir, CHANGELOG_PATH);
   await fs.mkdir(updatesDir, { recursive: true });

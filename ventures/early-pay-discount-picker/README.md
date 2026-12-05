@@ -4,7 +4,7 @@ After using this, you can now see which supplier invoices to pay early when seve
 there is not enough cash to take them all, with every combination checked exactly, which used to mean paying whoever called
 first or ranking by gut feel.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/early-pay-discount-picker/
+**Live tool:** https://marisstella.app/early-pay-discount-picker/
 
 Free, runs in the browser, nothing is uploaded. Open `index.html`.
 
@@ -27,4 +27,4 @@ it.** To the maximum extent permitted by law, the authors accept no liability fo
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or taken offline without
 notice. Do not use this as a system of record.
 
-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood
+FSL-1.1-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood

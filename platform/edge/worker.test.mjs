@@ -64,6 +64,20 @@ const req = (path, { method = 'POST', body, headers = {}, cf } = {}) => {
   return r;
 };
 
+test('/hit answers an empty 204 whether the hit was counted or refused, so a refusal tells a page nothing', async () => {
+  const e = env();
+  const cases = [
+    req('/hit', { body: JSON.stringify({ p: 'roof-bid' }) }),
+    req('/hit', { body: JSON.stringify({ p: 'roof-bid' }), headers: { dnt: '1' } }),
+    req('/hit', { body: JSON.stringify({ p: '../etc' }) }),
+  ];
+  for (const r of cases) {
+    const res = await worker.fetch(r, e);
+    assert.equal(res.status, 204);
+    assert.equal(await res.text(), '');
+  }
+});
+
 test('a hit is counted per day and slug, and /counts returns it', async () => {
   const e = env();
   for (let i = 0; i < 2; i++) await worker.fetch(req('/hit', { body: JSON.stringify({ p: 'roof-bid', r: 'npm', s: 'google' }) }), e);
@@ -71,9 +85,11 @@ test('a hit is counted per day and slug, and /counts returns it', async () => {
   await worker.fetch(req('/hit', { body: JSON.stringify({ p: 'roof-bid' }), headers: { dnt: '1' } }), e);
   await worker.fetch(req('/hit', { body: JSON.stringify({ p: '../etc' }) }), e);
   const res = await worker.fetch(req('/counts', { method: 'GET' }), e);
+  assert.equal(res.status, 200);
   const { days } = await res.json();
   const [day] = Object.keys(days);
-  assert.deepEqual(days[day], { 'roof-bid': 3, 'ref:npm': 2, 'src:google': 2, 'dev:desktop': 3 }, 'a source outside the closed list is dropped');
+  // The DNT load counts too (anonymous first-party tally, 2026-11-24).
+  assert.deepEqual(days[day], { 'roof-bid': 4, 'ref:npm': 2, 'src:google': 2, 'dev:desktop': 4 }, 'a source outside the closed list is dropped; a DNT load is counted');
 });
 
 test('a load adds its country and device class; a crawler beacon adds to bot: keys, not the page', async () => {
@@ -239,4 +255,39 @@ test('the per-slug daily cap defaults to 20000 and MAX_PER_SLUG_PER_DAY override
   await hit({ DB: spyDb, ALLOWED_ORIGIN: ORIGIN, MAX_PER_SLUG_PER_DAY: '5' });
   assert.equal(caps[0], 20000);
   assert.equal(caps.at(-1), 5);
+});
+
+test('/inbox routes only GET (read) and DELETE (erase); any other method or path with a valid token is a 404 that touches nothing', async () => {
+  let touched = 0;
+  const db = { prepare: () => { touched++; return { bind: () => ({ async run() { touched++; return { meta: { changes: 1 } }; }, async all() { touched++; return { results: [] }; } }) }; } };
+  const e = { DB: db, ALLOWED_ORIGIN: ORIGIN, INBOX_TOKEN: 's3cret-token' };
+  const auth = { authorization: 'Bearer s3cret-token' };
+  // wrong method on /inbox must reach neither handler
+  for (const method of ['POST', 'PUT']) {
+    const res = await worker.fetch(req('/inbox?id=1', { method, body: method === 'POST' ? '{}' : undefined, headers: auth }), e);
+    assert.equal(res.status, 404, `${method} /inbox`);
+  }
+  // right method on another path must reach neither handler
+  for (const method of ['GET', 'DELETE']) {
+    const res = await worker.fetch(req('/elsewhere?id=1', { method, headers: auth }), e);
+    assert.equal(res.status, 404, `${method} /elsewhere`);
+  }
+  assert.equal(touched, 0);
+  // and the real routes do reach their handlers
+  assert.equal((await worker.fetch(req('/inbox', { method: 'GET', headers: auth }), e)).status, 200);
+  const del = await worker.fetch(req('/inbox?id=1', { method: 'DELETE', headers: auth }), e);
+  assert.deepEqual(await del.json(), { deleted: 1 });
+});
+
+test('/hit with a funnel event adds one to its fn: key and nothing else (no page load, geo or device)', async () => {
+  const e = env();
+  const day = new Date().toISOString().slice(0, 10);
+  await worker.fetch(req('/hit', { body: JSON.stringify({ p: 'c/restaurants', e: 'cta_click', i: 'restaurants', t: 'menu-suite' }), cf: { country: 'US' } }), e);
+  await worker.fetch(req('/hit', { body: JSON.stringify({ p: 'products', e: 'products_view' }) }), e);
+  await worker.fetch(req('/hit', { body: JSON.stringify({ p: 'products', e: 'signup' }) }), e);
+  await worker.fetch(req('/hit', { body: JSON.stringify({ p: 'products', e: 'products_view' }), headers: { 'user-agent': 'Googlebot/2.1' } }), e);
+  assert.deepEqual(Object.fromEntries(e.DB.counts), {
+    [`${day}|fn:cta_click:restaurants:menu-suite:c/restaurants`]: 1,
+    [`${day}|fn:products_view:_:_:products`]: 1,
+  });
 });

@@ -4,7 +4,7 @@ Free, browser-only seller net sheet. It shows the cash you receive at closing, e
 the capital gains tax on the sale, finds the list price that nets a target, and compares
 offers that differ in price and seller concessions.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/home-sale-net-proceeds-calculator/
+**Live tool:** https://marisstella.app/home-sale-net-proceeds-calculator/
 
 - cash at closing from commissions, title, transfer tax, concessions, payoff and prorations;
 - home sale exclusion (full, partial or none), depreciation recapture, long-term brackets,
@@ -30,4 +30,4 @@ homes and assert the price solver inverts the net calculation.
 **Privacy.** Everything runs in your browser; nothing is uploaded. Anonymous feature
 counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

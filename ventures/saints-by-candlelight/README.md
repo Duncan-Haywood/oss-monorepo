@@ -6,9 +6,9 @@ you'd tell an old legend by the fire. Each episode runs thirty minutes to an
 hour, slows down as it goes, and says plainly what is Scripture, what is
 history, what is legend, and what we made up.
 
-**Listen in your browser:** https://duncan-haywood.github.io/oss-monorepo/saints-by-candlelight/
+**Listen in your browser:** https://marisstella.app/saints-by-candlelight/
 
-**Podcast feed (paste into any podcast app):** `https://duncan-haywood.github.io/oss-monorepo/saints-by-candlelight/feed.xml`
+**Podcast feed (paste into any podcast app):** `https://marisstella.app/saints-by-candlelight/feed.xml`
 
 ## Episodes
 
@@ -82,7 +82,7 @@ directories needs the owner, once:
 ## Licence
 
 Scripts, audio and cover art: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-(credit "Saints by Candlelight, written by Claude"). Code: MIT ([`LICENSE`](LICENSE)).
+(credit "Saints by Candlelight, written by Claude"). Code: FSL-1.1-MIT ([`LICENSE`](LICENSE)).
 
 ## Privacy
 

@@ -7,7 +7,7 @@ service with storage, 1-story versus 2-story lift versus 3-story lift,
 then peaks, tree wraps, and bushes — and shows the margin before the
 price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/holiday-light-bid-calculator/
+**Live tool:** https://marisstella.app/holiday-light-bid-calculator/
 
 **After using this, you can now** send a walk-away holiday-light
 price that sees the hang and the take-down, **which used to take**
@@ -121,7 +121,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

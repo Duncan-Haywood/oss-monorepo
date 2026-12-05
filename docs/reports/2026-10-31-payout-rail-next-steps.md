@@ -10,6 +10,10 @@ ever sit where an agent can reach it) is
 [`2026-10-30-billing-plan.md`](2026-10-30-billing-plan.md); this file records
 the decision and what comes next.
 
+**Update 2026-11-24: the provider is Paddle.** The owner said "we have payment
+rails thorugh paddle now". The comparison below is history. What remains per
+product is in the `payout-rail` row of `portfolio/ledger/asks.yaml`.
+
 ## The decision
 
 Owner, 2026-10-31, answering `payout-rail` in `portfolio/ledger/asks.yaml`:
@@ -26,13 +30,12 @@ BUILD routing is the right policy.
 
 ## What blocks agent work today
 
-`prompts/goals.md`, "Payments: never the owner's" (owner, 2026-10-15) still
-forbids wiring the owner's merchant or payout account into anything, and
-`ventures/CLAUDE.md` repeats it. Both are control-plane files
-(`.github/CODEOWNERS`). A companion PR amends them with the owner's
-2026-10-31 words and waits for the owner's approval. **Until it merges, keep
-building payment paths the 2026-10-15 way:** off by default, on the
-deployer's keys.
+Nothing, once the control-plane amendment merges (it now also carries the
+owner's 2026-11-01 "turn on for profit ... don't let it block work"). Agents
+can build paid paths now; they ship dark (no checkout link, free path shown)
+until the owner sets the link. Until the amendment merges, build payment
+paths the 2026-10-15 way: off by default, on the deployer's keys. Either way,
+no run waits on step 2 or 4 below.
 
 ## Provider comparison (pricing pages read 2026-10-31)
 

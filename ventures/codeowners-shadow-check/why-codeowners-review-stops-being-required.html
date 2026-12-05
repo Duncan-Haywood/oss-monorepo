@@ -50,6 +50,7 @@
 </style>
 </head>
 <body>
+<main>
 <p><a href="index.html">&larr; Back to the CODEOWNERS Shadow Checker</a></p>
 <h1>Why a CODEOWNERS review requirement can silently stop firing</h1>
 
@@ -160,13 +161,13 @@ if (!report.ok) {
 <p>Moving it works just as well as deleting the broad rule, and is usually the smaller edit: last-match-wins only cares about position in the file, not when each rule was written. Put the specific rule after the broad one and it wins again, with both rules still present.</p>
 
 <p><a href="index.html">&larr; Back to the checker</a> to resolve your own CODEOWNERS file and file list and see exactly which rules are shadowed.</p>
-
+</main>
 <footer>
   <p><strong>No warranty.</strong> This page is provided free and as-is, without warranty of any kind,
   express or implied. It is not legal or compliance advice, and it does not replace a qualified review of
   your repository's access controls. To the maximum extent permitted by law, the authors accept no
   liability for any loss or damage arising from its use.</p>
-  <p>Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a> --
+  <p>Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> --
   <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and
   never changes what the tool does.</p>
 </footer>

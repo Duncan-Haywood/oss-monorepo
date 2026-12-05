@@ -5,7 +5,7 @@ company's fully diluted share count, its liquidation preferences and how likely 
 exit is, and see what the options are worth after dilution, preferences, vesting, exercise cost and
 tax, plus the exit price the company needs before they pay anything.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/startup-option-value-calculator/
+**Live tool:** https://marisstella.app/startup-option-value-calculator/
 
 After using this, you can now **see that 40,000 options can be worth $0 in most outcomes, what the
 company must sell for before they pay anything, and whether the probability-weighted value covers the
@@ -44,5 +44,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
