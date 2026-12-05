@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lieferadresse in der E-Rechnung: Baustelle und Lieferanschrift</title>
+<meta name="description" content="Baustelle oder abweichende Lieferanschrift in XRechnung: wo sie hingehört. 12 Schreibweisen gemessen: sechs weisen die Regeln ab, zwei rutschen durch.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-lieferadresse.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lieferadresse in der E-Rechnung: Baustelle und Lieferanschrift">
+<meta property="og:description" content="Baustelle oder abweichende Lieferanschrift in XRechnung: wo sie hingehört. 12 Schreibweisen gemessen: sechs weisen die Regeln ab, zwei rutschen durch.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-lieferadresse.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wo steht die Lieferadresse in einer XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "In der Gruppe „Lieferinformationen“ (BG-13): der Name des Empfängers (BT-70), wahlweise eine Kennung des Lieferorts (BT-71), das Lieferdatum (BT-72) und die Lieferanschrift (BG-15) mit Straße (BT-75), Ort (BT-77), Postleitzahl (BT-78) und Land (BT-80). In UBL ist das cac:Delivery, in CII ram:ShipToTradeParty. Die Anschrift des Käufers (BG-8) bleibt die Rechnungsadresse."}}, {"@type": "Question", "name": "Muss eine E-Rechnung eine Lieferadresse haben?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Geht die Ware an die Anschrift des Käufers, lassen Sie die Lieferanschrift weg; in unserer Messung bestand eine Rechnung ohne Lieferanschrift alle Regeln. Steht aber eine da, verlangt die XRechnung darin Ort und Postleitzahl (BR-DE-10, BR-DE-11) und die EN 16931 das Land als zweistelligen Code (BR-57, BR-CL-14)."}}, {"@type": "Question", "name": "Was bedeuten BR-DE-10 und BR-DE-11?", "acceptedAnswer": {"@type": "Answer", "text": "Der Lieferanschrift fehlt der Ort (BR-DE-10) oder die Postleitzahl (BR-DE-11). Ein typischer Grund: Postleitzahl und Ort stehen zusammen im Feld Ort, etwa „21335 Lüneburg“: Dann fehlt die Postleitzahl, und die Datei wird mit BR-DE-11 abgewiesen. Dieses Werkzeug meldet beides seit dem 5. Dezember 2026 selbst (XR-017)."}}, {"@type": "Question", "name": "Wie gebe ich eine Baustelle als Lieferort an?", "acceptedAnswer": {"@type": "Answer", "text": "Als Lieferanschrift (BG-15) mit Straße, Postleitzahl, Ort und Land, auf Wunsch mit einem Namen wie „Baustelle Neubau Kita“ (BT-70). Die Anschrift des Auftraggebers bleibt in der Käuferadresse. Ein Bauvorhaben mit Projektnummer gehört zusätzlich in die Projektreferenz (BT-11), nicht in die Adresse."}}, {"@type": "Question", "name": "Reicht es, die Lieferadresse in die Bemerkung zu schreiben?", "acceptedAnswer": {"@type": "Answer", "text": "Für die Prüfregeln ja: Eine Rechnung mit der Lieferadresse nur als Freitext bestand in unserer Messung alle Regeln. Die Software des Empfängers liest die Adresse aus einer Bemerkung aber nicht als Lieferort; wer Rechnungen nach Lieferort oder Baustelle zuordnet, findet sie dort nicht."}}, {"@type": "Question", "name": "Wie gebe ich eine GLN als Lieferort an?", "acceptedAnswer": {"@type": "Answer", "text": "Als Kennung des Lieferorts (BT-71) mit dem Schema 0088, dem ISO-6523-Code für die GLN. Mit dem Wort „GLN“ als Schema wies das offizielle Regelwerk die Datei in unserer Messung ab (BR-CL-26), in UBL und in CII."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a></p>
+<header>
+<h1>Lieferadresse in der E-Rechnung: Baustelle und abweichende Lieferanschrift</h1>
+<p class="lede">Der Auftraggeber sitzt in Hamburg, geliefert wird auf die Baustelle in Lüneburg. Auf der Papierrechnung steht das in einer Zeile unter der Anschrift. In der XRechnung und in ZUGFeRD hat die Lieferanschrift eigene Felder, und wenn sie da ist, prüfen die Regeln sie. Wir haben 12 Schreibweisen gemessen, in UBL und in CII: Sechs weisen die offiziellen Regeln ab, etwa wegen Postleitzahl und Ort in einem Feld. Zwei kommen durch alle Prüfungen, obwohl die Lieferadresse für die Software des Empfängers verloren ist oder an der falschen Stelle steht.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung mit Lieferadresse prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Wo die Lieferadresse hingehört</h2>
+<p>Die Norm EN 16931 trennt zwei Anschriften: die des Käufers (BG-8), an den die Rechnung geht, und die Lieferinformationen (BG-13), wohin geliefert oder wo geleistet wurde. In UBL steht die Lieferung in <code>cac:Delivery</code>, in CII (und damit in ZUGFeRD) in <code>ram:ShipToTradeParty</code>.</p>
+<ul>
+<li><strong>Name des Empfängers</strong> (BT-70), etwa „Baustelle Neubau Kita“. Freiwillig.</li>
+<li><strong>Kennung des Lieferorts</strong> (BT-71), etwa eine GLN mit dem Schema <code>0088</code>. Freiwillig.</li>
+<li><strong>Lieferdatum</strong> (BT-72), siehe <a href="e-rechnung-leistungsdatum.html">Leistungsdatum in der E-Rechnung</a>.</li>
+<li><strong>Lieferanschrift</strong> (BG-15): Straße (BT-75), Ort (BT-77), Postleitzahl (BT-78), Land als zweistelliger Code (BT-80). Steht sie da, verlangt die XRechnung Ort und Postleitzahl (BR-DE-10, BR-DE-11) und die EN 16931 das Land (BR-57) als Code der Liste ISO 3166 (BR-CL-14).</li>
+</ul>
+<p>Geht die Ware an die Anschrift des Käufers, braucht die Rechnung keine Lieferanschrift. Die Anschrift des Käufers bleibt in jedem Fall dessen eigene, nicht die der Baustelle.</p>
+<p class="fine">Quelle: die Geschäftsregeln der EN 16931 und die XRechnung-Regeln der KoSIT, wie sie dieses Werkzeug mitliefert, etwa <a href="rules/de/br-de-10.html">BR-DE-10</a> (Ort), <a href="rules/de/br-de-11.html">BR-DE-11</a> (Postleitzahl) und <a href="rules/de/br-cl-14.html">BR-CL-14</a> (Ländercode). Eine eigene Lieferanschrift je Position kennt die EN 16931 nicht und ist hier nicht gemessen.</p>
+</section>
+<section>
+<h2>Gemessen: welche Schreibweise abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung erzeugt: Käufer in Hamburg, Lieferung an „Baustelle Neubau Kita, Gartenweg 5, 21335 Lüneburg, DE“. Danach wurde jeweils eine Sache geändert, an den Eingaben des Erstellers oder an der fertigen Datei. Jede Datei lief durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und durch die eigenen Prüfungen dieses Werkzeugs. Die Spalte „offizielle Regeln“ nennt nur, was die eigenen Prüfungen nicht schon melden. UBL und CII ergaben in jeder Zeile dasselbe Ergebnis.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Schreibweise</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: keine Lieferadresse, Ware geht an den Käufer</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: Baustelle mit Name, Straße, PLZ, Ort und Land</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: Baustelle ohne Empfängername</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: dazu Lieferort-ID als GLN, Schema 0088</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>ohne PLZ</td><td>abgewiesen: BR-DE-11</td><td>abgewiesen: XR-017</td></tr>
+<tr><td>ohne Ort</td><td>abgewiesen: BR-DE-10</td><td>abgewiesen: XR-017</td></tr>
+<tr><td>PLZ und Ort in einem Feld</td><td>abgewiesen: BR-DE-11</td><td>abgewiesen: XR-017</td></tr>
+<tr><td>ohne Land</td><td>abgewiesen: BR-57</td><td>abgewiesen: XR-018</td></tr>
+<tr><td>Land ausgeschrieben (Deutschland statt DE)</td><td>abgewiesen: BR-CL-14</td><td>abgewiesen: XR-018</td></tr>
+<tr><td>GLN mit Schema „GLN“ statt 0088</td><td>abgewiesen: BR-CL-26</td><td>keine Meldung</td></tr>
+<tr><td>nur als Freitext in der Bemerkung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Baustelle statt Käufer als Rechnungsadresse</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 5. Dezember 2026 mit <code>lieferadresse-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass der Kunde sie so annimmt oder richtig zuordnet.</p>
+<p><strong>Was abgewiesen wird:</strong> eine Lieferanschrift ohne Ort, ohne Postleitzahl oder ohne Land, ein ausgeschriebenes Land statt des Codes und eine GLN mit falschem Schema. Ein typischer Fall ist „PLZ und Ort in einem Feld“, wenn Rechnungsprogramme oder Tabellen die Adresse als eine Zeile führen: Dann steht „21335 Lüneburg“ im Ort, die Postleitzahl fehlt, und die XRechnung wird mit BR-DE-11 abgewiesen.</p>
+<p><strong>Was dieses Werkzeug bis zu dieser Messung übersah:</strong> alle fünf Fehler in der Lieferanschrift. Seine eigenen Prüfungen lasen die Lieferanschrift nicht; nur das offizielle Regelwerk, das bei der Prüfung im Browser mitläuft, fand sie. Seit dem 5. Dezember 2026 meldet das Werkzeug fehlenden Ort oder fehlende Postleitzahl (XR-017) und ein fehlendes oder ausgeschriebenes Land (XR-018) selbst, mit einer Erklärung auf Deutsch. Die GLN mit falschem Schema findet weiterhin nur das offizielle Regelwerk.</p>
+<p><strong>Was keine Regel sieht:</strong> eine Lieferadresse, die nur in der Bemerkung steht, und eine Baustellenadresse in der Käuferadresse. Beide Dateien bestanden alle Prüfungen. Im ersten Fall liest die Software des Empfängers keinen Lieferort, im zweiten steht die Rechnung auf eine Anschrift, an der der Kunde nicht sitzt. Umsatzsteuerlich verlangt § 14 Abs. 4 UStG die vollständige Anschrift des Leistungsempfängers; eine Baustelle ist das in der Regel nicht.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Postleitzahl und Ort getrennt:</strong> Wenn Ihr Programm die Lieferadresse als eine Zeile führt, prüfen Sie eine Rechnung mit Lieferadresse, bevor Sie sie an einen öffentlichen Auftraggeber schicken.</li>
+<li><strong>Land als Code:</strong> <code>DE</code>, <code>AT</code>, <code>FR</code>, nicht „Deutschland“.</li>
+<li><strong>Käuferadresse bleibt Käuferadresse:</strong> Die Baustelle gehört in die Lieferanschrift, der Auftraggeber in die Käuferadresse.</li>
+<li><strong>Nicht nur Freitext:</strong> Eine Bemerkung „Lieferung an Baustelle …“ ist zulässig, ersetzt aber nicht die Felder, die die Software des Kunden liest.</li>
+<li><strong>Bauvorhaben zuordnen:</strong> Viele Auftraggeber ordnen Rechnungen nach Projekt- oder Bestellnummer zu, nicht nach Adresse; siehe <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a>.</li>
+<li><strong>Lieferung ins EU-Ausland:</strong> Bei einer innergemeinschaftlichen Lieferung verlangt die EN 16931 das Land der Lieferung (BR-IC-12); siehe <a href="e-rechnung-steuerfrei.html">steuerfreie Umsätze in der E-Rechnung</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine Lieferanschrift in getrennte Felder bringt und die Datei danach erneut prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wo steht die Lieferadresse in einer XRechnung?</h3>
+<p>In der Gruppe „Lieferinformationen“ (BG-13): der Name des Empfängers (BT-70), wahlweise eine Kennung des Lieferorts (BT-71), das Lieferdatum (BT-72) und die Lieferanschrift (BG-15) mit Straße (BT-75), Ort (BT-77), Postleitzahl (BT-78) und Land (BT-80). In UBL ist das cac:Delivery, in CII ram:ShipToTradeParty. Die Anschrift des Käufers (BG-8) bleibt die Rechnungsadresse.</p>
+<h3>Muss eine E-Rechnung eine Lieferadresse haben?</h3>
+<p>Nein. Geht die Ware an die Anschrift des Käufers, lassen Sie die Lieferanschrift weg; in unserer Messung bestand eine Rechnung ohne Lieferanschrift alle Regeln. Steht aber eine da, verlangt die XRechnung darin Ort und Postleitzahl (BR-DE-10, BR-DE-11) und die EN 16931 das Land als zweistelligen Code (BR-57, BR-CL-14).</p>
+<h3>Was bedeuten BR-DE-10 und BR-DE-11?</h3>
+<p>Der Lieferanschrift fehlt der Ort (BR-DE-10) oder die Postleitzahl (BR-DE-11). Ein typischer Grund: Postleitzahl und Ort stehen zusammen im Feld Ort, etwa „21335 Lüneburg“: Dann fehlt die Postleitzahl, und die Datei wird mit BR-DE-11 abgewiesen. Dieses Werkzeug meldet beides seit dem 5. Dezember 2026 selbst (XR-017).</p>
+<h3>Wie gebe ich eine Baustelle als Lieferort an?</h3>
+<p>Als Lieferanschrift (BG-15) mit Straße, Postleitzahl, Ort und Land, auf Wunsch mit einem Namen wie „Baustelle Neubau Kita“ (BT-70). Die Anschrift des Auftraggebers bleibt in der Käuferadresse. Ein Bauvorhaben mit Projektnummer gehört zusätzlich in die Projektreferenz (BT-11), nicht in die Adresse.</p>
+<h3>Reicht es, die Lieferadresse in die Bemerkung zu schreiben?</h3>
+<p>Für die Prüfregeln ja: Eine Rechnung mit der Lieferadresse nur als Freitext bestand in unserer Messung alle Regeln. Die Software des Empfängers liest die Adresse aus einer Bemerkung aber nicht als Lieferort; wer Rechnungen nach Lieferort oder Baustelle zuordnet, findet sie dort nicht.</p>
+<h3>Wie gebe ich eine GLN als Lieferort an?</h3>
+<p>Als Kennung des Lieferorts (BT-71) mit dem Schema 0088, dem ISO-6523-Code für die GLN. Mit dem Wort „GLN“ als Schema wies das offizielle Regelwerk die Datei in unserer Messung ab (BR-CL-26), in UBL und in CII.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

@@ -685,6 +685,17 @@ export function parseUblInvoice(source) {
   if (period) invoice.period = period;
   // BT-72 and line periods BG-26: the time of supply, read for XR-014 (2026-11-30).
   const delivery = root.children.find((child) => child.name === "Delivery");
+  // BG-15, the deliver-to address (DeliveryLocation/Address): read for XR-017 and XR-018
+  // (BR-DE-10, BR-DE-11, BR-57, BR-CL-14), which only KoSIT's Schematron checked before
+  // (lieferadresse-bench.mjs, 2026-12-05).
+  const deliveryAddressNode = delivery ? descendants(delivery, "DeliveryLocation").flatMap((loc) => loc.children.filter((c) => c.name === "Address"))[0] : null;
+  if (deliveryAddressNode) {
+    invoice.delivery_address = {
+      city: textOf(deliveryAddressNode, "CityName", false),
+      postal_code: textOf(deliveryAddressNode, "PostalZone", false),
+      country: nestedText(deliveryAddressNode, "Country", "IdentificationCode"),
+    };
+  }
   const deliveryDate = delivery ? textOf(delivery, "ActualDeliveryDate", false) : "";
   if (deliveryDate) invoice.delivery_date = deliveryDate;
   // line_periods: every line carries BG-26, as BR-DE-TMP-32 asks when BT-72 and BG-14 are absent.

@@ -57,6 +57,8 @@ test("each rule fires on its own defect", () => {
     ["XR-014", (i) => { delete i.delivery_date; }],
     ["XR-015", (i) => { delete i.supplier.vat_id; i.supplier.tax_number = "30/123/45678"; }],
     ["XR-016", (i) => { delete i.customer.street; }],
+    ["XR-017", (i) => { i.delivery_address = { city: "21335 Lüneburg", postal_code: "", country: "DE" }; }],
+    ["XR-018", (i) => { i.delivery_address = { city: "Lüneburg", postal_code: "21335", country: "Deutschland" }; }],
   ];
   for (const [rule, mutate] of cases) {
     const inv = good();
@@ -180,3 +182,28 @@ for (const format of ["ubl", "cii"]) {
     assert.deepEqual(ids(none), ["XR-014"]);
   });
 }
+
+test("XR-017 and XR-018: the deliver-to address is read from UBL and CII and checked (BR-DE-10, -11, BR-57, BR-CL-14)", async () => {
+  const draft = {
+    number: "RE-1", issue_date: "2026-10-15", delivery_date: "2026-10-14", currency: "EUR", buyer_reference: "04011000-12345-03",
+    seller: { name: "S GmbH", street: "A 1", postal_code: "10115", city: "Berlin", country: "DE", vat_id: "DE136695976", endpoint: { scheme: "EM", id: "s@s.example" }, contact: { name: "E", phone: "+49 30 1", email: "s@s.example" } },
+    buyer: { name: "K AG", street: "B 2", postal_code: "20095", city: "Hamburg", country: "DE", endpoint: { scheme: "EM", id: "k@k.example" } },
+    payment: { iban: "DE02120300000000202051" },
+    lines: [{ description: "X", quantity: 1, unit: "pieces", unit_price: 100, tax_percent: 19 }],
+  };
+  for (const format of ["ubl", "cii"]) {
+    const ok = generateInvoice({ ...draft, delivery_address: { street: "Gartenweg 5", city: "Lüneburg", postal_code: "21335", country: "DE" } }, { format, profile: "xrechnung" });
+    const parsed = await parseInvoiceSource("x.xml", ok.xml);
+    assert.deepEqual(parsed.delivery_address, { city: "Lüneburg", postal_code: "21335", country: "DE" }, format);
+    assert.deepEqual(ids(parsed).filter((r) => r === "XR-017" || r === "XR-018"), [], format);
+    const noPlz = generateInvoice({ ...draft, delivery_address: { street: "Gartenweg 5", city: "21335 Lüneburg", country: "DE" } }, { format, profile: "xrechnung" });
+    const f = inspectXrechnungProfile(await parseInvoiceSource("x.xml", noPlz.xml)).filter((x) => x.rule === "XR-017");
+    assert.equal(f.length, 1, format);
+    assert.match(f[0].message, /no postal code \(BR-DE-11\)/);
+    const word = ok.xml.replace(format === "ubl" ? "<cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country></cac:Address></cac:DeliveryLocation>" : "<ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress></ram:ShipToTradeParty>", (m) => m.replace(">DE<", ">Deutschland<"));
+    assert.notEqual(word, ok.xml);
+    assert.deepEqual(ids(await parseInvoiceSource("x.xml", word)).filter((r) => r === "XR-018"), ["XR-018"], format);
+  }
+  // No deliver-to address: nothing to check.
+  assert.deepEqual(ids(await parseInvoiceSource("x.xml", generateInvoice(draft, { format: "cii", profile: "xrechnung" }).xml)).filter((r) => r.startsWith("XR-01") && Number(r.slice(3)) >= 17), []);
+});
