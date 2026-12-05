@@ -1198,3 +1198,54 @@ describe("interest earned on applications paid late", () => {
     expect(paidLateText([], tx, "Harbor Builders")).toBeNull();
   });
 });
+
+// Red team 2026-12-05: guards for mutants that escaped this suite.
+describe("red team 2026-12-05", () => {
+  it("names the lower-numbered application first when two have waited on the owner equally long", () => {
+    const pa = period(1, "2026-01-31", { L1: line(3_000_000) });
+    const pb = period(2, "2026-01-31", { L2: line(2_000_000) });
+    const j = job(
+      [pa, pb],
+      [
+        { status: "submitted", applicationDate: "2026-01-31" },
+        { status: "submitted", applicationDate: "2026-01-31" },
+      ],
+      { payTermsDays: 7, payTermsBasis: "owner_paid" },
+    );
+    for (const a of j.apps) a.ownerPaidOn = null;
+    // Either input order: the order must come from the tie-break, not from the input.
+    expect(projectCash(j, "2026-03-10").actions[0]).toMatch(/^Application #1 went out 38 days ago/);
+    j.apps.reverse();
+    expect(projectCash(j, "2026-03-10").actions[0]).toMatch(/^Application #1 went out 38 days ago/);
+  });
+
+  it("shows 0% complete on a job with no contract sum yet", () => {
+    const r = projectCash(
+      job([], [], { originalContractSumCents: 0, contractSumToDateCents: 0 }),
+      "2026-03-10",
+    );
+    expect(r.percentComplete).toBe(0);
+  });
+
+  it("counts a one-cent pending change order as overdue once it is old enough", () => {
+    const r = cashReport(
+      [
+        job([], [], {
+          changeOrders: [
+            {
+              id: "co_1",
+              number: "1",
+              description: "Penny adjustment",
+              status: "pending",
+              amountCents: 1,
+              submittedOn: null,
+              createdOn: "2026-01-01",
+            } as CashReportChangeOrderInput,
+          ],
+        }),
+      ],
+      "2026-06-01",
+    );
+    expect(r.totals.pendingChangeOrdersOverdue).toBe(1);
+  });
+});

@@ -3,6 +3,7 @@ import { certifiedPayrollSchema, weekDays } from "@shared/certified-payroll";
 import { mw562FieldNames } from "@shared/nj-cpr";
 import { MW562 } from "@shared/nj-mw562-fields";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { CaEcprSection } from "../../src/client/components/ca-ecpr-section";
 import { IlCtpSection } from "../../src/client/components/il-ctp-section";
@@ -12,6 +13,38 @@ import { type OrDraftJob, OrPwrSection } from "../../src/client/components/or-pw
 import { WaCprSection } from "../../src/client/components/wa-cpr-section";
 import { blankWorker, lastSaturday, nextWeek } from "../../src/client/pages/certified-payroll";
 import { makeFormPdf } from "./form-fixture";
+
+type IlProps = Parameters<typeof IlCtpSection>[0];
+type IlWorker = IlProps["workers"][number];
+
+/** One Illinois worker held in state, as the certified payroll page holds it. */
+function IlHarness(
+  props: Pick<IlProps, "payroll" | "days"> & { onSave: (il: IlWorker["il"]) => void },
+) {
+  const [worker, setWorker] = useState<IlWorker>({
+    uid: "w1",
+    lastName: "Doe",
+    firstName: "John",
+    rows: [{ classification: "Carpenter", status: "J" as const }],
+    il: {},
+  });
+  return (
+    <IlCtpSection
+      job={{ on: true }}
+      onJob={() => {}}
+      workers={[worker]}
+      onWorker={(_, il) => {
+        props.onSave(il);
+        setWorker((w) => ({ ...w, il }));
+      }}
+      plans={[]}
+      days={props.days}
+      payroll={props.payroll}
+      ids={{}}
+      onId={() => {}}
+    />
+  );
+}
 
 describe("certified payroll page helpers", () => {
   it("defaults the week to the Saturday on or before today", () => {
@@ -450,6 +483,54 @@ describe("certified payroll page helpers", () => {
       />,
     );
     expect(button()).toHaveProperty("disabled", false);
+  });
+
+  // Red team 2026-12-05: these three inputs re-formatted the value on every keystroke, so "7." became
+  // "7" and half hours could not be typed at all (and a stray character saved 0 hours silently).
+  it("the Illinois hours inputs keep a half hour as it is typed", () => {
+    const payroll = certifiedPayrollSchema.parse({
+      projectName: "Capitol Complex",
+      payrollNo: "4",
+      businessName: "Sangamon Drywall",
+      businessAddress: "Springfield",
+      projectLocation: "Sangamon County, IL",
+      wageDeterminations: "IDOL Sangamon County",
+      weekEnding: "2026-08-01",
+      workers: [
+        {
+          lastName: "Doe",
+          firstName: "John",
+          rows: [
+            {
+              classification: "Carpenter",
+              status: "J",
+              st: [0, 800, 800, 800, 800, 800, 0],
+              ot: [0, 0, 0, 0, 0, 200, 0],
+              stRateCents: 5_000,
+              otRateCents: 7_500,
+            },
+          ],
+        },
+      ],
+    });
+    const days = weekDays("2026-08-01");
+    let saved: IlWorker["il"] = {};
+    render(<IlHarness payroll={payroll} days={days} onSave={(il) => (saved = il)} />);
+    // Types one key at a time onto whatever the input shows, as a keyboard does.
+    const type = (label: string, keys: string) => {
+      const input = () => screen.getByLabelText(label) as HTMLInputElement;
+      for (const k of keys) fireEvent.change(input(), { target: { value: input().value + k } });
+      return input().value;
+    };
+    const monday = `Hours on other projects, ${days[1]?.label}`;
+    expect(type(monday, "7.5")).toBe("7.5");
+    expect(saved?.otherHours?.[1]).toBe(750);
+    expect(type("Of these, overtime", "1.5")).toBe("1.5");
+    expect(saved?.otherOtHundredths).toBe(150);
+    expect(type("Of the overtime, double-time hours", "0.5")).toBe("0.5");
+    // A typo is shown as one, and does not silently save 0 hours.
+    expect(type(monday, "x")).toBe("7.5x");
+    expect(saved?.otherHours?.[1]).toBe(750);
   });
 
   it("carries the New Jersey extras into next week but not the tax, the pay date or the signature", () => {
