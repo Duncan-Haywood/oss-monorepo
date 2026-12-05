@@ -76,3 +76,64 @@ test("bad input is rejected", () => {
 test("summary text carries the disclaimer", () => {
   assert.match(summaryText(compute(base)), /Not tax advice/);
 });
+
+// Quality audit 2026-11-13, defect 2: a business over the £230,000 leave limit was told
+// "Flat Rate Scheme wins" in the headline. Retail food at £200,000 ex VAT is £240,000 inc VAT.
+test("over the £230,000 leave limit the headline says the scheme is not open, even when it would win", () => {
+  const retail = SECTORS.find((s) => /Retailing food/.test(s.label));
+  const r = compute({ ...base, sector: retail.id, turnover: "200000", goodsSpend: "50000", otherPurchases: "0" });
+  assert.equal(r.grossTurnover, 240000);
+  assert.equal(r.better, "frs");
+  assert.equal(r.scheme, "must-leave");
+  assert.doesNotMatch(r.headline, /^Flat Rate Scheme wins/);
+  assert.match(r.headline, /not open to you/);
+  assert.match(summaryText(r), /not open to you/);
+  assert.ok(!r.findings.some((f) => /more in your pocket than standard/.test(f.title)));
+  assert.ok(r.findings.some((f) => /£191,500/.test(f.title)));
+});
+
+test("between the join and leave limits the verdict is for existing members only", () => {
+  const r = compute({ ...base, turnover: "170000" }); // £204,000 inc VAT
+  assert.equal(r.scheme, "members-only");
+  assert.match(r.headline, /^Only if you are already on the scheme/);
+  assert.equal(compute({ ...base, turnover: "150000" }).scheme, "open");
+  assert.equal(compute({ ...base, turnover: "150000.01" }).scheme, "members-only");
+});
+
+test("leave limit boundary: £230,000.00 inc VAT stays, a penny over must leave", () => {
+  assert.equal(compute({ ...base, turnover: "191666.67" }).grossTurnover, 230000);
+  assert.equal(compute({ ...base, turnover: "191666.67" }).scheme, "members-only");
+  assert.equal(compute({ ...base, turnover: "191667" }).scheme, "must-leave");
+});
+
+// Audit defect 3: the limited cost and capital boundaries had no test. GOV.UK: limited cost if
+// relevant goods are "less than 2% of your turnover" or "more than 2% but less than £1,000 a year";
+// capital assets reclaimable at "£2,000 or more including VAT".
+test("2% limited cost boundary: exactly 2% is not limited cost, just under is", () => {
+  assert.equal(compute({ ...base, turnover: "100000", goodsSpend: "2000" }).isLct, false); // 2,400 of 120,000
+  assert.equal(compute({ ...base, turnover: "100000", goodsSpend: "1999" }).isLct, true);
+});
+
+test("£1,000 limited cost floor: exactly £1,000 inc VAT is not limited cost, just under is", () => {
+  assert.equal(compute({ ...base, turnover: "10000", goodsSpend: "833.34" }).isLct, false); // 1,000.01 inc VAT
+  assert.equal(compute({ ...base, turnover: "10000", goodsSpend: "833" }).isLct, true); // 999.60 inc VAT
+});
+
+test("capital reclaim boundary at £2,000 including VAT", () => {
+  assert.equal(compute({ ...base, capitalSpend: "1666.67" }).capitalReclaim, 333.33); // 2,000.00 inc VAT
+  assert.equal(compute({ ...base, capitalSpend: "1666" }).capitalReclaim, 0); // 1,999.20 inc VAT
+});
+
+test("sector rates match the GOV.UK flat rate table (spot check)", () => {
+  const rate = (re) => SECTORS.find((s) => re.test(s.label)).rate;
+  assert.equal(rate(/^Lawyer/), 14.5);
+  assert.equal(rate(/^Labour-only building/), 14.5);
+  assert.equal(rate(/^Management consultancy/), 14);
+  assert.equal(rate(/^General building/), 9.5);
+  assert.equal(rate(/^Hairdressing/), 13);
+  assert.equal(rate(/^Pubs/), 6.5);
+  assert.equal(rate(/^Post offices/), 5);
+  assert.equal(rate(/^Retailing food/), 4);
+  assert.equal(rate(/^Accountancy/), 14.5);
+  assert.equal(rate(/^Wholesaling food/), 7.5);
+});
