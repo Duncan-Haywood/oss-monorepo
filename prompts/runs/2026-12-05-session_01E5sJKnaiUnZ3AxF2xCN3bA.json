@@ -31,11 +31,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 11,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "first push: biome format on the copied jobshop-quote webhook test (checked with payapps biome, not jobshop-quote)"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -304,7 +306,14 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export",
+        "issue": "red on main: catalogue-export test failed because PRs #21208 (E2 alternative) and #21234 (black oxide) merged in parallel and each page export lacked the other page link; regenerated with pnpm export:catalogue",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21652"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",

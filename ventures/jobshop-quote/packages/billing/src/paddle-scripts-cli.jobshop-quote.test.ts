@@ -13,7 +13,12 @@ describe("paddle-webhook CLI", () => {
 
   it("paddle-webhook exits 2 with the usage line unless --active is exactly true or false", () => {
     for (const active of [[], ["--active", "yes"], ["--active"]]) {
-      const r = run(["--app", "jobshop-quote", "--app-url", url, ...active], {}, undefined, WEBHOOK);
+      const r = run(
+        ["--app", "jobshop-quote", "--app-url", url, ...active],
+        {},
+        undefined,
+        WEBHOOK,
+      );
       assert.equal(r.code, 2, r.err);
       assert.match(r.err, /^usage: paddle-webhook\.ts/m);
     }
