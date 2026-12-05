@@ -3,6 +3,7 @@ import {
   commitmentForPo,
   commitmentKindFor,
   daysBetween,
+  linkLabel,
   qboCostSource,
   qboPoSource,
   qboTxnLabel,
@@ -64,5 +65,18 @@ describe("purchase orders", () => {
   it("makes a subcontractor's order a subcontract", () => {
     expect(commitmentKindFor("subcontract")).toBe("subcontract");
     expect(commitmentKindFor("material")).toBe("purchase_order");
+  });
+});
+
+describe("qboTxnLabel and linkLabel at the edges", () => {
+  // Red team 2026-12-04: a $0.00 card line read as "Card credit", and a customer link read as a class.
+  it("calls only a negative card line a credit", () => {
+    expect(qboTxnLabel("Purchase", "CreditCard", 0)).toBe("Card");
+    expect(qboTxnLabel("Purchase", "CreditCard", 1)).toBe("Card");
+    expect(qboTxnLabel("Purchase", "CreditCard", -1)).toBe("Card credit");
+  });
+  it("names a class link as a class and a customer link by its name", () => {
+    expect(linkLabel({ by: "class", name: "Riverside" })).toBe("class Riverside");
+    expect(linkLabel({ by: "customer", name: "Acme:Riverside" })).toBe("Acme:Riverside");
   });
 });

@@ -343,7 +343,10 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
 ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s*["']\./([\w./-]+)["']""")
 # A module specifier: any string literal that starts with ./, ../ or @ (an import, a
 # re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
-SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
+SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+|\.{1,2})["']""")
+# `export { a } from "./core"` or `export * from "./core"`: a barrel (an index.ts) passing a
+# module on, so a suite that imports the barrel reaches the module behind it.
+REEXPORT = re.compile(r"""\bexport\s+(?:type\s+)?(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s*from\s*["']([^"']+)["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
 
 
@@ -363,18 +366,43 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
         aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
     except OSError:
         pass
-    want = TS_EXT.sub("", path.resolve().as_posix())
+    def base(path: Path) -> str:
+        return TS_EXT.sub("", path.resolve().as_posix())
 
-    def resolves(test: Path, spec: str) -> bool:
+    def target(src: Path, spec: str) -> str | None:
         if spec.startswith("."):
-            base = (test.parent / spec).resolve()
+            got = (src.parent / spec).resolve()
         else:
             name, _, rest = spec.partition("/")
             if name not in aliases or not rest:
-                return False
-            base = (aliases[name] / rest).resolve()
-        got = base.as_posix()
-        return TS_EXT.sub("", got) == want or got == want
+                return None
+            got = (aliases[name] / rest).resolve()
+        return TS_EXT.sub("", got.as_posix())
+
+    # The target, plus every module under src/ that re-exports a wanted one (to a fixed
+    # point), and for an index file its directory too (`from "."`, `from "./sov-import"`).
+    wants = {base(path)}
+    barrels: list[tuple[Path, list[str]]] = []
+    for f in sorted((app / "src").rglob("*.ts*")) if (app / "src").is_dir() else []:
+        if f.suffix not in (".ts", ".tsx") or ".test." in f.name or "node_modules" in f.parts:
+            continue
+        try:
+            specs = REEXPORT.findall(f.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+        if specs:
+            barrels.append((f, specs))
+    grew = True
+    while grew:
+        grew = False
+        for f, specs in barrels:
+            mine = {base(f)} | ({f.parent.resolve().as_posix()} if f.stem == "index" else set())
+            if not mine <= wants and any(target(f, s) in wants for s in specs):
+                wants |= mine
+                grew = True
+
+    def resolves(test: Path, spec: str) -> bool:
+        return target(test, spec) in wants
 
     sibling = path.with_name(path.stem + ".test.ts")
     found: list[Path] = []

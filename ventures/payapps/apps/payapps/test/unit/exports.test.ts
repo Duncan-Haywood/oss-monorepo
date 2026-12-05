@@ -1,6 +1,6 @@
 import { applicationPdf, PENCIL_DRAFT_MARK } from "@worker/services/export/application-pdf";
 import { continuationCsv, csvCell, summaryCsv } from "@worker/services/export/csv";
-import { attentionLine, exportFileName, fmtAmount } from "@worker/services/export/model";
+import { attentionLine, exportFileName, fmtAmount, fmtPct } from "@worker/services/export/model";
 import { fitText, textWidth, toPdfText, wrapText } from "@worker/services/export/pdf";
 import { describe, expect, it } from "vitest";
 import { sampleDocument } from "./fixtures";
@@ -110,5 +110,22 @@ describe("model helpers", () => {
     expect(fmtAmount(-123_456)).toBe("(1,234.56)");
     expect(fmtAmount(5)).toBe("0.05");
     expect(exportFileName(sampleDocument(), "pdf")).toBe("p-101-payapp-1.pdf");
+  });
+
+  it("prints zero and a cent without parentheses, keeps every digit in a file name", () => {
+    // Red team 2026-12-04: zero read as a negative "(0.00)", and digits 2-9 turned into dashes in a
+    // file name, both passed this suite, whose sample project number is P-101.
+    expect(fmtAmount(0)).toBe("0.00");
+    expect(fmtAmount(1)).toBe("0.01");
+    expect(fmtAmount(-1)).toBe("(0.01)");
+    const doc = sampleDocument();
+    doc.project.number = "Job 2345-6789";
+    expect(exportFileName(doc, "xlsx")).toBe("job-2345-6789-payapp-1.xlsx");
+  });
+
+  it("prints a retainage rate in basis points as a percent, and nothing when there is none", () => {
+    expect(fmtPct(1000)).toBe("10.00%");
+    expect(fmtPct(550)).toBe("5.50%");
+    expect(fmtPct(null)).toBe("");
   });
 });
