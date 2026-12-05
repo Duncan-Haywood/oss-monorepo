@@ -714,6 +714,26 @@ def _expand_prompt_path(
             if p.is_file() and not _pruned(p, repo_root)
         )
 
+    if index is not None:
+        # The same answers as the walk below, in strings: this branch runs
+        # about 26,000 times per closure, and building `Path` objects for
+        # each check was most of a closure's 1.6 s (perf 2026-12-05).
+        if os.path.isfile(os.path.join(str(repo_root), normalised)) or _tracked_in_sparse(
+            repo_root, normalised
+        ):
+            return [normalised]
+        if "/" in normalised:
+            return []
+        # A bare filename the repository root does not have. Nearest scope
+        # first: the naming document's own subtree, then the whole repository.
+        named = _by_basename(index).get(normalised, [])
+        prefix = _scope_prefix(index, repo_root, base_dir)
+        if prefix:
+            scoped = [f for f in named if f.startswith(prefix)]
+            if scoped:
+                return scoped
+        return named
+
     if (repo_root / normalised).is_file() or _tracked_in_sparse(repo_root, normalised):
         return [normalised]
 
@@ -721,14 +741,6 @@ def _expand_prompt_path(
         # A bare filename the repository root does not have. Nearest scope
         # first: the naming document's own subtree, then the whole repository.
         scope = repo_root / base_dir if base_dir else repo_root
-        if index is not None:
-            named = _by_basename(index).get(normalised, [])
-            if scope.is_dir() and scope != repo_root:
-                prefix = scope.relative_to(repo_root).as_posix() + "/"
-                scoped = [f for f in named if f.startswith(prefix)]
-                if scoped:
-                    return scoped
-            return named
         if scope.is_dir() and scope != repo_root:
             scoped = sorted(
                 str(p.relative_to(repo_root))
@@ -773,6 +785,34 @@ def _glob_over_index(index: Sequence[str], normalised: str) -> list[str]:
         hi = bisect.bisect_left(ordered, prefix + "\U0010ffff") if prefix else len(ordered)
         found = table[normalised] = [f for f in ordered[lo:hi] if rx.fullmatch(f)]
     return found
+
+
+_SCOPE_MEMO: dict[int, tuple[Sequence[str], dict[tuple[str, str], str]]] = {}
+
+
+def _scope_prefix(index: Sequence[str], repo_root: Path, base_dir: str) -> str:
+    """`base_dir/` when a bare filename is looked for there first, else "".
+
+    "" means the naming document sits at the repository root or its
+    directory is not on disk, so the whole repository is searched. One answer
+    per directory per index object (a closure names thousands of specs from a
+    few hundred directories); the memo holds the index, as `_by_basename`
+    does, so a reused `id()` cannot return another walk's answers.
+    """
+    hit = _SCOPE_MEMO.get(id(index))
+    if hit is None or hit[0] is not index:
+        _SCOPE_MEMO.clear()
+        hit = _SCOPE_MEMO[id(index)] = (index, {})
+    key = (str(repo_root), base_dir)
+    prefix = hit[1].get(key)
+    if prefix is None:
+        scope = repo_root / base_dir if base_dir else repo_root
+        prefix = hit[1][key] = (
+            scope.relative_to(repo_root).as_posix() + "/"
+            if scope.is_dir() and scope != repo_root
+            else ""
+        )
+    return prefix
 
 
 _BASENAME_MEMO: dict[int, tuple[Sequence[str], dict[str, list[str]]]] = {}
@@ -929,6 +969,7 @@ CLOSURE_WALKABLE_SUFFIXES = (".md",)
 # When it binds it is visible rather than silent: the per-depth breakdown in the
 # finding text ends at this number.
 CLOSURE_MAX_DEPTH = 16
+_DOT = Path(".")
 
 
 class ClosureEntry(NamedTuple):
@@ -988,6 +1029,12 @@ def instruction_closure(
     while frontier:
         nxt: list[tuple[str, int]] = []
         for doc, depth in frontier:
+            # Most of the closure is data files (60k paths here, 2026-12-05),
+            # and a `Path` built for each only to read its suffix was a fifth
+            # of the walk. A string that ends neither in a walkable suffix nor
+            # in a `/` or `.` that `Path` would strip cannot have one.
+            if not doc.endswith(CLOSURE_WALKABLE_SUFFIXES) and not doc.endswith(("/", ".")):
+                continue
             path = repo_root / doc
             if path.suffix not in CLOSURE_WALKABLE_SUFFIXES or not path.is_file():
                 continue
@@ -995,7 +1042,8 @@ def instruction_closure(
                 body = path.read_text(encoding="utf-8", errors="replace")
             except OSError:
                 continue
-            base_dir = str(Path(doc).parent) if Path(doc).parent != Path(".") else ""
+            parent = Path(doc).parent
+            base_dir = str(parent) if parent != _DOT else ""
             specs = set(PROMPT_PATH.findall(body)) | set(PROMPT_PATH_DIR.findall(body))
             # Sorted, not set order, at every level. Several specs can resolve
             # to the same file and the first arrival wins, so unsorted

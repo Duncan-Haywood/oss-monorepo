@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKo6aMA9md6VjgmqxQ4",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T13:17:41Z",
+  "ended": "2026-12-05T13:29:07Z",
+  "wall_minutes": 11.6,
+  "tokens_in": 5850051,
+  "tokens_out": 30362,
+  "cost_usd": 2.6113,
+  "tool_calls": 60,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21663",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Every target the 'Where to look' list points at (Portfolio validate, einvoice-preflight node tests, prompts unittest, workflow-runner tests, bet front doors) already had a write-up or an open perf PR; ~15 minutes of the run went to finding an unclaimed target. A list of open perf PRs/claims by workflow would save that."
+    },
+    {
+      "file": "platform/ci/ci_profile.py",
+      "issue": "The cached reading's job records use 'workflow_name', not 'workflow'; ad-hoc per-step aggregation over the cache took two tries. A --workflow <name> --steps view would answer 'which steps of this one workflow' directly."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post in docs/posts/: a 4 s internal CI-step speed-up interests no reader of the blog; the finding is in docs/history instead (CLAUDE.md's writing guidance prefers consolidated posts).",
+      "did": "history note only",
+      "result": "n/a"
+    },
+    {
+      "file": "portfolio/monetization/bets.md",
+      "why": "Perf track; no bet target was unclaimed and unmeasured after checking bets #1-#6's write-ups, so the target is CI pool time rather than a for-profit product.",
+      "did": "agent-permission-harness CI unit-test step",
+      "result": "tests 12.4 -> 8.4 s on CI's Python 3.12, output byte-identical"
+    }
+  ],
+  "writeups": [
+    "docs/history/agent-permission-harness-closure-perf-2026-12-05.md"
+  ],
+  "goal": null,
+  "notes": "Metric: agent-permission-harness `unittest discover` wall time. Before 12.2-12.6 s, after 8.4-8.5 s (Python 3.12, local, 2 interleaved runs each); Python 3.13 11.5-11.7 -> 9.0-9.2 s (3 runs). One closure of CLAUDE.md+prompt.md+AGENTS.md 1.60 -> 1.16 s (median, perf_counter). CI before: 14 s median step, 3.4 job-min over 14 jobs (ci_profile --runs 600, 2026-12-05 10:36-13:16 UTC). harness.py text and --json byte-identical (cmp) under 3.12 and 3.13.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1600c9cd-ea3c-544e-a1d6-1b6acc06ed1d",
+    "transcripts": 1,
+    "first": "2026-12-05T13:17:41Z",
+    "last": "2026-12-05T13:29:17Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 60,
+        "input": 114,
+        "output": 30362,
+        "thinking": 11142,
+        "cache_read": 5743065,
+        "cache_write_5m": 0,
+        "cache_write_1h": 106872,
+        "api_equivalent_usd": 2.6113,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 60,
+      "input": 114,
+      "output": 30362,
+      "thinking": 11142,
+      "cache_read": 5743065,
+      "cache_write_5m": 0,
+      "cache_write_1h": 106872,
+      "api_equivalent_usd": 2.6113,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 60,
+    "tools": {
+      "Bash": 59,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.6,
+      "active_minutes": 11.6,
+      "model_minutes": 4.63,
+      "tool_minutes": 6.97,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "profiling a test suite, three equivalence-preserving edits and byte-identical verification across two Python versions",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 76.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

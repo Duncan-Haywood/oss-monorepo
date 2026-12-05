@@ -665,6 +665,12 @@ class TestPromptPathExpansion(unittest.TestCase):
             ("VENTURE.yaml", "ventures/beta"),
             ("b.md", ""),
             ("does/not/exist.md", ""),
+            # The index branch checks these in strings since 2026-12-05.
+            ("node_modules/a/b.md", ""),
+            ("ventures/./beta/nested/deep/x.md", ""),
+            ("x.md", "ventures/beta/nested/deep"),
+            ("x.md", "ventures/gone"),
+            ("VENTURE.yaml", "."),
         ]
         for spec, base in specs:
             with self.subTest(spec=spec, base=base):
