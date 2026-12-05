@@ -26,12 +26,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 1,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Not merged: required check adversarial-gate fails on every PR because main's priv-security-gate.yml verdict job (sparse checkout of .github + platform/ci since PR #21211) installs platform/security/locks/pyyaml.txt, which the sparse checkout omits. Fix PRs #21267, #21402, #21685 et al. are open and blocked; the file is priv-* (owner tier), so only an owner/admin merge clears it. PR #21695 is left ready and lands as-is once the gate is fixed."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +43,10 @@
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "ci_profile.py --steps lists steps across workflows; there is no per-workflow step breakdown flag, so I filtered --json output by hand to see Portfolio validate's ~45 small steps."
+    },
+    {
+      "file": "portfolio/ledger/decision_queue.py",
+      "issue": "The frozen required gate (owner-only priv-security-gate.yml fix, PR #21267 since 2026-12-02) is not in the decision queue, so each run rediscovers it after doing its work."
     }
   ],
   "deviations": [
