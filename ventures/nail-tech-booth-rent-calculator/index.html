@@ -208,6 +208,14 @@ node cli.mjs history weeks.csv --target 25 --json</pre>
     function renderCompare() {
       const status = $("#status");
       let c;
+      // A cleared field must not silently fall back to the example value (quality round 151).
+      const blank = ["hours", "clients", "ticket", "minutes", "unpaid", "tips", "retail", "supplies", "target", "rent", "cardfee", "retailmargin", "insurance", "otherfixed", "boothsupplies", "split", "retailcommission", "commissionsupplies", "wage", "employeesupplies", "setax", "reserve", "fica"]
+        .map((id) => $("#" + id)).find((el) => el && el.value.trim() === "");
+      if (blank) {
+        const name = (blank.labels && blank.labels[0] ? blank.labels[0].textContent : blank.id).trim();
+        status.innerHTML = `<span class="error">${escapeHtml(name)} is blank: enter a number (0 if none).</span>`;
+        return;
+      }
       try {
         c = compare(compareOptions());
       } catch (e) {

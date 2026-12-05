@@ -1,6 +1,6 @@
 # Photo Package Add-On Pricing Calculator
 
-Independent wedding and event photographers can use this free browser-local calculator to find real net profit for one package add-on — an extra hour of coverage, a second shooter, an album/print upgrade, an engagement session — after the photographer's own shoot/cull/edit time (valued at their target hourly rate) and gear depreciation/wear are netted out, then compare two or three add-on options by what they actually pay per hour, not just their headline price. **After using this, you can tell which of two add-ons priced differently is actually worth offering, which used to mean a guess about how much culling and editing time a "quick" add-on quietly generated.**
+Independent wedding and event photographers can use this free browser-local calculator to find real net profit for one package add-on — an extra hour of coverage, a second shooter, an album/print upgrade, an engagement session — after the photographer's own shoot/cull/edit time (valued at their target hourly rate) and gear depreciation/wear are netted out, then compare two or three add-on options by how much each pays per hour above your target rate, not just their headline price. **After using this, you can tell which of two add-ons priced differently is actually worth offering, which used to mean a guess about how much culling and editing time a "quick" add-on quietly generated.**
 
 **Live tool:** https://marisstella.app/photo-addon-pricing-calculator/
 
@@ -15,11 +15,20 @@ A $300 "extra hour" or a $450 "second shooter" can still pay less than the photo
 - **Gear depreciation and wear run on every add-on that uses a body, lens, or flash, whether or not the client ever sees a line item for it.**
 - **An add-on priced by comparing to what other studios charge can still lose money on this studio's own cost structure** — the two numbers only agree by coincidence.
 
-The comparison table then answers the question one add-on's profit can't: given two or three real add-on options, which one actually pays the best effective hourly rate for the photographer's own time?
+The comparison table then answers the question one add-on's profit can't: given two or three real add-on options, which one pays the most per hour above the photographer's target rate?
+
+## Known gaps
+
+From [quality round 151](../../portfolio/quality/audits/2026-12-05-photo-addon-pricing-calculator.json):
+
+- No card-processing fee (about 3% of the invoice) and no sales tax on physical goods such as albums. Add them to the gear/other cost line yourself for now.
+- "Culling and editing runs one to two times the shoot hours" is a rule of thumb with no cited survey. Enter your own hours.
+- A cleared field counts as 0 rather than raising an error.
+- The comparison table is filled by retyping figures from the calculator, and an add-on with no hours of your own time has no per-hour figure.
 
 ## Privacy and usage
 
-Everything runs in your browser. Your add-on figures are saved locally on this device so you don't retype them; your add-on comparison rows are never uploaded and are cleared on refresh by design. We count anonymous local feature events only (`addon-priced`, `addons-compared`), with a visible opt-out. Do Not Track and Global Privacy Control disable counting automatically. No add-on names, prices, or figures are recorded. The counter is not sent to the maintainers.
+Everything runs in your browser. Your add-on figures are saved locally on this device so you don't retype them; your add-on comparison rows are never uploaded and are cleared on refresh by design. We count anonymous local feature events only (`addon-priced`, `addons-compared`, `link-copied`, `reset`, `sponsor_link_clicked`), with a visible opt-out. Do Not Track and Global Privacy Control disable counting automatically. No add-on names, prices, or figures are recorded. The counter is not sent to the maintainers.
 
 ## Disclaimer
 
