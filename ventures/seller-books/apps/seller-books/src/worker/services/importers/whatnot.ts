@@ -24,6 +24,7 @@ import {
   type ParsedFee,
   parseDate,
   parseMoney,
+  parseQuantity,
   pushFee,
   readTable,
   rowKey,
@@ -185,7 +186,7 @@ export function parseWhatnotOrdersReport(text: string): ImportParseResult {
         date,
         title: row.get("title") || (type === "tip" ? "Tip" : giveaway ? "Giveaway" : null),
         sku: row.get("sku") || null,
-        quantity: Math.max(1, Number.parseInt(row.get("quantity") ?? "1", 10) || 1),
+        quantity: Math.max(1, parseQuantity(row.get("quantity")) ?? 1),
         itemCents: price,
         // Buyer-paid shipping goes to Whatnot, which buys the label: neither income nor cost here.
         shippingChargedCents: 0,

@@ -75,6 +75,31 @@ describe("eBay transaction report", () => {
       { kind: "final_value", amountCents: -594, sourceColumn: "Final Value Fee - variable" },
     ]);
     expect(refund ? refund.refundCents - -sumFees(refund.fees) : 0).toBe(-(refund?.netCents ?? 0));
+    // The tax eBay hands back is eBay's, and a refund buys no postage.
+    expect(refund).toMatchObject({ salesTaxCents: 0, shippingLabelCents: 0, itemCents: 0 });
+  });
+
+  it("credits back the regulatory and international fees on a refund at their own amounts", () => {
+    const text = fixture("ebay-transaction-report.csv");
+    const header = text.split("\n").filter((l) => !l.includes('"Refund"'));
+    const refundLine = text.split("\n").find((l) => l.includes('"Refund"')) ?? "";
+    // Columns 29 (Regulatory operating fee) and 32 (International fee) hold "--" on the fixture's refund.
+    const cells = refundLine.split('","');
+    cells[28] = "0.25";
+    cells[31] = "0.68";
+    const parsed = parseEbayTransactionReport([...header, cells.join('","')].join("\n"));
+    expect(parsed.sales.find((s) => s.kind === "refund")?.fees).toEqual([
+      { kind: "final_value", amountCents: -594, sourceColumn: "Final Value Fee - variable" },
+      { kind: "regulatory", amountCents: -25, sourceColumn: "Regulatory operating fee" },
+      { kind: "international", amountCents: -68, sourceColumn: "International fee" },
+    ]);
+  });
+
+  it("reads a quantity written with a thousands separator", () => {
+    const text = fixture("ebay-transaction-report.csv");
+    const bulk = text.replace('"SKU-PYREX-2","2"', '"SKU-PYREX-2","1,200"');
+    const order = parseEbayTransactionReport(bulk).sales.find((s) => s.sku === "SKU-PYREX-2");
+    expect(order?.quantity).toBe(1200);
   });
 
   // eBay's reconciliation page (help id 4847, read 2026-12-02): Claim is "Charges or credits related to eBay
@@ -119,6 +144,16 @@ describe("eBay transaction report", () => {
           parsed.charges.some((c) => c.description?.startsWith(type)),
           type,
         ).toBe(false);
+        // A credit moves no goods, charges no tax and buys no postage: only the return reverses.
+        expect(
+          parsed.sales.find((x) => x.kind === "refund"),
+          type,
+        ).toMatchObject({
+          itemCents: 0,
+          shippingChargedCents: 0,
+          salesTaxCents: 0,
+          shippingLabelCents: 0,
+        });
       }
       // A buyer's dispute and the seller's win, both in one file, leave returns at zero (as Shopify's do).
       const both = withRow(`${asType("Payment dispute")}\n${asCredit("Payment dispute")}`);
@@ -144,6 +179,12 @@ describe("eBay transaction report", () => {
 
   it("refuses a file without the required columns", () => {
     expect(() => parseEbayTransactionReport("a,b,c\n1,2,3\n")).toThrow(ImportFormatError);
+    // Every other column present but no date: refused, not imported with each row skipped.
+    const noDate = fixture("ebay-transaction-report.csv").replace(
+      '"Transaction creation date"',
+      '"Posted"',
+    );
+    expect(() => parseEbayTransactionReport(noDate)).toThrow(ImportFormatError);
   });
 });
 

@@ -26,6 +26,7 @@ import {
   type ParsedFee,
   parseDate,
   parseMoney,
+  parseQuantity,
   readTable,
   rowKey,
   sumFees,
@@ -215,7 +216,7 @@ export function parseAmazonDateRangeReport(text: string): ImportParseResult {
             date,
             title: description,
             sku,
-            quantity: Math.max(1, Number.parseInt(row.get("quantity") ?? "1", 10) || 1),
+            quantity: Math.max(1, parseQuantity(row.get("quantity")) ?? 1),
             // Promotional rebates are the seller's own discounts: they lower what the item sold for.
             itemCents: hasColumns ? itemCents : total + sumFees(fees),
             shippingChargedCents: shippingCents,
