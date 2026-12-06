@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Supplier review history as one CSV (2026-12-06, supplier-review-history-csv, readable on every plan): the
+  supplier review history entry's "Not done: history in the supplier CSV export". Why: a registrar auditing ISO
+  9001 8.4.1 or AS9100D 8.4.1.1 c asks for the record of supplier evaluations across all suppliers and years,
+  and until now it could be read only one supplier at a time on screen. "Download every review (CSV)" under the
+  pass marks returns `supplier-reviews.csv` (`GET /suppliers/performance-reviews/export.csv`, every member,
+  tenant-scoped): Supplier, Reviewed, Decision, Recorded, grouped by supplier A to Z and newest review first,
+  with the UTC day each review was typed in, so a review entered late from a paper file shows as such; formula
+  cells guarded. It is a separate file, not columns on the flow-down `suppliers-cmmc-flowdown.csv`, whose one
+  row per supplier other tools read. `supplierReviewsCsv` in `src/shared/supplier-receipts.ts`. Tests: the
+  `supplierReviewsCsv` cases in `src/shared/supplier-receipts.test.ts` (order, formula guard, empty), the CSV
+  case in `test/worker/supplier-review.test.ts` (a viewer downloads it, another org's review is absent) and the
+  link in `Receipts.test.tsx`. Built without a shop asking (every Next item waits on demand). Not done: a
+  per-supplier page; the reviews in a zipped audit pack.
 - Supplier review history (2026-12-03, supplier-review-history, Level 2 + Quality to record, readable on every
   plan): the supplier review entry's "Not done: a review history (only the latest review is kept; the audit log has
   each one)". ISO 9001 8.4.1 asks for retained documented information of supplier evaluations, and a registrar asks
