@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  budgetSplitSum,
   changeOrderBudgetNote,
   changeOrderBudgetTotal,
   planBudgetMoves,
@@ -119,6 +120,40 @@ describe("planBudgetMoves", () => {
     });
     expect(planBudgetMoves([item("b", 5), item("b", -5)], lines).moves).toEqual([]);
   });
+
+  it("lets a deduct take a line's budget to exactly $0", () => {
+    expect(planBudgetMoves([item("b", -3_000_000)], lines)).toEqual({
+      moves: [{ sovLineId: "b", beforeCents: 3_000_000, afterCents: 0, split: null }],
+      skipped: [],
+    });
+  });
+
+  it("moves a split line type by type when the change only moves cost between types ($0 total)", () => {
+    // A revised takeoff that turns $5,000 of material into $5,000 of subcontract: the line's total
+    // budget stays, its types move (red team 2026-12-06: the $0 total used to drop the move).
+    const swap = { material: -500_000, subcontract: 500_000 };
+    expect(planBudgetMoves([{ sovLineId: "a", budgetCents: 0, budgetSplit: swap }], lines)).toEqual({
+      moves: [
+        {
+          sovLineId: "a",
+          beforeCents: 4_500_000,
+          afterCents: 4_500_000,
+          split: { labor: 2_500_000, material: 1_500_000, subcontract: 500_000 },
+        },
+      ],
+      skipped: [],
+    });
+    // The same swap on a line with no split has nothing to move by type, and its total is unchanged.
+    expect(planBudgetMoves([{ sovLineId: "b", budgetCents: 0, budgetSplit: swap }], lines)).toEqual({
+      moves: [],
+      skipped: [],
+    });
+    // A swap that takes one type below $0 is listed, as any other move would be.
+    const tooMuch = { material: -2_000_001, subcontract: 2_000_001 };
+    expect(
+      planBudgetMoves([{ sovLineId: "a", budgetCents: 0, budgetSplit: tooMuch }], lines).skipped,
+    ).toEqual([{ sovLineId: "a", changeCents: 0, reason: "below-zero" }]);
+  });
 });
 
 describe("helpers", () => {
@@ -128,6 +163,9 @@ describe("helpers", () => {
       other: 1,
     });
     expect(splitDelta({ labor: 5 }, { labor: 5 })).toBeNull();
+    expect(budgetSplitSum({ labor: 5, material: -2 })).toBe(3);
+    expect(budgetSplitSum({})).toBe(0);
+    expect(budgetSplitSum(null)).toBe(0);
     expect(changeOrderBudgetTotal([{ budgetCents: null }])).toBeNull();
     expect(
       changeOrderBudgetTotal([{ budgetCents: 5 }, { budgetCents: null }, { budgetCents: -2 }]),
