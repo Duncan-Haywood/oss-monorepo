@@ -61,6 +61,12 @@
       "why": "--bets listed 8 stalled PRs under 'Finish first'. I built a new front-door page for bet #4, the least-worked bet, because it was clean, verifiable work for this session.",
       "did": "New front-door page instead of a re-land",
       "result": "Merged if CI passes"
+    },
+    {
+      "file": "ventures/cmmc/apps/cmmc/src/shared/fod-log.ts",
+      "why": "changed-ventures was red on main from a merged FOD log PR (test_inherited_keys: FOD_KIND_LABEL/FOD_RESULT_LABEL indexed without Object.hasOwn); fixed forward here, not in a separate PR, because it blocked this merge",
+      "did": "Added Object.hasOwn guards in the CSV export",
+      "result": "test_inherited_keys OK locally"
     }
   ],
   "writeups": [
