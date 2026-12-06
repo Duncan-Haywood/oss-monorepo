@@ -19,6 +19,42 @@ undone by flipping a variable back.
 
 ## Owner checklist
 
+**Status on 2026-12-05** (the owner ran `status.sh` in CloudShell as root:
+24 OK, 2 waiting, 0 for the owner, 0 failing). Agents: read this before
+asking the owner for any step below, and update it when a step changes.
+
+| Step | State | Evidence |
+|---|---|---|
+| 1. AWS account | **Done** | Paid plan, root MFA, billing access for Identity Center, Cost Explorer launched (owner, 2026-12-05) |
+| 2. Bootstrap | **Done** | Stack `github-bootstrap` `UPDATE_COMPLETE`, `AccountMode=organization`. It is in **us-east-1**, not us-east-2, and so is the state bucket |
+| 3. Connect GitHub | **Done** | CI applies have written state for `org`, `baseline`, `llm`, `email`, `app-identity`, `cutover-access` and `spend` (last on 2026-11-30) |
+| 4. Identity Center | **Done** | Enabled, with the owner's user. `status.sh` does not check that the `AWS_OWNER_SSO_USER` variable is set |
+| 5. Claude Platform on AWS | Not started | Done when the repository variable `CLAUDE_AWS_WORKSPACE_ID` is set |
+| 6. SES production access | Not yet due | Wait until an agent reports that the phase 2 email checks are green |
+| 7. Close the old accounts | Not yet due | Phase 5 |
+| 8. DNS to Route 53 | Not yet due | Optional |
+| 9. Retire Cloudflare | Not yet due | After the `retire-cloudflare` PR |
+| 10. Required merge gate | Open | Can be done any time |
+
+What the first applies built: Organization with SCPs and RCPs enabled; six
+member accounts (log-archive, security, shared-infra, apps, payments,
+sandbox), all ACTIVE; `security` as delegated administrator; an
+organization CloudTrail that is logging; Security Hub; eight monthly
+budgets.
+
+**Blocking right now (agent work, not the owner's):** every
+`priv-aws-apply.yml` run since 2026-11-27 has failed at the `dns` job's step
+"Put SES records into Cloudflare DNS" with Cloudflare `403 Authentication
+error` (code 10000) when listing records (run 46390587508). That job runs
+in the `cloudflare` environment. Because the run fails there, `github-oidc`
+and `findings` have no state yet. The owner replaced the
+`CLOUDFLARE_API_TOKEN` repository secret with a broader token (90-day
+expiry) on 2026-12-05, and the site deploy succeeded with it (run
+47577153464). Next: start `priv-aws-apply.yml` on `main`. If `dns` still gets
+403, the `cloudflare` environment has its own, older `CLOUDFLARE_API_TOKEN`
+that overrides the repository secret. Ask the owner to delete it or replace
+it there.
+
 **Where things stand:** in AWS CloudShell (management account) run
 `curl -fsSLO https://raw.githubusercontent.com/Duncan-Haywood/oss-monorepo/main/platform/aws/status.sh && bash status.sh`.
 It only reads, and prints each step below as OK, WAIT (AWS or the next apply),

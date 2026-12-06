@@ -10,7 +10,9 @@ the proposed change, and the metric that would show it helped. Critique
 python3 prompts/promptctl.py backlog     # open items, best first
 ```
 
-- **File**: `P<nnn>-<slug>.json`. Take the next free number. A PR that adds
+- **File**: `P<nnn>-<slug>.json`. Get the number from
+  `python3 prompts/promptctl.py backlog --new-id`: it claims the next free id on
+  origin (a `claim/backlog/P<nnn>` branch), so parallel runs never share one. A PR that adds
   an id main already has fails `validate` and renumbers. When two parallel PRs
   both merge the same id, main stays green: `validate` and `backlog` warn, and
   any run renumbers the later file.

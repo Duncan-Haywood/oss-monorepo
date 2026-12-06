@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type BooksCustomer, looseCompanyKey, matchBooksName } from "./qbo-customer";
+import {
+  type BooksCustomer,
+  countBooksMatches,
+  looseCompanyKey,
+  matchBooksName,
+} from "./qbo-customer";
 
 const books: BooksCustomer[] = [
   { name: "Example Robotics, LLC", company: "Example Robotics", job: false },
@@ -71,5 +76,31 @@ describe("matchBooksName", () => {
     expect(matchBooksName("", books)).toEqual({ kind: "new" });
     expect(matchBooksName("...", books)).toEqual({ kind: "new" });
     expect(matchBooksName("Anything", [])).toEqual({ kind: "new" });
+  });
+});
+
+describe("countBooksMatches", () => {
+  it("counts a batch's names by how each stands against the books", () => {
+    const counts = countBooksMatches(
+      [
+        "Example Robotics, LLC",
+        "Example Robotics, LLC:Line 4 retrofit",
+        "EXAMPLE ROBOTICS INC",
+        "Example Robotics, LLC:Line 9",
+        "",
+        "Beta Tools",
+      ],
+      books,
+    );
+    expect(counts).toEqual({ exact: 2, close: 1, "missing-job": 1, new: 2 });
+  });
+
+  it("is all new against empty books", () => {
+    expect(countBooksMatches(["A", "B"], [])).toEqual({
+      exact: 0,
+      close: 0,
+      "missing-job": 0,
+      new: 2,
+    });
   });
 });

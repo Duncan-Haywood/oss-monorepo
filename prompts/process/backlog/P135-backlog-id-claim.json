@@ -1,0 +1,26 @@
+{
+  "id": "P135",
+  "title": "Parallel runs take the same next backlog id; claim it on origin before writing the file",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "Each run filing a backlog item took main's next free number, so runs filing within the same hour chose the same id. validate warns and a later run renumbers, which costs that run time and leaves backlog rows and PR titles naming the wrong item.",
+  "evidence": [
+    "git log origin/main --since=2026-11-15 -- prompts/process/backlog/ | grep -i renumber: 3 renumber commits (P080 in #19015, P083 in #19059, P098 in #19762)",
+    "2026-12-06: P132 used by three files on main (named-history-open-step, pinned-number-test-and-mutation-before-merge, pull-request-target-startup-failure); PR #21757 renumbers two of them"
+  ],
+  "change": "promptctl.py backlog --new-id claims the next free id with a create-only claim/backlog/P<nnn> branch (an empty orphan commit, as roadmap_claim.py does), counting main's files, existing claims and backlog files added by open process PRs; a rival's push in between makes it take the next number. backlog/README.md points filers at it.",
+  "touches": [
+    "prompts/promptctl.py",
+    "prompts/test_promptctl.py",
+    "prompts/process/backlog/README.md"
+  ],
+  "metric": "backlog ids used by two or more files on main (promptctl.py backlog, 'Duplicate ids') and renumber commits per two weeks",
+  "baseline": "4 collisions from 2026-11-25 to 2026-12-06 (P080, P083, P098, P132 x3)",
+  "opened": "2026-12-06",
+  "source": "https://claude.ai/code/session_01E5sJKjDDam3JcYAvSBC4Yj",
+  "pr": "this",
+  "result": null,
+  "history": []
+}
