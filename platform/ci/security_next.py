@@ -452,6 +452,22 @@ def claim_also(numbers: list[int], todo: list[dict], held: set[int]) -> list[int
     return won
 
 
+def print_drought() -> None:
+    """Print MAIN FROZEN first when nothing has merged for hours (main_drought.py).
+
+    This is every run's first command, so a frozen main reaches all of them before they
+    build: in the 91 h freeze of 2026-12-02..05 no tool said so and runs kept re-landing.
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import main_drought
+        line = main_drought.check()
+    except Exception:  # noqa: BLE001 - an advisory line must never block the queue
+        return
+    if line:
+        print(line)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--claim", action="store_true", help="push the claim branch of the alert taken")
@@ -469,6 +485,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"could not fetch {QUEUE_BRANCH}/main: {e.stderr.strip()}\n"
               "If the branch does not exist yet, the queue is empty: go to step 1.")
         return 2
+    print_drought()
     queue = git("show", f"origin/{QUEUE_BRANCH}:QUEUE.md", check=False).stdout
     alerts, unavailable = parse_queue(queue)
     if unavailable:
