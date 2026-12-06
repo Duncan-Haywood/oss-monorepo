@@ -298,6 +298,8 @@ export const memberNotifications = sqliteTable(
     affirmationReminders: bool("affirmation_reminders").notNull().default(true),
     /** The getting-started reminder emails (services/getting-started/reminders.ts), owners only. */
     gettingStarted: bool("getting_started").notNull().default(true),
+    /** The suspect parts report-date email (services/suspect-parts/reminders.ts), admins and owners. */
+    suspectReminders: bool("suspect_reminders").notNull().default(true),
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
@@ -530,9 +532,32 @@ export const suspectPart = sqliteTable(
 );
 
 /**
+ * One row per (suspect item, report date, stage) the suspect parts reminder email has claimed
+ * (services/suspect-parts/reminders.ts). Inserted before any mail goes out, so overlapping runs never
+ * send one twice; a changed date aware gives a new report date and so a fresh set of stages.
+ */
+export const suspectReminderSent = sqliteTable(
+  "suspect_reminder_sent",
+  {
+    orgId: orgRef(),
+    suspectId: text("suspect_id")
+      .notNull()
+      .references(() => suspectPart.id, { onDelete: "cascade" }),
+    /** YYYY-MM-DD: the day aware plus 60 days, when the reminder was claimed. */
+    reportBy: text("report_by").notNull(),
+    /** 14, 3, or 0 once the report date has passed. */
+    stage: integer("stage").notNull(),
+    sentAt: ts("sent_at")
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (t) => [primaryKey({ columns: [t.suspectId, t.reportBy, t.stage] })],
+);
+
+/**
  * The FOD log (foreign object prevention, AS9100D's addition inside ISO 9001 8.5.4; @shared/fod-log):
  * one walk, close-out inspection or tool count, or one lost tool or foreign object reported. The area
- * and the NCR number are kept as written (migration 0037).
+ * and the NCR number are kept as written (migration 0038).
  */
 export const fodCheck = sqliteTable(
   "fod_check",
