@@ -509,6 +509,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-brass-machining",
+      label: "How to quote brass machining",
+      title: `How to quote brass machining: C360 vs 12L14 · ${SITE_NAME}`,
+      description:
+        "Quote a brass turned part: whole bars by the foot, faster lathe minutes, no plating, where brass stops being cheaper than plated steel, and the chips.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-laser-marking",
       label: "How to quote laser marking",
       title: `How to quote laser marking: cycle time and fixtures · ${SITE_NAME}`,
