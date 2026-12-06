@@ -55,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: check_code_point_range.py now scans TypeScript (.ts/.tsx/.mts/.cts/.cjs, not .d.ts); on its first run over the tree it flagged main's copy of payapps pdf/fonts.ts (the defect fixed here) and nothing else. The WinAnsi/MacRoman test compares the whole high half with TextDecoder, so any future table typo fails too. CI was red because of two clock-dependent payapps worker tests that are also red on main (payapps-ci on main has failed since 2026-12-02's last green). Both are fixed here, and the full payapps suite passes locally (2384 unit + 804 worker).",
+  "notes": "Guard added: check_code_point_range.py now scans TypeScript (.ts/.tsx/.mts/.cts/.cjs, not .d.ts); on its first run over the tree it flagged main's copy of payapps pdf/fonts.ts (the defect fixed here) and nothing else. The WinAnsi/MacRoman test compares the whole high half with TextDecoder, so any future table typo fails too. CI was red because of two clock-dependent payapps worker tests that are also red on main (payapps-ci on main has failed since 2026-12-02's last green). Both are fixed here, and the full payapps suite passes locally (2384 unit + 804 worker). PR #21444 landed the same two test fixes while this PR waited on CI; main's copies were kept at merge.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -370,13 +370,13 @@
         "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
         "issue": "Red on main since about 2026-11-30: the daily-report gap preview went through GET /digest, which reads the wall clock, against report dates fixed in November, so 'last week' moved past them. It now reads previewDigest on the same pinned at('2026-11-23') clock as the send.",
         "patched": true,
-        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21699"
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21444 (fixed the same way concurrently; this PR's copy was dropped in favour of main's at merge)"
       },
       {
         "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
         "issue": "Red on main on any day whose 7th day after it is a weekend or holiday (2026-12-05): the cash action correctly gives the earlier business day ('in 6 days') but the test expected 'in 7 days'. It now takes the count from the API's own gaClock.filing.copySendBy.",
         "patched": true,
-        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21699"
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21444 (fixed the same way concurrently; this PR's copy was dropped in favour of main's at merge)"
       }
     ]
   },
