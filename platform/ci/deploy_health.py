@@ -47,7 +47,9 @@ REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
 # Error annotation titles the deploy workflows emit for a cause only the owner can fix.
-OWNER_CAUSES = ("Cloudflare token rejected", "Missing Cloudflare secrets", "No workers.dev subdomain")
+# "Cloudflare token expired" is the title the token check gives an expired token since PR #21571.
+OWNER_CAUSES = ("Cloudflare token rejected", "Cloudflare token expired", "Missing Cloudflare secrets",
+                "No workers.dev subdomain")
 # Push-to-main workflows that publish production but whose file name lacks "deploy":
 # {file: venture or None}.
 EXTRA_DEPLOYS = {"priv-portfolio-pages.yml": None}

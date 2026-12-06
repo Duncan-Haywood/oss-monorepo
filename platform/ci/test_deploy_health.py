@@ -133,6 +133,11 @@ class OwnerCauseTest(unittest.TestCase):
         self.assertEqual(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)),
                          "Cloudflare token rejected")
 
+    def test_an_expired_token_annotation_is_the_cause(self):
+        ann = [{"annotation_level": "failure", "title": "Cloudflare token expired"}]
+        self.assertEqual(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)),
+                         "Cloudflare token expired")
+
     def test_an_ordinary_failure_or_unreadable_api_has_no_owner_cause(self):
         ann = [{"annotation_level": "failure", "title": None, "message": "exit code 1"}]
         self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)))
