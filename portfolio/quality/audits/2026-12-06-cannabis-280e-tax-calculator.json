@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/cannabis-280e-tax-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-06-e-0173",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a CPA who prepares federal and state returns for cannabis dispensaries; first checks: is the 280E base gross profit under the section 471 rules (Harborside), is the state-decoupling case right, and does the page state the 2026 rescheduling status correctly",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Core 280E arithmetic recomputed by hand and right: `node cli.mjs --receipts 2400000 --cogs 1300000 --opex 780000 --fed 21 --state 7` gives fed tax $231,000 (1.1M x 21%), state $77,000, ordinary $89,600 (320k x 28%), cash $12,000; --no-280e gives $67,200 / $252,800, matching the comparison page's table (89,000 = 320,000 - 231,000). The secondary output 'Cash goes negative once operating expenses pass X' (tax.mjs:53, shown on the page) is wrong in two of three modes: state decoupled it says $869,000, but estimate() at that opex returns afterTaxCash -16,170 (correct breakeven 1.1M - 231,000/0.93 = $851,612.90); with 280E off it says $869,000 while cash at opex $900,000 is +$144,000 (correct breakeven = gross profit, $1.1M). The 'ordinary business' baseline also ignores federal deductibility of state income tax (C-corp: 320,000 x 7% = 22,400, fed on 297,600 = 62,496, total 84,896 vs tool 89,600), overstating the baseline and understating the 280E gap by $4,704 in the example.",
+    "completeness": "Claimed features all run end to end: gross vs real profit, extra tax, loss flag (receipts 1M / cogs 600k / opex 500k -> owesTaxWhileLosingMoney true, tax 84,000), opex sensitivity table, COGS what-if and per-$1,000 saving, state-conforms and 280E switches, CLI, comparison page, no-network privacy (usage.mjs has no fetch/beacon). Related-tool links resolve to existing ventures. reclassFromLines (per-line worksheet) is exported and tested but not on the page; not claimed, so not counted against.",
+    "verification": "`node --test tax.test.mjs page.test.mjs usage.test.mjs`: 31 pass, 0 fail. quality_mutate: 2 of 4 mutants caught (stateBase conformity, reclass sign); 2 survived (savingPer1000 ignoring stateConforms; maxOpex using the state rate when decoupled). The maxOpex identity test uses stateRatePct 0 only, which is why the shipped maxOpex bug passes.",
+    "craft": "Read tax.mjs, cli.mjs, index.html script, usage.mjs, tests. Small, pure, validated inputs (comma-formatted '1,200,000' rejected with a clear message rather than mis-parsed), cents rounding, escaped innerHTML. Minor: a blanked Federal rate field becomes 0% silently (index.html read() passes '' and Number('')=0).",
+    "claims": "Privacy, no-network, licence, disclaimer (No warranty, 'have a qualified tax professional confirm', footer on both pages) and the worked example are backed by files and runs. But the rescheduling FAQ (index.html:75 and JSON-LD line 12) and comparison page line 40 say only that rescheduling 'has been in motion': as of 2026-12-06 DOJ's order moving FDA-approved and state-licensed medical marijuana to Schedule III took effect on publication 2026-04-28 (91 FR, doc 2026-08176), and Treasury announced a transition rule treating it as applying for the full taxable year that includes the effective date; adult-use stays Schedule I pending the DEA hearing. A medical dispensary reading the page would leave 280E on for 2026. The COGS FAQ cites section 263A as a rule that can add COGS, which Harborside rejects for 280E businesses.",
+    "fitness": "Job walked: a dispensary owner sizes the 280E gap before a CPA meeting. Works for a single-entity, flat-rate, adult-use, conforming-state case. Gaps a CPA hits in the first hour: no medical vs adult-use split or 2026 rescheduling year, flat rate only (most dispensaries are pass-throughs on graduated brackets; no section 199A note), decoupled-state cash breakeven wrong (California, a major market, decoupled), no mixed-business allocation.",
+    "domain": "Compared against IRC 280E, section 471 and Treas. Reg. 1.471-3/1.471-11, Patients Mutual Assistance Collective Corp. (Harborside) v. Commissioner, 151 T.C. 176 (2018), aff'd 995 F.3d 671 (9th Cir. 2021), IRC 11(b) 21% rate, IRC 263A(a)(2) flush language. Gross-profit base and COGS-not-a-deduction are right; 21% is right for a C corp. Departs: lists 263A as an available COGS rule (Harborside: a reseller is limited to 471 costs; 263A cannot capitalize costs 280E disallows), ordinary baseline ignores state tax deduction, no Schedule III / medical status for 2026."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "280E federal and state tax, example dispensary, state conforms",
+      "method": "IRC 280E (deductions disallowed, COGS reduces gross receipts per Harborside 151 T.C. 176) and IRC 11(b) 21%; hand calculation",
+      "command": "cd ventures/cannabis-280e-tax-calculator && node cli.mjs --receipts 2400000 --cogs 1300000 --opex 780000 --fed 21 --state 7",
+      "expected": "fed 231,000; state 77,000; total 308,000; ordinary 89,600; cash 12,000",
+      "observed": "Federal taxable income $1,100,000.00, tax $231,000.00; state tax $77,000.00; Total tax $308,000.00 vs $89,600.00; Cash left after tax $12,000.00",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Ordinary-business case and comparison-page table",
+      "method": "IRC 11(b) 21% on 320,000 real profit; hand calculation",
+      "command": "node cli.mjs --receipts 2400000 --cogs 1300000 --opex 780000 --no-280e",
+      "expected": "tax 67,200; cash 252,800; 280E column cash 1,100,000-780,000-231,000 = 89,000",
+      "observed": "tax $67,200.00; cash $252,800.00; comparison page shows 67,200 / 252,800 / 231,000 / 89,000",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Tax on a real loss (receipts 1M, COGS 600k, opex 500k, 21%)",
+      "method": "280E base = gross profit 400,000 x 21%, hand calculation",
+      "command": "node -e (estimate({receipts:1000000,cogs:600000,opex:500000,fedRatePct:21}))",
+      "expected": "tax 84,000; real net -100,000; cash -184,000; loss flag true",
+      "observed": "totalTax 84000; trueNet -100000; afterTaxCash -184000; owesTaxWhileLosingMoney true",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Cash-breakeven opex with state decoupled from 280E (example, 21% fed, 7% state)",
+      "method": "Algebra: cash = (GP-opex)(1-s) - GP*f = 0 -> opex = GP - GP*f/(1-s)",
+      "command": "node -e (estimate({...example, stateConforms:false}).maxOpexBeforeCashNegative, then afterTaxCash at that opex)",
+      "expected": "851,612.90 (cash 0 there)",
+      "observed": "869000; afterTaxCash at 869000 = -16170",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Cash-breakeven opex with 280E off",
+      "method": "Without 280E, cash = (GP-opex)(1-f-s) >= 0 until opex = GP",
+      "command": "node -e (estimate({...example, applies:false}).maxOpexBeforeCashNegative; afterTaxCash at opex 900000)",
+      "expected": "1,100,000; cash at 900k positive",
+      "observed": "869000; cash at 900000 = 144000",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Ordinary C-corp baseline with 7% state tax",
+      "method": "IRC 164(a)(3) state income tax deductible for a non-280E C corp: state 22,400; fed on 297,600 = 62,496",
+      "command": "node cli.mjs --receipts 2400000 --cogs 1300000 --opex 780000 --fed 21 --state 7",
+      "expected": "ordinary total 84,896",
+      "observed": "89,600 (state tax not deducted federally)",
+      "result": "partial"
+    },
+    {
+      "dimension": "domain",
+      "what": "COGS rules cited for a 280E business",
+      "method": "Harborside, 151 T.C. 176 (2018), aff'd 9th Cir. 2021; IRC 263A(a)(2) flush language; Treas. Reg. 1.471-3",
+      "command": "grep -n 263A ventures/cannabis-280e-tax-calculator/index.html",
+      "expected": "resellers limited to section 471 costs; 263A cannot capitalize costs 280E disallows",
+      "observed": "FAQ: 'the cost rules that apply (for example sections 471 and 263A)' with no caveat",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Rescheduling status as of 2026-12-06",
+      "method": "DOJ final order, 91 FR (2026-04-28) doc 2026-08176; Treasury press release sb0471; ABA status update (secondary sources via web search)",
+      "command": "grep -n 'rescheduling has been in motion' ventures/cannabis-280e-tax-calculator/index.html; grep -n 'Federal scheduling' ventures/cannabis-280e-tax-calculator/280e-vs-ordinary-business-tax-comparison.html",
+      "expected": "state that state-licensed medical marijuana is Schedule III from 2026-04-28, Treasury transition rule for the full taxable year, adult-use still Schedule I",
+      "observed": "'Federal rescheduling has been in motion' only; no date, no medical/adult-use split",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Nothing uploaded, no network calls",
+      "method": "read usage.mjs and page script for fetch/sendBeacon/XHR",
+      "command": "grep -n 'fetch\\|sendBeacon\\|XMLHttp\\|http' ventures/cannabis-280e-tax-calculator/usage.mjs",
+      "expected": "no network calls",
+      "observed": "no matches; usage counted in localStorage only",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer present on tool and comparison page",
+      "method": "read footers",
+      "command": "grep -n 'No warranty' ventures/cannabis-280e-tax-calculator/*.html",
+      "expected": "not-advice disclaimer plus professional-confirmation line",
+      "observed": "index.html:86 and comparison footer both carry it",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Served llms.txt / canonicals point at the live host",
+      "method": "served-copy.mjs",
+      "command": "node platform/pages/served-copy.mjs cannabis-280e-tax-calculator",
+      "expected": "no placeholder origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "cd ventures/cannabis-280e-tax-calculator && node --test tax.test.mjs page.test.mjs usage.test.mjs",
+      "expected": "green",
+      "observed": "# tests 31 # pass 31 # fail 0",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "tax.mjs:29",
+      "change": "const stateBase = applies && stateConforms ? fedBase : normalBase; -> const stateBase = applies ? fedBase : normalBase;",
+      "caught": true,
+      "test_cmd": "node --test tax.test.mjs page.test.mjs"
+    },
+    {
+      "where": "tax.mjs:28",
+      "change": "Math.max(0, grossProfit - reclass) -> Math.max(0, grossProfit + reclass)",
+      "caught": true,
+      "test_cmd": "node --test tax.test.mjs page.test.mjs"
+    },
+    {
+      "where": "tax.mjs:54",
+      "change": "savingPer1000Reclassified: applies ? cents(1000 * (fedRate + (stateConforms ? stateRate : 0))) : 0 -> savingPer1000Reclassified: applies ? cents(1000 * (fedRate + stateRate)) : 0",
+      "caught": false,
+      "test_cmd": "node --test tax.test.mjs page.test.mjs"
+    },
+    {
+      "where": "tax.mjs:53",
+      "change": "(fedRate + (applies && stateConforms ? stateRate : 0)) -> (fedRate + stateRate)",
+      "caught": false,
+      "test_cmd": "node --test tax.test.mjs page.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Rescheduling status is stale: the FAQ and comparison page say only that rescheduling 'has been in motion', but state-licensed medical marijuana has been Schedule III since 2026-04-28 and Treasury announced a transition rule applying that for the full taxable year including the effective date; a medical dispensary would leave the 280E switch on and overstate its 2026 tax.",
+      "where": "ventures/cannabis-280e-tax-calculator/index.html:75",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "high",
+      "what": "'Cash goes negative once operating expenses pass X' (shown on the page) is wrong when the state is decoupled (says 869,000; cash is -16,170 there; correct 851,612.90) and when 280E is off (says 869,000; correct = gross profit 1,100,000).",
+      "where": "ventures/cannabis-280e-tax-calculator/tax.mjs:53",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "COGS FAQ cites section 263A as an available cost rule; under Harborside (151 T.C. 176, aff'd 9th Cir. 2021) and 263A(a)(2) a 280E reseller is limited to section 471 inventory costs and cannot use 263A to capitalize disallowed costs.",
+      "where": "ventures/cannabis-280e-tax-calculator/index.html:79",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Two seeded mutants survive: tests never check savingPer1000Reclassified or maxOpexBeforeCashNegative with a non-zero, decoupled state rate, so the shipped breakeven bug passes CI.",
+      "where": "ventures/cannabis-280e-tax-calculator/tax.test.mjs:50",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "Ordinary-business baseline taxes real profit at fed+state combined with no federal deduction for state income tax, overstating the baseline (89,600 vs 84,896 for a C corp in the example) and understating the 280E gap.",
+      "where": "ventures/cannabis-280e-tax-calculator/tax.mjs:34",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Flat single rate only: no pass-through graduated brackets, section 199A note, entity choice, or medical/adult-use allocation for mixed licensees, which a dispensary CPA needs first.",
+      "where": "ventures/cannabis-280e-tax-calculator/tax.mjs:18",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "A blanked Federal rate field silently becomes 0% (read() passes '' and Number('') is 0) instead of an error.",
+      "where": "ventures/cannabis-280e-tax-calculator/index.html:105",
+      "category": "input-handling",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Core 280E arithmetic is right (three hand recomputations match IRC 280E/Harborside at 21%), tests are green and privacy and disclaimer claims are backed. It misses the bar on correctness, verification and claims: the on-page cash-breakeven figure is wrong when the state is decoupled or 280E is off (869,000 vs 851,612.90 and 1,100,000), two of four seeded mutants survive, the page's rescheduling answer is stale after the 2026-04-28 Schedule III order for state-licensed medical marijuana, and it cites 263A as a COGS rule for 280E businesses contrary to Harborside. A dispensary CPA would use it for a rough adult-use C-corp gap, not sign it off."
+}
