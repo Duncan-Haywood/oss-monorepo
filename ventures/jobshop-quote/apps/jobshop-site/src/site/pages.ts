@@ -208,6 +208,14 @@ import {
   pricePlasmaExample,
 } from "./plasma-example";
 import {
+  EXAMPLE as PLASTIC_EXAMPLE,
+  type PlasticBreak,
+  type PlasticMaterialResult,
+  type PlasticQuote,
+  type PlasticRoute,
+  pricePlasticExample,
+} from "./plastic-example";
+import {
   preBendPaysFrom,
   pricePlateRollingExample,
   EXAMPLE as ROLL_EXAMPLE,
@@ -8609,7 +8617,9 @@ export function titaniumGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
     machining time</a>; the bar cost:
     <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material cost</a>; a
-    titanium part that needs more faces:
+    plastic part instead:
+    <a class="link" href="${href(ctx, "/how-to-quote-plastic-machining")}">how to quote plastic
+    machining</a>; a titanium part that needs more faces:
     <a class="link" href="${href(ctx, "/how-to-quote-5-axis-machining")}">how to quote 5-axis
     machining</a>; the first article report:
     <a class="link" href="${href(ctx, "/how-to-quote-first-article-inspection")}">how to quote first
@@ -8622,6 +8632,259 @@ export function titaniumGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next titanium part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make about plastic parts ("how to quote plastic
+ * machining", "PEEK machining cost", "Delrin machining cost", "how to price plastic CNC parts"). Method
+ * plus one made-up insulator block quoted in acetal (one op) and in PEEK (rough, anneal in the shop's
+ * oven, a second setup to finish, a fallout allowance), priced in ./plastic-example to the cent the
+ * app's costing engine gives (apps/jobshop-quote/test/unit/site-plastic-example.test.ts), with the
+ * PEEK-to-acetal ratio at each quantity and what a material-swap requote would have charged. No
+ * industry figures are quoted.
+ */
+export function plasticGuidePage(ctx: RenderContext): Html {
+  const e = PLASTIC_EXAMPLE;
+  const r = pricePlasticExample(e);
+  const ac = e.acetal;
+  const pk = e.peek;
+  const anneal = pk.anneal;
+  const [aSmall, aMid, aLarge] = r.acetal.quotes;
+  const [pSmall, pMid, pLarge] = r.peek.quotes;
+  const [sSmall, , sLarge] = r.swapped;
+  const [rSmall, rMid, rLarge] = r.ratios;
+  if (
+    !anneal ||
+    !aSmall ||
+    !aMid ||
+    !aLarge ||
+    !pSmall ||
+    !pMid ||
+    !pLarge ||
+    !sSmall ||
+    !sLarge ||
+    rSmall === undefined ||
+    rMid === undefined ||
+    rLarge === undefined
+  )
+    throw new Error(
+      "the plastic guide example quotes three quantities in both materials, PEEK annealed",
+    );
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const x = (n: number) => `${n.toFixed(1)}×`;
+  const share = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
+  const lines: [string, (b: PlasticBreak) => string][] = [
+    ["Parts started", (b) => qty(b.starts)],
+    ["Material (plate)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Anneal (oven)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Line minimum top-up", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (
+    caption: string,
+    quotes: readonly PlasticQuote[],
+    minutes: number,
+  ) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Mill minutes a block</th>${quotes.map(() => html`<td>${minutes.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const material = (
+    m: PlasticRoute,
+    res: PlasticMaterialResult,
+  ) => html`<li><strong>Material:</strong>
+      the blank, ${e.blank.lengthIn} × ${e.blank.widthIn} × ${e.blank.thicknessIn} in =
+      ${r.blankVolumeIn3.toFixed(3)} cu in at ${m.densityLbPerIn3} lb/cu in, is
+      ${res.blankWeightLb.toFixed(4)} lb, at ${usdCents(m.pricePerLbCents)} a lb plus ${pctBps(m.scrapBps)}
+      for saw cuts and plate edges, with a ${usdCents(m.materialMinimumCents)} supplier minimum per
+      line.</li>`;
+  const acOps = aSmall.operations;
+  const pkOps = pSmall.operations;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote plastic machining</h1>
+    <p class="lead">Plastics cut fast, so it is tempting to quote a plastic part as quick spindle time
+    and a cheap bar. That holds for acetal on a loose drawing. It does not hold for PEEK on a tight one:
+    the bar can cost more than everything else on the quote, the part may need to be roughed, annealed
+    and finished in a second setup, and some parts move out of tolerance after machining. Here is the
+    method, one worked block quoted in acetal and in PEEK at ${qty(aSmall.break.quantity)},
+    ${qty(aMid.break.quantity)} and ${qty(aLarge.break.quantity)} ${plural(aLarge.break.quantity)}, what
+    a "swap the material and requote" estimate would have charged, and the mistakes that lose money on
+    plastic jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the plastic, the grade and the tolerance off the drawing.</strong> Acetal, nylon,
+      UHMW, PEEK, Ultem and filled grades machine, move and cost differently, and a food, medical or
+      semiconductor customer may name the exact grade, a cert and how the part is cleaned and packed.
+      The tolerance decides whether the part can be cut in one op or needs a rough, a rest and a
+      finish.</li>
+      <li><strong>Price the plate or rod by weight, at that plastic's density.</strong> Plastics are
+      light, so the same blank weighs a fraction of what it does in aluminum, but the price a pound
+      ranges from cheap to far dearer than titanium. Get a current price and the supplier's minimum;
+      on a dear plastic the bar can be most of the quote.</li>
+      <li><strong>Time the cutting from the material removed and the finishing path.</strong> Roughing
+      minutes = (blank volume − part volume) ÷ the removal rate you hold in this plastic; finishing
+      minutes = the finishing toolpath ÷ the finishing feed. Take both from your own jobs in that
+      plastic: heat, chips that weld back on and a part that springs in the vise set the feeds, not
+      the spindle.</li>
+      <li><strong>Add the stress relief and the second setup, if the tolerance needs them.</strong>
+      If the part is roughed, annealed and finished, the oven is a cost a load (a load of five parts
+      costs what a full load does) and the finish op is a second setup: re-fixture, re-indicate, first
+      part checked.</li>
+      <li><strong>Allow for fallout.</strong> A tight-tolerance plastic part that moves after
+      machining is a part you start and do not ship. Start enough parts to ship the quantity good,
+      and price the bar, the run time and the oven on the parts started.</li>
+      <li><strong>Quote every quantity from the parts up.</strong> The setups and the first oven load
+      do not change with the quantity; the bar, the run time and the extra oven loads do. Price each
+      break from its own sum, never as the acetal price times a factor, and never as the acetal route
+      with a dearer bar.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>An insulator block milled from a ${e.blank.lengthIn} × ${e.blank.widthIn} × ${e.blank.thicknessIn}
+    in blank, the finished part ${e.partVolumeIn3} cu in, with ${e.finishPathIn} in of finishing path and
+    ${e.nonCutMinutesPerOp} min of load, tool changes and probing for each mill op. <strong>Every number
+    here is made up to show the arithmetic</strong>; they are not typical removal rates, feeds, anneal
+    charges, fallout, plastic prices or rates for any machine, grade or region. Use your own drawing and
+    your own times. Both quotes use the ${machineName(e.mill)} at ${rateOf(e.mill)} an hour and the
+    ${machineName(e.bench).toLowerCase()} at ${rateOf(e.bench)}; markup is ${pctBps(e.materialMarkupBps)}
+    on material, none on labor or the in-house oven (the shop rates are taken to hold the margin already),
+    with a ${usdCents(e.minimumLineCents)} minimum per line.</p>
+
+    <h3>In ${ac.materialName}, one op</h3>
+    <ul>
+      ${material(ac, r.acetal)}
+      <li><strong>Mill time:</strong> ${r.acetal.plan.removedIn3} cu in to remove ÷ ${ac.roughIn3PerMin}
+      cu in/min = ${r.acetal.plan.roughMinutes.toFixed(3)} min roughing, ${e.finishPathIn} in ÷
+      ${ac.finishInPerMin} in/min = ${r.acetal.plan.finishMinutes.toFixed(2)} min finishing, plus
+      ${e.nonCutMinutesPerOp} min: typed as ${acOps[0]?.cycleMinutesPerPart.toFixed(2)} min a block,
+      with a ${ac.setupMinutes} min setup.</li>
+      <li><strong>${machineName(e.bench)}:</strong> ${ac.deburrMinutes} min a block to deburr, wash and
+      pack.</li>
+      <li><strong>Fallout:</strong> none allowed on this drawing.</li>
+    </ul>
+    <h3>In ${pk.materialName}, roughed, annealed and finished</h3>
+    <ul>
+      ${material(pk, r.peek)}
+      <li><strong>Rough:</strong> the same ${r.peek.plan.removedIn3} cu in ÷ ${pk.roughIn3PerMin} cu in/min =
+      ${r.peek.plan.roughMinutes.toFixed(3)} min plus ${e.nonCutMinutesPerOp} min, typed as
+      ${pkOps[0]?.cycleMinutesPerPart.toFixed(2)} min a block, with a ${pk.setupMinutes} min setup.</li>
+      <li><strong>Anneal:</strong> ${usdCents(anneal.perPartCents)} a block for its share of a full oven
+      load, and never less than ${usdCents(anneal.loadCents)} for a load however few blocks are in it.</li>
+      <li><strong>Finish:</strong> ${e.finishPathIn} in ÷ ${pk.finishInPerMin} in/min (lighter passes for
+      the tolerance) = ${r.peek.plan.finishMinutes.toFixed(2)} min plus ${e.nonCutMinutesPerOp} min, typed
+      as ${pkOps[1]?.cycleMinutesPerPart.toFixed(2)} min a block, with a second setup of
+      ${anneal.finishSetupMinutes} min.</li>
+      <li><strong>${machineName(e.bench)}:</strong> ${pk.deburrMinutes} min a block to deburr, wash and
+      pack.</li>
+      <li><strong>Fallout:</strong> ${pctBps(pk.falloutBps)}, so ${qty(pSmall.break.starts)} blocks are
+      started to ship ${qty(pSmall.break.quantity)}, ${qty(pMid.break.starts)} to ship
+      ${qty(pMid.break.quantity)} and ${qty(pLarge.break.starts)} to ship ${qty(pLarge.break.quantity)}.</li>
+    </ul>
+    ${table("The made-up block in acetal. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.acetal.quotes, r.acetal.plan.millMinutesPerPart)}
+    ${table("The same block in PEEK, roughed, annealed and finished. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.peek.quotes, r.peek.plan.millMinutesPerPart)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>A short acetal run is priced by the line minimum.</strong> At
+      ${qty(aSmall.break.quantity)} the acetal cost is ${usdCents(aSmall.break.costCents)}, most of it
+      the setup and the plate's ${usdCents(ac.materialMinimumCents)} minimum; the
+      ${usdCents(e.minimumLineCents)} line minimum adds ${usdCents(aSmall.break.minimumAdjustmentCents)}.</li>
+      <li><strong>In PEEK the plate is the quote.</strong> At ${qty(pLarge.break.quantity)} the PEEK
+      plate is ${usdCents(pLarge.break.materialCents)}, ${share(pLarge.break.materialCents, pLarge.break.costCents)}
+      of the cost, against ${share(aLarge.break.materialCents, aLarge.break.costCents)} in acetal, where
+      the spindle time is the biggest line. A minute saved on the mill matters far less than a blank
+      sized closer to the part.</li>
+      <li><strong>The ratio is not a constant.</strong> PEEK comes to ${x(rSmall)} the acetal line total
+      at ${qty(aSmall.break.quantity)} ${plural(aSmall.break.quantity)}, ${x(rMid)} at
+      ${qty(aMid.break.quantity)} and ${x(rLarge)} at ${qty(aLarge.break.quantity)}: the small acetal
+      quote is propped up by its minimum, and as the quantity grows both quotes become mostly what scales
+      with the parts, where PEEK's plate dominates.</li>
+      <li><strong>Swapping the material is not requoting.</strong> The acetal route with the PEEK plate
+      typed in comes to ${usdCents(sSmall.break.totalCents)} at ${qty(sSmall.break.quantity)}, against
+      ${usdCents(pSmall.break.totalCents)} built up from the PEEK route,
+      ${usdCents(pSmall.break.totalCents - sSmall.break.totalCents)} short; at
+      ${qty(sLarge.break.quantity)} it is ${usdCents(sLarge.break.totalCents)} against
+      ${usdCents(pLarge.break.totalCents)}, ${usdCents(pLarge.break.totalCents - sLarge.break.totalCents)}
+      short. The gap is the second setup, the oven loads, the slower finish and the
+      ${qty(pLarge.break.starts - pLarge.break.quantity)} extra PEEK blanks started at
+      ${qty(pLarge.break.quantity)}.</li>
+      <li><strong>The oven charge per part falls with the load.</strong> At ${qty(pSmall.break.quantity)}
+      the anneal is ${usdCents(pSmall.break.finishingCents)} for a nearly empty load, about
+      ${usdCents(Math.round(pSmall.break.finishingCents / pSmall.break.quantity))} a block shipped; at
+      ${qty(pLarge.break.quantity)} it is ${usdCents(pLarge.break.finishingCents)}, about
+      ${usdCents(Math.round(pLarge.break.finishingCents / pLarge.break.quantity))} a block.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Quoting every plastic as "cheap and fast".</strong> The spindle time may be short,
+      but on a dear plastic the bar is most of the price, and every blank you scrap is paid for at that
+      price.</li>
+      <li><strong>Swapping the material on a saved quote.</strong> A tighter drawing in a different
+      plastic is a different route: count the setups, the anneal and the fallout again.</li>
+      <li><strong>Sizing the blank like a metal one.</strong> On a dear plastic, a blank cut closer to
+      the part, or a near-net shape from the supplier, can save more than any feed change.</li>
+      <li><strong>Pricing the anneal by the part on a short run.</strong> One part in the oven costs a
+      whole load. Quote the load as the floor.</li>
+      <li><strong>Checking the part warm.</strong> Plastics move with temperature and after machining;
+      a part that measured good at the machine can be out the next day. Quote the time to let parts
+      settle and to inspect them at room temperature.</li>
+      <li><strong>Leaving out the paperwork and the packing.</strong> Grade certs, lot traceability,
+      clean handling and bagging are real minutes on medical, food and semiconductor work; quote them
+      as their own lines.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out removal rates, anneal cycles or how far a plastic moves: you type
+    the minutes a part for each op, add the anneal as an in-house finishing step with its load charge,
+    and set the fallout, as above. What it does: each quote line carries the plate from your rate card
+    priced by the pound at its own density with its minimum, each op at its machine's rate, the oven step
+    priced as the greater of its charge a part and its load charge, and the parts started for the fallout
+    you set. Every quantity break is built from those parts, every figure showing the rate it came from,
+    and a line missing a time or a material is blocked rather than priced as if it were free. Every quote
+    above, the material swap included, is priced to the cent the app gives for the same inputs, checked by
+    a test in its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>The milling time itself:
+    <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
+    machining time</a>; the bar cost:
+    <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material cost</a>; a part in
+    a hard-to-cut metal instead:
+    <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
+    machining</a>; the tolerance that sets the route:
+    <a class="link" href="${href(ctx, "/machining-tolerances")}">how tolerances change a machining quote</a>; where the
+    setups are spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the removal rates, feeds, anneal charges, fallout, times, prices
+    and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next plastic part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -11576,6 +11839,8 @@ export function materialCostGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-saw-cutting")}">how to quote saw cutting</a>; for a
     dearer, denser bar that also cuts slower,
     <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
+    machining</a>; for a light plastic bar that can still be most of the price,
+    <a class="link" href="${href(ctx, "/how-to-quote-plastic-machining")}">how to quote plastic
     machining</a>.</p>
     <p class="fineprint">This page explains a common estimating method. It is not engineering, accounting
     or financial advice, it does not quote metal prices, and the figures in it are made up. Check every
@@ -13143,6 +13408,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-honing": honingGuidePage,
   "/how-to-quote-gun-drilling": gunDrillingGuidePage,
   "/how-to-quote-titanium-machining": titaniumGuidePage,
+  "/how-to-quote-plastic-machining": plasticGuidePage,
   "/how-to-quote-small-hole-edm": smallHoleEdmGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,

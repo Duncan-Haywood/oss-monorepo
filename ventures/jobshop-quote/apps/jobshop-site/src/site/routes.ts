@@ -480,6 +480,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-plastic-machining",
+      label: "How to quote plastic machining",
+      title: `How to quote plastic machining: PEEK vs acetal · ${SITE_NAME}`,
+      description:
+        "Quote a plastic part from the parts up: plate by weight, cutting time, a stress-relief anneal and second setup, fallout, and why a material swap underprices.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-small-hole-edm",
       label: "How to quote small-hole EDM",
       title: `How to quote small-hole EDM: burn time and tubes · ${SITE_NAME}`,
