@@ -264,6 +264,10 @@ export function checkInvoice(invoice) {
   }
 
   let expectedNet = 0;
+  // A line the totals cannot be summed from (INV-009/010/011) is reported once, on the
+  // line: INV-014 and INV-018 would only repeat it, with a wrong "Set ... total to" amount.
+  let netUnreadable = false;
+  let taxUnreadable = false;
   lines.forEach((line, index) => {
     const n = index + 1;
     if (!line || typeof line !== "object" || Array.isArray(line)) {
@@ -287,6 +291,7 @@ export function checkInvoice(invoice) {
       fail("INV-010", `Line ${n} unit price is invalid.`, "Use a non-negative numeric unit price.", `/lines/${index}/unit_price`);
     }
     if (tax === null || tax < 0 || tax > 100) {
+      taxUnreadable = true;
       fail(
         "INV-011",
         `Line ${n} tax percentage is invalid.`,
@@ -294,6 +299,7 @@ export function checkInvoice(invoice) {
         `/lines/${index}/tax_percent`,
       );
     }
+    if (quantity === null || price === null || price < 0) netUnreadable = taxUnreadable = true;
     if (quantity !== null && price !== null && price >= 0) {
       const supplied = money(line.net);
       const lineNet = acceptedLineNet(line, supplied);
@@ -341,7 +347,7 @@ export function checkInvoice(invoice) {
 
   if (net === null || (net < 0 && !negativeInvoice)) {
     fail("INV-013", "Invoice net total is missing or invalid.", "Provide a non-negative numeric net total.", "/totals/net");
-  } else if (net !== expectedNet && !(linesOptional && noLines)) {
+  } else if (net !== expectedNet && !(linesOptional && noLines) && !netUnreadable) {
     if (invoice.adjustments) {
       fail("INV-014", "Invoice net total does not match line items after header allowances and charges.", `Set net total to ${formatMoney(expectedNet)} or correct the line items and adjustments.`, "/totals/net");
     } else {
@@ -354,7 +360,7 @@ export function checkInvoice(invoice) {
     // nothing to compare
   } else if (taxTotal === null || (taxTotal < 0 && !negativeInvoice)) {
     fail("INV-015", "Invoice tax total is missing or invalid.", "Provide a non-negative numeric tax total.", "/totals/tax");
-  } else if (!(linesOptional && noLines) && !perRate.unattributed && flatTax !== null && taxTotal !== expectedTax && taxTotal !== lineTaxTotal && !wholeUnitTaxAgrees(invoice.currency, taxTotal, expectedTax) && !breakdownTotalAgrees(invoice, taxTotal, expectedTax, perRate)) {
+  } else if (!(linesOptional && noLines) && !perRate.unattributed && !taxUnreadable && flatTax !== null && taxTotal !== expectedTax && taxTotal !== lineTaxTotal && !wholeUnitTaxAgrees(invoice.currency, taxTotal, expectedTax) && !breakdownTotalAgrees(invoice, taxTotal, expectedTax, perRate)) {
     fail("INV-018", "Invoice tax total does not match its line tax percentages.", `Set tax total to ${formatMoney(expectedTax)} or correct the line inputs.`, "/totals/tax");
   }
   if (gross === null || (gross < 0 && !negativeInvoice)) {

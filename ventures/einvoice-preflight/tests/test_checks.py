@@ -1187,6 +1187,21 @@ class NegativeInvoiceTests(unittest.TestCase):
         base["totals"]["due"] = 119
         self.assertIn("INV-028", self.rules(base))
 
+    def test_unreadable_line_rate_is_not_reported_again_as_inv018(self):
+        # checks.mjs: INV-011 alone; the tax total cannot be judged without the rate.
+        for rate in ("19%", "abc", 150):
+            invoice = json.loads(json.dumps(VALID))
+            invoice["lines"][0]["tax_percent"] = rate
+            rules = {f["rule"] for f in check_invoice(invoice)}
+            self.assertIn("INV-011", rules, rate)
+            self.assertNotIn("INV-018", rules, rate)
+        for field, value, rule in (("quantity", "two", "INV-009"), ("unit_price", "x", "INV-010"), ("unit_price", -100, "INV-010")):
+            invoice = json.loads(json.dumps(VALID))
+            invoice["lines"][0][field] = value
+            rules = {f["rule"] for f in check_invoice(invoice)}
+            self.assertIn(rule, rules, field)
+            self.assertFalse({"INV-014", "INV-018"} & rules, (field, value, rules))
+
 
 if __name__ == "__main__":
     unittest.main()
