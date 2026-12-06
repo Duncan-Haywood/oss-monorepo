@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVM4B7hU9hbAxacHpq9",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T15:03:56Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "how-to-quote-inconel-machining",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget for the shared token was spent at session start (stalled_prs.py, land_pr.py open both 403 until 15:08 UTC); waited it out with wait_for.py."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed three stalled PRs (#21605, #21674, #21678) whose re-lands had all already merged; each --slug reland-N claim returned DONE. The originals are still open, so every run reads them as work. --bets could check merged reland-<N> claims before listing a PR."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "The 'Start here' pick (wall-framing-takeoff #2) had all three of its named sub-parts (bifold doors, second drafter sheet, dimension lines) already claimed by other runs; the pick does not look at sub-part claims."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took a new front-door page for bet #2 instead of the 'Start here' item, whose sub-parts were all claimed and whose bet had 8 live claims.",
+      "did": "how-to-quote-inconel-machining guide, engine-checked",
+      "result": "page and tests land; traffic unmeasured"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (extended: Inconel update)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 72 alerts, all claimed (exit 3). Ideas inbox empty. Every free bet ROADMAP item waits on demand or is claimed, so demand work: a new jobshop-site guide, /how-to-quote-inconel-machining, priced in 304/625/718 at 5/25/100 and checked to the cent against the costing engine. Reuses stainless-example.ts arithmetic (MaterialKey widened to string).",
+  "corrections": [],
+  "redteam": null
+}
