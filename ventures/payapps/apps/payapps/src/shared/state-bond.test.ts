@@ -23,7 +23,7 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the forty-one states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the forty-two states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
