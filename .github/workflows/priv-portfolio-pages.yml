@@ -628,6 +628,8 @@ jobs:
           PAGE_URL: ${{ needs.gate.outputs.base }}
         run: |
           mkdir -p "$RUNNER_TEMP/indexnow"
+          # Never empty, so the artifact exists whenever this job succeeds.
+          echo "IndexNow manifests for run ${GITHUB_RUN_ID}" > "$RUNNER_TEMP/indexnow/README.txt"
           curl -fsS --max-time 30 "${PAGE_URL%/}/indexnow-manifest.json" -o "$RUNNER_TEMP/indexnow/indexnow-previous.json" \
             || echo "::notice::No live IndexNow manifest; this deploy announces every URL."
           node platform/marketing/indexnow.mjs --dir platform/pages/dist \
@@ -638,7 +640,7 @@ jobs:
         with:
           name: indexnow
           path: ${{ runner.temp }}/indexnow
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 1
 
   deploy-aws:
@@ -685,7 +687,7 @@ jobs:
           tar -xf "$RUNNER_TEMP/site-artifact/site.tar" -C "$RUNNER_TEMP/site"
 
       - name: Fetch this build's IndexNow manifest
-        continue-on-error: true
+        if: needs.indexnow-manifest.result == 'success'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: indexnow
@@ -740,15 +742,14 @@ jobs:
   # Announcing is a courtesy to search engines, not part of publishing: a
   # refusal (IndexNow answers 403 SiteVerificationNotCompleted while it first
   # verifies a new host's key file, as on 2026-10-30) shows red here but holds
-  # nothing back.
+  # nothing back, since no job needs this one.
   announce-indexnow:
-    needs: [gate, deploy-aws]
-    if: ${{ needs.deploy-aws.result == 'success' }}
+    needs: [gate, indexnow-manifest, deploy-aws]
+    if: ${{ !cancelled() && needs.deploy-aws.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
     timeout-minutes: 10
-    continue-on-error: true
     env:
       EXIT_NO_EGRESS: "3"
     steps:
@@ -767,7 +768,7 @@ jobs:
           path: ${{ runner.temp }}/site-artifact
 
       - name: Fetch the IndexNow manifests
-        continue-on-error: true
+        if: needs.indexnow-manifest.result == 'success'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: indexnow
