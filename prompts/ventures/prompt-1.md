@@ -51,7 +51,7 @@ no venture has a single measured visitor. That is not the brief. So:
 - **Advance the top ranked bet by default** (owner, 2026-11-24: "invest in
   things that have most promise and most value"; replaces the 2026-10-20
   "deepen a flagship" default). Unless your brief names other work, start
-  with `python3 platform/ci/roadmap_claim.py --bets` (about 30 s) before
+  with `python3 platform/ci/roadmap_claim.py --bets` (about a minute) before
   opening any ROADMAP: it walks the bets in
   [`portfolio/monetization/bets.md`](../../portfolio/monetization/bets.md)
   order and leads with a red production deploy, an edition port, the hosts
