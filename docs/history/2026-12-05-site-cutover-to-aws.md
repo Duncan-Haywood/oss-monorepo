@@ -96,18 +96,18 @@ yet.
   shared-infra has no GitHub OIDC provider (`aws iam
   list-open-id-connect-providers` is empty), so `site-publish`'s trust names
   a provider that does not exist. `stacks/github-oidc` would create it, but it
-  has never been applied there. The fix, while signed in to shared-infra
-  (`AWS_PROFILE=shared`), from `platform/aws/stacks/site` (planned on
-  2026-12-06: 1 to add, the provider; 1 to change, the role's trust, the
-  same ARN; the apply did not run because the SSO session ran out):
+  has never been applied there. Fixed 2026-12-06 06:12 UTC by applying
+  `stacks/site` with `create_github_oidc_provider=true` (1 added, the
+  provider; the role's trust already named its ARN). The command, while
+  signed in to shared-infra (`AWS_PROFILE=shared`), from
+  `platform/aws/stacks/site`:
 
   ```
   tofu init -backend-config=bucket=<shared-infra>-site-bootstrap-state -backend-config=key=site/terraform.tfstate -backend-config=region=us-east-2
   tofu apply -var deploy_role_arn= -var 'allowed_account_ids=["<shared-infra>"]' -var enable_custom_domains=true -var create_github_oidc_provider=true -var 'moved_dirs={"petal-and-wing"="for-leya"}'
   ```
 
-  Then rerun the latest `priv-portfolio-pages` run on main. Once its
-  `deploy-aws` has published, apply again without the `moved_dirs` var (the
+  Once the next `deploy-aws` has published, apply again without the `moved_dirs` var (the
   default `{}`) so `/petal-and-wing/` serves its own pages, keeping
   `create_github_oidc_provider=true` on every later apply. If
   `stacks/github-oidc` is ever applied to shared-infra, import this provider
