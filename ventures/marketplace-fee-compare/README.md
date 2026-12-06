@@ -63,7 +63,8 @@ schedule; a seller's own statement wins, and the page says so.
 Three modelling decisions worth knowing about:
 
 - **Percentages are charged on the whole order**, item price plus any shipping
-  the buyer paid. That is how every modelled channel actually bills, and it is the most common
+  the buyer paid. That is how every modelled channel bills except Poshmark, where the buyer pays
+  the label and the fee is on the price alone. It is the most common
   way a "free shipping" margin quietly goes negative.
 - **Subscriptions are spread over the seller's own monthly order count**, not
   ignored. Ignoring them is what makes a $39.99 Amazon plan look free at three
@@ -188,7 +189,7 @@ not tax, financial, or business advice.
 
 ## Specialist marketplaces
 
-Reverb (musical gear), Grailed, Poshmark, Depop and Mercari (fashion), StockX
+Reverb (musical gear), Grailed (fashion), StockX
 (sneakers and streetwear), TCGplayer and Whatnot (trading cards) and Discogs
 (records) only take one kind of item, so they are not in the ten-row ranking.
 When the category is *Musical instruments & gear*, *Clothing & accessories*,
