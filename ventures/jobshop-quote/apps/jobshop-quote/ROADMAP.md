@@ -28,6 +28,21 @@ checks the pair. No customers yet.
   `test/worker/quickbooks.test.ts`. Not done: partial invoices through the connected send (needs
   more than one `qbo_quote_invoices` row per quote); shipped totals kept against the order (from
   saved packing slips) so the pieces and shipment number fill themselves; batch files of partials.
+- Bill-to on the QuickBooks card (2026-12-06, every plan, claim `qbo-card-bill-to`; the QuickBooks
+  bill-to entry's "Not done: a line on the QuickBooks card saying which address will be used"). Why:
+  the send and the Desktop file put the saved bill-to on the invoice, but the card never said so,
+  so a bookkeeper found out which address went out (or that none did) only from the invoice in
+  QuickBooks. A won quote's card now lists the lines under "Bill to, as the invoice will show it"
+  (or "the QuickBooks Desktop file" with no connection). With no address saved it says QuickBooks
+  will use the one it has and points at the address card below. It also says the Online import CSV
+  carries no address. The lines come from the server (`billTo` on `QuoteQuickBooksDto`, the same
+  `invoiceBillTo` the send uses), so the card cannot disagree with the bill. docs/QUICKBOOKS.md
+  ("Bill to"). Tests: `test/worker/quickbooks.test.ts` ("shows the card the same lines before the
+  send": empty, then the saved lines, then the sent `BillAddr` equal to what the card showed) and
+  `src/client/routes/qbo-bill-to-note.test.ts` (lines, escaping, Desktop wording, none saved). Not
+  done: the batch card's rows do not show each invoice's address; no screenshot. Saving the address
+  card re-reads the QuickBooks card (`customer-address.tsx`), so the line follows a save at once.
+
 - Fulcrum alternative page (2026-12-01, front door, claim `fulcrum-alternative`):
   https://marisstella.app/jobshop/fulcrum-alternative. Why: Fulcrum (fulcrumpro.com) runs "switch"
   pages against JobBOSS², ProShop and Global Shop and sells to the same high-mix CNC and sheet metal

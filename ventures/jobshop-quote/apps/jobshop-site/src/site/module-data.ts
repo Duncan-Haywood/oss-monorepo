@@ -527,6 +527,7 @@ export const MODULES: readonly ModuleData[] = [
       'The due date from "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download',
       "No costs, rates, markups or operations in the file: the same facts the customer's PDF prints",
       "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item, income account and payment terms names, with its due date and the customer's saved bill-to address, balanced to the cent and saved in the Windows encoding Desktop reads",
+      "Shows the bill-to the invoice will carry before you send or download it, or says that none is saved and QuickBooks will use the address it has",
       "A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines",
       "Remembers which won quotes already went into a file, and when: the quote log leaves them unticked next week, so a customer is not invoiced twice",
       'A partial shipment: bill the pieces that shipped (60 of 100) at the price of the quantity ordered, not the smaller break\'s, as invoice Q1001-S1 with "Shipment 1" on it, and the rest later as Q1001-S2',

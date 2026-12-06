@@ -310,12 +310,13 @@ export async function quoteQuickBooks(
   quoteId: string,
 ): Promise<QuoteQuickBooksDto> {
   const q = await getQuote(ctx, orgId, quoteId);
-  const [conn, sent, accepted, settings, files] = await Promise.all([
+  const [conn, sent, accepted, settings, files, address] = await Promise.all([
     connectionRow(ctx, orgId),
     sentRow(ctx, orgId, quoteId),
     acceptedChoices(ctx, orgId, quoteId),
     getSettings(ctx, orgId),
     fileExportsFor(ctx, orgId, [quoteId]),
+    addressFor(ctx, orgId, q.customerCompany),
   ]);
   const booksName = (await booksNamesFor(ctx, orgId, [q.customerCompany])).get(
     customerKey(q.customerCompany),
@@ -339,6 +340,8 @@ export async function quoteQuickBooks(
     defaultDueDays: dueDaysFromTerms(settings.quoteTerms),
     inFile: files.get(quoteId) ?? null,
     booksCustomer: booksName ?? null,
+    // The same lines the send and the Desktop file use, so the card says what the bill will show.
+    billTo: invoiceBillTo(q.customerCompany, address.billTo),
   };
 }
 

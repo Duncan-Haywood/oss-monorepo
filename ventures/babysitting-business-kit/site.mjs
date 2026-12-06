@@ -83,7 +83,7 @@ export function siteData(desk, { today } = {}) {
   const p = desk.profile;
   const s = p.site && typeof p.site === "object" ? p.site : {};
   const r = p.rates || {};
-  const theme = THEMES[s.theme] ? s.theme : "warm";
+  const theme = Object.hasOwn(THEMES, s.theme) ? s.theme : "warm";
   const dated = parseCerts(s.certs);
   const certs = dated.length ? dated.filter((c) => certCurrent(c, today)) : list(p.certifications).map((name) => ({ name, earned: "", expires: "" }));
   const towns = list(s.towns);
