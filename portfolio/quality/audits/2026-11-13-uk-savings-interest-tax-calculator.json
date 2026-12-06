@@ -168,53 +168,61 @@
    "what": "Above £100,000 total income the tool reports only the tax on the savings slice. It leaves out the extra tax on other income caused by the personal allowance the interest removes, so the 'tax due', the ISA saving and the 'Covers ... £100,000 taper' claim are all understated. Other 100,000 + interest 10,000: tool 3,800, real extra tax (and the P800 underpayment) 5,800; 1,980 of 7,865 grid pairs differ, by up to £5,028.",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.mjs:29",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
   },
   {
    "severity": "medium",
    "what": "For the same reason, the marginal-cost finding and the tax-free ceiling are wrong in the taper zone: at 100,000 other income it says £40 per extra £100 (real £60) and £500.01 tax-free (real £0).",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.mjs:56",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
   },
   {
    "severity": "medium",
    "what": "3 of 4 seeded mutants survive. No test covers the PA taper, the 125,140 additional-rate edge or the PSA basic/higher cliff.",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.test.mjs:5",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
   },
   {
    "severity": "medium",
    "what": "The ISA saving equals the full tax and the finding says 'the same money in a cash ISA would be tax-free', ignoring the £20,000 annual subscription limit (the sample pot is £70,000). README promises to say 'how much of your savings should move into an ISA'.",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.mjs:81",
    "category": "scope-gap",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21378"
   },
   {
    "severity": "medium",
    "what": "'What to do' omits GOV.UK's rule that savings interest over £10,000 must be reported on a Self Assessment return; it suggests a P800 or tax code is an equal route.",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.mjs:91",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
   },
   {
    "severity": "low",
    "what": "taxFreeInterest bisects with a 0.005 tolerance and returns 18,570.02 / 1,000.02 / 500.01 instead of whole-pound ceilings, which the page shows.",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.mjs:62",
    "category": "code-craft",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
   },
   {
    "severity": "low",
    "what": "calc.mjs and VENTURE.yaml still say the rates were written from memory and are unverified; they match GOV.UK 2026/27 (checked 2026-11-13).",
    "where": "ventures/uk-savings-interest-tax-calculator/calc.mjs:2",
    "category": "stale-docs",
-   "origin": "maintenance"
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
   }
  ],
  "fix_prs": [
-  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397"
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15397",
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/21378"
  ],
  "verdict": "For the saver it is aimed at (total income under £100,000) the tool is right. Every 2026/27 constant matches GOV.UK, both GOV.UK worked examples reproduce, the stacking order and PSA cliff are correct, and its savings-slice tax matches an independent engine on 7,865/7,865 grid points. It falls short above £100,000. There it reports only the tax on the savings slice and leaves out the personal allowance the interest removes, so a £100,000 earner with £10,000 interest is told £3,800 where HMRC will collect £5,800, with a wrong marginal rate and a tax-free figure of £500 that is really £0. The page claims to cover the taper. The ISA saving ignores the £20,000 subscription limit, the £10,000 Self Assessment rule is missing, and 3 of 4 seeded mutants survive, the taper among them. Below the bar on correctness, claims and verification. The fixes are small: count the lost-PA tax, pin the taper, 125,140 and PSA-cliff cases in tests, cap or caveat the ISA saving, and add the £10,000 line."
 }

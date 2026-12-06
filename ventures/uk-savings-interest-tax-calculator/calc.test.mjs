@@ -85,3 +85,42 @@ test("GOV.UK worked examples", () => {
   assert.equal(savingsTax(16000, 200).tax, 0);
   assert.equal(savingsTax(30000, 1300).tax, 60);
 });
+
+// Quality audit round 61, defect 3: the ISA saving ignored the £20,000 yearly
+// subscription limit. Hand figures, 2026/27 GOV.UK bands.
+test("ISA saving is capped by the £20,000 yearly subscription limit", () => {
+  // Higher rate, £60,000 other, £200,000 at 4.5% = £9,000 interest, tax 3,400.
+  // Tax-free pot 500 / 0.045 = 11,111.11; move 20,000 -> £900 less interest at 40% = £360.
+  const r = compute({ otherIncome: "60000", interest: "9000", savingsPot: "200000", aer: "4.5" });
+  assert.equal(r.tax, 3400);
+  assert.equal(r.isaMove, 20000);
+  assert.equal(r.isaSaving, 360);
+  assert.ok(r.isaLeftTaxable > 168000 && r.isaLeftTaxable < 169000);
+  assert.ok(r.findings.some((f) => /stays taxable until next year/.test(f.title)));
+  assert.ok(!r.findings.some((f) => /same money in a cash ISA/.test(f.title)));
+  // Sample: basic rate, £70,000 at 4.5%; tax-free pot 22,222.22, move 20,000 -> £900 at 20% = £180.
+  const s = compute(SAMPLE);
+  assert.equal(s.isaSaving, 180);
+  assert.match(summaryText(s), /move £20,000\.00 this tax year to save about £180\.00/);
+});
+
+test("ISA saving when the taxable part fits in one year, and without a pot", () => {
+  // £32,000 other, £30,000 at 5% = £1,500, tax 100; tax-free pot 20,000; move 10,000 -> all £500 taxable gone.
+  const r = compute({ otherIncome: "32000", interest: "1500", savingsPot: "30000", aer: "5" });
+  assert.equal(r.tax, 100);
+  assert.equal(r.isaMove, 10000);
+  assert.equal(r.isaSaving, 100);
+  assert.equal(r.isaLeftTaxable, 0);
+  // No pot or rate: no invented saving.
+  const n = compute({ otherIncome: "60000", interest: "2000", savingsPot: "", aer: "" });
+  assert.equal(n.isaSaving, null);
+  assert.ok(n.findings.some((f) => /Enter your savings total and rate/.test(f.title)));
+});
+
+test("ISA saving in the £100,000 taper counts the allowance it gives back", () => {
+  // £100,000 other, £10,000 interest on £200,000 at 5%: tax 5,800. Move 20,000 -> £1,000 less interest.
+  // savingsTax(100000, 9000) = 5,200 by hand (PA 8,070; 0.4 x 8,500 + 0.4 x 4,500 taper), so saving 600.
+  const r = compute({ otherIncome: "100000", interest: "10000", savingsPot: "200000", aer: "5" });
+  assert.equal(r.tax, 5800);
+  assert.equal(r.isaSaving, 600);
+});
