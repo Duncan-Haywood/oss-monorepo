@@ -1210,6 +1210,20 @@ from the running docs site; see `docs-site/README.md` and
 - `docs/TERMS_AND_CONDITIONS_DRAFT.md`
 - `docs/CONTINUATION_NOTES.md`
 
+## Cull judges focus at review size (2026-12-04)
+
+`shootflow cull` used to judge blur on a 320 x 180 thumbnail only, where a soft
+frame still looks crisp: a sigma-6 blur of a 1200 x 800 photo read 0.31 and was
+kept as an alternate. Each still is now also read at review size (long side up
+to 1,600 px) in the busiest of 16 cells (`focus`, in the JSON report), and a
+still under 0.25 is rejected as `blurry`. On 41 real camera JPEGs and blurred
+copies of each, the old reading flagged 0 of 123 blurred copies; the new one
+flags 4 of 41 at sigma 3, 25 of 41 at sigma 6 and 40 of 41 at sigma 12, and 0 of
+the 41 originals (`eval/cull-focus-review-scale-2026-12-04.md`). Limits: blur
+that shows only at 100% on a large file can pass; a soft subject in front of a
+sharp background reads as in focus (no AF point in the command yet); about 0.2 s
+more per photo.
+
 ## Cull close calls (2026-11-08)
 
 `shootflow cull` reports each keeper's score lead over the best alternate (`margin`); under 0.03 it is a `close_call`, counted in `summary.close_calls`. The 0.03 threshold is unmeasured; checking it against a photographer's real picks is open.
