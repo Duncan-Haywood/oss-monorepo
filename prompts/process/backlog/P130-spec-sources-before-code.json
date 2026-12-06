@@ -30,6 +30,10 @@
     {
       "date": "2026-12-06",
       "note": "Closed: PRODUCT_PLAYBOOK.md §7 already asks for a README 'Spec sources' line naming the professional and the standard, with a test pinned to a worked example from it. Research half dropped with standalone research (owner, 2026-11-25)."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "PR #21757 adds the check the prose lacked: 18 of 1,455 venture READMEs carried a Spec sources line (grep -li 'spec sources' ventures/*/README.md). node platform/pages/venture-preflight.mjs <slug> now fails a venture the branch adds without it, and notes an existing one missing it or a section naming no test (specSourcesProblem). Metric to watch: share of ventures added after 2026-12-06 with the line."
     }
   ]
 }

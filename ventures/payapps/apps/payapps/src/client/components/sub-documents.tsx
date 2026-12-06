@@ -2,7 +2,9 @@
 // other than insurance a contractor collects from its own lower-tier subs (src/shared/sub-documents.ts
 // has the rules), listed with today's status, and the open-job subs with no W-9 on file or a license
 // on file expired or expiring. Editors add, change, archive and delete; every member reads. A request
-// email per sub opens in the user's own email program. PayApps never stores a W-9's TIN.
+// email per sub opens in the user's own email program. PayApps never stores a W-9's TIN in the
+// record; each record keeps its files (the license card, and the signed W-9 only after an editor
+// ticks that PayApps may keep it, since the form shows the sub's TIN).
 
 import type { SubDocumentDto, SubDocumentListDto } from "@shared/api/types";
 import { COMPANY_DOCUMENT_EXPIRING_DAYS } from "@shared/company-documents";
@@ -11,6 +13,7 @@ import { vendorKey } from "@shared/sub-certificates";
 import {
   SUB_DOCUMENT_KIND_LABELS,
   SUB_DOCUMENT_KINDS,
+  SUB_W9_FILE_CONSENT_FIELD,
   type SubDocumentGap,
   type SubDocumentKind,
   subDocumentName,
@@ -19,6 +22,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { api, orgPath } from "../lib/api";
+import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 import { KnownVendorHint } from "./known-vendor";
 
@@ -244,6 +248,7 @@ export function SubDocumentsSection({
   const list = useQuery(subDocumentsQuery(orgId));
   const refresh = () => qc.invalidateQueries({ queryKey: ["sub-documents", orgId] });
   const [editing, setEditing] = useState<string | null>(null);
+  const [filesOpen, setFilesOpen] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const base = orgPath(orgId, "/sub-documents");
 
@@ -324,34 +329,55 @@ export function SubDocumentsSection({
             )}
           </td>
           <td className="td whitespace-nowrap text-right">
-            {canEdit && (
-              <span className="flex justify-end gap-2 text-sm">
-                <button type="button" className="underline" onClick={() => setEditing(d.id)}>
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="underline"
-                  disabled={update.isPending}
-                  onClick={() => update.mutate({ id: d.id, body: { archived: !d.archived } })}
-                >
-                  {d.archived ? "Restore" : "Archive"}
-                </button>
-                <button
-                  type="button"
-                  className="underline text-red-700"
-                  disabled={remove.isPending}
-                  onClick={() => {
-                    if (window.confirm(`Delete this ${subDocumentName(d)} from ${d.vendor}?`))
-                      remove.mutate(d.id);
-                  }}
-                >
-                  Delete
-                </button>
-              </span>
-            )}
+            <span className="flex justify-end gap-2 text-sm">
+              <button
+                type="button"
+                className="underline"
+                aria-expanded={filesOpen === d.id}
+                onClick={() => setFilesOpen(filesOpen === d.id ? null : d.id)}
+              >
+                {d.files.length
+                  ? `Files (${d.files.length})`
+                  : canEdit
+                    ? "Add the file"
+                    : "No files"}
+              </button>
+              {canEdit && (
+                <>
+                  <button type="button" className="underline" onClick={() => setEditing(d.id)}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="underline"
+                    disabled={update.isPending}
+                    onClick={() => update.mutate({ id: d.id, body: { archived: !d.archived } })}
+                  >
+                    {d.archived ? "Restore" : "Archive"}
+                  </button>
+                  <button
+                    type="button"
+                    className="underline text-red-700"
+                    disabled={remove.isPending}
+                    onClick={() => {
+                      if (window.confirm(`Delete this ${subDocumentName(d)} from ${d.vendor}?`))
+                        remove.mutate(d.id);
+                    }}
+                  >
+                    Delete
+                  </button>
+                </>
+              )}
+            </span>
           </td>
         </tr>
+        {filesOpen === d.id && (
+          <tr>
+            <td className="td" colSpan={3}>
+              <SubDocumentFiles orgId={orgId} doc={d} canEdit={canEdit} onChanged={refresh} />
+            </td>
+          </tr>
+        )}
       </Fragment>
     );
 
@@ -449,5 +475,57 @@ export function SubDocumentsSection({
         </details>
       )}
     </section>
+  );
+}
+
+/**
+ * The files kept with one sub's record. For a W-9 an editor first ticks that PayApps may keep the
+ * signed form, since it shows the sub's taxpayer identification number; the Worker refuses the
+ * upload without that answer.
+ */
+export function SubDocumentFiles({
+  orgId,
+  doc,
+  canEdit,
+  onChanged,
+}: {
+  orgId: string;
+  doc: Pick<SubDocumentDto, "id" | "kind" | "files" | "vendor">;
+  canEdit: boolean;
+  onChanged?: () => unknown;
+}) {
+  const [keepTaxId, setKeepTaxId] = useState(false);
+  const base = orgPath(orgId, `/sub-documents/${encodeURIComponent(doc.id)}`);
+  const isW9 = doc.kind === "w9";
+  if (isW9 && canEdit && !keepTaxId && doc.files.length === 0) {
+    return (
+      <div className="max-w-2xl space-y-2 text-sm">
+        <p className="text-slate-600">
+          A signed W-9 shows {doc.vendor}&apos;s taxpayer identification number (an EIN, or a Social
+          Security number for a sole proprietor). PayApps never keeps that number in the record
+          above. Keeping the signed form here is your choice: it is stored privately for your
+          company like your other files, every member of the company can download it, and it is
+          deleted when you delete the file or this record. You can also keep it in your accounting
+          system instead.
+        </p>
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            checked={keepTaxId}
+            onChange={(e) => setKeepTaxId(e.target.checked)}
+          />
+          <span>Keep the signed W-9 in PayApps, with the number it shows</span>
+        </label>
+      </div>
+    );
+  }
+  return (
+    <AttachmentsPanel
+      base={base}
+      holder="subDocument"
+      embedded
+      onChanged={onChanged}
+      uploadFields={isW9 ? { [SUB_W9_FILE_CONSENT_FIELD]: "yes" } : undefined}
+    />
   );
 }

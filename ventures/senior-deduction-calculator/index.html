@@ -103,11 +103,11 @@
     <h2>2. Who on this return is 65 or older?</h2>
     <div class="checkrow">
       <input type="checkbox" id="self-qualifies">
-      <label for="self-qualifies">I am (or will be, by December 31 of the tax year) age 65 or older, and have a work-eligible Social Security number</label>
+      <label for="self-qualifies">I am age 65 or older by the end of the tax year (for 2025: born before January 2, 1961; the IRS treats you as 65 the day before your 65th birthday), and have a work-eligible Social Security number</label>
     </div>
     <div class="checkrow" id="spouse-block">
       <input type="checkbox" id="spouse-qualifies">
-      <label for="spouse-qualifies">My spouse is (or will be, by December 31 of the tax year) age 65 or older, and has a work-eligible Social Security number</label>
+      <label for="spouse-qualifies">My spouse is age 65 or older by the end of the tax year (for 2025: born before January 2, 1961; the IRS treats you as 65 the day before your 65th birthday), and has a work-eligible Social Security number</label>
     </div>
     <p class="note">The spouse checkbox only applies on a joint return —
     it's ignored for every other filing status. Each qualifying person is
@@ -223,6 +223,11 @@
     }
 
     function runCalculate() {
+      if (els.magi.value.trim() === "") {
+        els.status.textContent = "Enter your estimated MAGI first: a blank field would show the full $6,000 for any income.";
+        els.magi.focus();
+        return;
+      }
       const filingStatus = els.filingStatus.value;
       const magi = Number(els.magi.value) || 0;
       const result = computeSeniorDeduction({
