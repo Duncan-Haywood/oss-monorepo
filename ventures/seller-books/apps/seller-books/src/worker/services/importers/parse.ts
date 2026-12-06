@@ -85,16 +85,24 @@ export function parseMoney(raw: string | undefined | null): number | null {
   }
   s = s.replace(/−/g, "-"); // unicode minus
   s = s.replace(/\b(USD|US)\b/gi, "").replace(/[$\s]/g, "");
+  // One sign only. "(-5)", "-5-" or "(5-)" used to cancel out and import a refund as a sale
+  // (red team 2026-12-05); a malformed amount is refused like any other.
+  const bad = () => new Error(`Not an amount: ${JSON.stringify(raw)}`);
   if (s.startsWith("-")) {
-    negative = !negative;
+    if (negative) throw bad();
+    negative = true;
     s = s.slice(1);
   } else if (s.startsWith("+")) {
     s = s.slice(1);
   }
   if (s.endsWith("-")) {
-    negative = !negative;
+    if (negative) throw bad();
+    negative = true;
     s = s.slice(0, -1);
   }
+  // Commas only as thousands separators: "12,50" (a comma-decimal cell) or "1,00" used to lose the
+  // comma and import as 100 times the amount (red team 2026-12-05).
+  if (s.includes(",") && !/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s)) throw bad();
   s = s.replace(/,/g, "");
   if (!/^\d+(\.\d+)?$|^\.\d+$/.test(s)) throw new Error(`Not an amount: ${JSON.stringify(raw)}`);
   const [whole = "0", frac = ""] = s.split(".");

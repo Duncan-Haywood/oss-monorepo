@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bestellnummer in der E-Rechnung: BT-13 in XRechnung</title>
+<meta name="description" content="Wohin die Bestellnummer in XRechnung und ZUGFeRD gehört (BT-13). 13 Schreibweisen gemessen: nur eine leere wird gemeldet, falsche Felder kommen durch.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-bestellnummer.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Bestellnummer in der E-Rechnung: BT-13 in XRechnung">
+<meta property="og:description" content="Wohin die Bestellnummer in XRechnung und ZUGFeRD gehört (BT-13). 13 Schreibweisen gemessen: nur eine leere wird gemeldet, falsche Felder kommen durch.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-bestellnummer.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wo steht die Bestellnummer in einer XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "In der Bestellreferenz BT-13: in UBL in cac:OrderReference/cbc:ID, in CII in ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID innerhalb von ram:ApplicableHeaderTradeAgreement. Die Leitweg-ID gehört nicht dorthin, sondern in die Käuferreferenz BT-10."}}, {"@type": "Question", "name": "Ist die Bestellnummer in der XRechnung Pflicht?", "acceptedAnswer": {"@type": "Answer", "text": "Nach den Regeln der XRechnung nicht: Unsere Beispielrechnung ohne Bestellnummer bestand alle offiziellen Regeln und alle Prüfungen dieses Werkzeugs. Pflicht ist die Käuferreferenz BT-10, bei öffentlichen Auftraggebern die Leitweg-ID. Verlangt der Kunde die Bestellnummer im Vertrag oder in der Bestellung, braucht seine Buchhaltung sie, um die Rechnung zuzuordnen."}}, {"@type": "Question", "name": "Kann ich die Bestellnummer in die Leitweg-ID oder in den Freitext schreiben?", "acceptedAnswer": {"@type": "Answer", "text": "Die Datei besteht dann die Prüfung, das Problem bleibt aber: In unserer Messung kamen die Bestellnummer im Feld der Leitweg-ID (BT-10), nur im Freitext (BT-22) und als Projektreferenz (BT-11) durch jede offizielle Regel. Die Software des Kunden sucht sie aber in BT-13, und eine Rechnung, die keiner Bestellung zugeordnet werden kann, bleibt oft liegen."}}, {"@type": "Question", "name": "Was ist der Unterschied zwischen Bestellnummer und Auftragsnummer?", "acceptedAnswer": {"@type": "Answer", "text": "Die Bestellnummer (BT-13) vergibt der Kunde, die Auftragsnummer (BT-14) der Verkäufer, etwa die Nummer seiner Auftragsbestätigung. Beide dürfen nebeneinander stehen. In UBL stehen beide in cac:OrderReference; gibt es nur eine Auftragsnummer, steht in cbc:ID der Platzhalter NA. In CII hat die Auftragsnummer ein eigenes Element, ram:SellerOrderReferencedDocument."}}, {"@type": "Question", "name": "Wie gebe ich die Bestellposition je Rechnungszeile an?", "acceptedAnswer": {"@type": "Answer", "text": "Mit der Referenz auf die Bestellposition (BT-132): in UBL cac:OrderLineReference/cbc:LineID in der Rechnungszeile, in CII ram:BuyerOrderReferencedDocument/ram:LineID in ram:SpecifiedLineTradeAgreement der Zeile. Sie bestand in unserer Messung alle Regeln, auch ohne Bestellnummer im Kopf, obwohl eine Positionsnummer ohne die Bestellung, zu der sie gehört, dem Kunden wenig sagt."}}, {"@type": "Question", "name": "Was bedeutet INV-048?", "acceptedAnswer": {"@type": "Answer", "text": "Dieses Werkzeug hat eine Bestellreferenz gefunden, die leer ist, nur aus einem Platzhalter besteht oder länger als 70 Zeichen ist. Eine leere Bestellnummer bestand in unserer Messung alle offiziellen Regeln; INV-048 meldet sie in UBL und in CII. Füllen Sie das Feld mit der Bestellnummer des Kunden oder lassen Sie es ganz weg."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="leitweg-id-pruefen.html">Leitweg-ID prüfen</a></p>
+<header>
+<h1>Bestellnummer in der E-Rechnung: wohin sie gehört</h1>
+<p class="lede">„Bitte geben Sie unsere Bestellnummer an“ steht in vielen Bestellungen, und ohne sie bleibt die Rechnung in der Buchhaltung des Kunden liegen. In der XRechnung und in ZUGFeRD hat die Bestellnummer ein eigenes Feld, die Bestellreferenz BT-13. Wir haben 13 Schreibweisen gemessen, in UBL und in CII: Nur eine leere Bestellnummer wird gemeldet, und das nur von diesem Werkzeug. Die Bestellnummer im Feld der Leitweg-ID, nur im Freitext oder als Projektreferenz besteht jede offizielle Regel, obwohl die Software des Kunden sie dort nicht sucht.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung mit Bestellnummer erstellen</a></p>
+</header>
+<section>
+<h2>Die drei Bestellfelder der E-Rechnung</h2>
+<ul>
+<li><strong>Bestellreferenz (BT-13):</strong> die Bestellnummer, die der Kunde vergeben hat. UBL: <code>cac:OrderReference/cbc:ID</code>. CII: <code>ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID</code> in <code>ram:ApplicableHeaderTradeAgreement</code>. Eine je Rechnung.</li>
+<li><strong>Auftragsreferenz (BT-14):</strong> die Auftragsnummer des Verkäufers, etwa aus der Auftragsbestätigung. UBL: <code>cbc:SalesOrderID</code> in derselben <code>cac:OrderReference</code>; gibt es keine Bestellnummer, steht in <code>cbc:ID</code> der Platzhalter <code>NA</code>. CII: <code>ram:SellerOrderReferencedDocument</code>.</li>
+<li><strong>Bestellposition (BT-132):</strong> die Positionsnummer der Bestellung je Rechnungszeile. UBL: <code>cac:OrderLineReference/cbc:LineID</code>. CII: <code>ram:BuyerOrderReferencedDocument/ram:LineID</code> in der Zeile.</li>
+</ul>
+<p>Nicht verwechseln mit der <strong>Käuferreferenz (BT-10)</strong>: Sie ist in der XRechnung Pflicht und trägt bei Behörden die Leitweg-ID (<a href="leitweg-id-pruefen.html">Leitweg-ID prüfen</a>). Ein Unternehmen als Kunde nennt dort oft eine Kostenstelle oder einen Ansprechpartner, nicht die Bestellnummer.</p>
+<p class="fine">Quelle: die Feldnamen der EN 16931 und die Feldzuordnung, mit der die Leser dieses Werkzeugs UBL und CII einlesen. Ob ein Kunde die Bestellnummer verlangt, regelt sein Vertrag oder seine Bestellung, nicht das Regelwerk.</p>
+</section>
+<section>
+<h2>Gemessen: welche Schreibweise abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung erzeugt, mit Leitweg-ID <code>04011000-12345-03</code> und Bestellnummer <code>PO-77</code>. Danach wurde jeweils eine Sache an der Datei geändert. Jede Datei lief durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und durch die eigenen Prüfungen dieses Werkzeugs. Die Spalte „offizielle Regeln“ nennt nur, was die eigenen Prüfungen nicht schon melden. UBL und CII ergaben in jeder Zeile dasselbe Ergebnis; die Zeile „nur BT-14, in UBL ohne ID“ gibt es nur in UBL.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Schreibweise</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: Bestellnummer in BT-13</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: ohne Bestellnummer</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: dazu Auftragsnummer des Verkäufers (BT-14)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: nur BT-14, in UBL mit ID „NA“</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: dazu Bestellposition je Zeile (BT-132)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>nur BT-14, in UBL ohne ID</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Bestellnummer leer</td><td>keine Meldung</td><td>abgewiesen: INV-048</td></tr>
+<tr><td>Bestellnummer statt Leitweg-ID in BT-10</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Bestellnummer nur im Freitext (BT-22)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Bestellnummer als Projektreferenz (BT-11)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Bestellposition je Zeile ohne Bestellnummer</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>zwei Bestellnummern in einer Rechnung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Bestellnummer vor der Leitweg-ID (falsche Reihenfolge)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 3. Dezember 2026 mit <code>bestellnummer-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass der Kunde sie seiner Bestellung zuordnen kann. Die XML-Schemaprüfung (XSD), die der Validator der KoSIT vor den Regeln ausführt, lief hier nicht mit.</p>
+<p><strong>Was abgewiesen wird:</strong> nur eine leere Bestellnummer, und nur von diesem Werkzeug (INV-048). Bis zu dieser Messung meldete es sie nur in UBL; in CII las es ein leeres Feld als „keine Bestellnummer“. Das ist behoben.</p>
+<p><strong>Was keine Regel sieht:</strong> die Bestellnummer im falschen Feld. Im Feld der Leitweg-ID, nur im Freitext und als Projektreferenz bestand sie jede Prüfung, ebenso eine Bestellposition je Zeile ohne Bestellnummer im Kopf. Für die Regeln ist BT-13 freiwillig; ob es gefüllt ist, prüft erst der Kunde.</p>
+<p><strong>Was weder die Regeln der KoSIT noch dieses Werkzeug melden:</strong> zwei Bestellnummern in einer Rechnung, eine UBL-Bestellreferenz ohne <code>cbc:ID</code> und eine Bestellreferenz vor der Käuferreferenz. Ob die Schemaprüfung des KoSIT-Validators sie abweist, haben wir hier nicht gemessen. Für den Fall, dass nur eine Auftragsnummer existiert, sieht Peppol BIS 3.0 in UBL den Platzhalter NA als ID vor; dieses Werkzeug liest dann die Auftragsnummer. Bei zwei Bestellnummern las es nur die erste. Wer mehrere Bestellungen abrechnet, schreibt besser je Bestellung eine Rechnung.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Bestellnummer in BT-13, Leitweg-ID in BT-10:</strong> Zwei Felder, zwei Zwecke. Eine Behörde braucht beides, wenn sie mit Bestellnummer bestellt hat.</li>
+<li><strong>Genau so, wie der Kunde sie schreibt:</strong> mit Präfix, Bindestrichen und führenden Nullen. Die Zuordnung beim Kunden vergleicht oft Zeichen für Zeichen.</li>
+<li><strong>Keine Platzhalter:</strong> „-“, „k. A.“ oder „NA“ im Feld der Bestellnummer sind schlechter als kein Feld. Ausnahme: NA in UBL, wenn nur eine Auftragsnummer existiert.</li>
+<li><strong>Eine Bestellung, eine Rechnung:</strong> BT-13 nimmt genau eine Bestellnummer auf.</li>
+<li><strong>Vorlage im Rechnungsprogramm prüfen:</strong> Manche Programme drucken die Bestellnummer nur in den Kopftext. Eine Testrechnung durch die Prüfung schicken und im <a href="xrechnung-anzeigen.html">XRechnung-Viewer</a> nachsehen, ob „Bestellnummer“ gefüllt ist.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, Pflichtfelder wie Leitweg-ID und Bestellnummer vor dem Versand prüft und die Datei danach erneut prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wo steht die Bestellnummer in einer XRechnung?</h3>
+<p>In der Bestellreferenz BT-13: in UBL in cac:OrderReference/cbc:ID, in CII in ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID innerhalb von ram:ApplicableHeaderTradeAgreement. Die Leitweg-ID gehört nicht dorthin, sondern in die Käuferreferenz BT-10.</p>
+<h3>Ist die Bestellnummer in der XRechnung Pflicht?</h3>
+<p>Nach den Regeln der XRechnung nicht: Unsere Beispielrechnung ohne Bestellnummer bestand alle offiziellen Regeln und alle Prüfungen dieses Werkzeugs. Pflicht ist die Käuferreferenz BT-10, bei öffentlichen Auftraggebern die Leitweg-ID. Verlangt der Kunde die Bestellnummer im Vertrag oder in der Bestellung, braucht seine Buchhaltung sie, um die Rechnung zuzuordnen.</p>
+<h3>Kann ich die Bestellnummer in die Leitweg-ID oder in den Freitext schreiben?</h3>
+<p>Die Datei besteht dann die Prüfung, das Problem bleibt aber: In unserer Messung kamen die Bestellnummer im Feld der Leitweg-ID (BT-10), nur im Freitext (BT-22) und als Projektreferenz (BT-11) durch jede offizielle Regel. Die Software des Kunden sucht sie aber in BT-13, und eine Rechnung, die keiner Bestellung zugeordnet werden kann, bleibt oft liegen.</p>
+<h3>Was ist der Unterschied zwischen Bestellnummer und Auftragsnummer?</h3>
+<p>Die Bestellnummer (BT-13) vergibt der Kunde, die Auftragsnummer (BT-14) der Verkäufer, etwa die Nummer seiner Auftragsbestätigung. Beide dürfen nebeneinander stehen. In UBL stehen beide in cac:OrderReference; gibt es nur eine Auftragsnummer, steht in cbc:ID der Platzhalter NA. In CII hat die Auftragsnummer ein eigenes Element, ram:SellerOrderReferencedDocument.</p>
+<h3>Wie gebe ich die Bestellposition je Rechnungszeile an?</h3>
+<p>Mit der Referenz auf die Bestellposition (BT-132): in UBL cac:OrderLineReference/cbc:LineID in der Rechnungszeile, in CII ram:BuyerOrderReferencedDocument/ram:LineID in ram:SpecifiedLineTradeAgreement der Zeile. Sie bestand in unserer Messung alle Regeln, auch ohne Bestellnummer im Kopf, obwohl eine Positionsnummer ohne die Bestellung, zu der sie gehört, dem Kunden wenig sagt.</p>
+<h3>Was bedeutet INV-048?</h3>
+<p>Dieses Werkzeug hat eine Bestellreferenz gefunden, die leer ist, nur aus einem Platzhalter besteht oder länger als 70 Zeichen ist. Eine leere Bestellnummer bestand in unserer Messung alle offiziellen Regeln; INV-048 meldet sie in UBL und in CII. Füllen Sie das Feld mit der Bestellnummer des Kunden oder lassen Sie es ganz weg.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
