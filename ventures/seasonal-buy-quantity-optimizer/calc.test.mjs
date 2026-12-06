@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseSeasons, parseBreaks, tierCost, fitSeasons, fitRange, drawDemand, evalQty, analyze, allocateBudget, reportCsv, sampleText, sampleBreaks, invNorm, money } from "./calc.mjs";
+import { parseSeasons, parseBreaks, tierCost, fitSeasons, fitRange, drawDemand, evalQty, analyze, allocateBudget, reportCsv, sampleText, sampleBreaks, invNorm, money, backtest } from "./calc.mjs";
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ""} ${a} vs ${b} (tol ${tol})`);
 const tiers1 = (c) => [{ min: 1, cost: c }];
@@ -178,4 +178,41 @@ test("budget allocation: brute force on small curves agrees within the heuristic
 test("budget allocation refuses empty input and a missing budget", () => {
   assert.ok(allocateBudget([], 100).error);
   assert.ok(allocateBudget([{ name: "a", curve: [] }], 0).error);
+});
+
+test("a year in the first column is a label, not the units (quality audit 2026-12-03)", () => {
+  const p = parseSeasons("2022, 520\n2023, 455\n2024, 610*\nSpring 2025, 560");
+  assert.deepEqual(p.seasons.map((s) => s.units), [520, 455, 610, 560]);
+  assert.deepEqual(p.seasons.map((s) => s.label), ["2022", "2023", "2024", "Spring 2025"]);
+  assert.equal(p.seasons[2].censored, true);
+  assert.deepEqual(parseSeasons("520\n455").seasons.map((s) => s.units), [520, 455]);
+});
+
+test("unreadable cost or growth inputs are refused, not turned into n/a results", () => {
+  const base = { mode: "range", range: { low: 100, likely: 200, high: 400 }, tiers: tiers1(8), price: 20, salvage: 2 };
+  for (const k of ["holding", "goodwill", "fixed"]) assert.match(analyze({ ...base, [k]: NaN }).error || "", /must be a number/);
+  assert.match(analyze({ ...base, growth: NaN }).error || "", /Expected change/);
+  assert.ok(!analyze(base).error);
+});
+
+test("the cautious order's CVaR is the mean of the worst 10% of outcomes", () => {
+  const e = { price: 10, salvage: 0, holding: 0, goodwill: 0, fixed: 0, tiers: tiers1(4) };
+  const D = Array.from({ length: 20 }, (_, i) => 10 * (i + 1)); // 10..200
+  const r = evalQty(100, D, e);
+  // worst two outcomes: D=10 -> 100-400 = -300, D=20 -> 200-400 = -200
+  near(r.cvar10, -250, 1e-9);
+});
+
+test("EM with sold-out seasons matches a direct censored maximum-likelihood fit", () => {
+  // Reference values from maximising the censored-normal log-likelihood directly (Python, no shared code).
+  const f = fitSeasons([{ units: 400 }, { units: 500, censored: true }, { units: 450 }, { units: 480, censored: true }, { units: 420 }]);
+  near(f.m, 6.1396, 2e-4);
+  near(f.s, 0.1271, 2e-4);
+});
+
+test("the back-test scores only seasons whose true demand is known (not sold out)", () => {
+  const seasons = parseSeasons(sampleText()).seasons; // Spring 2024 sold out
+  const bt = backtest(seasons, { price: 14, salvage: 3, holding: 0.2, goodwill: 0, fixed: 40, tiers: parseBreaks(sampleBreaks()).tiers });
+  assert.ok(bt && bt.rows.length === seasons.length - 1, String(bt?.rows.length));
+  assert.ok(!bt.rows.some((r) => r.label === "Spring 2024"));
 });

@@ -7,6 +7,7 @@ import {
   type Platform,
 } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { MappedImport } from "../components/mapped-import";
 import { PayoutCheck } from "../components/payout-check";
@@ -590,7 +591,30 @@ export function SalesPage() {
       </div>
       <DirectSaleForm orgId={orgId} stock={stock.data?.items ?? []} />
       <ErrorText error={link.error ?? remove.error} />
-      <div className="card overflow-x-auto">
+      {sales.data && sales.data.items.length === 0 && (
+        <section className="card" data-testid="no-sales">
+          {unlinked ? (
+            <p className="text-sm">Every order is linked to an inventory item.</p>
+          ) : (
+            <>
+              <h2 className="font-medium">No sales yet</h2>
+              <p className="mt-1 text-sm text-stone-600">
+                Orders and refunds appear here once a marketplace report is imported:{" "}
+                <Link
+                  to="/o/$orgId/imports"
+                  params={{ orgId }}
+                  className="text-brand-700 underline"
+                >
+                  import a report
+                </Link>{" "}
+                (eBay, Etsy, Poshmark, Mercari, Depop, Whatnot and more), or add a direct sale
+                (cash, in person) above.
+              </p>
+            </>
+          )}
+        </section>
+      )}
+      <div className={sales.data?.items.length === 0 ? "hidden" : "card overflow-x-auto"}>
         <table className="table table-stack">
           <thead>
             <tr>
