@@ -8,6 +8,8 @@
 // by WBDG); pass a local copy or let the script fetch it.
 //
 //   node planpdf-real-bench.mjs [path/to/prototype_res_small_house_model.pdf]
+//   node planpdf-real-bench.mjs --compare cap [path]   (each page with the
+//     slab-edge cap on and off: the walls only one side finds, in grid inches)
 //
 // It prints the scale the sheet was sized by, the walls found, the face lines
 // read, how many pairs the face-coverage check dropped and the openings the
@@ -31,6 +33,35 @@ export const SHEETS = [
 
 const inflate = async (/** @type {Uint8Array} */ b) => { try { return inflateSync(b); } catch { return null; } };
 
+const wallKey = (/** @type {{ a: { x: number, y: number }, b: { x: number, y: number } }} */ w) => [w.a.x, w.a.y, w.b.x, w.b.y].map((v) => v.toFixed(1)).join(",");
+const inches = (/** @type {{ a: { x: number, y: number }, b: { x: number, y: number } }} */ w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+
+/**
+ * findWalls with one option switched off and on (`capOverhang`, `swings`,
+ * `cased`): what each side finds that the other does not, per page.
+ * @param {Uint8Array} bytes
+ * @param {"capOverhang" | "swings" | "cased"} opt
+ */
+export async function compare(bytes, opt) {
+  const out = [];
+  for (const s of SHEETS) {
+    const r = await readPlanPdf(bytes, inflate, { pages: [s.page] });
+    const page = r.pages.find(Boolean);
+    const u = planUnderlay(page);
+    if ("error" in u) { out.push({ ...s, error: u.error }); continue; }
+    const on = findWalls(page, u.trace, s.box), off = findWalls(page, u.trace, s.box, { [opt]: false });
+    if ("error" in on) { out.push({ ...s, error: on.error }); continue; }
+    if ("error" in off) { out.push({ ...s, error: off.error }); continue; }
+    const kOn = new Set(on.walls.map(wallKey)), kOff = new Set(off.walls.map(wallKey));
+    const feet = (/** @type {any[]} */ ws) => Math.round(ws.reduce((t, w) => t + inches(w), 0) / 12);
+    out.push({
+      ...s, on: { walls: on.walls.length, feet: feet(on.walls) }, off: { walls: off.walls.length, feet: feet(off.walls) },
+      onlyOn: on.walls.filter((w) => !kOff.has(wallKey(w))), onlyOff: off.walls.filter((w) => !kOn.has(wallKey(w))),
+    });
+  }
+  return out;
+}
+
 /** @param {Uint8Array} bytes */
 export async function measure(bytes) {
   const out = [];
@@ -49,8 +80,19 @@ export async function measure(bytes) {
   return out;
 }
 
+const OPTS = { cap: "capOverhang", swings: "swings", cased: "cased" };
+
 async function main() {
-  const path = process.argv[2];
+  const args = process.argv.slice(2);
+  const ci = args.indexOf("--compare");
+  /** @type {"capOverhang" | "swings" | "cased" | undefined} */
+  let opt;
+  if (ci >= 0) {
+    opt = /** @type {any} */ (OPTS[/** @type {keyof typeof OPTS} */ (args[ci + 1])]);
+    if (!opt) throw new Error(`--compare takes one of ${Object.keys(OPTS).join(", ")}`);
+    args.splice(ci, 2);
+  }
+  const path = args[0];
   /** @type {Uint8Array} */
   let bytes;
   if (path) bytes = new Uint8Array(await readFile(path));
@@ -61,6 +103,15 @@ async function main() {
   }
   const sha = createHash("sha256").update(bytes).digest("hex");
   if (sha !== SHA256) console.log(`note: sha256 ${sha} is not the copy measured on 2026-11-29 (${SHA256}); the counts may differ`);
+  if (opt) {
+    for (const m of await compare(bytes, opt)) {
+      if ("error" in m) { console.log(`page ${m.page} ${m.name}: ${m.error}`); continue; }
+      console.log(`page ${m.page} ${m.name}: ${opt} on ${m.on.walls} walls, ${m.on.feet} ft; off ${m.off.walls} walls, ${m.off.feet} ft; ${m.onlyOn.length} walls only with it on, ${m.onlyOff.length} only with it off`);
+      for (const w of m.onlyOff) console.log(`  off only: ${wallKey(w)} (${Math.round(inches(w))} in)`);
+      for (const w of m.onlyOn) console.log(`  on only:  ${wallKey(w)} (${Math.round(inches(w))} in)`);
+    }
+    return;
+  }
   for (const m of await measure(bytes)) {
     if ("error" in m) { console.log(`page ${m.page} ${m.name}: ${m.error}`); continue; }
     console.log(`page ${m.page} ${m.name}: scale ${m.scale?.label} (${m.scale?.how}); ${m.walls} walls, ${m.feet} ft of centre line; ${m.thin} pairs dropped by the face check; ${m.lines} face lines read, ${m.filled} from fills; openings joined: ${m.door} doors, ${m.window} windows, ${m.cased} cased`);

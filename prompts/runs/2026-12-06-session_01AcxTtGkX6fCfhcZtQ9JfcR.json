@@ -35,6 +35,10 @@
     {
       "file": "portfolio/quality/README.md",
       "issue": "'Don't re-audit what nobody changed' was guidance the sampler did not apply; an audit PR commonly carries its own fixes, so 'any commit since the audit date' would read a fixed-in-PR subject as changed (league-schedule-generator, PR #20088). Fixed in this PR by excluding the audit's own commit."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "slug_dupe/roadmap_claim showed no overlap with PR #21860 ([friction-3]), which bundled the same quality fix under a generic slug; the duplicate surfaced only as a merge conflict."
     }
   ],
   "deviations": [
@@ -55,7 +59,7 @@
     "portfolio/quality/README.md (flagship rotation paragraph)"
   ],
   "goal": null,
-  "notes": "Security queue: 72 queued, all claimed (exit 3). Ideas: none. Route: process/1 (draw 0.97). Backlog: only owner/blocked rows. Fix: quality_audit.py subject_changed/unchanged_flagships; sample deepens the shallow clone to the oldest flagship audit (<=60 days) and skips flagships with no commit since their last audit, the audit's own commit excepted. Replay: round 161's draw would have skipped league-schedule-generator (False at <round 161>^). validate ok; unittest prompts 217 OK; test_quality_audit 29 passed. Backlog ids touched: none.",
+  "notes": "Security queue: 72 queued, all claimed (exit 3). Ideas: none. Route: process/1 (draw 0.97). Backlog: only owner/blocked rows. Fix: quality_audit.py subject_changed/unchanged_flagships; sample deepens the shallow clone to the oldest flagship audit (<=60 days) and skips flagships with no commit since their last audit, the audit's own commit excepted. Replay: round 161's draw would have skipped league-schedule-generator (False at <round 161>^). validate ok; unittest prompts 217 OK; test_quality_audit 29 passed. Backlog ids touched: none. Merge conflict: PR #21860 landed the same skip on main first (via quality_metrics.changes_since). Took main's version and kept only the delta: flagship_unchanged passes the audit's own file (audit_file_for) so a fix carried in the audit PR is not a change; league-schedule-generator at round 161^ reads untouched with it, changed without.",
   "corrections": [],
   "redteam": null,
   "usage": {
