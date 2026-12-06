@@ -74,7 +74,7 @@ Over a decade on our one step, with the same code, about two decades in three ho
 
 And there is the rest of Dolgellau. If the town had a dozen steps as busy as ours, the chapel steps and the hotel steps and the steps down to the Marian, the same code says that in any one year about three in four of those years would put three falls in a fortnight on at least one of them. Somewhere in a town, every winter, a step is having a bad fortnight, and whoever keeps its book is writing a note.
 
-There was one more thing, which made it gentler still. The sixty falls in the book are not spread evenly through the year. Thirty-one of them are in November, December, January and February. In those four months the step's rate is more like nine a year than six, and at nine a year even the fortnight chosen in advance comes out at about one in a hundred and seventy, not one in five hundred and eighty. I had used the year's average for a winter month.
+There was one more thing, which made it gentler still. The sixty falls in the book are not spread evenly through the year. Thirty-one of them are in November, December, January and February. In those four months the step's rate is more like nine a year than six, and at that rate even the fortnight chosen in advance comes out at about one in a hundred and seventy, not one in five hundred and eighty. I had used the year's average for a winter month.
 
 I had not done anything forbidden. I had done something ordinary, which is to draw a ring round the place where the arrows landed and then admire the grouping.
 

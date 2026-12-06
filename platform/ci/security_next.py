@@ -39,7 +39,7 @@ no PR merged after the scan names (a fix still waiting for the next scan), is of
 Fixed since the scan: the queue lags main by about an hour, so an alert whose flagged line
 an earlier PR already removed is not offered (`drop_fixed`); it is listed as fixed instead.
 
-The parsing (`parse_queue`, `triaged_numbers`, `pick`, `batch_of`, `line_gone`, `stale_claims`) touches no network and is unit-tested
+The parsing (`parse_queue`, `triaged_numbers`, `pick`, `batch_of`, `line_gone`, `stale_claims`, `log_named`) touches no network and is unit-tested
 in test_security_next.py.
 """
 from __future__ import annotations
@@ -64,6 +64,8 @@ LINE = re.compile(r"^- \[(?P<sev>[a-z]+)\] #(?P<n>\d+) `(?P<rule>[^`]+)` in `(?P
 # "#68–#91", "#68-#91", "#115 to #118": a range; any other "#123" is one alert.
 RANGE = re.compile(r"#(\d+)\s*(?:–|-|to)\s*#(\d+)")
 SINGLE = re.compile(r"#(\d+)\b")
+# The "(#21266)" GitHub appends to a squash-merge subject is the PR, not an alert.
+PR_SUFFIX = re.compile(r"\s*\(#\d+\)\s*$")
 # A triage note also lists what it did *not* check; those numbers are not triaged.
 UNCHECKED = re.compile(r"not checked|unchecked|onward|nobody has read", re.I)
 REPO = "Duncan-Haywood/oss-monorepo"
@@ -203,7 +205,9 @@ def security_prs(now: dt.datetime) -> list[dict]:
     since = (now - dt.timedelta(days=14)).strftime("%Y-%m-%d")
     q = f'repo:{REPO} is:pr "code-scanning alert" updated:>={since}'
     from urllib.parse import quote
-    data = gh_json(f"search/issues?per_page=100&q={quote(q)}")
+    # Newest first: two weeks hold more than 100 such PRs, and best-match order dropped
+    # recent ones from the single page read here.
+    data = gh_json(f"search/issues?per_page=100&sort=updated&order=desc&q={quote(q)}")
     return [{"number": i["number"], "text": f"{i.get('title', '')}\n{i.get('body') or ''}",
              "open": i.get("state") == "open",
              "merged_at": _when((i.get("pull_request") or {}).get("merged_at"))}
@@ -220,11 +224,39 @@ def scanned_time(queue: str) -> dt.datetime | None:
     return claim_time(m[1])
 
 
+def log_named(subjects: str) -> set[int]:
+    """Alert numbers named by security merge subjects in `git log --format=%s` output.
+
+    A squash-merged security PR's subject is its title ("security: fix code-scanning alert
+    #1890 ... + #1891-#1893"), so main's own log says which fixes landed after the scan,
+    with no API call and no search-index lag. On 2026-12-06 #1893 was offered again as a
+    stale claim two minutes after PR #21266 merged its fix: the search returned the first
+    100 of more PRs in best-match order and had not indexed the merge yet.
+    """
+    return {n for line in subjects.splitlines() if "code-scanning alert" in line
+            for n in named_numbers(PR_SUFFIX.sub("", line))}
+
+
+def merged_since_scan(queue: str) -> set[int]:
+    """log_named for main's commits after the scanned one; empty when git cannot tell."""
+    m = re.search(r"Scanned commit: `([0-9a-f]+)`", queue)
+    if not m:
+        return set()
+    r = git("log", "--format=%s", f"{m[1]}..origin/main", check=False)
+    return log_named(r.stdout) if r.returncode == 0 else set()
+
+
 def find_stale(alerts: list[dict], shas: dict[int, str], triaged: set[int],
                queue: str) -> dict[int, str]:
-    """stale_claims for the top claimed, untriaged queued alerts, read from GitHub."""
+    """stale_claims for the top claimed, untriaged queued alerts, read from GitHub.
+
+    A claim whose alert a commit on main names after the scan stays live (`log_named`):
+    that fix is waiting for the next scan, whatever the PR search returns.
+    """
+    landed = merged_since_scan(queue)
     top = [a["number"] for a in alerts
-           if a["number"] in shas and a["number"] not in triaged][:STALE_CHECK_MAX]
+           if a["number"] in shas and a["number"] not in triaged
+           and a["number"] not in landed][:STALE_CHECK_MAX]
     if not top:
         return {}
     now = dt.datetime.now(dt.timezone.utc)

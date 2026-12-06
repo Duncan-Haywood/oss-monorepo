@@ -34,7 +34,9 @@
   "errors": [
     "GitHub REST quota for the account was exhausted (0 of 15000) at 03:25 UTC, reset 04:08; the PR could not be opened until then, so the branch was pushed and verified locally first.",
     "roadmap_claim.py --bets exceeded the 120 s foreground timeout; rerun in the background.",
-    "After merging main, changed-ventures went red on pay-app-guides (not this change): PRs #21741 and #21748 both re-landed #21312, leaving a duplicate header link and stale nav blocks. Fixed forward in this PR (node nav.mjs, one line removed; 643 tests pass)."
+    "After merging main, changed-ventures went red on pay-app-guides (not this change): PRs #21741 and #21748 both re-landed #21312, leaving a duplicate header link and stale nav blocks. Fixed forward in this PR (node nav.mjs, one line removed; 643 tests pass).",
+    "A main merge left half-finished (MERGE_HEAD present, index equal to HEAD after a hook blocked a compound command) was later concluded with `git commit --no-edit`, so merge 27acb8429 recorded origin/main as a parent but kept the branch tree, dropping about 200 files of main's changes from the branch. Caught when the next merge showed conflicts in files this run never touched. Fixed by rebuilding the tree from origin/main plus this run's own changes (in a worktree, retested) and committing that as the next merge; no force push.",
+    "While the PR waited, main went red five times on other runs' work (pay-app-guides nav and double re-land of #21312, jobshop-site lint, QuotedPart title length, cmmc inherited-keys, sales-export-to-journal engines). Each was fixed here and main later fixed most of them; only the adsense engine copy remains in this PR."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -49,6 +51,10 @@
     {
       "file": "prompt.md",
       "issue": "Nothing warns that the GitHub REST quota is shared by about sixteen runs an hour and can be empty at session start; stalled_prs.py plus a few PR reads used up what was left."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "After `git merge` stops (blocked by a hook, or a failed compound command), `git commit --no-edit` happily concludes a merge whose index never received main's changes. A check in land_pr.py open/checks that a merge commit's tree differs from its first parent where main changed files would have caught it."
     }
   ],
   "deviations": [
@@ -70,7 +76,7 @@
     "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Security queue: 89 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1 by weighted draw. Verified with nest unit tests (23 pass), e2e 34-nest-drawing (pass), run_venture_tests --changed (2,612 tests, 0 failed), venture-preflight jobshop-quote clean, risk_review: nothing blocked. Fixed main's red pay-app-guides suite (double re-land of #21312) in the same PR.",
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1 by weighted draw. Verified with nest unit tests (23 pass), e2e 34-nest-drawing (pass), run_venture_tests --changed (2,612 tests, 0 failed), venture-preflight jobshop-quote clean, risk_review: nothing blocked. Fixed main's red pay-app-guides suite (double re-land of #21312) in the same PR. A bad merge (27acb8429) dropped main's changes from the branch; rebuilt from origin/main plus this run's changes before landing.",
   "corrections": [],
   "redteam": null,
   "usage": {
