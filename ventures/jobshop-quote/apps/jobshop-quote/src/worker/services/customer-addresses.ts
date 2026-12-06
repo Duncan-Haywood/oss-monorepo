@@ -4,11 +4,18 @@
 // bill-to) when no address is typed on the slip itself.
 //
 // - Scoped by orgId; the customer is the quote's company, so a quote id from another shop is a 404.
-// - Both fields blank forgets the entry.
+// - Both fields blank forgets the entry. Several ship-to addresses: a blank line between them.
 // - A spelling merged into another customer (`customer_merges`) reads and saves that customer's
 //   address, falling back to one saved under its own spelling before the merge.
 // - Logs carry the org and counts, never the address.
-import { AddressError, type CustomerAddressDto, parseAddressLines } from "@shared/customer-address";
+import {
+  AddressError,
+  type CustomerAddressDto,
+  formatShipTos,
+  parseAddressLines,
+  parseShipTos,
+  readShipTos,
+} from "@shared/customer-address";
 import { customerKey } from "@shared/qbo-customer";
 import { and, eq, inArray } from "drizzle-orm";
 import type { AppContext } from "../context";
@@ -47,10 +54,12 @@ export async function addressFor(
     ? ((await addressRow(ctx, orgId, key)) ??
       (key !== own ? await addressRow(ctx, orgId, own) : undefined))
     : undefined;
+  const shipTos = row ? readShipTos(row.shipTo) : [];
   return {
     company,
     billTo: row ? split(row.billTo) : [],
-    shipTo: row ? split(row.shipTo) : [],
+    shipTo: shipTos[0] ?? [],
+    shipTos,
     updatedAt: row ? row.updatedAt.toISOString() : null,
   };
 }
@@ -113,24 +122,25 @@ export async function saveCustomerAddress(
   if (!own) throw badRequest("Name the customer on the quote first");
   const key = await mergedKey(ctx, orgId, own);
   let billTo: string[];
-  let shipTo: string[];
+  let shipTos: string[][];
   try {
     billTo = parseAddressLines(input.billTo, "bill-to");
-    shipTo = parseAddressLines(input.shipTo, "ship-to");
+    shipTos = parseShipTos(input.shipTo);
   } catch (e) {
     if (e instanceof AddressError) throw badRequest(e.message);
     throw e;
   }
   const where = and(eq(customerAddresses.orgId, orgId), eq(customerAddresses.customerKey, key));
-  if (billTo.length === 0 && shipTo.length === 0) {
+  const shipTo = shipTos[0] ?? [];
+  if (billTo.length === 0 && shipTos.length === 0) {
     await ctx.db.delete(customerAddresses).where(where);
     ctx.logger.info("customer_address.forgotten", { orgId });
-    return { company, billTo, shipTo, updatedAt: null };
+    return { company, billTo, shipTo, shipTos, updatedAt: null };
   }
   const updatedAt = ctx.now();
   const values = {
     billTo: billTo.join("\n"),
-    shipTo: shipTo.join("\n"),
+    shipTo: formatShipTos(shipTos),
     updatedBy: userId,
     updatedAt,
   };
@@ -144,7 +154,7 @@ export async function saveCustomerAddress(
   ctx.logger.info("customer_address.saved", {
     orgId,
     billToLines: billTo.length,
-    shipToLines: shipTo.length,
+    shipTos: shipTos.length,
   });
-  return { company, billTo, shipTo, updatedAt: updatedAt.toISOString() };
+  return { company, billTo, shipTo, shipTos, updatedAt: updatedAt.toISOString() };
 }

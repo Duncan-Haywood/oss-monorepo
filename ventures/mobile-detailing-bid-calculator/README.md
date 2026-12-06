@@ -23,3 +23,13 @@ Everything runs in your browser. Your prices, costs, and job details are never u
 The target user is an independent mobile detailer or two-person crew pricing a one-off job. Generic hourly-rate calculators commonly omit round-trip driving, setup/load-out time, chemical consumption, and card fees, causing underquoted jobs and unpaid travel. The differentiated result is a transparent, detailing-specific quote that shows break-even, target-margin price, and effective hourly contribution side by side.
 
 Acquisition can come from searches such as “mobile detailing price calculator”, “mobile detailer minimum charge”, and “how much should I charge to detail a car”. A later hosted tier could add saved job templates or optional AI explanations using the user's own API key, but the free arithmetic core has zero inference and hosting cost. Risks are limited to users treating estimates as guarantees; the visible disclaimer, explicit assumptions, and wording as a pricing worksheet rather than advice contain that risk.
+
+## Known gaps (quality audit 2026-12-06)
+
+From [`portfolio/quality/audits/2026-12-06-mobile-detailing-bid-calculator.json`](../../portfolio/quality/audits/2026-12-06-mobile-detailing-bid-calculator.json). Since PR #21867 the target quote says when the wage is $0 that it pays nothing for the owner's time; these stay open:
+
+- No vehicle size or condition input (sedan, SUV, truck, pet hair, heavy soil) and no package menu.
+- The card fee is a percentage only, with no fixed per-transaction fee.
+- The $0.67 a mile default is the IRS 2024 standard mileage rate, uncited.
+- A blank cost field becomes $0; negative money shows as "$-20.23".
+- Competitor feature claims on `vs-urable.html` carry no source or date.

@@ -94,6 +94,7 @@ function summary(row: EstimateRow, lines: LineRow[], alts: AlternateRow[]): Esti
     bidDueOn: row.bidDueOn,
     sentOn: row.sentOn,
     decidedOn: row.decidedOn,
+    lastEmailedOn: row.lastEmailedOn,
     status: row.status,
     validDays: row.validDays,
     markupBps: rates.markupBps,
@@ -287,6 +288,27 @@ export async function updateEstimate(
       .set(values)
       .where(and(eq(estimates.id, estimateId), eq(estimates.orgId, orgId)));
   }
+  return getEstimate(ctx, orgId, estimateId);
+}
+
+/**
+ * Records that an email draft to the GC about an open estimate was copied or opened today ("last
+ * emailed"). PayApps sends nothing, so this is the contractor's own step, never proof the GC got it.
+ * Won and lost estimates have no draft (409).
+ */
+export async function recordEstimateEmailed(
+  ctx: AppContext,
+  orgId: string,
+  estimateId: string,
+): Promise<EstimateDetailDto> {
+  const row = await getRow(ctx, orgId, estimateId);
+  if (row.status === "won" || row.status === "lost") {
+    throw conflict("A decided estimate has no email draft");
+  }
+  await ctx.db
+    .update(estimates)
+    .set({ lastEmailedOn: today(ctx) })
+    .where(and(eq(estimates.id, estimateId), eq(estimates.orgId, orgId)));
   return getEstimate(ctx, orgId, estimateId);
 }
 
