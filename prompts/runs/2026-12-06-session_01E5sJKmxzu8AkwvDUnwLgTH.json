@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKmxzu8AkwvDUnwLgTH",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T02:08:53Z",
+  "ended": "2026-12-06T02:12:54Z",
+  "wall_minutes": 4.15,
+  "tokens_in": 2429027,
+  "tokens_out": 12438,
+  "cost_usd": 1.1757,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21733",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/backlog/P131-shared-input-parser.json",
+      "issue": "Its change says 'used by the venture template', but there is no calculator template: ventures are self-contained directories with their own scripts, so a platform module has no consumer without vendoring plus a drift check. The row needs that design (or splitting) before a run can finish it in one PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post: a two-line listing fix to an internal tool and a backlog renumber are not post material (CLAUDE.md asks for consolidated posts, not one per PR).",
+      "did": "Explained the change in the PR body and the docstring instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 101 alerts, all claimed (exit 3). Ideas inbox empty. Backlog ids touched: P128 -> P132 (duplicate id renumbered). Friction: fixed cluster 5 (quality_audit.py stalled round PRs, 29 listed -> 15 + one count line); recorded the 6-session CLAUDE.md merge-outage cluster as fixed by PR #21708 (friction_verdicts.json). main_health: 368/369 pass, 1 skipped. Skipped P131 (see doc_friction) and P130 (prose-only).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "ef9b956d-3cd6-5229-9fbd-8851597b16df",
+    "transcripts": 1,
+    "first": "2026-12-06T02:08:53Z",
+    "last": "2026-12-06T02:13:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 66,
+        "output": 12438,
+        "thinking": 2246,
+        "cache_read": 2372432,
+        "cache_write_5m": 0,
+        "cache_write_1h": 56529,
+        "api_equivalent_usd": 1.1757,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 66,
+      "output": 12438,
+      "thinking": 2246,
+      "cache_read": 2372432,
+      "cache_write_5m": 0,
+      "cache_write_1h": 56529,
+      "api_equivalent_usd": 1.1757,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 36
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.15,
+      "active_minutes": 4.15,
+      "model_minutes": 1.9,
+      "tool_minutes": 2.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 1.2,
+        "calls": 1
+      },
+      "git_pr": {
+        "minutes": 0.62,
+        "calls": 9
+      },
+      "reading": {
+        "minutes": 0.34,
+        "calls": 19
+      },
+      "shell_other": {
+        "minutes": 0.05,
+        "calls": 3
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 1
+      },
+      "testing": {
+        "minutes": 0.01,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 1.2,
+        "calls": 1,
+        "category": "ci_wait"
+      },
+      "sed": {
+        "minutes": 0.21,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "slug_dupe.py stale-round-prs": {
+        "minutes": 0.18,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "mkdir": {
+        "minutes": 0.15,
+        "calls": 1,
+        "category": "reading"
+      },
+      "git checkout": {
+        "minutes": 0.15,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "ls": {
+        "minutes": 0.08,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.05,
+        "calls": 3,
+        "category": "shell_other"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
