@@ -12,6 +12,53 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Florida's Contractor's Final Payment Affidavit drafted from the job (2026-12-02, Crew and up to print,
+  fl-final-payment-affidavit; closes "Florida's contractor's final payment affidavit (§ 713.06(3)(d))"
+  from the claim of lien entry's "Not done"). A Florida contractor (the company with the direct
+  contract with the owner, which is what a small GC or a sub working straight for an owner is) must
+  give the owner this sworn affidavit when final payment comes due, and at least 5 days before suing on
+  its lien; without it "The contractor shall have no lien or right of action against the owner". Under
+  "Notices served (Florida)", beside the claim of lien, "Draft the final payment affidavit" prints the
+  statute's form whole, word for word (`packages/lien-waivers/src/fl-final-affidavit.ts`, snapshot
+  `sources/fl-713-06-3d.txt`, fetched from the Florida Senate's 2026 Statutes): the company as
+  contractor, the job's owner (or the party billed when no owner is saved, and the panel says so),
+  what the sent pay apps leave unpaid plus the retainage held as the final payment, and one line per
+  vendor on the job's subcontracts and purchase orders (each once, case-insensitive). PayApps records
+  what is committed and invoiced to a vendor, not what has been paid, so no amount is guessed: each
+  line waits for the amount still due, a vendor paid in full is deleted, and "None" prints "None.".
+  Lines are read as a name then an amount ("Bay Drywall Inc. $1,200.00", "Sunbelt Supply - 340.50")
+  and printed as "Name: $amount"; a line without an amount is refused, naming it. The notes quote §
+  713.06(3)(d)1, 2 and 5 (each quote checked against the snapshot). Nothing is saved, so no privacy
+  change. Routes `GET .../notices/fl/final-affidavit`, `POST .../notices/fl/final-affidavit.pdf`
+  (`services/payapps/fl-final-affidavit.ts`). Tests: `packages/lien-waivers/test/fl-final-affidavit.test.ts`
+  (the whole form against the snapshot, every quote, the lienor list's parsing and refusals),
+  `test/worker/fl-final-affidavit.test.ts` (prefill with and without an owner and commitments, the
+  plan gate, the unfilled prefill refused, the PDF, None, field errors, tenant isolation); form fields
+  pinned in `test/fixtures/form-fields.json`. The marketing site and llms.txt say so. Not done: the
+  same affidavit for a progress payment (§ 713.06(3)(c)1, the statute's form is worded for the final
+  one); amounts from bills paid, once PayApps records payments to vendors; who among the vendors served
+  a Notice to Owner (PayApps logs the notices the company serves, not those it receives).
+- Florida's Claim of Lien as recorded, with the 15-day service reminder (2026-12-02, Crew and up, editors save,
+  fl-claim-of-lien-recorded; closes the first "Not done" of fl-claim-of-lien below). The claim's draft
+  ended at printing: once the clerk recorded it nothing kept the day, and nothing reminded the sub that
+  § 713.08(4)(c) wants it "served on the owner ... before recording or within 15 days after recording"
+  (late, it is "voidable to the extent that the failure or delay is shown to have been prejudicial").
+  The claim of lien panel now saves the day recorded, the clerk's reference (official records book and
+  page or instrument number) and the day served on the owner (`projects.fl_lien_recorded_on`,
+  `fl_lien_recording`, `fl_lien_served_on`, migration 0129; `PUT .../notices/fl/claim-of-lien/recorded`,
+  a null day clearing all three, a served day refused without a recorded one) and shows the serve-by
+  day (`flLienServeBy`). Recorded and not served, the cash page and weekly email say to serve it "in N
+  days, by" the 15th day, and after it that the claim was due and is voidable only as far as the delay
+  prejudiced someone (`flLienServeText`, `src/shared/cash-report.ts`); a recorded claim ends the Florida
+  lien deadline's "record by" line, as a filed Texas affidavit does. The job history logs each change
+  (`fl_lien_recorded_set`). Job dates and a public-record reference, no personal data, so no privacy
+  change. Tests: `test/worker/fl-lien-recorded.test.ts` (plan gate, the saved record and serve-by day,
+  the in-window and late wording, the record-by line gone, served stops it, history once per change,
+  input, viewer and tenant gates), `test/unit/fl-claim-of-lien.test.tsx`. The marketing site, llms.txt
+  and the Florida Notice to Owner guide say so. Not done: the claim's one-year life (§ 713.22(1)) and
+  the owner's shortening of it (§ 713.21(4)) from the recorded day, once those sections' text is in
+  `packages/lien-waivers/sources/`; the termination rule of § 713.08(5); Florida's contractor's final
+  payment affidavit (§ 713.06(3)(d), done 2026-12-02, fl-final-payment-affidavit); public jobs (§ 255.05 bond claims).
 - Florida's Claim of Lien drafted from the job (2026-12-01, Crew and up to print, fl-claim-of-lien;
   closes the claim-of-lien half of the Florida Notice to Owner entry's "Not done"). A Florida sub
   that is not paid records a claim of lien within 90 days of its last day (Fla. Stat. § 713.08(5)) and
@@ -40,9 +87,9 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/unit/fl-claim-of-lien.test.tsx`; form fields pinned in `test/fixtures/form-fields.json`. The
   marketing site, llms.txt and the Florida Notice to Owner guide say so. Why: Florida has the second
   most specialty-trade establishments (44,445, bets.md), and the claim of lien is what the Notice to
-  Owner protects. Not done: a record of the claim as recorded (day, book and page) with the 15-day
-  service reminder on the cash page, the termination rule of § 713.08(5), Florida's contractor's
-  final payment affidavit (§ 713.06(3)(d)), and public jobs (§ 255.05 bond claims).
+  Owner protects. Not done: (the claim as recorded with the 15-day service reminder, done 2026-12-02,
+  fl-claim-of-lien-recorded) the termination rule of § 713.08(5), Florida's contractor's
+  final payment affidavit (§ 713.06(3)(d), done 2026-12-02, fl-final-payment-affidavit), and public jobs (§ 255.05 bond claims).
 - The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
   plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
   below). The address and phone saved under Company details reached the G702 and the change order
@@ -3105,6 +3152,33 @@ nothing to copy. No customers yet. Paid plans are dark
   page (it stays on the estimate the job came from), a plan edited in the suite rather than re-chosen,
   and the free edition of the takeoff (`ventures/wall-framing-takeoff`) has no `planlist.mjs`.
 
+- Estimates, part 2, the kept takeoff plan edited in the suite (2026-12-02, every plan;
+  takeoff-plan-edit, the entry above's "Not done: a plan edited in the suite rather than re-chosen",
+  and bet #6's suite step 3 "the plan edited inside the suite"). Why: a change order on a house is
+  usually a wall lengthened, a window added or widened, a door moved or taken out; before this the
+  estimator had to open the takeoff page, load the plan, edit it, save the file and choose it again.
+  "Edit the plan here" (beside "Re-run the takeoff from the kept plan") opens a form of the plan's
+  walls (name, length) and each wall's windows and doors (offset from the wall's start, width,
+  height), with add and remove for openings and walls, the stud spacing and length, and "Edit the
+  plan JSON instead" for anything else. Lengths take feet and inches or inches (the takeoff's own
+  reader). Only moved values are written back, in inches; everything the form does not show (roof,
+  floor, siding, headers, stock, prices) is carried through untouched. A new opening takes the header
+  of the plan's narrowest opening at least as wide (else the widest), since the takeoff refuses an
+  opening without one unless the plan has a header table; a new wall takes the first wall's stud.
+  "Save the edited plan and re-run" runs the takeoff on the edit in the browser first and keeps it
+  (as "<name> (edited).json") only when the takeoff accepts it, so a window past its wall's end is
+  refused with the takeoff's own message and nothing is sent. The re-run goes into the comparison,
+  and a won job's pending change order description ends with the edits in words ("Plan changes: Left
+  wall 24' 0\" to 32' 0\"; Left: window \"Bed 2\" added, 3' 0\" x 4' 0\" at 8' 0\" (2x8 header)"). The
+  editor and the takeoff's length reader load only when opened. Code: `src/client/lib/plan-edit.ts`,
+  `src/client/components/takeoff-plan-editor.tsx`, `revisionDescription`'s `planChanges`.
+  Tests: `test/unit/plan-edit.test.ts` (form read, untouched plan unchanged, only moved values written,
+  header pick, removed wall, refusals by name, the edited plan re-runs to more boards),
+  `test/unit/kept-takeoff-plan-ui.test.tsx` (edit, keep as edited, re-run into the comparison; a bad
+  length and a takeoff-refused window keep nothing), `src/shared/takeoff-revision.test.ts`. Not done:
+  roof, floor and siding fields in the form (the JSON view covers them), a header sized from the span
+  rather than copied, and the editor on the won job's own page.
+
 - Estimates, part 2, a revised takeoff's labor scaled with its material (2026-12-01, every plan, as
   the revised takeoff is; revised-takeoff-labor-scaled): the second Not done of the entry above. A
   "Scale labor with each bid item's material" box on "Compare a revised takeoff" scales each bid
@@ -4401,10 +4475,62 @@ nothing to copy. No customers yet. Paid plans are dark
   `src/shared/sub-documents.test.ts`, `test/worker/sub-documents.test.ts`. Why: a contractor that
   pays a sub needs its TIN for the 1099-NEC and can owe backup withholding without one, and GCs and
   owners ask that lower tiers be licensed; COI-tracking tools small GCs pay for collect the W-9 and
-  license next to the certificate. Not done, if people ask: files kept with each sub document (a
-  signed W-9 needs the same consent tick as the company's own), the subs' W-9 and license gaps in
-  the weekly email, (the 1099-NEC list from the job costs is done, year-end 1099 list below), and a sourced guide section (irs.gov
+  license next to the certificate. Not done, if people ask: files kept with each sub document (done
+  2026-12-06, "files per record" entry below), the subs' W-9 and license gaps in
+  the weekly email (done 2026-12-06, next entry), (the 1099-NEC list from the job costs is done, year-end 1099 list below), and a sourced guide section (irs.gov
   was unreachable from the session).
+- Subcontractors' W-9s and licenses in the weekly email (2026-12-06, every plan,
+  subcontractor-compliance-documents-weekly-email): the "weekly email" Not done of the entry above.
+  The "money to chase" email gains "Subs' W-9s and licenses to chase": one line a lower-tier sub
+  on an open job with no W-9 on file or a license (or other dated paper) expired or expiring within
+  30 days ("Ace Drywall, Inc.: no W-9 on file; CA contractor's license (C-9) expired 2026-11-20
+  (Mesa Clinic, Oak Ave)."), missing first, then expired, then expiring, at most four phrases a sub
+  and the sub's open jobs once, capped at 10 subs with the rest counted, a summary line ("2 subs, 1
+  with no W-9 on file and 1 with a license expired") and a link to `/sub-insurance#sub-documents`;
+  the Cash page's preview counts them. An expired or expiring license sends the email on its own;
+  a missing W-9 is listed (and sends it) only once the company keeps any sub document (archived
+  included), the certificates' rule, so a company that keeps W-9s elsewhere is not told about every
+  sub weekly. The sample job is left out. Also fixed: a license named for a city or county ("Mesa
+  business license") was lowered to "mesa business license" mid-sentence in the gap message, the
+  payment warning and the request email; only the kind's own label is lowered now. Rules
+  `subDocumentsToChase`, `subDocumentsToChaseText` in `src/shared/sub-documents.ts` and
+  `subDocuments`, `MAX_DIGEST_SUB_DOCUMENTS` in `src/shared/cash-digest.ts`; inputs
+  `companySubDocumentInputs` in `services/sub-documents.ts`. No new data, so no privacy policy
+  change. Marketing site's licenses module and llms.txt updated (catalogue re-exported). Tests:
+  `src/shared/cash-digest.test.ts` ("cashDigest subs' W-9s and licenses": sends alone, quiet when
+  current, missing only with a document on file, independent of certificates, order and cap),
+  `src/shared/sub-documents.test.ts` (grouping, phrase cap, "today"), `test/worker/digest.test.ts`
+  (mailed and escaped; a company with subcontracts and no sub documents gets nothing),
+  `test/unit/cash-page.test.tsx` (preview). Why: the weekly email is where a contractor sees what
+  to collect before the next payment run, and a missing W-9 found in January (1099-NEC season)
+  is too late to have asked for it cheaply; COI-tracking tools small GCs pay for send the same
+  reminder. Not done, if people ask: an .ics reminder for a sub license's expiry (files kept with
+  each sub document done 2026-12-06, next entry).
+- Subcontractors' W-9s and licenses, files per record (2026-12-06, every plan,
+  subcontractor-compliance-documents-sub-document-files): the "files" Not done of the two entries
+  above. Each record in the subs' "W-9s and licenses" section keeps up to 10 files (the sub's
+  license card or the board's printout, a business license, the signed W-9), through the same files
+  panel as the subs' certificates ("Add the file", then "Files (n)"; every member downloads, editors
+  add and delete). A signed W-9 shows the sub's EIN or SSN, so, as for the company's own W-9, its
+  file is kept only by the contractor's choice: the panel explains and asks for a tick first, and
+  the Worker refuses the upload without `keepTaxId=yes`; the typed record still never holds the
+  number, and a record with files cannot be edited into a W-9 (delete the files or add the W-9 as a
+  new record). Same type allow-list, nosniff attachment downloads and the company's one storage
+  limit (`usedBytes` now counts these files). Deleting the record deletes its objects. `files` on
+  each record in the list and on an edit's answer. Endpoints `GET/POST
+  /api/orgs/:orgId/sub-documents/:id/attachments`, `GET/DELETE .../attachments/:fileId`; service
+  `services/sub-document-files.ts`, table `sub_document_files` (migration 0130; in the company
+  export by its `org_id`), keys under `orgs/{orgId}/sub-documents/{documentId}/`; rule
+  `subDocumentFileProblem` in `src/shared/sub-documents.ts`. Privacy policy version 2026-12-06.1
+  names the files. Marketing site's licenses module, the SEO summary and llms.txt updated
+  (catalogue re-exported). Why: a typed record says what a paper claims; the GC's prequalification,
+  the 1099 preparer and the premium auditor ask for the paper itself, and the COI-tracking tools
+  small GCs pay for keep the W-9 and license file next to the certificate. Test:
+  `test/worker/sub-document-files.test.ts` (list, download headers, files on the list and on an
+  edit, W-9 consent and the record still numberless, no edit into a W-9 with files, type and
+  category refusals, the shared storage total, record delete, viewer and editor gates, tenant
+  isolation). Not done, if people ask: offering a sub's files as pay-application backup (the
+  company's own documents do this; GCs ask for the company's papers, rarely its subs').
 - Year-end 1099 list (2026-12-03, every member reads; the costs come from job costing, Crew and up,
   year-end-1099-subs): "Year-end 1099 list" on `/orgs/:orgId/vendors` (Subs and suppliers) sums
   each sub's Subcontract costs for a calendar year across every job, grouped by company on
@@ -4511,6 +4637,20 @@ nothing to copy. No customers yet. Paid plans are dark
   sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
   lists change orders, not their lines; additions less deductions give the same line 2 either way.
 - **Material price escalation front door** (2026-12-01, material-price-escalation): `pay-app-guides/material-price-escalation.html` and `escalation.mjs` work an escalation clause per material (threshold paid on the excess or in full, two-way, cap on increases, markup on a net increase, notice date) and draft the change order request; the approved result goes into PayApps as an ordinary change order line or deduction. Not done: escalation inside the app (a saved clause per job and a monthly index check), if contractors ask.
+- State bond claims, Mississippi (2026-12-05, state-bond-claims-ar-ms-tn, every plan). Miss. Code
+  Ann. § 31-5-51 read in 2024 House Bill 1060 and § 31-5-53 in 2004 House Bill 1581, both reprinted
+  in full on billstatus.ls.state.ms.us (the code itself is only on a commercial host, which refused
+  the proxy); excerpts appended to `ventures/pay-app-guides/sources/state-bond-claims.txt`. A sub's
+  sub or sub's supplier notifies the contractor within 90 days of its last day (§ 31-5-51(3)),
+  everyone sues within one year of their own last day (§ 31-5-53(b)); `remoteTier` quotes
+  § 31-5-51(4)'s list of protected persons, which stops at the sub's sub. Forty-one states and D.C.
+  in `STATE_BOND_RULES`; test in `src/shared/state-bond.test.ts` (worked dates, first tier, remote
+  note); the hub table, its FAQ, the new state page, llms.txt, llms-answers, the construction page
+  and the customer post gain the row. Not done: Tennessee (T.C.A. §§ 12-4-201 to -206) and Arkansas
+  (Ark. Code §§ 22-9-401 to -405, amended 2021): neither legislature prints its code and Justia,
+  FindLaw, Casetext and Lexis refused or rate-limited the proxy, so not written from summaries. Also
+  open: the 2024 bill's threshold change in § 31-5-51(5) not confirmed as enacted (the notes do not
+  state a threshold).
 
 ## Next (suite, by promise)
 

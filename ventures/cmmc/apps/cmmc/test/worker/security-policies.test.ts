@@ -2,6 +2,7 @@
 // downloads, the SSP section, the plan gate, roles, audit and tenant isolation.
 import { addMonths } from "@shared/security-policies";
 import { describe, expect, it } from "vitest";
+import { expectDocx } from "./docx-download";
 import { addToOrg, api, createTestUser, setupTenant } from "./helpers";
 
 type Tenant = Awaited<ReturnType<typeof setupTenant>>;
@@ -134,6 +135,11 @@ describe("security policies", () => {
     const draftMd = await draftFile.text();
     expect(draftMd).toContain("| Status | Draft (not approved) |");
     expect(draftMd).toContain("Phishing drills quarterly.");
+    await expectDocx(
+      await api(path(t, "/policies/AT/download.docx"), { as: t.userId }),
+      "policy-at-v2-draft.docx",
+      ["Draft (not approved)", "Phishing drills quarterly."],
+    );
     const v1 = await api(path(t, "/policies/AT/download?version=1"), { as: t.userId });
     const v1Md = await v1.text();
     expect(v1Md).toContain("| Status | Approved by Test User on");
@@ -206,6 +212,11 @@ describe("security policies", () => {
     expect(md).toContain("# Security policies — Acme Machining");
     expect(md).toContain("\n## Access Control Policy\n");
     expect(md).toContain("Draft maintenance policy.");
+    await expectDocx(
+      await api(path(t, "/policies/export.docx"), { as: t.userId }),
+      "security-policies.docx",
+      ["Security policies — Acme Machining", "Access Control Policy", "Draft maintenance policy."],
+    );
   });
 
   it("is read only without the Level 2 plan, and gates roles", async () => {

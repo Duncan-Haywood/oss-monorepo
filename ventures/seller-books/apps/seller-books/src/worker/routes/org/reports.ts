@@ -23,6 +23,11 @@ import { validate } from "../../lib/validate";
 import { zip } from "../../lib/zip";
 import { requireRole } from "../../middleware/tenant";
 import {
+  deleteCaEstimateSettings,
+  getCaEstimateSettings,
+  putCaEstimateSettings,
+} from "../../services/books/ca-estimate-settings";
+import {
   calendarFeedStatus,
   deleteCalendarFeed,
   resetCalendarFeed,
@@ -42,6 +47,13 @@ import {
   journalCsvRows,
 } from "../../services/books/journal";
 import { ledgerCsvRows } from "../../services/books/ledger";
+import {
+  buildPnlStatement,
+  MAX_STATEMENT_MONTHS,
+  monthsBetween,
+  pnlStatementCsv,
+  pnlStatementPdf,
+} from "../../services/books/pnl-statement";
 import {
   purchaseReceiptZipName,
   yearPurchaseReceipts,
@@ -104,6 +116,53 @@ routes.get("/pnl", validate("query", z.object({ from: isoDate, to: isoDate })), 
   if (from > to) throw badRequest("from must be on or before to");
   return c.json(await pnlReport(c.var.ctx, c.var.tenant.orgId, from, to));
 });
+
+// The same figures as a profit and loss statement by month (services/books/pnl-statement.ts), for a lender, a
+// landlord or a preparer: CSV for a spreadsheet, PDF to send. At most five years of month columns.
+async function pnlStatementFor(c: { var: AppEnv["Variables"] }, from: string, to: string) {
+  if (from > to) throw badRequest("from must be on or before to");
+  if (monthsBetween(from, to).length > MAX_STATEMENT_MONTHS)
+    throw badRequest(
+      `pick a range of at most ${MAX_STATEMENT_MONTHS / 12} years for the statement`,
+    );
+  const [report, name] = await Promise.all([
+    pnlReport(c.var.ctx, c.var.tenant.orgId, from, to),
+    shopName(c),
+  ]);
+  return { statement: buildPnlStatement(report), name };
+}
+
+routes.get(
+  "/pnl-statement.csv",
+  validate("query", z.object({ from: isoDate, to: isoDate })),
+  async (c) => {
+    const { from, to } = c.req.valid("query");
+    const { statement, name } = await pnlStatementFor(c, from, to);
+    return new Response(pnlStatementCsv(statement, name), {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename=${csvCell(`profit-and-loss-${from}-to-${to}.csv`)}`,
+      },
+    });
+  },
+);
+
+routes.get(
+  "/pnl-statement.pdf",
+  validate("query", z.object({ from: isoDate, to: isoDate })),
+  async (c) => {
+    const { from, to } = c.req.valid("query");
+    const { statement, name } = await pnlStatementFor(c, from, to);
+    return new Response(pnlStatementPdf(statement, name), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename=${csvCell(`profit-and-loss-${from}-to-${to}.pdf`)}`,
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+      },
+    });
+  },
+);
 
 routes.get(
   "/stock",
@@ -381,9 +440,8 @@ routes.delete(
 // worksheet deducts up to $5,000 that year and amortizes the rest over 180 months. Dollars in, cents stored.
 const startupCostsBody = z.object({
   total: z.number().min(0).max(100_000_000),
-  began: z
-    .string()
-    .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "began must be a YYYY-MM-DD date"),
+  // isoDate, like every other date field: the old regex let 2026-02-31 through.
+  began: isoDate,
 });
 
 routes.get("/startup-costs", async (c) => {
@@ -446,6 +504,10 @@ const etBody = z.object({
   priorYearAgi: dollarsIn.nullable().optional(),
   /** Qualified business loss carried in (Form 8995 line 3), dollars; null or left out = from the books. */
   qbiLossCarryforward: dollarsIn.min(0).nullable().optional(),
+  /** Self-employed health insurance premiums (Schedule 1 line 17), dollars. */
+  seHealthInsurance: dollarsIn.min(0).default(0),
+  /** The seller's own SEP, SIMPLE or solo 401(k) contributions (Schedule 1 line 16), dollars. */
+  seRetirement: dollarsIn.min(0).default(0),
   /** Dollars paid toward each of the four dates. */
   paid: z.array(dollarsIn.min(0)).max(4).default([]),
 });
@@ -472,6 +534,8 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
     qbiLossCarryforward: carry.cents,
+    seHealthInsurance: cents(q.seHealthInsurance),
+    seRetirement: cents(q.seRetirement),
   });
   return c.json({
     ...est,
@@ -496,6 +560,8 @@ const estimateSettingsBody = z.object({
   priorYearAgi: dollarsIn.nullable().default(null),
   mileageRate: z.number().min(0).max(500).nullable(),
   qbiLossCarryforward: dollarsIn.min(0).nullable().default(null),
+  seHealthInsurance: dollarsIn.min(0).default(0),
+  seRetirement: dollarsIn.min(0).default(0),
   paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
 });
 
@@ -535,6 +601,62 @@ routes.delete(
     const { year } = c.req.valid("param");
     if (!(await deleteEstimateSettings(c.var.ctx, c.var.tenant.orgId, year))) {
       throw notFound("Estimated-tax figures");
+    }
+    return c.json({ ok: true });
+  },
+);
+
+// The California 540-ES figures on the same page (services/books/ca-estimate-settings.ts), saved per tax
+// year for the same owner and admins: last year's California tax and state withholding are the taxpayer's
+// own. The calendar feed reads them to list the 540-ES dates with their amounts.
+const caEstimateSettingsBody = z.object({
+  resident: z.boolean(),
+  caAgi: dollarsIn.nullable(),
+  itemized: dollarsIn.min(0).nullable(),
+  dependents: z.number().int().min(0).max(20),
+  extraPersonal: z.number().int().min(0).max(4),
+  priorYearTax: dollarsIn.min(0).nullable(),
+  priorYearAgi: dollarsIn.nullable(),
+  withholding: dollarsIn.min(0),
+  paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
+});
+
+routes.get(
+  "/estimated-tax/california/:year",
+  requireRole("admin"),
+  validate("param", yearParam),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    return c.json({
+      year,
+      settings: await getCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year),
+    });
+  },
+);
+
+routes.put(
+  "/estimated-tax/california/:year",
+  requireRole("admin"),
+  validate("param", yearParam),
+  validate("json", caEstimateSettingsBody),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    await putCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year, c.req.valid("json"));
+    return c.json({
+      year,
+      settings: await getCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year),
+    });
+  },
+);
+
+routes.delete(
+  "/estimated-tax/california/:year",
+  requireRole("admin"),
+  validate("param", yearParam),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    if (!(await deleteCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year))) {
+      throw notFound("California estimated-tax figures");
     }
     return c.json({ ok: true });
   },
@@ -837,7 +959,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
   const from = `${q.year}-01-01`;
   const to = `${q.year}-12-31`;
   const platformLabel = (p: string) => PLATFORM_LABELS[p as Platform] ?? p;
-  const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows] =
+  const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows, pnl] =
     await Promise.all([
       scheduleCWorksheet(ctx, orgId, q.year, rate, saved(c)),
       yearEndInventory(ctx, orgId, q.year),
@@ -847,7 +969,9 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       shopName(c),
       yearReceipts(ctx, orgId, q.year),
       yearPurchaseReceipts(ctx, orgId, q.year),
+      pnlReport(ctx, orgId, from, to),
     ]);
+  const statement = buildPnlStatement(pnl);
   // Read one at a time: a shop's receipts are capped (SHOP_RECEIPT_LIMIT_BYTES), so they fit in memory.
   const receiptFiles: { name: string; data: Uint8Array }[] = [];
   for (const r of receiptRows) {
@@ -895,6 +1019,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       line9Cents: log.line9Cents,
       expenses: expenses.count,
       expensesCents: expenses.totalCents,
+      pnlNetProfitCents: pnl.total.netProfitCents,
     },
     receipts: {
       files: receiptRows.length,
@@ -916,6 +1041,8 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       data: scheduleCPdf({ worksheet: ws, shopName: name, mileageRate: rate }),
     },
     { name: files.ledger, data: csv.ledger },
+    { name: files.pnl, data: pnlStatementCsv(statement, name) },
+    { name: files.pnlPdf, data: pnlStatementPdf(statement, name) },
     { name: files.inventory, data: csv.inventory },
     { name: files.mileage, data: csv.mileage },
     { name: files.expenses, data: csv.expenses },

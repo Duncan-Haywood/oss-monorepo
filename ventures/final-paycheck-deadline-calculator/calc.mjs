@@ -207,7 +207,7 @@ export const STATE_RULES = {
   HI: {
     name: "Hawaii",
     citation: "Haw. Rev. Stat. § 388-3",
-    involuntary: { type: "business_days", days: 1, note: "at discharge, or the next working day if immediate payment is impossible" },
+    involuntary: { type: "same_day", note: "at the time of discharge; the next working day only if conditions make immediate payment impossible" },
     voluntaryNoticeGiven: { type: "same_day" },
     voluntaryNoNotice: { type: "next_payday" },
     notice: {

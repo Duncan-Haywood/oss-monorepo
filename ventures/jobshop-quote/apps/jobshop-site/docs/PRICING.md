@@ -19,7 +19,9 @@ from grants:
 - **Support time is in the cost.** Setting up a shop's rate table and fixing misread drawings takes the
   owner's time, so each plan carries an estimated support cost per shop-month.
 
-The **$199/month anchor** is the market's entry price for this job: QuotedPart lists $199/mo per shop.
+The **$199/month anchor** is the market's entry price for this job: QuotedPart's own page lists $399/mo per
+shop, or $199/mo kept for as long as the shop stays if it subscribes by December 31 (read 2026-12-03; an
+earlier Toolradar listing showed only the $199). So $199 matches its early price and is half its list price.
 Broader tools cost more: JobBOSS² about $3,000/yr, ProShop $650–715/mo (sources below). We price the
 entry plan at that anchor and let cost-plus set what it includes.
 
@@ -83,7 +85,7 @@ Aggregator figures; they can disagree with vendors. Re-check before quoting them
 
 | Product | Price | Source |
 | --- | --- | --- |
-| QuotedPart | $199/mo per shop | [Toolradar](https://toolradar.com/tools/quotedpart) |
+| QuotedPart | $399/mo per shop, or $199/mo locked in by December 31 (read 2026-12-03) | [QuotedPart's home page](https://quotedpart.com/) |
 | JobBOSS² | about $3,000/yr | [SoftwareConnect](https://softwareconnect.com/manufacturing-estimating-quoting) |
 | ProShop | $650–715/mo | [G2](https://www.g2.com/products/proshop/pricing) |
 | Paperless Parts | quote only; raised a $30M Series B | [BusinessWire](https://www.businesswire.com/news/home/20210913005163/en/Paperless-Parts-Announces-30M-Series-B-Funding-Led-by-OpenView-Partners) |
