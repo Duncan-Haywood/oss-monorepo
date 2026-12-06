@@ -8,7 +8,7 @@ function fakeProbes(overrides = {}) {
     { label: 'reflect', requestOrigin: 'https://cors-probe-x.invalid', ok: true, status: 200, headers: {}, error: null },
     { label: 'null-origin', requestOrigin: 'null', ok: true, status: 200, headers: {}, error: null },
     { label: 'prefix-match', requestOrigin: 'https://api.example.com.attacker.invalid', ok: true, status: 200, headers: {}, error: null },
-    { label: 'suffix-match', requestOrigin: 'https://evil-api.example.com', ok: true, status: 200, headers: {}, error: null },
+    { label: 'suffix-match', requestOrigin: 'https://evilexample.com', ok: true, status: 200, headers: {}, error: null },
   ];
   return base.map((p) => (overrides[p.label] ? { ...p, ...overrides[p.label] } : p));
 }
