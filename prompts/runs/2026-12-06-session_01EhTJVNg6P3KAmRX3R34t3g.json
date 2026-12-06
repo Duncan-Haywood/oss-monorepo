@@ -30,7 +30,9 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "git's auto-merge of sitemap.xml put two <loc> in one <url> (durchlaufende-posten + ausfuhrlieferung); caught by run_venture_tests (xrechnung-fehler-page, bledy-ksef-page tests) and fixed"
+    "git's auto-merge of sitemap.xml put two <loc> in one <url> (durchlaufende-posten + ausfuhrlieferung); caught by run_venture_tests (xrechnung-fehler-page, bledy-ksef-page tests) and fixed",
+    "CI red on pro/admin.test.mjs: /epk_/ matched a random account id (acct_nepk_...), a flaky assertion unrelated to the re-land; anchored the key prefix to a token start",
+    "shared GitHub REST budget ran out during the checks wait (reset 10:08 UTC); waited with wait_for.py"
   ],
   "integrity_issues": [],
   "doc_friction": [
