@@ -32,7 +32,8 @@
   "errors": [
     "changed-ventures was red on main: PR #21739 (fireproofing page) and PR #21772 (Mississippi bond page) merged three minutes apart and each left the other's generated output stale (nav.mjs block on the fireproofing page, bond-states.mjs link list on the Mississippi page); regenerated both in this PR, pay-app-guides 643/643.",
     "GitHub REST budget ran out mid-run (15000/15000); the check wait was killed at its limit and rerun after the reset.",
-    "changed-ventures red again on main: PR #21782 (cmmc FOD log) added two unguarded label lookups (FOD_KIND_LABEL[r.kind], FOD_RESULT_LABEL[r.result]) that platform/ci/test_inherited_keys.py rejects; guarded with Object.hasOwn in this PR."
+    "changed-ventures red again on main: PR #21782 (cmmc FOD log) added two unguarded label lookups (FOD_KIND_LABEL[r.kind], FOD_RESULT_LABEL[r.result]) that platform/ci/test_inherited_keys.py rejects; guarded with Object.hasOwn in this PR.",
+    "Both red-on-main fixes (pay-app-guides regen, cmmc hasOwn) landed on main from other runs while this PR waited out two GitHub rate-limit windows; after merging main they drop out of this diff. Another run also added a MAX_PRICE_NOTE_LENGTH boundary test in parallel; kept both (mine adds code/description and the importer limit)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -43,6 +44,10 @@
     {
       "file": ".github/prompts/land-your-work.md",
       "issue": "Two parallel pay-app-guides PRs each passed CI against an older main and merged within minutes, leaving main red on generated pages; a 'merge main and rerun generators right before merge' step for ventures with generated pages would have caught it."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "The shared GitHub REST budget (15000/h) ran out twice in this run; each check wait spent ~30 min idle and about 90 min of the run was lost to rate limits."
     }
   ],
   "deviations": [

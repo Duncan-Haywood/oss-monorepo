@@ -1,0 +1,616 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKjdybzpKjt7qpB1ogr",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T10:17:44Z",
+  "ended": "2026-12-06T10:18:48Z",
+  "wall_minutes": 3.2,
+  "tokens_in": 2859973,
+  "tokens_out": 13083,
+  "cost_usd": 1.3555,
+  "tool_calls": 38,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21826",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First push failed the seller-books lint job: biome wanted the long toEqual arrays in estimate-year.test.ts wrapped; fixed with `biome format --write`.",
+    "changed-ventures went red on platform/ci/test_inherited_keys.py over ventures/cmmc/apps/cmmc/src/shared/fod-log.ts:259/262 (FOD_KIND_LABEL[r.kind] without Object.hasOwn), already red on main from PR #21782; PR #21827 (open) fixes it, so not duplicated here."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "`targets --target <file>` reported 'no test suite guards this file' for a seller-books TS file until `pnpm install --frozen-lockfile` ran; the hint printed above it says so, but the bare 'no suite' line reads like a dead end."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for an automated class-level guard; the escapes here were single-element assertions on returned date lists, which no lint can find without false positives.",
+      "did": "Added full-list tests in the existing suites instead of a new platform/ci check.",
+      "result": "All gap mutants caught on rerun."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': a tests-only red-team PR with no real defect has nothing a customer or reader needs.",
+      "did": "No post; the PR body and this record carry the numbers.",
+      "result": "null"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Seller Books (bet #5): 3 campaigns, 26 mutants, 20 caught (77%), 5 gaps closed by new tests, 1 equivalent. No real defects reproduced in CA 540-ES estimate, stock count sheet, or 1040-ES due-date logic. Guard added: due-date tests pinning IRS's 2022/2023 Emancipation Day shifts.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/ca-estimated-tax.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 529879388,
+        "commit": "3dbe43527",
+        "sites": 167,
+        "baseline_seconds": 0.3,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 30,
+            "col": 27,
+            "operator": "times-to-div",
+            "before": "const D = (n: number) => n * 100;",
+            "after": "const D = (n: number) => n / 100;",
+            "line_text": "const D = (n: number) => n * 100;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 71,
+            "col": 19,
+            "operator": "eq-flip",
+            "before": "f === \"mfj\" || f === \"qss\" ? SCHEDULE_Y : f === \"hoh\" ? SCHEDULE_Z : SCHEDULE_X;",
+            "after": "f === \"mfj\" || f !== \"qss\" ? SCHEDULE_Y : f === \"hoh\" ? SCHEDULE_Z : SCHEDULE_X;",
+            "line_text": "  f === \"mfj\" || f === \"qss\" ? SCHEDULE_Y : f === \"hoh\" ? SCHEDULE_Z : SCHEDULE_X;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 89,
+            "col": 23,
+            "operator": "eq-flip",
+            "before": "f === \"mfj\" || f === \"qss\" ? D(504_411) : f === \"hoh\" ? D(378_310) : D(252_203),",
+            "after": "f === \"mfj\" || f !== \"qss\" ? D(504_411) : f === \"hoh\" ? D(378_310) : D(252_203),",
+            "line_text": "      f === \"mfj\" || f === \"qss\" ? D(504_411) : f === \"hoh\" ? D(378_310) : D(252_203),",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 122,
+            "col": 77,
+            "operator": "minus-to-plus",
+            "before": "return Math.max(0, personal - cut * personalCount) + Math.max(0, dependent - cut * dependents);",
+            "after": "return Math.max(0, personal - cut * personalCount) + Math.max(0, dependent + cut * dependents);",
+            "line_text": "  return Math.max(0, personal - cut * personalCount) + Math.max(0, dependent - cut * dependents);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 136,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "[year + 1, 1, 15],",
+            "after": "[year + 1, 1, 16],",
+            "line_text": "      [year + 1, 1, 15],",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 237,
+            "col": 27,
+            "operator": "and-to-or",
+            "before": "input.itemized != null && input.itemized > std ? Math.round(input.itemized) : null;",
+            "after": "input.itemized != null || input.itemized > std ? Math.round(input.itemized) : null;",
+            "line_text": "    input.itemized != null && input.itemized > std ? Math.round(input.itemized) : null;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 253,
+            "col": 30,
+            "operator": "eq-flip",
+            "before": "const priorAgiLine = filing === \"mfs\" ? D(75_000) : D(150_000);",
+            "after": "const priorAgiLine = filing !== \"mfs\" ? D(75_000) : D(150_000);",
+            "line_text": "  const priorAgiLine = filing === \"mfs\" ? D(75_000) : D(150_000);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 255,
+            "col": 70,
+            "operator": "const-plus-one",
+            "before": "input.priorYearAgi != null && input.priorYearAgi > priorAgiLine ? 110 : 100;",
+            "after": "input.priorYearAgi != null && input.priorYearAgi > priorAgiLine ? 111 : 100;",
+            "line_text": "    input.priorYearAgi != null && input.priorYearAgi > priorAgiLine ? 110 : 100;",
+            "caught": true,
+            "seconds": 0.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 259,
+            "col": 65,
+            "operator": "const-plus-one",
+            "before": ": Math.round((nonNeg(input.priorYearTax) * priorPercent) / 100);",
+            "after": ": Math.round((nonNeg(input.priorYearTax) * priorPercent) / 101);",
+            "line_text": "      : Math.round((nonNeg(input.priorYearTax) * priorPercent) / 100);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/ca-estimated-tax.ts",
+            "line": 285,
+            "col": 28,
+            "operator": "const-plus-one",
+            "before": "paidSoFar += paid[i] ?? 0;",
+            "after": "paidSoFar += paid[i] ?? 1;",
+            "line_text": "    paidSoFar += paid[i] ?? 0;",
+            "caught": false,
+            "seconds": 0.3,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "paid[i] is always a number: `paid` is built by mapping nonNeg over indexes 0-3, so the `?? 0` fallback is unreachable and `?? 1` cannot change a figure."
+          }
+        ]
+      },
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/shared/stock-count.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/stock-count.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 721864283,
+        "commit": "3dbe43527",
+        "sites": 36,
+        "baseline_seconds": 0.3,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/stock-count.ts",
+            "line": 55,
+            "col": 70,
+            "operator": "eq-flip",
+            "before": "const matches = items.filter((i) => i.sku != null && normSku(i.sku) === want);",
+            "after": "const matches = items.filter((i) => i.sku != null && normSku(i.sku) !== want);",
+            "line_text": "  const matches = items.filter((i) => i.sku != null && normSku(i.sku) === want);",
+            "caught": true,
+            "seconds": 0.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/stock-count.ts",
+            "line": 58,
+            "col": 80,
+            "operator": "const-plus-one",
+            "before": "return next ? { kind: \"found\", item: next } : { kind: \"already\", sku: matches[0]?.sku ?? code };",
+            "after": "return next ? { kind: \"found\", item: next } : { kind: \"already\", sku: matches[1]?.sku ?? code };",
+            "line_text": "  return next ? { kind: \"found\", item: next } : { kind: \"already\", sku: matches[0]?.sku ?? code };",
+            "caught": true,
+            "seconds": 0.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/stock-count.ts",
+            "line": 73,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "let foundN = 0;",
+            "after": "let foundN = 1;",
+            "line_text": "  let foundN = 0;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/stock-count.ts",
+            "line": 75,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "let expectedCents = 0;",
+            "after": "let expectedCents = 1;",
+            "line_text": "  let expectedCents = 0;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/stock-count.ts",
+            "line": 85,
+            "col": 59,
+            "operator": "or-to-and",
+            "before": "(a, b) => a.acquiredDate.localeCompare(b.acquiredDate) || a.title.localeCompare(b.title),",
+            "after": "(a, b) => a.acquiredDate.localeCompare(b.acquiredDate) && a.title.localeCompare(b.title),",
+            "line_text": "    (a, b) => a.acquiredDate.localeCompare(b.acquiredDate) || a.title.localeCompare(b.title),",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test had two missing items on one date, or titles out of order across dates; added 'orders missing items by date first, then by title on the same day' to src/shared/stock-count.test.ts."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/stock-count.ts",
+            "line": 162,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "if (idCol < 0 || foundCol < 0) {",
+            "after": "if (idCol < 1 || foundCol < 0) {",
+            "line_text": "  if (idCol < 0 || foundCol < 0) {",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/stock-count.ts",
+            "line": 162,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "if (idCol < 0 || foundCol < 0) {",
+            "after": "if (idCol < 0 || foundCol < 1) {",
+            "line_text": "  if (idCol < 0 || foundCol < 0) {",
+            "caught": true,
+            "seconds": 0.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/stock-count.ts",
+            "line": 171,
+            "col": 19,
+            "operator": "plus-to-minus",
+            "before": "const line = n + 2;",
+            "after": "const line = n - 2;",
+            "line_text": "    const line = n + 2;",
+            "caught": true,
+            "seconds": 0.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/shared/due-dates.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/estimate-year.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 858983370,
+        "commit": "3dbe43527",
+        "sites": 55,
+        "baseline_seconds": 0.3,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/due-dates.ts",
+            "line": 14,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "return d === (ed === 6 ? 15 : ed === 0 ? 17 : 16);",
+            "after": "return d !== (ed === 6 ? 15 : ed === 0 ? 17 : 16);",
+            "line_text": "    return d === (ed === 6 ? 15 : ed === 0 ? 17 : 16);",
+            "caught": false,
+            "seconds": 0.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Only the January due date was pinned; added estimatedDueDates tests for 2026 (all four dates) and IRS's 2022 and 2023 dates (Emancipation Day observed Friday and Monday) to test/unit/estimate-year.test.ts."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/due-dates.ts",
+            "line": 14,
+            "col": 37,
+            "operator": "eq-flip",
+            "before": "return d === (ed === 6 ? 15 : ed === 0 ? 17 : 16);",
+            "after": "return d === (ed === 6 ? 15 : ed !== 0 ? 17 : 16);",
+            "line_text": "    return d === (ed === 6 ? 15 : ed === 0 ? 17 : 16);",
+            "caught": false,
+            "seconds": 0.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Only the January due date was pinned; added estimatedDueDates tests for 2026 (all four dates) and IRS's 2022 and 2023 dates (Emancipation Day observed Friday and Monday) to test/unit/estimate-year.test.ts."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/due-dates.ts",
+            "line": 14,
+            "col": 45,
+            "operator": "const-plus-one",
+            "before": "return d === (ed === 6 ? 15 : ed === 0 ? 17 : 16);",
+            "after": "return d === (ed === 6 ? 15 : ed === 0 ? 18 : 16);",
+            "line_text": "    return d === (ed === 6 ? 15 : ed === 0 ? 17 : 16);",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Only the January due date was pinned; added estimatedDueDates tests for 2026 (all four dates) and IRS's 2022 and 2023 dates (Emancipation Day observed Friday and Monday) to test/unit/estimate-year.test.ts."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/due-dates.ts",
+            "line": 24,
+            "col": 13,
+            "operator": "const-plus-one",
+            "before": "[year, 6, 15],",
+            "after": "[year, 7, 15],",
+            "line_text": "      [year, 6, 15],",
+            "caught": false,
+            "seconds": 0.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Only the January due date was pinned; added estimatedDueDates tests for 2026 (all four dates) and IRS's 2022 and 2023 dates (Emancipation Day observed Friday and Monday) to test/unit/estimate-year.test.ts."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/due-dates.ts",
+            "line": 30,
+            "col": 26,
+            "operator": "eq-flip",
+            "before": "while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6 || dcHoliday(dt))",
+            "after": "while (dt.getUTCDay() !== 0 || dt.getUTCDay() === 6 || dcHoliday(dt))",
+            "line_text": "    while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6 || dcHoliday(dt))",
+            "caught": true,
+            "seconds": 0.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/due-dates.ts",
+            "line": 30,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6 || dcHoliday(dt))",
+            "after": "while (dt.getUTCDay() === 1 || dt.getUTCDay() === 6 || dcHoliday(dt))",
+            "line_text": "    while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6 || dcHoliday(dt))",
+            "caught": true,
+            "seconds": 0.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/due-dates.ts",
+            "line": 30,
+            "col": 54,
+            "operator": "const-plus-one",
+            "before": "while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6 || dcHoliday(dt))",
+            "after": "while (dt.getUTCDay() === 0 || dt.getUTCDay() === 7 || dcHoliday(dt))",
+            "line_text": "    while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6 || dcHoliday(dt))",
+            "caught": true,
+            "seconds": 0.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/due-dates.ts",
+            "line": 44,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "return today <= lastDue ? y - 1 : y;",
+            "after": "return today <= lastDue ? y - 2 : y;",
+            "line_text": "  return today <= lastDue ? y - 1 : y;",
+            "caught": true,
+            "seconds": 0.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": []
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "eae217da-afc8-5232-9629-12a86685483c",
+    "transcripts": 1,
+    "first": "2026-12-06T10:17:44Z",
+    "last": "2026-12-06T10:20:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 38,
+        "input": 74,
+        "output": 13083,
+        "thinking": 4546,
+        "cache_read": 2793034,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66865,
+        "api_equivalent_usd": 1.3555,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 38,
+      "input": 74,
+      "output": 13083,
+      "thinking": 4546,
+      "cache_read": 2793034,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66865,
+      "api_equivalent_usd": 1.3555,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 38,
+    "tools": {
+      "Bash": 38
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.2,
+      "active_minutes": 3.2,
+      "model_minutes": 2.16,
+      "tool_minutes": 1.05,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 0.42,
+        "calls": 6
+      },
+      "reading": {
+        "minutes": 0.38,
+        "calls": 24
+      },
+      "building": {
+        "minutes": 0.08,
+        "calls": 1
+      },
+      "testing": {
+        "minutes": 0.07,
+        "calls": 2
+      },
+      "shell_other": {
+        "minutes": 0.06,
+        "calls": 3
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "sed": {
+        "minutes": 0.21,
+        "calls": 8,
+        "category": "git_pr"
+      },
+      "for": {
+        "minutes": 0.14,
+        "calls": 3,
+        "category": "shell_other"
+      },
+      "roadmap_claim.py seller-books": {
+        "minutes": 0.14,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "redteam.py open": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "reading"
+      },
+      "pnpm": {
+        "minutes": 0.08,
+        "calls": 1,
+        "category": "building"
+      },
+      "redteam.py campaign": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "reading"
+      },
+      "git add": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "testing"
+      },
+      "grep": {
+        "minutes": 0.06,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.05,
+        "calls": 4,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
