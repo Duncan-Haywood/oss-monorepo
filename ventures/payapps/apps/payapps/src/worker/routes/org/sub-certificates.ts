@@ -3,7 +3,11 @@
 // (services/sub-certificates.ts), and the files kept with each (services/sub-certificate-files.ts).
 // Every member reads and downloads; editors add, change, archive and delete.
 import { subCertificateSchema, updateSubCertificateSchema } from "@shared/api/schemas";
-import { ATTACHMENT_CATEGORIES, type AttachmentCategory } from "@shared/attachments";
+import {
+  ATTACHMENT_CATEGORIES,
+  type AttachmentCategory,
+  attachmentDisposition,
+} from "@shared/attachments";
 import { Hono } from "hono";
 import { badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
@@ -91,7 +95,7 @@ routes.get("/:id/attachments/:fileId", async (c) => {
       "Content-Type": row.contentType,
       "Content-Length": String(row.sizeBytes),
       // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
-      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
+      "Content-Disposition": attachmentDisposition(row.fileName),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

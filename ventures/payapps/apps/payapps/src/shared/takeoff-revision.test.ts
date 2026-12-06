@@ -79,6 +79,33 @@ describe("compareTakeoff", () => {
     expect(rev.notes.join(" ")).toContain("labor lines are left as bid");
   });
 
+  it("reports a removed line's unit cost only when the bid has one, and an added line from zero", () => {
+    // Red-team 2026-12-02: the removed line's unit cost and the added line's "before" were unasserted.
+    const twice = [
+      line("Framing", "material", "Stud", 10, "pcs", 4),
+      line("Framing", "material", "Stud", 10, "pcs", 5),
+      line("Framing", "material", "OSB 7/16", 20, "sht", 15),
+    ];
+    const rev = compareTakeoff(
+      twice,
+      [
+        line("Framing", "material", "Header", 2, "pcs", 30),
+        line("Framing", "material", "Joist", 3, "pcs", 0),
+      ],
+      rates,
+    );
+    const by = new Map(rev.changes.map((c) => [c.description, c]));
+    // Two unit costs on the bid: no single price to show.
+    expect(by.get("Stud")).toMatchObject({
+      kind: "removed",
+      beforeMilli: 20000,
+      unitCostMicros: 0,
+    });
+    expect(by.get("OSB 7/16")).toMatchObject({ kind: "removed", unitCostMicros: 15_000_000 });
+    expect(by.get("Header")).toMatchObject({ kind: "added", beforeMilli: 0, afterMilli: 2000 });
+    expect(by.get("Joist")).toMatchObject({ kind: "added", beforeMilli: 0, afterMilli: 3000 });
+  });
+
   it("removes a missing bid item only when asked", () => {
     const revised = [line("Framing", "material", "2x4 8 ft", 100, "pcs", 4)];
     const kept = compareTakeoff(bid, revised, rates);
@@ -229,6 +256,14 @@ describe("compareTakeoff with scaleLabor", () => {
     expect(rev.lines.find((l) => l.description === "Pull permit")?.quantityMilli).toBe(2000);
   });
 
+  it("says nothing about labor left as bid when every bid item with labor has material", () => {
+    // Red-team 2026-12-02: an empty unscaled list printed "Labor left as bid in : ...".
+    const revised = [line("Framing", "material", "2x4 8 ft", 120, "pcs", 4)];
+    const rev = compareTakeoff(bid, revised, rates, { scaleLabor: true });
+    expect(rev.changes.some((c) => c.category === "labor")).toBe(true);
+    expect(rev.notes.join(" ")).not.toContain("Labor left as bid");
+  });
+
   it("leaves labor alone when the bid item's material did not move or the item is not in the file", () => {
     const revised = [line("Siding", "material", "Vinyl siding", 12, "sq", 100)];
     const rev = compareTakeoff(bid, revised, rates, { scaleLabor: true });
@@ -350,6 +385,10 @@ describe("changeOrderItemsFromRevision", () => {
     ]);
     expect(revisionDescription(rev, "EST-0007")).toBe(
       "Revised takeoff against EST-0007: Framing +$120.00; Deck +$50.00",
+    );
+    // a plan edited in the suite says what changed on the house
+    expect(revisionDescription(rev, "EST-0007", ["Left wall 24' 0\" to 32' 0\""])).toBe(
+      "Revised takeoff against EST-0007: Framing +$120.00; Deck +$50.00. Plan changes: Left wall 24' 0\" to 32' 0\"",
     );
   });
 });

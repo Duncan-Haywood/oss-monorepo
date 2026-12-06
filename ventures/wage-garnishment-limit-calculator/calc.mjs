@@ -84,7 +84,7 @@ const field = (v, label, { required = false, min = 0 } = {}) => {
 };
 
 export function normalizeInput(raw = {}) {
-  const period = PERIODS[raw.period] ? raw.period : null;
+  const period = Object.hasOwn(PERIODS, raw.period) ? raw.period : null;
   if (!period) return { error: "Choose how often you are paid." };
   const errors = [];
   const take = (v, label, opts) => { const r = field(v, label, opts); if (r.error) errors.push(r.error); return r.value ?? null; };

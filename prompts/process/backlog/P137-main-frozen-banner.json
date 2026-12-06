@@ -1,0 +1,34 @@
+{
+  "id": "P137",
+  "title": "No tool says main is frozen: runs kept building and re-landing through a 91 h merge drought",
+  "status": "done",
+  "owner": "agent",
+  "effect": 3,
+  "cost": 1,
+  "problem": "From 2026-12-02 03:26 to 2026-12-05 22:29 UTC nothing merged to main: required gates that run main's copy failed on every PR, and only the owner could merge the fix. About 435 PRs opened in that window. roadmap_claim --bets kept offering 'quiet' PRs to re-land, and runs found the cause by reading workflow logs one by one.",
+  "evidence": [
+    "git log origin/main --first-parent --since=2026-11-20 --format=%ct: 2,945 commits, longest gap 91.0 h (from 2026-12-02 03:26), next longest 1.0 h",
+    "GitHub search is:pr created:>=2026-12-02T03:26Z: 435 PRs; 478 open on 2026-12-05 23:15 UTC",
+    "doc_friction in prompts/runs/2026-12-02-session_01AcxTtJatDU99kdtNdLK2Gv.json and 2026-12-05-session_01AcxTtGx8b26GQTfWtysbsG.json: '--bets should warn when main is frozen'",
+    "PR #21275's change was re-landed five times without merging (PR #21593 body)"
+  ],
+  "change": "platform/ci/main_drought.py prints MAIN FROZEN (exit 5) when origin/main's newest commit is over 2 h old, after checking the remote tip so a stale clone does not false-alarm. security_next.py (every run's first command) and roadmap_claim --bets print it first.",
+  "touches": [
+    "platform/ci/main_drought.py",
+    "platform/ci/test_main_drought.py",
+    "platform/ci/security_next.py",
+    "platform/ci/roadmap_claim.py"
+  ],
+  "metric": "on the next merge drought over 2 h: hours until a fix PR is open and the owner notified, and number of re-land PRs opened during the drought",
+  "baseline": "2026-12-02 freeze: 91 h to merge; fix PR #21267 opened within the day but the drought lasted 91 h; PR #21275 re-landed 5 times",
+  "opened": "2026-12-05",
+  "source": "process run 2026-12-05 (critique: run-record doc_friction on roadmap_claim.py)",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21708",
+  "result": null,
+  "history": [
+    {
+      "date": "2026-12-06",
+      "note": "Renumbered from P128: P128 also went to the shallow.lock fetch item (PR #21374), merged in parallel; promptctl validate warned."
+    }
+  ]
+}

@@ -336,5 +336,20 @@ class RedTeam20261122(unittest.TestCase):
         self.assertEqual(dbs.escape_char("# syntax=docker/dockerfile:1\n# escape=`\n"), "`")
 
 
+class LegacyEnvWithEquals(unittest.TestCase):
+    """Quality audit 2026-12-05: `ENV NAME value` whose value holds an `=` was read
+    as the modern pair `value`, so a literal token under a secret name was missed."""
+
+    def test_legacy_value_with_equals_is_one_pair(self):
+        self.assertEqual(dbs.parse_env_pairs("GITHUB_TOKEN ghp_abc=def"), [("GITHUB_TOKEN", "ghp_abc=def")])
+
+    def test_legacy_value_with_equals_is_flagged(self):
+        found = dbs.scan_text("FROM alpine\nENV GITHUB_TOKEN ghp_abc=def\n")
+        self.assertEqual([(f["name"], f["classification"]) for f in found], [("GITHUB_TOKEN", dbs.ENV_SECRET)])
+
+    def test_modern_pairs_unchanged(self):
+        self.assertEqual(dbs.parse_env_pairs('A=1 DB_PASSWORD="x y"'), [("A", "1"), ("DB_PASSWORD", "x y")])
+
+
 if __name__ == "__main__":
     unittest.main()

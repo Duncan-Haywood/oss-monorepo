@@ -26,7 +26,7 @@ const EXPECTED = [
   [[], [], ["BR-Z-10"]],
   [[], [], []],
   [[], ["INV-035"], ["BR-S-05"]],
-  [["buyer.vat_id", "lines", "seller.company_id", "seller.vat_id"], [], ["BR-O-02", "BR-O-05", "BR-O-11", "BR-O-12"]],
+  [["buyer.vat_id", "lines", "seller.company_id", "seller.vat_id"], ["INV-084"], ["BR-O-02", "BR-O-05", "BR-O-11", "BR-O-12"]],
   [[], [], []],
 ];
 const key = (list) => [...new Set(list)].sort().join(",");
@@ -43,6 +43,7 @@ const BUILTIN_CELL = {
   "INV-018,INV-038": "Fehler INV-018, INV-038 (Steuerbetrag passt nicht)",
   "INV-070 (warning)": "Warnung INV-070 (Kategorie AE erwartet)",
   "INV-075": "Fehler INV-075 (Code nicht auf der VATEX-Liste)",
+  "INV-084": "Fehler INV-084 (O neben anderen Kategorien)",
 };
 const link = (id) => `<a href="rules/de/${id.toLowerCase()}.html">${id}</a>`;
 const officialCell = (ids) => (ids.length ? `abgewiesen: ${ids.map(link).join(", ")}` : "keine Meldung");
@@ -112,8 +113,13 @@ test("INV-075: a VATEX-looking code off the EN 16931 list, once per code", () =>
     lines: [{ tax_reason_code: "VATEX-DE-4-14" }, { tax_reason_code: "VATEX-DE-4-14" }],
     tax_breakdown: [{ exemption_reason_code: "vatex-eu-132-1c" }],
   });
-  assert.deepEqual(bad.map((f) => [f.rule, f.path]), [["INV-075", "/lines/0/tax_reason_code"], ["INV-075", "/tax_breakdown/0/exemption_reason_code"]]);
-  assert.match(bad[1].message, /Did you mean VATEX-EU-132-1C\?/);
+  assert.deepEqual(bad.map((f) => [f.rule, f.path, f.severity]), [["INV-075", "/lines/0/tax_reason_code", undefined], ["INV-075", "/tax_breakdown/0/exemption_reason_code", "warning"]]);
+  // BR-CL-22 upper-cases the code, so a listed code in small letters passes the official rules
+  // (differenz-bench.mjs): a warning, not an error. A space inside the code still fails.
+  assert.match(bad[1].message, /only in capitals \(VATEX-EU-132-1C\)/);
+  const spaced = inspectExemptionReasonCodes({ lines: [{ tax_reason_code: "VATEX-EU-132 -1C" }] });
+  assert.equal(spaced[0].severity, undefined);
+  assert.match(spaced[0].message, /Did you mean VATEX-EU-132-1C\?/);
   // A national format's own codes (not VATEX-prefixed) are not judged here.
   assert.deepEqual(inspectExemptionReasonCodes({ lines: [{ tax_reason_code: "N2.2" }], tax_exemption_reason_code: "" }), []);
   assert.equal(inspectExemptionReasonCodes({ tax_exemption_reason_code: " VATEX-XX " }).length, 1);

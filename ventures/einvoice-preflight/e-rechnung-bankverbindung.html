@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bankverbindung in der E-Rechnung: IBAN, BIC, Zahlungsart</title>
+<meta name="description" content="IBAN, BIC und Zahlungsart in der XRechnung: 17 Varianten gemessen. Eine IBAN mit falscher Prüfziffer besteht die offiziellen Regeln mit bloßer Warnung.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-bankverbindung.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Bankverbindung in der E-Rechnung: IBAN, BIC, Zahlungsart">
+<meta property="og:description" content="IBAN, BIC und Zahlungsart in der XRechnung: 17 Varianten gemessen. Eine IBAN mit falscher Prüfziffer besteht die offiziellen Regeln mit bloßer Warnung.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-bankverbindung.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Welche Zahlungsart gehört in eine XRechnung mit Überweisung?", "acceptedAnswer": {"@type": "Answer", "text": "Für eine SEPA-Überweisung der Code 58 in BT-81, dazu die IBAN in BT-84. Der Code 30 (Überweisung) bestand in unserer Messung ebenfalls alle Regeln. Die BIC (BT-86) ist freiwillig: Die Datei ohne BIC bestand alle Regeln."}}, {"@type": "Question", "name": "Was bedeutet der Fehler BR-DE-1?", "acceptedAnswer": {"@type": "Answer", "text": "Der Rechnung fehlen die Zahlungsanweisungen (BG-16) ganz, also mindestens die Zahlungsart. Die XRechnung-Regeln der KoSIT weisen eine solche Datei ab. In unserer Messung meldete dieses Werkzeug denselben Fall schon vorher als XR-003."}}, {"@type": "Question", "name": "Was bedeuten BR-61 und BR-DE-23-a?", "acceptedAnswer": {"@type": "Answer", "text": "Die Zahlungsart ist eine Überweisung (30 oder 58), aber die Bankverbindung fehlt. BR-61 aus der EN 16931 verlangt dann eine Kontokennung (BT-84), BR-DE-23-a aus der XRechnung die Gruppe Überweisung (BG-17). In CII meldete statt BR-61 die Syntaxregel CII-SR-470. Die Lösung ist in allen Fällen dieselbe: die IBAN eintragen."}}, {"@type": "Question", "name": "Wird eine E-Rechnung mit falscher IBAN abgewiesen?", "acceptedAnswer": {"@type": "Answer", "text": "Nach den offiziellen Regeln nicht. Eine IBAN mit falscher Prüfziffer, eine Platzhalter-IBAN, eine zu kurze IBAN und eine bloße Kontonummer ergaben in unserer Messung nur die Warnung BR-DE-19, und eine Warnung ist allein kein Abweisungsgrund. Die Datei kommt also an, und die Zahlung scheitert erst später. Dieses Werkzeug rechnet die Prüfziffer nach und meldet solche IBANs als Fehler (INV-024, INV-025)."}}, {"@type": "Question", "name": "Darf die IBAN Leerzeichen enthalten?", "acceptedAnswer": {"@type": "Answer", "text": "Die IBAN in Vierergruppen mit Leerzeichen bestand in unserer Messung alle Regeln, auch BR-DE-19. Die IBAN in Kleinbuchstaben dagegen ergab die Warnung BR-DE-19. Am sichersten ist die IBAN ohne Leerzeichen in Großbuchstaben, so wie der Ersteller dieses Werkzeugs sie schreibt."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="skonto-e-rechnung.html">Skonto in der E-Rechnung</a></p>
+<header>
+<h1>Bankverbindung in der E-Rechnung: IBAN, BIC und Zahlungsart</h1>
+<p class="lede">Auf der Papierrechnung steht die Bankverbindung im Fuß, und der Kunde tippt sie ab. In der XRechnung steht sie in eigenen Feldern: die Zahlungsart als Code, die IBAN, auf Wunsch die BIC. Wir haben 17 Varianten gemessen, in UBL und in CII. Fehlt die Zahlungsart oder bei einer Überweisung die IBAN, wird die Datei abgewiesen. Eine IBAN mit falscher Prüfziffer dagegen besteht die offiziellen Regeln mit einer bloßen Warnung, und das Geld kommt dann nicht an.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Bankverbindung in Ihrer Rechnung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Wo die Bankverbindung in der XRechnung steht</h2>
+<ul>
+<li><strong>Zahlungsart (BT-81):</strong> ein Code aus der Liste UNTDID 4461, für die SEPA-Überweisung <code>58</code>, für eine Überweisung allgemein <code>30</code>. In UBL <code>cac:PaymentMeans/cbc:PaymentMeansCode</code>, in CII <code>ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode</code>.</li>
+<li><strong>IBAN (BT-84):</strong> in UBL <code>cac:PayeeFinancialAccount/cbc:ID</code>, in CII <code>ram:PayeePartyCreditorFinancialAccount/ram:IBANID</code>. Bei 30 und 58 Pflicht.</li>
+<li><strong>BIC (BT-86):</strong> freiwillig. In UBL <code>cac:FinancialInstitutionBranch/cbc:ID</code>, in CII <code>ram:PayeeSpecifiedCreditorFinancialInstitution/ram:BICID</code>.</li>
+<li><strong>Verwendungszweck (BT-83):</strong> der Text, den der Kunde mit der Zahlung schickt; der Ersteller dieses Werkzeugs setzt dort die Rechnungsnummer ein.</li>
+</ul>
+<p class="fine">Quelle: der Wortlaut der Regeln <a href="rules/de/br-de-1.html">BR-DE-1</a>, <a href="rules/de/br-de-19.html">BR-DE-19</a>, <a href="rules/de/br-de-23-a.html">BR-DE-23-a</a>, <a href="rules/de/br-61.html">BR-61</a> und <a href="rules/de/br-cl-16.html">BR-CL-16</a> in den Prüfregeln, die dieses Werkzeug mitliefert. BR-DE-19 ist dort als Warnung eingestuft: „sollte behoben werden; allein kein Abweisungsgrund“. Die Lastschrift (Code 59) mit Mandat und Gläubiger-ID ist ein eigenes Thema und hier nicht gemessen.</p>
+</section>
+<section>
+<h2>Gemessen: was abgewiesen wird und was durchrutscht</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung erzeugt. In die Zahlungsangaben kam jeweils eine Variante, Zeichen für Zeichen (— heißt: das Feld fehlt). Jede Datei lief durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und durch die zusätzlichen Prüfungen dieses Werkzeugs. Die Spalte „offizielle Regeln“ nennt nur, was die offiziellen Regeln über die Prüfungen dieses Werkzeugs hinaus melden. Wo UBL und CII sich unterscheiden, steht beides da.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Variante</th><th scope="col">Zahlungsart BT-81</th><th scope="col">IBAN BT-84</th><th scope="col">BIC BT-86</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: 58, IBAN, BIC</td><td><code>58</code></td><td><code>DE02120300000000202051</code></td><td><code>BYLADEM1001</code></td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: 58, IBAN ohne BIC</td><td><code>58</code></td><td><code>DE02120300000000202051</code></td><td>—</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: 30 (Überweisung), IBAN</td><td><code>30</code></td><td><code>DE02120300000000202051</code></td><td><code>BYLADEM1001</code></td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>IBAN mit Leerzeichen</td><td><code>58</code></td><td><code>DE02 1203 0000 0000 2020 51</code></td><td><code>BYLADEM1001</code></td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>IBAN in Kleinbuchstaben</td><td><code>58</code></td><td><code>de02120300000000202051</code></td><td><code>BYLADEM1001</code></td><td>Warnung: <a href="rules/de/br-de-19.html">BR-DE-19</a></td><td>keine Meldung</td></tr>
+<tr><td>IBAN, Prüfziffer falsch</td><td><code>58</code></td><td><code>DE03120300000000202051</code></td><td><code>BYLADEM1001</code></td><td>Warnung: <a href="rules/de/br-de-19.html">BR-DE-19</a></td><td>abgewiesen: INV-025</td></tr>
+<tr><td>IBAN eine Stelle zu kurz</td><td><code>58</code></td><td><code>DE0212030000000020205</code></td><td><code>BYLADEM1001</code></td><td>Warnung: <a href="rules/de/br-de-19.html">BR-DE-19</a></td><td>abgewiesen: INV-024</td></tr>
+<tr><td>Kontonummer statt IBAN</td><td><code>58</code></td><td><code>202051</code></td><td><code>BYLADEM1001</code></td><td>Warnung: <a href="rules/de/br-de-19.html">BR-DE-19</a></td><td>abgewiesen: INV-024</td></tr>
+<tr><td>Platzhalter-IBAN</td><td><code>58</code></td><td><code>DE00000000000000000000</code></td><td><code>BYLADEM1001</code></td><td>Warnung: <a href="rules/de/br-de-19.html">BR-DE-19</a></td><td>abgewiesen: INV-025</td></tr>
+<tr><td>58 ohne IBAN</td><td><code>58</code></td><td>—</td><td>—</td><td>UBL abgewiesen: <a href="rules/de/br-61.html">BR-61</a>, <a href="rules/de/br-de-23-a.html">BR-DE-23-a</a>; Warnung: <a href="rules/de/br-de-19.html">BR-DE-19</a>; CII abgewiesen: <a href="rules/de/br-de-23-a.html">BR-DE-23-a</a>, CII-SR-470; Warnung: <a href="rules/de/br-de-19.html">BR-DE-19</a></td><td>abgewiesen: INV-045</td></tr>
+<tr><td>30 ohne IBAN</td><td><code>30</code></td><td>—</td><td>—</td><td>UBL abgewiesen: <a href="rules/de/br-61.html">BR-61</a>, <a href="rules/de/br-de-23-a.html">BR-DE-23-a</a>; CII abgewiesen: <a href="rules/de/br-de-23-a.html">BR-DE-23-a</a>, CII-SR-470</td><td>abgewiesen: INV-045</td></tr>
+<tr><td>BIC falsch (9 Zeichen)</td><td><code>58</code></td><td><code>DE02120300000000202051</code></td><td><code>BYLADEM10</code></td><td>keine Meldung</td><td>abgewiesen: INV-026</td></tr>
+<tr><td>Zahlungsart als Text</td><td><code>Überweisung</code></td><td><code>DE02120300000000202051</code></td><td><code>BYLADEM1001</code></td><td>abgewiesen: <a href="rules/de/br-cl-16.html">BR-CL-16</a></td><td>abgewiesen: INV-044</td></tr>
+<tr><td>Zahlungsart 1 (nicht definiert)</td><td><code>1</code></td><td><code>DE02120300000000202051</code></td><td><code>BYLADEM1001</code></td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Zahlungsart 10 (bar), ohne IBAN</td><td><code>10</code></td><td>—</td><td>—</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Zahlungsart 42 (Bankkonto, nicht SEPA)</td><td><code>42</code></td><td><code>DE02120300000000202051</code></td><td><code>BYLADEM1001</code></td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>keine Zahlungsangaben</td><td>—</td><td>—</td><td>—</td><td>abgewiesen: <a href="rules/de/br-de-1.html">BR-DE-1</a></td><td>abgewiesen: XR-003</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 5. Dezember 2026 mit <code>bankverbindung-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass die Bankverbindung stimmt oder dem Rechnungssteller gehört. Kein Prüfwerkzeug fragt hier bei einer Bank nach.</p>
+<p><strong>Was abgewiesen wird:</strong> eine Rechnung ganz ohne Zahlungsangaben (BR-DE-1), eine Überweisung (30 oder 58) ohne IBAN (BR-DE-23-a, dazu BR-61 in UBL und CII-SR-470 in CII) und eine Zahlungsart, die als Wort statt als Code geschrieben ist (BR-CL-16).</p>
+<p><strong>Was nur eine Warnung ergibt:</strong> eine IBAN mit falscher Prüfziffer, eine Platzhalter-IBAN aus Nullen, eine um eine Stelle zu kurze IBAN und eine alte Kontonummer statt der IBAN. Die offiziellen Regeln melden in allen vier Fällen nur BR-DE-19, und eine Warnung weist die Datei nicht ab. Dieses Werkzeug rechnet Länge und Prüfziffer nach und meldet die vier Fälle als Fehler (INV-024, INV-025).</p>
+<p><strong>Was keine Regel meldet:</strong> die Zahlungsart 1 („nicht definiert“) mit IBAN, die Zahlungsart 42 (Zahlung auf ein Bankkonto) und Barzahlung (10) ohne IBAN. Alle drei sind gültige Codes; ob sie zu dem passen, was Sie mit dem Kunden vereinbart haben, prüft keine Regel.</p>
+<p><strong>Was dieses Werkzeug anders sieht:</strong> Die IBAN in Kleinbuchstaben ergibt in den offiziellen Regeln die Warnung BR-DE-19; dieses Werkzeug liest sie als gültige IBAN und meldet nichts. Eine BIC mit 9 statt 8 oder 11 Zeichen meldet keine offizielle Regel; dieses Werkzeug meldet sie als INV-026. Bis zu dieser Messung galt das nur für UBL-Dateien: In CII-Dateien wurde die BIC nicht gelesen. Das ist jetzt behoben, und die Tabelle zeigt den Stand danach.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Die IBAN einmal im Rechnungsprogramm prüfen:</strong> Ein Zahlendreher in der Vorlage steht in jeder Rechnung, und die offiziellen Regeln lassen ihn mit einer Warnung durch.</li>
+<li><strong>58 für die SEPA-Überweisung:</strong> Wer 58 angibt, braucht eine gültige IBAN; ohne IBAN wird die Datei abgewiesen.</li>
+<li><strong>Die BIC ist freiwillig:</strong> Wenn Sie sie angeben, mit 8 oder 11 Zeichen.</li>
+<li><strong>Skonto gehört in die Zahlungsbedingungen,</strong> nicht in die Bankverbindung, siehe <a href="skonto-e-rechnung.html">Skonto in der E-Rechnung</a>.</li>
+<li><strong>Weitere Fehlermeldungen</strong> der XRechnung, nach Häufigkeit sortiert: <a href="xrechnung-fehler.html">XRechnung-Fehler</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, fehlende Zahlungsangaben nennt und die Datei nach der Korrektur erneut prüft, ist in Entwicklung; welche IBAN die richtige ist, bleibt dort Ihnen überlassen. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Welche Zahlungsart gehört in eine XRechnung mit Überweisung?</h3>
+<p>Für eine SEPA-Überweisung der Code 58 in BT-81, dazu die IBAN in BT-84. Der Code 30 (Überweisung) bestand in unserer Messung ebenfalls alle Regeln. Die BIC (BT-86) ist freiwillig: Die Datei ohne BIC bestand alle Regeln.</p>
+<h3>Was bedeutet der Fehler BR-DE-1?</h3>
+<p>Der Rechnung fehlen die Zahlungsanweisungen (BG-16) ganz, also mindestens die Zahlungsart. Die XRechnung-Regeln der KoSIT weisen eine solche Datei ab. In unserer Messung meldete dieses Werkzeug denselben Fall schon vorher als XR-003.</p>
+<h3>Was bedeuten BR-61 und BR-DE-23-a?</h3>
+<p>Die Zahlungsart ist eine Überweisung (30 oder 58), aber die Bankverbindung fehlt. BR-61 aus der EN 16931 verlangt dann eine Kontokennung (BT-84), BR-DE-23-a aus der XRechnung die Gruppe Überweisung (BG-17). In CII meldete statt BR-61 die Syntaxregel CII-SR-470. Die Lösung ist in allen Fällen dieselbe: die IBAN eintragen.</p>
+<h3>Wird eine E-Rechnung mit falscher IBAN abgewiesen?</h3>
+<p>Nach den offiziellen Regeln nicht. Eine IBAN mit falscher Prüfziffer, eine Platzhalter-IBAN, eine zu kurze IBAN und eine bloße Kontonummer ergaben in unserer Messung nur die Warnung BR-DE-19, und eine Warnung ist allein kein Abweisungsgrund. Die Datei kommt also an, und die Zahlung scheitert erst später. Dieses Werkzeug rechnet die Prüfziffer nach und meldet solche IBANs als Fehler (INV-024, INV-025).</p>
+<h3>Darf die IBAN Leerzeichen enthalten?</h3>
+<p>Die IBAN in Vierergruppen mit Leerzeichen bestand in unserer Messung alle Regeln, auch BR-DE-19. Die IBAN in Kleinbuchstaben dagegen ergab die Warnung BR-DE-19. Am sichersten ist die IBAN ohne Leerzeichen in Großbuchstaben, so wie der Ersteller dieses Werkzeugs sie schreibt.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
