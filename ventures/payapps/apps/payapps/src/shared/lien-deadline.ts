@@ -43,6 +43,11 @@
 
 import { isCalendarDate } from "./calendar-date";
 import { actByOnOrBefore, actByReason } from "./federal-holidays";
+import {
+  isLienDeadlineState,
+  LIEN_DEADLINE_STATES,
+  type LienDeadlineState,
+} from "./lien-deadline-states";
 import { type MillerNoticeRecord, millerNoticeGivenOn } from "./miller-log";
 import {
   MILLER_CITATION,
@@ -65,45 +70,7 @@ export function daysUntil(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 }
 
-export const LIEN_DEADLINE_STATES = [
-  "AK",
-  "AL",
-  "AZ",
-  "CA",
-  "CO",
-  "DC",
-  "DE",
-  "FL",
-  "GA",
-  "ID",
-  "KS",
-  "KY",
-  "MD",
-  "ME",
-  "MI",
-  "MN",
-  "MT",
-  "NC",
-  "ND",
-  "NE",
-  "NV",
-  "NY",
-  "OH",
-  "OR",
-  "PA",
-  "RI",
-  "SC",
-  "SD",
-  "TX",
-  "UT",
-  "VA",
-  "WA",
-  "WY",
-] as const;
-export type LienDeadlineState = (typeof LIEN_DEADLINE_STATES)[number];
-
-export const isLienDeadlineState = (s: string | null | undefined): s is LienDeadlineState =>
-  !!s && (LIEN_DEADLINE_STATES as readonly string[]).includes(s);
+export { isLienDeadlineState, LIEN_DEADLINE_STATES, type LienDeadlineState };
 
 type Rule =
   | { type: "days_after_last"; days: number }

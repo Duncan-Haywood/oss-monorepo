@@ -101,8 +101,9 @@ export function parseMoney(raw: string | undefined | null): number | null {
     s = s.slice(0, -1);
   }
   // Commas only as thousands separators: "12,50" (a comma-decimal cell) or "1,00" used to lose the
-  // comma and import as 100 times the amount (red team 2026-12-05).
-  if (s.includes(",") && !/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s)) throw bad();
+  // comma and import as 100 times the amount (red team 2026-12-05). The first group never starts
+  // with 0: "0,500" (half a unit in a three-decimal export) is not 500.
+  if (s.includes(",") && !/^[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?$/.test(s)) throw bad();
   s = s.replace(/,/g, "");
   if (!/^\d+(\.\d+)?$|^\.\d+$/.test(s)) throw new Error(`Not an amount: ${JSON.stringify(raw)}`);
   const [whole = "0", frac = ""] = s.split(".");

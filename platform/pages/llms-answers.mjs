@@ -78,8 +78,12 @@ export function baseUrl(llms, slug) {
 // Square brackets inside a Markdown link's text would end it early.
 const linkText = (t) => t.replace(/[[\]]/g, (c) => `\\${c}`);
 
+// Says in the file itself that it is generated: a run that edited llms.txt by
+// hand learned it only from the failing test (doc friction, 2026-12-01).
+export const GENERATED_NOTE = '<!-- Generated from each page\'s "Common questions" section by platform/pages/llms-answers.mjs: edit the page, then re-run it. -->';
+
 export function answersSection(pages, base) {
-  const lines = ['## Answers', '', 'The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.', ''];
+  const lines = ['## Answers', '', GENERATED_NOTE, '', 'The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.', ''];
   for (const { file, faq } of pages) {
     const url = `${base}${file === 'index.html' ? '' : file}#faq`;
     for (const { q, a } of faq) lines.push(`- [${linkText(q)}](${url}): ${a}`);
@@ -89,7 +93,7 @@ export function answersSection(pages, base) {
 
 // The questions only, for an llms.txt whose answers live in llms-answers.txt.
 export function questionsSection(pages, base) {
-  const lines = ['## Answers', '', `The questions each page answers in its "Common questions" section, one line per page. The answers, word for word as the pages state them, are in [llms-answers.txt](${base}${ANSWERS_FILE}); each link opens that section of the page, which has the sources.`, ''];
+  const lines = ['## Answers', '', GENERATED_NOTE, '', `The questions each page answers in its "Common questions" section, one line per page. The answers, word for word as the pages state them, are in [llms-answers.txt](${base}${ANSWERS_FILE}); each link opens that section of the page, which has the sources.`, ''];
   for (const { file, faq } of pages) {
     const name = file === 'index.html' ? 'index' : file.replace(/\.html$/, '');
     lines.push(`- [${linkText(name)}](${base}${file === 'index.html' ? '' : file}#faq): ${faq.map(({ q }) => q).join(' ')}`);

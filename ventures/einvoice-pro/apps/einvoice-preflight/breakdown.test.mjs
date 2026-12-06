@@ -173,3 +173,25 @@ test("a 100 % breakdown row is a valid percentage", () => {
 test("a non-object invoice gives no breakdown findings instead of throwing", () => {
   for (const bad of ["invoice", 42, true]) assert.deepEqual(inspectTaxBreakdown(bad), []);
 });
+
+// A line with an unreadable VAT rate is INV-011's to report. The tax total cannot be
+// judged without that rate, so INV-018 must not also fire and advise "Set tax total
+// to 0.00" on an invoice whose 38.00 is right (red team, 2026-12-06).
+test("an unreadable line rate is reported once, not again as INV-018", () => {
+  for (const tax_percent of ["19%", "abc", 150]) {
+    const rules = checkInvoice(invoice({
+      lines: [{ description: "Work", quantity: 2, unit_price: 100, tax_percent, net: 200 }],
+    })).map((f) => f.rule);
+    assert.ok(rules.includes("INV-011"), `${tax_percent}: INV-011`);
+    assert.ok(!rules.includes("INV-018"), `${tax_percent}: no INV-018`);
+  }
+  // The same for a line whose quantity or unit price cannot be read: its net is not
+  // summed, so the net and tax totals are not judged ("Set net total to 0.00").
+  for (const [field, value, rule] of [["quantity", "two", "INV-009"], ["unit_price", "x", "INV-010"], ["unit_price", -100, "INV-010"]]) {
+    const rules = checkInvoice(invoice({
+      lines: [{ description: "Work", quantity: 2, unit_price: 100, tax_percent: 19, net: 200, [field]: value }],
+    })).map((f) => f.rule);
+    assert.ok(rules.includes(rule), `${field}=${value}: ${rule}`);
+    assert.ok(!rules.includes("INV-014") && !rules.includes("INV-018"), `${field}=${value}: ${rules}`);
+  }
+});
