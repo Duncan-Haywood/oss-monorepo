@@ -1,57 +1,61 @@
 // California quarterly estimated tax (Form 540-ES) on the estimated-tax page, from the federal projection
 // the page already has (src/shared/ca-estimated-tax.ts works FTB's worksheet). The California figures
-// (last year's California tax and AGI, withholding, dependents, payments sent) stay in this browser for
-// now: they are not saved to the shop.
+// (last year's California tax and AGI, withholding, dependents, payments sent) are saved to the shop for
+// its owner and admins (`/reports/estimated-tax/california/:year`), like the federal ones, so every device
+// shows them and the calendar feed lists California's dates with their amounts. An editor or viewer keeps
+// them in this browser only. Figures typed before saving existed move to the shop the first time an owner
+// or admin opens that year.
 import { CA_RULES, caEstimate } from "@shared/ca-estimated-tax";
 import type { Filing } from "@shared/estimated-tax";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { usd } from "../lib/api";
+import { api, orgPath, usd } from "../lib/api";
+import {
+  CA_EMPTY,
+  type CaInputs,
+  type CaSaved,
+  caFromSaved,
+  caIsEmpty,
+  caToSaved,
+  countOf,
+} from "../lib/ca-estimate-figures";
 import { num } from "../lib/estimate-figures";
-
-interface CaInputs {
-  on: boolean;
-  caAgi: string;
-  itemized: string;
-  dependents: string;
-  extraPersonal: string;
-  priorYearTax: string;
-  priorYearAgi: string;
-  withholding: string;
-  paid: [string, string, string, string];
-}
-
-const EMPTY: CaInputs = {
-  on: false,
-  caAgi: "",
-  itemized: "",
-  dependents: "",
-  extraPersonal: "",
-  priorYearTax: "",
-  priorYearAgi: "",
-  withholding: "",
-  paid: ["", "", "", ""],
-};
 
 const key = (orgId: string, year: number) => `seller-books:ca-estimate:${orgId}:${year}`;
 
 function load(orgId: string, year: number): CaInputs {
   try {
     const raw = localStorage.getItem(key(orgId, year));
-    if (raw) return { ...EMPTY, ...JSON.parse(raw) };
+    if (raw) return { ...CA_EMPTY, ...JSON.parse(raw) };
   } catch {
     // Private window or blocked storage: start empty.
   }
-  return EMPTY;
+  return CA_EMPTY;
+}
+
+function keep(orgId: string, year: number, inputs: CaInputs) {
+  try {
+    localStorage.setItem(key(orgId, year), JSON.stringify(inputs));
+  } catch {
+    // The page still works; it forgets on reload.
+  }
+}
+
+function forget(orgId: string, year: number) {
+  try {
+    localStorage.removeItem(key(orgId, year));
+  } catch {
+    // Blocked storage: nothing was kept there either.
+  }
 }
 
 const cents = (s: string) => {
   const n = num(s);
   return n == null ? null : Math.round(n * 100);
 };
-const count = (s: string) => {
-  const n = num(s);
-  return n == null ? 0 : Math.max(0, Math.min(20, Math.floor(n)));
-};
+
+type SaveState = "idle" | "saving" | "saved" | "error";
+type Answer = { year: number; settings: CaSaved | null };
 
 export function CaliforniaCard(props: {
   orgId: string;
@@ -60,20 +64,79 @@ export function CaliforniaCard(props: {
   /** The federal projection's AGI in cents; null when there is no projection. */
   federalAgi: number | null;
   asOf: string;
+  /** Owner or admin: the figures are saved to the shop; otherwise they stay in this browser. */
+  savesToShop: boolean;
 }) {
-  const { orgId, year, filing, federalAgi, asOf } = props;
-  const [inputs, setInputs] = useState<CaInputs>(() => load(orgId, year));
-  useEffect(() => setInputs(load(orgId, year)), [orgId, year]);
+  const { orgId, year, filing, federalAgi, asOf, savesToShop } = props;
+  const [inputs, setInputs] = useState<CaInputs>(() =>
+    savesToShop ? CA_EMPTY : load(orgId, year),
+  );
+  const [dirty, setDirty] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const qc = useQueryClient();
+  const path = orgPath(orgId, `/reports/estimated-tax/california/${year}`);
+  const saved = useQuery({
+    queryKey: ["ca-estimate-settings", orgId, year],
+    queryFn: () => api<Answer>(path),
+    enabled: savesToShop,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+
+  // Load the year's figures: the shop's saved ones, else this browser's (saved to the shop once, then
+  // dropped from the browser). Until then nothing typed is saved over them.
+  const loadKey = `${orgId}:${year}:${savesToShop}`;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (loadedKey === loadKey) return;
+    if (!savesToShop) {
+      setInputs(load(orgId, year));
+      setDirty(false);
+      setLoadedKey(loadKey);
+      return;
+    }
+    if (!saved.isSuccess) return;
+    setLoadedKey(loadKey);
+    setSaveState("idle");
+    if (saved.data.settings) {
+      setInputs(caFromSaved(saved.data.settings));
+      setDirty(false);
+      forget(orgId, year);
+      return;
+    }
+    const local = load(orgId, year);
+    setInputs(local);
+    setDirty(!caIsEmpty(local));
+  }, [loadKey, loadedKey, savesToShop, orgId, year, saved.isSuccess, saved.data]);
+  const ready = loadedKey === loadKey;
+
+  // Owner and admins: save to the shop a moment after the last keystroke.
+  useEffect(() => {
+    if (!savesToShop || !dirty || !ready) return;
+    const body = caToSaved(inputs);
+    const t = setTimeout(async () => {
+      setSaveState("saving");
+      try {
+        const res = await api<Answer>(path, { method: "PUT", body });
+        qc.setQueryData(["ca-estimate-settings", orgId, year], res);
+        forget(orgId, year);
+        setSaveState("saved");
+      } catch {
+        setSaveState("error");
+      }
+    }, 700);
+    return () => clearTimeout(t);
+  }, [savesToShop, dirty, ready, inputs, path, orgId, year, qc]);
+
   const set = <K extends keyof CaInputs>(k: K, v: CaInputs[K]) =>
     setInputs((s) => {
       const next = { ...s, [k]: v };
-      try {
-        localStorage.setItem(key(orgId, year), JSON.stringify(next));
-      } catch {
-        // The page still works; it forgets on reload.
-      }
+      if (!savesToShop) keep(orgId, year, next);
       return next;
     });
+  const change = <K extends keyof CaInputs>(k: K, v: CaInputs[K]) => {
+    set(k, v);
+    setDirty(true);
+  };
 
   const onFile = CA_RULES[year] != null;
   const est =
@@ -84,8 +147,8 @@ export function CaliforniaCard(props: {
           federalAgi,
           caAgi: cents(inputs.caAgi),
           itemized: cents(inputs.itemized),
-          dependents: count(inputs.dependents),
-          extraPersonal: count(inputs.extraPersonal),
+          dependents: countOf(inputs.dependents),
+          extraPersonal: countOf(inputs.extraPersonal, 4),
           priorYearTax: cents(inputs.priorYearTax),
           priorYearAgi: cents(inputs.priorYearAgi),
           withholding: cents(inputs.withholding) ?? 0,
@@ -114,7 +177,8 @@ export function CaliforniaCard(props: {
         inputMode="decimal"
         placeholder={placeholder}
         value={inputs[k]}
-        onChange={(ev) => set(k, ev.target.value)}
+        disabled={!ready}
+        onChange={(ev) => change(k, ev.target.value)}
       />
       <span className="block text-xs text-stone-500">{hint}</span>
     </label>
@@ -130,7 +194,8 @@ export function CaliforniaCard(props: {
           <input
             type="checkbox"
             checked={inputs.on}
-            onChange={(ev) => set("on", ev.target.checked)}
+            disabled={!ready}
+            onChange={(ev) => change("on", ev.target.checked)}
           />
           I live in California all year
         </label>
@@ -149,9 +214,19 @@ export function CaliforniaCard(props: {
       {inputs.on && onFile && (
         <>
           <p className="text-xs text-stone-500">
-            California splits the year 30% / 40% / 0% / 30%, not in quarters. These figures stay in
-            this browser.
+            California splits the year 30% / 40% / 0% / 30%, not in quarters.{" "}
+            {savesToShop
+              ? "These figures are saved to the shop for its owner and admins, and the calendar link above lists California's dates with them."
+              : "These figures stay in this browser: only the shop's owner and admins save them to the shop."}
+            {savesToShop && saveState === "saving" && " Saving…"}
+            {savesToShop && saveState === "saved" && " Saved."}
           </p>
+          {saveState === "error" && (
+            <p className="text-sm text-accent-700">
+              Could not save the California figures; they are still on screen. Try again in a
+              moment.
+            </p>
+          )}
           <div className="flex flex-wrap gap-4">
             {field("Last year's California tax", "priorYearTax", "Form 540 lines 48 + 61 + 62")}
             {field(
@@ -212,7 +287,7 @@ export function CaliforniaCard(props: {
                           onChange={(ev) => {
                             const paid = [...inputs.paid] as CaInputs["paid"];
                             paid[i] = ev.target.value;
-                            set("paid", paid);
+                            change("paid", paid);
                           }}
                         />
                       </td>

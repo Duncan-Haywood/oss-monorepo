@@ -23,7 +23,10 @@ reminder email a week before each due date, carrying what is still to pay by the
 sends nothing, and each email has a one-click stop link. The same dates and amounts come as a private calendar link
 (`/api/calendar/<token>.ics`, per owner or admin, shown once, reset or turned off on the page) that Google Calendar,
 Apple Calendar or Outlook subscribes to; each refresh works the amounts out again (`src/shared/estimate-ics.ts`,
-`services/books/estimate-calendar.ts`). Once a due date has passed short, the page also shows the underpayment
+`services/books/estimate-calendar.ts`). A full-year California resident's Form 540-ES figures (last year's California tax
+and AGI, withholding, exemptions, 540-ES payments sent) are saved beside them (`/reports/estimated-tax/california/:year`,
+`services/books/ca-estimate-settings.ts`), and the calendar link then lists California's April, June and January
+dates with their amounts too (September asks for nothing). Once a due date has passed short, the page also shows the underpayment
 penalty so far (Form 2210, Part III: each shortfall at the IRS underpayment rate for each quarter, for the days
 it stays unpaid, later payments applied to the earliest date first, by the regular or the annualized installments,
 whichever is lower) and what 30 more days unpaid would add (`src/shared/penalty-2210.ts`, ported from
