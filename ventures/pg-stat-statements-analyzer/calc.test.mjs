@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseCsv, normalizeRows, analyze, family, statementType, tablesOf, sampleCsv, toCsv, humanMs, humanBytes, QUERY } from "./calc.mjs";
+import { parseCsv, normalizeRows, analyze, family, statementType, tablesOf, sampleCsv, toCsv, humanMs, humanBytes, QUERY, QUERY_TEXT_CHARS } from "./calc.mjs";
 
 const run = (csv) => { const n = normalizeRows(parseCsv(csv)); assert.equal(n.error, null); return analyze(n.statements); };
 const H = "query,calls,total_exec_time,rows,shared_blks_hit,shared_blks_read,temp_blks_written";
@@ -120,4 +120,30 @@ test("humanMs and humanBytes format ranges", () => {
   assert.equal(humanMs(90000), "1.5 min");
   assert.equal(humanMs(7200000), "2.0 h");
   assert.equal(humanBytes(524288000), "500 MB");
+});
+
+test("statements cut at the query's 600 characters are not merged on the cut text alone", () => {
+  const cols = Array.from({ length: 30 }, (_, i) => `"app_order"."column_number_${i}"`).join(", ");
+  const lookup = `SELECT ${cols} FROM "app_order" WHERE "app_order"."id" = $1`;
+  const scan = `SELECT ${cols} FROM "app_order" WHERE "app_order"."status" = $1 ORDER BY "app_order"."created_at"`;
+  assert.equal(lookup.slice(0, QUERY_TEXT_CHARS), scan.slice(0, QUERY_TEXT_CHARS));
+  const q = (s) => `"${s.replace(/"/g, '""')}"`;
+  const csv = (withChars) => [
+    `queryid,query,${withChars ? "query_chars," : ""}calls,total_exec_time,rows`,
+    `1,${q(lookup.slice(0, 600))},${withChars ? lookup.length + "," : ""}3000000,1500000,3000000`,
+    `2,${q(scan.slice(0, 600))},${withChars ? scan.length + "," : ""}500,1000000,500000`,
+  ].join("\n");
+  for (const withChars of [true, false]) {
+    const n = normalizeRows(parseCsv(csv(withChars)));
+    assert.ok(n.statements.every((s) => s.truncated), `truncated, length column: ${withChars}`);
+    const r = analyze(n.statements);
+    assert.equal(r.summary.families, 2);
+    const slow = r.families.find((f) => f.calls === 500);
+    assert.ok(slow.flags.some((x) => x.code === "slow"), "the 2 s scan keeps its own slow flag");
+  }
+  // A text that is not cut still merges with its IN-list variants.
+  const n = normalizeRows(parseCsv(`queryid,query,query_chars,calls,total_exec_time\n1,"select * from t where id in ($1,$2)",35,1,1\n2,"select * from t where id in ($1)",32,1,1`));
+  assert.ok(n.statements.every((s) => !s.truncated));
+  assert.equal(analyze(n.statements).summary.families, 1);
+  assert.match(QUERY, /length\(query\) AS query_chars/);
 });

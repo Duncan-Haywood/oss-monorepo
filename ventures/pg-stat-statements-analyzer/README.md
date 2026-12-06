@@ -24,7 +24,9 @@ to mean a paid monitoring product or an afternoon of sorting a 5,000-row view by
 ## Rules
 
 - **Shapes**: entries differing only in IN-list length, VALUES row count,
-  comments or parameter numbering are merged. Ranked by total execution time.
+  comments or parameter numbering are merged, except that a text cut at the
+  query's 600 characters keeps its own entry (two ORM queries can share the
+  first 600). Ranked by total execution time.
 - **hot** 5%+ of all time. **chatty** SELECT, 1,000+ calls, 10%+ of calls, ≤2 ms,
   ~1 row per call (N+1 suspect). **cold** 100 MB+ read and hit ratio <95%.
   **temp** 10 MB+ written to temp files. **slow** ≥250 ms mean over 10+ calls.

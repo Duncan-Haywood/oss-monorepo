@@ -110,3 +110,30 @@ export function playlist(story, mode = "tl-en", { shadow = false } = {}) {
 export function storiesFor(lang) {
   return STORIES.filter((s) => s.lang === lang);
 }
+
+// Reads a playlist one item at a time. Each play() takes a new run number and
+// stop() retires it, so a loop that is mid-line or mid-pause when the
+// listener presses Stop then Play again ends there instead of reading every
+// line a second time alongside the new run.
+export function createPlayer({ say, wait, show = () => {} }) {
+  let run = 0;
+  let active = 0;
+  return {
+    get playing() { return active !== 0 && active === run; },
+    stop() { run++; active = 0; },
+    async play(items) {
+      const mine = ++run;
+      active = mine;
+      for (const item of items) {
+        if (mine !== run) return false;
+        show(item);
+        await say(item);
+        if (mine !== run) return false;
+        await wait(item.pauseMs);
+      }
+      if (mine !== run) return false;
+      active = 0;
+      return true;
+    },
+  };
+}

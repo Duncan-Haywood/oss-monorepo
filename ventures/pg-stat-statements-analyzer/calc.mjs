@@ -7,6 +7,7 @@
 
 export const QUERY = `SELECT queryid::text AS queryid,
        left(query, 600) AS query,
+       length(query) AS query_chars,
        calls,
        total_exec_time,
        mean_exec_time,
@@ -24,6 +25,7 @@ LIMIT 300;`;
 const ALIASES = {
   id: ["queryid", "query_id"],
   query: ["query", "statement", "query_text"],
+  queryChars: ["query_chars", "query_length"],
   calls: ["calls"],
   total: ["total_exec_time", "total_time"],
   mean: ["mean_exec_time", "mean_time"],
@@ -35,6 +37,12 @@ const ALIASES = {
   tempWritten: ["temp_blks_written"],
   wal: ["wal_bytes"],
 };
+
+// The page's query keeps the first 600 characters. Two statements whose text
+// is cut there can share every character we see (an ORM's 40-column select
+// list) and still differ after the cut, so a cut text is never merged on its
+// text alone: its queryid stays part of the key.
+export const QUERY_TEXT_CHARS = 600;
 
 export function parseCsv(text) {
   const rows = [];
@@ -79,7 +87,8 @@ export function normalizeRows(rows) {
   const statements = [], skipped = [];
   rows.slice(1).forEach((r, i) => {
     const line = r.line ?? i + 2;
-    const query = String(r[col.query] ?? "").trim();
+    const raw = String(r[col.query] ?? "");
+    const query = raw.trim();
     const calls = num(r[col.calls]);
     if (!query) return skipped.push({ line, reason: "empty query text" });
     if (calls === null || calls < 0) return skipped.push({ line, reason: "calls is not a number" });
@@ -88,9 +97,12 @@ export function normalizeRows(rows) {
     if (total === null && mean0 !== null) total = mean0 * calls;
     if (total === null || total < 0) return skipped.push({ line, reason: "no usable execution time" });
     const get = (k) => (col[k] >= 0 ? num(r[col[k]]) : null);
+    const chars = get("queryChars");
     statements.push({
       id: col.id >= 0 ? String(r[col.id] ?? "").trim() : "",
       query, calls, total,
+      // Without a length column, a text of exactly the cut length is taken as cut.
+      truncated: chars !== null ? chars > raw.length : raw.length === QUERY_TEXT_CHARS,
       stddev: get("stddev"),
       rows: get("rows"),
       hit: get("hit"), read: get("read"),
@@ -166,7 +178,7 @@ export function analyze(statements, options = {}) {
   const totalCalls = statements.reduce((a, s) => a + s.calls, 0);
   const map = new Map();
   for (const s of statements) {
-    const key = family(s.query);
+    const key = s.truncated && s.id ? `${family(s.query)} #${s.id}` : family(s.query);
     let f = map.get(key);
     if (!f) map.set(key, (f = { key, sample: stripComments(s.query).replace(/\s+/g, " ").trim(), sampleCalls: -1, variants: 0, calls: 0, total: 0, rows: 0, rowsKnown: true, hit: 0, read: 0, blocksKnown: true, temp: 0, wal: 0, swingNum: 0, swingDen: 0, type: statementType(s.query), tables: tablesOf(s.query) }));
     f.variants++;

@@ -76,7 +76,7 @@
   </footer>
 </main>
 <script type="module">
-  import { LANGS, MODES, playlist, storiesFor, STORIES } from "./stories.mjs";
+  import { LANGS, MODES, playlist, storiesFor, STORIES, createPlayer } from "./stories.mjs";
   import { countUsage, setUsageEnabled, usageAllowed } from "./usage.mjs";
 
   const $ = (id) => document.getElementById(id);
@@ -107,31 +107,31 @@
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  let playing = false;
+  const player = createPlayer({
+    say: (item) => say(item.text, item.lang),
+    wait,
+    show: (item) => {
+      if (item.lang === "en-US") $("lineEn").textContent = item.text;
+      else { $("line").textContent = item.text; $("lineEn").textContent = ""; }
+    },
+  });
   async function play() {
     const story = STORIES.find((s) => s.id === $("story").value);
-    playing = true;
     $("playBtn").textContent = "■ Stop";
     countUsage("story_started");
     let wakeLock = null;
     try { wakeLock = await navigator.wakeLock?.request("screen"); } catch { /* not granted: fine */ }
-    for (const item of playlist(story, $("mode").value, { shadow: $("shadow").checked })) {
-      if (!playing) break;
-      if (item.lang === "en-US") $("lineEn").textContent = item.text;
-      else { $("line").textContent = item.text; $("lineEn").textContent = ""; }
-      await say(item.text, item.lang);
-      await wait(item.pauseMs);
-    }
-    if (playing) countUsage("story_finished");
+    // false when the listener pressed Stop (and maybe Play again) before the end
+    const finished = await player.play(playlist(story, $("mode").value, { shadow: $("shadow").checked }));
     try { wakeLock?.release(); } catch { /* already released */ }
-    stop();
+    if (finished) { countUsage("story_finished"); $("playBtn").textContent = "▶ Play story"; }
   }
   function stop() {
-    playing = false;
+    player.stop();
     if (canSpeak) speechSynthesis.cancel();
     $("playBtn").textContent = "▶ Play story";
   }
-  $("playBtn").addEventListener("click", () => (playing ? stop() : play()));
+  $("playBtn").addEventListener("click", () => (player.playing ? stop() : play()));
 
   function renderToggle() { $("usageToggle").textContent = usageAllowed() ? "Turn off counting" : "Turn on counting"; }
   $("usageToggle").addEventListener("click", () => { setUsageEnabled(!usageAllowed()); renderToggle(); });
