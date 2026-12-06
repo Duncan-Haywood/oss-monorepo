@@ -121,10 +121,14 @@ A seller who drives more than one vehicle (up to five a year) adds the others on
 or imported, names its vehicle (`mileage_trip.vehicle`), each vehicle keeps its own entry and optional name, and
 the worksheet splits the business miles by vehicle, puts the lowest-numbered on the form and lists the rest with
 the same lines as a statement (`partIVStatement`; "IV statement" rows in the CSV, a statement section in the PDF,
-a Vehicle column and each vehicle's miles in the mileage log). Line 9 still counts every vehicle. Where the
-statement is filed (attached to Schedule C, or Form 4562 Part V instead) is in the year's Schedule C instructions,
-which the session that built it could not read, so the app says to check them. A shop with one vehicle sees no
-change.
+a Vehicle column and each vehicle's miles in the mileage log). Line 9 still counts every vehicle. The statement
+is the one the Instructions for Schedule C ask for at line 9 ("attach a statement with the information requested
+in Schedule C, Part IV, for each additional vehicle"; same sentence in the 2024, 2025 and 2026 editions), and the
+page, CSV and PDF quote it. Part IV is only for a seller not required to file Form 4562; when the year's equipment
+makes Form 4562 required (depreciation on equipment placed in service that year, or a section 179 deduction, per
+the line 13 instructions), the worksheet warns that every vehicle goes on Form 4562 Part V instead, and names what
+Part V asks for a vehicle on the standard mileage rate (`form4562Reasons`, `partIVForm4562` on the worksheet).
+Listed property, the third reason, is not detected. A shop with one vehicle sees no change.
 Equipment the seller keeps and uses (a camera, label printer, shelving, a laptop) has its own expense category:
 $2,500 or less an item lands on line 27b under the de minimis safe harbor, with a reminder of the election
 statement the return needs, and anything over it goes through Form 4562: the worksheet works out line 13

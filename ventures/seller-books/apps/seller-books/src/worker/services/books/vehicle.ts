@@ -5,15 +5,62 @@
 //    typed in, or the odometer readings at the start and end of the year give it);
 //  - 45, 46, 47a, 47b: yes or no.
 // The form asks for Part IV only from someone claiming car or truck expenses on line 9 who is not required
-// to file Form 4562. Line labels below follow the 2025 Schedule C; irs.gov could not be read from the
-// session that wrote this (2026-11-29), so re-check the wording against the year's form.
+// to file Form 4562.
 // A worksheet, not a filing and not tax advice.
 //
 // More than one vehicle (up to MAX_VEHICLES): each trip names its vehicle, and each vehicle has its own entry.
 // Part IV has room for one, so the worksheet puts the lowest-numbered vehicle on the form and the others in a
-// statement with the same lines (buildPartIVs). Where that statement goes (attached to Schedule C, or Form
-// 4562 Part V for a seller who files that form) is in the year's Schedule C instructions; this session could
-// not read them (2026-12-06), so the app says to check them rather than naming the place.
+// statement with the same lines (buildPartIVs), attached to the return: the Instructions for Schedule C
+// (2024, 2025 and 2026 editions, line 9, read 2026-12-06) say "If you used more than one vehicle during the
+// year, attach a statement with the information requested in Schedule C, Part IV, for each additional
+// vehicle." The same paragraph sends a seller who is required to file Form 4562 for any other reason to
+// Form 4562 Part V instead of Part IV; Form 4562 is required for depreciation on property placed in service
+// in the year, depreciation on listed property, or a section 179 deduction (line 13 instructions). The
+// worksheet knows the first and last of those from the equipment it depreciates (form4562Reasons) and says
+// so; listed property it cannot tell, since it does not know what each piece of equipment is.
+// Line labels match the 2026 Schedule C (read 2026-12-06).
+
+import type { DepResult } from "./depreciation";
+
+/** The Schedule C instructions' sentence on more than one vehicle, quoted where the statement is shown. */
+export const PART_IV_STATEMENT_RULE =
+  'The Instructions for Schedule C (line 9) say: "If you used more than one vehicle during the year, attach a statement with the information requested in Schedule C, Part IV, for each additional vehicle." A seller who must file Form 4562 for any other reason gives the vehicle information on Form 4562 Part V instead.';
+
+/**
+ * Why Form 4562 is required this year, from the equipment the worksheet depreciates (the Schedule C line 13
+ * instructions: depreciation on property placed in service in the year, or a section 179 deduction). Empty
+ * when neither applies or nothing is depreciated. Listed property (the third reason) is not detected.
+ */
+export function form4562Reasons(dep: DepResult | null | undefined, year: number): string[] {
+  if (!dep) return [];
+  const reasons: string[] = [];
+  const placed = dep.rows.filter(
+    (r) => r.date.startsWith(`${year}-`) && ((r.bonusCents ?? 0) > 0 || (r.macrsCents ?? 0) > 0),
+  );
+  if (placed.length > 0) {
+    reasons.push(
+      `depreciation on ${placed.length === 1 ? "1 piece" : `${placed.length} pieces`} of equipment placed in service in ${year}`,
+    );
+  }
+  if (dep.section179ElectedCents > 0) reasons.push("a section 179 deduction");
+  return reasons;
+}
+
+/**
+ * The warning when this year's books need Form 4562 and car or truck expenses are claimed: Part IV is then
+ * not the place for the vehicle information, Form 4562 Part V is (Schedule C Part IV heading; line 9
+ * instructions). Null when Form 4562 is not required or no business miles are logged.
+ */
+export function partIVForm4562Warning(
+  year: number,
+  reasons: string[],
+  businessMiles: number,
+  vehicles: number,
+): string | null {
+  if (reasons.length === 0 || businessMiles <= 0) return null;
+  const which = vehicles > 1 ? `each of the ${vehicles} vehicles` : "the vehicle";
+  return `Part IV: the books for ${year} claim ${reasons.join(" and ")}, so Form 4562 is required, and Schedule C Part IV is only for a seller who is not required to file it. Give the information for ${which} on Form 4562 Part V instead: for a vehicle on the standard mileage rate, lines 24a and 24b (this worksheet's 47a and 47b), columns (a) to (c) of Section A (type, date placed in service, business-use percentage), and Section B, which has a column for each vehicle (up to six) with this worksheet's 44a, 44b and 44c, their total, 45 and 46, plus whether the vehicle was used mainly by a more-than-5% owner. Line 9 does not change. A worksheet, not tax advice; ask your preparer.`;
+}
 
 export interface VehicleInput {
   /** Line 43, YYYY-MM-DD; null = not entered. */

@@ -122,4 +122,60 @@ describe("vehicles (Schedule C Part IV, more than one)", () => {
       ).status,
     ).toBe(400);
   });
+
+  it("sends the vehicles to Form 4562 Part V when this year's equipment needs Form 4562", async () => {
+    // Instructions for Schedule C, line 9: Part IV only for a seller not required to file Form 4562.
+    const { userId, orgId } = await setupTenant();
+    const base = `/api/orgs/${orgId}`;
+    expect(
+      (
+        await api(`${base}/mileage`, {
+          method: "POST",
+          as: userId,
+          json: { date: "2026-03-02", purpose: "Estate sale", miles: 40 },
+        })
+      ).status,
+    ).toBe(201);
+    const first = await json<Ws>(await api(`${base}/reports/schedule-c?year=2026`, { as: userId }));
+    expect(first.warnings.join(" ")).not.toMatch(/Form 4562 Part V/);
+
+    const r = await api(`${base}/expenses`, {
+      method: "POST",
+      as: userId,
+      json: { date: "2026-02-10", category: "equipment", amountCents: 400_000, vendor: "Camera" },
+    });
+    const { id } = await json<{ id: string }>(r);
+    expect(
+      (
+        await api(`${base}/expenses/${id}/depreciation`, {
+          method: "PATCH",
+          as: userId,
+          json: { method: "bonus", recoveryYears: 5, businessUsePct: 100 },
+        })
+      ).status,
+    ).toBe(200);
+    const ws = await json<Ws & { partIVForm4562: string[] }>(
+      await api(`${base}/reports/schedule-c?year=2026`, { as: userId }),
+    );
+    expect(ws.partIVForm4562).toEqual([
+      "depreciation on 1 piece of equipment placed in service in 2026",
+    ]);
+    expect(ws.warnings.join(" ")).toMatch(/the vehicle on Form 4562 Part V instead/);
+  });
+
+  it("puts the instructions' sentence above the statement in the CSV", async () => {
+    const { userId, orgId } = await setupTenant();
+    const base = `/api/orgs/${orgId}`;
+    for (const vehicle of [1, 2]) {
+      await api(`${base}/mileage`, {
+        method: "POST",
+        as: userId,
+        json: { date: "2026-03-02", purpose: "Pickup", miles: 10, vehicle },
+      });
+    }
+    const csv = await (
+      await api(`${base}/reports/schedule-c.csv?year=2026`, { as: userId })
+    ).text();
+    expect(csv).toMatch(/IV statement,,Where it goes,,"The Instructions for Schedule C \(line 9\)/);
+  });
 });

@@ -6,7 +6,7 @@ import { PdfDocument, type PdfPage, wrapText } from "../../lib/pdf";
 import { f8829Text } from "./form-8829";
 import type { Form8995Figures } from "./qbi-carryforward";
 import type { ScLine, ScWorksheet } from "./schedule-c";
-import { type PartIV, type VehiclePartIV, vehicleLabel } from "./vehicle";
+import { PART_IV_STATEMENT_RULE, type PartIV, type VehiclePartIV, vehicleLabel } from "./vehicle";
 
 export interface WorksheetPdfInput {
   /** `partIV` given = every Part IV line; omitted = line 44a alone. */
@@ -145,6 +145,15 @@ export function scheduleCPdf(input: WorksheetPdfInput): Uint8Array<ArrayBuffer> 
       label: "Business miles",
       amount: ws.businessMiles.toFixed(1),
       note: mileageNote(input.mileageRate),
+    });
+  }
+  if ((ws.partIVStatement ?? []).length > 0) {
+    y += 8;
+    row({
+      line: "",
+      label: "Part IV statement: other vehicles",
+      amount: "",
+      note: PART_IV_STATEMENT_RULE,
     });
   }
   for (const p of ws.partIVStatement ?? []) {
