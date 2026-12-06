@@ -30,7 +30,7 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "changed-ventures went red on platform/ci/test_inherited_keys.py from main's ventures/cmmc/apps/cmmc/src/shared/fod-log.ts (PR #21782); fixed in this PR with Object.hasOwn guards"
+    "changed-ventures went red twice on breakages from main (cmmc fod-log.ts unguarded lookups; pay-app-guides stale bond-states/nav pages); fixed in the branch, then main fixed both independently and the merge left the PR's diff at the episode and record only"
   ],
   "integrity_issues": [],
   "doc_friction": [],
@@ -44,7 +44,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "saints-by-candlelight episode 196, jeremiahs-letter-to-the-exiles-in-babylon (Jeremiah 29). Security queue had 0 workable (exit 3); ideas inbox empty; route drew creative/0; creative_due drew saints-by-candlelight. Text only: audio at 581 MB over the 400 MB cap. Adversarial reread caught six factual slips (Ezekiel's seven days, Ishtar Gate animals, date-palm source, Daniel/Cyrus order, number of Jehoiachin's sons, Shemaiah timing) before commit. Also fixed main's red test_inherited_keys (cmmc fod-log.ts unguarded label lookups).",
+  "notes": "saints-by-candlelight episode 196, jeremiahs-letter-to-the-exiles-in-babylon (Jeremiah 29). Security queue had 0 workable (exit 3); ideas inbox empty; route drew creative/0; creative_due drew saints-by-candlelight. Text only: audio at 581 MB over the 400 MB cap. Adversarial reread caught six factual slips (Ezekiel's seven days, Ishtar Gate animals, date-palm source, Daniel/Cyrus order, number of Jehoiachin's sons, Shemaiah timing) before commit.",
   "corrections": [],
   "redteam": null,
   "usage": {
