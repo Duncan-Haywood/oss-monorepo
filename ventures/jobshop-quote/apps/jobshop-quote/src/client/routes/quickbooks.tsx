@@ -523,6 +523,7 @@ export function QuoteQuickBooksCard({
             onPick={setCustomerName}
           />
         )}
+        <BillToNote billTo={d.billTo} canPush={canPush} />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         {canPush &&
@@ -1028,6 +1029,38 @@ export function InvoiceBatchCard({
 const BATCH_LIST_ID = "qbo-batch-customers";
 
 const formatName = (f: "csv" | "iif") => (f === "iif" ? "QuickBooks Desktop" : "QuickBooks Online");
+
+/**
+ * On a quote's QuickBooks card, before it is sent: which address the bill will carry, so nobody
+ * finds out from the printed invoice. The lines are the server's (`invoiceBillTo`), the same the
+ * send and the Desktop file use; the Online import CSV has no address column (docs/QUICKBOOKS.md).
+ */
+export function BillToNote({ billTo, canPush }: { billTo: string[]; canPush: boolean }) {
+  if (billTo.length === 0) {
+    return (
+      <p className="text-sm text-stone-600" data-testid="qbo-bill-to">
+        Bill to: no address is saved for this customer, so{" "}
+        {canPush
+          ? "QuickBooks uses the billing address it already has for them"
+          : "the import file leaves the address blank and QuickBooks uses the one it has for them"}
+        . Add one in the address card below to print it on the invoice.
+      </p>
+    );
+  }
+  return (
+    <div className="text-sm text-stone-700" data-testid="qbo-bill-to">
+      <p>
+        Bill to, as {canPush ? "the invoice" : "the QuickBooks Desktop file"} will show it (from the
+        address card below):
+      </p>
+      <address className="ml-3 whitespace-pre-line not-italic">{billTo.join("\n")}</address>
+      <p className="text-stone-600">
+        The QuickBooks Online import CSV carries no address: QuickBooks uses the one it has for this
+        customer.
+      </p>
+    </div>
+  );
+}
 
 /** On a quote's QuickBooks card: when it last went into an import file, so it is not billed twice. */
 function FileExportNote({
