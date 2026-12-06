@@ -74,5 +74,35 @@ class DeployHealthTest(unittest.TestCase):
         self.assertEqual(dh.red_ventures(self.root, fetch), {})
 
 
+class OwnerCauseTest(unittest.TestCase):
+    def runs(self, wf):
+        return [{"id": 7, "conclusion": "failure"}, {"id": 6, "conclusion": "success"}]
+
+    def api(self, annotations):
+        def get(url):
+            if url.endswith("/actions/runs/7/jobs"):
+                return {"jobs": [{"id": 1, "conclusion": "success"}, {"id": 2, "conclusion": "failure"}]}
+            if url.endswith("/check-runs/2/annotations"):
+                return annotations
+            raise AssertionError(url)
+        return get
+
+    def test_a_rejected_token_annotation_is_the_cause(self):
+        ann = [{"annotation_level": "warning", "title": "Cloudflare token check"},
+               {"annotation_level": "failure", "title": "Cloudflare token rejected"}]
+        self.assertEqual(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)),
+                         "Cloudflare token rejected")
+
+    def test_an_ordinary_failure_or_unreadable_api_has_no_owner_cause(self):
+        ann = [{"annotation_level": "failure", "title": None, "message": "exit code 1"}]
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)))
+
+        def boom(url):
+            raise OSError("proxy")
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=boom))
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=lambda wf: [{"id": 1, "conclusion": "success"}],
+                                         get=boom))
+
+
 if __name__ == "__main__":
     unittest.main()
