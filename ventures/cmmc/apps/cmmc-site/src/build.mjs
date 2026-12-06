@@ -20,8 +20,10 @@ import { AUDIT_SCHEDULE_FILE, buildAuditScheduleWorkbook } from "./audit-schedul
 import { AUTH_FILE, buildAuthWorkbook } from "./authentication.mjs";
 import { BOUNDARY_FILE, buildBoundaryWorkbook } from "./boundary-register.mjs";
 import { buildConfigWorkbook, CM_FILE } from "./config-management.mjs";
+import { buildContractReviewWorkbook, CONTRACT_REVIEW_FILE } from "./contract-review.mjs";
 import { buildCounterfeitWorkbook, COUNTERFEIT_FILE } from "./counterfeit-parts.mjs";
 import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
+import { buildCustomerPropertyWorkbook, CUSTOMER_PROPERTY_FILE } from "./customer-property.mjs";
 import { buildDocumentListWorkbook, DOC_LIST_FILE } from "./document-master-list.mjs";
 import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { buildIncidentPlanWorkbook, IR_PLAN_FILE } from "./incident-plan.mjs";
@@ -425,7 +427,9 @@ export function build({
   files[TEMPLATE_FILE] = buildPoamWorkbook();
   files[SSP_FILE] = buildSspDocx();
   files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
+  files[CUSTOMER_PROPERTY_FILE] = buildCustomerPropertyWorkbook();
   files[NCR_LOG_FILE] = buildNcrLogWorkbook();
+  files[CONTRACT_REVIEW_FILE] = buildContractReviewWorkbook();
   files[AUDIT_SCHEDULE_FILE] = buildAuditScheduleWorkbook();
   files[COUNTERFEIT_FILE] = buildCounterfeitWorkbook();
   files[MR_FILE] = buildManagementReviewWorkbook();

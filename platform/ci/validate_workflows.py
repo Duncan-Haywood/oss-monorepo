@@ -133,8 +133,9 @@ class DuplicateKeyError(yaml.YAMLError):
     """A mapping in the document repeats a key."""
 
 
-class _StrictLoader(yaml.SafeLoader):
-    """SafeLoader that rejects duplicate mapping keys rather than keeping the last.
+class _RejectDuplicateKeys:
+    """Mixin for a SafeLoader that rejects duplicate mapping keys rather than
+    keeping the last.
 
     Overriding construct_mapping covers nested mappings too, so a job that
     repeats `permissions:` is caught the same way a top-level repeat is.
@@ -156,12 +157,44 @@ class _StrictLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
+class _StrictLoader(_RejectDuplicateKeys, yaml.SafeLoader):
+    """Pure-Python strict loader: the reference, and the one whose error
+    messages quote the offending line."""
+
+
+# libyaml's parser (CSafeLoader) when PyYAML was built with it, as CI's pip
+# wheel is; the constructor, and so the duplicate-key rule, is the same Python
+# code. Perf, 2026-12-06: the pure-Python scanner was ~90% of this script
+# (153 workflow files parsed four times, 2.6 s of 3.0 s) and the same share of
+# its test suite; libyaml returns equal data for every file in the tree
+# (docs/history/validate-checks-perf-2026-12-06.md).
+_FAST_SAFE = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+class _FastStrictLoader(_RejectDuplicateKeys, _FAST_SAFE):
+    pass
+
+
+def load_yaml(text, strict=False):
+    """yaml.safe_load (or the duplicate-key-rejecting load with strict=True),
+    parsed by libyaml when available.
+
+    On any parse error the text is parsed again by the pure-Python loader, so
+    the result, the exception raised and its message (which quotes the
+    offending line, where libyaml's does not) are the pure-Python loader's.
+    """
+    try:
+        return yaml.load(text, Loader=_FastStrictLoader if strict else _FAST_SAFE)
+    except yaml.YAMLError:
+        return yaml.load(text, Loader=_StrictLoader if strict else yaml.SafeLoader)
+
+
 def check(path, errors):
     def err(msg):
         errors.append(f"{path.relative_to(REPO_ROOT)}: {msg}")
 
     try:
-        data = yaml.load(path.read_text(), Loader=_StrictLoader)
+        data = load_yaml(path.read_text(), strict=True)
     except DuplicateKeyError as exc:
         err(
             f"repeats a mapping key -- {exc}. The later block silently wins, so a "
@@ -259,6 +292,16 @@ def check(path, errors):
             "or hijacked server then runs code on the runner. Download into a "
             "variable or file first, then parse or verify it in a second command "
             "(store the response with `resp=$(...)`, then feed `$resp` to the parser)."
+        )
+
+    for job, step in token_verify_without_status(data):
+        err(
+            f"job `{job}` step `{step}` calls Cloudflare's `tokens/verify` but never "
+            "reads `.result.status`. Cloudflare answers `success: true` for an "
+            "expired or disabled token too, so a check on `.success` alone passes "
+            "and the deploy fails later on a misleading empty lookup (2026-12-02: "
+            "four re-land PRs chased that as a blip). Require "
+            "`.success == true and .result.status == \"active\"`."
         )
 
     for job, step, missing in sparse_missing_files(data):
@@ -462,6 +505,23 @@ def curl_piped_to_interpreter(data):
     return found
 
 
+def token_verify_without_status(data):
+    """Every `(job, step)` whose `run:` calls `tokens/verify` with no `.result.status` check."""
+    found = []
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict):
+        return found
+    for job_name, body in jobs.items():
+        steps = body.get("steps") if isinstance(body, dict) else None
+        if not isinstance(steps, list):
+            continue
+        for index, step in enumerate(steps):
+            run = step.get("run") if isinstance(step, dict) else None
+            if isinstance(run, str) and "tokens/verify" in run and ".result.status" not in run:
+                found.append((job_name, step.get("name") or f"#{index + 1}"))
+    return found
+
+
 # `${{ ... }}` expression bodies, wherever they appear in a scalar.
 _EXPRESSION = re.compile(r"\$\{\{(.*?)\}\}", re.S)
 
@@ -526,7 +586,7 @@ def check_unique_names(paths):
     names = {}
     for path in paths:
         try:
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
         except yaml.YAMLError:
             continue
         if not isinstance(data, dict):
@@ -633,7 +693,7 @@ def check_venture_tests_run(paths, ventures_dir=VENTURES_DIR):
     runners = []
     for path in paths:
         try:
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
         except yaml.YAMLError:
             continue  # check() reports the parse failure itself
         if not isinstance(data, dict) or not _runs_js_tests(data):
@@ -718,7 +778,7 @@ def check_no_duplicate_venture_test_workflows(paths):
     errors = []
     for path in paths:
         try:
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
         except yaml.YAMLError:
             continue
         if not isinstance(data, dict):

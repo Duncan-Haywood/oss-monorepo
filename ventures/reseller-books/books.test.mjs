@@ -82,6 +82,15 @@ test("the Schedule C worksheet matches the totals, and labels cost of goods as u
   assert.equal(scheduleWorksheet(r.channels, r.total).length, 7);
 });
 
+test("other marketplace deductions go on line 27b (2025 form on), 27a for 2024 and earlier", () => {
+  const r = buildBooks(sampleFiles().files);
+  const line = (rows) => rows.find((x) => x.label === "Other marketplace deductions").line;
+  assert.equal(line(r.schedule), "27b"); // the sample reports are 2026's
+  assert.equal(line(scheduleWorksheet(r.channels, r.total, null, null, 2026)), "27b");
+  assert.equal(line(scheduleWorksheet(r.channels, r.total, null, null, 2024)), "27a");
+  assert.equal(line(scheduleWorksheet(r.channels, r.total)), "27b");
+});
+
 test("CSV and summary exports carry every channel and month", () => {
   const s = sampleFiles();
   const r = buildBooks(s.files, { costs: s.costs });

@@ -78,6 +78,8 @@ times.
 2. **Playwright's `GitCommitInfo` timeout (3 s)** in the CI log: the HTML reporter's git probe
    times out on the blob-less clone. `captureGitInfo: { commit: false }` in `playwright.config.ts`
    would remove it, at the cost of git metadata in the report.
+   (2026-12-02: it was the diff probe, not the commit one, and it cost 25-28 s on every PR, not
+   3 s; fixed in `playwright-git-diff-perf-2026-12-02.md`.)
 3. **vite dev cold start, about 9.6 s** to `/api/health` (dependency optimisation and the Worker
    bundle). Not cached here, because `node_modules/.vite` is keyed by vite itself and is cheap to
    rebuild.

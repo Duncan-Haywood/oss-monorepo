@@ -607,6 +607,70 @@
    "by": "security_next.py stale_claims (security-next-stale-claims)",
    "at": "2026-12-02T01:13:45Z",
    "note": "claims older than 6 h that no open PR names, and no post-scan merged fix names, are offered again; 2026-12-02 the queue's top two (#1838 critical, #1758) were such claims"
+  },
+  {
+   "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+   "match": "two-face cable-hole",
+   "verdict": "fixed",
+   "by": "ROADMAP.md 'Known gaps (quality audit 2026-11-19)': 'Closed: two-face outlet cable holes'",
+   "at": "2026-12-05T01:09:38Z",
+   "note": "the gap list already marks it closed (electrical.test.mjs, 2026-11-28)"
+  },
+  {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "(?:claim was taken 0 min later|single 'Finish first' pointer)|\\-\\-bets\\ 'Finish\\ first'\\ points\\ at\\ a\\ stalled\\ PR,\\ but\\ the\\ slug\\ claim\\ for\\ that\\ work\\ s",
+   "verdict": "fixed",
+   "by": "finish-first-rotate: Finish first head rotated per session tag",
+   "at": "2026-12-05T05:57:53Z",
+   "note": ""
+  },
+  {
+   "file": "platform/ci/stalled_prs.py",
+   "match": "timed out reading GitHub|read operation timed out",
+   "verdict": "fixed",
+   "by": "quality-queue-fallback: owner_held_prs.get retries transient failures",
+   "at": "2026-12-06T00:19:54Z",
+   "note": ""
+  },
+  {
+   "file": "portfolio/quality/README.md",
+   "match": "(?:severity high --paid)|Fix\\ mode\\ gives\\ no\\ rule\\ for\\ picking\\ among\\ \\~30\\ medium\\ rows\\ when\\ no\\ high\\ is\\ open;\\ I",
+   "verdict": "fixed",
+   "by": "quality-queue-fallback: queue prints the next severity when empty",
+   "at": "2026-12-06T00:19:56Z",
+   "note": ""
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "merge outage|gates fail to start",
+   "verdict": "fixed",
+   "by": "PR #21708 (main_drought.py: MAIN FROZEN line in security_next.py and roadmap_claim.py --bets says what to do while main is frozen)",
+   "at": "2026-12-06T02:12:27Z",
+   "note": ""
+  },
+  {
+   "file": "platform/ci/stalled_prs.py",
+   "match": "owned path",
+   "verdict": "fixed",
+   "by": "claim/process/stalled-owned",
+   "at": "2026-12-06T04:26:21Z",
+   "note": "stalled_prs.py and orphan_prs.py now list owned-path PRs, marked [owned N]; the ruleset needs no code-owner review"
+  },
+  {
+   "file": "prompt.md",
+   "match": "main is frozen",
+   "verdict": "fixed",
+   "by": "9f67e2c45 (#21419)",
+   "at": "2026-12-06T04:26:22Z",
+   "note": "roadmap_claim --bets and deploy_health print GATES DOWN when the required gates fail to start"
+  },
+  {
+   "file": "prompt.md",
+   "match": "main is frozen|required gates down",
+   "verdict": "fixed",
+   "by": "9f67e2c45 (#21419)",
+   "at": "2026-12-06T04:26:30Z",
+   "note": "roadmap_claim --bets and deploy_health print GATES DOWN when the required gates fail to start"
   }
  ]
 }
