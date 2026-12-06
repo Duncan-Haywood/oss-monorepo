@@ -132,6 +132,16 @@ checks the pair. No customers yet.
   never pooled, copy from either won line, viewer 403, another shop 404, 409 with no clocks). The
   site's repeat parts module page says it. Built without a shop asking. Not done: clocked times
   still do not update the shop's saved routings; no e2e spec clicks the new button.
+- Global Shop Solutions alternative page (2026-12-05, front door, claim `global-shop-solutions-alternative`):
+  https://marisstella.app/jobshop/global-shop-solutions-alternative. Why: Global Shop Solutions sells a
+  full job-shop ERP per concurrent user (upfront plus quarterly) with a fast-track implementation of "less
+  than 6 months", and a shop whose real pain is quoting searches for an alternative at that point. Every
+  fact quotes the vendor's own pages (home, about, pricing, estimating and quoting, professional services,
+  integrations, cloud ERP), read 2026-12-05; no price, because the vendor publishes none. It says when the
+  ERP is the better buy (one system, EDI/CRM/bank links, on-premise, a 1976 family firm), that there is no
+  Global Shop Solutions connection, and links /compare and the footer. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/global-shop-solutions-alternative"). Not done: its integrations
+  page lists Paperless Parts, so a page on quoting in front of an existing ERP is a candidate.
 - E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
   https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
   "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the
@@ -250,6 +260,22 @@ checks the pair. No customers yet.
   third-party listing and stays there). The page says when JobBOSS² is the better buy (an ERP, accounting
   in one system, an established vendor) and that there is no JobBOSS² connection. Tests:
   `jobshop-site/test/unit/site.test.ts` ("/jobboss-alternative"). Not done: ProShop and QuotedPart pages.
+- Ship-to address on the QuickBooks Online invoice (2026-12-06, every plan, claim `reland-21636`;
+  the bill-to entry's "Not done: the ship-to (`ShipAddr`, IIF `SADDR`)"). Why: the Online invoice's
+  "Ship to" box showed whatever the QuickBooks customer record held, not where the packing slip sent
+  the parts, so a customer with a separate receiving dock got a bill shipped to the wrong place. The
+  one-click send now sets `ShipAddr` (`shipAddr` on `InvoiceInput` and `Invoice` in
+  `packages/qbo-sync`, the same 1 to 5 non-blank lines of 500 characters as `billAddr`, one shared
+  check, read back from QuickBooks; payapps' copy kept identical and sends none) from
+  `invoiceShipTo` (`src/shared/customer-address.ts`): the company over the saved ship-to, else the
+  bill-to, the packing slip's rule; nothing when no address is saved. Re-land of PR #21636, whose
+  bill-to half PR #21178 had already landed: only the ship-to was new, rebuilt on main's code.
+  docs/QUICKBOOKS.md ("Ship to"). Tests: `packages/qbo-sync/test/qbo.test.ts` (ShipAddr sent apart
+  from BillAddr, absent, refused, both read back and blanks dropped), `fake.test.ts`,
+  `src/shared/customer-address.test.ts` (`invoiceShipTo`), `test/worker/quickbooks.test.ts` (saved
+  ship-to sent, cleared ship-to sends the bill-to, none saved sends none). Not done: Desktop IIF
+  `SADDR` (its column names are in no source in the repository and Intuit's pages could not be read
+  from this session); the Online import CSV; not sent to a sandbox company.
 - Bill-to address on the QuickBooks invoices (2026-12-01, every plan, claim `qbo-invoice-bill-to`;
   the customer address entry's "Not done: the bill-to on the QuickBooks invoices"). Why: the saved
   bill-to reached the quote PDF but not the bill, so the bookkeeper retyped it on every invoice (or a
@@ -267,8 +293,8 @@ checks the pair. No customers yet.
   (columns, blanks, escaping, over 5), `test/worker/quickbooks.test.ts` (Online send with 4 and 5
   lines, none saved; single IIF) and `test/worker/quickbooks-batch.test.ts` (one customer with an
   address, one without). Not done: the Online import CSV (Intuit's invoice import column list could not
-  be read from this session, so no address column is guessed); the ship-to (`ShipAddr`, IIF
-  `SADDR`); a line on the QuickBooks card saying which address will be used; not imported into a
+  be read from this session, so no address column is guessed); the ship-to (Online `ShipAddr` done,
+  `reland-21636`, above; not IIF `SADDR`); a line on the QuickBooks card saying which address will be used; not imported into a
   real Desktop file or sent to a sandbox company; Desktop's per-line length (thought to be 41) is
   unchecked.
 - Customer addresses (2026-12-01, every plan, claim `customer-address`; the Desktop terms entry's

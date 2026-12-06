@@ -41,6 +41,10 @@ when neither file is individually wrong.
   a `name` that isn't kebab-case, or a frontmatter block that isn't
   parseable at all (missing/malformed `---` delimiters, an unparseable
   line, unexpected indentation).
+- **Anthropic's published field limits** — a `name` over 64 characters or
+  containing the reserved words "anthropic" or "claude", a `description`
+  over 1,024 characters, or an XML tag in either (Agent Skills overview,
+  "Field requirements").
 - **A description too vague to trigger reliably** — under a word-count
   floor, missing a concrete trigger cue (no "use when…", no example
   phrasing, no quoted sample request), or built almost entirely from
@@ -88,7 +92,7 @@ loss or damage arising from its use.
 **Privacy.** Everything runs client-side in your browser. The `SKILL.md`
 text you paste, and every finding this tool produces, never leaves your
 device — there is no upload, no server-side processing, and no
-third-party analytics vendor. Usage logging is opt-in, stays in
+third-party analytics vendor. Usage logging is on by default, can be switched off with one checkbox, stays in
 `localStorage` on your device, and records only that a lint ran or a
 summary was copied — never the pasted content or the findings themselves.
 Do Not Track and Global Privacy Control disable it automatically.

@@ -79,6 +79,9 @@ export const slugOf = (code, rule) => {
   const name = rule.name.toLowerCase().replace(/ /g, "-");
   return rule.remedy ? `${name}-public-job-lien-on-funds.html` : `${name}-payment-bond-claims.html`;
 };
+// "an Arizona public job", "a Texas public job", "the District of Columbia public job" (by the first letter).
+const aOrAn = (name) => (name.startsWith("the ") ? name : `${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}`);
+
 const theName = (rule) => (rule.name === "District of Columbia" ? "the District of Columbia" : rule.name);
 const Cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const WHO = { all: "Everyone", "not-prime": "Not in contract with the prime" };
@@ -117,15 +120,15 @@ function faqOf(code, rule, steps, ret) {
   const notPrime = steps.filter((s) => s.who === "not-prime");
   const all = steps.filter((s) => s.who === "all");
   return [
-    [`How long do I have to make a ${remedy} on a ${where} public job?`,
+    [`How long do I have to make a ${remedy} on ${aOrAn(where)} public job?`,
       forPage(`${steps.map(line).join(" ")} Dates that run from a day the statute names but this page cannot know wait on that day; ask the public body for it.`)],
     [`Do I need to send a notice in ${where} if I contracted directly with the prime contractor?`,
       forPage(notPrime.length
         ? `The ${notPrime.length === 1 ? "step" : "steps"} for claimants not in contract with the prime (${list(notPrime.map((s) => s.citation))}) apply only if you contracted with a subcontractor. ${all.length ? `Everyone, first tier included, takes ${all.length === 1 ? "this step" : "these steps"}: ${all.map((s) => s.act.charAt(0).toLowerCase() + s.act.slice(1)).join("; ")}.` : ""}`
         : `${Cap(where)}'s statute sets the same ${all.length === 1 ? "step" : "steps"} for every claimant, first tier included: ${all.map((s) => s.act.charAt(0).toLowerCase() + s.act.slice(1)).join("; ")}.`).trim()],
-    [`What if a ${where} deadline falls on a weekend or holiday?`,
+    [`What if ${aOrAn(where)} deadline falls on a weekend or holiday?`,
       "This page moves a date that falls on a Saturday, a Sunday or an observed federal holiday to the business day before, the safe side, and shows both dates. A statute or court may allow the next business day, but acting early never costs you the claim. Send every notice by a method with proof of delivery, such as certified mail with a return receipt."],
-    ...(ret ? [[`How much retainage can be held on a ${where} public job?`,
+    ...(ret ? [[`How much retainage can be held on ${aOrAn(where)} public job?`,
       `${Cap(ret.cap.cap)} (${ret.cap.citation}). ${[...ret.more, ret.flow].join(" ")} Many statutes cover only certain public owners and have exceptions; read the statute and your contract.`]] : []),
   ];
 }
@@ -214,14 +217,14 @@ ${tierWords ? `  <p class="note">${esc(tierWords)}</p>\n` : ""}</section>
   <ul>
 ${rule.notes.map((n) => `    <li>${esc(forPage(n))}</li>`).join("\n")}
   </ul>
-  <p class="note">This is a summary of the statute as read on ${esc(rule.checkedOn)}, not the statute. Open <a href="${esc(rule.url)}" rel="noopener">${esc(rule.law)}</a> before relying on a date, read the bond itself, and ask a ${esc(where)} construction attorney when a claim is at stake.</p>
+  <p class="note">This is a summary of the statute as read on ${esc(rule.checkedOn)}, not the statute. Open <a href="${esc(rule.url)}" rel="noopener">${esc(rule.law)}</a> before relying on a date, read the bond itself, and ask ${aOrAn(esc(where))} construction attorney when a claim is at stake.</p>
 </section>
 
 ${ret ? `<section class="card" id="retainage">
   <h2>Retainage on ${esc(where)} public jobs</h2>
   <p>Besides the bond, ${esc(where)} caps the retainage a public owner may hold: <strong>${esc(ret.cap.cap)}</strong> (<a href="${esc(ret.cap.url)}" rel="noopener">${esc(ret.cap.citation)}</a>). ${esc([...ret.more, ret.flow].join(" "))}</p>
   <p>${esc(ret.cap.notes)}</p>
-  <p class="note">If your subcontract holds more than this on a ${esc(where)} public job, ask the GC which exception applies before you sign or bill. <a href="${retainageAnchor(code)}">The ${esc(rule.name)} row in the 31-state retainage table</a> has the same rule beside the other states, and how retainage is worked out on a pay application. A summary, not legal advice.</p>
+  <p class="note">If your subcontract holds more than this on ${aOrAn(esc(where))} public job, ask the GC which exception applies before you sign or bill. <a href="${retainageAnchor(code)}">The ${esc(rule.name)} row in the 31-state retainage table</a> has the same rule beside the other states, and how retainage is worked out on a pay application. A summary, not legal advice.</p>
 </section>
 
 ` : ""}<section class="card" id="faq">
@@ -231,7 +234,7 @@ ${faq.map(([q, a]) => `  <h3>${esc(q)}</h3>\n  <p>${esc(a)}</p>`).join("\n")}
 
 <section class="card cta" id="early-access">
   <h2>${esc(Cap(where))} ${remedy} dates on every public job</h2>
-  <p>We are building hosted pay-app billing for specialty subcontractors. Mark a job as a ${esc(where)} public job and it lists ${neverDated ? `${steps.length === 1 ? "this step" : "these steps"} and the statute's notes on the job page (none of them counts from a day the job records)` : `these steps dated from your last day and the acceptance${code === "KY" ? ", and the suit from the day you enter for the filing" : ""}, and the cash page and weekly email name the next one 45 days before it is due while money is still owed`}. The unpaid balance is already on file from your pay applications. It is <strong>in development, with early access</strong>; nothing is for sale yet. <a href="https://marisstella.app/industries/construction/">See the construction tools and join early access</a>.</p>
+  <p>We are building hosted pay-app billing for specialty subcontractors. Mark a job as ${aOrAn(esc(where))} public job and it lists ${neverDated ? `${steps.length === 1 ? "this step" : "these steps"} and the statute's notes on the job page (none of them counts from a day the job records)` : `these steps dated from your last day and the acceptance${code === "KY" ? ", and the suit from the day you enter for the filing" : ""}, and the cash page and weekly email name the next one 45 days before it is due while money is still owed`}. The unpaid balance is already on file from your pay applications. It is <strong>in development, with early access</strong>; nothing is for sale yet. <a href="https://marisstella.app/industries/construction/">See the construction tools and join early access</a>.</p>
 </section>
 </main>
 <footer>

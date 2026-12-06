@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Supplier review history as one CSV (2026-12-06, supplier-review-history-csv, readable on every plan): the
+  supplier review history entry's "Not done: history in the supplier CSV export". Why: a registrar auditing ISO
+  9001 8.4.1 or AS9100D 8.4.1.1 c asks for the record of supplier evaluations across all suppliers and years,
+  and until now it could be read only one supplier at a time on screen. "Download every review (CSV)" under the
+  pass marks returns `supplier-reviews.csv` (`GET /suppliers/performance-reviews/export.csv`, every member,
+  tenant-scoped): Supplier, Reviewed, Decision, Recorded, grouped by supplier A to Z and newest review first,
+  with the UTC day each review was typed in, so a review entered late from a paper file shows as such; formula
+  cells guarded. It is a separate file, not columns on the flow-down `suppliers-cmmc-flowdown.csv`, whose one
+  row per supplier other tools read. `supplierReviewsCsv` in `src/shared/supplier-receipts.ts`. Tests: the
+  `supplierReviewsCsv` cases in `src/shared/supplier-receipts.test.ts` (order, formula guard, empty), the CSV
+  case in `test/worker/supplier-review.test.ts` (a viewer downloads it, another org's review is absent) and the
+  link in `Receipts.test.tsx`. Built without a shop asking (every Next item waits on demand). Not done: a
+  per-supplier page; the reviews in a zipped audit pack.
 - Suspect parts: receipts and NCRs from the same PO or lot (2026-12-06, suspect-parts-same-lot, readable on every plan
   like the register): the reminders' "Not done: the receiving inspection or NCR raised from the same lot", as links
   first. Why: once a lot is suspect the shop's next question is where else those pieces went, and the register showed
@@ -56,6 +69,22 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   aware), never the part, lot, supplier or reference. `suspectReportDates` in `src/shared/suspect-reminders.ts`;
   unit tests for the grouping and the event, a worker test that the file carries the date and none of the row's
   text. Not done: reminders for the receiving inspection or NCR raised from the same lot.
+
+- Risk and opportunity register (2026-12-06, risk-register, Level 2 + Quality to record, readable on every plan):
+  ISO 9001 6.1 and, for cyber rows, NIST SP 800-171 3.11.1, in the app. Why: every ISO 9001 registrar asks a shop
+  to show its risks and opportunities, the actions taken and whether they worked, and a Level 2 assessor asks for
+  the defined frequency and the dated assessments (3.11.1[a], [b]); until now the app pointed at a free
+  spreadsheet (the risk assessment template below, whose "Next, if shops ask" named this). A competitor QMS ships
+  one as table stakes. A "Risks and opportunities" card on the Mgmt review tab beside the quality objectives:
+  likelihood and impact 1 to 5 before and after the action, treatment fitted to the kind, owner, due and done
+  dates, the effect check, assessed date and interval, corrective-action reference, closed date. The first check
+  that applies (no action, no owner, past due, re-assessment due, done with no effect check), a 5 x 5 grid of
+  the open risks, "Re-assessed today", CSV export. The management review's risks input now carries the
+  register's figures (`riskReviewLines`), so a finalised review keeps them. `src/shared/risk-register.ts`,
+  `services/risk-register`, `RiskRegister.tsx`; unit, view and worker tests (D1 round trip, rules, the review's
+  lines, tenants, plan gate, roles). Privacy Policy 2026-12-06.1. Not done: a vulnerability and scan log in the
+  app (3.11.2, 3.11.3; still the template's), the register in the SSP's 3.11.1 text and on the calendar feed,
+  an import of the template's Risks sheet, and the ISO 9001 tab's 6.1 row linking to it.
 
 - FOD log (2026-12-05, as9100-additions-fod-log, Level 2 + Quality to record, readable on every plan): the
   record behind the foreign object prevention AS9100D adds inside ISO 9001 8.5.4 (Preservation), the
@@ -601,8 +630,8 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   and a free `cmmc-risk-assessment-template.xlsx` for RA.L2-3.11.1-3.11.3: a risk register, a vulnerability list with
   a worked-out Fix by, a scan log (scheduled or new-vulnerability; systems, applications or both) and a Settings sheet
   holding the defined frequencies the SP 800-171A objectives ask for (our defaults). Linked from the three RA
-  requirement pages, home and the SSP template post. Next, if shops ask: a risk register and scan log inside the app,
-  with the scan due date in the calendar.
+  requirement pages, home and the SSP template post. Next, if shops ask: a scan log inside the app
+  (the risk register is in, 2026-12-06, risk-register), with the scan due date in the calendar.
 - Incident response plan template (2026-11-29, incident-response-plan-template, marketing site):
   `/cmmc-incident-response-plan-template` and a free `cmmc-incident-response-plan-template.xlsx` for 3.6.1-3.6.3:
   the Incident response tab's own fields (lead, DIBNet reporter, certificate holder and expiry, officials and
@@ -658,6 +687,11 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   Linked from home and the eight SI pages (L1 and L2); kept as evidence, no import. Test:
   `apps/cmmc-site/test/patch-antivirus-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: an import of a
   Microsoft Defender or Intune device export into the Protection sheet, and flaws tracked inside the app.
+  Security alerts added 2026-12-03 (security-alert-log): Alerts and Sources sheets for NIST SP 800-171 3.14.3 (Level 2
+  only, one of the 9 requirement pages with no template link listed in PR #21426), three Settings rows (act within 7
+  days, check a hand-read source every 7, a subscription quiet after 60: our defaults), Summary rows and a verdict
+  step; the 3.14.3 page now links the file. LibreOffice recalculates 10 alert and 8 source rows. Not done: no real
+  shop's alert feed tried, and nothing in the app reads the sheets (kept as evidence).
 - User access list template (2026-11-30, user-access-list-template, marketing site): `/cmmc-user-access-list-template`
   and a free `cmmc-user-access-list-template.xlsx` for AC.L1-b.1.i, AC.L1-b.1.ii, IA.L1-b.1.v and IA.L1-b.1.vi
   (NIST SP 800-171 3.1.1, 3.1.2, 3.5.1, 3.5.2): an Accounts sheet (person or process, system, username, kind,
