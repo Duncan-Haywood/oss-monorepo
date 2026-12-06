@@ -1,5 +1,8 @@
 # Minimal image for the proxy. No dependencies to install: the source is the app.
 FROM node:22-alpine
+# Alpine publishes security fixes before Docker Hub rebuilds this base (busybox 1.37.0-r32,
+# CVE-2026-140044, code-scanning alerts #1895 and #1923): upgrade the OS packages at build time.
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY guard.mjs providers.mjs proxy.mjs simulate.mjs store-file.mjs cli.mjs LICENSE ./
 USER node

@@ -1,4 +1,7 @@
 FROM node:22-alpine
+# Alpine publishes security fixes before Docker Hub rebuilds this base (busybox 1.37.0-r32,
+# CVE-2026-140044, code-scanning alerts #1895 and #1923): upgrade the OS packages at build time.
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY calc.mjs bnp.mjs hub.mjs timeclock.mjs clockguard.mjs payrules.mjs leave.mjs notice.mjs payroll-export.mjs server.mjs ./
 RUN mkdir /data && chown node /data

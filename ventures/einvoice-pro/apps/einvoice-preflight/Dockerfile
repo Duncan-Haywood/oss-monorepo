@@ -7,6 +7,9 @@ COPY build-schematron.mjs ./
 RUN npm init -y >/dev/null && npm i saxon-js xslt3 slimdom fontoxpath && node build-schematron.mjs
 
 FROM node:22-alpine
+# Alpine publishes security fixes before Docker Hub rebuilds this base (busybox 1.37.0-r32,
+# CVE-2026-140044, code-scanning alerts #1895 and #1923): upgrade the OS packages at build time.
+RUN apk upgrade --no-cache
 # The runtime needs only node: drop the package managers the base image ships, and their bundled
 # dependencies with them (trivy flags several; platform/security/baseline.yaml).
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
