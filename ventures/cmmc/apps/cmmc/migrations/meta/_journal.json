@@ -260,6 +260,20 @@
       "when": 1796171978132,
       "tag": "0036_suspect_parts",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1796516916911,
+      "tag": "0037_suspect_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1796530349174,
+      "tag": "0038_supplier_review_history",
+      "breakpoints": true
     }
   ]
 }

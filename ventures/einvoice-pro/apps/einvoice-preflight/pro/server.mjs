@@ -88,6 +88,11 @@
 //   GET    /v1/clients/:id/upload-link       -> {link: {clientId, createdAt, expiresAt, lastUsedAt} | null}
 //   POST   /v1/clients/:id/upload-link       {days?: 1..365 (90)} -> 201 {link, token, path, url}: a new link,
 //                                            shown once (stored as SHA-256); an earlier link stops working
+//                                            With {email, lang?} the new link is also emailed to the client
+//                                            (fixed text, the firm's verified address as contact): 503
+//                                            email_unavailable without a mailer or UPLOAD_LINK_EMAIL=true, 409 no_email until the firm has
+//                                            a confirmed sign-in address, 429 past UPLOAD_EMAILS_PER_DAY (20)
+//                                            per firm; the answer adds {emailed: boolean, emailedTo}
 //   DELETE /v1/clients/:id/upload-link       -> 204: the link stops working
 //   GET    /app/upload, /app/upload.js       the client's upload page (pro/web/upload.html); token in the fragment
 //   POST   /v1/upload/info                   {token} -> {firm, client, expiresAt, maxFiles, maxFileBytes}   (public)
@@ -103,7 +108,7 @@
 //                                            window, attention first; CSV is one row per client. Unmetered.
 //
 // Email sign-in (pro/email.mjs; off, 503 email_unavailable, unless a mailer and APP_URL are set):
-//   GET    /v1/signin/options                -> {email: boolean}                   (public)
+//   GET    /v1/signin/options                -> {email: boolean, uploadEmail: boolean} (public)
 //   POST   /v1/account/email                 {email, lang?} -> 202: a verification link (24 h) goes to the address
 //   DELETE /v1/account/email                 -> 204: the account has no sign-in address any more
 //   PUT    /v1/account/digest                {digest: "off"|"weekly"|"monthly", lang?} -> {digest, lang}: the client
@@ -131,7 +136,7 @@ import { BillingError, createBilling } from "./billing.mjs";
 import { checkInvoice, sha256 } from "./check.mjs";
 import { dashboardCsv, dashboardDays, dashboardFor } from "./dashboard.mjs";
 import { digestFrequency, digestLang, sendDigests, validPeriod } from "./digest.mjs";
-import { mailerFromEnv, message, normalizeEmail } from "./email.mjs";
+import { mailerFromEnv, message, normalizeEmail, uploadLinkMessage } from "./email.mjs";
 import { loadLegal } from "./legal.mjs";
 import { loadLlmFromEnv } from "./llm.mjs";
 import { MAX_CSV_BYTES, matchClients, parseClientCsv } from "./client-import.mjs";
@@ -227,6 +232,27 @@ const legal = () => (legalCache ??= loadLegal());
 /** Same-origin only: no inline script, no third-party anything, no framing. */
 const WEB_CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
+/**
+ * At most `max` events per key in any 24 hours (sliding), in memory like `signupLimiter`.
+ * @param {number} max @param {() => Date} now
+ */
+export function dailyCap(max, now) {
+  /** @type {Map<string, number[]>} */
+  const byKey = new Map();
+  return {
+    /** @param {string} key @returns {boolean} true when the event is allowed (and counted) */
+    take(key) {
+      const t = now().getTime();
+      const mine = (byKey.get(key) ?? []).filter((x) => t - x < 86_400_000);
+      if (mine.length >= max) return false;
+      mine.push(t);
+      byKey.set(key, mine);
+      if (byKey.size > 10_000) for (const [k, v] of byKey) if (!v.some((x) => t - x < 86_400_000)) byKey.delete(k);
+      return true;
+    },
+  };
+}
 
 /**
  * Sliding-window caps on public sign-up, per client IP and per day for the whole process. In
@@ -430,6 +456,12 @@ export function createProHandler(deps = {}) {
   /** Links are built from APP_URL only, never from the request's Host header. */
   const appUrl = /^https?:\/\/[^\s/?#]+$/.test((env.APP_URL ?? "").replace(/\/+$/, "")) ? (env.APP_URL ?? "").replace(/\/+$/, "") : "";
   const emailOn = Boolean(mailer && appUrl);
+  /**
+   * Upload links emailed to clients: off unless UPLOAD_LINK_EMAIL=true. The client's address is the
+   * firm's personal data, so the mail provider becomes a sub-processor under the DPA, which promises
+   * 30 days' notice first (legal/dpa.md 4.2); README, "Emailing the link", says when to switch it on.
+   */
+  const uploadEmailOn = emailOn && env.UPLOAD_LINK_EMAIL === "true";
   /** @type {Map<string, any>} explanation cache shared across tenants: keyed by rule text only */
   const cache = new Map();
   const cacheSet = cache.set.bind(cache);
@@ -450,6 +482,8 @@ export function createProHandler(deps = {}) {
   });
   /** Public link requests (sign-in and verification sends), per client IP and per day. */
   const linkRequests = signupLimiter({ perIpPerHour: 10, perDay: 1000, now });
+  /** Upload links emailed to clients, per firm per day: a firm's own mail, not a way to send spam. */
+  const uploadEmails = dailyCap(Number(env.UPLOAD_EMAILS_PER_DAY) || 20, now);
   /** Public upload-link requests (info and uploads), per client IP and per day for the process. */
   const uploadRequests = signupLimiter({ perIpPerHour: Number(env.UPLOAD_PER_IP_PER_HOUR) || 60, perDay: Number(env.UPLOAD_PER_DAY) || 20_000, now });
 
@@ -707,7 +741,7 @@ export function createProHandler(deps = {}) {
       return { status: 201, body: { account, apiKey: k.secret } };
     }
 
-    if (method === "GET" && p === "/v1/signin/options") return { status: 200, body: { email: emailOn } };
+    if (method === "GET" && p === "/v1/signin/options") return { status: 200, body: { email: emailOn, uploadEmail: uploadEmailOn } };
 
     if (method === "POST" && p === "/v1/signin/email") {
       requireEmail();
@@ -1197,12 +1231,32 @@ export function createProHandler(deps = {}) {
           const body = raw.length ? json(raw) : {};
           const days = body.days === undefined ? UPLOAD_DAYS_DEFAULT : Number(body.days);
           if (!Number.isInteger(days) || days < 1 || days > UPLOAD_DAYS_MAX) throw new HttpError(400, "invalid", `days must be a whole number from 1 to ${UPLOAD_DAYS_MAX}.`);
+          // Emailing the link: every check runs before the link is made, so a refused send leaves the
+          // old link working.
+          const sendTo = body.email === undefined || body.email === null || body.email === "" ? null : normalizeEmail(body.email);
+          if (sendTo === null && !(body.email === undefined || body.email === null || body.email === "")) throw new HttpError(400, "invalid", "email must be one email address.");
+          if (sendTo) {
+            if (!uploadEmailOn) throw new HttpError(503, "email_unavailable", "This server does not email upload links; copy the link and send it yourself.");
+            if (!account.email) throw new HttpError(409, "no_email", "Add and confirm a sign-in email first; the message names it as the address your client can write to.");
+            if (!uploadEmails.take(account.id)) throw new HttpError(429, "rate_limited", "Too many upload links emailed today; copy the link and send it yourself.");
+          }
           const tok = generateLinkToken();
           const link = await store.setUploadLink(account.id, client.id, { hash: tok.hash, expiresAt: new Date(now().getTime() + days * 86_400_000).toISOString() });
           if (!link) throw new HttpError(404, "not_found", "No such client.");
           // The secret rides in the fragment, which browsers never send to a server or a Referer.
           const path = `/app/upload#t=${tok.secret}`;
-          return { status: 201, body: { link, token: tok.secret, path, url: appUrl ? `${appUrl}${path}` : null } };
+          const url = appUrl ? `${appUrl}${path}` : null;
+          if (!sendTo) return { status: 201, body: { link, token: tok.secret, path, url } };
+          const msg = uploadLinkMessage(body.lang, { firm: account.name, client: client.name, link: `${appUrl}${path}`, until: link.expiresAt.slice(0, 10), contact: account.email });
+          let emailed = true;
+          try {
+            await /** @type {import("./email.mjs").Mailer} */ (mailer).send({ to: sendTo, ...msg });
+          } catch (e) {
+            // The link exists either way; the card shows it to copy.
+            emailed = false;
+            console.error("einvoice-pro: upload link email failed", e instanceof Error ? e.message.slice(0, 200) : "unknown");
+          }
+          return { status: 201, body: { link, token: tok.secret, path, url, emailed, emailedTo: sendTo } };
         }
       }
       if (rest === "/history" && method === "GET") {

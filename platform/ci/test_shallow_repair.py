@@ -81,6 +81,72 @@ class ShallowRepairTest(unittest.TestCase):
         self.assertEqual(sr.main(["--check"], cwd=self.repo), 0)
 
 
+class LiveLockTest(unittest.TestCase):
+    """A lock a running fetch holds is waited out, not failed on (slug_dupe beside a backgrounded
+    `promptctl measure` read a stale origin/main, run record 2026-12-01)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        git(self.repo, "init", "-q")
+        self.lock = self.repo / ".git" / "shallow.lock"
+        self.lock.write_text("")
+        self.keep = sr.clear_stale_lock
+        sr.clear_stale_lock = lambda cwd=None, name="shallow.lock": False  # the holder is "live"
+        self.now = [0.0]
+        self.fetches = []
+
+    def tearDown(self):
+        sr.clear_stale_lock = self.keep
+        self.tmp.cleanup()
+
+    def clock(self):
+        return self.now[0]
+
+    def fake_git(self, cmd, **kw):
+        if cmd[:2] == ["git", "fetch"]:
+            self.fetches.append(self.lock.exists())
+            if self.lock.exists():
+                return subprocess.CompletedProcess(cmd, 128, "", "fatal: Unable to create "
+                                                   f"'{self.lock}': File exists.\n")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        return subprocess.run(cmd, **kw)
+
+    def test_fetch_waits_for_the_lock_then_fetches(self):
+        def sleep(s):
+            self.now[0] += s
+            if self.now[0] >= 10:
+                self.lock.unlink()
+        done = sr.fetch(["origin", "main"], cwd=self.repo, run=self.fake_git, sleep=sleep, clock=self.clock)
+        self.assertEqual(done.returncode, 0)
+        self.assertEqual(self.fetches, [False])
+
+    def test_a_timeout_bounds_the_wait(self):
+        def sleep(s):
+            self.now[0] += s
+        done = sr.fetch(["origin", "main"], cwd=self.repo, run=self.fake_git, timeout=30, sleep=sleep,
+                        clock=self.clock)
+        self.assertEqual(done.returncode, 128)
+        self.assertEqual(self.fetches, [True])  # no retry: the lock outlived the wait
+        self.assertLessEqual(self.now[0], 32)
+
+    def test_a_lock_taken_after_the_wait_gets_one_retry(self):
+        self.lock.unlink()
+        n = []
+
+        def run(cmd, **kw):
+            if cmd[:2] == ["git", "fetch"]:
+                n.append(1)
+                if len(n) == 1:
+                    return subprocess.CompletedProcess(cmd, 128, "", "fatal: Unable to create "
+                                                       "'.git/shallow.lock': File exists.\n")
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+            return subprocess.run(cmd, **kw)
+        done = sr.fetch(["origin", "main"], cwd=self.repo, run=run, sleep=lambda s: None, clock=self.clock)
+        self.assertEqual(done.returncode, 0)
+        self.assertEqual(len(n), 2)
+
+
 class LockTest(unittest.TestCase):
     """A timed-out fetch must not strand .git/shallow.lock (SIGKILL skipped git's cleanup, and every
     later fetch failed on the lock; run records 2026-11-16 and 11-18)."""

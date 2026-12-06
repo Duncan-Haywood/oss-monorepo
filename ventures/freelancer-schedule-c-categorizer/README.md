@@ -26,7 +26,7 @@ Related: [`self-employment-tax-calculator`](../self-employment-tax-calculator/),
 
 ## Model
 
-Keyword rules put deposits on line 1 and expenses on lines 8 to 27a. Meals count at 50% on line
+Keyword rules put deposits on line 1 and expenses on lines 8 to 27b (other expenses were 27a on 2024 and earlier forms). Meals count at 50% on line
 24b. Held out, not deducted: owner draws and personal spending, transfers (also paired
 automatically), estimated-tax payments, sales tax, loan and card principal, health insurance and
 retirement contributions (Schedule 1), bank interest, and equipment. Payment-platform payouts are

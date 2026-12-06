@@ -8,7 +8,9 @@ the PR that already holds their fix.
 """
 
 import datetime as dt
+import io
 import unittest
+import urllib.error
 
 import control_plane_guard as cpg
 import owner_held_prs as ohp
@@ -236,6 +238,44 @@ class Friction(unittest.TestCase):
 
     def test_empty(self):
         self.assertIn("No doc friction", ohp.render_friction([], 3))
+
+
+class Retry(unittest.TestCase):
+    """A read timeout used to end stalled_prs.py at once; a 4xx must still fail fast."""
+
+    def opener(self, failures):
+        calls = []
+
+        class Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def open_(req, timeout):
+            calls.append(req.full_url)
+            if failures:
+                raise failures.pop(0)
+            return Resp(b'{"ok": true}')
+        return open_, calls
+
+    def test_retries_a_timeout_then_succeeds(self):
+        open_, calls = self.opener([TimeoutError("The read operation timed out")])
+        waits = []
+        self.assertEqual(ohp.get("/x", opener=open_, sleep=waits.append), {"ok": True})
+        self.assertEqual((len(calls), waits), (2, [2]))
+
+    def test_gives_up_after_three_and_never_retries_a_4xx(self):
+        open_, calls = self.opener([TimeoutError("t")] * 3)
+        with self.assertRaises(TimeoutError):
+            ohp.get("/x", opener=open_, sleep=lambda s: None)
+        self.assertEqual(len(calls), 3)
+        err = urllib.error.HTTPError("u", 403, "rate limited", {}, None)
+        open_, calls = self.opener([err])
+        with self.assertRaises(urllib.error.HTTPError):
+            ohp.get("/x", opener=open_, sleep=lambda s: None)
+        self.assertEqual(len(calls), 1)
 
 
 if __name__ == "__main__":
