@@ -2328,6 +2328,9 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
     return 0
 
 
+BARE_CLAIM = object()  # `--claim` given with no value
+
+
 def _claim_arg(value: str) -> int | str:
     """An item number, or a slug (kept as text, turned into a --slug claim by main)."""
     v = value.strip().lstrip("#")
@@ -2346,9 +2349,9 @@ def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("app", nargs="?", help="app directory under apps/, e.g. payapps")
     ap.add_argument("--repo", default=DEFAULT_REPO)
-    ap.add_argument("--claim", type=_claim_arg, metavar="N",
+    ap.add_argument("--claim", type=_claim_arg, metavar="N", nargs="?", const=BARE_CLAIM,
                     help="claim Next item N (as listed); a slug (--claim my-new-part) is a slug-only claim, "
-                         "the same as --slug alone")
+                         "the same as --slug alone; bare --claim with --slug X claims X")
     ap.add_argument("--slug", help="claim under this slug instead (one part of an item, or an "
                                    "app whose ROADMAP has no Next list); works without --claim")
     ap.add_argument("--note", default="", help="what exactly this run builds")
@@ -2364,6 +2367,13 @@ def _main(argv: list[str] | None = None) -> int:
                     help="do not probe the hosts items name (offline, or to save the few seconds)")
     ap.add_argument("--bets-md", type=Path, default=BETS_MD, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
+    if a.claim is BARE_CLAIM:
+        # `--slug X --claim` (no N) died on argparse's "expected one argument" (2026-12-04..06,
+        # two sessions in friction_rank): it reads as "claim slug X", so that is what it does.
+        if not a.slug:
+            ap.error("--claim needs an item number N from the Next list, or claim new work "
+                     "with --slug <short-name> (no --claim)")
+        a.claim = None
     if isinstance(a.claim, str):
         # --claim <slug> was the most reported friction of 2026-11-26..27 (8 sessions in
         # friction_rank): argparse's "invalid int value" did not say a slug-only claim is
