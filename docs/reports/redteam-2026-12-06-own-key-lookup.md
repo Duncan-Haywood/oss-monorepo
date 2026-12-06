@@ -44,14 +44,26 @@ now use `Object.hasOwn`.
 
 ## Guard
 
-`platform/ci/check_own_key_lookup.py` fails on the idiom anywhere under
-`ventures/` and `platform/` (about 26,000 files in about 6 s), unless the line
-uses `Object.hasOwn` or is marked `// own-key-safe`. `unwired_checks.py` runs
-it with no workflow edit. On its first run it found 17 lookups (3 by hand
-before the lint, 14 by the lint); it is green after the fixes.
+The repository already had a guard for this class: `platform/ci/inherited_keys.py`
+(red team 2026-11-11), a ratchet with a baseline that `run_venture_tests.py`
+runs over the ventures a PR touches. It missed every case here for two reasons:
 
-**Not covered:** a lookup that is not written as that exact ternary (for
-example `const k = MAP[v.key]; if (!k) ...` followed by use of `v.key`), and
-`in` checks (`v.key in MAP`), which have the same flaw. Widening the lint to
-these would flag many safe lines, so it is left for a later run that can
-triage them.
+- it scanned only `.mjs` and `.js`, so the paid apps' TypeScript was never read;
+- a map declared with a type annotation (`const KINDS: Record<string, K> = {`)
+  did not count as a map.
+
+Both are fixed. On main's copy it now flags `WORKSHEET_KINDS[a.kind]` twice
+in `scope-worksheet.ts`. The fixes here removed 10 baseline lines. The 165
+TypeScript lookups it newly sees are baselined, mostly UI label and tone maps
+indexed by server-typed values, so a new one fails CI and fixing an old one
+deletes its line.
+
+(This run first wrote a separate lint, `check_own_key_lookup.py`, before CI's
+stale-baseline test pointed at the existing guard; it was dropped in favour of
+extending that guard.)
+
+**Next run:** the baseline now holds 448 lookups. The ones on input paths are
+worth fixing first: `ventures/*/packages/qbo-sync/src/qbo.ts`
+`QBO_BASE_URLS[opts.environment]` and `ventures/payapps/.../lib/ocr.ts`
+`MIME[image.format]`. `python3 platform/ci/inherited_keys.py --list <slug>`
+lists them.

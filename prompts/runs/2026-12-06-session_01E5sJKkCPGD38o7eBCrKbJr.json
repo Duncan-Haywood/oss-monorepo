@@ -39,13 +39,17 @@
     {
       "file": "platform/ci/run_venture_tests.py",
       "issue": "The site page checks (title-length) are red on main from a jobshop page (PR #21477), unrelated to the ventures named; PR #21779 fixes it. A named-slug run still reports FAIL for them, which costs a minute to rule out."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 4b says to write a new platform/ci check for a fixed defect class but does not point at the existing guard index; I wrote a duplicate of inherited_keys.py and only found it when CI's stale-baseline test failed. A grep of platform/ci for the class (e.g. 'Object.prototype') before writing a lint would have saved ~20 min."
     }
   ],
   "deviations": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "why": "Seeded 16 mutants across two cmmc files rather than one 8-mutant campaign; the real-defect hunt turned into a class-wide sweep (17 lookups in 13 files) once the lint existed.",
-      "did": "Fixed every lint hit in this PR rather than only the target's.",
+      "did": "Fixed every hit of the idiom in this PR and extended the existing inherited_keys.py guard to TypeScript instead of keeping a new lint.",
       "result": "Lint green on the tree; all touched ventures' suites pass."
     },
     {
@@ -59,7 +63,7 @@
     "docs/reports/redteam-2026-12-06-own-key-lookup.md"
   ],
   "goal": null,
-  "notes": "Guard added: platform/ci/check_own_key_lookup.py (+ test_check_own_key_lookup.py), run by unwired_checks.py. First run found 14 lookups beyond the 3 fixed by hand; 0 after fixes. Real defects: CMMC worksheet import 500 on kind 'constructor'; free worksheet propagated it; vehicle depreciation skipped 280F caps for vehicleClass=toString.",
+  "notes": "Guard: extended platform/ci/inherited_keys.py (existing ratchet) to .ts/.tsx and to type-annotated maps; it now flags main's copy of the CMMC bug. 10 baseline lines removed by the fixes, 165 TS lookups baselined. A separate lint (check_own_key_lookup.py) written first was dropped once CI's stale-baseline test revealed the existing guard. Real defects: CMMC worksheet import 500 on kind 'constructor'; free worksheet propagated it; vehicle depreciation skipped 280F caps for vehicleClass=toString; 14 more copies fixed.",
   "corrections": [],
   "redteam": {
     "campaigns": [
