@@ -140,3 +140,20 @@ test("fees exactly equal to the reserve is not flagged as exceeding it", () => {
   assert.equal(r.rebate, 0);
   assert.ok(!r.findings.some((f) => f.title === "Fees exceed the reserve"));
 });
+
+// Quality audit 2026-12-03: these two mutants survived the earlier suite.
+test("bank-loan comparison rounds the MCA term to the nearest month", () => {
+  // 130 business days is 6.19 months: a 6-month loan, not 7.
+  const r = analyzeMca({ frequency: "daily", advance: "50000", fees: "0", factor: "1.3", payment: "", n: "130", altRate: "12" });
+  assert.equal(r.alt.months, 6);
+  // Standard amortisation at 1% a month: 50,000 * 0.01 / (1 - 1.01^-6).
+  close(r.alt.monthly, 8627.4183, 1e-3);
+});
+
+test("a factor rate that disagrees with payment x payments by more than 1% is flagged", () => {
+  const base = { frequency: "daily", advance: "50000", fees: "0", factor: "1.3", n: "168" };
+  // 400 x 168 = 67,200 against 65,000 from the factor: 3.3% apart.
+  assert.equal(analyzeMca({ ...base, payment: "400" }).warnings.length, 1);
+  // 390 x 168 = 65,520: 0.8% apart, within rounding of a quoted factor.
+  assert.equal(analyzeMca({ ...base, payment: "390" }).warnings.length, 0);
+});
