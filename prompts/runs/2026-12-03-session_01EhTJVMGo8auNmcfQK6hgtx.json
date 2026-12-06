@@ -1,0 +1,506 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVMGo8auNmcfQK6hgtx",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T01:56:40Z",
+  "ended": "2026-12-03T01:57:29Z",
+  "wall_minutes": 5.93,
+  "tokens_in": 3675583,
+  "tokens_out": 15143,
+  "cost_usd": 1.5623,
+  "tool_calls": 48,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21409",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405, 'Required status check risk-review is expected'): priv-risk-review.yml and priv-security-gate.yml have ended in startup_failure with 0 jobs on every PR since about 2026-12-02T22:33Z, and main has not moved since 2026-12-02T03:26Z. Repo Actions settings are 403 through the proxy, so the cause can't be seen from a session; owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "Flagged claim/process/redteam-payapps-exports-2026-12-01 as naming my slug: an earlier run's generic redteam slug, so a slug made of track plus product collides across days. A date or target in the slug avoids it."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --ready --wait` printed 'green: 28 check run(s), 0 red' while the required risk-review check had never reported (its workflow run was startup_failure, so no check run exists). It should list the required contexts with no check run, and workflow runs in startup_failure, as red instead of green."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for a guard that runs with no agent. The defect (`project.number ?? name` keeping an empty string) was found in only 2 sites, and a lint for that pattern would be narrow and noisy. Normalising optText('') to null in the schema would change dozens of fields.",
+      "did": "Covered both sites with tests and fixed them. Left the schema-wide normalisation for a product run.",
+      "result": "Both sites are fixed and guarded; the class is not."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No post written: a test-and-file-name fix gives customers nothing to read, and CLAUDE.md asks for consolidated posts over one per PR.",
+      "did": "Explained it in the PR body.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/packages/billing/src/provider.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 619482339,
+        "commit": "6aa46378f",
+        "sites": 0,
+        "baseline_seconds": 1.7,
+        "baseline_skipped": 0,
+        "mutants": []
+      },
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 990280837,
+        "commit": "6aa46378f",
+        "sites": 12,
+        "baseline_seconds": 2.1,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 5,
+            "col": 76,
+            "operator": "true-to-false",
+            "before": "{ key: \"claimantName\", label: \"Name of Claimant\", type: \"text\", required: true },",
+            "after": "{ key: \"claimantName\", label: \"Name of Claimant\", type: \"text\", required: false },",
+            "line_text": "  { key: \"claimantName\", label: \"Name of Claimant\", type: \"text\", required: true },",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 14,
+            "col": 76,
+            "operator": "true-to-false",
+            "before": "{ key: \"jobLocation\", label: \"Job Location\", type: \"multiline\", required: true },",
+            "after": "{ key: \"jobLocation\", label: \"Job Location\", type: \"multiline\", required: false },",
+            "line_text": "  { key: \"jobLocation\", label: \"Job Location\", type: \"multiline\", required: true },",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 17,
+            "col": 75,
+            "operator": "true-to-false",
+            "before": "{ key: \"signedDate\", label: \"Date of Signature\", type: \"date\", required: true },",
+            "after": "{ key: \"signedDate\", label: \"Date of Signature\", type: \"date\", required: false },",
+            "line_text": "  { key: \"signedDate\", label: \"Date of Signature\", type: \"date\", required: true },",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 21,
+            "col": 71,
+            "operator": "true-to-false",
+            "before": "{ key: \"throughDate\", label: \"Through Date\", type: \"date\", required: true },",
+            "after": "{ key: \"throughDate\", label: \"Through Date\", type: \"date\", required: false },",
+            "line_text": "  { key: \"throughDate\", label: \"Through Date\", type: \"date\", required: true },",
+            "caught": true,
+            "seconds": 1.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 26,
+            "col": 14,
+            "operator": "false-to-true",
+            "before": "required: false,",
+            "after": "required: true,",
+            "line_text": "    required: false,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 36,
+            "col": 14,
+            "operator": "false-to-true",
+            "before": "required: false,",
+            "after": "required: true,",
+            "line_text": "    required: false,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 42,
+            "col": 80,
+            "operator": "true-to-false",
+            "before": "{ key: \"checkAmountCents\", label: \"Amount of Check\", type: \"money\", required: true },",
+            "after": "{ key: \"checkAmountCents\", label: \"Amount of Check\", type: \"money\", required: false },",
+            "line_text": "  { key: \"checkAmountCents\", label: \"Amount of Check\", type: \"money\", required: true },",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/fields.ts",
+            "line": 43,
+            "col": 74,
+            "operator": "true-to-false",
+            "before": "{ key: \"checkPayee\", label: \"Check Payable to\", type: \"text\", required: true },",
+            "after": "{ key: \"checkPayee\", label: \"Check Payable to\", type: \"text\", required: false },",
+            "line_text": "  { key: \"checkPayee\", label: \"Check Payable to\", type: \"text\", required: true },",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/worker/services/export/csv-cell.test.ts test/unit/exports.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 72618258,
+        "commit": "6aa46378f",
+        "sites": 16,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 20,
+            "col": 41,
+            "operator": "eq-flip",
+            "before": "const pct = (bps: number | null) => (bps === null ? null : Number((bps / 100).toFixed(2)));",
+            "after": "const pct = (bps: number | null) => (bps !== null ? null : Number((bps / 100).toFixed(2)));",
+            "line_text": "const pct = (bps: number | null) => (bps === null ? null : Number((bps / 100).toFixed(2)));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 20,
+            "col": 71,
+            "operator": "div-to-times",
+            "before": "const pct = (bps: number | null) => (bps === null ? null : Number((bps / 100).toFixed(2)));",
+            "after": "const pct = (bps: number | null) => (bps === null ? null : Number((bps * 100).toFixed(2)));",
+            "line_text": "const pct = (bps: number | null) => (bps === null ? null : Number((bps / 100).toFixed(2)));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 20,
+            "col": 86,
+            "operator": "const-plus-one",
+            "before": "const pct = (bps: number | null) => (bps === null ? null : Number((bps / 100).toFixed(2)));",
+            "after": "const pct = (bps: number | null) => (bps === null ? null : Number((bps / 100).toFixed(3)));",
+            "line_text": "const pct = (bps: number | null) => (bps === null ? null : Number((bps / 100).toFixed(2)));",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "bps are integers, so bps/100 has at most two decimals; Number(toFixed(2)) and Number(toFixed(3)) are the same number."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 38,
+            "col": 30,
+            "operator": "eq-flip",
+            "before": "q.contractQuantityMilli === null ? null : Number(quantityDecimal(q.contractQuantityMilli)),",
+            "after": "q.contractQuantityMilli !== null ? null : Number(quantityDecimal(q.contractQuantityMilli)),",
+            "line_text": "      q.contractQuantityMilli === null ? null : Number(quantityDecimal(q.contractQuantityMilli)),",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in test/unit/exports.test.ts"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 83,
+            "col": 42,
+            "operator": "eq-flip",
+            "before": "computed.totals.scheduledValueCents === 0",
+            "after": "computed.totals.scheduledValueCents !== 0",
+            "line_text": "      computed.totals.scheduledValueCents === 0",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 87,
+            "col": 55,
+            "operator": "times-to-div",
+            "before": "(computed.totals.completedAndStoredCents * 10_000) /",
+            "after": "(computed.totals.completedAndStoredCents / 10_000) /",
+            "line_text": "              (computed.totals.completedAndStoredCents * 10_000) /",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 124,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "...(s.previousCertificateGapCents !== 0",
+            "after": "...(s.previousCertificateGapCents !== 1",
+            "line_text": "    ...(s.previousCertificateGapCents !== 0",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in test/unit/exports.test.ts"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 131,
+            "col": 74,
+            "operator": "or-to-and",
+            "before": "[\"Lines held at their own retainage rate\", lineRatesNote(s.lineRates) || \"none\"],",
+            "after": "[\"Lines held at their own retainage rate\", lineRatesNote(s.lineRates) && \"none\"],",
+            "line_text": "    [\"Lines held at their own retainage rate\", lineRatesNote(s.lineRates) || \"none\"],",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in test/unit/exports.test.ts"
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/worker/services/export/xlsx.test.ts test/unit/exports.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 609502233,
+        "commit": "6aa46378f",
+        "sites": 6,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 55,
+            "col": 31,
+            "operator": "div-to-times",
+            "before": "const whole = Math.floor(abs / 100).toLocaleString(\"en-US\");",
+            "after": "const whole = Math.floor(abs * 100).toLocaleString(\"en-US\");",
+            "line_text": "  const whole = Math.floor(abs / 100).toLocaleString(\"en-US\");",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 55,
+            "col": 33,
+            "operator": "const-plus-one",
+            "before": "const whole = Math.floor(abs / 100).toLocaleString(\"en-US\");",
+            "after": "const whole = Math.floor(abs / 101).toLocaleString(\"en-US\");",
+            "line_text": "  const whole = Math.floor(abs / 100).toLocaleString(\"en-US\");",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 57,
+            "col": 15,
+            "operator": "lt-to-le",
+            "before": "return cents < 0 ? `(${s})` : s;",
+            "after": "return cents <= 0 ? `(${s})` : s;",
+            "line_text": "  return cents < 0 ? `(${s})` : s;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in test/unit/exports.test.ts"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 57,
+            "col": 17,
+            "operator": "const-plus-one",
+            "before": "return cents < 0 ? `(${s})` : s;",
+            "after": "return cents < 1 ? `(${s})` : s;",
+            "line_text": "  return cents < 0 ? `(${s})` : s;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in test/unit/exports.test.ts"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 61,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "return bps === null ? \"\" : `${(bps / 100).toFixed(2)}%`;",
+            "after": "return bps !== null ? \"\" : `${(bps / 100).toFixed(2)}%`;",
+            "line_text": "  return bps === null ? \"\" : `${(bps / 100).toFixed(2)}%`;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in test/unit/exports.test.ts"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+            "line": 67,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": ".replace(/[^a-z0-9]+/g, \"-\")",
+            "after": ".replace(/[^a-z0-10]+/g, \"-\")",
+            "line_text": "    .replace(/[^a-z0-9]+/g, \"-\")",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test added in test/unit/exports.test.ts"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/worker/services/export/model.ts",
+        "issue": "exportFileName used `project.number ?? project.name`; the API trims a blank job number to '', so every export was named payapp-N.* without the job name.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21409"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/change-order-request.ts",
+        "issue": "changeOrderFileName had the same `?? name` fallback and named a blank-number job's change order co-<n>.pdf.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21409"
+      }
+    ],
+    "notes": "Guards: 5 new vitest cases in payapps test/unit/exports.test.ts plus 1 in change-order-request.test.ts. No new CI lint (see deviations)."
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "894259ca-67d0-5c35-8c7d-b20f36e8fdfd",
+    "transcripts": 1,
+    "first": "2026-12-03T01:56:40Z",
+    "last": "2026-12-03T02:02:36Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 90,
+        "output": 15143,
+        "thinking": 3081,
+        "cache_read": 3608320,
+        "cache_write_5m": 0,
+        "cache_write_1h": 67173,
+        "api_equivalent_usd": 1.5623,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 90,
+      "output": 15143,
+      "thinking": 3081,
+      "cache_read": 3608320,
+      "cache_write_5m": 0,
+      "cache_write_1h": 67173,
+      "api_equivalent_usd": 1.5623,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 48,
+    "tools": {
+      "Bash": 48
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.93,
+      "active_minutes": 5.93,
+      "model_minutes": 3.19,
+      "tool_minutes": 2.74,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "senior engineer: read two export modules, write 6 tests, fix two file-name fallbacks",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 128.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

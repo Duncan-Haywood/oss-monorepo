@@ -62,10 +62,11 @@ export function fmtPct(bps: number | null): string {
 }
 
 export function exportFileName(data: ApplicationDocumentData, ext: string, suffix = ""): string {
-  const base = `${data.project.number ?? data.project.name}-payapp-${data.payApp.number}${suffix}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  const base =
+    `${data.project.number?.trim() || data.project.name}-payapp-${data.payApp.number}${suffix}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
   return `${base || "payapp"}.${ext}`;
 }
 

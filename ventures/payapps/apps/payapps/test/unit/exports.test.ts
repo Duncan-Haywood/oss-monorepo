@@ -1,6 +1,6 @@
 import { applicationPdf, PENCIL_DRAFT_MARK } from "@worker/services/export/application-pdf";
 import { continuationCsv, csvCell, summaryCsv } from "@worker/services/export/csv";
-import { attentionLine, exportFileName, fmtAmount } from "@worker/services/export/model";
+import { attentionLine, exportFileName, fmtAmount, fmtPct } from "@worker/services/export/model";
 import { fitText, textWidth, toPdfText, wrapText } from "@worker/services/export/pdf";
 import { describe, expect, it } from "vitest";
 import { sampleDocument } from "./fixtures";
@@ -32,6 +32,52 @@ describe("csv", () => {
     expect(csv).toContain("8. Current payment due,2340");
     expect(csv).toContain('9. Balance to finish, including retainage",17660');
     expect(csv).toContain("Not an AIA document");
+  });
+
+  it("summary adds a line 7 note only when certificates differ from what was applied for", () => {
+    const even = sampleDocument();
+    expect(even.computed.summary.previousCertificateGapCents).toBe(0);
+    expect(summaryCsv(even)).not.toContain("Line 7 note");
+    const short = sampleDocument();
+    short.computed.summary.previousCertificateGapCents = 1;
+    expect(summaryCsv(short)).toContain("Line 7 note");
+  });
+
+  it("summary names lines held at their own retainage rate, or says none", () => {
+    const plain = sampleDocument();
+    plain.computed.summary.lineRates = [];
+    expect(summaryCsv(plain)).toContain("Lines held at their own retainage rate,none\r\n");
+    const held = sampleDocument();
+    held.computed.summary.lineRates = [{ sovLineId: "L2", itemNumber: "2", retainagePctBps: 0 }];
+    const csv = summaryCsv(held);
+    expect(csv).toContain("Lines held at their own retainage rate,item 2 at 0");
+    expect(csv).not.toContain("Lines held at their own retainage rate,none");
+  });
+
+  it("continuation sheet prints unit-price quantities and leaves a missing contract quantity blank", () => {
+    const data = sampleDocument();
+    data.quantities = {
+      L1: {
+        unit: "LF",
+        unitPriceMicros: 12_500_000,
+        contractQuantityMilli: 800_000,
+        thisPeriodMilli: 200_000,
+        toDateMilli: 200_000,
+        exact: true,
+      },
+      L2: {
+        unit: "EA",
+        unitPriceMicros: 1_000_000,
+        contractQuantityMilli: null,
+        thisPeriodMilli: null,
+        toDateMilli: 0,
+        exact: true,
+      },
+    };
+    const rows = continuationCsv(data).trim().split("\r\n");
+    expect(rows[0]).toContain("Contract quantity");
+    expect(rows[1]?.endsWith(",LF,12.5,800,200,200")).toBe(true);
+    expect(rows[2]?.endsWith(",EA,1,,,0")).toBe(true);
   });
 });
 
@@ -110,5 +156,18 @@ describe("model helpers", () => {
     expect(fmtAmount(-123_456)).toBe("(1,234.56)");
     expect(fmtAmount(5)).toBe("0.05");
     expect(exportFileName(sampleDocument(), "pdf")).toBe("p-101-payapp-1.pdf");
+    // Zero is not negative: no accounting parentheses around a nil amount.
+    expect(fmtAmount(0)).toBe("0.00");
+    expect(fmtAmount(-1)).toBe("(0.01)");
+    expect(fmtPct(null)).toBe("");
+    expect(fmtPct(1000)).toBe("10.00%");
+    // Every digit survives in the file name, not just 0 and 1.
+    const numbered = sampleDocument();
+    numbered.project.number = "Job 2345-6789";
+    expect(exportFileName(numbered, "csv", "-summary")).toBe("job-2345-6789-payapp-1-summary.csv");
+    // A blank project number (the API trims "  " to "") falls back to the project name.
+    const blank = sampleDocument();
+    blank.project.number = "";
+    expect(exportFileName(blank, "pdf")).toBe("example-clinic-tenant-improvement-payapp-1.pdf");
   });
 });
