@@ -103,6 +103,7 @@ export const GROUPS = [
     ["hip-roof-rafters.html", "Hip and jack rafters, paired"],
     ["rake-wall-studs.html", "Rake wall (gable end) studs, ordered"],
     ["gable-overhang-framing.html", "Gable overhang framing (barge rafters), counted"],
+    ["roof-pitch-multiplier.html", "Roof pitch multiplier chart, with hip factors"],
     ["how-many-bundles-of-shingles.html", "Shingle bundles and waste, hip vs. gable"],
     ["how-much-siding.html", "Siding boards and waste, counted"],
     ["how-much-house-wrap.html", "House wrap rolls, counted"],
