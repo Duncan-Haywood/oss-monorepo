@@ -181,7 +181,7 @@ class EscalationTests(unittest.TestCase):
         # The real file gives every owned venture a reason.
         r = rr.review(rr.parse_unified_diff(diff("ventures/payapps/src/a.test.ts", ["x"])))
         out = rr.render(r)
-        self.assertIn("`/ventures/payapps/`: Code that priv- workflows run", out)
+        self.assertIn(": Code that priv- workflows run in a job holding a secret, a write token or a required check (`/ventures/payapps/`).", out)
         self.assertIn("Tests only.", out)
         r = rr.review(rr.parse_unified_diff(diff("ventures/payapps/src/a.ts", ["x"])))
         self.assertNotIn("Tests only.", rr.render(r))

@@ -525,7 +525,8 @@ def render(result: dict) -> str:
             shown = ", ".join(f"`{p}`" for p in paths[:6])
             more = f" and {len(paths) - 6} more" if len(paths) > 6 else ""
             tests = " Tests only." if all(re.search(TEST_PATH, p) for p in paths) else ""
-            why = f" (`{pattern}`: {reason or 'no reason written there'}).{tests}" if pattern else "."
+            why = (f": {(reason or 'no reason written there').rstrip('.')} (`{pattern}`).{tests}"
+                   if pattern else ".")
             out.append(f"- {shown}{more}{why}")
     out.append("")
     if not result["checks"]:
