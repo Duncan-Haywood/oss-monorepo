@@ -52,6 +52,10 @@
     {
       "file": "CLAUDE.md",
       "issue": "Several open bet PRs from --bets are tangled (e.g. #21552 closed, reopened, partly superseded by #21544); stalled_prs.py does not surface that state, so each candidate costs API reads under a shared hourly budget that ran out."
+    },
+    {
+      "file": "ventures/CLAUDE.md",
+      "issue": "'D1 migrations in parallel PRs' undersells it: during this run's CI waits (rate limit) the cmmc migration number was taken three times (0037, 0038, 0039); each cycle cost a merge, regen and full re-test, and the merge attempt raced 'Base branch was modified'."
     }
   ],
   "deviations": [
@@ -70,7 +74,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "cmmc: typecheck ok; 1087 unit + 315 worker tests pass; run_venture_tests cmmc ok (1956 tests) except the pre-existing title-length failure in jobshop-site, fixed in this PR (jobshop-quote 2634 tests ok, site page checks ok). Migration renumbered 0037->0038 with migration_regen.py --fix (SQL unchanged apart from the number). Main moved during CI (supplier review history took 0038): merged main again, renumbered 0038->0039, re-ran typecheck + 1088 unit + 316 worker tests and run_venture_tests cmmc (1963 tests, site page checks ok).",
+  "notes": "cmmc: typecheck ok; 1087 unit + 315 worker tests pass; run_venture_tests cmmc ok (1956 tests) except the pre-existing title-length failure in jobshop-site, fixed in this PR (jobshop-quote 2634 tests ok, site page checks ok). Migration renumbered 0037->0038 with migration_regen.py --fix (SQL unchanged apart from the number). Main moved during CI (supplier review history took 0038): merged main again, renumbered 0038->0039, re-ran typecheck + 1088 unit + 316 worker tests and run_venture_tests cmmc (1963 tests, site page checks ok). Main moved twice more (FOD log took 0039 and conflicted in routes/schema/ids; family pages): third merge kept both features, migration now 0040; typecheck + 1113 unit + 320 worker tests pass.",
   "corrections": [],
   "redteam": null,
   "usage": {
