@@ -180,4 +180,37 @@ describe("expense list", () => {
       rows.some((r) => /full \$30\.01 paid; .* counts half \(\$15\.01\)/.test(r[0] ?? "")),
     ).toBe(true);
   });
+  // Red-team 2026-12-05: boundary guards for the meals note and the equipment "over the limit" clause.
+  const row = (over: Partial<Parameters<typeof expenseList>[1][number]>) => ({
+    date: "2026-04-01",
+    category: "supplies" as const,
+    amountCents: 100,
+    vendor: null,
+    memo: null,
+    platform: null,
+    ...over,
+  });
+  const labels = { category: (c: string) => c, platform: (p: string) => p };
+  const notes = (list: ReturnType<typeof expenseList>) => list.rows.map((r) => String(r[0] ?? ""));
+
+  it("notes the meals half for a single cent of meals, and not at all with no meals", () => {
+    const one = expenseList(2026, [row({ category: "meals", amountCents: 1 })], labels);
+    expect(one.mealsCents).toBe(1);
+    expect(notes(one).some((n) => n.startsWith("Meals are listed at the full $0.01 paid"))).toBe(
+      true,
+    );
+    const none = expenseList(2026, [row({})], labels);
+    expect(notes(none).some((n) => n.startsWith("Meals are listed"))).toBe(false);
+  });
+
+  it("names Form 4562 only when an equipment item is over the de minimis limit", () => {
+    const small = expenseList(2026, [row({ category: "equipment", amountCents: 5000 })], labels);
+    const note = notes(small).find((n) => n.startsWith("Equipment of $"));
+    expect(note).toBeDefined();
+    expect(note).not.toContain("Form 4562");
+    const big = expenseList(2026, [row({ category: "equipment", amountCents: 900000 })], labels);
+    expect(notes(big).find((n) => n.startsWith("Equipment of $"))).toContain(
+      "1 over that ($9000.00) is for Form 4562",
+    );
+  });
 });

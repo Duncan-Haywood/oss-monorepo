@@ -19,11 +19,12 @@ owner").
   kind is `new`, `feature` (with the tool), `preview` (feedback on a request,
   with its ID) or `problem`. `ideas.py` lists the idea ones like any other;
   triage a `preview` message into that request's `next`, not a new entry.
-- **Intake:** the [`custom-build.yml`](../../.github/ISSUE_TEMPLATE/custom-build.yml)
-  issue form (label `custom-request`); an `idea`-labelled issue, including
-  ones titled `[research]` (a research question) or `[topic]` (something to
-  write about); or the no-account feedback form
-  (`portfolio/usage/site-feedback.json`), whose types `idea`, `research` and
+- **Intake:** the no-account feedback form only. The GitHub issue forms
+  (`custom-build.yml`, `idea.yml`, `feature.yml`) were retired 2026-12-05
+  (owner: anticipate businesses' needs rather than take requests through a
+  form; none had come from outside). Older `custom-request` and `idea` issues
+  stay readable as history. The form's messages land in
+  `portfolio/usage/site-feedback.json`, where the types `idea`, `research` and
   `topic` are requests. The custom-development page links each of these by
   kind (`KINDS` in `requests.mjs`: product, feature, research, writeup).
 - **Screen and queue:** `node portfolio/requests/intake.mjs` lists every
