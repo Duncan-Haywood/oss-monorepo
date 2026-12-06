@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVQ6EDv6DqvodS8F3Ye",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T08:19:54Z",
+  "ended": "2026-12-06T08:24:46Z",
+  "wall_minutes": 5.06,
+  "tokens_in": 3333075,
+  "tokens_out": 12347,
+  "cost_usd": 1.4565,
+  "tool_calls": 44,
+  "task": "re-land PR #21605 (einvoice-preflight Sammelrechnung front door), the 'Finish first' item roadmap_claim.py --bets listed",
+  "projects": [
+    "einvoice-preflight"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21810",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' lists stalled PRs that other runs claim within seconds (reland-21574 and reland-21521 were both taken 0 min ago when I tried); with ~16 runs/hour the first-listed item is almost always gone. Listing them in a per-run random order would spread runs."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "A claim for a slug whose earlier claim branch was released gets a '--2' suffix silently; it is not obvious whether the first branch is a live claim or a released one without fetching it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: the work is a re-land of another run's finished page, which is itself the front-door write-up; a separate post would be a thin post per PR (CLAUDE.md, 'Writing').",
+      "did": "Landed the page and its bench only.",
+      "result": "PR carries the page; no write-up added."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-sammelrechnung.html (page re-landed from PR #21605)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (89 claimed). IDEAS empty. Routed ventures/1. Bet #4 (cmmc) front-door topics heavily covered by open PRs; took the Finish-first re-land instead. Cherry-picked #21605's commit, resolved conflicts in llms.txt and paid ROADMAP. Free edition suite: 2950 tests, 0 fail; paid creator tests 73 pass, 0 fail.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "be98d845-2372-51c9-8f03-c7875420a9c9",
+    "transcripts": 1,
+    "first": "2026-12-06T08:19:54Z",
+    "last": "2026-12-06T08:24:58Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 79,
+        "output": 12347,
+        "thinking": 3057,
+        "cache_read": 3263422,
+        "cache_write_5m": 0,
+        "cache_write_1h": 69574,
+        "api_equivalent_usd": 1.4565,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 79,
+      "output": 12347,
+      "thinking": 3057,
+      "cache_read": 3263422,
+      "cache_write_5m": 0,
+      "cache_write_1h": 69574,
+      "api_equivalent_usd": 1.4565,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 44,
+    "tools": {
+      "Bash": 44
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.06,
+      "active_minutes": 5.06,
+      "model_minutes": 2.51,
+      "tool_minutes": 2.55,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 1.39,
+        "calls": 19
+      },
+      "reading": {
+        "minutes": 0.98,
+        "calls": 16
+      },
+      "testing": {
+        "minutes": 0.09,
+        "calls": 4
+      },
+      "ci_wait": {
+        "minutes": 0.06,
+        "calls": 1
+      },
+      "editing": {
+        "minutes": 0.03,
+        "calls": 1
+      },
+      "shell_other": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "building": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "stalled_prs.py": {
+        "minutes": 0.63,
+        "calls": 1,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.56,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "for": {
+        "minutes": 0.46,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.23,
+        "calls": 2,
+        "category": "reading"
+      },
+      "roadmap_claim.py einvoice-preflight": {
+        "minutes": 0.19,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.08,
+        "calls": 9,
+        "category": "reading"
+      },
+      "test.mjs generate": {
+        "minutes": 0.06,
+        "calls": 2,
+        "category": "testing"
+      },
+      "git cherry-pick": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

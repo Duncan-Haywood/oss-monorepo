@@ -900,6 +900,8 @@ lot found at receiving is an NCR too) and corrective actions. The Suppliers tab 
 of its own: the same fields, the same ${REPORT_DAYS}-day Report by and the same Check, with a CSV in this sheet's column order.
 Unlike a spreadsheet, it emails your admins 14 and 3 days before an open item's Report by, and once if the date passes with the
 notice or GIDEP report not recorded.
+Each item also lists the receiving-log deliveries on the same PO from the same supplier, and the NCRs those deliveries name or
+that mention the lot, with a delivery accepted in full flagged so you check where those pieces went.
 Import this workbook there and its Suspect items rows come in with their report numbers, so open ${REPORT_DAYS}-day clocks keep
 counting; a notice, GIDEP or closing date comes in only when it falls between the date aware and today. Attach the workbook as evidence on the 8.1.4 row for the Sources and Screening sheets, and its owner, status and evidence
 show in the gap report. Recording needs the Level 2 + Quality plan${paidOn ? "" : " (not on sale yet)"}; the

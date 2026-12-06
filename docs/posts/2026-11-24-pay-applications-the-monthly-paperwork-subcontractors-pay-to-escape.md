@@ -874,6 +874,19 @@ schedule of values, and where that trade usually loses money.
   primer, deck) sent as an RFI before it is covered, inspection reports kept
   with the pay app, other trades' damage patched on signed T&M tickets after
   the floor is accepted, overspray answered with photos, and retainage by floor.
+- [Siding and exterior cladding](https://marisstella.app/pay-app-guides/siding-contractor-billing.html)
+  (added 2026-12-06): an SOV by building or elevation and by system, walls
+  not ready (windows, sheathing, weather barrier) sent in writing before they
+  are clad, fabricated panels billed off site only where the subcontract
+  allows, lifts kept longer by others' delays priced as a change order,
+  vents and lights cut in after the wall is finished on signed T&M tickets,
+  and retainage by building.
+- [Rebar, furnish and place](https://marisstella.app/pay-app-guides/rebar-contractor-billing.html)
+  (added 2026-12-06): detailing, fabricated bar and placing on their own lines
+  by pour, tons billed on the approved placing-drawing weight, delivered bar as
+  stored material, the inspection before each pour kept with the pay app,
+  bar fabricated to drawings that later changed priced as extra work, and
+  retainage asked for by stage instead of at the end of the building.
 
 ## What exists now, free
 

@@ -1760,15 +1760,22 @@ def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]
 MERGE_NUM = re.compile(r"\(#(\d+)\)\s*$")
 NAMED_PR = re.compile(r"#(\d+)\b")
 RELAND_WORD = re.compile(r"re-?land", re.I)
+RELANDED_PR = re.compile(r"(?<!bet )#(\d+)\b")  # "bet #2" is a ranking, not a PR
 
 
-def landed_on_main(repo: Path, days: int = 3) -> tuple[set[int], set[str]]:
-    """(PR numbers, [slug]s) that squash-merge subjects on origin/main carry from the last `days`.
+def landed_on_main(repo: Path, days: int = 3) -> tuple[set[int], set[str], dict[int, int]]:
+    """(PR numbers, [slug]s, {re-landed PR: its re-land's number}) that squash-merge subjects
+    on origin/main carry from the last `days`.
 
     2026-12-01/02: "Finish first" listed #21090, a re-land of #21000, 30 minutes after the
     original session merged #21000 itself; the run that took it found only a duplicate ROADMAP
     entry left (three records). The search for merged "re-landed" PRs cannot see an original
     merging under its own title, but main's log can, without a GitHub call.
+
+    2026-12-06: "Finish first" listed #21605, #21674 and #21678 after re-lands of all three had
+    merged ("... re-land of PR #21678 [reland-21678] (#21794)"): the open PR's own title names no
+    re-land, and the GitHub search only matches "re-landed". A re-land subject on main naming #N
+    now marks #N as landed; one run spent three claim round-trips learning it.
     """
     for ref in ("origin/main", "main"):
         log = git(str(repo), "log", ref, f"--since={days} days ago", "--format=%s")
@@ -1776,13 +1783,25 @@ def landed_on_main(repo: Path, days: int = 3) -> tuple[set[int], set[str]]:
             subjects = log.stdout.splitlines()
             nums = {int(m.group(1)) for s in subjects if (m := MERGE_NUM.search(s))}
             slugs = {t for s in subjects if (t := title_slug(MERGE_NUM.sub("", s)))}
-            return nums, slugs
-    return set(), set()
+            relanded: dict[int, int] = {}
+            for s in subjects:
+                if (m := MERGE_NUM.search(s)) and RELAND_WORD.search(s):
+                    body = MERGE_NUM.sub("", s)
+                    named = [int(n.group(1)) for n in RELANDED_PR.finditer(body)]
+                    if (t := TITLE_SLUG.search(body)) and (r := RELAND_SLUG.match(t.group(1))):
+                        named.append(int(r.group(1)))
+                    for n in named:
+                        relanded.setdefault(n, int(m.group(1)))
+            return nums, slugs, relanded
+    return set(), set(), {}
 
 
-def on_main(row: dict, landed: tuple[set[int], set[str]]) -> int | str | None:
-    """What on main already holds `row`'s work: a PR number its title names, or its [slug]."""
-    nums, slugs = landed
+def on_main(row: dict, landed: tuple) -> int | str | None:
+    """What on main already holds `row`'s work: a merged re-land of it, a PR number its title
+    names, or its [slug]. `landed` is `landed_on_main`'s tuple (a 2-tuple still works)."""
+    nums, slugs = landed[0], landed[1]
+    if (by := (landed[2] if len(landed) > 2 else {}).get(row["number"])) and by != row["number"]:
+        return by  # a merged re-land names this PR
     # Only a re-land's named number counts: "follow-up to #N" is new work on top of N.
     for m in (NAMED_PR.finditer(row["title"]) if RELAND_WORD.search(row["title"]) else ()):
         n = int(m.group(1))
@@ -1790,6 +1809,76 @@ def on_main(row: dict, landed: tuple[set[int], set[str]]) -> int | str | None:
             return n
     slug = title_slug(row["title"])
     return slug if slug and slug in slugs else None
+
+
+# Files a re-land's main merge does not make a duplicate: run records, docs, registries.
+SHARED_FILE = re.compile(r"(^|/)(docs|prompts|history)/|\.(md|json|ya?ml|txt)$|(^|/)llms")
+
+
+def pr_files(repo: Path, number: int) -> list[str] | None:
+    """Paths an open PR changes (one REST call), else None when GitHub is out of reach."""
+    url = git(str(repo), "remote", "get-url", "origin").stdout.strip()
+    m = re.search(r"(?:github\.com[:/]|/git/)([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    if not m:
+        return None
+    try:
+        r = subprocess.run(["gh", "api", f"repos/{m.group(1)}/{m.group(2)}/pulls/{number}/files?per_page=100",
+                            "--jq", ".[].filename"], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout.split() if r.returncode == 0 else None
+
+
+def main_changes(repo: Path, since: int) -> list[tuple[int, str, set[str]]]:
+    """(commit time, subject, source paths) of each commit on origin/main after `since`
+    (squash merges, so each is one PR)."""
+    r = git(str(repo), "log", "origin/main", f"--since=@{since}", "--format=%x00%ct%x09%P%x09%s", "--name-only")
+    out = []
+    for block in r.stdout.split("\0")[1:] if r.returncode == 0 else []:
+        head, _, names = block.partition("\n")
+        ts, _, rest = head.partition("\t")
+        parents, _, subject = rest.partition("\t")
+        # A shallow clone's oldest commit has no parent and lists every file in the tree.
+        if ts.isdigit() and parents:
+            out.append((int(ts), subject, {n for n in names.split() if not SHARED_FILE.search(n)}))
+    return out
+
+
+def main_overlap(row: dict, files: list[str] | None,
+                 changes: list[tuple[int, str, set[str]]]) -> tuple[str, str] | None:
+    """(main commit subject, shared path) for the oldest merge since `row` last moved that
+    changed one of its source files, else None.
+
+    2026-12-06: "Finish first" listed #21552 (seller-books org prefetch, slug
+    [seller-books-org-prefetch]) after #21544 had put the same feature on main as
+    [seller-books-signed-in-prefetch]; neither number nor slug matched, and the run that took
+    it found out only when public.tsx conflicted (two records that day). The shared file is
+    the cheap tell; whether it is the same work is the reader's call, so it is shown, not hidden.
+    """
+    mine = {f for f in files or () if not SHARED_FILE.search(f)}
+    df = Counter(w for _, subject, _ in changes for w in title_words(subject))
+    for ts, subject, paths in sorted(changes):
+        hit = sorted(mine & paths)
+        if ts > row["updated"] and hit and f"(#{row['number']})" not in subject:
+            # A shared file alone is mostly a busy file (checks.mjs, a guide index): on
+            # 2026-12-06 all three listed PRs shared one with main and none was a duplicate.
+            # A title word rare on main as well ("prefetch" in 1 of 241 subjects, "shop" in
+            # 2) picked out only #21552; the others shared "rule" (7), "engine" (7), app names.
+            if any(df[w] <= RARE_DF for w in title_words(row["title"]) & title_words(subject)):
+                return subject, hit[0]
+    return None
+
+
+RARE_DF = 3  # main subjects in the window (3+ days, ~240 on 2026-12-06) a word may appear in
+GENERIC_WORDS = {"bet", "front", "door", "land", "landed", "reland", "from", "with", "that", "this",
+                 "into", "both", "when", "the"}
+
+
+def title_words(title: str) -> set[str]:
+    """A PR title's words of 4+ letters, plurals folded, PR numbers and generic words dropped."""
+    words = {w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+             for w in re.findall(r"[a-z]{4,}", title.lower())}
+    return words - GENERIC_WORDS
 
 
 def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (),
@@ -1805,7 +1894,8 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
 
 
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None, landed=None, tag: str | None = None) -> int:
+                          claimed: set[int] | None = None, landed=None, tag: str | None = None,
+                          overlaps: dict | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1833,7 +1923,7 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
     if landed is None:
-        landed = landed_on_main(repo) if stalled and live else (set(), set())
+        landed = landed_on_main(repo) if stalled and live else (set(), set(), {})
     held = [(r, on_main(r, landed)) for r in stalled]
     done = [(r, h) for r, h in held if h is not None]
     stalled = [r for r, h in held if h is None]
@@ -1853,8 +1943,18 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
           f"`stalled_prs.py` says which are green, conflicted or red; one on another session's "
           f"branch is re-landed from yours (land-your-work.md, \"Other agents' unlanded work\"). "
           f"Claim it first, `roadmap_claim.py <app> --slug reland-<N>` (exit 4: another run has it):")
-    for r in stalled[:show]:
+    shown = stalled[:show]
+    if overlaps is None:
+        overlaps = {}
+        # At least three days, so a word's count on main means something (RARE_DF).
+        since = min([r["updated"] for r in shown] + [int(now) - 3 * 86400])
+        changes = main_changes(repo, since) if live else []
+        for r in shown if changes else ():
+            overlaps[r["number"]] = main_overlap(r, pr_files(repo, r["number"]), changes)
+    for r in shown:
         print(f"  - #{r['number']} (last moved {age(r['updated'], now)}) {r['title'][:110]}")
+        if hit := overlaps.get(r["number"]):
+            print(f"      same work? main has since changed {Path(hit[1]).name} in: {hit[0][:100]}")
     if len(stalled) > show:
         print(f"  - ... and {len(stalled) - show} more")
     if old:

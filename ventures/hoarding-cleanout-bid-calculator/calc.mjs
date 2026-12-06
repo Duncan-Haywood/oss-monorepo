@@ -29,6 +29,7 @@ export function readInput(input) {
   if (v.dumpsterYd <= 0) return { error: "Enter the container size in cubic yards (above zero)." };
   if (v.loadPct <= 0 || v.loadPct > 100) return { error: "Container load must be above 0 and at most 100 percent." };
   if (v.marginPct >= 90) return { error: "Margin must be below 90 percent of the price." };
+  if (v.laborRate <= 0) return { error: "Enter your labour cost per person-hour (above zero): a blank rate would price the crew at $0." };
   return { v };
 }
 
