@@ -35,8 +35,9 @@ installed crown**. Those numbers cannot see the grade or the extras.
   caulk hiding a bad joint.
 - **Simple cove** is the cheap special. **Colonial** is more cuts.
   **Built-up** is two or three stacked pieces.
-- **Flat, 8-ft** is the cheap-special assumption. A cathedral or
-  tray ceiling changes the spring angle. A two-story foyer is a
+- **Flat, 8-ft** is the cheap-special assumption. A cathedral ceiling
+  adds compound transitions where the level run meets the rake; a
+  tray adds returns and steps. A two-story foyer is a
   scaffold ticket.
 - **Demo, blocking, an LED cove, and matching existing casing**
   are their own tickets. They do not live in an $8/ft dump.
@@ -107,6 +108,17 @@ Events counted: `bid_calculated`, `preset_applied`, `grade_changed`,
   catalog.
 - Structural backing, fire-rating, and product warranties are not
   designed here — that is the carpenter or the manufacturer.
+
+### Known gaps (quality audit 2026-12-05)
+
+From [the round 146 audit](../../portfolio/quality/audits/2026-12-05-crown-molding-bid-calculator.json):
+
+- Built-up stacking time is a flat 2 × "hours per stacked piece" per
+  job, whatever the run length (10 lf and 1,000 lf both get 0.7 h),
+  and the number of stacked pieces cannot be entered.
+- No stick-length or splice list: millwork is priced on billed linear
+  feet plus waste, not on the 8/12/16-ft sticks a carpenter buys.
+- A blank linear-feet value in the engine becomes 0 instead of an error.
 
 ## Disclaimer
 

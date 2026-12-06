@@ -32,3 +32,14 @@ export function estimatedDueDates(year: number): string[] {
     return dt.toISOString().slice(0, 10);
   });
 }
+
+/**
+ * The tax year a quarterly estimate page should open on, given today's date (YYYY-MM-DD): last year's
+ * until its fourth payment's due date (January 15, or the next business day) has passed, so a seller
+ * opening the page on January 5 sees the payment due in ten days rather than an empty new year.
+ */
+export function estimateYearOn(today: string): number {
+  const y = Number(today.slice(0, 4));
+  const lastDue = estimatedDueDates(y - 1)[3] as string;
+  return today <= lastDue ? y - 1 : y;
+}

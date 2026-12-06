@@ -1,0 +1,389 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtJp3iir96YZcJhhN4B",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T02:06:49Z",
+  "ended": "2026-12-05T02:07:54Z",
+  "wall_minutes": 8.14,
+  "tokens_in": 2976215,
+  "tokens_out": 15731,
+  "cost_usd": 1.4105,
+  "tool_calls": 41,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21618",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required risk-review check never reported. Every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02T22:35Z; no PR has merged since 2026-12-02 03:26 UTC. Known cause and owner ask: PR #21421 (GitHub blocks pull_request_target by default). Auto-merge enabled on PR #21618 so it lands when the gates start again."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Nothing open in step 0 and security queue fully claimed (104/104); both paths were quick. No friction beyond console.log output being swallowed by vitest's default reporter when probing a hypothesis (used a failing expect diff instead)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while pull_request_target is blocked (since 2026-12-02); land_pr.py checks reported 'green: 27 check runs' with the required gates absent, and only the merge's 405 revealed it (PR #21413 / #21593 fix this, unmerged for the same reason)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: a one-warning fix inside a paid product's worksheet is not worth a standalone post under the 2026-11-24 'consolidated posts, not one per PR' guidance.",
+      "did": "Described the fix in the PR body and record only.",
+      "result": "PR carries tests and fix; no thin post added."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: seeded property test (300 random books) asserting every negative Schedule C line 36 carries a warning, whatever the cause. It failed on main on its first run (caught the personal-use case) and passes with the fix.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/books.test.ts test/unit/cost-additions.test.ts test/unit/depreciation.test.ts test/unit/donations.test.ts test/unit/equipment.test.ts test/unit/estimated-tax.test.ts test/unit/mileage-rates.test.ts test/unit/opening-inventory.test.ts test/unit/other-expenses-line.test.ts test/unit/refunded-in-full.test.ts test/unit/return-cogs.test.ts test/unit/unlinked-sales.test.ts test/unit/worksheet-pdf.test.ts test/unit/year-end.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 813133471,
+        "commit": "6aa46378f",
+        "sites": 189,
+        "baseline_seconds": 0.8,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 381,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "if (category === \"equipment\" && amountCents > DE_MINIMIS_LIMIT_CENTS) return FORM_4562_LINE;",
+            "after": "if (category !== \"equipment\" && amountCents > DE_MINIMIS_LIMIT_CENTS) return FORM_4562_LINE;",
+            "line_text": "  if (category === \"equipment\" && amountCents > DE_MINIMIS_LIMIT_CENTS) return FORM_4562_LINE;",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 421,
+            "col": 22,
+            "operator": "eq-flip",
+            "before": "if (s.cogsCents === null || (s.cogsCents !== undefined && (s.unitsWithoutCost ?? 0) > 0)) {",
+            "after": "if (s.cogsCents !== null || (s.cogsCents !== undefined && (s.unitsWithoutCost ?? 0) > 0)) {",
+            "line_text": "      if (s.cogsCents === null || (s.cogsCents !== undefined && (s.unitsWithoutCost ?? 0) > 0)) {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 423,
+            "col": 19,
+            "operator": "gt-to-ge",
+            "before": "if (s.date > lastUnlinked) lastUnlinked = s.date;",
+            "after": "if (s.date >= lastUnlinked) lastUnlinked = s.date;",
+            "line_text": "        if (s.date > lastUnlinked) lastUnlinked = s.date;",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "s.date >= lastUnlinked only differs when the dates are equal, and then it assigns the same string: no observable change."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 440,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "form4562Cents: 0,",
+            "after": "form4562Cents: 1,",
+            "line_text": "    form4562Cents: 0,",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 509,
+            "col": 34,
+            "operator": "minus-to-plus",
+            "before": "purchases += it.costCents - m - o;",
+            "after": "purchases += it.costCents + m - o;",
+            "line_text": "        purchases += it.costCents - m - o;",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 645,
+            "col": 32,
+            "operator": "neq-flip",
+            "before": "].filter((l) => l.amountCents !== 0);",
+            "after": "].filter((l) => l.amountCents === 0);",
+            "line_text": "  ].filter((l) => l.amountCents !== 0);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 689,
+            "col": 46,
+            "operator": "and-to-or",
+            "before": "else if (ho?.regular && ho.homeSqft != null && simple) {",
+            "after": "else if (ho?.regular && ho.homeSqft != null || simple) {",
+            "line_text": "  else if (ho?.regular && ho.homeSqft != null && simple) {",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 793,
+            "col": 26,
+            "operator": "minus-to-plus",
+            "before": "amountCents: line29 - (home?.cents ?? 0),",
+            "after": "amountCents: line29 + (home?.cents ?? 0),",
+            "line_text": "      amountCents: line29 - (home?.cents ?? 0),",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/worker/services/books/year-end.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/equipment.test.ts test/unit/mileage-rates.test.ts test/unit/other-expenses-line.test.ts test/unit/year-end.test.ts test/unit/zip.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 154889472,
+        "commit": "6aa46378f",
+        "sites": 70,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/year-end.ts",
+            "line": 123,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "const miles = totalTenths / 10;",
+            "after": "const miles = totalTenths / 11;",
+            "line_text": "  const miles = totalTenths / 10;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/year-end.ts",
+            "line": 126,
+            "col": 65,
+            "operator": "const-plus-one",
+            "before": "sorted.map((t) => ({ date: t.date, miles: countedTenths(t) / 10 })),",
+            "after": "sorted.map((t) => ({ date: t.date, miles: countedTenths(t) / 11 })),",
+            "line_text": "    sorted.map((t) => ({ date: t.date, miles: countedTenths(t) / 10 })),",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/year-end.ts",
+            "line": 164,
+            "col": 26,
+            "operator": "div-to-times",
+            "before": "(countedTenths(t) / 10).toFixed(1),",
+            "after": "(countedTenths(t) * 10).toFixed(1),",
+            "line_text": "        (countedTenths(t) / 10).toFixed(1),",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/year-end.ts",
+            "line": 166,
+            "col": 62,
+            "operator": "div-to-times",
+            "before": "r == null ? \"\" : dollars(Math.round((countedTenths(t) / 10) * r)),",
+            "after": "r == null ? \"\" : dollars(Math.round((countedTenths(t) * 10) * r)),",
+            "line_text": "        r == null ? \"\" : dollars(Math.round((countedTenths(t) / 10) * r)),",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/year-end.ts",
+            "line": 238,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "if (mealsCents > 0) {",
+            "after": "if (mealsCents > 1) {",
+            "line_text": "  if (mealsCents > 0) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Boundary not covered: added a test in test/unit/year-end.test.ts (1-cent meals note; equipment all under the de minimis limit omits the Form 4562 clause)."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/year-end.ts",
+            "line": 249,
+            "col": 20,
+            "operator": "gt-to-ge",
+            "before": "over.length > 0",
+            "after": "over.length >= 0",
+            "line_text": "        over.length > 0",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Boundary not covered: added a test in test/unit/year-end.test.ts (1-cent meals note; equipment all under the de minimis limit omits the Form 4562 clause)."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/year-end.ts",
+            "line": 325,
+            "col": 29,
+            "operator": "div-to-times",
+            "before": "const s = (Math.abs(cents) / 100).toLocaleString(\"en-US\", {",
+            "after": "const s = (Math.abs(cents) * 100).toLocaleString(\"en-US\", {",
+            "line_text": "  const s = (Math.abs(cents) / 100).toLocaleString(\"en-US\", {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/year-end.ts",
+            "line": 419,
+            "col": 25,
+            "operator": "eq-flip",
+            "before": ": r.receipts.files === 0",
+            "after": ": r.receipts.files !== 0",
+            "line_text": "      : r.receipts.files === 0",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+        "issue": "Line 36 goes negative with no warning when stock bought in an earlier year is taken for personal use in a year with smaller purchases; the existing warning only covered store refunds.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21618"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7c50a98c-1023-5093-8118-7a4a4ecba514",
+    "transcripts": 1,
+    "first": "2026-12-05T02:06:49Z",
+    "last": "2026-12-05T02:14:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 76,
+        "output": 15731,
+        "thinking": 2137,
+        "cache_read": 2911994,
+        "cache_write_5m": 0,
+        "cache_write_1h": 64145,
+        "api_equivalent_usd": 1.4105,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 76,
+      "output": 15731,
+      "thinking": 2137,
+      "cache_read": 2911994,
+      "cache_write_5m": 0,
+      "cache_write_1h": 64145,
+      "api_equivalent_usd": 1.4105,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 41,
+    "tools": {
+      "Bash": 40,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.14,
+      "active_minutes": 8.14,
+      "model_minutes": 3.35,
+      "tool_minutes": 4.78,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "senior engineer: mutation triage, repro, fix and property test for one worksheet rule",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 141.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
