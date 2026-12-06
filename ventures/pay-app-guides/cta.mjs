@@ -17,6 +17,9 @@
 // Copy rules (ventures/payapps/apps/payapps-site/README.md, "Honesty rules"): no customer counts,
 // ratings or outcomes; paid plans are described as not on sale until checkout is on
 // (PAID_PLANS_ON). page.test.mjs fails if a page's block is not what this file writes.
+//
+// ventures/xer-schedule-check/payapps-cta.mjs imports APP_URL and PAID_PLANS_ON from here for the
+// schedule checker's PayApps block: after a flip, run `node cta.mjs` here and `node payapps-cta.mjs` there.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 

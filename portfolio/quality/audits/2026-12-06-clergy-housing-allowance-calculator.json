@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/clergy-housing-allowance-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-06-c-9f3f",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a CPA or enrolled agent who prepares clergy returns (Form 1040 with Schedule SE and the Pub 517 worksheets). First checks: is the section 107 exclusion the least of designated, actual cost and fair rental value; is self-employment income computed on salary plus the FULL housing allowance (or parsonage FRV plus utility allowance) less unreimbursed ministry expenses; 92.35%, 12.4% to the wage base, 2.9% on all, $400 floor; Form 4361 handling.",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran plan()/seTax() via node -e and recomputed independently in Python from IRC 107 / IRS Pub 517 and Schedule SE instructions. Right: page example (costs 1650x12+3600+1500+330x12+2400 = 31,260; FRV 2,400x12 = 28,800; designated 24,000 -> excluded 24,000, missed 4,800, income tax saved 24,000 x 16% = 3,840, SE on 48,000+24,000-2,500 = 69,500 x 0.9235 x 15.3% = 9,820.04; tool identical). Right: seTax(300000,184500) = 184,500x12.4% + 277,050x2.9% = 30,912.45 (2026 SSA wage base $184,500 confirmed as the default; 2025 base 176,100 gives 29,870.85, tool identical). Right: $400 floor (433 -> 0, 434 -> taxed). WRONG: SE earnings use wages + EXCLUDED amount (calc.mjs:88), but Pub 517 includes the full housing allowance (and for a parsonage, FRV plus the whole utility allowance) in net earnings from self-employment; the excess over the excludable amount is both taxable wages and SE income. Own/rent, wages 48,000, designated 30,000, rent 18,000/yr: tool SE 9,325.50 on 66,000; correct 11,021.05 on 78,000 (understated 1,695.55). Parsonage, wages 40,000, FRV 21,600, utility allowance 3,000, utilities 2,400: tool 9,042.91, correct 9,127.69. Wrong whenever designation exceeds the limit, a case the tool itself flags as common. 4 of 6 recomputed outputs right; one wrong SE rule caps at 2.",
+    "completeness": "README 'Modelled' list checked end to end via node: own/rent/parsonage exclusion (works), taxable excess (works), missed exclusion (works), income tax saved (works), simplified SE tax with wage base (runs, wrong base when designation exceeds limit), suggested designation with cushion capped at FRV (works: 32,823 -> 32,900 capped to 28,800), resolution text (works, both branches), CSV download (toCsv works). No TODOs or stubs; footer sibling links exist (page.test.mjs). All claimed features present; one computes on the wrong base.",
+    "verification": "`node --test` in the subject: 26 tests, 26 pass, 0 fail. Four mutants via platform/ci/quality_mutate.py: SE floor `<` -> `<=` SURVIVED; wage-base cap on earnings instead of 92.35% base caught; dropping the FRV cap on the recommendation caught; dropping bizExpenses from SE earnings SURVIVED (every test uses bizExpenses 0). No test asserts SE earnings when designation exceeds the limit, which is where the real defect lives. 2 of 4 survived.",
+    "craft": "Read calc.mjs (135 lines), index.html script, usage.mjs, all tests. Pure functions, input parsing with errors not silent fallbacks, commas in labels handled, rates sanity-checked, esc() on HTML output. Minor: plan() is one 65-line function with mode branches; the parsonage FRV label reuses 'with utilities', inviting double counting (see defects). Acceptable to a senior JS reviewer.",
+    "claims": "index.html, README, llms.txt claims checked: least-of-three rule (calc.mjs:77, backed); 'nothing uploaded' (no fetch/XHR/sendBeacon, page.test.mjs, backed); not-modelled list incl. Form 4361, Additional Medicare (backed); mortgage interest and property tax still deductible (IRC 265(a)(6), correct); designation must be in advance (Treas. Reg. 1.107-1(b), correct); disclaimer and no-warranty present; llms.txt host rewritten at deploy (served-copy.mjs: no placeholder origin left). UNBACKED/WRONG: page method list (index.html:94) and FAQ (index.html:104) and calc.mjs:3 state SE tax is on 'salary plus the housing exclusion', which misstates Pub 517 (salary plus the housing allowance); a preparer reading it would understate SE income when the designation exceeds the limit.",
+    "fitness": "Walked the preparer's job: enter a client's salary, designation, costs and FRV; get exclusion, excess for W-2 box 1 reconciliation, SE estimate, next year's designation and resolution. The exclusion and planning parts are usable. A CPA cannot use the SE number as-is: wrong base on over-designation, no Form 4361 toggle (exempt ministers get a non-zero SE figure), no offset for other W-2 Social Security wages against the wage base, no Pub 517 Worksheet 1-4 style output. Planning aid, not return prep.",
+    "domain": "Compared against IRC 107(1)/(2), Treas. Reg. 1.107-1, IRS Pub 517 (Social Security and Other Information for Members of the Clergy), Schedule SE instructions, SSA 2026 wage base. Exclusion rule, parsonage 107(1)/utility 107(2) split, 92.35%, 12.4%/2.9% split, $400 floor and unreimbursed-expense deduction for SE are all per standard. Departs: SE base uses the excluded amount rather than the full allowance; parsonage FRV label 'with utilities' plus a utility allowance can double count utilities the minister pays."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Page example: exclusion, income tax saved, SE tax",
+      "method": "By hand from IRC 107 least-of-three and Schedule SE (92.35%, 15.3% under base), independent Python",
+      "command": "cd ventures/clergy-housing-allowance-calculator && node -e 'import(\"./calc.mjs\").then(({plan,seTax})=>{const r=plan({mode:\"own\",wages:48000,designated:24000,fairRental:2400,bizExpenses:2500,fedRate:12,stateRate:4,cushion:5,wageBase:184500,expenses:\"Mortgage, 1650, month\\nProperty tax, 3600, year\\nInsurance, 1500, year\\nUtilities, 330, month\\nFurnishings, 2400, year\"});console.log(r.expenses,r.excluded,r.incomeTaxSaved,r.seWith,r.recommended)})'",
+      "expected": "31260 24000 3840 9820.04 28800",
+      "observed": "31260 24000 3840 9820.04 28800",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "SE tax above the wage base, 2026 and 2025 bases",
+      "method": "Schedule SE: min(0.9235e, base) x 12.4% + 0.9235e x 2.9%; SSA wage base 2026 $184,500, 2025 $176,100",
+      "command": "cd ventures/clergy-housing-allowance-calculator && node -e 'import(\"./calc.mjs\").then(({plan,seTax})=>{console.log(seTax(300000,184500),seTax(300000,176100))})'",
+      "expected": "30912.45 29870.85",
+      "observed": "30912.45 29870.85",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "SE tax when the designation exceeds actual costs (own/rent)",
+      "method": "IRS Pub 517: net earnings from self-employment include the housing allowance received (full amount), not only the excluded part; (48,000+30,000) x 0.9235 x 15.3%",
+      "command": "cd ventures/clergy-housing-allowance-calculator && node -e 'import(\"./calc.mjs\").then(({plan,seTax})=>{const o=plan({mode:\"own\",wages:48000,designated:30000,fairRental:2400,fedRate:12,expenses:\"Rent, 1500, month\"});console.log(o.excluded,o.taxableExcess,o.seEarnings,o.seWith)})'",
+      "expected": "18000 12000 78000 11021.05",
+      "observed": "18000 12000 66000 9325.5",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Parsonage: exclusion and SE tax",
+      "method": "IRC 107(1)+(2); Pub 517: SE includes parsonage FRV plus the utility allowance paid; (40,000+21,600+3,000) x 0.9235 x 15.3%",
+      "command": "cd ventures/clergy-housing-allowance-calculator && node -e 'import(\"./calc.mjs\").then(({plan,seTax})=>{const p=plan({mode:\"parsonage\",wages:40000,designated:3000,fairRental:1800,fedRate:12,expenses:\"Utilities, 200, month\"});console.log(p.excluded,p.taxableExcess,p.seWith)})'",
+      "expected": "24000 600 9127.69",
+      "observed": "24000 600 9042.91",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "$400 SE floor at the boundary",
+      "method": "Schedule SE line 4c: under $400 owe none; 433 x 0.9235 = 399.88, 434 x 0.9235 = 400.80",
+      "command": "cd ventures/clergy-housing-allowance-calculator && node -e 'import(\"./calc.mjs\").then(({plan,seTax})=>{console.log(seTax(433,184500),seTax(434,184500))})'",
+      "expected": "0 61.32",
+      "observed": "0 61.32",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "node --test in subject root",
+      "command": "cd ventures/clergy-housing-allowance-calculator && node --test",
+      "expected": "all pass",
+      "observed": "26 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "FAQ/method: SE tax on 'salary plus the housing exclusion'",
+      "method": "IRS Pub 517, SE earnings include the housing allowance",
+      "command": "grep -n 'housing exclusion' ventures/clergy-housing-allowance-calculator/index.html",
+      "expected": "salary plus the housing allowance",
+      "observed": "index.html:94 and :104 say 'the exclusion'",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Nothing uploaded; disclaimer; not-modelled list incl. Form 4361",
+      "method": "Read index.html script; page.test.mjs asserts no fetch/XHR/sendBeacon",
+      "command": "grep -nE 'fetch\\(|XMLHttpRequest|sendBeacon|Form 4361|No warranty' ventures/clergy-housing-allowance-calculator/index.html",
+      "expected": "no network calls; 4361 and disclaimer present",
+      "observed": "no network calls; Form 4361 at :95, No warranty at :122",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "llms.txt host as served",
+      "method": "Deploy rewrite check",
+      "command": "node platform/pages/served-copy.mjs clergy-housing-allowance-calculator",
+      "expected": "no placeholder origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Mortgage interest and property tax still deductible; designation in advance",
+      "method": "IRC 265(a)(6); Treas. Reg. 1.107-1(b)",
+      "command": "grep -n 'deduct mortgage interest\\|In advance' ventures/clergy-housing-allowance-calculator/index.html",
+      "expected": "stated correctly",
+      "observed": "stated correctly at :112 and :106",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Suggested designation capped at FRV and resolution text",
+      "method": "node over plan()/resolution()",
+      "command": "cd ventures/clergy-housing-allowance-calculator && node --test calc.test.mjs",
+      "expected": "28,800 in resolution",
+      "observed": "test 'resolution carries the recommended amount' passes",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Form 4361 exempt minister",
+      "method": "Pub 517: approved Form 4361 means no SE tax on ministerial earnings",
+      "command": "grep -n 4361 ventures/clergy-housing-allowance-calculator/calc.mjs",
+      "expected": "toggle that zeroes SE tax",
+      "observed": "none; disclosed as not modelled",
+      "result": "partial"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:39",
+      "change": "if (base < 400) return 0; -> if (base <= 400) return 0;",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:40",
+      "change": "Math.min(base, wageBase) * 0.124 -> Math.min(earnings, wageBase) * 0.124",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:82",
+      "change": "drop Math.min(..., frv) cap on recommended",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:88",
+      "change": "const seEarnings = Math.max(wages + excluded - bizExpenses, 0); -> const seEarnings = Math.max(wages + excluded, 0);",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "SE earnings use salary + EXCLUDED housing; Pub 517 includes the full housing allowance (parsonage: FRV + whole utility allowance). When the designation exceeds the limit the SE tax is understated (example: 9,325.50 vs 11,021.05).",
+      "where": "ventures/clergy-housing-allowance-calculator/calc.mjs:88",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21786"
+    },
+    {
+      "severity": "medium",
+      "what": "Page method list and FAQ state SE tax is on 'salary plus the housing exclusion', misstating the rule (allowance, not exclusion); same in the module header comment.",
+      "where": "ventures/clergy-housing-allowance-calculator/index.html:104",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21786"
+    },
+    {
+      "severity": "medium",
+      "what": "No test exercises SE earnings with unreimbursed expenses or with an over-designation; the bizExpenses mutant and the $400 boundary mutant survive.",
+      "where": "ventures/clergy-housing-allowance-calculator/calc.test.mjs:40",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21786"
+    },
+    {
+      "severity": "low",
+      "what": "Parsonage FRV input is labelled 'furnished, with utilities' for all modes; for a parsonage whose utilities the minister pays and gets a utility allowance for, that double counts utilities in the exclusion.",
+      "where": "ventures/clergy-housing-allowance-calculator/index.html:57",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "No Form 4361 toggle and no offset of other W-2 Social Security wages against the wage base; disclosed as not modelled but a clergy preparer needs both.",
+      "where": "ventures/clergy-housing-allowance-calculator/calc.mjs:36",
+      "category": "scope-gap",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21786"],
+  "verdict": "The section 107 exclusion (least of designated, actual cost, FRV), taxable excess, missed exclusion, income tax saved, wage-base split and $400 floor all recompute correctly against IRC 107, Pub 517 and Schedule SE (page example 24,000 excluded, SE 9,820.04; 300k earnings 30,912.45). But the SE base adds only the excluded amount, not the full allowance, so whenever the designation exceeds the limit SE tax is understated (48k salary, 30k designated, 18k rent: 9,325.50 vs correct 11,021.05), and the page states the wrong rule in its FAQ. 26/26 tests pass; 2 of 4 seeded mutants survive. Correctness 2, claims 2, verification 2: does not meet the bar; finished (completeness 3)."
+}
