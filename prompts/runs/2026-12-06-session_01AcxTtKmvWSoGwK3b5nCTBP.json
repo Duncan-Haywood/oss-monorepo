@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtKmvWSoGwK3b5nCTBP",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T09:16:10Z",
+  "ended": "2026-12-06T10:10:24Z",
+  "wall_minutes": 54.45,
+  "tokens_in": 6625033,
+  "tokens_out": 24914,
+  "cost_usd": 2.7318,
+  "tool_calls": 65,
+  "task": "bet #1 front door: sheet-metal-contractor-billing",
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21822",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST quota for the account was 0/15000 at 09:21 UTC (reset 10:08), shared with parallel sessions; the PR waited about 45 minutes to open",
+    "Tried to add a state to STATE_BOND_RULES first: iga.in.gov returns its SPA shell for every path through the proxy (even /static JS, so the app throws 'Unexpected token <'), and docs.legis.wisconsin.gov and gc.nh.gov time out; no new state statute could be read"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets lists the 9 states missing from STATE_BOND_RULES nowhere; finding that AR/GA/IL/IN/NH/TN/VT/WI are open, and that IN/VT/NH claims failed on unreachable sites, took about 10 minutes of reading claim branches and run records"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "no separate post: a trade landing page is itself the customer/SEO page (CLAUDE.md asks for consolidated posts, not one per PR)",
+      "did": "page plus llms.txt, answers, nav and industry hub links",
+      "result": "page shipped with the PR"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/sheet-metal-contractor-billing.html"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (72 claimed), ideas inbox empty. Routed ventures/1. Bet #1 had the fewest front-door PRs. Built a HVAC sheet metal/ductwork trade page; tests 643 pass, industry-construction 19 pass, venture-preflight clean. For the next run: the states still missing from STATE_BOND_RULES are AR, GA, IL, IN, NH, TN, VT, WI (MS is in open PR #21772), and the IN, WI and NH sites can't be reached from cloud sessions.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "b3d3746f-5fd2-53e0-93c7-18f98c377b3f",
+    "transcripts": 1,
+    "first": "2026-12-06T09:16:10Z",
+    "last": "2026-12-06T10:10:37Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 129,
+        "output": 24914,
+        "thinking": 5103,
+        "cache_read": 6508485,
+        "cache_write_5m": 0,
+        "cache_write_1h": 116419,
+        "api_equivalent_usd": 2.7318,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 129,
+      "output": 24914,
+      "thinking": 5103,
+      "cache_read": 6508485,
+      "cache_write_5m": 0,
+      "cache_write_1h": 116419,
+      "api_equivalent_usd": 2.7318,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 65,
+    "tools": {
+      "Bash": 65
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 54.45,
+      "active_minutes": 10.43,
+      "model_minutes": 5.4,
+      "tool_minutes": 5.03,
+      "waiting_on_human_minutes": 44.01,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 3.03,
+        "calls": 21
+      },
+      "reading": {
+        "minutes": 1.36,
+        "calls": 27
+      },
+      "editing": {
+        "minutes": 0.35,
+        "calls": 4
+      },
+      "shell_other": {
+        "minutes": 0.28,
+        "calls": 8
+      },
+      "testing": {
+        "minutes": 0.06,
+        "calls": 2
+      },
+      "building": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "ci_wait": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "git diff": {
+        "minutes": 0.9,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.61,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git show": {
+        "minutes": 0.56,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "stalled_prs.py": {
+        "minutes": 0.55,
+        "calls": 1,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.48,
+        "calls": 9,
+        "category": "reading"
+      },
+      "for": {
+        "minutes": 0.45,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "git ls-remote": {
+        "minutes": 0.28,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "mkdir": {
+        "minutes": 0.21,
+        "calls": 2,
+        "category": "editing"
+      },
+      "curl": {
+        "minutes": 0.19,
+        "calls": 2,
+        "category": "reading"
+      },
+      "grep": {
+        "minutes": 0.16,
+        "calls": 7,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.02,
+        "calls": 2
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "researching and writing one trade landing page with links",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 73.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
