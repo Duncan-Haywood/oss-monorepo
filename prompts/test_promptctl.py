@@ -794,6 +794,43 @@ class BacklogTest(PromptTestCase):
         with unittest.mock.patch.dict(os.environ, env):
             self.assertEqual(promptctl.backlog_files_added(self.fx.root), set())
 
+    def _git_repo_with_origin(self) -> Path:
+        import subprocess
+        origin = self.fx.repo.parent / (self.fx.repo.name + "-origin.git")
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(origin)]))
+        run = lambda *a, cwd=self.fx.repo: subprocess.run(a, cwd=cwd, check=True, capture_output=True)  # noqa: E731
+        run("git", "init", "-q", "--bare", str(origin))
+        run("git", "init", "-q")
+        run("git", "remote", "add", "origin", str(origin))
+        return origin
+
+    def test_new_id_claims_past_main_and_existing_claims(self):
+        self.put("P007-a.json", _item("P007"))
+        self.put("P009-b.json", _item("P009"))
+        self._git_repo_with_origin()
+        first = promptctl.claim_backlog_id(self.fx.root)
+        second = promptctl.claim_backlog_id(self.fx.root)  # a parallel run, same main
+        self.assertEqual(first, ("P010", True))
+        self.assertEqual(second, ("P011", True))
+
+    def test_new_id_skips_a_claim_pushed_between_listing_and_push(self):
+        self.put("P001-a.json", _item("P001"))
+        self._git_repo_with_origin()
+        real = promptctl._claimed_backlog_numbers
+        calls = []
+
+        def stale_then_real(repo):
+            calls.append(1)
+            return set() if len(calls) == 1 else real(repo)
+        self.assertTrue(promptctl._push_backlog_claim(self.fx.repo, 2))  # the rival wins P002
+        with mock.patch.object(promptctl, "_claimed_backlog_numbers", stale_then_real):
+            self.assertEqual(promptctl.claim_backlog_id(self.fx.root), ("P003", True))
+
+    def test_new_id_without_origin_returns_main_next_unclaimed(self):
+        self.put("P004-a.json", _item("P004"))
+        with mock.patch.object(promptctl, "_claimed_backlog_numbers", lambda repo: None):
+            self.assertEqual(promptctl.claim_backlog_id(self.fx.root), ("P005", False))
+
 
 class DeviationTest(PromptTestCase):
     def test_deviations_are_checked_and_grouped_by_file(self):
