@@ -23,6 +23,10 @@ Cloudflare token rejected or missing, or no workers.dev subdomain readable) is p
 2026-12-05 three runs in 25 minutes claimed jobshop-quote's red deploy, read the log, found
 the repository's Cloudflare token rejected and released the claim, while the site had not
 deployed since 2026-12-02 (`portfolio/ledger/asks.yaml`, paid-app-deploy-settings (0)).
+
+The catalogue deploy (`priv-portfolio-pages.yml`, marisstella.app) counts too, as a platform
+deploy (`EXTRA_DEPLOYS`): its file name lacks "deploy", so it failed 25 runs in a row from
+2026-12-02 03:20 UTC while nothing listed it (docs/reports/2026-12-04-cloudflare-token-invalid.md).
 """
 from __future__ import annotations
 
@@ -43,16 +47,16 @@ RED = {"failure", "timed_out", "startup_failure"}
 # "Cloudflare token expired" is the title the token check gives an expired token since PR #21571.
 OWNER_CAUSES = ("Cloudflare token rejected", "Cloudflare token expired", "Missing Cloudflare secrets",
                 "No workers.dev subdomain")
-# Deploys whose file name lacks "deploy" but which publish production on every merge to main: the
-# site (marisstella.app) went red with the venture deploys on 2026-12-02 and nothing here said so.
-EXTRA = ("priv-portfolio-pages.yml",)
+# Push-to-main workflows that publish production but whose file name lacks "deploy":
+# {file: venture or None}.
+EXTRA_DEPLOYS = {"priv-portfolio-pages.yml": None}
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
     """{workflow file name: venture or None} for push-to-main deploy workflows."""
     out: dict[str, str | None] = {}
     wfdir = root / ".github" / "workflows"
-    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / n for n in EXTRA if (wfdir / n).exists()}
+    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / f for f in EXTRA_DEPLOYS if (wfdir / f).exists()}
     for wf in sorted(files):
         text = wf.read_text(encoding="utf-8")
         on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)", text, re.M)
@@ -60,7 +64,7 @@ def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
         if not re.search(r"^\s+push:", block, re.M) or not re.search(r"branches:.*\bmain\b", block):
             continue
         m = re.search(r"['\"]?ventures/([a-z0-9][a-z0-9-]*)/", block)
-        out[wf.name] = m.group(1) if m else None
+        out[wf.name] = EXTRA_DEPLOYS[wf.name] if wf.name in EXTRA_DEPLOYS else (m.group(1) if m else None)
     return out
 
 

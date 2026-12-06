@@ -53,13 +53,13 @@ class DeployHealthTest(unittest.TestCase):
         self.assertEqual(dh.deploy_workflows(self.root),
                          {"priv-edge-deploy.yml": None, "priv-payapps-deploy.yml": "payapps"})
 
-    def test_the_site_deploy_counts_though_its_name_lacks_deploy(self):
-        wf = self.root / ".github" / "workflows"
-        (wf / "priv-portfolio-pages.yml").write_text(PLATFORM)
-        (wf / "priv-portfolio-check.yml").write_text(PUSH)  # not listed in EXTRA
+    def test_the_catalogue_deploy_counts_as_a_platform_deploy(self):
+        # Its file name lacks "deploy"; it failed 25 runs in a row from 2026-12-02 unlisted.
+        (self.root / ".github" / "workflows" / "priv-portfolio-pages.yml").write_text(PUSH)
         self.assertEqual(dh.deploy_workflows(self.root),
                          {"priv-edge-deploy.yml": None, "priv-payapps-deploy.yml": "payapps",
                           "priv-portfolio-pages.yml": None})
+        self.assertIn("priv-portfolio-pages.yml", dh.deploy_workflows())
 
     def test_streak_counts_reds_from_the_newest_and_skips_cancelled(self):
         runs = [run("failure", "t3"), run("cancelled", "t2"), run("failure", "t1"), run("success", "t0")]
