@@ -1,0 +1,222 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKjPPWzkXRDACDwXKUg",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T10:21:18Z",
+  "ended": "2026-12-06T10:26:48Z",
+  "wall_minutes": 5.64,
+  "tokens_in": 4596518,
+  "tokens_out": 19608,
+  "cost_usd": 1.9789,
+  "tool_calls": 53,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21830",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Free-edition suite first failed 2 tests (e-factuur-bouw-medecontractant, e-rechnung-reverse-charge-13b): the new INV-077 fires on their O-only rows; brought over #21219's updates to those pages and tests."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/ledger/supersede_check.py",
+      "issue": "Said PR #21219 'adds nothing origin/main does not already have', yet main lacked its new French page, bench, test and the BR-O-02 check; only the mixed-category half was superseded (by INV-084). Trusting it would have closed real work."
+    }
+  ],
+  "deviations": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "Re-land says merge the other branch; it conflicted and main had since shipped INV-084 for half of it.",
+      "did": "Took only the new files and link edits, re-scoped INV-077 to the case main still missed, re-measured with the official rules.",
+      "result": "Bench reproduces the PR's official-rule results; free suite green after porting two page updates."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the deliverable is itself a customer/SEO page (French d\u00e9bours page); CLAUDE.md asks for consolidated posts, not one per PR.",
+      "did": "Extended the README and ROADMAP, linked the page from llms.txt and the French pages.",
+      "result": null
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/debours-facture-electronique.html",
+    "ventures/einvoice-preflight/README.md (INV-077 entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (72 claimed). Re-landed stalled PR #21219 for bet #3 as PR #21830.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "cf03d001-dbe2-5c97-a92c-a7d18f132aad",
+    "transcripts": 1,
+    "first": "2026-12-06T10:21:18Z",
+    "last": "2026-12-06T10:26:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 99,
+        "output": 19608,
+        "thinking": 2886,
+        "cache_read": 4510901,
+        "cache_write_5m": 0,
+        "cache_write_1h": 85518,
+        "api_equivalent_usd": 1.9789,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 99,
+      "output": 19608,
+      "thinking": 2886,
+      "cache_read": 4510901,
+      "cache_write_5m": 0,
+      "cache_write_1h": 85518,
+      "api_equivalent_usd": 1.9789,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 53
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.64,
+      "active_minutes": 5.64,
+      "model_minutes": 2.98,
+      "tool_minutes": 2.66,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 1.32,
+        "calls": 24
+      },
+      "git_pr": {
+        "minutes": 1.11,
+        "calls": 17
+      },
+      "testing": {
+        "minutes": 0.12,
+        "calls": 4
+      },
+      "building": {
+        "minutes": 0.06,
+        "calls": 1
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 2
+      },
+      "shell_other": {
+        "minutes": 0.01,
+        "calls": 4
+      }
+    },
+    "slow_helpers": {
+      "stalled_prs.py": {
+        "minutes": 0.95,
+        "calls": 1,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.54,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git grep": {
+        "minutes": 0.28,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.22,
+        "calls": 7,
+        "category": "reading"
+      },
+      "grep": {
+        "minutes": 0.18,
+        "calls": 11,
+        "category": "reading"
+      },
+      "roadmap_claim.py einvoice-preflight": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git status": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git add": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git diff": {
+        "minutes": 0.07,
+        "calls": 5,
+        "category": "git_pr"
+      },
+      "cat": {
+        "minutes": 0.05,
+        "calls": 5,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
