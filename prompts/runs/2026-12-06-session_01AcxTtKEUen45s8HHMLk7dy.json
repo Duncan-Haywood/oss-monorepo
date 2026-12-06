@@ -1,0 +1,229 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtKEUen45s8HHMLk7dy",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T14:13:16Z",
+  "ended": "2026-12-06T14:26:19Z",
+  "wall_minutes": 13.37,
+  "tokens_in": 6095884,
+  "tokens_out": 49761,
+  "cost_usd": 3.3037,
+  "tool_calls": 60,
+  "task": "residential-takeoff (bet #6) ROADMAP Next #2 part: doors with no 40+ degree arc on a whole wall [bifold-bypass-doors]",
+  "projects": [
+    "residential-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21873",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 15,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "roadmap_claim.py --bets 'Finish first' listed PR #21674 and #21678 as stalled, but both were already re-landed (reland-<N> claims returned DONE). The open originals are still listed, so each run spends two claims learning that. --bets could skip a PR whose reland-<N> claim has merged."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-adu-sheet.md",
+      "issue": "The doc called the ADU sheet's doors 3 and 4 bifolds. The PDF line work shows swing leaves drawn 20 degrees open. Corrected in this PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/planpdf-adu-bench.mjs",
+      "why": "The laundry pair (door 4) sits on a band that TRUTH counts as no wall. I traced the door but did not re-judge the wall in this PR, to keep a ground-truth change separate from the code it scores.",
+      "did": "added door 4 to DOORS with a note",
+      "result": "7 of 7 doors scored; TRUTH unchanged"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post. The change extends an existing measured write-up (docs/plan-pdf-adu-sheet.md) and the README/llms.txt sections; a separate post per PR is discouraged (CLAUDE.md, consolidated posts).",
+      "did": "extended the agent doc and product docs",
+      "result": "writeups listed"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-adu-sheet.md (2026-12-06 bifold-bypass-doors section)"
+  ],
+  "goal": null,
+  "notes": "The security queue had nothing to take (72 claimed) and the ideas inbox was empty. Routed to ventures. Both 'finish first' PRs were already re-landed, so I took the 'Start here' item. Read the closet doors' real line work from the public Escondido PDF. Added leafDoors and bypassDoors. ADU bench 4 -> 7 of 7 doors, walls unchanged; VA sheet unchanged. Mutation-checked the three guards.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "8cecc4b2-497c-5e77-93da-18c43e7ad111",
+    "transcripts": 1,
+    "first": "2026-12-06T14:13:16Z",
+    "last": "2026-12-06T14:26:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 105,
+        "output": 49761,
+        "thinking": 17596,
+        "cache_read": 5956181,
+        "cache_write_5m": 0,
+        "cache_write_1h": 139598,
+        "api_equivalent_usd": 3.3037,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 105,
+      "output": 49761,
+      "thinking": 17596,
+      "cache_read": 5956181,
+      "cache_write_5m": 0,
+      "cache_write_1h": 139598,
+      "api_equivalent_usd": 3.3037,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 60,
+    "tools": {
+      "Bash": 55,
+      "Read": 3,
+      "Write": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.37,
+      "active_minutes": 13.37,
+      "model_minutes": 9.11,
+      "tool_minutes": 4.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 2.29,
+        "calls": 11
+      },
+      "shell_other": {
+        "minutes": 1.66,
+        "calls": 12
+      },
+      "reading": {
+        "minutes": 0.24,
+        "calls": 27
+      },
+      "testing": {
+        "minutes": 0.06,
+        "calls": 4
+      },
+      "editing": {
+        "minutes": 0.06,
+        "calls": 5
+      }
+    },
+    "slow_helpers": {
+      "python3": {
+        "minutes": 1.38,
+        "calls": 7,
+        "category": "shell_other"
+      },
+      "stalled_prs.py": {
+        "minutes": 1.19,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.71,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "security_next.py": {
+        "minutes": 0.18,
+        "calls": 1,
+        "category": "shell_other"
+      },
+      "slug_dupe.py bifold-bypass-doors": {
+        "minutes": 0.14,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "promptctl.py route": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "reading"
+      },
+      "cat": {
+        "minutes": 0.06,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "planpdf-real-bench.mjs": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git add": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py payapps": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.02,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an engineer reading the PDF line work, writing two geometric readers with tests, and benching two sheets",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 181.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -929,8 +929,9 @@ mutant each fail it).
    `docs/plan-pdf-adu-sheet.md`: recall 99.6%, each exterior wall's three copies merged into one by
    `mergeTwins`). A door read from a swing arc on a whole wall, done 2026-12-06
    (door-swing-arc-whole-wall, `swingArcDoors`, `planpdf-swing.test.mjs`: the ADU sheet's four swing
-   doors placed, 0 before; the VA sheet gains 3 and 2 doors, all five real by eye). Next: doors with
-   no arc on a whole wall (bifold, bypass), a second drafter's sheet, and dimension and leader lines (the largest false finds);
+   doors placed, 0 before; the VA sheet gains 3 and 2 doors, all five real by eye). Doors drawn part open and bypass pairs on a whole wall, done 2026-12-06 (bifold-bypass-doors,
+   `leafDoors`, `bypassDoors`, `planpdf-leaf.test.mjs`: the ADU sheet's doors 3, 4 and 7 placed, 7 of 7; the VA sheet
+   unchanged). Next: a bifold drawn as folded leaves (none on a benched sheet yet), and dimension and leader lines (the largest false finds);
    walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
    (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
    one wall with a door, done 2026-11-29 (door-gap-bridge, `bridgeDoorGaps`, `planpdf-doors.test.mjs`:

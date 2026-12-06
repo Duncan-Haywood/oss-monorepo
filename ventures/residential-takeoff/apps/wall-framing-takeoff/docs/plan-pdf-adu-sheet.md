@@ -99,8 +99,9 @@ node planpdf-real-bench.mjs prototype_res_small_house_model.pdf   # the VA sheet
 ## Next
 
 - ~~The openings above: a swing arc against a whole wall read as a door in it.~~ Done 2026-12-06, below.
-- The doors with no arc: a bifold (two short leaves at an angle) or a bypass pair (two leaves along the
-  wall) on a whole wall.
+- ~~The doors with no arc: a bifold (two short leaves at an angle) or a bypass pair (two leaves along the
+  wall) on a whole wall.~~ Done 2026-12-06 for this sheet's three, below; a bifold drawn as folded
+  leaves is still not read (this sheet has none, despite the earlier notes).
 - A second residential sheet of another drafter's style (LA's standard plans, Santa Ana's), traced the
   same way, so the bench is not one architect's linework. Done 2026-12-06: San Diego County's Plan C,
   `plan-pdf-sdc-sheet.md` (that change leaves this sheet's counts as they were).
@@ -158,3 +159,61 @@ Tests: `planpdf-swing.test.mjs` (made-up pages: curve and straight chords, eithe
 drawn 45 degrees open, circles, small, far and half-turn arcs left alone, an arc with its latch off the
 wall, `swings: false`, a bridged door not doubled, a pair of doors as one opening, the takeoff gaining
 the door's header, and the bench's door score).
+
+## 2026-12-06: doors drawn part open, and the bypass closet (bifold-bypass-doors)
+
+**What the three missing doors really are.** Read from the PDF's own line work and 400 dpi crops,
+not from the earlier notes: door 3 (the coat closet) is one 30 in swing leaf drawn 20 degrees open,
+a 1.4 in thin rectangle hinged at the lower jamb stub (grid (862.6, 430.4)) with a three-chord arc
+from its end back to the upper stub at y 400.4. Door 4 (the laundry) is a pair of 30 in leaves drawn
+the same way, hinged at x 922.2 and 982.2 and meeting at 952.2 on the 3.5 in filled band across the
+alcove (y 224.1). Neither is a bifold: the earlier notes called them that. Door 7 (the bedroom closet)
+is a true bypass pair: two 37.5 x 1.7 in rectangles, 1000.4 to 1037.9 and 1034.9 to 1072.4 along the
+closet front, 1.7 in apart across and overlapping 3 in. Their outer edges are what paired into the
+closet front's wall across the opening, which is why it came in whole.
+
+**The rules.** `leafDoors`: a straight line 18 to 48 in long, one end inside a wall's band (the
+hinge), the other off it and at least 8 degrees off the wall, is a door from the hinge to the latch
+point (the hinge moved one leaf length along the wall) when short pieces on the leaf's circle meet it
+at both ends: one at the latch whose other end is on the leaf's side of the wall (the coat closet's
+jamb stub has an end line across the wall exactly at the latch, running the other way), and one at
+the leaf's free end. It hangs the door the way `swingArcDoors` does, so a pair is one opening and a
+door already read from its arc is not doubled. `bypassDoors`: two lines parallel to the wall inside
+its band, ends matching within 0.5 in and 1 to 2.5 in apart, are a leaf; leaves in a row along the
+wall, each staggered across by at least 3/4 of a leaf thickness and overlapping the last by 0.5 in up
+to half a leaf, are one door over the run.
+
+**The false door the overlap floor removes.** The first version let leaves butt (up to a 1 in gap)
+and found a 125 in "bypass door" on the front exterior wall: its finish lines are broken at each
+window into pieces that butt end to end, and the pieces 1.44 and 2.0 in apart pair into leaf-like
+strips, staggered 1.16 in. Bypass leaves always overlap so the closet closes; requiring 0.5 in of
+overlap removed it. The window sashes on this sheet are single lines 0.72 in apart with ends about
+an inch off each other, so they never pair as leaves.
+
+**Scored** (`DOORS` in the bench now has seven doors; doors 3, 4 and 7 traced from the coordinates
+above):
+
+| | Before | After |
+|---|---|---|
+| Doors placed (of 7) | 4 | 7 |
+| Openings on no traced door | 1 | 1 |
+| Walls, recall, false line | 30, 99.6%, 103.5 ft | unchanged |
+
+The laundry pair sits on the filled band across the alcove, which `TRUTH` (judged 2026-12-05) counts
+as a false wall although it is drawn the same way as the coat closet front, which `TRUTH` keeps. A
+pair of doors hung there needs a header either way, so the door is traced; the wall is left as it was
+judged, and re-judging it is open.
+
+**The VA sheet** (`planpdf-real-bench.mjs`, the copy measured 2026-11-29, re-fetched 2026-12-06):
+page 43, 146 walls and 18 doors, and page 47, 149 walls and 12 doors, before and after alike. So
+nothing on that sheet reads as a part-open leaf or a bypass pair; it neither gains a door nor a false
+one. Re-run after merging main (which had since added short returns): 25 and 21 doors on main and
+with this change alike. The San Diego County ADU sheet (`planpdf-sdc-bench.mjs`, the second
+drafter's sheet main added the same day) gives byte-identical bench output with and without it: its
+bypass closets are drawn with a gap in the wall, which `bridgeDoorGaps` already reads.
+
+Tests: `planpdf-leaf.test.mjs` (made-up pages: a leaf 10, 20 and 60 degrees open on either hand, with
+curve or straight chords; a pair meeting; a leaf drawn as a rectangle; no arc, only half an arc, a
+jamb line at the latch and a leaf under 8 degrees all left alone; a bypass pair and a three-leaf
+closet, butted strips, window sashes, a lone leaf and leaves off the wall left alone; the
+`bypass: false` and `swings: false` switches; the takeoff gaining the bypass door's header).
