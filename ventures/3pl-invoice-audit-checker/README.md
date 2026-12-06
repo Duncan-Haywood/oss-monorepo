@@ -11,21 +11,23 @@ Open `index.html` in a browser. It needs no account, network request or API key.
 - **Rate above contract**: (billed rate - contract rate) x billed quantity. Proof: the signed contract section.
 - **Quantity above your records**: orders, units, pallets received, returns, kits or average on-hand storage. Proof: order export, receiving log, returns log or WMS inventory snapshot. Only checked where you enter a count.
 - **Storage billed on more pallets or bins than the average on-hand.**
+- Quantities are summed **per fee, not per line**: receiving split by PO or storage split by zone is checked against one recorded total, and the excess lands on the later lines.
 - **Arithmetic**: line amount above quantity x rate.
 - **Duplicate lines** (same description, quantity, rate and amount as an earlier line).
 - **Charges not in the rate card**, recoverable in full pending a written agreement.
 - **Account minimum billed on top of charges that already reach it**, or a top-up larger than the shortfall. Judged on the corrected charges.
 - **Fuel and handling surcharges** above the contracted percent of the corrected receiving, pick, pack, returns and kitting charges.
 
+**Postage, shipping labels and freight** are carrier pass-through charges, not warehouse fees: they are held for review (check them against the carrier invoice or label manifest plus any contracted markup), never counted as recoverable, and left out of the account-minimum and surcharge base. A per-order "order handling fee" is read as the first-unit pick fee, not the handling surcharge percent.
+
 Lines it cannot classify safely (for example a receiving line that does not say pallet or carton when both are in the rate card) are held for review rather than guessed; add a `category` column to resolve them. Credits (negative amounts) are listed and never counted as overcharges. It does not model tiered or volume-discount pricing, free-storage windows, contract amendments or sales tax. Treat the output as a prompt to check your contract, not a verdict.
 
 ## Known gaps
 
-From the 2026-11-30 quality audit ([`portfolio/quality/audits/2026-11-30-3pl-invoice-audit-checker.json`](../../portfolio/quality/audits/2026-11-30-3pl-invoice-audit-checker.json)):
+The 2026-11-30 quality audit ([`portfolio/quality/audits/2026-11-30-3pl-invoice-audit-checker.json`](../../portfolio/quality/audits/2026-11-30-3pl-invoice-audit-checker.json)) found three gaps that were fixed on 2026-12-02 (pass-through lines, per-fee quantities, "order handling fee"). Still open:
 
-- **Postage, label and freight lines** have no rate-card category, so they are reported as "not in the rate card" and fully recoverable. They are usually pass-through carrier charges; until there is a pass-through category, set them aside before reading the total.
-- **Quantities are checked one line at a time**, not summed per fee. Two receiving lines of 30 pallets against a log of 40 flag nothing. Check split lines by hand.
-- **"Order handling fee"** is read as the handling surcharge percent, not a per-order fee.
+- Pass-through lines are held, not checked: there is no field for the carrier's cost or a contracted markup percent.
+- Whether postage counts toward the account minimum depends on the contract; the checker leaves it out, which flags fewer minimum lines, never more.
 
 ## Privacy and usage
 
