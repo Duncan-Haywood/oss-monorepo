@@ -58,7 +58,7 @@ describe("shop settings import", () => {
     expect(planSettingsImport(sheet.rows, after).patch).toEqual({});
   });
 
-  it("moves the email signature and follow-up template between shops through the sheet", async () => {
+  it("moves the email signature and both follow-up templates between shops through the sheet", async () => {
     const from = await setupTenant();
     const to = await setupTenant();
     const card = (tn: typeof from) =>
@@ -66,6 +66,7 @@ describe("shop settings import", () => {
     const set = {
       emailSignature: "-- \nDana Reyes, estimator\nAcme Machine",
       followUpTemplate: "Hi {contact},\n\n  Any word on {quote}, sent {sent}?\n\n{sender}",
+      followUpLaterTemplate: "Hi {contact},\n\n  Checking in again on {quote}.\n\n{sender}\n{shop}",
     };
     await json(api(from.path("/settings"), { method: "PATCH", as: from.userId, json: set }));
     const csv = exportSettingsCsv((await card(from)).settings);
