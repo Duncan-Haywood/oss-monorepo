@@ -16,6 +16,7 @@ import {
   type SuspectDisposition,
   type SuspectSummary,
 } from "@shared/suspect-parts";
+import { RELATED_FOLLOW_UP, relatedLine, type SuspectRelated } from "@shared/suspect-related";
 import type { SuspectReminderSettings } from "@shared/suspect-reminders";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -48,6 +49,8 @@ export interface SuspectItem {
   reportBy: string;
   check: SuspectCheck;
   checkText: string;
+  /** Receipts and NCRs from the same PO or lot; absent from an older server. */
+  related?: SuspectRelated;
 }
 
 export interface SuspectResponse {
@@ -283,6 +286,7 @@ export function SuspectPartsCard({
                         {[r.supplier, r.poRef].filter(Boolean).join(", ")}
                       </span>
                     )}
+                    {r.related && relatedLine(r.related) && <SameLot related={r.related} />}
                   </td>
                   <td className="pr-2 text-xs whitespace-nowrap">{r.reportBy}</td>
                   <td className={`pr-2 text-xs ${checkCls(r.check)}`}>{r.checkText}</td>
@@ -502,5 +506,42 @@ function SuspectReminderSetting({ orgId }: { orgId: string }) {
       )}
       <ErrorText error={save.error} />
     </div>
+  );
+}
+
+/** The receipts and NCRs from the suspect item's PO or lot, each with the first thing to look at. */
+function SameLot({ related }: { related: SuspectRelated }) {
+  return (
+    <details className="mt-1 text-xs" data-testid="suspect-related">
+      <summary
+        className={`cursor-pointer ${related.followUps ? "text-amber-800" : "text-stone-600"}`}
+      >
+        Same PO or lot: {relatedLine(related)}
+      </summary>
+      <ul className="mt-1 list-disc pl-4 text-stone-600">
+        {related.receipts.map((x) => (
+          <li key={x.id}>
+            Received {x.receivedOn}
+            {x.item && `, ${x.item}`}: {x.quantity} pieces, {x.rejectedQty} rejected
+            {x.ncrRef && `, ${x.ncrRef}`}
+            {x.followUp && (
+              <span className="text-amber-800"> ({RELATED_FOLLOW_UP[x.followUp]})</span>
+            )}
+          </li>
+        ))}
+        {related.ncrs.map((n) => (
+          <li key={n.id}>
+            {n.ref}, found {n.foundOn}
+            {n.partNumber && `, ${n.partNumber}`}:{" "}
+            {n.via === "receipt" ? "named on a receipt from this PO" : "mentions this lot"}
+            {n.open ? (
+              <span className="text-amber-800"> ({RELATED_FOLLOW_UP.ncrOpen})</span>
+            ) : (
+              ", closed"
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
