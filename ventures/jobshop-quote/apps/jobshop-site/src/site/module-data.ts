@@ -100,6 +100,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote black oxide", path: "/how-to-quote-black-oxide" },
       { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "How to quote deburring", path: "/how-to-quote-deburring" },
+      { label: "How to quote saw cutting", path: "/how-to-quote-saw-cutting" },
       { label: "How to quote gear hobbing", path: "/how-to-quote-gear-hobbing" },
       { label: "How to quote thread rolling", path: "/how-to-quote-thread-rolling" },
       { label: "How to quote laser marking", path: "/how-to-quote-laser-marking" },
