@@ -265,6 +265,7 @@ export function yearEndPackageFiles(year: number) {
     worksheet: `schedule-c-worksheet-${year}.csv`,
     worksheetPdf: `schedule-c-worksheet-${year}.pdf`,
     ledger: `sales-ledger-${year}-01-01-to-${year}-12-31.csv`,
+    pnl: `profit-and-loss-${year}-01-01-to-${year}-12-31.csv`,
     inventory: `closing-inventory-${year}.csv`,
     mileage: `mileage-log-${year}.csv`,
     expenses: `expenses-${year}.csv`,
@@ -302,6 +303,8 @@ export interface YearEndReadmeInput {
     line9Cents: number | null;
     expenses: number;
     expensesCents: number;
+    /** The P&L statement's net profit for the year; left out, the README does not list the statement. */
+    pnlNetProfitCents?: number;
   };
   /** The receipts in the package's receipts/ folder; left out, the README does not mention them. */
   receipts?: {
@@ -401,6 +404,13 @@ export function yearEndReadme(r: YearEndReadmeInput): string {
     "    The same worksheet as a PDF, laid out by Schedule C part, to print or keep with the return.",
     `  ${f.ledger}`,
     `    Every sale, refund and fee behind lines 1 to 7: ${c.ledgerRows} row(s), revenue ${usd(c.revenueCents)}.`,
+    ...(c.pnlNetProfitCents == null
+      ? []
+      : [
+          `  ${f.pnl}`,
+          `    The Profit & loss page as a monthly statement, by month and by platform: net profit ${usd(c.pnlNetProfitCents)}.`,
+          "    It is bookkeeping by the date of each sale and charge; the worksheet's lines are the ones for the return.",
+        ]),
     `  ${f.inventory}`,
     `    Every item on hand on December 31 at cost: ${c.inventoryItems} item(s), ${usd(c.inventoryCents)}, which is line 41.`,
     `  ${f.mileage}`,

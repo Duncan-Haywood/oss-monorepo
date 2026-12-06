@@ -227,6 +227,7 @@ describe("year-end records", () => {
       "schedule-c-worksheet-2026.csv",
       "schedule-c-worksheet-2026.pdf",
       "sales-ledger-2026-01-01-to-2026-12-31.csv",
+      "profit-and-loss-2026-01-01-to-2026-12-31.csv",
       "closing-inventory-2026.csv",
       "mileage-log-2026.csv",
       "expenses-2026.csv",
@@ -242,6 +243,9 @@ describe("year-end records", () => {
     );
     expect(files.get("sales-ledger-2026-01-01-to-2026-12-31.csv")).toBe(
       await single("sales-ledger.csv?from=2026-01-01&to=2026-12-31"),
+    );
+    expect(files.get("profit-and-loss-2026-01-01-to-2026-12-31.csv")).toBe(
+      await single("pnl.csv?from=2026-01-01&to=2026-12-31"),
     );
     expect(files.get("closing-inventory-2026.csv")).toBe(
       await single("closing-inventory.csv?year=2026"),
@@ -259,6 +263,7 @@ describe("year-end records", () => {
     expect(readme).toContain("line 9 $17.50");
     expect(readme).toContain("at 70 cents a mile");
     expect(readme).toContain("1 expense(s), $12.99 paid");
+    expect(readme).toContain("profit-and-loss-2026-01-01-to-2026-12-31.csv");
     expect(readme).toContain("not tax advice");
 
     expect(

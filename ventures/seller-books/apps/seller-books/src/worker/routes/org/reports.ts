@@ -106,14 +106,15 @@ routes.get("/pnl", validate("query", z.object({ from: isoDate, to: isoDate })), 
   return c.json(await pnlReport(c.var.ctx, c.var.tenant.orgId, from, to));
 });
 
+const pnlPlatformLabel = (p: string) =>
+  p === "general" ? "General" : (PLATFORM_LABELS[p as Platform] ?? p);
+
 // The same P&L as a monthly statement for a spreadsheet, a bookkeeper or a lender (services/books/pnl-csv.ts).
 routes.get("/pnl.csv", validate("query", z.object({ from: isoDate, to: isoDate })), async (c) => {
   const { from, to } = c.req.valid("query");
   if (from > to) throw badRequest("from must be on or before to");
   const pnl = await pnlReport(c.var.ctx, c.var.tenant.orgId, from, to);
-  const rows = pnlCsvRows(pnl, (p) =>
-    p === "general" ? "General" : (PLATFORM_LABELS[p as Platform] ?? p),
-  );
+  const rows = pnlCsvRows(pnl, pnlPlatformLabel);
   return new Response(toCsv(rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
@@ -853,7 +854,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
   const from = `${q.year}-01-01`;
   const to = `${q.year}-12-31`;
   const platformLabel = (p: string) => PLATFORM_LABELS[p as Platform] ?? p;
-  const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows] =
+  const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows, pnl] =
     await Promise.all([
       scheduleCWorksheet(ctx, orgId, q.year, rate, saved(c)),
       yearEndInventory(ctx, orgId, q.year),
@@ -863,6 +864,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       shopName(c),
       yearReceipts(ctx, orgId, q.year),
       yearPurchaseReceipts(ctx, orgId, q.year),
+      pnlReport(ctx, orgId, from, to),
     ]);
   // Read one at a time: a shop's receipts are capped (SHOP_RECEIPT_LIMIT_BYTES), so they fit in memory.
   const receiptFiles: { name: string; data: Uint8Array }[] = [];
@@ -895,6 +897,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
     mileage: toCsv(log.rows),
     expenses: toCsv(expenses.rows),
     journal: toCsv(journalCsvRows(journal)),
+    pnl: toCsv(pnlCsvRows(pnl, pnlPlatformLabel)),
   };
   const readme = yearEndReadme({
     year: q.year,
@@ -911,6 +914,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       line9Cents: log.line9Cents,
       expenses: expenses.count,
       expensesCents: expenses.totalCents,
+      pnlNetProfitCents: pnl.total.netProfitCents,
     },
     receipts: {
       files: receiptRows.length,
@@ -932,6 +936,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       data: scheduleCPdf({ worksheet: ws, shopName: name, mileageRate: rate }),
     },
     { name: files.ledger, data: csv.ledger },
+    { name: files.pnl, data: csv.pnl },
     { name: files.inventory, data: csv.inventory },
     { name: files.mileage, data: csv.mileage },
     { name: files.expenses, data: csv.expenses },
