@@ -255,6 +255,20 @@ checks the pair. No customers yet.
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
   suggestions on the quote log's batch card (landed: `batch-books-customer-check`, below).
 
+- Later follow-up template (2026-12-06, every plan, claim `quote-follow-up-later-template`; closes
+  the "second template" gap the entry below left; bets.md growth path "quote follow-up"). Why: a
+  shop that chases a quote twice does not send the same words twice, and the saved template was used
+  for every follow-up, so the second chase repeated the first or was retyped. The rate card gains
+  **Later follow-up email template** (`shop_settings.follow_up_later_template`, migration 0064, same
+  placeholders, typo check and 2,000 characters). The follow-up form uses it once a follow-up email
+  went out for the quote, else falls back to the first template, then the built-in "checking in
+  again" draft; the form DTO says which slot applies (`templateSlot`) and which template was used
+  (`templateUsed`), and "Save as" writes that slot. `followUpTemplateSlot`, `pickFollowUpTemplate`
+  in `src/shared/follow-up-template.ts`; unit tests (slots, fallbacks) and a worker test (typo
+  refused, first then later after one email, fallback to first, then the draft). docs/EMAIL.md, "The
+  later template". Not done: both templates and the signature in the settings spreadsheet
+  import/export, and no e2e spec for the save buttons.
+
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
   message for every shop, so an estimator with their own way of chasing a quote retyped it on every
