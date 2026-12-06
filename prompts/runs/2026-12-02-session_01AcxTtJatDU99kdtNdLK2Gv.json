@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtJatDU99kdtNdLK2Gv",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T22:06:37Z",
+  "ended": "2026-12-02T22:19:27Z",
+  "wall_minutes": 13.04,
+  "tokens_in": 2424857,
+  "tokens_out": 10988,
+  "cost_usd": 1.1855,
+  "tool_calls": 33,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21391",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'land a stalled bet PR' while main has been frozen since 03:26 UTC: the required adversarial-gate verdict job (main's copy, since #21211) leaves platform/security/locks out of its sparse checkout, so every PR fails. --bets should warn when main is frozen. I misread the error as stale heads and re-landed four PRs that cannot merge until the owner merges fix PR #21267."
+    },
+    {
+      "file": "ventures/pay-app-guides/nav.mjs",
+      "issue": "The generated nav block is written into all ~150 pages, so any two parallel page PRs conflict on every page. Re-landing means hand-porting and rerunning nav.mjs. A .gitattributes merge=union entry or a build-time nav would remove the conflicts."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: the run re-landed four already-written pages, and #21345 already adds its line to the existing pay-applications post.",
+      "did": "carried the existing post edits",
+      "result": "no thin post added"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (solar and elevator lines, from the re-landed PRs)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 83 alerts, all claimed (exit 3). Ideas inbox empty. Deploy red (cmmc, seller-books) is being driven by PR #21384 (updated within minutes), so I left it alone. Re-landed four bet #1 front-door PRs that adversarial-gate blocked only because their heads predate the pyyaml lock file. Correction: re-landing did not help. Main's gate itself is broken (sparse checkout omits platform/security/locks), and the fix PR #21267 can't pass the gate it fixes. I notified the owner to admin-merge #21267, and auto-merge is set on #21391.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c3d5f3f6-9838-54e2-ad83-705da5d1829c",
+    "transcripts": 1,
+    "first": "2026-12-02T22:06:37Z",
+    "last": "2026-12-02T22:19:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 33,
+        "input": 63,
+        "output": 10988,
+        "thinking": 1720,
+        "cache_read": 2363184,
+        "cache_write_5m": 0,
+        "cache_write_1h": 61610,
+        "api_equivalent_usd": 1.1855,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 33,
+      "input": 63,
+      "output": 10988,
+      "thinking": 1720,
+      "cache_read": 2363184,
+      "cache_write_5m": 0,
+      "cache_write_1h": 61610,
+      "api_equivalent_usd": 1.1855,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 33,
+    "tools": {
+      "Bash": 33
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.04,
+      "active_minutes": 13.04,
+      "model_minutes": 2.76,
+      "tool_minutes": 10.28,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "merging four branches, hand-resolving a 149-file generated-nav conflict, tests and a PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 126.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

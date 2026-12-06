@@ -4,7 +4,7 @@ Profit and Schedule C books for resellers on eBay, Poshmark, Mercari, Whatnot, D
 Amazon (FBA or shipped yourself), TikTok Shop, Walmart Marketplace (its reconciliation report), Square (a card reader or the Square app at a market or flea
 market, from its Transactions CSV), PayPal (sales paid by PayPal off the marketplaces, from its Activity
 download) Venmo (a local or Facebook Marketplace sale paid by Venmo, from its monthly statement CSV) and Cash App (the same, from its activity CSV); Grailed,
-StockX, Vinted, Reverb, Discogs and any other marketplace import from their own CSV with the seller matching its columns once
+StockX, Vinted, Reverb, Discogs, OfferUp, TCGplayer and any other marketplace import from their own CSV with the seller matching its columns once
 (the choices are saved for the next file); plus the sales made off them (cash at a market or flea market, Facebook
 Marketplace, a local pickup paid by Zelle), which are typed in one at a time. You import the
 marketplaces' own reports, track cost of goods per item and per lot (a lot's cost split evenly or by what each item should sell for; a sourcing sheet with a lot column and an expected price column imports its lots already split, a haul bought over a weekend with its cost on one day's rows read as one lot), and log mileage (typed in, or read from
@@ -23,7 +23,10 @@ reminder email a week before each due date, carrying what is still to pay by the
 sends nothing, and each email has a one-click stop link. The same dates and amounts come as a private calendar link
 (`/api/calendar/<token>.ics`, per owner or admin, shown once, reset or turned off on the page) that Google Calendar,
 Apple Calendar or Outlook subscribes to; each refresh works the amounts out again (`src/shared/estimate-ics.ts`,
-`services/books/estimate-calendar.ts`). Once a due date has passed short, the page also shows the underpayment
+`services/books/estimate-calendar.ts`). A full-year California resident's Form 540-ES figures (last year's California tax
+and AGI, withholding, exemptions, 540-ES payments sent) are saved beside them (`/reports/estimated-tax/california/:year`,
+`services/books/ca-estimate-settings.ts`), and the calendar link then lists California's April, June and January
+dates with their amounts too (September asks for nothing). Once a due date has passed short, the page also shows the underpayment
 penalty so far (Form 2210, Part III: each shortfall at the IRS underpayment rate for each quarter, for the days
 it stays unpaid, later payments applied to the earliest date first, by the regular or the annualized installments,
 whichever is lower) and what 30 more days unpaid would add (`src/shared/penalty-2210.ts`, ported from
