@@ -7,19 +7,21 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T05:17:49Z",
   "ended": "2026-12-06T05:22:45Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 51.36,
+  "tokens_in": 4559293,
+  "tokens_out": 14808,
+  "cost_usd": 1.8068,
+  "tool_calls": 51,
   "task": "re-land stalled bet #3 front-door PR #21661 (Zahlungsbedingungen in der E-Rechnung) on today's main [reland-21661]",
   "projects": [
     "einvoice-preflight"
   ],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21776",
   "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
@@ -63,5 +65,168 @@
   "goal": null,
   "notes": "Security queue: 89 queued, all claimed (exit 3). IDEAS.md empty. Route: ventures/1. All 7 'Finish first' einvoice/residential PRs checked were dirty. Re-landed #21661: merged its branch onto main with INV-079 renamed INV-082 (main had since taken INV-079 for VAT category codes and INV-081 for price base quantity; INV-080 skipped as other open PRs reportedly use it). Verified: node --test einvoice-preflight 2742 pass/0 fail, einvoice-pro app 2828 pass/0 fail, pytest 486 pass, venture-preflight clean, risk_review: nothing triggered.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "b320c5a1-4554-538a-9272-a43280db9646",
+    "transcripts": 1,
+    "first": "2026-12-06T05:17:49Z",
+    "last": "2026-12-06T06:09:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 102,
+        "output": 14808,
+        "thinking": 2818,
+        "cache_read": 4482477,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76714,
+        "api_equivalent_usd": 1.8068,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 102,
+      "output": 14808,
+      "thinking": 2818,
+      "cache_read": 4482477,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76714,
+      "api_equivalent_usd": 1.8068,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 51,
+    "tools": {
+      "Bash": 51
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 51.36,
+      "active_minutes": 19.31,
+      "model_minutes": 2.46,
+      "tool_minutes": 16.85,
+      "waiting_on_human_minutes": 32.04,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 13.28,
+        "calls": 4
+      },
+      "git_pr": {
+        "minutes": 2.08,
+        "calls": 19
+      },
+      "reading": {
+        "minutes": 1.39,
+        "calls": 18
+      },
+      "shell_other": {
+        "minutes": 0.05,
+        "calls": 4
+      },
+      "testing": {
+        "minutes": 0.05,
+        "calls": 4
+      },
+      "editing": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "sed": {
+        "minutes": 10.0,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "wait_for.py": {
+        "minutes": 3.44,
+        "calls": 3,
+        "category": "ci_wait"
+      },
+      "stalled_prs.py": {
+        "minutes": 1.32,
+        "calls": 2,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.52,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git checkout": {
+        "minutes": 0.38,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git grep": {
+        "minutes": 0.25,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git show": {
+        "minutes": 0.22,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git merge": {
+        "minutes": 0.15,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py einvoice-preflight": {
+        "minutes": 0.13,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git add": {
+        "minutes": 0.07,
+        "calls": 2,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.01,
+        "calls": 1
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "merging a stale branch, renumbering a rule id across 16 files, running three suites",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 55.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
