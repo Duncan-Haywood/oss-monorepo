@@ -1,0 +1,595 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtGZnRJG8sNUQZc5QFP",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T12:05:57Z",
+  "ended": "2026-12-06T12:07:14Z",
+  "wall_minutes": 7.16,
+  "tokens_in": 3655882,
+  "tokens_out": 15325,
+  "cost_usd": 1.5996,
+  "tool_calls": 47,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21849",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "`targets --under ventures/payapps --fresh` listed only 10 files until `pnpm install` in ventures/payapps; the hint said so, but the prompt's step 1 could put the install first for pnpm ventures since most bet code lives there."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the change is a validation fix and tests with no user-facing story worth a consolidated post (CLAUDE.md asks for consolidated posts, not one per PR).",
+      "did": "Recorded findings in the PR body and this record only.",
+      "result": "none measurable"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: estimate-import's schema property test now also parses every imported row through mergePriceItemsSchema (supplier sheet -> price list path), and price-list.test.ts checks field limits at the boundary. It started green.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/change-order-budget.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 568004353,
+        "commit": "72db34137",
+        "sites": 56,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 63,
+            "col": 42,
+            "operator": "neq-flip",
+            "before": "!!s && COST_CATEGORIES.some((c) => s[c] !== undefined);",
+            "after": "!!s && COST_CATEGORIES.some((c) => s[c] === undefined);",
+            "line_text": "  !!s && COST_CATEGORIES.some((c) => s[c] !== undefined);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 99,
+            "col": 77,
+            "operator": "false-to-true",
+            "before": "const acc = byLine.get(i.sovLineId) ?? { cents: 0, split: null, unsplit: false };",
+            "after": "const acc = byLine.get(i.sovLineId) ?? { cents: 0, split: null, unsplit: true };",
+            "line_text": "    const acc = byLine.get(i.sovLineId) ?? { cents: 0, split: null, unsplit: false };",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 105,
+            "col": 14,
+            "operator": "neq-flip",
+            "before": "if (v !== undefined) acc.split[c] = (acc.split[c] ?? 0) + v;",
+            "after": "if (v === undefined) acc.split[c] = (acc.split[c] ?? 0) + v;",
+            "line_text": "        if (v !== undefined) acc.split[c] = (acc.split[c] ?? 0) + v;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 126,
+            "col": 23,
+            "operator": "lt-to-le",
+            "before": "if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "after": "if (change.cents <= 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "line_text": "      if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "change.cents === 0 already continues two lines above, so < 0 and <= 0 agree on every reachable value."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 139,
+            "col": 28,
+            "operator": "and-to-or",
+            "before": "if (hasSplit(lineSplit) && typed) {",
+            "after": "if (hasSplit(lineSplit) || typed) {",
+            "line_text": "    if (hasSplit(lineSplit) && typed) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 145,
+            "col": 33,
+            "operator": "plus-to-minus",
+            "before": "const v = (next[c] ?? 0) + d;",
+            "after": "const v = (next[c] ?? 0) - d;",
+            "line_text": "        const v = (next[c] ?? 0) + d;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 176,
+            "col": 48,
+            "operator": "eq-flip",
+            "before": "if (co.budgetCents === null || co.budgetCents === 0) return null;",
+            "after": "if (co.budgetCents === null || co.budgetCents !== 0) return null;",
+            "line_text": "  if (co.budgetCents === null || co.budgetCents === 0) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 178,
+            "col": 16,
+            "operator": "neq-flip",
+            "before": "if (co.status !== \"approved\") return null;",
+            "after": "if (co.status === \"approved\") return null;",
+            "line_text": "  if (co.status !== \"approved\") return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/price-list.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/price-list.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 1039400486,
+        "commit": "72db34137",
+        "sites": 21,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/price-list.ts",
+            "line": 20,
+            "col": 37,
+            "operator": "const-plus-one",
+            "before": "export const MAX_PRICE_NOTE_LENGTH = 300;",
+            "after": "export const MAX_PRICE_NOTE_LENGTH = 301;",
+            "line_text": "export const MAX_PRICE_NOTE_LENGTH = 300;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Only schemas.ts read the limit and no test parsed a price item at the boundary; price-list.test.ts now checks code, name and note at the limit and one past it through mergePriceItemsSchema, and that the importer cuts descriptions to what the list accepts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/price-list.ts",
+            "line": 64,
+            "col": 46,
+            "operator": "or-to-and",
+            "before": "if (!Number.isSafeInteger(x.unitCostMicros) || x.unitCostMicros < 0)",
+            "after": "if (!Number.isSafeInteger(x.unitCostMicros) && x.unitCostMicros < 0)",
+            "line_text": "  if (!Number.isSafeInteger(x.unitCostMicros) || x.unitCostMicros < 0)",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/price-list.ts",
+            "line": 96,
+            "col": 57,
+            "operator": "and-to-or",
+            "before": "if (prev && prev.unitCostMicros !== x.unitCostMicros && !conflicts.includes(x.description))",
+            "after": "if (prev && prev.unitCostMicros !== x.unitCostMicros || !conflicts.includes(x.description))",
+            "line_text": "    if (prev && prev.unitCostMicros !== x.unitCostMicros && !conflicts.includes(x.description))",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/price-list.ts",
+            "line": 102,
+            "col": 60,
+            "operator": "const-plus-one",
+            "before": "const plan: MergePlan = { add: [], update: [], unchanged: 0, conflicts };",
+            "after": "const plan: MergePlan = { add: [], update: [], unchanged: 1, conflicts };",
+            "line_text": "  const plan: MergePlan = { add: [], update: [], unchanged: 0, conflicts };",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/price-list.ts",
+            "line": 118,
+            "col": 28,
+            "operator": "eq-flip",
+            "before": "merged.unitCostMicros === e.unitCostMicros &&",
+            "after": "merged.unitCostMicros !== e.unitCostMicros &&",
+            "line_text": "      merged.unitCostMicros === e.unitCostMicros &&",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/price-list.ts",
+            "line": 122,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "plan.unchanged += 1;",
+            "after": "plan.unchanged += 2;",
+            "line_text": "      plan.unchanged += 1;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/price-list.ts",
+            "line": 162,
+            "col": 30,
+            "operator": "neq-flip",
+            "before": "if (i && i.unitCostMicros !== l.unitCostMicros)",
+            "after": "if (i && i.unitCostMicros === l.unitCostMicros)",
+            "line_text": "    if (i && i.unitCostMicros !== l.unitCostMicros)",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/price-list.ts",
+            "line": 191,
+            "col": 37,
+            "operator": "or-to-and",
+            "before": ".filter((i) => category === null || i.category === category)",
+            "after": ".filter((i) => category === null && i.category === category)",
+            "line_text": "    .filter((i) => category === null || i.category === category)",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/change-order-email.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 933995623,
+        "commit": "72db34137",
+        "sites": 39,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 69,
+            "col": 44,
+            "operator": "minus-to-plus",
+            "before": "Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);",
+            "after": "Math.round((Date.parse(`${to}T00:00:00Z`) + Date.parse(`${from}T00:00:00Z`)) / DAY_MS);",
+            "line_text": "  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 87,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "const days = Math.max(0, daysBetween(lastEmailedOn, today));",
+            "after": "const days = Math.max(1, daysBetween(lastEmailedOn, today));",
+            "line_text": "  const days = Math.max(0, daysBetween(lastEmailedOn, today));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 94,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "if (cents === 0) return \"no change in price\";",
+            "after": "if (cents === 1) return \"no change in price\";",
+            "line_text": "  if (cents === 0) return \"no change in price\";",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 95,
+            "col": 15,
+            "operator": "gt-to-ge",
+            "before": "return cents > 0 ? `an add of ${formatCents(cents)}` : `a deduct of ${formatCents(-cents)}`;",
+            "after": "return cents >= 0 ? `an add of ${formatCents(cents)}` : `a deduct of ${formatCents(-cents)}`;",
+            "line_text": "  return cents > 0 ? `an add of ${formatCents(cents)}` : `a deduct of ${formatCents(-cents)}`;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "priceText returns early on cents === 0, so > 0 and >= 0 agree on every reachable value."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 100,
+            "col": 50,
+            "operator": "const-plus-one",
+            "before": "const first = description.trim().split(/\\r?\\n/)[0]?.trim() ?? \"\";",
+            "after": "const first = description.trim().split(/\\r?\\n/)[1]?.trim() ?? \"\";",
+            "line_text": "  const first = description.trim().split(/\\r?\\n/)[0]?.trim() ?? \"\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 122,
+            "col": 34,
+            "operator": "and-to-or",
+            "before": ".filter((c) => c.id !== co.id && c.status === \"approved\")",
+            "after": ".filter((c) => c.id !== co.id || c.status === \"approved\")",
+            "line_text": "    .filter((c) => c.id !== co.id && c.status === \"approved\")",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 122,
+            "col": 46,
+            "operator": "eq-flip",
+            "before": ".filter((c) => c.id !== co.id && c.status === \"approved\")",
+            "after": ".filter((c) => c.id !== co.id && c.status !== \"approved\")",
+            "line_text": "    .filter((c) => c.id !== co.id && c.status === \"approved\")",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 124,
+            "col": 46,
+            "operator": "plus-to-minus",
+            "before": "const before = job.originalContractSumCents + approved;",
+            "after": "const before = job.originalContractSumCents - approved;",
+            "line_text": "  const before = job.originalContractSumCents + approved;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/api/schemas.ts",
+        "issue": "changeOrderSchema accepted an item with budgetCents 0 and a non-zero split by cost type (labor +$500, material -$500); planBudgetMoves skips $0 items, so the move between types was stored on the change order and silently never applied on approval, with no note. Now refused with a message to re-budget the types by hand; test in change-order-budget.test.ts.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "0810010b-8f3c-556e-b643-fd679068e704",
+    "transcripts": 1,
+    "first": "2026-12-06T12:05:57Z",
+    "last": "2026-12-06T12:13:06Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 90,
+        "output": 15325,
+        "thinking": 3628,
+        "cache_read": 3583790,
+        "cache_write_5m": 0,
+        "cache_write_1h": 72002,
+        "api_equivalent_usd": 1.5996,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 90,
+      "output": 15325,
+      "thinking": 3628,
+      "cache_read": 3583790,
+      "cache_write_5m": 0,
+      "cache_write_1h": 72002,
+      "api_equivalent_usd": 1.5996,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 47
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.16,
+      "active_minutes": 7.16,
+      "model_minutes": 3.68,
+      "tool_minutes": 3.48,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "shell_other": {
+        "minutes": 1.6,
+        "calls": 5
+      },
+      "building": {
+        "minutes": 0.94,
+        "calls": 2
+      },
+      "reading": {
+        "minutes": 0.54,
+        "calls": 33
+      },
+      "git_pr": {
+        "minutes": 0.36,
+        "calls": 4
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 1
+      },
+      "testing": {
+        "minutes": 0.02,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "python3": {
+        "minutes": 1.4,
+        "calls": 4,
+        "category": "shell_other"
+      },
+      "npx": {
+        "minutes": 0.86,
+        "calls": 1,
+        "category": "building"
+      },
+      "git fetch": {
+        "minutes": 0.23,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "security_next.py": {
+        "minutes": 0.19,
+        "calls": 1,
+        "category": "shell_other"
+      },
+      "for": {
+        "minutes": 0.15,
+        "calls": 1,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.11,
+        "calls": 12,
+        "category": "git_pr"
+      },
+      "redteam.py campaign": {
+        "minutes": 0.09,
+        "calls": 1,
+        "category": "reading"
+      },
+      "pnpm": {
+        "minutes": 0.08,
+        "calls": 1,
+        "category": "building"
+      },
+      "promptctl.py route": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "reading"
+      },
+      "cat": {
+        "minutes": 0.06,
+        "calls": 3,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: read budget code, write mutation triage, schema fix and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 187.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
