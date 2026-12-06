@@ -51,29 +51,38 @@ describe("src/proxy.ts orchestration", () => {
     expect(getLeadSlugByCustomDomain).not.toHaveBeenCalled();
   });
 
-  it("fails closed on /dashboard in a production build with no password (audit 2026-12-01 defect 3)", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    try {
+  describe("production with no password fails closed (quality audit 2026-12-01 defect 3)", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    for (const path of ["/dashboard", "/dashboard/leads", "/dashboard/login"]) {
+      it(`answers 503 for ${path}`, async () => {
+        vi.stubEnv("NODE_ENV", "production");
+        const { proxy } = await import("./proxy");
+        const response = await proxy(request(`http://localhost${path}`));
+        expect(response.status).toBe(503);
+        expect(isNext(response)).toBe(false);
+        expect(response.headers.get("cache-control")).toBe("no-store");
+      });
+    }
+
+    it("a server-action POST to /dashboard is refused too", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      const { proxy } = await import("./proxy");
+      const response = await proxy(
+        request("http://localhost/dashboard/leads", { method: "POST" }),
+      );
+      expect(response.status).toBe(503);
+    });
+
+    it("still gates normally once the password is set", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      process.env.OPERATOR_DASHBOARD_PASSWORD = PASSWORD;
       const { proxy } = await import("./proxy");
       const response = await proxy(request("http://localhost/dashboard/leads"));
-      expect(isNext(response)).toBe(false);
-      expect(response.status).toBe(503);
-      expect(await response.text()).toMatch(/OPERATOR_DASHBOARD_PASSWORD/);
-    } finally {
-      vi.unstubAllEnvs();
-    }
-  });
-
-  it("allows the open demo in production only with OPERATOR_DASHBOARD_OPEN_DEMO=1", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("OPERATOR_DASHBOARD_OPEN_DEMO", "1");
-    try {
-      const { proxy } = await import("./proxy");
-      const response = await proxy(request("http://localhost/dashboard"));
-      expect(isNext(response)).toBe(true);
-    } finally {
-      vi.unstubAllEnvs();
-    }
+      expect(response.status).toBe(307);
+    });
   });
 
   it("redirects /dashboard to login when password is set and cookie is missing", async () => {

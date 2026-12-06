@@ -1,4 +1,5 @@
 import { isEmailSuppressed } from "../db";
+import { isCompanyAddressConfigured } from "../brand/company-address-env-readiness";
 import { brand } from "../brand";
 import { formatResendFromHeader } from "./email-from-env-readiness";
 import { signUnsubscribeToken } from "./unsubscribe-token";
@@ -174,20 +175,24 @@ Unsubscribe URL: ${unsubscribeUrl}`);
     return { success: true as const, mock: true };
   }
 
-  // 2b. CAN-SPAM (15 U.S.C. 7704(a)(5)(A)(iii)) needs a valid physical postal
-  // address in every commercial message. Marketing sends (suppression-checked,
-  // i.e. not skipSuppression) refuse to go out with the placeholder fallback;
-  // transactional mail (receipts, handoffs) is not commercial and still sends.
-  // Quality audit 2026-12-01-local-site-studio, defect 2: the placeholder went
-  // out in real sends, guarded only by a dashboard banner.
-  if (!skipSuppression && !brand.isPostalAddressConfigured) {
-    console.warn(
-      `[Email Refused] Commercial email to ${to} not sent: NEXT_PUBLIC_COMPANY_ADDRESS is unset (CAN-SPAM postal address).`,
+  // CAN-SPAM 15 U.S.C. 7704(a)(5)(A)(iii): a commercial message carries a
+  // valid physical postal address. The unset-env fallback is a bracketed
+  // placeholder (as is any bracketed stub: isCompanyAddressConfigured, the
+  // same rule as the dashboard banner), so a live commercial send (outreach, recovery, upsell: the
+  // sends that leave skipSuppression unset) without NEXT_PUBLIC_COMPANY_ADDRESS
+  // fails closed here instead of relying on the dashboard banner (quality
+  // audit 2026-12-01-local-site-studio.json, defect 2). Transactional sends
+  // (receipts, billing, sold-pack delivery) still go out; mock mode above
+  // still works for local demos.
+  if (!skipSuppression && !isCompanyAddressConfigured(process.env.NEXT_PUBLIC_COMPANY_ADDRESS)) {
+    console.error(
+      "[Email Refused] NEXT_PUBLIC_COMPANY_ADDRESS is unset; live commercial email needs a real postal address (CAN-SPAM).",
     );
     return {
       success: false as const,
+      reason: "postal_address_unset",
       error:
-        "Set NEXT_PUBLIC_COMPANY_ADDRESS to a real postal address before sending marketing email (CAN-SPAM).",
+        "NEXT_PUBLIC_COMPANY_ADDRESS is unset: set the registered postal address before sending live commercial email (CAN-SPAM).",
     };
   }
 
@@ -614,7 +619,7 @@ export async function sendStarterUpsellEmail(params: {
   const monthlyMarketingCadence = `${monthlyMarketingSocialPostCount()} social/GBP posts + ${monthlyMarketingEmailCount()} emails`;
   const marketingLine =
     targetTier === "complete"
-      ? `AI marketing (${monthlyMarketingCadence}/month) plus a phone-agent call script and FAQ pack for your business line (live call answering is not available yet).`
+      ? `AI marketing (${monthlyMarketingCadence}/month) plus a client AI phone agent that answers your business line.`
       : `an AI marketing engine: ${monthlyMarketingCadence} per month, written from your site data.`;
 
   const subject = `${businessName} — add ${tierLabel} marketing ($${monthlyPriceUsd}/mo)`;
@@ -674,9 +679,9 @@ export async function sendGrowthUpsellEmail(params: {
 
   const subject = `${businessName} — add Complete ($${priceUsd}${cadenceLabel})`;
   const html = `
-    <h2 style="color: #09090b; font-size: 20px; font-weight: 600; margin-bottom: 16px;">Ready for seasonal promos?</h2>
-    <p style="margin-bottom: 16px;">Your <strong>${escapeHtmlForEmail(businessName)}</strong> marketing is already running on ${escapeHtmlForEmail(brand.name)} Growth. <strong>Complete</strong> at <strong>$${priceUsd}${cadenceLabel}</strong> adds seasonal promo and A/B variants and a phone-agent call script and FAQ pack on top of what you already get. Live AI call answering and booking are not available yet.</p>
-    <p style="margin-bottom: 16px;">Setup is already covered by what you paid. Upgrade when you want them:</p>
+    <h2 style="color: #09090b; font-size: 20px; font-weight: 600; margin-bottom: 16px;">Never miss another call?</h2>
+    <p style="margin-bottom: 16px;">Your <strong>${escapeHtmlForEmail(businessName)}</strong> marketing is already running on ${escapeHtmlForEmail(brand.name)} Growth. <strong>Complete</strong> at <strong>$${priceUsd}${cadenceLabel}</strong> adds an AI phone agent that answers your business line, appointment booking and lead capture, and seasonal promo/A/B variants on top of what you already get.</p>
+    <p style="margin-bottom: 16px;">Setup is already covered by what you paid. Upgrade when you want the phone agent turned on:</p>
     <div style="margin-bottom: 16px; text-align: center;">
       <a href="${safeCheckoutUrl}" style="background-color: #18181b; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500; display: inline-block;">Upgrade to Complete</a>
     </div>

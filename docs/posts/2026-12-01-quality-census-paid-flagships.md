@@ -450,7 +450,33 @@ say why.
 **Still open for Print Atelier:** TIFF masters, bleed and colour-profile checks and the missing
 print sizes; no paid tier a customer can reach. A later round re-scores the fix.
 
-## Re-audit late at night: Local Site Studio's eleven defects
+## Fix, 2026-12-02: the site studio fails closed
+
+Two of local-site-studio's open medium defects were the same mistake: a missing setting left
+the dangerous thing switched on.
+
+**The operator dashboard.** With `OPERATOR_DASHBOARD_PASSWORD` unset the dashboard was open,
+in production too. That covered lead data, outbound email and Stripe actions. The open mode
+is there for local demos. Now it is allowed only when `NODE_ENV` is not `production`. A
+production deploy with no password gets a 503 from `src/proxy.ts` on every `/dashboard` path,
+the login page included, and `requireOperatorAuth` refuses every server action. Seven new
+tests pin it. Changing `isOpenDemoAllowed` back to `return true` fails seven of them.
+
+**The CAN-SPAM address.** With a live `RESEND_API_KEY` and no `NEXT_PUBLIC_COMPANY_ADDRESS`,
+cold outreach went out with the footer `[Registered business address — Colorado, USA]`. The
+law, 15 U.S.C. 7704(a)(5)(A)(iii), asks for a valid physical postal address. Only a dashboard
+banner warned about it. Now `sendEmail` refuses a commercial send (outreach, abandoned-checkout
+recovery, upsell) until the address is real. It uses the banner's own test, so a bracketed stub
+counts as unset. Transactional mail (receipts, billing notices, delivery of a sold pack) still
+goes out, because a paying customer's receipt should not wait on a footer. Removing the check
+fails two of the five new tests.
+
+**Still open for local-site-studio:** the home page sells bundles with no "checkout not live"
+notice. Unsubscribe links are signed with the Resend key, so rotating that key breaks them.
+A paused Stripe subscription keeps packs running. The modules are oversized, and the README is
+stale. A later round re-scores the fixes.
+
+## Re-audit: Local Site Studio's eleven defects
 
 A [re-audit](../../portfolio/quality/audits/2026-12-01-local-site-studio-reaudit.json)
 checked all eleven Local Site Studio defects against `main` after #20971. The product sells
@@ -470,20 +496,13 @@ shops covered by the European Accessibility Act.
   also offered appointment booking. Neither exists, because no phone provider is connected.
 - **The project's VENTURE.yaml** still described obligated shops by turnover alone.
 
-**Eight were open on arrival.** Fixed in [#21185](https://github.com/Duncan-Haywood/oss-monorepo/pull/21185):
+**Eight were open on arrival.** Fixed in [#21185](https://github.com/Duncan-Haywood/oss-monorepo/pull/21185), except where noted:
 - **The phone agent claim, everywhere.** Category pages and both upgrade emails now say live
   call answering is not available yet. They say what Complete delivers today: a call script and
   FAQ pack. A new test checks every category page for the old wording.
-- **The operator console is locked when no password is set.** It holds lead data and can
-  send outreach email. Run as a production build without `OPERATOR_DASHBOARD_PASSWORD`, it
-  showed every page to anyone. Now it answers 503 unless the operator opts into a demo with
-  `OPERATOR_DASHBOARD_OPEN_DEMO=1`. `next dev` still runs open, for local demos.
-- **No marketing email without a real postal address.** US anti-spam law (CAN-SPAM) requires
-  a valid physical postal address in every commercial email. Until this fix, marketing mail
-  went out with the placeholder "[Registered business address — Colorado, USA]". It is now
-  refused until a real address is set. Receipts and handoff emails are not marketing and still
-  send. When the check landed, 35 existing tests failed, because they had been sending
-  marketing mail with no address set.
+- **The operator console and the postal address.** These two were fixed in parallel by
+  [#21284](https://github.com/Duncan-Haywood/oss-monorepo/pull/21284), described in the section
+  above. #21185 keeps that fix and drops its own version.
 - **A "checkout is not live" notice.** The home page now shows it while no Stripe prices are
   set. Its search description no longer says "pay $500, go live".
 - **Stripe's `paused` status** (a trial that ended with no card) now pauses the monthly

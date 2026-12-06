@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import {
-  OPERATOR_AUTH_LOCKED_ERROR,
   OPERATOR_SESSION_COOKIE,
+  OPERATOR_AUTH_UNCONFIGURED_ERROR,
   getPassword,
-  isOperatorOpenDemoAllowed,
+  isOpenDemoAllowed,
   verifyOperatorSessionToken,
 } from "@/lib/auth/operator";
 import { safeNextPath } from "@/lib/auth/safe-next-path";
@@ -28,10 +28,15 @@ import { checkRateLimit, clientIpFromHeaders } from "@/lib/security/rate-limit";
 type DashboardGate =
   | { kind: "next" }
   | { kind: "redirect"; url: URL }
-  | { kind: "locked" }
+  | { kind: "unconfigured" }
   | null;
 
 function dashboardAuthGate(request: NextRequest, pathname: string): DashboardGate {
+  // Open demo only outside production: a production deploy with no password
+  // fails closed, login page included (it would only redirect to /dashboard).
+  if (!getPassword() && !isOpenDemoAllowed()) {
+    return { kind: "unconfigured" };
+  }
   if (pathname === "/dashboard/login" || pathname.startsWith("/dashboard/login/")) {
     return { kind: "next" };
   }
@@ -41,10 +46,7 @@ function dashboardAuthGate(request: NextRequest, pathname: string): DashboardGat
   // whitespace (operator-auth-proxy-password-trim / sibling 037c dual-claim).
   const password = getPassword();
   if (!password) {
-    // Open demo only outside production (or with the explicit opt-in); a
-    // production build without a password fails closed. Not a redirect to
-    // login: the login page sends an unconfigured operator back here.
-    return isOperatorOpenDemoAllowed() ? { kind: "next" } : { kind: "locked" };
+    return { kind: "next" };
   }
 
   const token = request.cookies.get(OPERATOR_SESSION_COOKIE)?.value;
@@ -117,10 +119,14 @@ export async function proxy(request: NextRequest) {
       // again from scratch.
       return NextResponse.redirect(gate.url);
     }
-    if (gate?.kind === "locked") {
-      return new NextResponse(OPERATOR_AUTH_LOCKED_ERROR, {
+    if (gate?.kind === "unconfigured") {
+      return new NextResponse(OPERATOR_AUTH_UNCONFIGURED_ERROR, {
         status: 503,
-        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Content-Security-Policy": STATIC_SAFE_CONTENT_SECURITY_POLICY,
+        },
       });
     }
     if (gate?.kind === "next") {

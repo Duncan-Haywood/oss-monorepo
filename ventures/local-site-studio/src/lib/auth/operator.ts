@@ -3,12 +3,10 @@
  * Used by proxy.ts (route gate) and dashboard server actions (defense in depth).
  *
  * When OPERATOR_DASHBOARD_PASSWORD is unset, auth is inactive (open dashboard)
- * so local demos work — but only outside production. A production build
- * (`next build` + `next start`, NODE_ENV=production) with no password fails
- * closed: the dashboard and every operator server action refuse, unless the
- * operator opts into the open demo with OPERATOR_DASHBOARD_OPEN_DEMO=1
- * (quality audit 2026-12-01-local-site-studio, defect 3: `next start` served
- * /dashboard 200 with lead tools and no password). See /docs/launch-checklist.
+ * outside production so local demos work. Under NODE_ENV=production an unset
+ * password fails closed: the proxy answers 503 and server actions refuse
+ * (quality audit 2026-12-01-local-site-studio.json, defect 3) — see
+ * /docs/launch-checklist.
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -40,24 +38,20 @@ export const MAX_OPERATOR_PASSWORD_LENGTH = 256;
  */
 export const MAX_OPERATOR_SESSION_TOKEN_LENGTH = 128;
 
-export function isOperatorAuthConfigured(): boolean {
-  return getPassword() !== null;
+/**
+ * Open demo mode (no password, dashboard open) is allowed only outside
+ * production. A production build with no OPERATOR_DASHBOARD_PASSWORD must not
+ * expose lead data, outbound email or Stripe actions.
+ */
+export function isOpenDemoAllowed(): boolean {
+  return process.env.NODE_ENV !== "production";
 }
 
-/** Shown when a production build has no operator password (fail closed). */
-export const OPERATOR_AUTH_LOCKED_ERROR =
-  "Operator dashboard is locked: set OPERATOR_DASHBOARD_PASSWORD (a production build refuses the open demo mode without it)";
+export const OPERATOR_AUTH_UNCONFIGURED_ERROR =
+  "Operator auth is not configured: set OPERATOR_DASHBOARD_PASSWORD (production fails closed)";
 
-/**
- * May the dashboard run open (no password)? Only outside production, or in
- * production when OPERATOR_DASHBOARD_OPEN_DEMO is exactly "1" — an explicit
- * opt-in for a local `next start` demo, never a default.
- */
-export function isOperatorOpenDemoAllowed(): boolean {
-  if (process.env.NODE_ENV !== "production") {
-    return true;
-  }
-  return process.env.OPERATOR_DASHBOARD_OPEN_DEMO?.trim() === "1";
+export function isOperatorAuthConfigured(): boolean {
+  return getPassword() !== null;
 }
 
 /**
@@ -170,13 +164,13 @@ export function sessionMaxAgeSeconds(): number {
 
 /**
  * True when the dashboard may be used:
- * - auth not configured and open demo allowed (not production), or
+ * - auth not configured and not production (open demo mode), or
  * - valid signed session cookie present.
  */
 export async function isOperatorAuthenticated(): Promise<boolean> {
   const password = getPassword();
   if (!password) {
-    return isOperatorOpenDemoAllowed();
+    return isOpenDemoAllowed();
   }
 
   const jar = await cookies();
@@ -192,9 +186,9 @@ export async function requireOperatorAuth(): Promise<
 > {
   const password = getPassword();
   if (!password) {
-    return isOperatorOpenDemoAllowed()
+    return isOpenDemoAllowed()
       ? { ok: true }
-      : { ok: false, error: OPERATOR_AUTH_LOCKED_ERROR };
+      : { ok: false, error: OPERATOR_AUTH_UNCONFIGURED_ERROR };
   }
 
   const jar = await cookies();
