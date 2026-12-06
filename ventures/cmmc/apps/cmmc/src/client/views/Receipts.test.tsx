@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OrgInfo } from "../lib/types";
-import { ReceiptsCard, type ReceiptsResponse } from "./Receipts";
+import { ReceiptsCard, type ReceiptsResponse, ReviewHistoryList } from "./Receipts";
 
 const info = (quality: boolean, role: OrgInfo["role"] = "owner"): OrgInfo =>
   ({
@@ -182,5 +182,36 @@ describe("ReceiptsCard", () => {
     expect(screen.queryByText("Log a delivery")).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Record review" })).toBeNull();
+  });
+
+  it("lists every review of a supplier, newest first", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        expect(url).toContain("/api/orgs/org_1/suppliers/sup_1/performance-reviews");
+        return new Response(
+          JSON.stringify({
+            supplierId: "sup_1",
+            supplierName: "Acme Anodizing",
+            items: [
+              { id: "srv_2", reviewedOn: "2026-11-01", note: "Probation: late deliveries" },
+              { id: "srv_1", reviewedOn: "2025-11-01", note: "" },
+            ],
+          }),
+          { status: 200 },
+        );
+      }),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ReviewHistoryList orgId="org_1" supplierId="sup_1" />
+      </QueryClientProvider>,
+    );
+    const list = await screen.findByRole("list", { name: "Reviews of Acme Anodizing" });
+    expect(list.textContent).toContain("2026-11-01 Probation: late deliveries");
+    expect(list.textContent).toContain("2025-11-01 (no decision written)");
+    expect(list.textContent?.indexOf("2026-11-01")).toBeLessThan(
+      list.textContent?.indexOf("2025-11-01") ?? 0,
+    );
   });
 });
