@@ -117,6 +117,14 @@ and the yes/no answers to lines 45 to 47b), and the worksheet, its CSV and PDF a
 line, with 44c worked out as the total less business and commuting miles. It warns when business and commuting miles
 exceed the total, when a business trip is logged before the vehicle went into business use, when 47a says "No" with
 trips logged, and names the lines still blank (`src/worker/services/books/vehicle.ts`, table `vehicle_year`).
+A seller who drives more than one vehicle (up to five a year) adds the others on the same card: each trip, typed in
+or imported, names its vehicle (`mileage_trip.vehicle`), each vehicle keeps its own entry and optional name, and
+the worksheet splits the business miles by vehicle, puts the lowest-numbered on the form and lists the rest with
+the same lines as a statement (`partIVStatement`; "IV statement" rows in the CSV, a statement section in the PDF,
+a Vehicle column and each vehicle's miles in the mileage log). Line 9 still counts every vehicle. Where the
+statement is filed (attached to Schedule C, or Form 4562 Part V instead) is in the year's Schedule C instructions,
+which the session that built it could not read, so the app says to check them. A shop with one vehicle sees no
+change.
 Equipment the seller keeps and uses (a camera, label printer, shelving, a laptop) has its own expense category:
 $2,500 or less an item lands on line 27b under the de minimis safe harbor, with a reminder of the election
 statement the return needs, and anything over it goes through Form 4562: the worksheet works out line 13

@@ -476,6 +476,22 @@ report (`captureGitInfo: { diff: false }`) took the set-up from 31-39 s to
 1.2 s. All ten tests still pass, and the report keeps the commit it ran.
 Notes:
 [`docs/history/playwright-git-diff-perf-2026-12-02.md`](/docs/history/playwright-git-diff-perf-2026-12-02.md).
+
+## 2026-12-04: 144 copies of a program, to call one function 144 times
+
+The residential takeoff's tests include a sweep that runs the command-line
+tool with each of its 36 report flags on four made-up plans, to make sure
+none of them crashes or hangs. Each of those 144 runs started a fresh Node
+process. That took about 100 ms, mostly spent loading the tool's 50-odd
+modules again. The work the test was checking took a small share of that.
+The command line already calls one exported function, `main(argv)`, which
+returns the text it would print. So the sweep now loads the tool once in each
+of four worker threads and calls that function. A run that hangs still gets
+its worker shut down and is still reported, and a crash still shows up as
+its stack trace. Seeding both faults on purpose confirmed it. The file went
+from 3.3 s and 12 s of CPU to 0.65 s and 2 s, in both copies of the suite.
+Notes: [`docs/history/residential-takeoff-cli-sweep-perf-2026-12-04.md`](/docs/history/residential-takeoff-cli-sweep-perf-2026-12-04.md).
+
 ## 2026-12-04: one rule, evaluated once per node of the invoice
 
 The e-invoice checker runs the official validation rules (EN 16931,

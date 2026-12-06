@@ -14,6 +14,7 @@ import type {
   ProjectDetailDto,
   ProjectDto,
 } from "@shared/api/types";
+import { lastEmailedText } from "@shared/change-order-email";
 import {
   ALTERNATE_KIND_LABELS,
   type AlternateKind,
@@ -340,6 +341,14 @@ export function EstimatesPage() {
                     <td className="text-right tabular-nums">{formatCents(e.totals.priceCents)}</td>
                     <td className={`text-right ${STATUS_CLASS[e.status]}`}>
                       {ESTIMATE_STATUS_LABELS[e.status]}
+                      {(e.status === "draft" || e.status === "sent") && e.lastEmailedOn && (
+                        <span
+                          className="block text-xs font-normal text-slate-500"
+                          data-testid="estimate-row-last-emailed"
+                        >
+                          {lastEmailedText(e.lastEmailedOn, new Date().toISOString().slice(0, 10))}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -531,6 +540,12 @@ export function EstimatePage() {
       api<EstimateDetailDto>(path, { method: "PATCH", body }),
     onSuccess: refresh,
   });
+  // An email draft was copied or opened: "last emailed" on the estimate (best effort; a refusal,
+  // such as a viewer's 403, leaves the page as it was).
+  const emailed = useMutation({
+    mutationFn: () => api<EstimateDetailDto>(`${path}/emailed`, { method: "POST" }),
+    onSuccess: refresh,
+  });
   const saveLines = useMutation({
     mutationFn: (body: { lines: EstimateLineInput[]; alternates: Alternates }) =>
       api<EstimateDetailDto>(`${path}/lines`, {
@@ -658,6 +673,9 @@ export function EstimatePage() {
         <p className="text-sm text-slate-600">
           <span className={STATUS_CLASS[e.status]}>{ESTIMATE_STATUS_LABELS[e.status]}</span>
           {e.sentOn && ` · sent ${e.sentOn}`}
+          {(e.status === "draft" || e.status === "sent") &&
+            e.lastEmailedOn &&
+            ` · ${lastEmailedText(e.lastEmailedOn, new Date().toISOString().slice(0, 10))}`}
           {e.decidedOn && ` · decided ${e.decidedOn}`} ·{" "}
           <a className="underline" href={`${path}/proposal.pdf`}>
             Proposal PDF
@@ -1243,6 +1261,7 @@ export function EstimatePage() {
                 from={from}
                 today={localToday()}
                 onMarkSent={() => saveHeader.mutate({ status: "sent" })}
+                onUsed={() => emailed.mutate()}
               />
             </div>
           )}

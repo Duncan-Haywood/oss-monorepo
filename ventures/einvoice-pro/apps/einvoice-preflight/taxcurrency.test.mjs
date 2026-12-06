@@ -11,7 +11,7 @@ import { parseUblInvoice } from "./ubl.mjs";
 import { parseCiiInvoice } from "./cii.mjs";
 import { checkInvoice } from "./checks.mjs";
 import { repairUbl } from "./repair-ubl.mjs";
-import { inspectAccountingCurrencyTax } from "./taxcurrency.mjs";
+import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
 
 const read = (name) => readFileSync(new URL(`./examples/${name}`, import.meta.url), "utf8");
 const zatca = read("zatca-simplified-invoice.xml");
@@ -131,4 +131,13 @@ test("CII: BT-6 read before InvoiceCurrencyCode; BT-6 without BT-111 is INV-071"
 
 test("the plain EUR example, with neither field, draws neither", () => {
   assert.deepEqual(currencyRules(parseUblInvoice(ubl)), []);
+});
+
+// Ported 2026-12-06 from the free edition's red-team fix (684ff5d49): a BT-6 of the right shape that
+// is not on the ISO 4217 list the official rules carry (BR-CL-05) is INV-071, as BT-5 is INV-004.
+test("BT-6 must be on the ISO 4217 list, not only three capital letters (BR-CL-05)", () => {
+  const rules = (code) => inspectTaxCurrency({ tax_currency: code }).filter((f) => f.rule === "INV-071" && /BR-CL-05/.test(f.message));
+  for (const code of ["XYZ", "BGN", "HRK"]) assert.equal(rules(code).length, 1, code);
+  assert.match(rules("XYZ")[0].message, /not an ISO 4217 code in capitals/);
+  assert.equal(rules("EUR").length, 0);
 });

@@ -75,6 +75,11 @@ export async function shipmentPdf(
     );
   }
   if (plan.lines.length === 0) throw conflict("No part on this quote was ordered");
+  // Typed on the slip, else the picked (or default) saved ship-to, else the bill-to.
+  const delivery = query.shipTo.length ? null : deliveryLines(address, query.savedShipTo);
+  if (!query.shipTo.length && delivery === null) {
+    throw conflict(`This customer has no saved ship-to ${query.savedShipTo + 1}: reload the quote`);
+  }
   const bytes = renderShipmentPdf(
     card.settings,
     {
@@ -85,10 +90,10 @@ export async function shipmentPdf(
       poNumber: q.poNumber,
       workOrderNumber: q.workOrderNumber,
       shipDate: query.ship ?? job.shippedOn ?? shopDay(ctx.now(), card.settings.timeZone),
-      // Typed on the slip, else the customer's saved ship-to (or bill-to) under the company name.
+      // Saved addresses print under the company name and "Attn:" the contact.
       shipTo: query.shipTo.length
         ? query.shipTo
-        : shipToBlock(q.customerCompany, q.customerContact, deliveryLines(address)),
+        : shipToBlock(q.customerCompany, q.customerContact, delivery ?? []),
       signer: query.signer ?? null,
       certificate: query.certificate,
     },
