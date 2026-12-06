@@ -289,7 +289,9 @@ export function readMoney(
   }
   x = x.replace(/[$\s]/g, "").replace(/^usd/i, "");
   if (x.startsWith("-")) {
-    neg = !neg;
+    // "(-500)" is malformed, not a double negative that turns a deduct line into an add.
+    if (neg) return { error: `has two minus signs ("${t.slice(0, 30)}")` };
+    neg = true;
     x = x.slice(1);
   }
   if (decimalComma && /^\d{1,3}(\.\d{3})+$/.test(x)) x = x.split(".").join("");
