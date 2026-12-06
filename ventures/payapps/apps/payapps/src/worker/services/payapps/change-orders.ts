@@ -30,13 +30,20 @@ import { newId } from "../../lib/ids";
 import { orgPlan } from "../billing";
 import { lastLockedPeriodTo, loadBundle } from "./bundle";
 
+/**
+ * The latest "date sent" a change order may carry: UTC's today plus a day's grace, since the user's
+ * own today (the page's "Mark sent today") runs ahead of UTC's east of Greenwich. Same rule as a
+ * lien waiver's date sent (waivers.ts).
+ */
+const latestSentOn = (ctx: AppContext) => addDays(ctx.now().toISOString().slice(0, 10), 1);
+
 export async function createChangeOrder(
   ctx: AppContext,
   orgId: string,
   projectId: string,
   input: ChangeOrderInputBody,
 ) {
-  if (input.submittedOn && input.submittedOn > ctx.now().toISOString().slice(0, 10)) {
+  if (input.submittedOn && input.submittedOn > latestSentOn(ctx)) {
     throw badRequest("The date sent cannot be in the future");
   }
   const b = await loadBundle(ctx, orgId, projectId);
@@ -257,7 +264,7 @@ export async function setChangeOrderSubmitted(
   submittedOn: string | null,
 ) {
   await getPending(ctx, orgId, projectId, coId);
-  if (submittedOn !== null && submittedOn > ctx.now().toISOString().slice(0, 10)) {
+  if (submittedOn !== null && submittedOn > latestSentOn(ctx)) {
     throw badRequest("The date sent cannot be in the future");
   }
   await ctx.db

@@ -35,6 +35,46 @@ describe("csv", () => {
   });
 });
 
+describe("csv boundaries (redteam 2026-12-06)", () => {
+  it("adds quantity columns for a job with a single unit-price line", () => {
+    const data = sampleDocument();
+    data.quantities = {
+      L1: {
+        unit: "LF",
+        unitPriceMicros: 12_500_000,
+        contractQuantityMilli: 800_000,
+        thisPeriodMilli: 200_000,
+        toDateMilli: 200_000,
+        exact: true,
+      },
+    };
+    const rows = continuationCsv(data).trim().split("\r\n");
+    expect(rows[0]).toContain("Unit,Unit price,Contract quantity");
+    expect(rows[1]?.endsWith(",LF,12.5,800,200,200")).toBe(true);
+    // A line with no contract quantity (a change-order line) leaves that cell empty.
+    const q = data.quantities.L1;
+    if (q) q.contractQuantityMilli = null;
+    const again = continuationCsv(data).trim().split("\r\n");
+    expect(again[1]?.endsWith(",LF,12.5,,200,200")).toBe(true);
+  });
+
+  it("leaves the totals percent empty on a zero contract, never NaN", () => {
+    const data = sampleDocument();
+    data.computed.totals.scheduledValueCents = 0;
+    const csv = continuationCsv(data);
+    expect(csv).not.toContain("NaN");
+    const totals = csv
+      .trim()
+      .split("\r\n")
+      .find((r) => r.startsWith(",TOTALS"));
+    expect(totals?.split(",")[7]).toBe("");
+  });
+
+  it("says 'none' when no line holds its own retainage rate", () => {
+    expect(summaryCsv(sampleDocument())).toContain("Lines held at their own retainage rate,none");
+  });
+});
+
 describe("pdf", () => {
   it("measures, fits and wraps text", () => {
     expect(textWidth("0000", 10)).toBeCloseTo(22.24);

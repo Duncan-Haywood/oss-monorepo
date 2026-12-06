@@ -26,6 +26,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { api, projectPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { ErrorText } from "./error";
 import { InterestQuickBooks, useInterestInvoices } from "./interest-quickbooks";
 
@@ -135,7 +136,7 @@ function OutstandingDraft({
   return <Draft orgId={orgId} job={job} initial={initial} note={KIND_LABELS[initial.kind]} />;
 }
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const todayIso = localToday;
 
 type SettleBody =
   | { settlement: "billed" | "waived"; on: string; note: string | null }

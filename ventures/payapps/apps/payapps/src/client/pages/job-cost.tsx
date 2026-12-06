@@ -30,6 +30,7 @@ import { PayrollImport } from "../components/payroll-import";
 import { PHONE_CELL, PHONE_MONEY, PHONE_ROW, PhoneLabel } from "../components/phone-row";
 import { SubInsuranceWarning } from "../components/sub-insurance-warning";
 import { api, projectPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 
 export { SubInsuranceWarning };
 
@@ -408,7 +409,7 @@ function Budgets({
   );
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 
 const commitmentLabel = (c: JobCostCommitmentDto) =>
   `${c.kind === "purchase_order" ? "PO" : "Sub"} ${c.reference ? `${c.reference} ` : ""}${c.vendor}`;

@@ -57,6 +57,7 @@ import { EstimateImport } from "../components/estimate-import";
 import { meQuery } from "../components/layout";
 import { type RevisionChangeOrder, TakeoffRevisionPanel } from "../components/takeoff-revision";
 import { api, orgPath, projectPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { mergeMessage } from "./price-list";
 
 const STATUS_CLASS: Record<EstimateSummaryDto["status"], string> = {
@@ -1240,7 +1241,7 @@ export function EstimatePage() {
                 ].join("|")}
                 estimate={e}
                 from={from}
-                today={new Date().toISOString().slice(0, 10)}
+                today={localToday()}
                 onMarkSent={() => saveHeader.mutate({ status: "sent" })}
               />
             </div>

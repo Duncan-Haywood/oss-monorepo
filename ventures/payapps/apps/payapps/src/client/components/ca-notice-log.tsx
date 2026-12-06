@@ -9,10 +9,11 @@ import type { CaNoticeLogDto, CaNoticeSendDto } from "@shared/api/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 
 function timingText(s: CaNoticeSendDto): string {
   const complete = s.completeOn !== s.givenOn ? ` Complete ${s.completeOn} (§ 8116(c)).` : "";

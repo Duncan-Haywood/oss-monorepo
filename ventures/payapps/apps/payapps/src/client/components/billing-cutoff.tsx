@@ -12,6 +12,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { ErrorText } from "./error";
 
 export function BillingCutoff({
@@ -56,7 +57,7 @@ export function BillingCutoff({
                 applicationDate: a.applicationDate,
                 submittedOn: a.submittedAt ? a.submittedAt.slice(0, 10) : null,
               })),
-              new Date().toISOString().slice(0, 10),
+              localToday(),
             ),
           );
     return (

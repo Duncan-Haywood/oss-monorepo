@@ -9,9 +9,10 @@ import { payDueOn } from "@shared/pay-dates";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { ErrorText } from "./error";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 
 export function OwnerPaymentPanel(props: {
   base: string;
