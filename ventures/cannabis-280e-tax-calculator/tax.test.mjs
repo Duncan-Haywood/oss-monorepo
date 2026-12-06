@@ -52,6 +52,16 @@ test("max opex before cash goes negative matches the after-tax identity", () => 
   assert.equal(estimate({ ...input, opex: m }).afterTaxCash, 0);
 });
 
+test("max opex before cash goes negative holds in every 280E mode, with a state rate", () => {
+  for (const mode of [{}, { stateConforms: false }, { applies: false }, { applies: false, stateConforms: false }]) {
+    const input = { ...EXAMPLE, stateRatePct: 7, ...mode };
+    const m = estimate(input).maxOpexBeforeCashNegative;
+    assert.ok(Math.abs(estimate({ ...input, opex: m }).afterTaxCash) < 0.01, JSON.stringify(mode));
+  }
+  // Non-conforming state, by hand: 1,100,000 - 231,000 / 0.93 = 851,612.90.
+  assert.equal(estimate({ ...EXAMPLE, stateRatePct: 7, stateConforms: false }).maxOpexBeforeCashNegative, 851612.9);
+});
+
 test("sensitivity rows move with opex", () => {
   const rows = opexSensitivity(EXAMPLE);
   assert.equal(rows.length, 5);
