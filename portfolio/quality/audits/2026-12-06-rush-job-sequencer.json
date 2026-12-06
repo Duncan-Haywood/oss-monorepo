@@ -1,0 +1,227 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/rush-job-sequencer",
+  "stratum": "venture",
+  "seed": "2026-12-06-d-5e95",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 161, see run record",
+  "status": "audited",
+  "professional": "a production planner / operations manager at a small job shop (print, sign, machine bench) who sequences an overloaded queue daily; they check first that the 'optimal' order really is optimal for the stated cost, that the classic dispatching rules (EDD, SPT, WSPT/Smith, Moore-Hodgson) come out as the textbook says on the instances where those rules are provably optimal, that already-late jobs and working-hours due times are handled, and that the 'turn this job down' advice means what it says",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Wrote an independent permutation brute force in Python (/tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/brute.py, not derived from calc.mjs) and ran calc.mjs through /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/calc_checks.mjs. The 8-job example (busy 2 h): brute force optimum $1,890 with order 4,2,6,3,0,1,5,7; calc returns $1,890 and the identical order. Rule costs EDD $2,455, SPT $2,435, as-received $5,080 match my recomputation; capacity savings +1 h $360, +4 h $665 match; removal savings (Wedding signs $1,095) match. Textbook instances: flat fee 1/per-hour 0 reduces the objective to number of tardy jobs, and calc's optimum 3 equals Moore-Hodgson's count on a 7-job instance; all due 0 with per-hour weights reduces to weighted completion time, calc gives 176 with the WSPT (Smith's rule) order 3,2,0,1,4; unit weights give sum of completion times 42 = SPT; a feasible EDD instance gives 0 with the EDD order. Wrong: a negative due (already overdue by 3 h, 2 h job, $10/h) is clamped to 0 and costs $20 instead of $50 (calc.mjs:54), silently. The removal saving is the right total but includes the removed job's own penalty ($960 of the $1,095), which the page labels as savings 'on the rest'.",
+    "completeness": "Every README feature checked in Chromium (page served via page.route, /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/ui.mjs): up to 14 job rows, exact order, rule comparison table (4 rules), +1/+4 h capacity savings, costliest job, 20% sensitivity (0.8 changes order, 1.2 holds on the example), CSV download (report_downloaded counted). No stubs or TODOs; no console errors; no horizontal scroll at 375 px.",
+    "verification": "node --test: 25 pass, 0 fail. The solver is tested against brute force over 60 random queues (calc.test.mjs:22-34), which is strong, and a seeded change to the lateness threshold was caught. But 3 of 5 seeded mutations survived: +4 h capacity computed as +1 h (calc.mjs:152), sensitivity re-solving unscaled jobs (calc.mjs:164), and the penalty-density rule replaced by its inverse (calc.mjs:125). The secondary outputs a planner acts on (overtime value, fragility, rule comparison) have only inequality or shape asserts.",
+    "craft": "Read calc.mjs (191 lines), index.html (297), usage.mjs, both test files. Pure functions, bitmask DP with Float64Array and EDD tie ordering, CSV formula-injection guard, escaped HTML output, storage access guarded. index.html repeats 14 near-identical job blocks (generated pattern, acceptable). Defects: negative hours produce the warning 'has no hours' (calc.mjs:46); negative due silently clamped (calc.mjs:54).",
+    "claims": "Backed: 'exact, every order checked' (DP verified against my brute force), 'up to 14 jobs' (MAX_JOBS, cap warning tested), nothing uploaded (no fetch/XHR, imports local only, page.test.mjs), disclaimer in footer and README, usage events named on the page equal those recorded (localStorage showed analysis_run/example_loaded/report_downloaded), served llms.txt has no placeholder origin (served-copy.mjs). Not backed: the result says 'Taking Wedding signs out ... would save $1,095 of lateness cost on the rest' (index.html:275) but $960 of that is Wedding signs' own penalty and only $135 falls on the rest; the FAQ (index.html:225 and the FAQPage JSON-LD) says the named job is 'the job whose presence is hurting the others most', which the metric does not measure.",
+    "fitness": "Walked the planner's job: entered the example queue, read the order, the rule comparison and the overtime value. Useful for one bench with up to 14 jobs. A job-shop planner hits in the first hour: due times must be hand-converted to 'hours from now' with no statement of whether that means clock or working hours (no shift calendar), already-late jobs cannot be entered correctly, single machine only, no release dates, no saved queue. The limits are disclosed in 'Not decided' except the working-hours point.",
+    "domain": "Objective is 1||sum(f_j*U_j + w_j*T_j), a regular cost, for which the subset DP f(S)=min_j f(S\\j)+c_j(p(S)) is the textbook exact method (Lawler/Held-Karp style); it agrees with Moore-Hodgson, Smith's WSPT, SPT and EDD on the instances where those rules are provably optimal. The 'biggest penalty per hour of work' rule ranks by (w + f/p)/p, which equals Smith's ratio when f=0 but divides the flat fee by p twice, a nonstandard dispatching index (ATC or w/p plus f/p would be the usual choices)."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Optimal cost and order for the shipped 8-job example (busy 2 h)",
+      "method": "own Python brute force over all 40,320 permutations",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/brute.py; node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/calc_checks.mjs (E1)",
+      "expected": "1890, order 4,2,6,3,0,1,5,7",
+      "observed": "1890, order 4,2,6,3,0,1,5,7",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Number of tardy jobs with flat=1, perHour=0 on 7 jobs",
+      "method": "Moore-Hodgson algorithm (1||sum U_j), own implementation",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/brute.py; node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/calc_checks.mjs (MH)",
+      "expected": "3",
+      "observed": "3 (3 late jobs)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "All due 0, per-hour weights: weighted completion time",
+      "method": "Smith's rule (WSPT) is optimal for 1||sum w_j C_j",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/brute.py; node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/calc_checks.mjs (Smith)",
+      "expected": "176, order 3,2,0,1,4",
+      "observed": "176, order 3,2,0,1,4",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Unit weights, due 0: total flow time",
+      "method": "SPT optimal for 1||sum C_j, hand sum 1+3+7+12+19",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/calc_checks.mjs (SPT)",
+      "expected": "42",
+      "observed": "42",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Feasible queue gets zero cost in EDD order",
+      "method": "Jackson's rule: EDD minimises Lmax, so a feasible set is all on time",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/calc_checks.mjs (EDD)",
+      "expected": "0, order 1,3,0,2",
+      "observed": "0, order 1,3,0,2",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Rule costs, capacity and removal savings on the example",
+      "method": "own brute force re-solve with start 1 and -2, and each job removed",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/brute.py",
+      "expected": "EDD 2455, SPT 2435, as-received 5080, +1h 360, +4h 665, best removal 1095",
+      "observed": "same values in calc and on the page",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Already-overdue job: due -3 h, 2 h of work, $10/h late",
+      "method": "hand: finishes at 2, lateness 5 h, cost 50",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/calc_checks.mjs (overdue)",
+      "expected": "50 or a warning",
+      "observed": "20, no warning",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Costliest-job text says the saving falls 'on the rest'",
+      "method": "per-job costs of the optimal plan: Wedding signs itself costs 960",
+      "command": "node -e (print a.plan.steps of the example)",
+      "expected": "saving on the rest 135",
+      "observed": "page: 'would save $1,095 of lateness cost on the rest'",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Page runs, all result sections render, CSV downloads",
+      "method": "Chromium via Playwright, page.route",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/ui.mjs",
+      "expected": "order, rules, capacity, costliest, fragility, schedule, CSV",
+      "observed": "all render, no console errors",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and usage tracking on the page",
+      "method": "footer text and localStorage after runs",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/ui.mjs (F, G)",
+      "expected": "No warranty footer; local counters",
+      "observed": "footer present; {analysis_run:7, example_loaded:3, report_downloaded:1}",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "Input handling: negative hours, negative due, comma in number field",
+      "method": "Playwright fill",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/rjs/ui.mjs (C, D, E)",
+      "expected": "clear warnings",
+      "observed": "-6 hours: warned but as 'has no hours'; -5 due silently 0; comma typed into type=number is stripped by Chromium ('1,2' -> 12), calc strips commas too",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "node --test",
+      "command": "cd ventures/rush-job-sequencer && node --test",
+      "expected": "pass",
+      "observed": "25 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Served llms.txt and canonicals carry no placeholder origin",
+      "method": "served-copy.mjs",
+      "command": "node platform/pages/served-copy.mjs rush-job-sequencer",
+      "expected": "none left",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:71",
+      "change": "late > 1e-9 -> late >= 0 (on-time jobs charged)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:152",
+      "change": "solve(jobs, start - h) -> solve(jobs, start - 1) (4 h saving equals 1 h saving)",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:164",
+      "change": "solve(scaled, start * f) -> solve(jobs, start) (sensitivity never scales)",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:125",
+      "change": "density (perHour + flat/hours)/hours -> (perHour + flat)*hours",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:54",
+      "change": "due -> due + 1",
+      "caught": true,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Costliest-job result says removal 'would save $1,095 of lateness cost on the rest' and the FAQ/JSON-LD calls it 'the job whose presence is hurting the others most', but the saving includes the removed job's own penalty ($960 of $1,095 on the example); only $135 falls on the rest",
+      "where": "ventures/rush-job-sequencer/index.html:275",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"
+    },
+    {
+      "severity": "medium",
+      "what": "A negative due time (job already overdue) is clamped to 0 with no warning, so lateness and per-hour cost are understated (due -3, 2 h, $10/h: $20 instead of $50)",
+      "where": "ventures/rush-job-sequencer/calc.mjs:54",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"
+    },
+    {
+      "severity": "medium",
+      "what": "Capacity, sensitivity and penalty-density rule outputs are untested: 3 of 5 seeded mutations survived (4 h saving = 1 h saving, unscaled sensitivity, inverted density)",
+      "where": "ventures/rush-job-sequencer/calc.test.mjs:74",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "'Due in (hours from now)' does not say clock or working hours and there is no shift calendar; a planner with a Friday 5 pm due date must convert by hand and an overnight gap makes the order wrong",
+      "where": "ventures/rush-job-sequencer/index.html:72",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "'Biggest penalty per hour of work' index divides the flat fee by job hours twice ((w + f/p)/p), a nonstandard dispatching index; equals Smith's ratio only when f=0",
+      "where": "ventures/rush-job-sequencer/calc.mjs:125",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Negative hours are dropped with the message 'has no hours', which misstates the problem",
+      "where": "ventures/rush-job-sequencer/calc.mjs:46",
+      "category": "input-handling",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"],
+  "verdict": "The core is right: the subset DP gives the exact minimum total lateness cost, matching an independent permutation brute force on the 8-job example ($1,890, same order) and the textbook rules on instances where they are provably optimal (Moore-Hodgson 3 tardy, Smith's WSPT 176, SPT 42, EDD 0). The page works end to end with disclaimer and local usage counting. It misses the bar on claims and verification: the 'turn this job down' result says the saving falls on the rest of the queue when most of it is the removed job's own penalty, already-overdue jobs are silently clamped to due 0, and the capacity, sensitivity and density-rule outputs survive seeded mutations. For a job-shop planner it is a single-bench tool without a working-hours calendar."
+}
