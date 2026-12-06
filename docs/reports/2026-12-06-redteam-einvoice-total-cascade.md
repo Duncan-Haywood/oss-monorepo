@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-06
+---
 # Red team 2026-12-06: e-invoice checker, one bad line gave three findings
 
 Target: `ventures/einvoice-preflight` (bet #3), and its moved copy under
