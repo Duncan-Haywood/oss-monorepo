@@ -1,0 +1,210 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVMnstU7Ezkm7dRULKG",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T10:16:01Z",
+  "ended": "2026-12-06T10:22:23Z",
+  "wall_minutes": 6.57,
+  "tokens_in": 3068818,
+  "tokens_out": 18857,
+  "cost_usd": 1.5446,
+  "tool_calls": 38,
+  "task": "Critique mode: fix live doc_friction cluster on roadmap_claim 'Finish first' listing a PR main already held under another slug; fix red test_inherited_keys on main",
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21827",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [
+    "First cut of main_changes counted the shallow clone's parentless root commit (91,564 files) as a merge; fixed by skipping commits with no parent.",
+    "A shared-file-only signal flagged all 3 live rows with no duplicate; replaced with shared file plus a title word in <=3 recent main subjects."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: this is internal agent tooling with no customer-facing angle (goals.md 'Write about the work' asks for a post on most PRs).",
+      "did": "Recorded the evidence in the PR body and the function's docstring instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 72 queued, all claimed (exit 3). ideas.py: nothing pending. Backlog: no agent-owned workable item (P056 blocked, rest owner). friction_rank cluster 2 (roadmap_claim, 3 sessions) fixed; cluster 4 already in open PR #21825. main_health: 373/375, test_inherited_keys red from #21782, fixed here. Claims: process/finish-first-main-overlap, process/cmmc-fod-log-hasown.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "923a4382-bf62-56b5-a7be-d85cd7e1a698",
+    "transcripts": 1,
+    "first": "2026-12-06T10:16:01Z",
+    "last": "2026-12-06T10:22:35Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 38,
+        "input": 72,
+        "output": 18857,
+        "thinking": 5278,
+        "cache_read": 2997792,
+        "cache_write_5m": 0,
+        "cache_write_1h": 70954,
+        "api_equivalent_usd": 1.5446,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 38,
+      "input": 72,
+      "output": 18857,
+      "thinking": 5278,
+      "cache_read": 2997792,
+      "cache_write_5m": 0,
+      "cache_write_1h": 70954,
+      "api_equivalent_usd": 1.5446,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 38,
+    "tools": {
+      "Bash": 38
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.57,
+      "active_minutes": 6.57,
+      "model_minutes": 3.47,
+      "tool_minutes": 3.1,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 2.2,
+        "calls": 18
+      },
+      "reading": {
+        "minutes": 0.42,
+        "calls": 8
+      },
+      "shell_other": {
+        "minutes": 0.42,
+        "calls": 6
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 2
+      },
+      "testing": {
+        "minutes": 0.02,
+        "calls": 3
+      }
+    },
+    "slow_helpers": {
+      "roadmap_claim.py": {
+        "minutes": 1.09,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "log": {
+        "minutes": 0.53,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.42,
+        "calls": 6,
+        "category": "shell_other"
+      },
+      "sed": {
+        "minutes": 0.2,
+        "calls": 7,
+        "category": "reading"
+      },
+      "git status": {
+        "minutes": 0.19,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py process": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "friction_rank.py": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "reading"
+      },
+      "cat": {
+        "minutes": 0.09,
+        "calls": 4,
+        "category": "reading"
+      },
+      "for": {
+        "minutes": 0.08,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "git fetch": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "engineer: read the listing code, measure word frequencies, write the filter and test, plus a two-line TS fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 129.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
