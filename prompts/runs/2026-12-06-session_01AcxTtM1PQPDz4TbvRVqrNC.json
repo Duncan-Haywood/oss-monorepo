@@ -33,7 +33,12 @@
     "The shared GitHub REST quota ran out mid-run (reset 06:08 UTC), which held up the PR body update and the landing steps. The first `python3 -m unittest discover -s prompts` run had 2 errors that a clean rerun did not reproduce (likely the same rate limit)."
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Two unrelated reds on main (pay-app-guides nav, a jobshop-site title) turned up only through this PR's checks, one per CI round. That cost two extra rounds of about 30 min each. A quick main-health check before marking ready would have shown both at once."
+    }
+  ],
   "deviations": [
     {
       "file": "CLAUDE.md",
@@ -304,6 +309,11 @@
       {
         "file": "ventures/pay-app-guides/finish-carpentry-contractor-billing.html",
         "issue": "main was red: page.test.mjs failed twice. PR #21741 and PR #21748 landed the same door-hardware page twice, leaving a duplicate header link (7 links, the limit is 6), and the door-hardware and Florida claim-of-lien pages' all-guides block was stale (node nav.mjs not run). Found through this PR's changed-ventures check.",
+        "patched": true
+      },
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/src/site/routes.ts",
+        "issue": "main was red: PR #21477's QuotedPart alternative title was 75 characters, failing platform/pages/title-length.test.mjs (Portfolio Pages 'test'). Shortened it to 67 and regenerated catalogue-export.",
         "patched": true
       }
     ]
