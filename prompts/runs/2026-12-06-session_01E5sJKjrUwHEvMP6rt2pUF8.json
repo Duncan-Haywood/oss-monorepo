@@ -1,0 +1,224 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKjrUwHEvMP6rt2pUF8",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T03:17:49Z",
+  "ended": "2026-12-06T03:36:35Z",
+  "wall_minutes": 50.68,
+  "tokens_in": 3526713,
+  "tokens_out": 12714,
+  "cost_usd": 1.4616,
+  "tool_calls": 50,
+  "task": "re-land stalled PR #21537 (einvoice-preflight, bet #3: rule pages for the last 22 core EN 16931 rules) [reland-21537]",
+  "projects": [
+    "einvoice-preflight"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21750",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "roadmap_claim.py --bets run in the foreground with a 110 s timeout was killed (it probes outside hosts the proxy refuses, then walks every bet)",
+      "fix": "reran it with run_in_background and waited on its output file"
+    },
+    {
+      "what": "stalled_prs.py exited 2: the shared GitHub token had spent its hourly REST budget (15000/15000)",
+      "fix": "did the re-land with git (fetch refs/pull/21537/head, merge, local tests and run_workflow_locally) while waiting for the reset, then opened the PR"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets takes over 2 min in this container (outside-host probes plus the bet walk) yet prompts/ventures/prompt-1.md says \"about 30 s\", so a foreground call is killed; say to run it in the background"
+    },
+    {
+      "file": "platform/ci/stalled_prs.py",
+      "issue": "needs the shared REST budget, which was spent at 03:24 UTC; the --bets \"Finish first\" list was enough to pick a PR and refs/pull/<n>/head is fetchable with plain git, worth saying in land-your-work.md"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no new post: this run re-lands 88 rule pages another session wrote; their findings are in ventures/einvoice-preflight/rules/README.md, and the owner asked for consolidated posts, not one per PR",
+      "did": "credited PR #21537 and kept its writeups",
+      "result": "no thin post added"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/rules/README.md (section from PR #21537, re-landed)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). IDEAS and requests empty. Every bet had no free Next item; --bets led with 23 stalled bet PRs, so the run re-landed the oldest finished front-door one for the least-worked bet (#3). Clean merge onto main; einvoice tests and local workflows green.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "531f3fef-5646-525e-a204-7e9cfd6e8fb8",
+    "transcripts": 1,
+    "first": "2026-12-06T03:17:49Z",
+    "last": "2026-12-06T04:08:30Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 92,
+        "output": 12714,
+        "thinking": 1722,
+        "cache_read": 3462304,
+        "cache_write_5m": 0,
+        "cache_write_1h": 64317,
+        "api_equivalent_usd": 1.4616,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 92,
+      "output": 12714,
+      "thinking": 1722,
+      "cache_read": 3462304,
+      "cache_write_5m": 0,
+      "cache_write_1h": 64317,
+      "api_equivalent_usd": 1.4616,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 49,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 50.68,
+      "active_minutes": 50.68,
+      "model_minutes": 2.03,
+      "tool_minutes": 48.65,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 43.8,
+        "calls": 9
+      },
+      "git_pr": {
+        "minutes": 2.42,
+        "calls": 16
+      },
+      "reading": {
+        "minutes": 2.36,
+        "calls": 16
+      },
+      "testing": {
+        "minutes": 0.04,
+        "calls": 5
+      },
+      "shell_other": {
+        "minutes": 0.04,
+        "calls": 1
+      },
+      "editing": {
+        "minutes": 0.0,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 43.8,
+        "calls": 9,
+        "category": "ci_wait"
+      },
+      "stalled_prs.py": {
+        "minutes": 2.29,
+        "calls": 6,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 1.85,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "git commit": {
+        "minutes": 0.14,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.13,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py einvoice-preflight": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git fetch": {
+        "minutes": 0.07,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "git log": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 1.84,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 9.47,
+        "calls": 1
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "merge a stalled branch onto main, run the venture tests and local CI, risk-review the diff and write the PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 102.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
