@@ -7,33 +7,229 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T13:16:14Z",
   "ended": "2026-12-06T13:22:42Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
-  "task": null,
-  "projects": [],
-  "pr": null,
-  "repo": null,
+  "wall_minutes": 52.59,
+  "tokens_in": 3477706,
+  "tokens_out": 13457,
+  "cost_usd": 1.5338,
+  "tool_calls": 42,
+  "task": "Finish first: re-land stalled bet #2 front-door PR #21677 (Global Shop Solutions alternative page) onto current main",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21861",
+  "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": null,
-  "outcome": null,
-  "errors": [],
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [
+    "The shared GitHub token's hourly REST budget was spent when opening the PR; waited ~47 min for the reset."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
-  "writeups": [],
-  "goal": null,
-  "notes": "",
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed PR #21674 although its re-land (reland-21674) had already merged; the claim attempt was the first place that said so."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "Opening the PR is the step that hit the exhausted shared REST budget; nothing earlier in the run warns that the budget is low, so a run cannot plan background work around the wait."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post: this run re-lands an already-written customer page (the comparison page itself is the customer-facing write-up); a post about a re-land would be a thin post the owner asked to stop.",
+      "did": "Shipped the page and recorded the re-land in the ROADMAP entry.",
+      "result": "Page lands with its tests; no thin post added."
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/pages.ts (/global-shop-solutions-alternative customer page, re-landed)"
+  ],
+  "goal": "$10k MRR: bet #2 jobshop-quote front door (search traffic from shops weighing Global Shop Solutions)",
+  "notes": "Security queue empty (72 claimed). IDEAS empty. Routed ventures/1. --bets 'Finish first': #21674 already re-landed (exit 4), so took #21677. Its diff was pure additions; reinserted each added block onto main's files by context (git's 3-way interleaved two new functions), re-exported the catalogue, unit tests 349/349, tsc and biome clean. #21677 left open for supersede_check after merge. venture-preflight jobshop-quote: clean.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "2a6c933b-2eb8-54b6-b604-efaf5e32f94d",
+    "transcripts": 1,
+    "first": "2026-12-06T13:16:14Z",
+    "last": "2026-12-06T14:08:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 89,
+        "output": 13457,
+        "thinking": 1642,
+        "cache_read": 3404694,
+        "cache_write_5m": 0,
+        "cache_write_1h": 72923,
+        "api_equivalent_usd": 1.5338,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 89,
+      "output": 13457,
+      "thinking": 1642,
+      "cache_read": 3404694,
+      "cache_write_5m": 0,
+      "cache_write_1h": 72923,
+      "api_equivalent_usd": 1.5338,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 41,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 52.59,
+      "active_minutes": 7.45,
+      "model_minutes": 3.1,
+      "tool_minutes": 4.35,
+      "waiting_on_human_minutes": 45.15,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 3.96,
+        "calls": 21
+      },
+      "reading": {
+        "minutes": 0.14,
+        "calls": 12
+      },
+      "testing": {
+        "minutes": 0.13,
+        "calls": 2
+      },
+      "building": {
+        "minutes": 0.11,
+        "calls": 1
+      },
+      "ci_wait": {
+        "minutes": 0.03,
+        "calls": 1
+      },
+      "editing": {
+        "minutes": 0.02,
+        "calls": 2
+      },
+      "shell_other": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "tools_other": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "stalled_prs.py": {
+        "minutes": 1.73,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "supersede_check.py": {
+        "minutes": 0.91,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.64,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "pnpm": {
+        "minutes": 0.3,
+        "calls": 4,
+        "category": "building"
+      },
+      "sed": {
+        "minutes": 0.22,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "fetch_ref.py claude": {
+        "minutes": 0.08,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "land_pr.py open": {
+        "minutes": 0.06,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "git add": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git checkout": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "promptctl.py route": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "resolving conflicts on a ~280-line page diff, re-exporting and verifying",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 97.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
