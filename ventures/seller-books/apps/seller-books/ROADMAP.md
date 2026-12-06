@@ -7,6 +7,25 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- California estimated tax, Form 540-ES (2026-12-05, quarterly-estimated-tax-california-540es): closes the
+  "state estimated tax" gap in the quarterly-estimated-tax-mfs entry for the largest state. California is not
+  the federal schedule: 30% by April 15, 40% by June 15, nothing on September 15, 30% by January 15.
+  `src/shared/ca-estimated-tax.ts` works FTB's own 2026 worksheet for a full-year resident: the 2026 standard
+  deduction ($5,706 / $11,412), tax on the 2025 rate schedules (FTB's printed base plus rate, so it matches
+  FTB's worked example to the cent), $153 personal/blind/senior and $475 dependent exemption credits with the
+  $6-per-$2,500 AGI limitation, the 1% Behavioral Health Services Tax over $1,000,000, the 90% / 100% / 110%
+  safe harbours (prior-year line $150,000, $75,000 separate; this year only at a California AGI of
+  $1,000,000 / $500,000), the $500 / $250 no-payment line, and the due dates moved past weekends and MLK Day.
+  Sources read 2026-12-05 and cited in the file: FTB's 2026 540-ES instructions, its estimated-payments page,
+  the 2025 rate schedules and the 2025 Form 540 and booklet. The estimated-tax page has a "California
+  estimated tax" card (`src/client/routes/ca-estimate-card.tsx`): tick "I live in California all year", type
+  last year's California tax and AGI, withholding and dependents, and it shows each installment, what is
+  still due and the worksheet lines, from the same federal projection. `test/unit/ca-estimated-tax.test.ts`
+  (14 tests). The site's `/quarterly-estimated-tax` has a California section with FTB links. Not done: the
+  California figures stay in the browser (not saved to the shop, so not in the reminder email or calendar
+  feed); FTB 5805 annualization; part-year and nonresident proration; California credits; other states; no
+  e2e spec ticks the box.
+
 - Empty years on the estimate, Sales and receipts pages (2026-12-06, empty-range-pages): the "Not done" of the
   empty-range entry below. The quarterly estimate page opened on the calendar year, so from January 1 to the
   fourth payment's due date (January 15, or the next business day) a seller saw an empty new year instead of
