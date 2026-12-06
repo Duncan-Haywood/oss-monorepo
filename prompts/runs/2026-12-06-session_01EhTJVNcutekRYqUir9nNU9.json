@@ -27,11 +27,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": true,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 2,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "changed-ventures went red on test_inherited_keys. The cause was two unguarded label lookups in ventures/cmmc/.../fod-log.ts that had landed on main in PR #21782, not this change. I fixed them forward here with Object.hasOwn guards; cmmc venture tests passed (1994)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +43,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets offered PRs #21674 and #21559 under 'Finish first'. Both re-land claims came back 'already merged' (exit 4), so the list was stale."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait hit the shared token's hourly REST limit about 30 minutes in and exited 2. The wait had to be restarted by hand through wait_for.py."
     }
   ],
   "deviations": [
