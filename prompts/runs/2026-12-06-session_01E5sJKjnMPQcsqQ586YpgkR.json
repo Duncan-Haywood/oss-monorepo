@@ -306,7 +306,7 @@
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21884"
       }
     ],
-    "notes": "Guard added: test/unit/client-today-lint.test.ts fails on new Date().toISOString().slice(0, 10) under src/client; its first run listed all 16 files. A worker test covers the date-sent grace day."
+    "notes": "Guard added: test/unit/client-today-lint.test.ts fails on new Date().toISOString().slice(0, 10) under src/client; its first run listed all 16 files. A worker test covers the date-sent grace day. While the PR was open, main added 2 more copies (estimates.tsx, estimates' last-emailed text); the lint failed this PR's CI on them and they were fixed here."
   },
   "usage": {
     "measured_by": "prompts/runcost.py v2",
