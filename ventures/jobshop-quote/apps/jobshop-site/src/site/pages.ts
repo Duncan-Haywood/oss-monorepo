@@ -49,6 +49,15 @@ import {
   EXAMPLE as CAST_EXAMPLE,
   priceCastingsExample,
 } from "./castings-example";
+import {
+  EXAMPLE as CF_EXAMPLE,
+  type CfBreak,
+  type CfLoadCheck,
+  type CfVariantResult,
+  lineCentsPerPart as cfLineCentsPerPart,
+  largestQuantityInLoads as largestQuantityInCfLoads,
+  priceChemFilmExample,
+} from "./chem-film-example";
 import { appLink, CMMC_SITE_URL, CONTACT_EMAIL, type Launch, PUBLISHER, SITE_NAME } from "./config";
 import { EXAMPLE as CYCLE_EXAMPLE, cycleTimeExample, DEEP_HOLE_RATIO } from "./cycle-time-example";
 import {
@@ -221,6 +230,12 @@ import {
   EXAMPLE as ROUTER_EXAMPLE,
 } from "./router-example";
 import { compareRush, type LineBreak, RUSH, rushLine } from "./rush-example";
+import {
+  flatCoversUpTo,
+  priceSawCuttingExample,
+  EXAMPLE as SAW_EXAMPLE,
+  type SawBreak as SawBreakRow,
+} from "./saw-cutting-example";
 import { flatBlank, priceSheetExample, EXAMPLE as SHEET_EXAMPLE } from "./sheet-metal-example";
 import {
   EMPLOYER_FICA,
@@ -255,6 +270,15 @@ import {
   EXAMPLE as THREAD_EXAMPLE,
   type ThreadBreak,
 } from "./thread-rolling-example";
+import {
+  type MaterialResult,
+  type MillBreak,
+  type MillQuote,
+  priceTitaniumExample,
+  EXAMPLE as TI_EXAMPLE,
+  type MaterialRoute as TitaniumMaterial,
+  flatMultiplierTotalCents as tiFlatMultiplierTotalCents,
+} from "./titanium-example";
 import {
   ISO2768_EDGE_RANGES,
   ISO2768_EDGE_ROWS,
@@ -2875,6 +2899,195 @@ ${ctaBand(ctx, "Quote your next machined part this way", ctx.launch.open ? "The 
 }
 
 /**
+ * A guide aimed at the searches shops make about cutting bar to length ("how to quote saw cutting",
+ * "saw cutting price per cut", "bandsaw cutting time", "cut to length charge"). Method plus one made-up
+ * job: 1018 round bar sawn into spacer blanks, the cut time from the cross-section area and a cutting
+ * rate, the index per cut and a share of each bar's load, the kerf and facing on every piece, priced in
+ * ./saw-cutting-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-saw-cutting-example.test.ts), then the same saw at other
+ * diameters set against a flat price per cut. No industry figures.
+ */
+export function sawCuttingGuidePage(ctx: RenderContext): Html {
+  const e = SAW_EXAMPLE;
+  const r = priceSawCuttingExample(e);
+  const covers = flatCoversUpTo(e);
+  const [small, mid, large] = r.breaks;
+  const big = r.diameters[r.diameters.length - 1];
+  if (!small || !mid || !large || !big || covers === null)
+    throw new Error(
+      "the saw cutting guide example quotes three quantities and the flat charge covers a row",
+    );
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const s = e.saw;
+  const t = r.time;
+  const perPieceRunCents = Math.round((t.minutes / 60) * s.hourlyRateCents);
+  const setupCents = Math.round((s.setupMinutes / 60) * s.hourlyRateCents);
+  const lostOnBig = -big.flatMinusCostCents;
+  const lines: [string, (b: SawBreakRow) => string][] = [
+    ["Material (bar by the foot)", (b) => usdCents(b.materialCents)],
+    ["Setup", (b) => usdCents(b.setupCents)],
+    ["Saw time", (b) => usdCents(b.runCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Line minimum adjustment", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote saw cutting</h1>
+    <p class="lead">Almost every turned part, and many milled ones, starts as a piece sawn off a bar, and
+    some shops sell cut-to-length blanks on their own. The saw time is often a guess and the price a flat
+    charge per cut. Here is how to time a cut from the bar's cross-section, a worked example at
+    ${small.quantity}, ${mid.quantity.toLocaleString("en-US")} and ${large.quantity.toLocaleString("en-US")}
+    pieces, and what a flat price per cut does to large bar.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the order for the length and its tolerance.</strong> A sawn length is good to a
+      tolerance your saw holds; a tighter one, a square or a finish on the ends means facing after the
+      saw, and the facing stock goes on every piece's length. Note the material and its condition: hard,
+      tough or work-hardening alloys cut slower and wear blades faster.</li>
+      <li><strong>Add the cut allowance to each piece.</strong> Piece length + the saw's kerf + any facing
+      stock is what each piece takes off the bar. Pieces a bar = (bar length − the end the vise cannot
+      hold) ÷ that length, rounded down.</li>
+      <li><strong>Time each cut from the cross-section.</strong> A bandsaw's cutting rate is usually
+      measured in square inches of section a minute, so a cut's minutes = section area ÷ your rate. A round
+      bar's area is π × (diameter ÷ 2)²; a tube is the ring of metal, not the circle; a beam or angle is its
+      section area from the mill's table. Time your own saw on your own materials: the rate depends on the
+      blade, the material, the feed and the saw.</li>
+      <li><strong>Add the handling.</strong> Each cut: index the bar to the stop, clamp, take the piece
+      off. Each bar: load it and square its end, shared over the pieces it yields. Once per job: set the
+      stop, cut and measure the first piece.</li>
+      <li><strong>Price the material by the foot with the allowance on.</strong> The cut allowance on every
+      piece, a scrap share for bar ends, and your supplier's minimum, or the whole bars the job uses if the
+      offcut is not worth keeping.</li>
+      <li><strong>Price every quantity, with a line minimum.</strong> A short order pays for the setup and
+      the paperwork whatever its saw time; a long one is mostly material and minutes a piece.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>${e.quantities.map((q) => q.toLocaleString("en-US")).join(", ")} ${e.partName}s, ${e.blankLengthIn} in
+    long, sawn from ${e.materialName}, ${e.barDiameterIn} in across, on a
+    ${s.name.toLowerCase()}. <strong>Every number here is made up to show the arithmetic</strong>; they
+    are not typical cutting rates, times, prices or shop rates for any saw, material or region. Use your
+    own.</p>
+    <ul>
+      <li><strong>Each piece takes</strong> ${e.blankLengthIn} in + ${e.cutAllowanceIn} in for kerf and
+      facing = ${r.cutLengthIn} in of bar. A ${e.barLengthIn} in bar less a ${e.barRemnantIn} in end the vise
+      cannot hold is ${e.barLengthIn - e.barRemnantIn} in ÷ ${r.cutLengthIn} in = ${t.piecesPerBar} pieces a
+      bar.</li>
+      <li><strong>The material:</strong> ${usdCents(e.pricePerFootCents)} a foot on the length used plus
+      ${pctBps(e.scrapBps)} for bar ends, minimum ${usdCents(e.materialMinimumCents)}.</li>
+      <li><strong>The cut:</strong> π × (${e.barDiameterIn} ÷ 2)² = ${t.areaSqIn.toFixed(3)} sq in ÷
+      ${s.sqInPerMinute} sq in a minute = ${t.cutMinutes.toFixed(3)} min, plus ${s.indexMinutesPerCut} min
+      to index, clamp and take the piece off, plus ${s.barLoadMinutes} min to load and square each bar ÷
+      ${t.piecesPerBar} pieces = ${t.barLoadShareMinutes} min: ${t.minutes.toFixed(2)} min a piece, rounded
+      up, at ${usdCents(s.hourlyRateCents)} an hour, or ${usdCents(perPieceRunCents)} a piece.</li>
+      <li><strong>The setup:</strong> ${s.setupMinutes} min to set the stop and cut and measure the first
+      piece, ${usdCents(setupCents)} once per quantity break.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material, none on labor (the shop rate
+      is taken to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} pieces</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The short order is the line minimum.</strong> ${small.quantity} pieces cost
+      ${usdCents(small.costCents)} with the material at its ${usdCents(e.materialMinimumCents)} minimum, and
+      the ${usdCents(e.minimumLineCents)} line minimum adds ${usdCents(small.minimumAdjustmentCents)}:
+      ${usdCents(small.unitPriceCents)} each.</li>
+      <li><strong>The long order is material and minutes.</strong> At
+      ${large.quantity.toLocaleString("en-US")} pieces the material is ${usdCents(large.materialCents)} and
+      the saw ${usdCents(large.runCents)} of a ${usdCents(large.totalCents)} line; the setup is
+      ${usdCents(large.setupCents)}. ${usdCents(mid.unitPriceCents)} each at
+      ${mid.quantity.toLocaleString("en-US")}, ${usdCents(large.unitPriceCents)} at
+      ${large.quantity.toLocaleString("en-US")}.</li>
+      <li><strong>The kerf is material you buy.</strong> ${e.cutAllowanceIn} in on a ${e.blankLengthIn} in
+      piece is ${((e.cutAllowanceIn / e.blankLengthIn) * 100).toFixed(1)}% more bar than the pieces
+      themselves; leave it off and every piece's material is short-charged by that much.</li>
+    </ul>
+
+    <h2>The same saw on other bar, against a flat price per cut</h2>
+    <p>A flat charge per cut is easy to quote and to explain. But the cut time follows the section area,
+    which grows with the square of the diameter. The table times one cut (the cut and the index, without
+    the share of the bar's load, which depends on the piece length) on the same saw, at the same made-up
+    rate, against a made-up flat ${usdCents(e.flatPerCutCents)} a cut. Real cutting rates change with the
+    section too; time your own.</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Minutes a cut rounded up to the hundredth; cost a cut at ${usdCents(s.hourlyRateCents)} an hour, rounded to the cent.</caption>
+        <thead><tr><th scope="col">Round bar</th><th scope="col">Section</th><th scope="col">Minutes a cut</th><th scope="col">Cost a cut</th><th scope="col">Flat ${usdCents(e.flatPerCutCents)} less cost</th></tr></thead>
+        <tbody>
+          ${r.diameters.map(
+            (d) =>
+              html`<tr><th scope="row">${d.diameterIn} in</th><td>${d.areaSqIn.toFixed(2)} sq in</td><td>${d.minutesPerCut.toFixed(2)}</td><td>${usdCents(d.costPerCutCents)}</td><td>${d.flatMinusCostCents >= 0 ? usdCents(d.flatMinusCostCents) : `−${usdCents(-d.flatMinusCostCents)}`}</td></tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>Here the flat charge covers the saw up to ${covers} in bar and loses money above it: on
+    ${big.diameterIn} in bar each cut takes ${big.minutesPerCut.toFixed(2)} min and costs
+    ${usdCents(big.costPerCutCents)}, ${usdCents(lostOnBig)} more than the flat charge, on every cut. On
+    small bar the same list overcharges, which is where a competitor who times the cut wins the work.
+    If you publish a cut charge, make it a table by size and material, not one number.</p>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One price per cut for every size.</strong> The minutes follow the section area.</li>
+      <li><strong>Leaving the kerf and facing off the length.</strong> Every piece takes more bar than its
+      finished length.</li>
+      <li><strong>Forgetting the bar end.</strong> The last few inches of every bar are too short to clamp;
+      on short orders from long bars, decide whether the offcut is stock or scrap, and charge for it if it
+      is scrap.</li>
+      <li><strong>Pricing tube and structural shapes as solid.</strong> A tube cuts much faster than a bar
+      of the same diameter; a heavy beam much slower than its depth suggests.</li>
+      <li><strong>Leaving out the blade.</strong> A blade is a consumable; on hard or abrasive materials it
+      belongs in the rate or as a charge per job.</li>
+      <li><strong>Ignoring bundle cutting.</strong> Strapping several bars and cutting them together shares
+      each cut's index and handling over the bundle; on a long run of small bar it can change the time a
+      piece. Time a bundle on your saw before you quote it.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not time saw cuts: you work out the minutes above and type them in. Each quote
+    line then carries the bar from your rate card by the foot, with its cut allowance added to every
+    piece, a scrap share or the whole bars charged, and your supplier's minimum, one operation on the saw
+    at its rate with the setup charged once per quantity break, and your markups and line minimum. Every
+    quantity break then follows, every figure showing the rate it came from, and a line missing a time or
+    a material is blocked rather than priced as if it were free. The table above is priced to the cent
+    the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Buying the bar: <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material
+    cost</a> (by the foot, by the whole bar, by weight); the part after the saw:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a> and
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; your saw's hourly rate: <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to
+    work out a machine shop hourly rate</a>; the smallest order worth taking:
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charge</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the cutting rates, times, prices and rates in it are made up.
+    Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next sawn blank this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches shops with their own powder line make ("how to quote powder coating",
  * "powder coating price per square foot", "how much powder do I need", "powder coating cost
  * calculator"). Method plus one made-up steel guard panel: the coated area from its size, the powder
@@ -3508,7 +3721,9 @@ export function anodizingGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
     <p>For anodizing sent out to a vendor with a lot minimum rather than done in house, see
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
-    processing</a>; for the parts before they are anodized,
+    processing</a>; for chem film (chromate conversion) on aluminum, racked on the same kind of line
+    with no current, <a class="link" href="${href(ctx, "/how-to-quote-chem-film")}">how to quote chem
+    film</a>; for the parts before they are anodized,
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
     job</a> and <a class="link" href="${href(ctx, "/how-to-quote-deburring")}">how to quote
     deburring</a>; for small parts plated in a barrel and priced per hundred,
@@ -4296,6 +4511,274 @@ export function blackOxideGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next black oxide job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches chem film shops and machine shops with their own line make ("how to
+ * quote chem film", "chem film price per part", "alodine cost", "chromate conversion coating price per
+ * rack"). Method plus one made-up job of machined 6061 aluminum plates: the area, parts per rack and per
+ * load by count (no current, so no rectifier limit), racking by hand, each part's share of a load
+ * through the line, the bath check and first-piece check as setups, chemistry per part, the certificate
+ * per lot, priced in ./chem-film-example with a longer and a shorter dip to the cent the app's costing
+ * engine gives (apps/jobshop-quote/test/unit/site-chem-film-example.test.ts), then checked against the
+ * whole loads the starts need, the station cost per part, and a flat per-rack price list. No industry
+ * figures, specification values, bath recipes or finishers' prices are quoted.
+ */
+export function chemFilmGuidePage(ctx: RenderContext): Html {
+  const e = CF_EXAMPLE;
+  const r = priceChemFilmExample(e);
+  const [heavy, light] = r.variants;
+  if (!heavy || !light) throw new Error("the chem film guide prices two variants");
+  const [small, mid, large] = heavy.breaks;
+  const [lSmall, lMid, lLarge] = light.breaks;
+  const [ldSmall, ldMid, ldLarge] = heavy.loads;
+  const [rkSmall, rkMid, rkLarge] = heavy.racks;
+  const lrkLarge = light.racks[2];
+  if (
+    !small ||
+    !mid ||
+    !large ||
+    !lSmall ||
+    !lMid ||
+    !lLarge ||
+    !ldSmall ||
+    !ldMid ||
+    !ldLarge ||
+    !rkSmall ||
+    !rkMid ||
+    !rkLarge ||
+    !lrkLarge
+  )
+    throw new Error("the chem film guide example quotes three quantities");
+  const v0 = e.variants[0];
+  const v1 = e.variants[1];
+  if (!v0 || !v1) throw new Error("the chem film guide prices two variants");
+  const n = (q: number) => q.toLocaleString("en-US");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const mills = (m: number) => `$${(m / 1000).toFixed(3)}`;
+  const tenth = (c: number) => `${c.toFixed(1)}¢`;
+  const each = (b: CfBreak) =>
+    b.unitPriceMills != null ? mills(b.unitPriceMills) : usdCents(b.unitPriceCents);
+  const heavyLine = cfLineCentsPerPart(e, heavy);
+  const lightLine = cfLineCentsPerPart(e, light);
+  const handsCents = Math.round((r.rackCentsPerPart + r.finishCentsPerPart) * 10) / 10;
+  const wholeLoads = ldLarge.loads - 1;
+  const fitsLoads = largestQuantityInCfLoads(wholeLoads, r.partsPerLoad, e.falloutBps);
+  const fitsStarts = startsFor(fitsLoads, e.falloutBps);
+  const dipGapCents = large.totalCents - lLarge.totalCents;
+  const dipGapPct = ((dipGapCents / large.totalCents) * 100).toFixed(1);
+  const list = e.rackList;
+  const lines: [string, (b: CfBreak) => string][] = [
+    ["Parts started", (b) => n(b.starts)],
+    ["Setup (bath check, first-piece check)", (b) => usdCents(b.setupCents)],
+    ["Run time (rack, line, unrack)", (b) => usdCents(b.runCents)],
+    ["Chemistry and certificate", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Lot charge (line minimum)", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", each],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (res: CfVariantResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${res.breaks.map((b) => html`<th scope="col">${n(b.quantity)} ${e.partName}s</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${res.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const loadRow = (l: CfLoadCheck) =>
+    html`<tr><th scope="row">${n(l.quantity)}</th><td>${n(l.starts)}</td><td>${l.loads} (last ${l.lastLoadParts})</td><td>${n(l.minutesRun)}</td><td>${n(l.chargedMinutes)}</td><td>${usdCents(l.shortCents)}</td></tr>`;
+  const rackRows = heavy.racks.map((k, i) => {
+    const lt = light.racks[i];
+    const hb = heavy.breaks[i];
+    const lb = light.breaks[i];
+    if (!lt || !hb || !lb) throw new Error("the chem film guide example quotes three quantities");
+    return html`<tr><th scope="row">${n(k.quantity)}</th><td>${k.racks}</td><td>${usdCents(k.listCents)}</td><td>${usdCents(hb.totalCents)}</td><td>${usdCents(lb.totalCents)}</td></tr>`;
+  });
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote chem film</h1>
+    <p class="lead">Chem film (chromate conversion coating, often called by a brand name such as Alodine
+    or Iridite) is a short dip on an aluminum line, so it is tempting to price it from the tank time or
+    from a flat price per rack. The dip is the smallest part of the job. Every part is racked and unracked
+    by hand, every load runs the same clean and deoxidize steps whatever is on it, and the bath check,
+    first-piece check and certificate cost the same for ${n(small.quantity)} parts as for
+    ${n(large.quantity)}. Here is the method, a worked example at ${n(small.quantity)}, ${n(mid.quantity)}
+    and ${n(large.quantity)} aluminum plates with a longer and a shorter dip, and what a flat per-rack list
+    would have charged for the same work.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in seven steps</h2>
+    <ol>
+      <li><strong>Read the purchase order for what changes the price.</strong> The alloy and its
+      condition, the specification it names (for example MIL-DTL-5541) with its type and class, the
+      colour (clear or gold), areas to mask or leave bare, whether rack marks are allowed and where, a
+      certificate of conformance, any test it asks for, and packaging. A missing specification, type or
+      class is a question to the customer, not a guess.</li>
+      <li><strong>Work out a part's area.</strong> Every face the solution touches counts: both faces,
+      the edges, bores and pockets. The area drives the chemistry and the waste treatment.</li>
+      <li><strong>Find the parts per load.</strong> Chem film draws no current, so there is no rectifier
+      limit as there is for anodizing: the load holds the parts per rack × the racks the tanks take
+      together. Count the rack spots for this part, since a bigger or awkward part takes fewer.</li>
+      <li><strong>Time the hands, then the line.</strong> Racking each part to a spot and unracking it
+      after are minutes per part at the bench rate, whatever the tank time. The clean, rinse, deoxidize,
+      rinse, conversion dip, rinses and dry are one cycle for the whole load; the cycle ÷ the parts in a
+      load is each part's share, rounded up to the time you type.</li>
+      <li><strong>Charge the once-per-job work once.</strong> The bath check before the job and the
+      first-piece coverage check are setups; the certificate is written once per lot.</li>
+      <li><strong>Add an allowance for parts that come back.</strong> Patchy, streaky or powdery film is
+      stripped and run again, so plan the parts started, not just the parts shipped.</li>
+      <li><strong>Add a lot charge, quote every quantity and check the loads.</strong> Repeat the sum at
+      each break, count the loads the starts take, and set the result beside your price list before you
+      send it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied machined 6061 aluminum ${e.partName}s, ${e.part.lengthIn} × ${e.part.widthIn} ×
+    ${e.part.thicknessIn} in, chem filmed on every face, quoted two ways: a longer dip for a heavier film
+    and a shorter dip for a lighter one. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical dip times, coating weights, rack sizes, chemistry costs,
+    finishers' prices, rates or allowances for any alloy, specification, class, line, region or trade, and
+    nothing here says which film, type or class a part needs. Use your own. The only physics is a plate's
+    area.</p>
+    <ul>
+      <li><strong>Area:</strong> two faces of ${e.part.lengthIn} × ${e.part.widthIn} and four edges at
+      ${e.part.thicknessIn} in thick come to ${r.areaIn2PerPart.toFixed(2)} sq in,
+      ${r.areaFt2PerPart.toFixed(4)} sq ft.</li>
+      <li><strong>Parts per load:</strong> a rack holds ${e.partsPerRack} ${e.partName}s, one to a spot, and
+      the tanks take ${e.racksPerLoad} racks, so a load is ${r.partsPerLoad} parts.</li>
+      <li><strong>Rack the parts</strong> at the ${machineName(e.rack.machine)} at
+      ${rateOf(e.rack.machine)} an hour: ${e.rack.minutesPerPart} min a part.</li>
+      <li><strong>The line</strong>, ${machineName(e.line.machine).toLowerCase()} at
+      ${rateOf(e.line.machine)} an hour: ${e.line.otherStepsMinutes} min of cleaning, deoxidizing, rinses and
+      drying plus a ${v0.dipMinutes} min dip is a ${heavy.cycleMinutes} min load,
+      ${heavy.lineMinutesExact.toFixed(4)} min a part, typed as ${heavy.lineMinutes}. The ${v1.dipMinutes} min
+      dip makes a ${light.cycleMinutes} min load, ${light.lineMinutesExact.toFixed(4)} min a part, typed as
+      ${light.lineMinutes}. The bath check is ${e.line.bathCheckMinutes} min once per job.</li>
+      <li><strong>Unrack, check coverage and bag</strong> at the ${machineName(e.finish.machine)}:
+      ${e.finish.minutesPerPart} min a part, and ${e.finish.firstPieceMinutes} min for the first-piece
+      check once per job.</li>
+      <li><strong>Chemistry and certificate:</strong> ${usdCents(v0.chemistryCentsPerFt2)} a sq ft for the
+      longer dip is ${usdCents(heavy.chemistryCents)} a part; ${usdCents(v1.chemistryCentsPerFt2)} for the
+      shorter one is ${usdCents(light.chemistryCents)}. The certificate of conformance is
+      ${usdCents(e.certLotCents)} a lot. Both are marked up ${pctBps(e.materialMarkupBps)}.</li>
+      <li><strong>Parts that come back:</strong> ${pctBps(e.falloutBps)} of the parts started, so
+      ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)} are priced on ${n(small.starts)},
+      ${n(mid.starts)} and ${n(large.starts)} started.</li>
+      <li><strong>Markup and lot charge:</strong> none on labor (the shop rates are taken to hold the margin
+      already); a ${usdCents(e.minimumLineCents)} minimum per line as the lot charge.</li>
+    </ul>
+    ${table(heavy, `${heavy.label}, at three quantities. Each component is rounded to the cent, then summed; under a dollar a part the price each is rounded up to the tenth of a cent, otherwise to the cent.`)}
+    ${table(light, `${light.label}: the same ${e.partName}s, ${v0.dipMinutes - v1.dipMinutes} min less in the tank per load.`)}
+    <p>Then count the loads the starts need, against the line minutes the per-part share charges:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The line, longer dip: loads of ${r.partsPerLoad} parts, ${heavy.cycleMinutes} min each, at ${rateOf(e.line.machine)} an hour.</caption>
+        <thead><tr><th scope="col">Plates</th><th scope="col">Started</th><th scope="col">Loads</th><th scope="col">Minutes run</th><th scope="col">Minutes charged</th><th scope="col">Not recovered</th></tr></thead>
+        <tbody>${heavy.loads.map(loadRow)}</tbody>
+      </table>
+    </div>
+    <p>And set each quote beside a flat price list of ${usdCents(list.centsPerRack)} a rack with a
+    ${usdCents(list.lotMinimumCents)} lot minimum (made up too), the kind of list that is quoted from the
+    rack count alone:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Racks the shipped ${e.partName}s fill (${e.partsPerRack} to a rack, a part-full rack counted whole), the flat list's charge, and each quote's line total.</caption>
+        <thead><tr><th scope="col">Plates</th><th scope="col">Racks</th><th scope="col">Flat list</th><th scope="col">Longer dip</th><th scope="col">Shorter dip</th></tr></thead>
+        <tbody>${rackRows}</tbody>
+      </table>
+    </div>
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The small lot is all fixed cost.</strong> ${n(small.quantity)} ${e.partName}s start
+      ${ldSmall.starts}, one load under half full of the ${r.partsPerLoad} it holds: the line runs
+      ${ldSmall.minutesRun} min while the shares charge ${ldSmall.chargedMinutes},
+      ${usdCents(ldSmall.shortCents)} not recovered. The ${usdCents(e.minimumLineCents)} minimum adds
+      ${usdCents(small.minimumAdjustmentCents)} with the longer dip and
+      ${usdCents(lSmall.minimumAdjustmentCents)} with the shorter, so both orders are
+      ${usdCents(small.totalCents)}, ${each(small)} a part.</li>
+      <li><strong>The hands cost more than the tank.</strong> At ${n(large.quantity)} parts each one carries
+      ${tenth(r.rackCentsPerPart)} of racking and ${tenth(r.finishCentsPerPart)} of unracking and bagging,
+      ${tenth(handsCents)} at the bench, against ${tenth(heavyLine)} of line time with the longer dip. A
+      part that takes longer to wire, or needs masking, moves the price more than the dip does.</li>
+      <li><strong>The dip time barely moves the price.</strong> ${v0.dipMinutes - v1.dipMinutes} more
+      minutes in the tank per load is ${tenth(heavyLine - lightLine)} a part of line time; at
+      ${n(large.quantity)} ${e.partName}s the longer dip comes to ${usdCents(large.totalCents)} against
+      ${usdCents(lLarge.totalCents)}, ${usdCents(dipGapCents)} or ${dipGapPct}% more. Price the film the
+      purchase order names, but don't expect the tank time alone to set the price.</li>
+      <li><strong>A flat per-rack list overcharges here, and charges for empty spots.</strong> At
+      ${n(large.quantity)} ${e.partName}s the list's ${usdCents(rkLarge.listCents)} is
+      ${usdCents(-rkLarge.listShortCents)} over the longer-dip quote and ${usdCents(-lrkLarge.listShortCents)}
+      over the shorter one: a bid a shop that works out its cost can beat. At ${n(mid.quantity)} the last of
+      ${rkMid.racks} racks holds ${mid.quantity - (rkMid.racks - 1) * e.partsPerRack} parts and is charged as
+      full. The made-up list is simply set high for this part; the point is that a per-rack price only
+      tracks cost while every part racks in the same time and the same number fit, so work out your own
+      before you publish one.</li>
+      <li><strong>The last load.</strong> ${n(large.quantity)} parts start ${n(ldLarge.starts)}:
+      ${ldLarge.loads} loads, the last with ${ldLarge.lastLoadParts} parts on it. ${n(fitsLoads)} parts
+      start ${n(fitsStarts)} and fit in ${wholeLoads} full loads; when the customer's count is near a load
+      size, offer that quantity too.</li>
+      <li><strong>Rounding the share up pays for part-full loads.</strong> The longer-dip share of
+      ${heavy.lineMinutesExact.toFixed(4)} min typed as ${heavy.lineMinutes} is why the ${n(large.quantity)}
+      row charges a little more line time than its ${ldLarge.loads} loads run (a negative "not recovered"),
+      while the ${n(mid.quantity)} row, with a last load of ${ldMid.lastLoadParts}, still falls
+      ${usdCents(ldMid.shortCents)} short.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing from the dip time.</strong> The conversion tank is minutes per load; the racking,
+      cleaning, deoxidizing and drying around it are most of the cost.</li>
+      <li><strong>One price per rack for every part.</strong> A part that takes twice as long to wire, or
+      fits half as many to a rack, costs more per rack. Check the list against the hands and the load.</li>
+      <li><strong>Not asking about masking and rack marks.</strong> Bare areas for electrical contact, or
+      contact points the drawing forbids, add minutes per part; quote them as their own step.</li>
+      <li><strong>Leaving the paperwork off.</strong> A certificate costs the same on a small lot as a big
+      one; price it per lot.</li>
+      <li><strong>No lot charge.</strong> A load with a handful of parts runs the same cycle as a full
+      one.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not measure surface area, count rack spots, count loads or keep a per-rack price
+    list: you work out the area, the parts per load and each station's share, and type them in. Each quote
+    line then carries the customer's parts as customer-supplied material (no material charge), one
+    operation per station at that station's rate (bench and chem film line), the bath check and the
+    first-piece check as setups charged once per quantity break, chemistry as an extra per part and the
+    certificate as an extra per lot, the allowance for parts that come back as fallout, so the station
+    shares are priced on the parts started, and the line minimum as the lot charge. Both tables are priced
+    to the cent the app gives for the same inputs, checked by a test in its code. The load count and the
+    per-rack check are yours. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For chem film sent out to a finisher with a lot minimum rather than done in house, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for anodizing on the same kind of racked aluminum line, with a rectifier,
+    <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a>; for steel
+    parts blackened in bulk baskets, <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to
+    quote black oxide</a>; for the parts before they are filmed,
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; for lot charges in general,
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
+    for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a shop
+    hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what a chem film specification, type or class requires
+    or which finish a part needs, and the dip times, rack sizes, chemistry costs, prices and rates in it
+    are made up. Brand names belong to their owners and are used only to name the process. Check every
+    quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next chem film job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -7408,7 +7891,9 @@ export function gunDrillingGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-honing")}">how to quote honing</a>; sending the
     drilling out:
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
-    processing</a>; where the setup is spread:
+    processing</a>; a part in a harder-to-cut alloy:
+    <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
+    machining</a>; where the setup is spread:
     <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
     breaks</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
@@ -7417,6 +7902,224 @@ export function gunDrillingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next deep hole this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make about titanium ("how to quote titanium machining",
+ * "titanium machining cost", "how much more does titanium cost to machine than aluminum", "titanium
+ * vs aluminum machining price"). Method plus one made-up milled bracket quoted in 6061 aluminum and in
+ * Ti-6Al-4V (dearer, denser bar; a slower removal rate and finishing feed; end mill wear from the
+ * cutting minutes; a longer setup and deburr), priced in ./titanium-example to the cent the app's
+ * costing engine gives (apps/jobshop-quote/test/unit/site-titanium-example.test.ts), with the
+ * titanium-to-aluminum ratio at each quantity and what a flat multiplier would have charged. No
+ * industry figures are quoted.
+ */
+export function titaniumGuidePage(ctx: RenderContext): Html {
+  const e = TI_EXAMPLE;
+  const r = priceTitaniumExample(e);
+  const al = e.aluminum;
+  const ti = e.titanium;
+  const [aSmall, aMid, aLarge] = r.aluminum.quotes;
+  const [tSmall, tMid, tLarge] = r.titanium.quotes;
+  const [rSmall, rMid, rLarge] = r.ratios;
+  if (
+    !aSmall ||
+    !aMid ||
+    !aLarge ||
+    !tSmall ||
+    !tMid ||
+    !tLarge ||
+    rSmall === undefined ||
+    rMid === undefined ||
+    rLarge === undefined
+  )
+    throw new Error("the titanium guide example quotes three quantities in both materials");
+  const flatLarge = tiFlatMultiplierTotalCents(e, aLarge.break.quantity);
+  const shortCents = tLarge.break.totalCents - flatLarge;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const millRate = e.machines[e.mill]?.hourlyRateCents ?? 0;
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const x = (n: number) => `${n.toFixed(1)}×`;
+  const share = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
+  const lines: [string, (b: MillBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Bought (end mill wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (
+    caption: string,
+    quotes: readonly MillQuote[],
+    minutes: number,
+  ) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Mill minutes a bracket</th>${quotes.map(() => html`<td>${minutes.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const step = (m: TitaniumMaterial, res: MaterialResult) => html`<ul>
+      <li><strong>Material:</strong> the blank, ${e.blank.lengthIn} × ${e.blank.widthIn} ×
+      ${e.blank.thicknessIn} in = ${r.blankVolumeIn3.toFixed(3)} cu in at ${m.densityLbPerIn3} lb/cu in,
+      is ${res.blankWeightLb.toFixed(3)} lb, at ${usdCents(m.pricePerLbCents)} a lb plus
+      ${pctBps(m.scrapBps)} for saw cuts and bar ends, with a ${usdCents(m.materialMinimumCents)} supplier
+      minimum per line.</li>
+      <li><strong>Roughing:</strong> ${res.plan.removedIn3.toFixed(3)} cu in to remove ÷
+      ${m.roughIn3PerMin} cu in/min = ${res.plan.roughMinutes.toFixed(2)} min.</li>
+      <li><strong>Finishing:</strong> ${e.finishPathIn} in of finishing path ÷ ${m.finishInPerMin} in/min
+      = ${res.plan.finishMinutes.toFixed(2)} min.</li>
+      <li><strong>Mill time:</strong> ${res.plan.roughMinutes.toFixed(2)} + ${res.plan.finishMinutes.toFixed(2)}
+      + ${e.nonCutMinutes} min load, tool changes and probing = ${res.plan.minutesExact.toFixed(3)}, typed as
+      ${res.plan.minutesPerPart.toFixed(2)} min a bracket at ${rateOf(e.mill)} an hour, about
+      ${usdCents(Math.round((res.plan.minutesPerPart / 60) * millRate))} a bracket, plus ${m.setupMinutes} min
+      setup.</li>
+      <li><strong>End mill wear:</strong> an end mill at ${usdCents(m.toolCents)} lasts
+      ${m.toolLifeMinutes} cutting minutes: ${usdCents(m.toolCents)} × ${res.plan.cutMinutes.toFixed(2)} ÷
+      ${m.toolLifeMinutes} = ${usdCents(res.plan.toolPerPartCents)} a bracket.</li>
+      <li><strong>${machineName(e.bench)}:</strong> ${m.deburrMinutes} min a bracket at ${rateOf(e.bench)} an
+      hour to deburr, break edges, wash and pack.</li>
+    </ul>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote titanium machining</h1>
+    <p class="lead">A titanium part costs more than the same part in aluminum, but not by one fixed
+    factor. The bar is dearer and heavier, the cutter runs slower and wears out sooner, and each of those
+    costs grows with the quantity while the setup does not. Here is the method, one worked bracket quoted
+    in 6061 aluminum and in Ti-6Al-4V at ${qty(aSmall.break.quantity)}, ${qty(aMid.break.quantity)} and
+    ${qty(aLarge.break.quantity)} ${plural(aLarge.break.quantity)}, what a flat "aluminum times N" rule
+    would have charged, and the mistakes that lose money on titanium jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the alloy and condition off the drawing.</strong> Grade 2 and Grade 5
+      (Ti-6Al-4V) machine differently, annealed differs from aged, and a material cert, a heat lot or a
+      flow-down from an aerospace or medical customer can change what bar you can buy and what paperwork
+      you send.</li>
+      <li><strong>Price the bar by weight, at titanium's density.</strong> The same blank weighs about
+      ${x(ti.densityLbPerIn3 / al.densityLbPerIn3)} what it does in aluminum, before the higher price a
+      pound. Get a current price and the supplier's minimum; titanium minimums are often what sets the
+      material cost of a short run.</li>
+      <li><strong>Time the roughing from the metal removed.</strong> Roughing minutes = (blank volume −
+      part volume) ÷ the removal rate you actually hold in this alloy, on your machine, with your
+      tools. Take it from your own titanium jobs, not from the aluminum program run slower.</li>
+      <li><strong>Time the finishing from the path.</strong> Finishing minutes = the finishing toolpath
+      length ÷ the finishing feed. Add the load, tool changes and probing, which do not change with the
+      material.</li>
+      <li><strong>Count the cutters.</strong> End mill wear a part = the tool's price × the cutting
+      minutes ÷ the cutting minutes it lasts in this alloy. In aluminum this is pennies; in titanium it is
+      a real line, and it goes on the quote as a bought cost a part.</li>
+      <li><strong>Quote every quantity from the parts up.</strong> Material, run time and tools scale with
+      the parts; the setup does not. Price each break from its own sum, never as the aluminum price times
+      a factor.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A bracket milled in one op in a vise from a ${e.blank.lengthIn} × ${e.blank.widthIn} ×
+    ${e.blank.thicknessIn} in block, the finished part ${e.partVolumeIn3} cu in, with ${e.finishPathIn} in
+    of finishing path. <strong>Every number here is made up to show the arithmetic</strong>; they are not
+    typical removal rates, feeds, tool lives, tool prices, bar prices or rates for any machine, cutter,
+    alloy or region. Use your own drawing and your own times. Both quotes use the
+    ${machineName(e.mill)} at ${rateOf(e.mill)} an hour and the ${machineName(e.bench).toLowerCase()} at
+    ${rateOf(e.bench)}; markup is ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+    end mills), none on labor (the shop rates are taken to hold the margin already), with a
+    ${usdCents(e.minimumLineCents)} minimum per line.</p>
+
+    <h3>In ${al.materialName}</h3>
+    ${step(al, r.aluminum)}
+    <h3>In ${ti.materialName}</h3>
+    ${step(ti, r.titanium)}
+    ${table("The made-up bracket in 6061 aluminum. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.aluminum.quotes, r.aluminum.plan.minutesPerPart)}
+    ${table("The same bracket in Ti-6Al-4V. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.titanium.quotes, r.titanium.plan.minutesPerPart)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The ratio is not a constant.</strong> Titanium comes to ${x(rSmall)} the aluminum line
+      total at ${qty(aSmall.break.quantity)} ${plural(aSmall.break.quantity)}, ${x(rMid)} at
+      ${qty(aMid.break.quantity)} and ${x(rLarge)} at ${qty(aLarge.break.quantity)}. At
+      ${qty(aSmall.break.quantity)} the aluminum quote is mostly setup and its material minimum
+      (${share(aSmall.break.setupCents + aSmall.break.materialCents, aSmall.break.costCents)} of its cost),
+      which titanium raises only a little; as the quantity grows both quotes become mostly bar, spindle
+      time and cutters, which titanium raises a lot.</li>
+      <li><strong>A flat multiplier loses money at volume.</strong> Take the ${x(rSmall)} from the
+      ${qty(aSmall.break.quantity)}-piece quote and apply it to ${qty(aLarge.break.quantity)}: the aluminum
+      total of ${usdCents(aLarge.break.totalCents)} becomes ${usdCents(flatLarge)}, against
+      ${usdCents(tLarge.break.totalCents)} built up from the parts, ${usdCents(shortCents)} short on one
+      line.</li>
+      <li><strong>The spindle time nearly quadruples.</strong> ${r.aluminum.plan.minutesPerPart.toFixed(2)}
+      min a bracket becomes ${r.titanium.plan.minutesPerPart.toFixed(2)}; the load, tool changes and
+      probing are the same ${e.nonCutMinutes} min, so the whole increase is cutting.</li>
+      <li><strong>The cutters become a line of their own.</strong> End mill wear goes from
+      ${usdCents(r.aluminum.plan.toolPerPartCents)} to ${usdCents(r.titanium.plan.toolPerPartCents)} a
+      bracket, ${share(tLarge.break.extrasCents, tLarge.break.costCents)} of the titanium cost at
+      ${qty(tLarge.break.quantity)}.</li>
+      <li><strong>The bar is the biggest change.</strong> At ${qty(tLarge.break.quantity)} the titanium
+      bar is ${usdCents(tLarge.break.materialCents)} against ${usdCents(aLarge.break.materialCents)} in
+      aluminum, ${share(tLarge.break.materialCents, tLarge.break.costCents)} of the titanium cost. At
+      ${qty(tSmall.break.quantity)} the per-pound price already beats the
+      ${usdCents(ti.materialMinimumCents)} minimum, while the aluminum line is still paying its
+      ${usdCents(al.materialMinimumCents)} minimum.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Quoting titanium as aluminum times a factor.</strong> The factor depends on the
+      quantity, the part's shape and how much metal comes off; a factor that was right on a prototype
+      is wrong on the production order.</li>
+      <li><strong>Pricing the bar at steel's or aluminum's weight.</strong> Price it by the pound at
+      titanium's own density, with the supplier's minimum and the cut charge.</li>
+      <li><strong>Running the aluminum times slower.</strong> A titanium program is a different program:
+      lighter radial engagement, different tools, more passes. Time it from your own titanium jobs.</li>
+      <li><strong>Pricing the cutters as free.</strong> In titanium a cutter can last a small fraction
+      of what it lasts in aluminum, and a part with more cutting uses more of it.</li>
+      <li><strong>Forgetting the first part.</strong> The first titanium part is often run at reduced
+      feed and checked before the rest; the extra setup minutes are paid once a lot.</li>
+      <li><strong>Leaving out the paperwork.</strong> Certs, heat lot traceability and a first article
+      report are real minutes on aerospace and medical titanium; quote them as their own lines.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out removal rates, finishing feeds or tool life: you type the mill
+    minutes a part and the end mill wear as above, and can quote the same part in two materials to
+    compare. What it does: each quote line carries the bar from your rate card priced by the pound at its
+    own density with its minimum, the mill and bench each at its own rate, and the tool wear as a bought
+    cost a part. Every quantity break is built from those parts, every figure showing the rate it came
+    from, and a line missing a time or a material is blocked rather than priced as if it were free. Both
+    quotes above are priced to the cent the app gives for the same inputs, checked by a test in its code.
+    You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The milling time itself:
+    <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
+    machining time</a>; the bar cost:
+    <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material cost</a>; a
+    titanium part that needs more faces:
+    <a class="link" href="${href(ctx, "/how-to-quote-5-axis-machining")}">how to quote 5-axis
+    machining</a>; the first article report:
+    <a class="link" href="${href(ctx, "/how-to-quote-first-article-inspection")}">how to quote first
+    article inspection</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the removal rates, feeds, tool lives, times, prices and rates in
+    it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next titanium part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -8961,7 +9664,9 @@ export function turningGuidePage(ctx: RenderContext): Html {
     a long hole down the center:
     <a class="link" href="${href(ctx, "/how-to-quote-gun-drilling")}">how to quote gun drilling</a>;
     stainless parts passivated in house:
-    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</p>
+    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>;
+    blanks sawn off the bar before the lathe:
+    <a class="link" href="${href(ctx, "/how-to-quote-saw-cutting")}">how to quote saw cutting</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
@@ -9415,7 +10120,9 @@ export function outsideProcessingGuidePage(ctx: RenderContext): Html {
     passivation on your own line, or as a passivator:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>; for black
     oxide in bulk baskets, on your own line or as a finisher:
-    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for what goes on the quote you send, the
+    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for chem
+    film on racked aluminum parts, on your own line or as a finisher:
+    <a class="link" href="${href(ctx, "/how-to-quote-chem-film")}">how to quote chem film</a>; for what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the prices, minimums, times and rates in it are made up.
@@ -10133,7 +10840,11 @@ export function materialCostGuidePage(ctx: RenderContext): Html {
     <p>For the rest of the price (setups, cycle time, outside processes and quantity breaks), see
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining job</a>
     and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
-    machining time</a>.</p>
+    machining time</a>; the saw time for cutting bar to length:
+    <a class="link" href="${href(ctx, "/how-to-quote-saw-cutting")}">how to quote saw cutting</a>; for a
+    dearer, denser bar that also cuts slower,
+    <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
+    machining</a>.</p>
     <p class="fineprint">This page explains a common estimating method. It is not engineering, accounting
     or financial advice, it does not quote metal prices, and the figures in it are made up. Check every
     quote before you send it.</p>
@@ -11672,12 +12383,14 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
   "/how-to-quote-deburring": deburringGuidePage,
+  "/how-to-quote-saw-cutting": sawCuttingGuidePage,
   "/how-to-quote-powder-coating": powderCoatingGuidePage,
   "/how-to-quote-heat-treating": heatTreatingGuidePage,
   "/how-to-quote-anodizing": anodizingGuidePage,
   "/how-to-quote-plating": platingGuidePage,
   "/how-to-quote-passivation": passivationGuidePage,
   "/how-to-quote-black-oxide": blackOxideGuidePage,
+  "/how-to-quote-chem-film": chemFilmGuidePage,
   "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-plate-rolling": plateRollingGuidePage,
@@ -11694,6 +12407,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-broaching": broachingGuidePage,
   "/how-to-quote-honing": honingGuidePage,
   "/how-to-quote-gun-drilling": gunDrillingGuidePage,
+  "/how-to-quote-titanium-machining": titaniumGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

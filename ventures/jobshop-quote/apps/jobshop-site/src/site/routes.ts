@@ -232,6 +232,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-chem-film",
+      label: "How to quote chem film",
+      title: `How to quote chem film: per part vs per rack · ${SITE_NAME}`,
+      description:
+        "Quote chem film on aluminum parts: area, parts per rack and load, racking time, each part's share of a load, dip time, lot charges and per-rack price lists.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plating",
       label: "How to quote plating",
       title: `How to quote plating jobs · ${SITE_NAME}`,
@@ -372,6 +382,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-saw-cutting",
+      label: "How to quote saw cutting",
+      title: `How to quote saw cutting: time a cut, price a blank · ${SITE_NAME}`,
+      description:
+        "Quote bar sawn to length: cut time from the section area, index and bar load, kerf and facing on every piece, and why a flat price per cut loses on large bar.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-gear-hobbing",
       label: "How to quote gear hobbing",
       title: `How to quote gear hobbing: cycle time and stacking · ${SITE_NAME}`,
@@ -417,6 +437,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote gun drilling vs peck drilling · ${SITE_NAME}`,
       description:
         "Quote a deep hole: peck cycle time with full retracts, gun drill time, tool wear a part, the setup, and the quantity where gun drilling beats pecking.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-titanium-machining",
+      label: "How to quote titanium machining",
+      title: `How to quote titanium machining vs aluminum · ${SITE_NAME}`,
+      description:
+        "Quote a titanium part from the parts up: bar by weight, removal rate, finishing feed, end mill wear, setup, and why a flat aluminum multiplier underprices.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,
