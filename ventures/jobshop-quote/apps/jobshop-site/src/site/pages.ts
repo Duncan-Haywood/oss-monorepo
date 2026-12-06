@@ -255,6 +255,15 @@ import {
   type ThreadBreak,
 } from "./thread-rolling-example";
 import {
+  type MaterialResult,
+  type MillBreak,
+  type MillQuote,
+  priceTitaniumExample,
+  EXAMPLE as TI_EXAMPLE,
+  type MaterialRoute as TitaniumMaterial,
+  flatMultiplierTotalCents as tiFlatMultiplierTotalCents,
+} from "./titanium-example";
+import {
   ISO2768_EDGE_RANGES,
   ISO2768_EDGE_ROWS,
   ISO2768_RANGES,
@@ -7300,7 +7309,9 @@ export function gunDrillingGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-honing")}">how to quote honing</a>; sending the
     drilling out:
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
-    processing</a>; where the setup is spread:
+    processing</a>; a part in a harder-to-cut alloy:
+    <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
+    machining</a>; where the setup is spread:
     <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
     breaks</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
@@ -7309,6 +7320,224 @@ export function gunDrillingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next deep hole this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make about titanium ("how to quote titanium machining",
+ * "titanium machining cost", "how much more does titanium cost to machine than aluminum", "titanium
+ * vs aluminum machining price"). Method plus one made-up milled bracket quoted in 6061 aluminum and in
+ * Ti-6Al-4V (dearer, denser bar; a slower removal rate and finishing feed; end mill wear from the
+ * cutting minutes; a longer setup and deburr), priced in ./titanium-example to the cent the app's
+ * costing engine gives (apps/jobshop-quote/test/unit/site-titanium-example.test.ts), with the
+ * titanium-to-aluminum ratio at each quantity and what a flat multiplier would have charged. No
+ * industry figures are quoted.
+ */
+export function titaniumGuidePage(ctx: RenderContext): Html {
+  const e = TI_EXAMPLE;
+  const r = priceTitaniumExample(e);
+  const al = e.aluminum;
+  const ti = e.titanium;
+  const [aSmall, aMid, aLarge] = r.aluminum.quotes;
+  const [tSmall, tMid, tLarge] = r.titanium.quotes;
+  const [rSmall, rMid, rLarge] = r.ratios;
+  if (
+    !aSmall ||
+    !aMid ||
+    !aLarge ||
+    !tSmall ||
+    !tMid ||
+    !tLarge ||
+    rSmall === undefined ||
+    rMid === undefined ||
+    rLarge === undefined
+  )
+    throw new Error("the titanium guide example quotes three quantities in both materials");
+  const flatLarge = tiFlatMultiplierTotalCents(e, aLarge.break.quantity);
+  const shortCents = tLarge.break.totalCents - flatLarge;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const millRate = e.machines[e.mill]?.hourlyRateCents ?? 0;
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const x = (n: number) => `${n.toFixed(1)}×`;
+  const share = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
+  const lines: [string, (b: MillBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Bought (end mill wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (
+    caption: string,
+    quotes: readonly MillQuote[],
+    minutes: number,
+  ) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Mill minutes a bracket</th>${quotes.map(() => html`<td>${minutes.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const step = (m: TitaniumMaterial, res: MaterialResult) => html`<ul>
+      <li><strong>Material:</strong> the blank, ${e.blank.lengthIn} × ${e.blank.widthIn} ×
+      ${e.blank.thicknessIn} in = ${r.blankVolumeIn3.toFixed(3)} cu in at ${m.densityLbPerIn3} lb/cu in,
+      is ${res.blankWeightLb.toFixed(3)} lb, at ${usdCents(m.pricePerLbCents)} a lb plus
+      ${pctBps(m.scrapBps)} for saw cuts and bar ends, with a ${usdCents(m.materialMinimumCents)} supplier
+      minimum per line.</li>
+      <li><strong>Roughing:</strong> ${res.plan.removedIn3.toFixed(3)} cu in to remove ÷
+      ${m.roughIn3PerMin} cu in/min = ${res.plan.roughMinutes.toFixed(2)} min.</li>
+      <li><strong>Finishing:</strong> ${e.finishPathIn} in of finishing path ÷ ${m.finishInPerMin} in/min
+      = ${res.plan.finishMinutes.toFixed(2)} min.</li>
+      <li><strong>Mill time:</strong> ${res.plan.roughMinutes.toFixed(2)} + ${res.plan.finishMinutes.toFixed(2)}
+      + ${e.nonCutMinutes} min load, tool changes and probing = ${res.plan.minutesExact.toFixed(3)}, typed as
+      ${res.plan.minutesPerPart.toFixed(2)} min a bracket at ${rateOf(e.mill)} an hour, about
+      ${usdCents(Math.round((res.plan.minutesPerPart / 60) * millRate))} a bracket, plus ${m.setupMinutes} min
+      setup.</li>
+      <li><strong>End mill wear:</strong> an end mill at ${usdCents(m.toolCents)} lasts
+      ${m.toolLifeMinutes} cutting minutes: ${usdCents(m.toolCents)} × ${res.plan.cutMinutes.toFixed(2)} ÷
+      ${m.toolLifeMinutes} = ${usdCents(res.plan.toolPerPartCents)} a bracket.</li>
+      <li><strong>${machineName(e.bench)}:</strong> ${m.deburrMinutes} min a bracket at ${rateOf(e.bench)} an
+      hour to deburr, break edges, wash and pack.</li>
+    </ul>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote titanium machining</h1>
+    <p class="lead">A titanium part costs more than the same part in aluminum, but not by one fixed
+    factor. The bar is dearer and heavier, the cutter runs slower and wears out sooner, and each of those
+    costs grows with the quantity while the setup does not. Here is the method, one worked bracket quoted
+    in 6061 aluminum and in Ti-6Al-4V at ${qty(aSmall.break.quantity)}, ${qty(aMid.break.quantity)} and
+    ${qty(aLarge.break.quantity)} ${plural(aLarge.break.quantity)}, what a flat "aluminum times N" rule
+    would have charged, and the mistakes that lose money on titanium jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the alloy and condition off the drawing.</strong> Grade 2 and Grade 5
+      (Ti-6Al-4V) machine differently, annealed differs from aged, and a material cert, a heat lot or a
+      flow-down from an aerospace or medical customer can change what bar you can buy and what paperwork
+      you send.</li>
+      <li><strong>Price the bar by weight, at titanium's density.</strong> The same blank weighs about
+      ${x(ti.densityLbPerIn3 / al.densityLbPerIn3)} what it does in aluminum, before the higher price a
+      pound. Get a current price and the supplier's minimum; titanium minimums are often what sets the
+      material cost of a short run.</li>
+      <li><strong>Time the roughing from the metal removed.</strong> Roughing minutes = (blank volume −
+      part volume) ÷ the removal rate you actually hold in this alloy, on your machine, with your
+      tools. Take it from your own titanium jobs, not from the aluminum program run slower.</li>
+      <li><strong>Time the finishing from the path.</strong> Finishing minutes = the finishing toolpath
+      length ÷ the finishing feed. Add the load, tool changes and probing, which do not change with the
+      material.</li>
+      <li><strong>Count the cutters.</strong> End mill wear a part = the tool's price × the cutting
+      minutes ÷ the cutting minutes it lasts in this alloy. In aluminum this is pennies; in titanium it is
+      a real line, and it goes on the quote as a bought cost a part.</li>
+      <li><strong>Quote every quantity from the parts up.</strong> Material, run time and tools scale with
+      the parts; the setup does not. Price each break from its own sum, never as the aluminum price times
+      a factor.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A bracket milled in one op in a vise from a ${e.blank.lengthIn} × ${e.blank.widthIn} ×
+    ${e.blank.thicknessIn} in block, the finished part ${e.partVolumeIn3} cu in, with ${e.finishPathIn} in
+    of finishing path. <strong>Every number here is made up to show the arithmetic</strong>; they are not
+    typical removal rates, feeds, tool lives, tool prices, bar prices or rates for any machine, cutter,
+    alloy or region. Use your own drawing and your own times. Both quotes use the
+    ${machineName(e.mill)} at ${rateOf(e.mill)} an hour and the ${machineName(e.bench).toLowerCase()} at
+    ${rateOf(e.bench)}; markup is ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+    end mills), none on labor (the shop rates are taken to hold the margin already), with a
+    ${usdCents(e.minimumLineCents)} minimum per line.</p>
+
+    <h3>In ${al.materialName}</h3>
+    ${step(al, r.aluminum)}
+    <h3>In ${ti.materialName}</h3>
+    ${step(ti, r.titanium)}
+    ${table("The made-up bracket in 6061 aluminum. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.aluminum.quotes, r.aluminum.plan.minutesPerPart)}
+    ${table("The same bracket in Ti-6Al-4V. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.titanium.quotes, r.titanium.plan.minutesPerPart)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The ratio is not a constant.</strong> Titanium comes to ${x(rSmall)} the aluminum line
+      total at ${qty(aSmall.break.quantity)} ${plural(aSmall.break.quantity)}, ${x(rMid)} at
+      ${qty(aMid.break.quantity)} and ${x(rLarge)} at ${qty(aLarge.break.quantity)}. At
+      ${qty(aSmall.break.quantity)} the aluminum quote is mostly setup and its material minimum
+      (${share(aSmall.break.setupCents + aSmall.break.materialCents, aSmall.break.costCents)} of its cost),
+      which titanium raises only a little; as the quantity grows both quotes become mostly bar, spindle
+      time and cutters, which titanium raises a lot.</li>
+      <li><strong>A flat multiplier loses money at volume.</strong> Take the ${x(rSmall)} from the
+      ${qty(aSmall.break.quantity)}-piece quote and apply it to ${qty(aLarge.break.quantity)}: the aluminum
+      total of ${usdCents(aLarge.break.totalCents)} becomes ${usdCents(flatLarge)}, against
+      ${usdCents(tLarge.break.totalCents)} built up from the parts, ${usdCents(shortCents)} short on one
+      line.</li>
+      <li><strong>The spindle time nearly quadruples.</strong> ${r.aluminum.plan.minutesPerPart.toFixed(2)}
+      min a bracket becomes ${r.titanium.plan.minutesPerPart.toFixed(2)}; the load, tool changes and
+      probing are the same ${e.nonCutMinutes} min, so the whole increase is cutting.</li>
+      <li><strong>The cutters become a line of their own.</strong> End mill wear goes from
+      ${usdCents(r.aluminum.plan.toolPerPartCents)} to ${usdCents(r.titanium.plan.toolPerPartCents)} a
+      bracket, ${share(tLarge.break.extrasCents, tLarge.break.costCents)} of the titanium cost at
+      ${qty(tLarge.break.quantity)}.</li>
+      <li><strong>The bar is the biggest change.</strong> At ${qty(tLarge.break.quantity)} the titanium
+      bar is ${usdCents(tLarge.break.materialCents)} against ${usdCents(aLarge.break.materialCents)} in
+      aluminum, ${share(tLarge.break.materialCents, tLarge.break.costCents)} of the titanium cost. At
+      ${qty(tSmall.break.quantity)} the per-pound price already beats the
+      ${usdCents(ti.materialMinimumCents)} minimum, while the aluminum line is still paying its
+      ${usdCents(al.materialMinimumCents)} minimum.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Quoting titanium as aluminum times a factor.</strong> The factor depends on the
+      quantity, the part's shape and how much metal comes off; a factor that was right on a prototype
+      is wrong on the production order.</li>
+      <li><strong>Pricing the bar at steel's or aluminum's weight.</strong> Price it by the pound at
+      titanium's own density, with the supplier's minimum and the cut charge.</li>
+      <li><strong>Running the aluminum times slower.</strong> A titanium program is a different program:
+      lighter radial engagement, different tools, more passes. Time it from your own titanium jobs.</li>
+      <li><strong>Pricing the cutters as free.</strong> In titanium a cutter can last a small fraction
+      of what it lasts in aluminum, and a part with more cutting uses more of it.</li>
+      <li><strong>Forgetting the first part.</strong> The first titanium part is often run at reduced
+      feed and checked before the rest; the extra setup minutes are paid once a lot.</li>
+      <li><strong>Leaving out the paperwork.</strong> Certs, heat lot traceability and a first article
+      report are real minutes on aerospace and medical titanium; quote them as their own lines.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out removal rates, finishing feeds or tool life: you type the mill
+    minutes a part and the end mill wear as above, and can quote the same part in two materials to
+    compare. What it does: each quote line carries the bar from your rate card priced by the pound at its
+    own density with its minimum, the mill and bench each at its own rate, and the tool wear as a bought
+    cost a part. Every quantity break is built from those parts, every figure showing the rate it came
+    from, and a line missing a time or a material is blocked rather than priced as if it were free. Both
+    quotes above are priced to the cent the app gives for the same inputs, checked by a test in its code.
+    You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The milling time itself:
+    <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
+    machining time</a>; the bar cost:
+    <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material cost</a>; a
+    titanium part that needs more faces:
+    <a class="link" href="${href(ctx, "/how-to-quote-5-axis-machining")}">how to quote 5-axis
+    machining</a>; the first article report:
+    <a class="link" href="${href(ctx, "/how-to-quote-first-article-inspection")}">how to quote first
+    article inspection</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the removal rates, feeds, tool lives, times, prices and rates in
+    it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next titanium part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -10025,7 +10254,9 @@ export function materialCostGuidePage(ctx: RenderContext): Html {
     <p>For the rest of the price (setups, cycle time, outside processes and quantity breaks), see
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining job</a>
     and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
-    machining time</a>.</p>
+    machining time</a>; for a dearer, denser bar that also cuts slower,
+    <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
+    machining</a>.</p>
     <p class="fineprint">This page explains a common estimating method. It is not engineering, accounting
     or financial advice, it does not quote metal prices, and the figures in it are made up. Check every
     quote before you send it.</p>
@@ -11585,6 +11816,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-broaching": broachingGuidePage,
   "/how-to-quote-honing": honingGuidePage,
   "/how-to-quote-gun-drilling": gunDrillingGuidePage,
+  "/how-to-quote-titanium-machining": titaniumGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,
