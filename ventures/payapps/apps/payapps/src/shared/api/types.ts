@@ -1545,6 +1545,8 @@ export interface SubDocumentDto {
   status: "current" | "expiring" | "expired" | "no_expiry";
   daysLeft: number | null;
   updatedAt: string;
+  /** The files kept with this record (the signed W-9, the license card), newest first. */
+  files: InsuranceFileDto[];
 }
 
 export interface SubDocumentListDto {
