@@ -2239,3 +2239,21 @@ subscription, should a scheduled venture run default to launch work
 - Metric: friction reports of polling spending the REST budget (7 in this
   window); compare at the next review.
 - Result: (next review)
+
+## E137: The review track fixes development tooling, aimed by measured time sinks (2026-12-05)
+
+- Change: `runcost.py` v2 records where each run's tool time went
+  (`time_by_category`, `slow_helpers`, `waste`) and `runcost.py sinks` ranks it
+  across recent records. `prompts/README.md` ("What the review track may
+  change") gains a row for development tooling (`platform/ci/*` helpers, test
+  setup). The same "Fix the top time sink" step went into both review prompts
+  (champion 1 and candidate 2), so the A/B between them stays fair. Owner,
+  2026-12-05: the self-improvement loop should optimize the development
+  process, not only prompt wording.
+- Why: the loop measured cost and rework per run but could change only
+  prompts and docs; nothing said which part of a run's time to fix. In the 14
+  days to 2026-12-05, 2,632 measured runs made 143,475 Bash calls, none timed
+  by kind.
+- Measure: once ~50 records carry v2 timing, the top sink's minutes per run
+  and active minutes per merged PR, before against after each tooling fix.
+- Result: (next review)
