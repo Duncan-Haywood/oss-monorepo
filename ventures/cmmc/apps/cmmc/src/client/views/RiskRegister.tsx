@@ -332,7 +332,9 @@ export function RiskRegisterCard({
                   </td>
                   <td className="pr-2 text-xs whitespace-nowrap">
                     {r.kind === "risk" ? (
-                      <span className={`rounded px-1.5 py-0.5 ${LEVEL_CLS[r.level]}`}>
+                      <span
+                        className={`rounded px-1.5 py-0.5 ${Object.hasOwn(LEVEL_CLS, r.level) ? LEVEL_CLS[r.level] : ""}`}
+                      >
                         {r.score} {RISK_LEVEL_LABEL[r.level]}
                       </span>
                     ) : (

@@ -228,7 +228,8 @@ export function validateRisk(
   if (blank(r.title)) errors.push("Give it a short name.");
   if (!score1to5(r.likelihood)) errors.push("Likelihood must be a whole number from 1 to 5.");
   if (!score1to5(r.impact)) errors.push("Impact must be a whole number from 1 to 5.");
-  if (!TREATMENTS_FOR[r.kind].includes(r.treatment))
+  const fits = Object.hasOwn(TREATMENTS_FOR, r.kind) ? TREATMENTS_FOR[r.kind] : [];
+  if (!fits.includes(r.treatment))
     errors.push(
       r.kind === "risk"
         ? "A risk is reduced, avoided, transferred or accepted."
@@ -412,6 +413,9 @@ export function riskReviewLines(
   return lines;
 }
 
+/** A label from a map, or the key itself when the map has no own entry for it. */
+const ownLabel = <K extends string>(m: Record<K, string>, k: K) => (Object.hasOwn(m, k) ? m[k] : k);
+
 const csvCell = (v: string) => {
   // A cell that a spreadsheet would read as a formula is prefixed with an apostrophe.
   const guarded = /^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? `'${v}` : v;
@@ -456,8 +460,8 @@ export function riskCsv(rows: readonly RiskLike[], today: string): string {
         : "";
     return [
       r.ref,
-      RISK_KIND_LABEL[r.kind],
-      RISK_SCOPE_LABEL[r.scope],
+      Object.hasOwn(RISK_KIND_LABEL, r.kind) ? RISK_KIND_LABEL[r.kind] : r.kind,
+      Object.hasOwn(RISK_SCOPE_LABEL, r.scope) ? RISK_SCOPE_LABEL[r.scope] : r.scope,
       r.title,
       r.description,
       r.area,
@@ -466,7 +470,7 @@ export function riskCsv(rows: readonly RiskLike[], today: string): string {
       String(r.impact),
       String(score),
       r.kind === "risk" ? RISK_LEVEL_LABEL[riskLevel(score)] : "",
-      RISK_TREATMENT_LABEL[r.treatment],
+      ownLabel(RISK_TREATMENT_LABEL, r.treatment),
       r.action,
       r.dueOn ?? "",
       r.doneOn ?? "",
