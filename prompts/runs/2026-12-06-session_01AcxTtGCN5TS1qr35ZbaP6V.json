@@ -52,6 +52,12 @@
       "why": "Skipped writing a post: this is an internal tooling fix with no customer-facing angle; the PR body and backlog row P140 hold the data.",
       "did": "No post",
       "result": "n/a"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "Merged with --allow-red changed-ventures: its only failure is main's own test_inherited_keys on ventures/cmmc fod-log.ts (from PR #21782, fix in open PR #21827); this PR touches no venture.",
+      "did": "land_pr.py merge --allow-red changed-ventures",
+      "result": "see PR"
     }
   ],
   "writeups": [
