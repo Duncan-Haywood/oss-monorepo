@@ -16,6 +16,16 @@
 
 accepted:
   - tool: trivy-image
+    rule: CVE-2026-140230
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the digest-pinned node:22-alpine base (usr/local/lib/node_modules/npm; the advisory's fix is tar 8.0.0, which the base's npm does not ship). trivy-image scans only the FROM ref, but the Dockerfile deletes npm, npx, corepack and yarn right after apk upgrade, so the shipped image does not contain tar; the server imports only node: built-ins and local modules and never unpacks archives. ventures/photo-nutrition-agent/self-host/test/dockerfile.test.mjs keeps the removal step and the no-dependency rule. Alerts #1961, #1962."
+    added: 2026-12-03
+  - tool: trivy-image
+    rule: CVE-2026-140231
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the digest-pinned node:22-alpine base (usr/local/lib/node_modules/npm; the advisory's fix is tar 8.0.0, which the base's npm does not ship). trivy-image scans only the FROM ref, but the Dockerfile deletes npm, npx, corepack and yarn right after apk upgrade, so the shipped image does not contain tar; the server imports only node: built-ins and local modules and never unpacks archives. ventures/photo-nutrition-agent/self-host/test/dockerfile.test.mjs keeps the removal step and the no-dependency rule. Alerts #1961, #1962."
+    added: 2026-12-03
+  - tool: trivy-image
     rule: CVE-2026-124709
     path: ventures/*/Dockerfile
     reason: "libssl3 and libcrypto3 3.5.9-r1 in the digest-pinned nginx:1.30-alpine-slim base every static venture builds from (upstream has not rebuilt the tag; the registry still serves the same digest on 2026-12-01). trivy-image scans only the FROM ref, but each of these Dockerfiles runs apk upgrade --no-cache right after FROM, which installs Alpine's fixed 3.5.9-r2 before anything runs; platform/deploy/test_scaffold_static_deploy.py keeps the step in every nginx Dockerfile and in the scaffold. The images serve static files only and nginx has no QUIC listener configured. Alerts #1857, #1858."
