@@ -47,11 +47,20 @@ export const TRUTH = [
 ];
 
 /**
- * The swing doors, hinge to latch on the traced wall line, grid inches, read
- * from each arc's end points in the PDF and checked on a 150 dpi render
- * (2026-12-06, door-swing-arc-whole-wall). Doors with no swing arc are not
- * here: the coat closet's bifold (door 3), the laundry's bifold (4) and the
- * bedroom closet's bypass pair (7); docs/plan-pdf-adu-sheet.md lists them.
+ * The doors, jamb to jamb on the traced wall line, grid inches. The swing
+ * doors (1, 2, 5, 6) were read from each arc's end points in the PDF and
+ * checked on a 150 dpi render (2026-12-06, door-swing-arc-whole-wall). Doors
+ * 3, 4 and 7 were added 2026-12-06 (bifold-bypass-doors) from the PDF's own
+ * line work, checked on 400 dpi crops: door 3 (the coat closet) is one 30 in
+ * leaf drawn 20 degrees open, from the jamb stubs at y 400.4 and 430.4; door
+ * 4 (the laundry) is a pair of 30 in leaves drawn 20 degrees open, hinged at x
+ * 922.2 and 982.2 and meeting at 952.2, on the 3.5 in filled band across the
+ * alcove at y 224.1 (TRUTH leaves that band out as no wall, judged
+ * 2026-12-05; it is drawn the same way as the coat closet front, which TRUTH
+ * keeps, so it is not re-judged here); door 7 (the bedroom closet) is two
+ * 37.5 in bypass leaves from jamb to jamb, x 1000.4 to 1072.4. The earlier
+ * doc called 3 and 4 bifolds; the line work shows swing leaves drawn part
+ * open.
  * @type {{ name: string, a: Pt, b: Pt }[]}
  */
 export const DOORS = [
@@ -59,6 +68,9 @@ export const DOORS = [
   { name: "door 2, water-heater closet (drawn 45 degrees open)", a: { x: 1087.5, y: 184.4 }, b: { x: 1087.5, y: 214.4 } },
   { name: "door 5, bath", a: { x: 986.7, y: 246.4 }, b: { x: 986.7, y: 282.4 } },
   { name: "door 6, bedroom", a: { x: 986.7, y: 323.3 }, b: { x: 986.7, y: 359.3 } },
+  { name: "door 3, coat closet (one leaf drawn 20 degrees open)", a: { x: 860.9, y: 400.4 }, b: { x: 860.9, y: 430.4 } },
+  { name: "door 4, laundry (a pair drawn 20 degrees open)", a: { x: 922.2, y: 224.1 }, b: { x: 982.2, y: 224.1 } },
+  { name: "door 7, bedroom closet (bypass pair)", a: { x: 1000.4, y: 317.7 }, b: { x: 1072.4, y: 317.7 } },
 ];
 
 /**
@@ -172,7 +184,7 @@ async function main() {
   console.log(`${m.found} walls, ${ft(s.foundLen)} ft of centre line against ${TRUTH.length} traced walls, ${ft(s.truthLen)} ft`);
   console.log(`recall ${(100 * s.recall).toFixed(1)}% (${ft(s.covered)} ft covered); ${ft(s.doubled)} ft doubled (a second copy of a found wall); ${ft(s.falseLen)} ft on no wall`);
   console.log(`openings joined: ${m.door} doors, ${m.window} windows, ${m.cased} cased`);
-  console.log(`swing doors placed: ${m.doors.found} of ${DOORS.length}; ${m.doors.wrong} opening(s) on no traced door`);
+  console.log(`doors placed: ${m.doors.found} of ${DOORS.length}; ${m.doors.wrong} opening(s) on no traced door`);
   DOORS.forEach((d, k) => console.log(`  ${d.name}: ${m.doors.hit[k] ? "placed" : "missed"}`));
   TRUTH.forEach((t, k) => console.log(`  ${t.name}: ${(100 * s.walls[k].covered).toFixed(0)}% covered, ${s.walls[k].copies} piece(s)`));
   if (process.argv.includes("--json")) console.log(JSON.stringify(m.walls));

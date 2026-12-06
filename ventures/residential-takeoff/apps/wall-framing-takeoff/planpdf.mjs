@@ -249,7 +249,10 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * it, as a cased opening (`cased: true`, framed like a door, for the user to
  * confirm), and, on a wall drawn whole through its doorway, where a door's
  * swing arc has its hinge and latch on the wall (`swingArcDoors`, marked
- * `swing: true`); `openings` lists those, by index into `walls`. `lines` counts the face lines read and
+ * `swing: true`), or from a leaf drawn part open with a short arc back to
+ * the latch (`leafDoors`, also `swing: true`), and where two or more sliding
+ * leaves are drawn staggered along a whole wall (`bypassDoors`, marked
+ * `bypass: true`); `openings` lists those, by index into `walls`. `lines` counts the face lines read and
  * `filled` those that came from fills. A pair whose faces are drawn along
  * less than 30% of its length on either side is turned down (`faceCover`)
  * while pairing, so its lines stay free to pair with the right partner, and
@@ -258,8 +261,8 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * @param {any} page a page from `readPlanPdf`
  * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
  * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
- * @param {{ cased?: boolean, swings?: boolean }} [opts] `cased: false` leaves empty gaps as two walls; `swings: false` reads no door from a swing arc beside a whole wall
- * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
+ * @param {{ cased?: boolean, swings?: boolean, bypass?: boolean }} [opts] `cased: false` leaves empty gaps as two walls; `swings: false` reads no door from a swing arc or a part-open leaf beside a whole wall; `bypass: false` reads no bypass pair
+ * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true, bypass?: true }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
  */
 export function findWalls(page, trace, box, opts = {}) {
   if (!page || !trace) return { ok: false, error: "Open a plan PDF first." };
@@ -305,16 +308,17 @@ export function findWalls(page, trace, box, opts = {}) {
   mergeTwins(walls);
   joinEnds(walls);
   const bridged = bridgeDoorGaps(walls, marks, r.thickness, { cased: opts.cased !== false });
-  if (opts.swings !== false) swingArcDoors(bridged, marks);
+  if (opts.bypass !== false) bypassDoors(bridged, marks);
+  if (opts.swings !== false) { swingArcDoors(bridged, marks); leafDoors(bridged, marks); }
   const q = (v) => Math.round(v * 16) / 16;
-  /** @type {{ wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[]} */
+  /** @type {{ wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true, bypass?: true }[]} */
   const openings = [];
   /** @type {{ a: Pt, b: Pt, thickness: number }[]} */
   const out = [];
   for (const w of bridged) {
     const o = { a: { x: q(w.a.x), y: q(w.a.y) }, b: { x: q(w.b.x), y: q(w.b.y) }, thickness: w.thickness };
     if (Math.hypot(o.b.x - o.a.x, o.b.y - o.a.y) < 24) continue;
-    for (const op of w.openings) openings.push({ wall: out.length, kind: op.kind, offset: q(op.offset), width: q(op.width), ...(op.cased ? { cased: /** @type {true} */ (true) } : {}), ...(/** @type {any} */ (op).swing ? { swing: /** @type {true} */ (true) } : {}) });
+    for (const op of w.openings) openings.push({ wall: out.length, kind: op.kind, offset: q(op.offset), width: q(op.width), ...(op.cased ? { cased: /** @type {true} */ (true) } : {}), ...(/** @type {any} */ (op).swing ? { swing: /** @type {true} */ (true) } : {}), ...(/** @type {any} */ (op).bypass ? { bypass: /** @type {true} */ (true) } : {}) });
     out.push(o);
   }
   return { ok: true, walls: out, openings, lines: lines.length, filled, thickness: r.thickness, thin };
@@ -573,17 +577,194 @@ export function swingArcDoors(walls, marks) {
     if (!best) continue;
     const t0 = Math.max(0, best.t0), t1 = Math.min(best.L, best.t1);
     if (t1 - t0 < SWING_MIN - 2) continue;
-    const ops = best.w.openings;
-    if (ops.some((o) => o.offset < t1 - 1 && o.offset + o.width > t0 + 1 && !o.swing)) continue; // already read from a gap
-    const mate = ops.find((o) => o.swing && o.offset <= t1 + 2 && o.offset + o.width >= t0 - 2);
-    if (mate) {
-      if (mate.offset < t1 - 1 && mate.offset + mate.width > t0 + 1) continue; // the same leaf drawn twice
-      const lo = Math.min(mate.offset, t0), hi = Math.max(mate.offset + mate.width, t1);
-      mate.offset = lo; mate.width = hi - lo;
-      continue;
+    added += hangSwing(best.w.openings, t0, t1);
+  }
+  return added;
+}
+
+/**
+ * Puts a door read from a swing (an arc, or a leaf drawn part open) on a
+ * wall's openings from `t0` to `t1` along it: a door already there from a gap
+ * (or a bypass pair) wins, the same leaf found twice is one door, and a leaf
+ * meeting another swing door within 2 in (a pair of doors) widens that one.
+ * @param {{ offset: number, width: number, kind: string, swing?: true, bypass?: true }[]} ops
+ * @param {number} t0
+ * @param {number} t1
+ * @returns {number} 1 when a new opening went in
+ */
+function hangSwing(ops, t0, t1) {
+  if (ops.some((o) => o.offset < t1 - 1 && o.offset + o.width > t0 + 1 && !o.swing)) return 0; // already read from a gap
+  const mate = ops.find((o) => o.swing && o.offset <= t1 + 2 && o.offset + o.width >= t0 - 2);
+  if (mate) {
+    if (mate.offset < t1 - 1 && mate.offset + mate.width > t0 + 1) return 0; // the same leaf drawn twice (or read from its arc and its leaf)
+    const lo = Math.min(mate.offset, t0), hi = Math.max(mate.offset + mate.width, t1);
+    mate.offset = lo; mate.width = hi - lo;
+    return 0;
+  }
+  ops.push({ kind: "door", offset: t0, width: t1 - t0, swing: true });
+  return 1;
+}
+
+export const LEAF_OPEN_MIN = 8; // degrees: a leaf drawn closer to its wall than this is not read
+const LEAF_ARC_REACH = 1.5; // inches: an arc piece this close to the leaf's end or the latch point meets it
+
+/**
+ * Doors drawn part open: a leaf standing off a whole wall at a shallow angle
+ * with a short arc from its end back to the latch. The Escondido ADU sheet
+ * draws its coat closet's door (3) and the laundry's pair (4) that way, 20
+ * degrees open, with three chords of arc each, too little sweep for
+ * `swingArcs` (40 degrees, its floor against tub corners and fixture curves),
+ * so they came in as plain wall. Here the leaf is the evidence and the arc
+ * confirms it: a straight line `SWING_MIN` to `SWING_MAX` long with one end
+ * (the hinge) inside a wall's band (half its thickness plus 3 in) and length,
+ * the other end off the band and at least `LEAF_OPEN_MIN` degrees off the
+ * wall, and the latch point (the hinge moved one leaf length along the wall,
+ * toward the leaf) inside the wall's length. It is a door only when arc
+ * pieces meet it at both ends: a short piece (up to 16 in) ending at the
+ * latch point whose other end is on the leaf's circle round the hinge and on
+ * the leaf's side of the wall (so a jamb's end line, which runs across the
+ * wall there, does not count), and one ending at the leaf's free end whose
+ * other end is on the circle between the leaf and the latch. The door runs
+ * from the hinge to the latch, the leaf's length wide, and goes in as a swing
+ * door (`hangSwing`): found already from its arc, it is not doubled, and two
+ * leaves meeting are one opening, as on the laundry's pair.
+ * @template {{ a: Pt, b: Pt, thickness: number, openings: { kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true, bypass?: true }[] }} T
+ * @param {T[]} walls
+ * @param {{ a: Pt, b: Pt, curve?: boolean }[]} marks every piece drawn in the box
+ * @returns {number} doors added
+ */
+export function leafDoors(walls, marks) {
+  const len = (/** @type {{ a: Pt, b: Pt }} */ m) => Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y);
+  const pieces = marks.filter((m) => { const l = len(m); return l >= ARC_JOIN && l <= ARC_PIECE_MAX; });
+  const near = (/** @type {Pt} */ p, /** @type {Pt} */ q) => Math.hypot(p.x - q.x, p.y - q.y) <= LEAF_ARC_REACH;
+  let added = 0;
+  for (const m of marks) {
+    if (m.curve) continue;
+    const ml = len(m);
+    if (ml < SWING_MIN || ml > SWING_MAX) continue;
+    for (const [H, E] of [[m.a, m.b], [m.b, m.a]]) {
+      let best = null;
+      for (const w of walls) {
+        const L = len(w);
+        if (!(L > 0)) continue;
+        const ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L;
+        const along = (/** @type {Pt} */ v) => (v.x - w.a.x) * ux + (v.y - w.a.y) * uy;
+        const across = (/** @type {Pt} */ v) => -(v.x - w.a.x) * uy + (v.y - w.a.y) * ux;
+        const band = w.thickness / 2 + 3;
+        const hA = along(H), hC = across(H), eA = along(E), eC = across(E);
+        if (Math.abs(hC) > band || hA < -1 || hA > L + 1) continue;
+        if (Math.abs(eC) <= band || Math.abs(eC - hC) < ml * Math.sin(LEAF_OPEN_MIN * Math.PI / 180)) continue;
+        const dir = Math.sign(eA - hA);
+        if (!dir) continue;
+        const tL = hA + dir * ml;
+        if (tL < -1 || tL > L + 1) continue;
+        const latch = { x: w.a.x + ux * tL - uy * hC, y: w.a.y + uy * tL + ux * hC };
+        const side = Math.sign(eC - hC);
+        const tol = Math.max(1, 0.06 * ml);
+        const onCircle = (/** @type {Pt} */ p) => Math.abs(Math.hypot(p.x - H.x, p.y - H.y) - ml) <= tol;
+        const ang = (/** @type {Pt} */ p) => Math.atan2(p.y - H.y, p.x - H.x);
+        const span = Math.abs(Math.atan2(Math.sin(ang(E) - ang(latch)), Math.cos(ang(E) - ang(latch))));
+        const between = (/** @type {Pt} */ p) => {
+          const a = Math.abs(Math.atan2(Math.sin(ang(p) - ang(latch)), Math.cos(ang(p) - ang(latch))));
+          const b = Math.abs(Math.atan2(Math.sin(ang(p) - ang(E)), Math.cos(ang(p) - ang(E))));
+          return a + b <= span + 1e-6 && a > 0.2 * Math.PI / 180 && b > 0.2 * Math.PI / 180;
+        };
+        const meets = (/** @type {Pt} */ at, /** @type {(p: Pt) => boolean} */ ok) =>
+          pieces.some((p) => (near(p.a, at) && onCircle(p.b) && ok(p.b)) || (near(p.b, at) && onCircle(p.a) && ok(p.a)));
+        if (!meets(latch, (p) => (across(p) - hC) * side > 0.25 && between(p))) continue;
+        if (!meets(E, between)) continue;
+        if (!best || Math.abs(hC) < best.fit) best = { w, L, fit: Math.abs(hC), t0: Math.min(hA, tL), t1: Math.max(hA, tL) };
+      }
+      if (!best) continue;
+      const t0 = Math.max(0, best.t0), t1 = Math.min(best.L, best.t1);
+      if (t1 - t0 < SWING_MIN - 2) continue;
+      added += hangSwing(best.w.openings, t0, t1);
     }
-    ops.push({ kind: "door", offset: t0, width: t1 - t0, swing: true });
-    added++;
+  }
+  return added;
+}
+
+const BYPASS_LEAF_MIN = 15, BYPASS_LEAF_MAX = 60; // inches: one sliding leaf, a 30 in closet's half to an 8 ft closet's
+const BYPASS_THICK_MIN = 1, BYPASS_THICK_MAX = 2.5; // inches: a leaf's thickness as drawn (a 1-3/8 in door, a little more at 1/4 in scale)
+const BYPASS_OVERLAP_MIN = 0.5; // inches: bypass leaves overlap where they meet, so the closet closes; a wall's finish lines broken at its windows only butt
+
+/**
+ * Bypass (sliding) closet doors on a wall drawn whole through the opening:
+ * two or more leaves, each drawn as a thin rectangle along the wall, staggered
+ * across it so they can pass, and overlapping a little where they meet. The
+ * Escondido ADU sheet's bedroom closet (door 7) is two 37.5 x 1.7 in leaves
+ * from jamb to jamb, 1.7 in apart across and overlapping 3 in; their edges
+ * also pair into the closet front's wall, so it comes in whole with no gap to
+ * bridge. A leaf is two lines parallel to the wall (within a degree), inside
+ * its band (half its thickness plus 1 in), `BYPASS_LEAF_MIN` to
+ * `BYPASS_LEAF_MAX` long, whose ends line up within half an inch and which are
+ * `BYPASS_THICK_MIN` to `BYPASS_THICK_MAX` apart. A sliding window's sashes
+ * are drawn the same way but as single lines about 3/4 in apart with ends an
+ * inch off each other (the same sheet's windows), so they are not leaves;
+ * and an exterior wall's finish lines, broken at each window into pieces
+ * that butt end to end, pair into leaf-like strips too, but they never
+ * overlap, which real bypass leaves always do (a 125 in false door on the
+ * ADU sheet's front wall before the overlap floor).
+ * Leaves that follow one another along the wall, each set off across from the
+ * last by at least 3/4 of a leaf's thickness and overlapping it by half an
+ * inch up to half the shorter leaf, make one door over their whole
+ * run, `GAP_MIN` to `GAP_MAX` wide, marked `bypass: true`. A wall that
+ * already has an opening there keeps it.
+ * @template {{ a: Pt, b: Pt, thickness: number, openings: { kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true, bypass?: true }[] }} T
+ * @param {T[]} walls
+ * @param {{ a: Pt, b: Pt, curve?: boolean }[]} marks every piece drawn in the box
+ * @returns {number} doors added
+ */
+export function bypassDoors(walls, marks) {
+  let added = 0;
+  for (const w of walls) {
+    const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+    if (!(L > 0)) continue;
+    const ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L;
+    const along = (/** @type {Pt} */ v) => (v.x - w.a.x) * ux + (v.y - w.a.y) * uy;
+    const across = (/** @type {Pt} */ v) => -(v.x - w.a.x) * uy + (v.y - w.a.y) * ux;
+    const band = w.thickness / 2 + 1;
+    /** @type {{ t0: number, t1: number, c: number }[]} */
+    const lines = [];
+    for (const m of marks) {
+      if (m.curve) continue;
+      const ml = Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y);
+      if (ml < BYPASS_LEAF_MIN || ml > BYPASS_LEAF_MAX) continue;
+      const ca = across(m.a), cb = across(m.b);
+      if (Math.abs(ca - cb) > ml * Math.sin(Math.PI / 180) || Math.abs(ca) > band || Math.abs(cb) > band) continue;
+      const ta = along(m.a), tb = along(m.b);
+      if (Math.min(ta, tb) < -1 || Math.max(ta, tb) > L + 1) continue;
+      lines.push({ t0: Math.min(ta, tb), t1: Math.max(ta, tb), c: (ca + cb) / 2 });
+      if (lines.length > 400) break;
+    }
+    /** @type {{ t0: number, t1: number, c: number, th: number }[]} */
+    const leaves = [];
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+      const p = lines[i], q = lines[j], th = Math.abs(p.c - q.c);
+      if (th < BYPASS_THICK_MIN || th > BYPASS_THICK_MAX || Math.abs(p.t0 - q.t0) > 0.5 || Math.abs(p.t1 - q.t1) > 0.5) continue;
+      const leaf = { t0: (p.t0 + q.t0) / 2, t1: (p.t1 + q.t1) / 2, c: (p.c + q.c) / 2, th };
+      // a leaf drawn twice (a fill and its outline) is one leaf
+      if (!leaves.some((l) => Math.abs(l.t0 - leaf.t0) < 0.5 && Math.abs(l.t1 - leaf.t1) < 0.5 && Math.abs(l.c - leaf.c) < 0.5)) leaves.push(leaf);
+    }
+    if (leaves.length < 2) continue;
+    leaves.sort((p, q) => p.t0 - q.t0 || p.t1 - q.t1);
+    /** @type {{ t0: number, t1: number, n: number, last: { t0: number, t1: number, c: number, th: number } }[]} */
+    const runs = [];
+    for (const l of leaves) {
+      const run = runs.find((r) => {
+        const o = r.last, overlap = o.t1 - l.t0;
+        return Math.abs(o.c - l.c) >= 0.75 * Math.min(o.th, l.th) && overlap >= BYPASS_OVERLAP_MIN && overlap <= 0.5 * Math.min(o.t1 - o.t0, l.t1 - l.t0) && l.t1 > o.t1;
+      });
+      if (run) { run.t1 = Math.max(run.t1, l.t1); run.n++; run.last = l; } else runs.push({ t0: l.t0, t1: l.t1, n: 1, last: l });
+    }
+    for (const r of runs) {
+      if (r.n < 2) continue;
+      const t0 = Math.max(0, r.t0), t1 = Math.min(L, r.t1);
+      if (t1 - t0 < GAP_MIN || t1 - t0 > GAP_MAX) continue;
+      if (w.openings.some((o) => o.offset < t1 - 1 && o.offset + o.width > t0 + 1)) continue;
+      w.openings.push({ kind: "door", offset: t0, width: t1 - t0, bypass: true });
+      added++;
+    }
   }
   return added;
 }
