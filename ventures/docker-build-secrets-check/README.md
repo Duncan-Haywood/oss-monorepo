@@ -107,6 +107,19 @@ check.py` and asserts the browser port produces byte-identical findings on
 the same fixture, so the CLI and the page can never silently disagree about
 what an instruction means.
 
+## Known gaps
+
+From the 2026-12-05 quality audit
+([`portfolio/quality/audits/2026-12-05-docker-build-secrets-check.json`](../../portfolio/quality/audits/2026-12-05-docker-build-secrets-check.json)):
+
+- `COPY .` / `ADD .` is not checked against a `.dockerignore`, so a context that
+  sends `.env` or `.git` into a layer passes silently.
+- Names ending in `KEY` without `API`, `ACCESS`, `PRIVATE` etc. (`STRIPE_KEY`) are
+  not treated as secret-looking.
+- Builder stages discarded by a later `FROM` are reported as if their `ENV` reached
+  the shipped image; `*.pem` (and a remote `ADD` URL ending `.pem`) is flagged even
+  for public certificates.
+
 ## Status
 
 `stage: prototype` in [`VENTURE.yaml`](VENTURE.yaml). Not a scored pipeline

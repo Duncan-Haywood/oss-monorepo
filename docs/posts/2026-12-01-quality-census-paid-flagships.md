@@ -450,7 +450,33 @@ say why.
 **Still open for Print Atelier:** TIFF masters, bleed and colour-profile checks and the missing
 print sizes; no paid tier a customer can reach. A later round re-scores the fix.
 
-## Re-audit late the same night: the machine shop guides' six defects
+## Fix, 2026-12-02: the site studio fails closed
+
+Two of local-site-studio's open medium defects were the same mistake: a missing setting left
+the dangerous thing switched on.
+
+**The operator dashboard.** With `OPERATOR_DASHBOARD_PASSWORD` unset the dashboard was open,
+in production too. That covered lead data, outbound email and Stripe actions. The open mode
+is there for local demos. Now it is allowed only when `NODE_ENV` is not `production`. A
+production deploy with no password gets a 503 from `src/proxy.ts` on every `/dashboard` path,
+the login page included, and `requireOperatorAuth` refuses every server action. Seven new
+tests pin it. Changing `isOpenDemoAllowed` back to `return true` fails seven of them.
+
+**The CAN-SPAM address.** With a live `RESEND_API_KEY` and no `NEXT_PUBLIC_COMPANY_ADDRESS`,
+cold outreach went out with the footer `[Registered business address — Colorado, USA]`. The
+law, 15 U.S.C. 7704(a)(5)(A)(iii), asks for a valid physical postal address. Only a dashboard
+banner warned about it. Now `sendEmail` refuses a commercial send (outreach, abandoned-checkout
+recovery, upsell) until the address is real. It uses the banner's own test, so a bracketed stub
+counts as unset. Transactional mail (receipts, billing notices, delivery of a sold pack) still
+goes out, because a paying customer's receipt should not wait on a footer. Removing the check
+fails two of the five new tests.
+
+**Still open for local-site-studio:** the home page sells bundles with no "checkout not live"
+notice. Unsubscribe links are signed with the Resend key, so rotating that key breaks them.
+A paused Stripe subscription keeps packs running. The modules are oversized, and the README is
+stale. A later round re-scores the fixes.
+
+## Re-audit: the machine shop guides' six defects
 
 A [re-audit](../../portfolio/quality/audits/2026-12-01-machine-shop-guides-reaudit.json)
 checked all six defects the morning's audit found on the machine shop guides, the free

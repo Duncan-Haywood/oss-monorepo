@@ -55,7 +55,7 @@
 <section class="band">
   <div class="container narrow prose">
     <h2>What it does</h2>
-    <ul><li>&quot;Quoted before: N earlier quotes&quot; on each line and on the RFQ review: quote number, customer, date, status, PO or loss reason, revision, unit price at each break, material and operations</li><li>&quot;Use these inputs&quot; copies an earlier line&#39;s cost inputs onto a draft and re-prices it from today&#39;s rates</li><li>&quot;Use clocked cycle times&quot; does the same with the cycle times the floor actually ran at on a won job: each finished, clocked operation&#39;s time less its quoted setup, over the parts started</li><li>&quot;Use average of N jobs&quot; pools the part&#39;s last five won, clocked jobs: each operation&#39;s clocked minutes less each job&#39;s quoted setup, over all their parts started, counting only jobs that ran the same step on the same machine at the same revision</li><li>An optional shop setting pre-fills each new line whose part number and revision match a won quote, labelled &quot;Pre-filled from Q-1001&quot;</li><li>Routings: save a line&#39;s operations and finishing as a named routing with a part family, apply or append it on any line, edit it on its own page</li><li>Up to three routings suggested from the line&#39;s material and description, each with the evidence it rests on from your own earlier lines</li></ul>
+    <ul><li>&quot;Quoted before: N earlier quotes&quot; on each line and on the RFQ review: quote number, customer, date, status, PO or loss reason, revision, unit price at each break, material and operations</li><li>&quot;Use these inputs&quot; copies an earlier line&#39;s cost inputs onto a draft and re-prices it from today&#39;s rates</li><li>&quot;Use clocked cycle times&quot; does the same with the cycle times the floor actually ran at on a won job: each finished, clocked operation&#39;s time less its quoted setup, over the parts started</li><li>&quot;Use average of N jobs&quot; pools the part&#39;s last five won, clocked jobs: each operation&#39;s clocked minutes less each job&#39;s quoted setup, over all their parts started, counting only jobs that ran the same step on the same machine at the same revision</li><li>An optional shop setting pre-fills each new line whose part number and revision match a won quote, labelled &quot;Pre-filled from Q-1001&quot;</li><li>Routings: save a line&#39;s operations and finishing as a named routing with a part family, apply or append it on any line, edit it on its own page</li><li>A won job built from a routing offers to save its clocked cycle times back into that routing, operation by operation, so the next part of the family starts from what the floor ran; setups stay as they are</li><li>Up to three routings suggested from the line&#39;s material and description, each with the evidence it rests on from your own earlier lines</li></ul>
     
     <h2>What it does not do yet</h2>
     <ul><li>Routings hold operations and times, never prices: a routing always prices at today&#39;s rate card</li><li>Suggestions come only from your shop&#39;s own records, so a new shop has none until it has quoted</li><li>Clocked cycle times take the quoted setup as right: one job&#39;s clock cannot split a long setup from slow cycles, and clocked times do not yet update saved routings</li></ul>
@@ -100,6 +100,7 @@
             <li><a href="/jobshop/paperless-parts-alternative">Paperless Parts alternative</a></li>
             <li><a href="/jobshop/jobboss-alternative">JobBOSS² alternative</a></li>
             <li><a href="/jobshop/proshop-alternative">ProShop alternative</a></li>
+            <li><a href="/jobshop/quotedpart-alternative">QuotedPart alternative</a></li>
             <li><a href="/jobshop/e2-shop-system-alternative">E2 Shop System alternative</a></li>
             <li><a href="/jobshop/machine-shop-hourly-rate">Machine shop hourly rate</a></li>
             <li><a href="/jobshop/machine-shop-markup">Markup and margin</a></li>
@@ -112,6 +113,7 @@
             <li><a href="/jobshop/how-to-quote-plating">How to quote plating</a></li>
             <li><a href="/jobshop/how-to-quote-passivation">How to quote passivation</a></li>
             <li><a href="/jobshop/how-to-quote-black-oxide">How to quote black oxide</a></li>
+            <li><a href="/jobshop/how-to-quote-chem-film">How to quote chem film</a></li>
             <li><a href="/jobshop/how-to-quote-tube-bending">How to quote tube bending</a></li>
             <li><a href="/jobshop/how-to-quote-plate-rolling">How to quote plate rolling</a></li>
             <li><a href="/jobshop/how-to-quote-metal-stamping">How to quote metal stamping</a></li>
@@ -123,11 +125,14 @@
             <li><a href="/jobshop/how-to-quote-surface-grinding">How to quote surface grinding</a></li>
             <li><a href="/jobshop/how-to-quote-cylindrical-grinding">How to quote cylindrical grinding</a></li>
             <li><a href="/jobshop/how-to-quote-deburring">How to quote deburring</a></li>
+            <li><a href="/jobshop/how-to-quote-saw-cutting">How to quote saw cutting</a></li>
             <li><a href="/jobshop/how-to-quote-gear-hobbing">How to quote gear hobbing</a></li>
             <li><a href="/jobshop/how-to-quote-thread-rolling">How to quote thread rolling</a></li>
             <li><a href="/jobshop/how-to-quote-broaching">How to quote broaching</a></li>
             <li><a href="/jobshop/how-to-quote-honing">How to quote honing</a></li>
             <li><a href="/jobshop/how-to-quote-gun-drilling">How to quote gun drilling</a></li>
+            <li><a href="/jobshop/how-to-quote-titanium-machining">How to quote titanium machining</a></li>
+            <li><a href="/jobshop/how-to-quote-small-hole-edm">How to quote small-hole EDM</a></li>
             <li><a href="/jobshop/how-to-quote-plasma-cutting">How to quote plasma cutting</a></li>
             <li><a href="/jobshop/how-to-quote-laser-cutting">How to quote laser cutting</a></li>
             <li><a href="/jobshop/how-to-quote-laser-marking">How to quote laser marking</a></li>
