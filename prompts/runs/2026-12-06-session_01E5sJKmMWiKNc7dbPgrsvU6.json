@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKmMWiKNc7dbPgrsvU6",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T04:30:23Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "bet #5 seller-books front door: /lego-reselling-taxes [lego-reselling-taxes]",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "roadmap_claim.py --bets exceeded the 120 s foreground timeout (took several minutes); re-ran with a 600 s timeout",
+    "the shared GitHub token's REST budget was spent (0 left until 05:08 UTC); stalled_prs.py could not run a second time and the PR waited about 40 min to open"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "says roadmap_claim.py --bets takes about 30 s; here it ran past 120 s and needed a long timeout (it probes outside hosts that the proxy refuses)"
+    },
+    {
+      "file": "platform/ci/stalled_prs.py",
+      "issue": "--bets says 'Finish first' with 20 quiet bet PRs, but the shared REST budget was already spent, so the re-land path (claim, merge main, wait on checks) could not start; build work was the only option"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "--bets said finish quiet bet PRs first; the GitHub REST budget was at 0 for 40 min, so re-landing (which needs PR state and checks) could not start",
+      "did": "built a new front-door page for bet #5, the least-worked bet that --bets named",
+      "result": "page landed with engine-checked tests; PR opened once the budget reset"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site: /lego-reselling-taxes (customer-facing SEO page, the post for this run)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md Done entry"
+  ],
+  "goal": "$10k MRR: search traffic to Seller Books (bet #5) from LEGO resellers",
+  "notes": "New page works an invented LEGO reseller's 2026 to Schedule C: a part-out split by expected price (allocateLotCost 'value'), a minifigure kept (personal_use, out of line 36), a retired set in opening inventory, a garage-sale tub. The test checks every Part III and Schedule C line against the app's buildScheduleC. No outside source fetched; quotes reused from existing pages. Venture preflight run in background.",
+  "corrections": [],
+  "redteam": null
+}
