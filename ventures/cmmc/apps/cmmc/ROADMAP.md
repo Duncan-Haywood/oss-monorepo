@@ -13,6 +13,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Suspect parts report dates in the due-dates calendar (2026-12-06, suspect-parts-ics): the suspect parts
+  reminders' "Not done: an .ics alarm for the report date". Why: the email goes to admins and owners only, while
+  whoever sends the notice may work from a calendar instead, and the workspace's .ics file and
+  subscribable link already carry every other due date. Each date with open items still to report (the rows the
+  email reminds about: open, not shown authentic, notice or GIDEP report outstanding) is one all-day event with a
+  count, alarms 14 and 3 days ahead (the email's stages; the 60-day alarm the other dates use would fire on the day
+  aware), never the part, lot, supplier or reference. `suspectReportDates` in `src/shared/suspect-reminders.ts`;
+  unit tests for the grouping and the event, a worker test that the file carries the date and none of the row's
+  text. Not done: reminders for the receiving inspection or NCR raised from the same lot.
+
 - Suspect parts reminders (2026-12-06, suspect-parts-reminder, readable on every plan like the register): the
   register's "Not done: a reminder email before the 60 days end". Why: a suspect lot's notice and GIDEP report are
   due 60 days from the day aware (FAR 52.246-26 (b)(2) and (b)(4), where flowed down), and the register showed the
@@ -25,7 +35,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   page's "In the workspace" paragraph says so. `src/shared/suspect-reminders.ts`,
   `services/suspect-parts/reminders.ts`; tests `src/shared/suspect-reminders.test.ts`,
   `test/worker/suspect-reminders.test.ts` (stages, missed days, once only, recipients, opt-out, the cross-list
-  signature, a deleted row). docs/EMAIL.md, "Suspect parts reminders". Not done: an .ics alarm for the report date,
+  signature, a deleted row). docs/EMAIL.md, "Suspect parts reminders". Not done: an .ics alarm for the report date (done: entry above, 2026-12-06),
   and reminders for the receiving inspection or NCR raised from the same lot.
 - Suspect parts register import (2026-12-05, suspect-parts-import, preview on every plan, adding on Level 2 + Quality):
   the register's "Not done: an import of the template's Suspect items sheet". Why: the free counterfeit parts register
