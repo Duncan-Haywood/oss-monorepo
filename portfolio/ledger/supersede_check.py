@@ -292,8 +292,18 @@ class Verdict:
 
 
 def _git(*args: str, check: bool = True) -> str:
+    """Run git; output is decoded with surrogateescape, never strictly.
+
+    `git grep -I` and `git show` pass Latin-1 text files through, and a strict
+    UTF-8 decode crashed the whole check on PR 21442 (byte 0xf3, 2026-12-06).
+    `errors="replace"` would not do: it maps every bad byte to U+FFFD, so two
+    different lines could compare equal and read as superseded. Surrogate
+    escapes keep each byte distinct, and survive the round trip into
+    `base_contains`'s pattern file.
+    """
     result = subprocess.run(
-        ["git", *args], capture_output=True, text=True, check=False
+        ["git", *args], capture_output=True, text=True,
+        errors="surrogateescape", check=False,
     )
     if check and result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} failed: {result.stderr.strip()}")
@@ -432,7 +442,9 @@ def base_contains(base: str, needles: list[str]) -> set[str]:
     wanted = sorted({n for n in needles if n and "\n" not in n})
     if not wanted:
         return set()
-    with tempfile.NamedTemporaryFile("w", suffix=".txt", encoding="utf-8") as patterns:
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".txt", encoding="utf-8", errors="surrogateescape"
+    ) as patterns:
         patterns.write("\n".join(wanted) + "\n")
         patterns.flush()
         if shutil.which("tar") and shutil.which("grep"):
@@ -443,7 +455,7 @@ def base_contains(base: str, needles: list[str]) -> set[str]:
             result = subprocess.run(
                 ["grep", "-a", "-h", "--fixed-strings", "-f", patterns.name],
                 stdin=untar.stdout, capture_output=True, text=True,
-                errors="replace", check=False,
+                errors="surrogateescape", check=False,
             )
             untar.stdout.close()
             if untar.wait() != 0 or archive.wait() != 0:
@@ -451,7 +463,7 @@ def base_contains(base: str, needles: list[str]) -> set[str]:
         else:
             result = subprocess.run(
                 ["git", "grep", "-I", "-h", "--fixed-strings", "-f", patterns.name, base],
-                capture_output=True, text=True, errors="replace", check=False,
+                capture_output=True, text=True, errors="surrogateescape", check=False,
             )
     if result.returncode not in (0, 1):
         raise RuntimeError(f"grep failed: {result.stderr.strip()}")
@@ -504,6 +516,7 @@ def base_neighbourhood_lines(base: str, dirs: list[str]) -> dict[str, str]:
         ["git", "grep", "-I", "-n", "-e", "", base, "--", *dirs],
         capture_output=True,
         text=True,
+        errors="surrogateescape",
         check=False,
     )
     lines: dict[str, str] = {}
@@ -1057,6 +1070,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"supersede_check: {error}", file=sys.stderr)
         return 2
 
+    # Lines from Latin-1 files arrive surrogate-escaped (see `_git`); print
+    # them as "?" rather than crash on the way out.
+    sys.stdout.reconfigure(errors="replace")
     print(render(verdict, args.ref, args.base))
     return 0 if verdict.superseded else 1
 
