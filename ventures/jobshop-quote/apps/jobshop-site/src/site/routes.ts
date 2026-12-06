@@ -136,7 +136,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/quotedpart-alternative",
       label: "QuotedPart alternative",
-      title: `QuotedPart alternative: two quoting tools side by side · ${SITE_NAME}`,
+      title: `QuotedPart alternative: quoting tools side by side · ${SITE_NAME}`,
       description: `QuotedPart and ${SITE_NAME} side by side from each product's own pages: price, trial, drawing reading, ERP connections, ITAR and where data lives.`,
       changefreq: "monthly",
       priority: 0.8,
