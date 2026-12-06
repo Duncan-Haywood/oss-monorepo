@@ -1,0 +1,375 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtH2BAm2vVkyT6fFqon",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T00:14:22Z",
+  "ended": "2026-12-06T00:16:46Z",
+  "wall_minutes": 5.8,
+  "tokens_in": 2720085,
+  "tokens_out": 14873,
+  "cost_usd": 1.3617,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21712",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "`redteam.py targets --under ventures/payapps --fresh` listed mostly vendored takeoff files until `pnpm install` brought in the 166 core app files; the hint is printed, but the prompt could say to install first for payapps, since that is where bet #1's money paths live"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no blog post: a red-team run that adds tests and a no-op refactor has nothing for customers to read",
+      "did": "agent notes in the record and PR body only",
+      "result": "PR carries the catch-rate summary"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets: payapps wa-cpr.ts (WA L&I certified payroll XML) and waiver-pdf.ts (lien waiver/notice PDF). Guard added: waiver-pdf now prints signature lines with the same SIG_STEP its keep reserve uses, plus geometry tests (signature step, footer rule, page number band), so layout reserve and print can no longer drift. No new CI check: these suites already run in ventures-tests.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/wa-cpr.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 624891987,
+        "commit": "69b49fe63",
+        "sites": 124,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 174,
+            "col": 19,
+            "operator": "eq-flip",
+            "before": "if (ssn.slice(5) === \"0000\") return \"An SSN never ends in 0000\";",
+            "after": "if (ssn.slice(5) !== \"0000\") return \"An SSN never ends in 0000\";",
+            "line_text": "  if (ssn.slice(5) === \"0000\") return \"An SSN never ends in 0000\";",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 273,
+            "col": 48,
+            "operator": "const-plus-one",
+            "before": "if (!/^\\d+$/.test(intent) || Number(intent) < 1 || Number(intent) > WA_MAX_INTENT_ID) {",
+            "after": "if (!/^\\d+$/.test(intent) || Number(intent) < 2 || Number(intent) > WA_MAX_INTENT_ID) {",
+            "line_text": "  if (!/^\\d+$/.test(intent) || Number(intent) < 1 || Number(intent) > WA_MAX_INTENT_ID) {",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Intent ID 1 is valid; new test checks 1 and the max are accepted, 0 and max+1 rejected"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 350,
+            "col": 54,
+            "operator": "const-plus-one",
+            "before": "const fixed = { pension: 0, medical: 0, vacation: 0, holiday: 0, training: 0 };",
+            "after": "const fixed = { pension: 0, medical: 0, vacation: 1, holiday: 0, training: 0 };",
+            "line_text": "    const fixed = { pension: 0, medical: 0, vacation: 0, holiday: 0, training: 0 };",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a fringe type with no plan must report 0.00 in the L&I XML; new test pins vacation/holiday/training to 0"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 352,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "w.fringeCreditsCents.slice(0, plans.length).forEach((c, k) => {",
+            "after": "w.fringeCreditsCents.slice(1, plans.length).forEach((c, k) => {",
+            "line_text": "    w.fringeCreditsCents.slice(0, plans.length).forEach((c, k) => {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 385,
+            "col": 34,
+            "operator": "eq-flip",
+            "before": "const apprentice = r.status === \"RA\";",
+            "after": "const apprentice = r.status !== \"RA\";",
+            "line_text": "      const apprentice = r.status === \"RA\";",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 392,
+            "col": 69,
+            "operator": "lt-to-le",
+            "before": "if (row.doubleTime && ot && r.otRateCents > 0 && r.otRateCents < r.stRateCents * 2) {",
+            "after": "if (row.doubleTime && ot && r.otRateCents > 0 && r.otRateCents <= r.stRateCents * 2) {",
+            "line_text": "      if (row.doubleTime && ot && r.otRateCents > 0 && r.otRateCents < r.stRateCents * 2) {",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "exactly 2x straight rate on a double-time row is correct and must not warn; new test checks 2x silent, 2x-1c warns"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 453,
+            "col": 23,
+            "operator": "and-to-or",
+            "before": "doubletime: ot && row.doubleTime ? r.ot : null,",
+            "after": "doubletime: ot || row.doubleTime ? r.ot : null,",
+            "line_text": "        doubletime: ot && row.doubleTime ? r.ot : null,",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "overtime hours on a non-double-time row must not appear as double time; new test checks both rows and a DT row with no OT"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 590,
+            "col": 50,
+            "operator": "neq-flip",
+            "before": "leaf(\"apprenticeFlg\", String(t.apprentice !== null));",
+            "after": "leaf(\"apprenticeFlg\", String(t.apprentice === null));",
+            "line_text": "        leaf(\"apprenticeFlg\", String(t.apprentice !== null));",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/worker/services/export/waiver-pdf.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/sample-marks.test.ts test/unit/waiver-pdf-font.test.ts test/unit/waiver-pdf-keep.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 857753079,
+        "commit": "69b49fe63",
+        "sites": 138,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/waiver-pdf.ts",
+            "line": 21,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "const BODY_PT = 10;",
+            "after": "const BODY_PT = 11;",
+            "line_text": "const BODY_PT = 10;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/waiver-pdf.ts",
+            "line": 78,
+            "col": 12,
+            "operator": "const-plus-one",
+            "before": "let h = 0;",
+            "after": "let h = 1;",
+            "line_text": "    let h = 0;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/waiver-pdf.ts",
+            "line": 98,
+            "col": 55,
+            "operator": "plus-to-minus",
+            "before": "? [own + run(i + 1), own + height(next), own + firstLines(next)]",
+            "after": "? [own + run(i + 1), own + height(next), own - firstLines(next)]",
+            "line_text": "          ? [own + run(i + 1), own + height(next), own + firstLines(next)]",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/waiver-pdf.ts",
+            "line": 100,
+            "col": 19,
+            "operator": "plus-to-minus",
+            "before": "? [own + height(next), own + firstLines(next)]",
+            "after": "? [own - height(next), own + firstLines(next)]",
+            "line_text": "            ? [own + height(next), own + firstLines(next)]",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "heading followed by a signature reserved own - signature height; new keepHeights test for heading+signature"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/waiver-pdf.ts",
+            "line": 156,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "const SIG_STEP = 24;",
+            "after": "const SIG_STEP = 25;",
+            "line_text": "  const SIG_STEP = 24;",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "SIG_STEP was only the reserve, the print advance was literal 16+8, so the mutant drifted silently; refactored print to use SIG_STEP/SIG_RISE and added a test that signature lines print 24 pt apart"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/waiver-pdf.ts",
+            "line": 166,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "if (b.type === \"signature\") return SIG_STEP + 2;",
+            "after": "if (b.type !== \"signature\") return SIG_STEP + 2;",
+            "line_text": "    if (b.type === \"signature\") return SIG_STEP + 2;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "firstLines for a signature: new test keeps a heading with the first line of a 30-line signature block at every padding"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/waiver-pdf.ts",
+            "line": 216,
+            "col": 24,
+            "operator": "minus-to-plus",
+            "before": "p.line(M, fy - 8, W - M, fy - 8, 0.3);",
+            "after": "p.line(M, fy - 8, W + M, fy - 8, 0.3);",
+            "line_text": "    p.line(M, fy - 8, W - M, fy - 8, 0.3);",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "footer rule ran off the page; new test pins the rule to M..W-M on every page"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/waiver-pdf.ts",
+            "line": 221,
+            "col": 24,
+            "operator": "minus-to-plus",
+            "before": "p.text(W - M, H - M - 30, `${i + 1}/${pdf.pages.length}`, { size: 7, align: \"right\" });",
+            "after": "p.text(W - M, H - M + 30, `${i + 1}/${pdf.pages.length}`, { size: 7, align: \"right\" });",
+            "line_text": "    p.text(W - M, H - M - 30, `${i + 1}/${pdf.pages.length}`, { size: 7, align: \"right\" });",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "page number left the footer band; new test pins it to y=708 on every page"
+          }
+        ]
+      }
+    ],
+    "real_defects": []
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5773a685-4933-5eee-9e9c-95ae5a69bb94",
+    "transcripts": 1,
+    "first": "2026-12-06T00:14:22Z",
+    "last": "2026-12-06T00:20:09Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 36,
+        "input": 70,
+        "output": 14873,
+        "thinking": 3914,
+        "cache_read": 2653356,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66659,
+        "api_equivalent_usd": 1.3617,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 36,
+      "input": 70,
+      "output": 14873,
+      "thinking": 3914,
+      "cache_read": 2653356,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66659,
+      "api_equivalent_usd": 1.3617,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 36
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.8,
+      "active_minutes": 5.8,
+      "model_minutes": 3.12,
+      "tool_minutes": 2.67,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "seeding, triaging and writing 9 tests across two legal-form modules, senior engineer estimate",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 220.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
