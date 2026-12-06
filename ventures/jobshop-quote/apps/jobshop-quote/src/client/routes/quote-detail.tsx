@@ -16,7 +16,9 @@ import { cycleText, falloutBpsFromText, setupText } from "@shared/costing";
 import { formatPerThousand, formatUnitPrice } from "@shared/currency";
 import type { CreatedCustomerLinkDto, CustomerLinksDto } from "@shared/customer-link";
 import { drawingSizesForPart } from "@shared/drawing-sizes";
+import { flatBlankMeasures } from "@shared/geometry";
 import { lineMaterialNotes } from "@shared/material-bar-setup";
+import { sheetStockOf } from "@shared/nest";
 import {
   CLOCKED_GAP_TEXT,
   type ClockedAverage,
@@ -47,6 +49,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { QuoteFollowUpCard } from "../components/follow-up";
+import { NestDrawing } from "../components/nest-drawing";
 import { RevisionChanges, revisionChangesKey } from "../components/revision-changes";
 import { ToleranceCheck } from "../components/tolerance-check";
 import {
@@ -622,6 +625,19 @@ function LineEditor({
                     }
                   />
                 </Field>
+              )}
+              {material?.pricingBasis === "per_stock" && inputs.material && (
+                <div className="basis-full">
+                  <NestDrawing
+                    flat={rfqPart.data?.geometry ? flatBlankMeasures(rfqPart.data.geometry) : null}
+                    stock={sheetStockOf(material)}
+                    partsPerStock={inputs.material.partsPerStock}
+                    onUse={(partsPerStock) =>
+                      inputs.material &&
+                      setInputs({ ...inputs, material: { ...inputs.material, partsPerStock } })
+                    }
+                  />
+                </div>
               )}
               {(material?.pricingBasis === "per_lb" || material?.pricingBasis === "per_ft") && (
                 <Field
