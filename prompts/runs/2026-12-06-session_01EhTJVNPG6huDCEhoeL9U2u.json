@@ -29,7 +29,12 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "changed-ventures red on PR #21834: platform/ci/test_inherited_keys.py flagged two unguarded label lookups in ventures/cmmc/.../fod-log.ts that came from main (#21782), not from this PR",
+      "fix": "Fixed forward in this PR with Object.hasOwn guards"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
