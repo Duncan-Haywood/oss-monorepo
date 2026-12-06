@@ -10,7 +10,16 @@ const html = fs.readFileSync(new URL("./e-rechnung-bankverbindung.html", import.
 const rows = await bankverbindungTable();
 const official = rows[0].official !== null;
 const shown = pageRows(rows);
-const strip = (s) => s.replace(/<[^>]+>/g, "");
+// Text of a table cell, tags removed. Repeated until nothing changes so a tag split by another
+// ("<<a>b>") cannot survive one pass (CodeQL js/incomplete-multi-character-sanitization).
+const strip = (s) => {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/<[^>]*>/g, "");
+  } while (s !== prev);
+  return s;
+};
 
 /** label -> [official cell, built-in cell] as the page shows them, links stripped. */
 function tr(label) {
