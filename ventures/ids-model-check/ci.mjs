@@ -667,7 +667,7 @@ export function stepSummary(runs, { maxFailures = 5, failOnUnchecked = false, fa
     for (const a of list) for (const w of a.warnings) out.push(`- **${mdCell(a.name)}**: ${mdCell(w)}`);
     out.push("", "</details>");
   }
-  out.push("", "Checked by [ids-model-check](https://marisstella.app/ids-model-check/) (MIT). Results are a check against the IDS as written, not a sign-off of the model.");
+  out.push("", "Checked by [ids-model-check](https://marisstella.app/ids-model-check/). Results are a check against the IDS as written, not a sign-off of the model.");
   return out.join("\n") + "\n";
 }
 

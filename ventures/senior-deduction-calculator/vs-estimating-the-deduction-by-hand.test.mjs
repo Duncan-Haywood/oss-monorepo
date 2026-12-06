@@ -54,3 +54,17 @@ test('names the correct MFS treatment, not the auto-loan sibling\'s', () => {
   assert.match(html, /MFS.*eligible|MFS is eligible/i);
   assert.match(html, /excludes MFS entirely/);
 });
+
+// Quality audit 2026-12-06 (portfolio/quality/audits/2026-12-06-senior-deduction-calculator.json): the page said the two-spouse
+// amount "is not simply double" a one-spouse estimate and that a one-pot estimate reaches $0 at the same MAGI. Under the
+// per-person rule it is exactly double, and one $12,000 pot less 6% of the excess reaches $0 at $350,000.
+import { computeSeniorDeduction } from './calc.mjs';
+test('two qualifying spouses get exactly double one spouse, as the page now says', () => {
+  for (const magi of [150000, 160000, 200000, 249000, 250000]) {
+    const one = computeSeniorDeduction({ filingStatus: 'joint', magi, selfQualifies: true, spouseQualifies: false }).deduction;
+    const two = computeSeniorDeduction({ filingStatus: 'joint', magi, selfQualifies: true, spouseQualifies: true }).deduction;
+    assert.equal(two, 2 * one);
+  }
+  assert.doesNotMatch(html, /not simply double/);
+  assert.doesNotMatch(html, /same MAGI either way/);
+});
