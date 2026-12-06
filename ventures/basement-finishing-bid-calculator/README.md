@@ -6,7 +6,7 @@ paint and a drop ceiling versus framed-finish versus legal living,
 carpet versus LVP, then a bath, egress windows, HVAC, and a permit
 — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/basement-finishing-bid-calculator/
+**Live tool:** https://marisstella.app/basement-finishing-bid-calculator/
 
 **After using this, you can now** send a walk-away basement-finish
 price that sees the scope and the extras, **which used to take**
@@ -124,7 +124,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

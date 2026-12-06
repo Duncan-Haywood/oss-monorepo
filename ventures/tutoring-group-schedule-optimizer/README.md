@@ -2,7 +2,7 @@
 
 A free browser tool for tutoring centres, test-prep, music, swim and language schools that teach in small weekly groups: **list the sessions you could run (capacity, minimum group, cost) and your students (what each pays, every slot they can attend) and get the most profitable timetable.** It says which slots to run, who sits where, who cannot be placed and why, and what flipping each slot is worth. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tutoring-group-schedule-optimizer/
+**Live tool:** https://marisstella.app/tutoring-group-schedule-optimizer/
 
 After using this, you can **decide which group sessions to run from your students' real availability** instead of opening everything and hoping groups fill, or dropping a slot that one moved student would have made viable. For one-to-one lessons see [tutor-weekly-schedule-optimizer](../tutor-weekly-schedule-optimizer/).
 
@@ -17,7 +17,7 @@ After using this, you can **decide which group sessions to run from your student
 
 ## Verification
 
-`node --test` compares the exact path against an exhaustive oracle (every student in every slot or nowhere) on 60 random instances, checks that reported plans are valid seatings that sum to the reported profit, and keeps local search within 2% of the exact answer on 12-slot instances. Not tested against a real centre's timetable.
+`node --test` compares the exact path against an exhaustive oracle (every student in every slot or nowhere) on 60 random instances, checks that reported plans are valid seatings that sum to the reported profit, and keeps local search within 2% of the exact answer on 12-slot instances. `search-pinned.test.mjs` pins the faster solver (typed-array flow, a profit bound that skips slot sets which cannot win, one seating for the baseline) to inline copies of the code it replaced: same seatings, same chosen plan. A 30-slot, 250-student timetable takes about 0.6 s, down from 40 s (`docs/history/ci-perf-2026-11-19-tutoring-schedule-bound.md`). Not tested against a real centre's timetable.
 
 ## Limits
 
@@ -29,4 +29,4 @@ Open `index.html`, or `node --test`. No build step, no dependencies, no network 
 
 ## No warranty
 
-Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. MIT licensed.
+Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. FSL-1.1-MIT licensed.

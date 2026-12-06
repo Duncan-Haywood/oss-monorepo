@@ -2,7 +2,7 @@
 
 **Does the site at this URL actually govern its own `robots.txt`?**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/subpath-robots-check/
+**Live tool:** https://marisstella.app/subpath-robots-check/
 
 A crawler fetches `robots.txt` from exactly one place — the origin root
 (`scheme://host:port/robots.txt`, [RFC 9309][rfc] §2.3). A site published
@@ -112,6 +112,6 @@ set.
 
 ## Licence
 
-MIT — see `LICENSE`. Free to use, with no paid tier and no feature gates.
+FSL-1.1-MIT — see `LICENSE`. Free to use, with no paid tier and no feature gates.
 [Sponsorship](https://github.com/sponsors/Duncan-Haywood) is optional and
 never changes what the tool does.

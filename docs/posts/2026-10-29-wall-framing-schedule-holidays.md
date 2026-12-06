@@ -4,6 +4,7 @@ seo_title: "Home build schedule that skips holidays and rain days"
 date: 2026-10-29
 description: "The wall-framing-takeoff schedule now skips the holidays and weather days you list, so finish dates match the calendar."
 tags: [wall-framing-takeoff, construction, schedule]
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 # Build schedules that skip your holidays

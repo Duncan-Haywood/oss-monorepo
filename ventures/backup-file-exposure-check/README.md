@@ -6,7 +6,7 @@ well-known backup filenames (`backup.zip`, `backup.tar.gz`, `backup.sql`, `backu
 verified against a real archive's magic bytes or a real SQL dump's line shape, not just an HTTP
 status.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/backup-file-exposure-check/
+**Live tool:** https://marisstella.app/backup-file-exposure-check/
 
 **This tool never extracts a matched archive's contents, and it never quotes a SQL dump's row-data
 statements — only schema statements (table/column structure) are ever shown.** A backup file's
@@ -108,7 +108,7 @@ run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional and never changes what
 the tool does.
 

@@ -5,7 +5,7 @@ A free browser tool for small-business owners offered a merchant cash advance or
 to that cost, how the same payback behaves over a different term, and how it compares with a bank loan.**
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/merchant-cash-advance-true-cost-calculator/
+**Live tool:** https://marisstella.app/merchant-cash-advance-true-cost-calculator/
 
 After using this, you can now **turn a factor rate or a factoring fee into a comparable yearly cost before you
 sign**, which used to take a spreadsheet and an IRR function most owners do not have.
@@ -43,5 +43,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

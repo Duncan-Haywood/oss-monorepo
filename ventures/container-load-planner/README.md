@@ -9,7 +9,7 @@ the whole load needs, a to-scale top and side view and a loading list. A "what i
 I swap" table runs the same cargo through every standard size, loose and on
 pallets. Metric or imperial. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/container-load-planner/
+**Live tool:** https://marisstella.app/container-load-planner/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -58,7 +58,7 @@ loads checked for overlap, bounds, weight, rotation, support and stacking.
 **Privacy.** Everything runs in your browser; your figures are never uploaded.
 Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.
 
 ## Host your own copy
 

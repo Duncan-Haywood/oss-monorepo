@@ -4,7 +4,7 @@ A free browser tool: **type a severance offer and your situation and see whether
 range, what you take home as a lump sum now, a lump sum in January or salary continuation, the COBRA gap, the
 unemployment benefits at risk, your runway, and a list of what to ask for.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/severance-package-calculator/
+**Live tool:** https://marisstella.app/severance-package-calculator/
 
 After using this, you can **counter a severance offer with numbers and a short list of specific asks** before the
 signing deadline, instead of deciding in one meeting from a number on a page.
@@ -42,5 +42,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

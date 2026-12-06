@@ -5,7 +5,7 @@ your accounts (price, visits per month, minutes on site, drive minutes, material
 is worth to you, and get every account ranked by what it earns per route hour, with a keep, reprice or drop
 recommendation that allows for customers who cancel when the price rises.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/route-account-pruner/
+**Live tool:** https://marisstella.app/route-account-pruner/
 
 After using this, you can now **see which accounts are not worth the drive, what price would fix each, and how
 much of your week is spent driving**, which used to take a spreadsheet and a guess.
@@ -30,10 +30,15 @@ Stop order and route density are not modelled, nor contracts, referrals, seasona
 cancellation response is an assumption the user types; it is not measured from data. Arithmetic on supplied numbers,
 not advice.
 
+Known gaps (quality audit, [2026-11-23](../../portfolio/quality/audits/2026-11-23-route-account-pruner.json)):
+crew size and paid labour are folded into the one hour value, so a two-person crew is under-costed unless the hour
+value is raised by hand; at the default cancellation response most recommended raises sit at the largest-increase
+limit (the page marks them "your limit"); and the expected gain assumes freed hours are refilled.
+
 ## Run
 
 Open `index.html`, or `node --test` to run the tests. No build step, no dependencies, no network calls.
 
 ## No warranty
 
-Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. MIT licensed.
+Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. FSL-1.1-MIT licensed.

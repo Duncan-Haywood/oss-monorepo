@@ -1,45 +1,117 @@
 {
-  "generated": "2026-10-20",
+  "generated": "2026-11-26",
   "shots": [
+    {
+      "slug": "wall-framing-takeoff",
+      "file": "wall-framing-takeoff.webp",
+      "caption": "Draws every stud, header and cripple, then prices the lumber order",
+      "hero": "wall-framing-takeoff-hero.webp",
+      "heroWide": "wall-framing-takeoff-hero-1200.webp"
+    },
+    {
+      "slug": "pay-application-generator",
+      "file": "pay-application-generator.webp",
+      "caption": "Rolls a schedule of values into a G702-style pay application, retainage and all",
+      "hero": "pay-application-generator-hero.webp",
+      "heroWide": "pay-application-generator-hero-1200.webp"
+    },
+    {
+      "slug": "einvoice-preflight",
+      "file": "einvoice-preflight.webp",
+      "caption": "Checks an e-invoice against the EN 16931 rules and names the fix for each failure",
+      "hero": "einvoice-preflight-hero.webp",
+      "heroWide": "einvoice-preflight-hero-1200.webp"
+    },
+    {
+      "slug": "cnc-machining-quote-calculator",
+      "file": "cnc-machining-quote-calculator.webp",
+      "caption": "Costs a machined part from your own rates, then prices it at every lot size",
+      "hero": "cnc-machining-quote-calculator-hero.webp",
+      "heroWide": "cnc-machining-quote-calculator-hero-1200.webp"
+    },
+    {
+      "slug": "dxf-nesting",
+      "file": "dxf-nesting.webp",
+      "caption": "Nests DXF parts on sheets, holes filled, with cut length and pierces",
+      "hero": "dxf-nesting-hero.webp",
+      "heroWide": "dxf-nesting-hero-1200.webp"
+    },
     {
       "slug": "container-load-planner",
       "file": "container-load-planner.webp",
-      "caption": "Packs cartons and pallets into containers, drawn to scale"
+      "caption": "Packs cartons and pallets into containers, drawn to scale",
+      "hero": "container-load-planner-hero.webp",
+      "heroWide": "container-load-planner-hero-1200.webp"
     },
     {
       "slug": "band-tour-profit-planner",
       "file": "band-tour-profit-planner.webp",
-      "caption": "Shows which tour dates lose money before you book the van"
+      "caption": "Shows which tour dates lose money before you book the van",
+      "hero": "band-tour-profit-planner-hero.webp",
+      "heroWide": "band-tour-profit-planner-hero-1200.webp"
     },
     {
       "slug": "league-schedule-generator",
       "file": "league-schedule-generator.webp",
-      "caption": "Builds a fair round-robin league schedule in a minute"
+      "caption": "Builds a fair round-robin league schedule in a minute",
+      "hero": "league-schedule-generator-hero.webp",
+      "heroWide": "league-schedule-generator-hero-1200.webp"
     },
     {
       "slug": "event-seating-chart-optimizer",
       "file": "event-seating-chart-optimizer.webp",
-      "caption": "Seats every guest with the most wishes met"
+      "caption": "Seats every guest with the most wishes met",
+      "hero": "event-seating-chart-optimizer-hero.webp",
+      "heroWide": "event-seating-chart-optimizer-hero-1200.webp"
     },
     {
       "slug": "invoice-maker",
       "file": "invoice-maker.webp",
-      "caption": "Makes invoices and ages what is still owed"
+      "caption": "Makes invoices and ages what is still owed",
+      "hero": "invoice-maker-hero.webp",
+      "heroWide": "invoice-maker-hero-1200.webp"
     },
     {
       "slug": "ebay-fee-calculator",
       "file": "ebay-fee-calculator.webp",
-      "caption": "Says what an eBay sale really leaves after fees"
+      "caption": "Says what an eBay sale really leaves after fees",
+      "hero": "ebay-fee-calculator-hero.webp",
+      "heroWide": "ebay-fee-calculator-hero-1200.webp"
     },
     {
       "slug": "incident-postmortem-timeline",
       "file": "incident-postmortem-timeline.webp",
-      "caption": "Measures detect-to-resolve times and drafts a blameless postmortem"
+      "caption": "Measures detect-to-resolve times and drafts a blameless postmortem",
+      "hero": "incident-postmortem-timeline-hero.webp",
+      "heroWide": "incident-postmortem-timeline-hero-1200.webp"
     },
     {
       "slug": "greenhouse-bench-planner",
       "file": "greenhouse-bench-planner.webp",
-      "caption": "Plans sowing weeks against greenhouse bench space"
+      "caption": "Plans sowing weeks against greenhouse bench space",
+      "hero": "greenhouse-bench-planner-hero.webp",
+      "heroWide": "greenhouse-bench-planner-hero-1200.webp"
+    },
+    {
+      "slug": "ai-bookkeeper",
+      "file": "ai-bookkeeper.webp",
+      "caption": "Files a bank export into double-entry books, then reports profit and loss by month",
+      "hero": "ai-bookkeeper-hero.webp",
+      "heroWide": "ai-bookkeeper-hero-1200.webp"
+    },
+    {
+      "slug": "sales-agent",
+      "file": "sales-agent.webp",
+      "caption": "Reads sales replies, sorts them and drafts the answers for you to approve",
+      "hero": "sales-agent-hero.webp",
+      "heroWide": "sales-agent-hero-1200.webp"
+    },
+    {
+      "slug": "clothing-design-studio",
+      "file": "clothing-design-studio.webp",
+      "caption": "Designs a garment from plain words, then costs it and writes the tech pack",
+      "hero": "clothing-design-studio-hero.webp",
+      "heroWide": "clothing-design-studio-hero-1200.webp"
     }
   ],
   "reel": {

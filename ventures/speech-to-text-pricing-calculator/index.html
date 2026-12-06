@@ -41,6 +41,7 @@
     input[type=number] { width: 7em; padding: 6px; border: 1px solid #a8b3c1; border-radius: 6px; }
     .row { display: flex; gap: 18px; flex-wrap: wrap; }
   </style>
+<style>/* mobile-overflow-guard */table{position:relative;display:block;max-width:100%;overflow-x:auto}</style>
 </head>
 
 <body>
@@ -115,7 +116,7 @@ node cli.mjs compare --hours 500 --prices prices.json --json</pre>
     <p>Everything runs in your browser. What you enter is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>compare_run</code>, <code>example_loaded</code>) are counted only in local storage and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related checks on the same repo: <a href="../llm-api-pricing-calculator/">LLM API Pricing Calculator</a>, <a href="../vector-db-cost-calculator/">Vector DB Cost Calculator</a>, <a href="../video-hosting-pricing-calculator/">Video Hosting Pricing Calculator</a>, <a href="../object-storage-pricing-calculator/">Object Storage Pricing Calculator</a>, <a href="../uptime-monitoring-pricing-calculator/">Uptime Monitoring Pricing Calculator</a>, <a href="../log-management-pricing-calculator/">Log Management Pricing Calculator</a>.</p>
-    <p class="support">Free and open source. If this saved you some digging, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this saved you some digging, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -160,7 +161,7 @@ node cli.mjs compare --hours 500 --prices prices.json --json</pre>
       $("#estimate").textContent = `${PRICES_AS_OF}. Volume grows from ${hours.toLocaleString("en-US")} to ${proj.endHours.toLocaleString("en-US")} hours per month over 12 months. Your numbers and editable prices; not a quote.`;
       $("#report-card").hidden = false;
       record("compare_run");
-      $("#report-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("#report-card").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
     $("#calc").addEventListener("click", render);
 

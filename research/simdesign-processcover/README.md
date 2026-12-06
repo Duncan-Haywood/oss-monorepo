@@ -2,7 +2,7 @@
 
 Sixth project of the simulation-first design track (`PROJECTS.md`, track 5), following the last "next step" of [`simdesign-dfm`](../simdesign-dfm): score which parts each added process can make, and feed that into [`selfrep-nextmachine`](../selfrep-nextmachine)'s machine choice. Produced with AI assistance (Claude). Everything here is stylised: the rule values and material properties are the **assumed** round numbers of `simdesign-dfm`, the part family is a random sample, and machine prices are the **assumed placeholders** of `selfrep-nextmachine`. Simulated result only; no part was made.
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/research/simdesign-processcover/
+**Live page:** https://marisstella.app/research/simdesign-processcover/
 
 **Builds on.** `research/simdesign-dfm` (geometric rules for FDM, CNC routing, laser cutting and sand casting, re-implemented here in vectorised NumPy, not imported, so the project stays self-contained; values copied from its `dfm.py`), `research/selfrep-nextmachine` (its `exhaustive` and `greedy` functions are imported unchanged), and the cantilever model of `simdesign-bracket` (80 mm arm, 4 mm tip limit). The cantilever-beam formulas are textbook Euler–Bernoulli beam theory. This project builds on none of the CU Boulder groups in `prompt.md` and claims no connection to them.
 
@@ -33,6 +33,8 @@ python experiments/run.py          # writes experiments/results.txt (a few secon
 - FDM's geometric rules are the loosest by construction (they equal the shared guards), so the geometry-only null result partly restates that modelling choice.
 - Machine choice is shown for one seed and three machines; greedy-vs-exhaustive gaps of 1–2 points are not tested for significance.
 - Simulated results only; nothing was checked against a real print, cut or casting.
+
+- Prior work is not cited: attribute screening for process selection (Ashby; Swift and Booker) and budgeted maximum coverage (Khuller, Moss and Naor, 1999), whose plain cost-ratio greedy is known to fall short, which is what the budget 600 to 800 result shows (quality audit round 84, [`2026-11-19-simdesign-processcover.json`](../../portfolio/quality/audits/2026-11-19-simdesign-processcover.json)).
 
 ## Next steps
 Weight parts by mass or value so a cheap plastic part does not count as much as a metal one; draw parts from the real part lists of `selfrep-closure` instead of random features; give each machine its own bill of materials (the `selfrep-nextmachine` next step) so machines are themselves covered parts; replace assumed rules with a named shop's capability sheet.

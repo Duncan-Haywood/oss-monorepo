@@ -5,7 +5,7 @@ your income and a private refinance offer, and see the total paid under Public S
 the balance forgiven, the income at which refinancing starts to win, and what leaving public service early
 costs.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/pslf-vs-refinance-calculator/
+**Live tool:** https://marisstella.app/pslf-vs-refinance-calculator/
 
 After using this, you can now **see in dollars whether a refinance offer beats staying federal for PSLF**,
 which used to take a spreadsheet with an income-driven payment schedule, a forgiveness date and a
@@ -43,5 +43,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

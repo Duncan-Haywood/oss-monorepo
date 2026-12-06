@@ -5,7 +5,7 @@ A free tool that scans Dockerfiles for build-time secret exposure: `ENV` or
 handful of well-known credential files (`.env`, `id_rsa`, `.npmrc`,
 `.aws/credentials`, ...) into the build context.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/docker-build-secrets-check/
+**Live tool:** https://marisstella.app/docker-build-secrets-check/
 
 **What it is not:** a security audit, a compliance attestation, a value
 scanner, or a guarantee that your build has no secret exposure. It is a
@@ -34,7 +34,7 @@ instruction deletes the file it came from.
 - **arg-literal** -- an `ARG` instruction whose name looks like a secret and
   carries a literal default value in the Dockerfile itself.
 - **arg-declared** -- an `ARG` instruction whose name looks like a secret
-  with no default value. Advisory only: nothing is committed to the
+  with no default value, or an empty one (`ARG TOKEN=`). Advisory only: nothing is committed to the
   Dockerfile, but the instruction invites a `--build-arg` secret that
   BuildKit still records for the build unless mounted as a build secret.
 - **sensitive-copy** -- a `COPY` or `ADD` instruction naming a well-known
@@ -106,6 +106,19 @@ node --test page.test.mjs
 check.py` and asserts the browser port produces byte-identical findings on
 the same fixture, so the CLI and the page can never silently disagree about
 what an instruction means.
+
+## Known gaps
+
+From the 2026-12-05 quality audit
+([`portfolio/quality/audits/2026-12-05-docker-build-secrets-check.json`](../../portfolio/quality/audits/2026-12-05-docker-build-secrets-check.json)):
+
+- `COPY .` / `ADD .` is not checked against a `.dockerignore`, so a context that
+  sends `.env` or `.git` into a layer passes silently.
+- Names ending in `KEY` without `API`, `ACCESS`, `PRIVATE` etc. (`STRIPE_KEY`) are
+  not treated as secret-looking.
+- Builder stages discarded by a later `FROM` are reported as if their `ENV` reached
+  the shipped image; `*.pem` (and a remote `ADD` URL ending `.pem`) is flagged even
+  for public certificates.
 
 ## Status
 

@@ -2,7 +2,7 @@
 
 A free browser tool for vineyard owners: **type what a buyer pays per ton and what it costs you to make and sell wine, and see what the same acres net each way.** It shows the yearly net of selling the fruit and of bottling it, the sell-through, direct bottle price, grape price and acreage at which the two tie, and how the answer moves with sell-through, direct sales, grape price and yield. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/grape-grower-sell-vs-bottle-calculator/
+**Live tool:** https://marisstella.app/grape-grower-sell-vs-bottle-calculator/
 
 After using this, you can **decide whether to sign the fruit contract or keep the crop**, from your own numbers instead of from the price of a bottle on a shelf.
 
@@ -36,6 +36,6 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
 

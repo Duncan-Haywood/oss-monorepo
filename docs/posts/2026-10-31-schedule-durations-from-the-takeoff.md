@@ -4,6 +4,7 @@ seo_title: "Construction schedule duration = quantity / production rate"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The wall-framing takeoff can now size schedule activities from its own counts: days = quantity divided by a production rate you type."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

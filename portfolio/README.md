@@ -6,7 +6,12 @@ cost, what usage it gets, and how it reaches people. Nothing here is a product
 itself; the tools are at
 **[marisstella.app](https://marisstella.app/)**.
 
-Start with [`DIRECTION.md`](DIRECTION.md), the strategy reference (long: read
+What to build next is set by the ranked paid bets in
+`bets.md` in [`monetization/`](monetization/): paid suites for
+small and medium businesses, built in a private repository. Only Grant
+Autopilot is live as a paid product; the others are in development.
+
+For the rest, start with [`DIRECTION.md`](DIRECTION.md), the strategy reference (long: read
 the sections your task touches; [`prompts/goals.md`](../prompts/goals.md) wins
 where they differ).
 

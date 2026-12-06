@@ -5,7 +5,7 @@ consultants): **estimate a range for a 2026 cash balance plan contribution by ag
 profit sharing, and see the tax it could save, what employee contributions cost, and a multi-year
 projection.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cash-balance-plan-calculator/
+**Live tool:** https://marisstella.app/cash-balance-plan-calculator/
 
 After using this, you can now **walk into an actuary conversation knowing roughly how much you could deduct
 and what it costs for staff**, which used to take a sales call.
@@ -45,5 +45,5 @@ only in local storage, can be switched off on the page, and honour Do Not Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -7,7 +7,15 @@ import { readApp, titleOf, descriptionOf, MAX_FILES } from './catalog.mjs';
 import { build, loadTemplates } from './build.mjs';
 import { composeRepo } from './compose.mjs';
 
-const tmp = () => fs.mkdtemp(path.join(os.tmpdir(), 'deploy-'));
+// Every directory made here is removed after the file: the built catalogues
+// are about 110 MB, and until 2026-11-18 every run left them in the temp dir.
+const made = [];
+const tmp = async () => {
+  const d = await fs.mkdtemp(path.join(os.tmpdir(), 'deploy-'));
+  made.push(d);
+  return d;
+};
+after(() => Promise.all(made.map((d) => fs.rm(d, { recursive: true, force: true }))));
 
 test('titleOf / descriptionOf read the page head', () => {
   const html = '<title> A  B </title><meta name="description" content="does a thing">';
@@ -27,6 +35,17 @@ test('readApp skips root-absolute assets, oversize trees and no-index dirs', asy
   const e = await tmp();
   await fs.writeFile(path.join(e, 'a.css'), 'a{}');
   assert.match((await readApp(e)).skip, /index/);
+});
+
+test('readApp takes exactly MAX_FILES files and skips one more (audit 2026-11-07: this boundary was untested)', async () => {
+  const d = await tmp();
+  await fs.writeFile(path.join(d, 'index.html'), '<p>x</p>');
+  for (let i = 1; i < MAX_FILES; i++) await fs.writeFile(path.join(d, `f${i}.css`), 'a{}');
+  const at = await readApp(d);
+  assert.equal(at.skip, undefined, `${MAX_FILES} files must be deployable`);
+  assert.equal(Object.keys(at.files).length, MAX_FILES);
+  await fs.writeFile(path.join(d, 'one-more.css'), 'a{}');
+  assert.equal((await readApp(d)).skip, `${MAX_FILES + 1} files (limit ${MAX_FILES})`);
 });
 
 test('readApp leaves test files and tests/ out of the published copy', async () => {
@@ -52,9 +71,23 @@ test('a real build writes the page, a catalogue and one json per app', async () 
   // The page used to have no link back to the rest of the site at all.
   const page = await fs.readFile(path.join(out, 'index.html'), 'utf8');
   assert.match(page, /class="pfs-brand" href="\.\.\/" data-pf-to="hub"/);
-  assert.match(page, /data-pfs-nav="deploy" href="\.\.\/deploy\/" aria-current="page"/);
+  assert.match(page, /data-pfs-head/, "the site header is on the page");
+  assert.doesNotMatch(page, /data-pfs-nav="deploy"/, "Self-host left the top navigation on 2026-11-25");
   // Its own search box keeps its id; the header's is a different one.
   assert.equal(page.match(/id="q"/g).length, 1);
+}, { timeout: 120000 });
+
+test('the CLI the pages workflow runs builds into --out and says how many apps', async () => {
+  // priv-portfolio-pages.yml runs `node platform/deploy/build.mjs --out=...`; the
+  // entry block was untested (red team 2026-11-18: an off-by-one in the
+  // --out= slice and a flipped main-module check both passed every test).
+  const { execFileSync } = await import('node:child_process');
+  const out = path.join(await tmp(), 'deploy');
+  const stdout = execFileSync(process.execPath, [path.join(import.meta.dirname, 'build.mjs'), `--out=${out}`], { encoding: 'utf8' });
+  assert.match(stdout, /^deploy page: \d+ deployable apps, \d+ skipped -> /);
+  assert.ok(stdout.trim().endsWith(`-> ${out}`), stdout);
+  const catalog = JSON.parse(await fs.readFile(path.join(out, 'catalog.json'), 'utf8'));
+  assert.equal(catalog.length, Number(stdout.match(/(\d+) deployable/)[1]));
 }, { timeout: 120000 });
 
 test('every built app composes into a repo for every provider', async () => {
@@ -109,6 +142,9 @@ test('the cloudflare workflow pins wrangler and reads only its two secrets', asy
   assert.match(y, /secrets\.CLOUDFLARE_API_TOKEN/);
   assert.match(y, /secrets\.CLOUDFLARE_ACCOUNT_ID/);
   assert.doesNotMatch(y, /secrets\.(?!CLOUDFLARE_)\w+/);
+  // Audit 2026-11-07: `|| true` hid every project-create failure, not only "already exists".
+  assert.doesNotMatch(y, /\|\|\s*true/);
+  assert.match(y, /grep -qi 'already exists' \|\| exit 1/);
 });
 
 test('the workflows never echo a secret and hold no credentials of our own', async () => {
@@ -133,26 +169,15 @@ test('server ventures get servers/<slug>.json whose blueprint matches the repo l
     const serverFiles = JSON.parse(await fs.readFile(path.join(out, 'servers', `${slug}.json`), 'utf8'));
     const repo = composeRepo({ slug, title: slug, provider: 'render', serverFiles, templates });
     assert.match(repo['render.yaml'], new RegExp(`ventures/${slug}`), `${slug}: render.yaml must point at its own directory`);
-    // A server venture is anything with a Dockerfile + render.yaml: a node
-    // server.mjs or a static nginx image (28 calculators, 2026-11-03). What it
-    // must ship is its Dockerfile and every file that Dockerfile copies.
-    assert.ok(repo[`ventures/${slug}/Dockerfile`], slug);
+    assert.ok(repo[`ventures/${slug}/Dockerfile`] && repo[`ventures/${slug}/server.mjs`], slug);
     assert.ok(!Object.keys(repo).some((k) => /\.test\.m?js$/.test(k)), `${slug}: no test files`);
     const bundle = composeRepo({ slug, title: slug, provider: 'docker', serverFiles, templates });
     assert.ok(bundle['compose.yaml'] && bundle['setup.sh'] && bundle['.env.example'], `${slug}: docker bundle`);
-    assert.ok(bundle['app/Dockerfile'], `${slug}: docker bundle has the app`);
+    assert.ok(bundle['app/Dockerfile'] && bundle['app/server.mjs'], `${slug}: docker bundle has the app`);
     const fly = composeRepo({ slug, title: slug, provider: 'fly', serverFiles, templates });
-    assert.ok(fly['fly.toml'] && fly['app/Dockerfile'], `${slug}: fly bundle`);
-    // every file a COPY names (to any destination, every COPY line) must be in
-    // the repo and in each bundle
-    const copies = [...serverFiles.Dockerfile.text.matchAll(/^COPY\s+(?!--from)(.+)$/gm)]
-      .flatMap((m) => m[1].trim().split(/\s+/).filter((x) => !x.startsWith('--')).slice(0, -1));
-    for (const f of copies.filter((x) => !x.includes('*') && x !== '.' && x !== './')) {
-      const rel = f.replace(/^\.\//, '').replace(/\/$/, '');
-      const has = (files, prefix) => Object.keys(files).some((k) => k === prefix + rel || k.startsWith(`${prefix}${rel}/`));
-      assert.ok(has(repo, `ventures/${slug}/`), `${slug}: Dockerfile copies ${f}`);
-      assert.ok(has(bundle, 'app/'), `${slug}: docker bundle has ${f}`);
-    }
-    if (/^CMD .*server\.mjs/m.test(serverFiles.Dockerfile.text)) assert.ok(repo[`ventures/${slug}/server.mjs`], `${slug}: CMD runs server.mjs`);
+    assert.ok(fly['fly.toml'] && fly['app/Dockerfile'] && fly['app/server.mjs'], `${slug}: fly bundle`);
+    // every file the Dockerfile COPYs by name must be in the repo
+    const copy = serverFiles.Dockerfile.text.match(/^COPY\s+(.+?)\s+\.\/\s*$/m)?.[1].split(/\s+/) ?? [];
+    for (const f of copy.filter((x) => !x.includes('*'))) assert.ok(repo[`ventures/${slug}/${f}`], `${slug}: Dockerfile copies ${f}`);
   }
 });

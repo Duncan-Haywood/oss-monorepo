@@ -33,17 +33,26 @@ Read the tables (full output is 50KB+: `--section candidates`, `--section fricti
 print one part). Then make the numbers true before you trust them:
 
 - **Measure what runs could not know.** Run first:
-  `python3 prompts/derive.py fetch && python3 prompts/derive.py build`. It
+  `python3 prompts/derive.py fetch --limit 300 && python3 prompts/derive.py build`. It
   measures `merged`, PR size, red-CI commits and 14-day rework for every
   record that names a PR, upstream ones included, into `prompts/derived/`.
   `measure` reads that, so these facts need no hand edits to records. Commit
-  the regenerated `prompts/derived/` with the review. `fetch` is incremental and
-  stops at ~100s (30 PRs per call), ~5 min in all: run it with
-  `run_in_background` once, not in a loop, then poll `prompts/derived/runs.json`
+  the regenerated `prompts/derived/` with the review. `fetch` is incremental;
+  `--limit 300` takes the newest PRs first (5,000+ backlog), ~5 min: run it with
+  `run_in_background` once, not in a loop (`build` then deepens the clone 21 days and
+  blames each newly closed window: ~8 min the first time, 2026-11-28), then poll `prompts/derived/runs.json`
   mtime (sleep chains and bare Monitor loops are blocked). On a 403 (no GitHub API), skip both and say so in the log.
 - **Count leaked work.** Branches or pull requests a recorded run pushed that
   were not on `main` 24 hours later. Set `merged: false` on their records.
   Then land or close each one, per `land-your-work.md`.
+- **Fix the top time sink.** `python3 prompts/runcost.py sinks` ranks where
+  runs' tool time went (category, slowest helpers, failed and repeated calls).
+  Read a few runs behind the top sink, then ship one fix to the tooling or
+  workflow behind it (a `platform/ci/*` helper, test setup, a slow default),
+  logged in `experiments.md` with the sink's minutes before; the next review
+  compares (`prompts/README.md`, "What the review track may change"). Never
+  shrink or skip a required check to save time. Until records carry runcost
+  v2 timing (`runs_timed` 0), say so and skip.
 
 ## 2. Audit
 

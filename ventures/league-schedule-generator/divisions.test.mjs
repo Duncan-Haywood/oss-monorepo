@@ -1,10 +1,11 @@
+import { dayLabel } from "./calc.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseDivisionBlackouts, applyDivisionBlackouts, parseDivisions, parseDivisionLinks, buildDivisions, applyDivisionRainouts, rainoutOptions, validateDivisions, linkConflicts, divisionsCsv, divisionsText, divisionsIcs, readDivisionsSpec, parseTravel, divisionStats, carryVenueHistory, venueImbalance, suggestFairnessWeight, travelWarnings, encodeDivisionFields, decodeDivisionFields, divisionsStandings, divisionsTieBreakNotes, divisionsPlayoffs, divisionsStandingsText, divisionsStandingsCsv, divisionsWeeklyUpdate, divisionsOverdue, restGaps } from "./divisions.mjs";
+import { parseDivisionBlackouts, applyDivisionBlackouts, parseDivisions, parseDivisionLinks, buildDivisions, applyDivisionRainouts, rainoutOptions, validateDivisions, linkConflicts, divisionsCsv, divisionsText, divisionsIcs, readDivisionsSpec, parseTravel, divisionStats, carryVenueHistory, venueImbalance, suggestFairnessWeight, travelWarnings, estimateDriveMinutes, encodeDivisionFields, decodeDivisionFields, divisionsStandings, divisionsTieBreakNotes, divisionsPlayoffs, divisionsStandingsText, divisionsStandingsCsv, divisionsWeeklyUpdate, divisionsOverdue, divisionsRace, divisionsRemaining, restGaps, divisionsChangeNotices, divisionsBookings, divisionsFacilityCost, divisionsDeadline, applyDivisionWithdrawals, blackoutsFromCsv, csvRows, availabilitySheetCsv, divisionsSeasonGridCsv } from "./divisions.mjs";
 import { parseDate, dayIso } from "./calc.mjs";
 
 const example = JSON.parse(readFileSync(new URL("./example-divisions.json", import.meta.url), "utf8"));
@@ -691,6 +692,23 @@ test("team unavailable dates: no match is left on a blackout night, moved matche
   assert.equal(bad.errors.length, 2);
 });
 
+test("team unavailable dates: a team blocked on every night is refused and reported, the match stays put", () => {
+  const s = build();
+  const first = s.nights[0].matches[0];
+  const key = `${first.div}/${first.home}`;
+  // the home team is unavailable on every night of the season
+  const blackouts = { [key]: s.nights.map((n) => n.day) };
+  // plus every night the mover would look at (120 play nights, under 800 days) so "later night" has nothing free either
+  const last = s.nights[s.nights.length - 1].day;
+  for (let d = last + 1; d <= last + 800; d++) blackouts[key].push(d);
+  const r = applyDivisionBlackouts(s, blackouts);
+  assert.ok(r.errors.length >= 1, "a refusal is reported");
+  assert.equal(r.schedule.stats.matches, s.stats.matches, "no match is lost");
+  assert.deepEqual(validateDivisions(r.schedule).errors, [], "the schedule still validates");
+  const stays = r.schedule.nights[0].matches.some((m) => m.div === first.div && m.home === first.home && m.away === first.away);
+  assert.ok(stays, "the refused match stays where it was");
+});
+
 test("division score sheets: a page per night, every match once, names escaped", async () => {
   const { divisionsScoreSheetsHtml } = await import("./divisions.mjs");
   const s = build();
@@ -844,4 +862,432 @@ test("divisionsOverdue: lists past games with no typed result, per division, ear
   const far = divisionsOverdue(s, "", 1e9);
   const total = s.divisions.reduce((n, d) => n + d.rounds.reduce((m, r) => m + r.matches.length, 0), 0);
   assert.equal(far.overdue.length, total);
+});
+
+test("divisionsRace: clinched and eliminated teams per division from typed results", () => {
+  const s = build();
+  const div = s.divisions[0];
+  const none = divisionsRace(s, "", { spots: 2 });
+  assert.equal(none.errors.length, 0);
+  assert.ok(none.rows.every((r) => r.status === "alive"));
+  assert.match(none.text, new RegExp(`^${div.name} \\(top 2 qualify, \\d+ games? left\\)`));
+  // The first-named team wins every scheduled game in its division: it must end up clinched once enough are in.
+  const lines = [];
+  for (const d of s.divisions) for (const r of d.rounds) for (const m of r.matches) lines.push(`${d.name}: ${m.homeName} ${m.home === 0 ? 3 : 0} - ${m.home === 0 ? 0 : (m.away === 0 ? 3 : 1)} ${m.awayName}`);
+  const full = divisionsRace(s, lines.join("\n"), { spots: 2 });
+  assert.equal(full.errors.length, 0);
+  for (const d of s.divisions) {
+    const rs = full.rows.filter((r) => r.division === d.name);
+    assert.ok(rs.filter((r) => r.status === "clinched").length <= Math.min(2, d.teams.length));
+    assert.equal(rs.find((r) => r.index === 0).status, "clinched");
+  }
+  const bad = divisionsRace(s, "Nope: A 1 - 0 B", { spots: 2 });
+  assert.ok(bad.errors.length > 0);
+});
+
+test("divisionsRemaining: games left and opponents' points per game, hardest run-in first", () => {
+  const s = build();
+  const total = s.divisions.reduce((n, d) => n + d.rounds.reduce((m, r) => m + r.matches.length, 0), 0);
+  const none = divisionsRemaining(s, "");
+  assert.equal(none.rows.reduce((n, r) => n + r.left, 0), total * 2);
+  assert.ok(none.rows.every((r) => r.left === 0 || r.oppPpg === 0));
+  const m = s.divisions[0].rounds[0].matches[0];
+  const typed = divisionsRemaining(s, `U10: ${m.homeName} 3 - 0 ${m.awayName}`);
+  assert.equal(typed.rows.reduce((n, r) => n + r.left, 0), total * 2 - 2);
+  const u10 = typed.rows.filter((r) => r.division === "U10");
+  for (let i = 1; i < u10.length; i++) assert.ok((u10[i - 1].oppPpg ?? -1) >= (u10[i].oppPpg ?? -1));
+  const hawk = u10.find((r) => r.team === m.homeName);
+  assert.ok(hawk.oppPpg < 3);
+  assert.match(typed.text, /hardest run-in first/);
+});
+
+test("rainout change notices: one group post, one per division, one note per affected team, and nothing for unmoved teams", () => {
+  const s = build();
+  const night = s.nights[1];
+  const r = applyDivisionRainouts(s, `${dayIso(night.day)}`);
+  assert.deepEqual(r.errors, []);
+  assert.ok(r.moves.length > 1);
+  const n = divisionsChangeNotices(r.moves);
+  assert.equal(n.divisions.length, new Set(r.moves.map((m) => m.division)).size);
+  const affected = new Set(r.moves.flatMap((m) => [m.division + "|" + m.home, m.division + "|" + m.away]));
+  assert.equal(n.teams.length, affected.size);
+  for (const t of n.teams) assert.ok(affected.has(t.division + "|" + t.team));
+  for (const m of r.moves) assert.ok(n.group.includes(`${m.home} v ${m.away}: was ${dayLabel(m.from)}, now ${dayLabel(m.to)}`));
+  assert.deepEqual(divisionsChangeNotices([]), { group: "", divisions: [], teams: [] });
+});
+
+test("change notices keep a team name used in two divisions apart", () => {
+  const mv = (division, from, to) => ({ division, home: "Hawks", away: "Owls", from, to, court: "C1", time: "18:00" });
+  const n = divisionsChangeNotices([mv("U10", 20000, 20007), mv("U12", 20001, 20008)]);
+  assert.equal(n.teams.filter((t) => t.team === "Hawks").length, 2);
+  assert.ok(n.teams.every((t) => t.text.includes(`(${t.division})`)));
+});
+
+test("divisionsBookings lists each venue's nights, courts and span, and counts every game once", () => {
+  const s = build();
+  const b = divisionsBookings(s);
+  assert.equal(b.venues.reduce((n, v) => n + v.games, 0), s.nights.reduce((n, x) => n + x.matches.length, 0));
+  for (const v of b.venues) for (const d of v.dates) {
+    assert.match(d.from, /^\d\d:\d\d$/);
+    assert.ok(d.from < d.to);
+    assert.ok(d.courts.length >= 1 && d.games >= d.courts.length);
+  }
+  assert.deepEqual(b.venues.map((v) => v.venue), [...b.venues.map((v) => v.venue)].sort());
+  assert.match(b.text, /^Park: \d+ nights?, \d+ games/m);
+  // 18:00 and 19:30 slots at 60 minutes -> a night using both runs 18:00-20:30
+  assert.ok(b.venues.some((v) => v.dates.some((d) => d.from === "18:00" && d.to === "20:30")));
+  assert.equal(divisionsBookings(s, { minutes: 90 }).venues.flatMap((v) => v.dates).some((d) => d.to === "21:00"), true);
+  assert.deepEqual(divisionsBookings({ nights: [] }), { venues: [], text: "" });
+});
+
+test("CLI --bookings prints the booking request", () => {
+  const r = spawnSync("node", [new URL("./divisions.mjs", import.meta.url).pathname, new URL("./example-divisions.json", import.meta.url).pathname, "--bookings"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Park: \d+ nights?/);
+  assert.match(r.stdout, /School: \d+ nights?/);
+});
+
+test("CLI --cost prices the season from a rates file, exit 2 when a venue has no rate", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cost-"));
+  const ex = new URL("./example-divisions.json", import.meta.url).pathname, cli = new URL("./divisions.mjs", import.meta.url).pathname;
+  writeFileSync(join(dir, "none.txt"), "Nowhere: 10\n");
+  const bad = spawnSync("node", [cli, ex, "--cost", join(dir, "none.txt")], { encoding: "utf8" });
+  assert.equal(bad.status, 2, bad.stderr);
+  assert.match(bad.stdout, /no rate given/);
+  const venues = [...new Set(divisionsBookings(build()).venues.map((v) => v.venue))];
+  writeFileSync(join(dir, "r.txt"), venues.map((v) => `${v}: 10`).join("\n"));
+  const ok = spawnSync("node", [cli, ex, "--cost", join(dir, "r.txt"), "--extra", "100"], { encoding: "utf8" });
+  assert.equal(ok.status, 0, ok.stderr);
+  const want = divisionsFacilityCost(build(), venues.map((v) => `${v}: 10`).join("\n"), { extra: 100 });
+  assert.match(ok.stdout, new RegExp(`Total: ${want.total.toFixed(2)}`));
+  assert.match(ok.stdout, /Fee per team/);
+  assert.equal(spawnSync("node", [cli, ex, "--cost"], { encoding: "utf8" }).status, 1);
+});
+
+test("applyDivisionWithdrawals removes a team's remaining matches, keeps the rest and names who is short", () => {
+  const s = build();
+  const total = s.stats.matches;
+  const hawks = s.nights.flatMap((n) => n.matches).filter((m) => m.division === "U10" && (m.homeName === "Hawks" || m.awayName === "Hawks"));
+  assert.ok(hawks.length > 2);
+  const r = applyDivisionWithdrawals(s, "U10/hawks");
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.withdrawals[0].removed, hawks.length);
+  assert.equal(r.schedule.stats.matches, total - hawks.length);
+  assert.equal(r.withdrawals[0].opponentsShort.reduce((a, o) => a + o.fixtures, 0), hawks.length);
+  assert.ok(!r.schedule.nights.flatMap((n) => n.matches).some((m) => m.division === "U10" && (m.homeName === "Hawks" || m.awayName === "Hawks")));
+  assert.ok(r.schedule.nights.flatMap((n) => n.matches).some((m) => m.division === "U12" && m.homeName === "Hawks"), "same name in another division stays");
+  assert.ok(!r.schedule.divisions[0].rounds.flatMap((x) => x.matches).some((m) => m.homeName === "Hawks" || m.awayName === "Hawks"));
+  assert.equal(validateDivisions(r.schedule).ok, true);
+  assert.equal(s.stats.matches, total, "input not mutated");
+  assert.match(r.notices[0], /U10\/Hawks withdrew: \d+ fixture/);
+});
+
+test("applyDivisionWithdrawals from a date keeps earlier matches; bad lines are named", () => {
+  const s = build();
+  const days = s.nights.map((n) => n.day);
+  const cut = days[2];
+  const r = applyDivisionWithdrawals(s, `${dayIso(cut)} U10/Hawks\nU10/Nobody\n2026-02-30 U10/Owls\nU10/Hawks`);
+  assert.equal(r.errors.length, 3);
+  const left = r.schedule.nights.filter((n) => n.day < cut).flatMap((n) => n.matches);
+  const before = s.nights.filter((n) => n.day < cut).flatMap((n) => n.matches);
+  assert.equal(left.length, before.length);
+  assert.ok(!r.schedule.nights.filter((n) => n.day >= cut).flatMap((n) => n.matches).some((m) => m.division === "U10" && (m.homeName === "Hawks" || m.awayName === "Hawks")));
+});
+
+test("blackoutsFromCsv turns a coach form export into blackout lines, merges repeats and names what it cannot place", () => {
+  const { divisions } = parseDivisions(example.divisions);
+  const csv = '\uFEFFTimestamp,Division,Team name,"Dates we cannot play"\r\n' +
+    '11/1/2026,U10,Hawks,"2026-11-05; 2026-12-22 to 2026-12-30"\r\n' +
+    '11/2/2026,U12,Hawks,none\r\n' +
+    '11/2/2026,U10,Hawks,2026-11-12\r\n' +
+    '11/3/2026,Adult,Rams,"2026-11-10,\n2026-11-17"\r\n' +
+    '11/3/2026,U10,Nobody,2026-11-10\r\n' +
+    '11/3/2026,,Owls,2026-11-10\r\n';
+  const r = blackoutsFromCsv(csv, divisions);
+  assert.equal(r.text, "U10/Hawks: 2026-11-05, 2026-12-22 to 2026-12-30, 2026-11-12\nAdult/Rams: 2026-11-10, 2026-11-17");
+  assert.equal(r.errors.length, 2);
+  assert.match(r.errors[0], /Row 6.*U10\/Nobody/);
+  assert.match(r.errors[1], /Row 7.*more than one division/);
+  const pb = parseDivisionBlackouts(r.text, divisions);
+  assert.deepEqual(pb.errors, []);
+  assert.equal(Object.keys(pb.blackouts).length, 2);
+});
+
+test("blackoutsFromCsv accepts Division/Team cells and refuses a sheet without the columns it needs", () => {
+  const { divisions } = parseDivisions(example.divisions);
+  assert.equal(blackoutsFromCsv("Team,Blackout dates\nU12/Hawks,2026-11-05\n", divisions).text, "U12/Hawks: 2026-11-05");
+  assert.match(blackoutsFromCsv("Name,Dates\nx,y\n", divisions).errors[0], /No team column/);
+  assert.match(blackoutsFromCsv("Team,Colour\nHawks,red\n", divisions).errors[0], /No date column/);
+  assert.match(blackoutsFromCsv("Team,Dates\n", divisions).errors[0], /header row/);
+  assert.deepEqual(csvRows('a,"b ""q"", c"\n\n1,2'), [["a", 'b "q", c'], ["1", "2"]]);
+});
+
+test("--blackouts-csv on the CLI moves matches off the form's dates", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bcsv-"));
+  const csv = join(dir, "f.csv");
+  writeFileSync(csv, "Division,Team,Dates unavailable\nU10,Owls,2026-10-13\n");
+  const spec = join(dir, "s.json");
+  writeFileSync(spec, JSON.stringify(example));
+  const run = (args) => spawnSync("node", [new URL("./divisions.mjs", import.meta.url).pathname, spec, ...args], { encoding: "utf8" });
+  const base = run([]), withCsv = run(["--blackouts-csv", csv]);
+  assert.equal(withCsv.status, 0, withCsv.stderr);
+  assert.notEqual(base.stdout, withCsv.stdout);
+});
+
+test("divisionsDeadline reports spare days or late matches per division", () => {
+  const s = build();
+  const last = Math.max(...s.nights.map((n) => n.day));
+  const ok = divisionsDeadline(s, last);
+  assert.equal(ok.fits, true); assert.equal(ok.daysSpare, 0); assert.equal(ok.matchesAfter, 0);
+  assert.ok(ok.divisions.length >= 3 && ok.divisions.some((d) => d.lastDay === last));
+  const late = divisionsDeadline(s, last - 14);
+  assert.equal(late.fits, false);
+  assert.equal(late.daysSpare, -14);
+  const total = s.nights.filter((n) => n.day > last - 14).reduce((a, n) => a + n.matches.length, 0);
+  assert.equal(late.matchesAfter, total);
+  assert.ok(late.matchesAfter > 0 && late.nightsAfter > 0);
+  assert.match(late.text, /past \d{4}-\d\d-\d\d/);
+  assert.equal(divisionsDeadline(s, null), null);
+  assert.equal(divisionsDeadline({ nights: [] }, 20000), null);
+});
+
+test("CLI --deadline exits 0 when the season fits and 2 when it does not", () => {
+  const run = (d) => spawnSync("node", [new URL("./divisions.mjs", import.meta.url).pathname, new URL("./example-divisions.json", import.meta.url).pathname, "--deadline", d], { encoding: "utf8" });
+  const ok = run("2030-01-01"); assert.equal(ok.status, 0, ok.stderr); assert.match(ok.stdout, /Every division finishes/);
+  const late = run("2026-10-20"); assert.equal(late.status, 2); assert.match(late.stdout, /day\(s\) past 2026-10-20/);
+  assert.equal(run("nope").status, 1);
+});
+
+test("availabilitySheetCsv lists every team and round-trips through blackoutsFromCsv", () => {
+  const divs = [{ name: "U10", teams: ["Hawks", "Owls, The"] }, { name: "U12", teams: ["Hawks"] }];
+  const csv = availabilitySheetCsv(divs);
+  assert.equal(csvRows(csv).length, 4);
+  assert.ok(csv.includes('"Owls, The"'));
+  const filled = csv.replace('U12,Hawks,', 'U12,Hawks,"2026-11-05 to 2026-11-12"');
+  const r = blackoutsFromCsv(filled, divs);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.text, "U12/Hawks: 2026-11-05 to 2026-11-12");
+});
+
+test("parseTravel estimates a pair from venue coordinates and lets a typed time win", () => {
+  assert.equal(estimateDriveMinutes([40, -74], [40, -74]), 3); // same point: the floor
+  // 0.1 degree of latitude = 11.12 km; x1.3 / 40 km/h = 21.7 min -> 22
+  assert.equal(estimateDriveMinutes([40, -74], [40.1, -74]), 22);
+  const r = parseTravel("Park @ 40.0, -74.0\nSchool @ 40.1 -74.0\nLake @ 40.0, -73.9\nPark - Lake: 50", ["Park", "School", "Lake"]);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.travel["Park|School"], 22);
+  assert.equal(r.travel["Lake|Park"], 50); // typed, not estimated
+  assert.ok(r.travel["Lake|School"] > 22);
+  assert.equal(r.estimated.length, 2);
+  const bad = parseTravel("Nowhere @ 1, 2\nPark @ 95, 0", ["Park"]);
+  assert.equal(bad.errors.length, 2);
+});
+
+test("divisionsFacilityCost: court-hours x rate by hand, unpriced venues left out, fee split by team or by games", () => {
+  const mk = (day, matches) => ({ day, matches });
+  const m = (division, court, time, venue) => ({ division, court, time, venue, homeName: "a", awayName: "b" });
+  const s = {
+    divisions: [{ name: "A", teams: ["1", "2", "3", "4"] }, { name: "B", teams: ["5", "6"] }],
+    nights: [
+      // Park: 2 courts, 18:00-19:00 and 19:00-20:00 slots at 60 min -> span 120 min x 2 courts = 4 court-hours
+      mk(1, [m("A", "C1", "18:00", "Park"), m("A", "C2", "18:00", "Park"), m("A", "C1", "19:00", "Park")]),
+      // Park: 1 court 18:00-19:00 = 1 court-hour; School untimed: 3 games on 1 court x 60 = 3 court-hours
+      mk(8, [m("B", "C1", "18:00", "Park"), m("B", "G", null, "School"), m("B", "G", null, "School"), m("B", "G", null, "School")]),
+    ],
+  };
+  const r = divisionsFacilityCost(s, "Park: $40/court-hour\nNowhere: 10", { extra: 60 });
+  assert.equal(r.venues.find((v) => v.venue === "Park").courtHours, 5);
+  assert.equal(r.venues.find((v) => v.venue === "Park").cost, 200);
+  assert.equal(r.venues.find((v) => v.venue === "School").courtHours, 3);
+  assert.deepEqual(r.unpriced, ["School"]);
+  assert.equal(r.total, 260);
+  assert.equal(r.teams, 6);
+  assert.equal(r.perTeam, 43.33);
+  assert.match(r.text, /without School: no rate/);
+  // by games: A hosts 3 of 4 Park games... game counts are 4 for A, 4 for B -> split total evenly by games, then by teams
+  const g = divisionsFacilityCost(s, "Park: 40", { split: "games" });
+  assert.equal(g.total, 200);
+  assert.equal(g.divisions.find((d) => d.division === "A").perTeam, Math.round(200 * (3 / 7) / 4 * 100) / 100);
+  assert.equal(g.divisions.find((d) => d.division === "B").perTeam, Math.round(200 * (4 / 7) / 2 * 100) / 100);
+  assert.throws(() => divisionsFacilityCost(s, "", { extra: -1 }), /Extra costs/);
+  assert.equal(divisionsFacilityCost({ nights: [] }, "").total, 0);
+});
+
+test("divisionsFacilityCost: a decimal comma is not a thousand, a per-season or per-night quote is left unpriced", () => {
+  const m = (court, time, venue) => ({ division: "A", court, time, venue, homeName: "a", awayName: "b" });
+  const s = { divisions: [{ name: "A", teams: ["1", "2"] }], nights: [{ day: 1, matches: [m("C1", "18:00", "Park"), m("C1", "19:00", "Park")] }] };
+  const cost = (rates) => divisionsFacilityCost(s, rates).venues[0];
+  assert.equal(cost("Park: 45,50/court-hour").rate, 45.5);
+  assert.equal(cost("Park: €45,5 per hour").rate, 45.5);
+  assert.equal(cost("Park: $1,200").rate, 1200);
+  assert.equal(cost("Park: $1,200.50/hr").rate, 1200.5);
+  assert.equal(cost("Park: 45/court-hour").cost, 90);
+  for (const q of ["Park: $900/season", "Park: 300 per night", "Park: 50 flat", "Park: 20/game"]) assert.equal(cost(q).rate, null, q);
+});
+
+test("divisionsWeeklyUpdate: warns when a team has two walkover losses", () => {
+  const s = build();
+  const [a, b, c] = s.divisions[0].teams;
+  const out = divisionsWeeklyUpdate(s, `U10: ${b} w/o ${a}\nU10: ${c} w/o ${a}`);
+  const none = divisionsWeeklyUpdate(s, `U10: ${b} w/o ${a}`);
+  assert.match(out, new RegExp(`Warning: ${a} has two or more forfeits`));
+  assert.ok(!/forfeits/.test(none));
+});
+
+test("division CSV exports defuse spreadsheet formulas in names", () => {
+  const { spec } = readDivisionsSpec({ ...example, divisions: "=U10: =HYPERLINK(\"x\"), +Owls, @Lynx, Bears" });
+  const r = buildDivisions(spec);
+  for (const csv of [divisionsCsv(r), divisionsSeasonGridCsv(r)]) {
+    for (const line of csv.split(/\r?\n/)) for (const cell of line.split(",")) assert.ok(!/^"?[=+@]/.test(cell), `cell runs as formula: ${cell}`);
+  }
+  assert.ok(divisionsCsv(r).includes("'=HYPERLINK"));
+});
+
+test("divisionsPlayoffs separate: keeps same-division teams apart in round one", () => {
+  const row = (name, points) => ({ name, played: 3, points, gd: 0, gf: 0 });
+  // Two divisions, top two each: plain seeding is A1, B1, B2, A2, so 1v4 and 2v3 are same-division games.
+  const r = { tables: [{ division: "A", rows: [row("A1", 9), row("A2", 3)] }, { division: "B", rows: [row("B1", 8), row("B2", 4)] }] };
+  const plain = divisionsPlayoffs(r, { perDivision: 2 });
+  assert.equal(plain.moves.length, 0);
+  const firstRound = (po) => po.bracket.rounds[0].matches.map((m) => [m.a.name, m.b.name]);
+  const clashes = (po) => firstRound(po).filter(([a, b]) => a.match(/\((.*)\)/)[1] === b.match(/\((.*)\)/)[1]).length;
+  assert.equal(clashes(plain), 2);
+  const sep = divisionsPlayoffs(r, { perDivision: 2, separate: true });
+  assert.equal(clashes(sep), 0);
+  assert.equal(sep.moves.length, 1);
+  assert.deepEqual(sep.seeds.map((x) => x.seed), [1, 2, 3, 4]);
+  assert.deepEqual(sep.seeds.map((x) => x.name).sort(), ["A1", "A2", "B1", "B2"]);
+  assert.match(sep.text, /swapped/);
+  // One division only: nothing can be fixed, so nothing moves and nothing breaks.
+  const one = divisionsPlayoffs({ tables: [{ division: "A", rows: [row("a", 9), row("b", 6), row("c", 3), row("d", 0)] }] }, { perDivision: 4, separate: true });
+  assert.equal(one.moves.length, 0);
+  assert.deepEqual(one.seeds.map((x) => x.name), ["a", "b", "c", "d"]);
+});
+
+test("divisionsPlayoffs separate: random fields never gain a clash and keep every team", () => {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  for (let n = 0; n < 300; n++) {
+    const nd = 2 + Math.floor(rnd() * 5), per = 1 + Math.floor(rnd() * 3);
+    const tables = [];
+    for (let d = 0; d < nd; d++) tables.push({ division: "D" + d, rows: Array.from({ length: per + 1 }, (_, i) => ({ name: `D${d}T${i}`, played: 4, points: Math.floor(rnd() * 12), gd: 0, gf: 0 })).sort((a, b) => b.points - a.points) });
+    const clashes = (po) => po.bracket.rounds[0].matches.filter((m) => m.a && m.b && m.a.name.split("T")[0] === m.b.name.split("T")[0]).length;
+    const a = divisionsPlayoffs({ tables }, { perDivision: per, wildcards: Math.floor(rnd() * 3) });
+    const b = divisionsPlayoffs({ tables }, { perDivision: per, wildcards: 0 + (a.seeds.length - nd * per), separate: true });
+    assert.deepEqual(b.seeds.map((x) => x.name).sort(), a.seeds.map((x) => x.name).sort());
+    assert.ok(clashes(b) <= clashes(a));
+  }
+});
+
+test("duties: only playing teams, one duty a night, spread within one, CSV escapes", async () => {
+  const { parseDivisionDuties, assignDivisionDuties, validateDivisionDuties, divisionsDutiesCsv, divisionsDutiesText } = await import("./divisions.mjs");
+  const bad = parseDivisionDuties("Snack stand: 2\nSnack stand\n: 3\nGate: 11");
+  assert.equal(bad.errors.length, 3);
+  const pd = parseDivisionDuties("Snack stand: 2\nScoreboard\n=Setup: 1");
+  assert.deepEqual(pd.errors, []);
+  assert.deepEqual(pd.duties.map((d) => d.perNight), [2, 1, 1]);
+  const s = build();
+  const r = assignDivisionDuties(s, pd.duties);
+  assert.deepEqual(validateDivisionDuties(s, pd.duties, r), []);
+  assert.equal(r.rows.length + r.unfilled.length, s.nights.length * 4);
+  const tot = r.loads.map((l) => l.total);
+  assert.ok(Math.max(...tot) - Math.min(...tot) <= 2, JSON.stringify(tot));
+  assert.deepEqual(r, assignDivisionDuties(s, pd.duties)); // deterministic
+  assert.ok(divisionsDutiesCsv(r).includes("'=Setup"), "formula cell defused");
+  assert.match(divisionsDutiesText(r), /Duties per team: \d+ to \d+/);
+  // more slots than teams playing: listed, not invented
+  const many = assignDivisionDuties(s, parseDivisionDuties("Gate: 10").duties);
+  assert.ok(many.unfilled.length > 0 || many.rows.length === s.nights.length * 10);
+  assert.deepEqual(validateDivisionDuties(s, [{ name: "Gate", perNight: 10 }], many), []);
+});
+
+test("team sheets: every fixture once per side, duties on the right night, rota page, escaping", async () => {
+  const { parseDivisionDuties, assignDivisionDuties, divisionsTeamSheetsHtml } = await import("./divisions.mjs");
+  const s = build();
+  const pd = parseDivisionDuties("Snack stand: 2\nScoreboard: 1");
+  const r = assignDivisionDuties(s, pd.duties);
+  const html = divisionsTeamSheetsHtml(s, { title: "Spring <League>", contact: "a@b.c", duties: r });
+  const sheets = html.split('<section class="sheet">').slice(1);
+  const teamCount = s.divisions.reduce((n, d) => n + d.teams.length, 0);
+  assert.equal(sheets.length, teamCount + 1, "one sheet per team plus the rota");
+  const matches = s.nights.reduce((n, x) => n + x.matches.length, 0);
+  const fixtureRows = sheets.slice(0, -1).reduce((n, sh) => n + (sh.match(/<td>(Home|Away)<\/td>/g) || []).length, 0);
+  assert.equal(fixtureRows, 2 * matches, "each match appears on both teams' sheets");
+  // duties on sheets equal the rota rows, and each sits on a night the team plays
+  const dutyCells = sheets.slice(0, -1).flatMap((sh) => [...sh.matchAll(/<td class="d s">([^<]*)<\/td>/g)].map((m) => m[1]).filter(Boolean).flatMap((c) => c.split(", ")));
+  assert.equal(dutyCells.length, r.rows.length);
+  const first = r.rows[0];
+  const sheet = sheets.find((sh) => sh.startsWith(`<h2>${first.team} <span>${first.division}</span>`));
+  assert.ok(sheet, "sheet for the first duty's team");
+  assert.match(sheet, new RegExp(`<td class="s">${dayLabel(first.day)}</td>[^\\n]*<td class="d s">[^<]*${first.duty}`));
+  assert.match(sheets.at(-1), /<h2>Duty rota<\/h2>/);
+  assert.ok(html.includes("Spring &lt;League&gt;") && !html.includes("<League>"), "title escaped");
+  assert.match(html, /Questions: a@b\.c/);
+  assert.match(html, /No warranty/);
+  // without duties: no duty column, no rota
+  const plain = divisionsTeamSheetsHtml(s);
+  assert.ok(!plain.includes("Your duty") && !plain.includes("Duty rota"));
+  // unfilled slots are marked on the rota
+  const many = assignDivisionDuties(s, parseDivisionDuties("Gate: 10").duties);
+  if (many.unfilled.length) assert.match(divisionsTeamSheetsHtml(s, { duties: many }), /no team free/);
+  // hostile team names are escaped
+  const evil = build({ divisions: [{ name: "D<1>", teams: ["<img src=x onerror=alert(1)>", "B", "C", "D"] }] });
+  const eh = divisionsTeamSheetsHtml(evil);
+  assert.ok(!eh.includes("<img src=x"), "team name escaped");
+});
+
+test("one-division league: singleAsDivisions gives duties and team sheets with byes (2026-11-13)", async () => {
+  const { buildSchedule, readSpec, sampleFields, parseOfficials, assignOfficials } = await import("./calc.mjs");
+  const { singleAsDivisions, parseDivisionDuties, assignDivisionDuties, validateDivisionDuties, divisionsTeamSheetsHtml, divisionsDutiesText } = await import("./divisions.mjs");
+  for (const n of [5, 6, 7]) {
+    const f = { ...sampleFields(), teams: Array.from({ length: n }, (_, i) => (i === 0 ? "<Hawks> & =Co" : `Team ${i + 1}`)).join("\n"), double: n === 6, blackouts: "" };
+    const { spec, errors } = readSpec(f);
+    assert.deepEqual(errors, []);
+    let s = buildSchedule(spec);
+    const po = parseOfficials("Pat\nSam", s.teams);
+    s = assignOfficials(s, po.officials).schedule;
+    const before = JSON.stringify(s);
+    const shaped = singleAsDivisions(s);
+    assert.equal(JSON.stringify(s), before, "input unchanged");
+    // every match carried over once, nights in date order, one night per distinct date
+    assert.equal(shaped.nights.reduce((a, x) => a + x.matches.length, 0), s.rounds.reduce((a, r) => a + r.matches.length, 0));
+    assert.equal(shaped.nights.length, new Set(s.rounds.map((r) => r.day)).size);
+    assert.ok(shaped.nights.every((x, i) => i === 0 || shaped.nights[i - 1].day < x.day));
+    const byes = s.rounds.filter((r) => r.bye !== null && r.bye !== undefined).length;
+    assert.equal(shaped.nights.reduce((a, x) => a + x.byes.length, 0), byes);
+    assert.equal(byes > 0, n % 2 === 1);
+    const { duties } = parseDivisionDuties("Snack stand: 2\nScoreboard");
+    const r = assignDivisionDuties(shaped, duties);
+    assert.deepEqual(validateDivisionDuties(shaped, duties, r), []);
+    const totals = r.loads.map((l) => l.total);
+    assert.ok(Math.max(...totals) - Math.min(...totals) <= 2, `spread ${totals}`);
+    // a team on a bye never gets a duty that night
+    for (const x of shaped.nights) for (const b of x.byes) assert.ok(!r.rows.some((row) => row.day === x.day && row.team === b.team));
+    const html = divisionsTeamSheetsHtml(shaped, { title: "Spring", contact: "Sam", duties: r });
+    assert.equal((html.match(/<section class="sheet">/g) || []).length, n + 1, "one sheet per team plus the rota");
+    assert.equal((html.match(/<tr class="bye">/g) || []).length, byes);
+    assert.ok(!html.includes("<Hawks>") && html.includes("&lt;Hawks&gt; &amp; =Co"));
+    assert.ok(!/<span><\/span>|\(\)/.test(html), "no empty division labels");
+    assert.ok(html.includes("<th>Official</th>") && html.includes("<th>Your duty</th>"));
+    // every match appears on both teams' sheets: rows = 2 x matches + byes
+    const matchRows = (html.match(/<tr><td class="s">/g) || []).length;
+    assert.equal(matchRows, 2 * s.rounds.reduce((a, rr) => a + rr.matches.length, 0));
+    assert.ok(!/\[\]/.test(divisionsDutiesText(r)));
+  }
+});
+
+test("duties named like Object.prototype keys are counted as numbers, so the per-duty fairness rule still applies", async () => {
+  const { parseDivisionDuties, assignDivisionDuties, validateDivisionDuties } = await import("./divisions.mjs");
+  const s = build();
+  for (const name of ["constructor", "toString", "__proto__", "valueOf"]) {
+    const pd = parseDivisionDuties(`${name}: 1\nScoreboard: 1`);
+    assert.deepEqual(pd.errors, [], name);
+    const r = assignDivisionDuties(s, pd.duties);
+    assert.deepEqual(validateDivisionDuties(s, pd.duties, r), [], name);
+    for (const duty of [name, "Scoreboard"]) {
+      const counts = r.loads.map((l) => (Object.hasOwn(l.byDuty, duty) ? l.byDuty[duty] : 0));
+      assert.ok(counts.every((c) => Number.isInteger(c)), `${name}/${duty}: ${counts.map(String).join(",").slice(0, 80)}`);
+      assert.equal(counts.reduce((a, b) => a + b, 0), r.rows.filter((x) => x.duty === duty).length, `${name}/${duty}`);
+    }
+  }
 });

@@ -6,7 +6,7 @@ of fields; it works out the real time on each field, the cost per acre, a recomm
 quote that respects your minimum charge, and the acres you need this season to break
 even. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ag-spray-drone-quote-calculator/
+**Live tool:** https://marisstella.app/ag-spray-drone-quote-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -26,4 +26,4 @@ against flown fields.
 **Privacy.** Everything runs in your browser; your fields and costs are never uploaded
 and are not saved. Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

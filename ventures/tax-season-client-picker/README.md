@@ -7,7 +7,7 @@ order to work them, the fee at which each declined client would earn a place, an
 best-per-hour acceptance leave behind. Browser page or zero-dependency CLI. For tax preparers, enrolled agents,
 bookkeepers and other solo practitioners paid per engagement.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tax-season-client-picker/
+**Live tool:** https://marisstella.app/tax-season-client-picker/
 
 ```
 node cli.mjs plan clients.csv --hours-per-day 6 --booked 4 --booked-due 2 --json
@@ -34,10 +34,15 @@ interest, and client relationships are not modelled. Not tax, legal, financial o
 not know your competence for a return type, your credentials, due-diligence duties, Circular 230 or other
 professional-standards obligations, or your engagement-letter terms; those come first.
 
+Known gaps (quality audit, [2026-11-23](../../portfolio/quality/audits/2026-11-23-tax-season-client-picker.json)):
+work already committed is one block with one due day, not several returns with their own deadlines; the only
+choices are accept or decline, so filing an extension and finishing later is not offered; every return is assumed
+ready to start today (document arrival is not modelled).
+
 ## Privacy
 
 No network call, no account, no analytics vendor. The browser page analyses pasted text locally and never uploads it.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

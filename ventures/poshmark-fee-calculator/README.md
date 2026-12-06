@@ -7,7 +7,7 @@ and prep cost, the sale price you need to hit a target profit, and whether a
 lower offer or bundle discount actually costs what it looks like. Nothing is
 uploaded; the arithmetic runs on the visitor's own device.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/poshmark-fee-calculator/
+**Live tool:** https://marisstella.app/poshmark-fee-calculator/
 
 ```
 cd ventures/poshmark-fee-calculator && node --test
@@ -46,6 +46,23 @@ offer. It does not model Poshmark's buyer-paid shipping fee, because
 Poshmark takes no commission on it — that fee funds a prepaid label and
 never touches seller payout. Verify every figure against your own Poshmark
 payout statement before you price a listing.
+
+### Known gaps
+
+From the quality audit of 2026-11-26
+([`portfolio/quality/audits/2026-11-26-poshmark-fee-calculator.json`](../../portfolio/quality/audits/2026-11-26-poshmark-fee-calculator.json)):
+
+- Buyer-paid shipping does not reduce payout, but **seller-offered shipping
+  discounts** and heavier-label upgrades are deducted from earnings. There is
+  no input for them, so payout is overstated on those sales.
+- The **Texas seller fee tax** (from 2025-10-01) and the **USPS hazmat
+  charge** sellers have paid in full since 2026-10-19 are mentioned or
+  absent, not computed.
+
+Fixed in the same round: the spreadsheet comparison page said an offer that
+crosses below $15.00 "can cost more ... than the discount itself". It
+cannot: the fee falls from at least $3.00 to $2.95, so payout always drops by
+less than the discount. A test now checks every cent from $15.00 to $30.00.
 
 ## First visitor
 
@@ -102,6 +119,10 @@ Not affiliated with, endorsed by, or sponsored by Poshmark. Poshmark is a
 trademark of its owner, named here only to describe the published fee
 schedule this tool computes against.
 
-MIT licensed — see [`LICENSE`](LICENSE). Optional
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE). Optional
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) support does
 not change what the tool does.
+
+## Track true profit across every platform
+
+The page ends with a short section for sellers on more than one marketplace. It links the online-sellers industry page (`/industries/online-sellers/`), where Seller Books, a hosted product for payout reconciliation, cost of goods and a Schedule C-shaped profit and loss, is listed as in development, early access. It also links three guides that live in `ventures/ebay-fee-calculator/`: reconciling marketplace payouts to sales, cost of goods sold for resellers, and a Schedule C worksheet for resellers. Fee figures in the page's sourced lead were rechecked on 2026-11-24 (`docs/reports/2026-11-24-seller-tools-front-doors.md`).

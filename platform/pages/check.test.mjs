@@ -11,7 +11,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
-import { checkSite, checkServedExtensions } from './check.mjs';
+import { checkSite, checkServedExtensions, hygieneIsFatal, resolveUnder, siteRelativeLink } from './check.mjs';
 
 const BASE_PATH = '/repo/';
 const url = (relative) => `https://example.test${BASE_PATH}${relative}`;
@@ -122,6 +122,27 @@ test('a sitemap URL that did not ship is caught', async () => {
   assert.equal(mentioning(problems, 'did not ship -> /ventures/tool/').length, 1);
 });
 
+test('a sitemap listing a noindex page is caught, by its served and its file path', async () => {
+  // The real defect: einvoice-preflight/sample-audit-pack (2026-11-27), listed
+  // and noindex, which Search Console reports as "Submitted URL marked 'noindex'".
+  const noindex = '<meta name="robots" content="noindex"><p>sample</p><footer>No warranty.</footer>';
+  for (const listedAs of ['tool/sample', 'tool/sample.html']) {
+    const problems = await problemsFor({
+      'tool/sample.html': noindex,
+      'tool/sitemap.xml': urlset('tool/', 'tool/vs-widget.html', 'tool/how-much.html', listedAs),
+    });
+    assert.equal(mentioning(problems, `lists a noindex page -> /${listedAs}`).length, 1, problems.join('\n'));
+  }
+});
+
+test('a noindex page left out of every sitemap is correct', async () => {
+  const problems = await problemsFor({
+    'tool/index.html': '<p>Tool</p><a href="sample.html">Sample</a><footer>No warranty.</footer>',
+    'tool/sample.html': '<meta name="robots" content="noindex"><p>sample</p><footer>No warranty.</footer>',
+  });
+  assert.deepEqual(problems, []);
+});
+
 test('a relative <loc> is caught', async () => {
   // `<loc>` must be a full absolute URL; crawlers reject a relative one, so a
   // sitemap full of them covers nothing at all.
@@ -141,6 +162,33 @@ test('a leftover placeholder origin is caught', async () => {
 test('a dead relative link is caught', async () => {
   const problems = await problemsFor({ 'tool/index.html': '<a href="missing.html">gone</a>' });
   assert.equal(mentioning(problems, 'dead link -> missing.html').length, 1);
+});
+
+// 2026-11-25: 226 einvoice-preflight pages linked
+// https://marisstella.app/industries/e-invoicing/ (the page is eu-e-invoicing/)
+// and the check, which skipped every https:// link as external, stayed green.
+test('a dead link written with the site\'s own origin is caught', async () => {
+  const hub = '<link rel="canonical" href="' + url('') + '">'
+    + '<a href="tool/" data-tool="tool">Tool</a><nav><a href="ask/">Ask</a></nav><footer><a href="about/">About</a> '
+    + '<a href="guides/">Guides</a> <a href="compare/">Comparisons</a> No warranty.</footer>';
+  const problems = await problemsFor({
+    'index.html': hub,
+    'tool/index.html': `<a href="${url('industries/e-invoicing/')}">gone</a> <a href="${url('about/')}">About</a>`
+      + ` <a href="${url('tool/how-much')}">pretty URL</a> <a href="https://elsewhere.test/x/">other site</a>`,
+  });
+  assert.equal(mentioning(problems, `dead link -> ${url('industries/e-invoicing/')}`).length, 1);
+  assert.deepEqual(mentioning(problems, 'dead link -> https://example.test/repo/about/'), []);
+  assert.deepEqual(mentioning(problems, 'how-much'), [], 'x.html is served at x');
+  assert.deepEqual(mentioning(problems, 'elsewhere.test'), []);
+});
+
+test('siteRelativeLink rewrites only the site\'s own origin', () => {
+  const base = 'https://marisstella.app/';
+  assert.equal(siteRelativeLink(`${base}industries/x/`, base, 'einvoice-preflight/rules/de'), '../../../industries/x/');
+  assert.equal(siteRelativeLink(`${base}a/`, base, '.'), 'a/');
+  assert.equal(siteRelativeLink(base, base, '.'), './');
+  assert.equal(siteRelativeLink('https://other.test/a/', base, '.'), null);
+  assert.equal(siteRelativeLink(`${base}a/`, null, '.'), null);
 });
 
 test('any page may link the self-deploy page, which is built after this check', async () => {
@@ -805,6 +853,19 @@ test('a category page in no sitemap is reported', async () => {
   );
 });
 
+test('pages written after the newest sitemap are grouped into one line that says why', async () => {
+  const dir = await siteWith({ ...CATEGORY_SITE, 'sitemap-hub.xml': urlset('') });
+  // A standalone generator (writing.mjs --out=dist) ran a minute after build.mjs.
+  const later = new Date(Date.now() + 60_000);
+  await fs.utimes(path.join(dir, 'c/trades/index.html'), later, later);
+  const problems = await checkSite(dir);
+  assert.ok(!problems.some((p) => p.includes('c/trades/index.html: served but absent')), problems.join('\n'));
+  assert.ok(
+    problems.some((p) => /^1 page\(s\) absent from every sitemap were written after the newest sitemap \(c\/trades\/index\.html\)/.test(p)),
+    problems.join('\n'),
+  );
+});
+
 // ---- Snippet budget --------------------------------------------------------
 //
 // The defect this guards is drift, not a one-off: a description grows a clause
@@ -868,9 +929,9 @@ test('entities are counted as the one character a reader sees', async () => {
 // nosniff set a browser refuses the module outright.
 
 test('an extension nothing knows how to type fails the check', () => {
-  const problems = checkServedExtensions(['tool/model.glb']);
+  const problems = checkServedExtensions(['tool/model.blend']);
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /nothing says how the site should type "\.glb"/);
+  assert.match(problems[0], /nothing says how the site should type "\.blend"/);
   // The message has to carry the fix, because the person who trips it is
   // adding an asset to a venture and has no reason to know about MIME types.
   assert.match(problems[0], /SERVED_EXTENSIONS/);
@@ -889,7 +950,7 @@ test('a dotfile with no extension is not flagged', () => {
 
 test('each extension is reported once, not once per file', () => {
   // 552 .mjs files must not produce 552 problems.
-  const files = Array.from({ length: 50 }, (_, i) => `tool/a${i}.glb`);
+  const files = Array.from({ length: 50 }, (_, i) => `tool/a${i}.blend`);
   assert.equal(checkServedExtensions(files).length, 1);
 });
 
@@ -1107,4 +1168,40 @@ test('the CLI still runs with no arguments (it checks ./dist beside the script)'
   // Either dist exists and is checked (0 or 1) or it is absent (1); what must
   // never happen is a silent exit that printed nothing at all.
   assert.ok(res.stdout.length + res.stderr.length > 0);
+});
+
+test('search hygiene blocks a pull request but never a deploy of main', () => {
+  assert.equal(hygieneIsFatal({ GITHUB_EVENT_NAME: 'pull_request' }), true);
+  assert.equal(hygieneIsFatal({}), true, 'a local run stays strict');
+  for (const event of ['push', 'schedule', 'workflow_dispatch']) {
+    assert.equal(hygieneIsFatal({ GITHUB_EVENT_NAME: event }), false, event);
+  }
+  assert.equal(hygieneIsFatal({ GITHUB_EVENT_NAME: 'push', PAGES_HYGIENE: 'fatal' }), true);
+  assert.equal(hygieneIsFatal({ GITHUB_EVENT_NAME: 'pull_request', PAGES_HYGIENE: 'warn' }), false);
+});
+
+// resolveUnder replaced `path.resolve` plus a `path.relative(...).startsWith('..')`
+// escape test in the link pass (docs/history/ci-perf-2026-11-19-check-link-resolution.md).
+// It must give the old answer on every shape of link, including the odd ones:
+// climbing out of the root and back in, and a top-level name starting '..'.
+test('resolveUnder gives the same answer as path.resolve plus the escape test', () => {
+  const oracle = (root, dir, link) => {
+    const resolved = path.resolve(root, dir, link);
+    return path.relative(root, resolved).startsWith('..') ? null : resolved;
+  };
+  const roots = ['/tmp/x/dist', '/dist'];
+  const dirs = ['.', 'tool', 'tool/sub', '..odd', 'a/b/c'];
+  const parts = ['', '.', '..', 'a', 'index.html', '..x', '.well-known', 'dist', 'b c', 'x.y'];
+  const links = new Set(['/', '/abs/path', '/tmp/x/dist/inside.html', '//', './', '../', '../../']);
+  for (const p of parts) for (const q of parts) for (const r of ['', '/', '/a.css']) {
+    links.add(`${p}/${q}${r}`);
+    links.add(`${p}${r}`);
+  }
+  let compared = 0;
+  for (const root of roots) for (const dir of dirs) for (const link of links) {
+    if (link === '') continue; // the link pass skips an empty link before resolving
+    assert.equal(resolveUnder(root, dir, link), oracle(root, dir, link), `${root} | ${dir} | ${link}`);
+    compared += 1;
+  }
+  assert.ok(compared > 1000);
 });

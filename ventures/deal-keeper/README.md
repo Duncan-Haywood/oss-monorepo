@@ -6,7 +6,7 @@ against deals that were open in the past**, and ranks the stale, slipping or
 stalled deals by the money at stake, so you know which call to make first.
 MIT, one Node process, no dependencies, state in a JSON file.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/deal-keeper/
+**Live tool:** https://marisstella.app/deal-keeper/
 
 Try it on an export first: open `index.html` (nothing is uploaded; the page
 makes no network requests).
@@ -144,7 +144,7 @@ Fly.io: the steps are at the top of `fly.toml`.
 
 ## Disclaimer
 
-Free and MIT, provided as-is with no warranty and no uptime guarantee. Win
+Free and FSL-1.1-MIT, provided as-is with no warranty and no uptime guarantee. Win
 chances and forecasts are statistical estimates and can be wrong; they are not a
 promise of revenue. You run it, so you are responsible for how you contact
 buyers, for backups and for your customers' privacy. Not legal, tax or

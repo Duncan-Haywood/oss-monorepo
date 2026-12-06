@@ -76,7 +76,7 @@ PROBE_DIRNAME = "unlanded-probe.git"
 DEFAULT_SINCE_DAYS = 14
 # Branches that are never anyone's unlanded work.
 # security-alerts and usage-data hold generated files only and are never merged
-# (.github/workflows/security-alert-queue.yml, site-usage-pull.yml).
+# (.github/workflows/priv-security-alert-queue.yml, priv-site-usage-pull.yml).
 NOT_WORK_BRANCHES = ("gh-pages", "security-alerts", "usage-data")
 # Prefixes of branches that only preserve history, such as the copies of
 # oss-research-monorepo's branches (research/_mirror/archive.py).
@@ -188,16 +188,15 @@ def landed_by_content(probe, tip_ref, base_ref):
     other commit ids (a squash merge, or a cherry-pick). Conservative: an
     added path counts if base has it, a modified path only if base's copy is
     byte-identical, a deleted path only if base lacks it."""
-    if is_orphan(probe, tip_ref, base_ref):
-        # No merge base, so `base...tip` errors and lists nothing, which once
-        # read every orphan branch as landed (red team, 2026-10-26). Its
-        # whole tree is its change: landed only if base has every file as is.
-        out = git(["ls-tree", "-r", "--name-only", tip_ref], probe, check=False)
-        changes = [("M", path) for path in out.splitlines() if path]
-    else:
-        out = git(["diff", "--name-status", "--no-renames", f"{base_ref}...{tip_ref}"],
-                  probe, check=False)
-        changes = [line.split("\t", 1) for line in out.splitlines() if "\t" in line]
+    proc = subprocess.run(
+        ["git", "diff", "--name-status", "--no-renames", f"{base_ref}...{tip_ref}"],
+        cwd=probe, capture_output=True, text=True,
+        env=dict(os.environ, GIT_TERMINAL_PROMPT="0"),
+    )
+    if proc.returncode != 0:  # e.g. no merge base (an orphan branch): not provably landed
+        return False
+    out = proc.stdout
+    changes = [line.split("\t", 1) for line in out.splitlines() if "\t" in line]
     if not changes:
         return True
 
@@ -215,20 +214,6 @@ def landed_by_content(probe, tip_ref, base_ref):
             continue
         return False
     return True
-
-
-def is_orphan(probe, tip_ref, base_ref):
-    """True when both refs exist and share no history. A shallow clone cannot
-    tell an orphan from history cut off at its depth, so it answers False
-    there and the branch keeps the old, quiet reading."""
-    for ref in (tip_ref, base_ref):
-        if not git(["rev-parse", "-q", "--verify", f"{ref}^{{commit}}"], probe, check=False).strip():
-            return False
-    if git(["rev-parse", "--is-shallow-repository"], probe, check=False).strip() == "true":
-        return False
-    proc = subprocess.run(["git", "merge-base", base_ref, tip_ref], cwd=probe,
-                          capture_output=True, text=True)
-    return proc.returncode == 1 and not proc.stdout.strip()
 
 
 def is_ancestor(probe, tip_ref, base_ref):
@@ -451,6 +436,9 @@ def print_sweep(found, since):
             "was left on purpose,\nand a new venture may duplicate one already on "
             "main (portfolio/pipeline/duplicate_check.py)."
         )
+    # Branches with a PR are the other half of land-your-work.md's sweep.
+    print("Open PRs that stopped moving (green and quiet, orphan drafts): "
+          "python3 platform/ci/stalled_prs.py")
 
 
 def main(argv=None):

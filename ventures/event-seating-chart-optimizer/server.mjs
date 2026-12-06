@@ -10,6 +10,7 @@ import http from "node:http";
 import fs from "node:fs";
 import { timingSafeEqual } from "node:crypto";
 import { validateSpec, parseGuests, parseRules, parseAccessTables, parseTableSizes, optimize, SAMPLE_GUESTS, SAMPLE_RULES } from "./calc.mjs";
+import { pathToFileURL } from "node:url";
 
 const MAX_BODY = 64 * 1024;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -40,7 +41,7 @@ export function buildPlan(f) {
 }
 
 const mealOptions = (f) => [...new Set(String(f.meals ?? "").split(/[,\n]/).map((m) => m.trim().slice(0, 40)).filter(Boolean))].slice(0, 12);
-const csvCell = (v) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const csvCell = (v) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 export function mealCsv(state) {
   const rows = ["Name,Table,Meal"];
   for (const t of state.plan?.tables ?? []) for (const n of t.guests) rows.push([n, t.number, state.choices?.[n] ?? ""].map(csvCell).join(","));
@@ -150,7 +151,7 @@ export function handler(state, save, env = process.env) {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const statePath = process.env.STATE || "state.json";
   let state = emptyState();
   try { state = { ...state, ...JSON.parse(fs.readFileSync(statePath, "utf8")) }; } catch (e) { if (e.code !== "ENOENT") throw e; }

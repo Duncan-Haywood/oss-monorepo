@@ -14,40 +14,44 @@ const ALIASES = {
   interval: ["interval", "billing interval", "plan interval", "billing_interval", "period"],
   intervalCount: ["interval count", "interval_count"],
   quantity: ["quantity", "seats", "qty"],
+  trialEnd: ["trial end (utc)", "trial end", "trial_end", "trial ends at"],
   plan: ["plan", "plan name", "product", "price id", "plan_name"],
 };
 
 export function parseCsv(text) {
   const rows = [];
-  let row = [], field = "", quoted = false;
-  const src = String(text ?? "").replace(/^﻿/, "");
+  // Each row carries a non-enumerable `line`: the file line it starts on,
+  // so a reader can name it after blank lines or quoted line breaks.
+  let row = [], field = "", quoted = false, line = 1, start = 1;
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
       if (c === '"') { if (src[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
-      else field += c;
+      else { field += c; if (c === "\n" || (c === "\r" && src[i + 1] !== "\n")) line++; }
     } else if (c === '"') quoted = true;
     else if (c === ",") { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && src[i + 1] === "\n") i++;
       row.push(field); field = "";
-      if (row.some((f) => f.trim() !== "")) rows.push(row);
-      row = [];
+      if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
+      row = []; start = ++line;
     } else field += c;
   }
   row.push(field);
-  if (row.some((f) => f.trim() !== "")) rows.push(row);
+  if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
   return rows;
 }
 
 export function parseDate(value) {
   const s = String(value ?? "").trim();
   if (!s) return null;
-  let iso = s;
-  if (/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?$/.test(s)) iso = s.replace(" ", "T") + (s.length > 10 ? "" : "T00:00:00") + "Z";
+  let iso = s, ymd = null;
+  if (/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?$/.test(s)) { iso = s.replace(" ", "T") + (s.length > 10 ? "" : "T00:00:00") + "Z"; ymd = s.slice(0, 10); }
   else if (/^\d{9,10}$/.test(s)) return new Date(Number(s) * 1000);
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? null : d;
+  // Date rolls 2026-02-30 into March: refuse a day that does not round-trip.
+  return Number.isNaN(d.getTime()) || (ymd && d.toISOString().slice(0, 10) !== ymd) ? null : d;
 }
 
 export function monthKey(d) {
@@ -84,26 +88,38 @@ export function normalizeRows(table) {
     const get = (f) => (cols[f] === undefined ? "" : (line[cols[f]] ?? "").trim());
     const start = parseDate(get("start"));
     const amount = Number(get("amount").replace(/[$,\s]/g, ""));
-    if (!start) { skipped.push({ line: r + 1, reason: "unreadable start date" }); continue; }
-    if (!Number.isFinite(amount) || get("amount") === "") { skipped.push({ line: r + 1, reason: "unreadable amount" }); continue; }
+    if (!start) { skipped.push({ line: table[r].line ?? r + 1, reason: "unreadable start date" }); continue; }
+    if (!Number.isFinite(amount) || get("amount") === "") { skipped.push({ line: table[r].line ?? r + 1, reason: "unreadable amount" }); continue; }
     let end = parseDate(get("end"));
     const status = get("status").toLowerCase();
-    if (end && end < start) { skipped.push({ line: r + 1, reason: "end date before start date" }); continue; }
+    // Stripe sets Canceled At when a cancel-at-period-end is requested; the subscription keeps
+    // billing until it ends, so a row whose status is still live has not churned yet.
+    if (end && ["active", "past_due", "unpaid"].includes(status)) end = null;
+    // A trial is not revenue: MRR starts at the first payment (ChartMogul, Baremetrics).
+    if (status === "trialing") { skipped.push({ line: table[r].line ?? r + 1, reason: "in trial, not yet paying" }); continue; }
+    if (end && end < start) { skipped.push({ line: table[r].line ?? r + 1, reason: "end date before start date" }); continue; }
     if (!end && ["canceled", "cancelled", "incomplete_expired"].includes(status)) {
-      skipped.push({ line: r + 1, reason: `status ${status} but no end date` });
+      skipped.push({ line: table[r].line ?? r + 1, reason: `status ${status} but no end date` });
       continue;
     }
-    if (status === "incomplete_expired" || status === "incomplete") { skipped.push({ line: r + 1, reason: "never became a paid subscription" }); continue; }
+    if (status === "incomplete_expired" || status === "incomplete") { skipped.push({ line: table[r].line ?? r + 1, reason: "never became a paid subscription" }); continue; }
     const iv = get("interval").toLowerCase().replace(/ly$/, "").replace(/s$/, "");
     const per = INTERVAL_MONTHS[iv] ?? (get("interval") === "" ? 1 : null);
-    if (per === null) { skipped.push({ line: r + 1, reason: `unknown interval “${get("interval")}”` }); continue; }
+    if (per === null) { skipped.push({ line: table[r].line ?? r + 1, reason: `unknown interval “${get("interval")}”` }); continue; }
     const count = Number(get("intervalCount")) || 1;
-    const qty = cols.quantity === undefined ? 1 : Number(get("quantity")) || 1;
+    const rawQty = get("quantity");
+    const qty = rawQty === "" || !Number.isFinite(Number(rawQty)) ? 1 : Number(rawQty);
+    let paidFrom = start;
+    const trialEnd = parseDate(get("trialEnd"));
+    if (trialEnd && trialEnd > start) {
+      if (end && end <= trialEnd) { skipped.push({ line: table[r].line ?? r + 1, reason: "trial ended before the first payment" }); continue; }
+      paidFrom = trialEnd;
+    }
     subs.push({
       id: get("id") || `row-${r + 1}`,
       customer: get("customer") || get("id") || `row-${r + 1}`,
       plan: get("plan") || "(no plan column)",
-      start, end,
+      start: paidFrom, end,
       mrr: (amount * qty) / (per * count),
     });
   }
@@ -181,7 +197,7 @@ export function analyze(subs, { asOf = null } = {}) {
 
   const findings = [];
   if (ended.length >= 10 && early / ended.length >= 0.4) {
-    findings.push({ severity: "high", title: "Most churn happens in the first three months", detail: `${early} of ${ended.length} cancellations (${Math.round((100 * early) / ended.length)}%) came within 2 months of starting. That points at onboarding and fit, not at the long-run product; fixing the first weeks moves the number most.` });
+    findings.push({ severity: "high", title: "Most churn happens in the first three months", detail: `${early} of ${ended.length} cancellations (${Math.round((100 * early) / ended.length)}%) ended in the month they started or the two months after it. That points at onboarding and fit, not at the long-run product; fixing the first weeks moves the number most.` });
   }
   const trailing = months.slice(-7, -1);
   if (trailing.length === 6) {
@@ -312,5 +328,5 @@ export function sampleCsv() {
   return lines.join("\n");
 }
 
-export const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(Math.round(n)).toLocaleString("en-US"));
 export const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";

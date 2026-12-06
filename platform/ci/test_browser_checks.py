@@ -158,7 +158,7 @@ class Registry(unittest.TestCase):
         self.assertEqual(
             set(bc.CHECKS),
             {"journey", "sweep", "contrast", "roundtrip", "presets", "highlight",
-             "sideways", "optout"},
+             "sideways", "optout", "framerate"},
         )
 
     def test_every_enumeration_of_the_checks_agrees(self):
@@ -224,21 +224,84 @@ class Registry(unittest.TestCase):
         and missing from CHECKS is a check nobody runs.
         """
         registered = set(bc.CHECKS)
+        # Checks written but waiting for the control-plane PR that registers
+        # them (it edits .github/workflows/browser-checks-ci.yml, which needs
+        # the owner's approval). Each entry says what is missing; an entry
+        # goes stale the moment the check joins CHECKS, and the assertion at
+        # the bottom fails then so the exemption cannot outlive its reason.
+        pending = {
+            # framerate was registered by the 2026-11-26 red-team run after three
+            # runs against a fresh build all read ~60 fps (budget 30); the names
+            # below still say "the same control-plane PR as framerate": that PR
+            # is open to any run now, since nothing waits for the owner.
+            # Found by the 2026-11-13 red-team run: these three landed after
+            # framerate without registering, and this test (nightly only) went
+            # red on main. Each exits 1 on a defect, so each is check-shaped.
+            # Run each once against a fresh build before registering, so the
+            # nightly does not start red on findings nobody has looked at.
+            "ask-voice-icon": "phone-width mic icon on every tool page; register "
+                              "in the same control-plane PR as framerate",
+            "band-gap": "min gap between stacked bands at 1280 and 390 px; "
+                        "register in the same control-plane PR as framerate",
+            "sticky-fit-check": "stuck cards that run past the window bottom; "
+                                "register in the same control-plane PR as framerate",
+            "fold-check": "first tool card on every c/for-* page within a 390x844 "
+                          "screen; register in the same control-plane PR as framerate",
+            # 2026-11-19 explore run: print legibility. With PAPER_INK_JS in
+            # pf-site.js, 5 pages / 15 runs remain (all also screen-contrast
+            # issues); fix or exempt those before registering, so the nightly
+            # does not start red. docs/reports/2026-11-19-paper-print-legibility.md
+            "paper": "text that fades on paper; run with --with-fix against a "
+                     "build, then register in the same control-plane PR as framerate",
+            # 2026-11-19 polish run (PR #17735) landed it unregistered and this
+            # test went red on main; found by that day's red-team run.
+            "ask-suggestions-check": "taps each /ask/ example question and judges "
+                                     "the answer; register in the same control-plane "
+                                     "PR as framerate",
+            # 2026-11-26 polish run (phone probe): its first reading over the
+            # construction front doors is 126 sideways swipes on 495 pages
+            # (docs/reports/polish-2026-11-26-phone-probe.md), so registering
+            # now would start the nightly red; it also needs an --only build.
+            "phone-probe-check": "bet front doors on a 390 px phone (swipes, small "
+                                 "fields, tall rows); register once the 126 swipes "
+                                 "are worked down",
+        }
+        # Browser tools run by hand on purpose, never by the nightly. Each
+        # entry says why it is not a check.
+        by_hand = {
+            "lighthouse": "needs a separately installed Lighthouse binary "
+                          "(LIGHTHOUSE=...) and reports scores; polish runs "
+                          "read the numbers, a nightly pass/fail would not",
+            "page-bench": "a before/after timing bench for perf runs; it prints "
+                          "medians for a chosen page and has no budget to fail",
+        }
+        stale = sorted(set(pending) & registered)
+        self.assertFalse(stale, f"{stale} is in CHECKS now: delete it from `pending`.")
+        missing = sorted(
+            name for name in set(pending) | set(by_hand)
+            if not os.path.exists(os.path.join(bc.PAGES, name + ".mjs"))
+        )
+        self.assertFalse(missing, f"{missing} no longer exist: delete their entries.")
+        offenders = []
         for path in sorted(os.listdir(bc.PAGES)):
             if not path.endswith(".mjs") or path.endswith(".test.mjs"):
                 continue
             name = path[: -len(".mjs")]
-            if name in registered:
+            if name in registered or name in pending or name in by_hand:
                 continue
             with open(os.path.join(bc.PAGES, path), encoding="utf-8") as fh:
                 source = fh.read()
-            looks_like_a_check = "BASE_URL" in source and "chromium" in source
-            self.assertFalse(
-                looks_like_a_check,
-                f"platform/pages/{path} reads BASE_URL and launches a browser but "
-                f"is not in CHECKS, so nothing runs it. Register it, or give it a "
-                f"name this test does not mistake for a check.",
-            )
+            if "BASE_URL" in source and "chromium" in source:
+                offenders.append(f"platform/pages/{path}")
+        # Name every offender at once: stopping at the first hid three more
+        # on 2026-11-13, one per rerun.
+        self.assertFalse(
+            offenders,
+            f"{offenders} read BASE_URL and launch a browser but are not in "
+            f"CHECKS, so nothing runs them. Register each, list it in `pending` "
+            f"or `by_hand` with a reason, or give it a name this test does not "
+            f"mistake for a check.",
+        )
 
     def test_free_port_is_actually_free(self):
         port = bc.free_port()
@@ -588,10 +651,6 @@ class DiscoverModules(unittest.TestCase):
         self.assertIn(os.path.join(bc.PAGES, "node_modules"), roots)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class OnlyFilter(unittest.TestCase):
     """`--only`, and the two guarantees that keep it from hiding a non-run.
 
@@ -701,3 +760,7 @@ class OnlyFilter(unittest.TestCase):
         """`journey` ignores the filter, so this combination must not look scoped."""
         _, text, _ = self._run(["--checks", "journey", "--only", "ebay-fee-calculator"])
         self.assertIn("ignores --only", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

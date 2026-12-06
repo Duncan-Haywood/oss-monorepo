@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqycBuMz8r5zpganprtr",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T10:39:23Z",
+  "ended": "2026-11-30T10:43:20Z",
+  "wall_minutes": 4.09,
+  "tokens_in": 2144033,
+  "tokens_out": 13029,
+  "cost_usd": 1.1064,
+  "tool_calls": 32,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20651",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Pushed the second fix to a branch still holding the closed PR's commits: rejected; merged them with -s ours instead of force-pushing."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/tools.yaml",
+      "issue": "semgrep-registry runs p/default, which does not include python.lang.security.use-defused-xml (the import rule) but does include use-defused-xml-parse; running r/python.lang.security locally flags every `import xml.etree` and looks like a new blocking finding. Checking p/default specifically settled it; worth a line in alert files for this rule."
+    },
+    {
+      "file": "ventures/ids-model-check/eval/fetch-ifcxml-xsd.sh",
+      "issue": "Clones Standards-builds with git; the two XSDs are reachable directly from raw.githubusercontent.com at the pinned commit, which was quicker for a regen check."
+    },
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "Batch claiming lets two runs split one batch: run A claimed #1613 and run B (this one) claimed #1614 four seconds later, same rule and venture; A fixed both as the alert file asks and B's work was wasted. --claim could refuse an alert whose batch-mate was claimed in the last hour, or claim the whole batch atomically."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post: security fixes to internal scripts and one login helper have nothing to tell a customer (prompts/security/prompt-0.md expects this).",
+      "did": "no write-up",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "First claim #1614 (batch #1613): built a stdlib DOCTYPE guard (PR #20641, CI green), but PR #20640 from a run that claimed #1613 four seconds earlier merged an equivalent fix for both first; #20641 closed as superseded. Then claimed #1642 (detected-bcrypt-hash, quick-pick-survey login): replaced the committed dummy bcrypt hash with dummyPasswordHash(), generated from random bytes at the real cost, cached, warmed on route load. Verified: vitest 2/2; tsc no errors in changed files (repo-wide prisma-generate errors unchanged); semgrep 1.184.0 p/default + local rules 0 findings.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0b90a067-67ed-5878-ae6d-3161a2e26d9e",
+    "transcripts": 1,
+    "first": "2026-11-30T10:39:23Z",
+    "last": "2026-11-30T10:43:28Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 30,
+        "input": 57,
+        "output": 13029,
+        "thinking": 3405,
+        "cache_read": 2090545,
+        "cache_write_5m": 0,
+        "cache_write_1h": 53431,
+        "api_equivalent_usd": 1.1064,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 30,
+      "input": 57,
+      "output": 13029,
+      "thinking": 3405,
+      "cache_read": 2090545,
+      "cache_write_5m": 0,
+      "cache_write_1h": 53431,
+      "api_equivalent_usd": 1.1064,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 32,
+    "tools": {
+      "Bash": 32
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.09,
+      "active_minutes": 4.09,
+      "model_minutes": 2.05,
+      "tool_minutes": 2.03,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "read alert, write stdlib DOCTYPE guard and tests, regenerate schemas to compare",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 135.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

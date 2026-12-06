@@ -7,7 +7,7 @@ feet of duct, extra dryers, a rooftop termination, a camera pass,
 crushed flex, a nest, and occupied-home access as their own hours —
 and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dryer-vent-bid-calculator/
+**Live tool:** https://marisstella.app/dryer-vent-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -104,4 +104,4 @@ meeting any obligation it helps you prepare for. To the maximum extent
 permitted by law, the authors accept no liability for any loss or
 damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

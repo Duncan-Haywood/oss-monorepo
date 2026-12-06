@@ -4,7 +4,7 @@ A free browser tool for small landlords: **load a rent ledger and see who owes w
 it is, and who pays late.** The file is read in the browser; nothing is uploaded, so tenant
 names stay on the landlord's device, and no property-management account access is needed.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/rent-roll-delinquency-analyzer/
+**Live tool:** https://marisstella.app/rent-roll-delinquency-analyzer/
 
 After using this, you can now **see unpaid rent by age (1–30, 31–60, 61–90, over 90 days) and
 by unit, the units that habitually pay late, the share of rent collected and collected on
@@ -14,10 +14,15 @@ ledger export and a calendar.
 ## Input
 
 Any CSV with a `Due Date`, a `Unit` (or `Tenant`), an `Amount Due` (or `Rent`) and an
-`Amount Paid`, one row per monthly charge; `Date Paid` is used when present and is needed for
+`Amount Paid`; `Date Paid` is used when present and is needed for
 late-payment figures. **Column names are matched by alias and no real property-management
 export was available**; if a file is not read, the page lists the rows it skipped and why, and
 a sheet with the headers above always works.
+Charges and payments may share a row or sit on separate rows: a payment-only row, or a
+negative amount due (a credit or concession), is applied to the same unit's oldest unpaid
+charge, in payment-date order, and a charge cleared that way counts as paid on that
+payment's date. Rows with a charge type (late fee, deposit) are still counted as rent; see
+the 2026-11-23 quality audit in `portfolio/quality/audits/`.
 
 ## Model
 

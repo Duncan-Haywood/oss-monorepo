@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NL-R-002: Anschrift des niederländischen Verkäufers ohne Straße, Ort…</title>
+<meta name="description" content="NL-R-002: Bei einem Verkäufer in den Niederlanden muss die Postanschrift des Verkäufers drei Elemente enthalten: Straße (BT-35), Ort (BT-37) und Postleitzahl…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/de/nl-r-002">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/nl-r-002">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/nl-r-002">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/nl-r-002">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/nl-r-002">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/nl-r-002">
+<meta property="og:title" content="NL-R-002: Anschrift des niederländischen Verkäufers ohne Straße, Ort…">
+<meta property="og:description" content="NL-R-002: Bei einem Verkäufer in den Niederlanden muss die Postanschrift des Verkäufers drei Elemente enthalten: Straße (BT-35), Ort (BT-37) und Postleitzahl…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was bedeutet NL-R-002?","acceptedAnswer":{"@type":"Answer","text":"Bei einem Verkäufer in den Niederlanden muss die Postanschrift des Verkäufers drei Elemente enthalten: Straße (BT-35), Ort (BT-37) und Postleitzahl (BT-38). Die reine EN 16931 verlangt nur das Land, daher scheitern hier Dateien, die anderswo bestehen. Eine zweite Adresszeile ersetzt die Straße nicht."}},{"@type":"Question","name":"Wie behebe ich NL-R-002?","acceptedAnswer":{"@type":"Answer","text":"Ergänzen Sie in den Firmendaten der Rechnungssoftware Straße und Hausnummer, Ort und Postleitzahl. In UBL verwenden Sie cbc:StreetName, cbc:CityName und cbc:PostalZone, in CII ram:LineOne, ram:CityName und ram:PostcodeCode, jeweils in der Postanschrift des Verkäufers. Senden Sie die Rechnung erneut und prüfen Sie, dass keines der drei Elemente leer ist."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-Rechnungs-Prüfregel erklärt · Peppol BIS</p>
+<h1>NL-R-002: Anschrift des niederländischen Verkäufers ohne Straße, Ort oder PLZ</h1>
+<nav class="langs" aria-label="Andere Sprachen"><a href="../en/nl-r-002.html" hreflang="en" lang="en">English</a><a href="../fr/nl-r-002.html" hreflang="fr" lang="fr">Français</a><a href="../nl/nl-r-002.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">Alle Regeln</a></nav>
+</header>
+<section>
+<h2>Offizielle Meldung</h2>
+<blockquote lang="en">For suppliers in the Netherlands the supplier's address (cac:AccountingSupplierParty/cac:Party/cac:PostalAddress) MUST contain street name (cbc:StreetName), city (cbc:CityName) and post code (cbc:PostalZone)</blockquote>
+<blockquote lang="en">For suppliers in the Netherlands the supplier's address (ram:SellerTradeParty/ram:PostalTradeAddress) MUST contain street name (ram:LineOne), city (ram:CityName) and post code (ram:PostcodeCode)</blockquote>
+<dl>
+<dt>Schweregrad</dt><dd>Fehler (die Rechnung wird abgewiesen)</dd>
+<dt>Geprüft in</dt><dd>UBL, CII</dd>
+<dt>Geschäftsbegriffe</dt><dd>BT-35, BT-37, BT-38</dd>
+</dl>
+</section>
+<section>
+<h2>Was bedeutet NL-R-002?</h2>
+<p>Bei einem Verkäufer in den Niederlanden muss die Postanschrift des Verkäufers drei Elemente enthalten: Straße (BT-35), Ort (BT-37) und Postleitzahl (BT-38). Die reine EN 16931 verlangt nur das Land, daher scheitern hier Dateien, die anderswo bestehen. Eine zweite Adresszeile ersetzt die Straße nicht.</p>
+<h2>Typische Ursachen</h2>
+<ul>
+<li>Straße und Hausnummer stehen in einer zweiten Adresszeile (cbc:AdditionalStreetName oder cac:AddressLine), das Feld für die Straße fehlt.</li>
+<li>Im Firmenstammsatz der Buchhaltungssoftware steht nur ein Ort oder ein Postfach ohne Postleitzahl.</li>
+<li>Es wurde ein leeres Element geschrieben; das scheitert stattdessen an PEPPOL-EN16931-R008 (keine leeren Elemente).</li>
+</ul>
+</section>
+<section>
+<h2>Wie behebe ich NL-R-002?</h2>
+<ol>
+<li>Ergänzen Sie in den Firmendaten der Rechnungssoftware Straße und Hausnummer, Ort und Postleitzahl.</li>
+<li>In UBL verwenden Sie cbc:StreetName, cbc:CityName und cbc:PostalZone, in CII ram:LineOne, ram:CityName und ram:PostcodeCode, jeweils in der Postanschrift des Verkäufers.</li>
+<li>Senden Sie die Rechnung erneut und prüfen Sie, dass keines der drei Elemente leer ist.</li>
+</ol>
+<h2>Korrigiertes XML (minimales Beispiel von uns)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:PostalAddress&gt;</span><span class="ln" style="--i:2">  &lt;cbc:StreetName&gt;Damrak 1<wbr>&lt;/cbc:StreetName&gt;</span><span class="ln" style="--i:2">  &lt;cbc:CityName&gt;Amsterdam<wbr>&lt;/cbc:CityName&gt;</span><span class="ln" style="--i:2">  &lt;cbc:PostalZone&gt;1012 LG<wbr>&lt;/cbc:PostalZone&gt;</span><span class="ln" style="--i:2">  &lt;cac:Country&gt;<wbr>&lt;cbc:IdentificationCode&gt;NL<wbr>&lt;/cbc:IdentificationCode&gt;<wbr>&lt;/cac:Country&gt;</span><span class="ln" style="--i:0">&lt;/cac:PostalAddress&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:PostalTradeAddress&gt;</span><span class="ln" style="--i:2">  &lt;ram:PostcodeCode&gt;1012 LG<wbr>&lt;/ram:PostcodeCode&gt;</span><span class="ln" style="--i:2">  &lt;ram:LineOne&gt;Damrak 1<wbr>&lt;/ram:LineOne&gt;</span><span class="ln" style="--i:2">  &lt;ram:CityName&gt;Amsterdam<wbr>&lt;/ram:CityName&gt;</span><span class="ln" style="--i:2">  &lt;ram:CountryID&gt;NL<wbr>&lt;/ram:CountryID&gt;</span><span class="ln" style="--i:0">&lt;/ram:PostalTradeAddress&gt;</span></code></pre>
+<p class="note">Nur Beispielwerte. Ersetzen oder ergänzen Sie die Elemente in Ihrer Datei; die Reihenfolge der Elemente ist in beiden Syntaxen vorgeschrieben.</p>
+</section>
+<section>
+<h2>Datei kostenlos prüfen</h2>
+<p>Der kostenlose Prüfer führt die offiziellen Regeln für EN 16931, XRechnung und Peppol in Ihrem Browser aus. Ihre Datei wird nicht hochgeladen.</p>
+<p><a class="button" href="../../index.html">Zum kostenlosen Prüfer</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In Entwicklung — früher Zugang</span></p>
+<h2>Prüfen und erklären für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch, Französisch, Niederländisch oder Englisch erklärt und eine korrigierte Datei vorschlägt, ist in Entwicklung. <a href="https://example.invalid/industries/eu-e-invoicing/">Frühen Zugang anfragen</a></p>
+</section>
+<section>
+<h2>Quelle</h2>
+<p>Regel-ID und offizielle Meldung aus: OpenPeppol BIS Billing 3 rules, 3.0.22 (MPL-2.0), kompiliert aus dem Upstream-Commit 38d693d. Erklärung, Ursachen, Lösung und XML auf dieser Seite stammen von uns, nicht vom Herausgeber der Regel. <a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
+</section>
+<footer>
+<p><strong>Keine Steuer- oder Rechtsberatung.</strong> Diese Seite erklärt, was eine Prüfregel kontrolliert und wie eine Datei sie besteht. Sie sagt nicht, welche umsatzsteuerliche Behandlung für Ihren Umsatz gilt; fragen Sie dazu Ihre Steuerberatung. <strong>Ohne Gewähr (no warranty):</strong> kostenlos und wie besehen; prüfen Sie das Ergebnis, bevor Sie sich darauf verlassen.</p>
+<p>Unser Code und unsere Erklärungen stehen unter der Lizenz FSL-1.1-MIT. Offizielle Regelmeldungen werden unter den Lizenzen ihrer Herausgeber zitiert (EUPL-1.2, Apache-2.0, MPL-2.0), die auf jeder Seite genannt sind.</p>
+</footer>
+</main></body></html>

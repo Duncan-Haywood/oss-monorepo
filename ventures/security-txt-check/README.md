@@ -8,7 +8,7 @@ A free, zero-dependency Node CLI and a browser tool that validate a
 `security.txt` against [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116.html).
 
 - **Browser:**
-  <https://duncan-haywood.github.io/oss-monorepo/security-txt-check/> —
+  <https://marisstella.app/security-txt-check/> —
   paste the file, get a report. Nothing is uploaded.
 - **CLI:** `node check.mjs example.com` — fetches the live file and adds the
   two checks a paste cannot support.
@@ -118,7 +118,7 @@ node --test ventures/security-txt-check/*.test.mjs
 The HTTP tests run against a throwaway server on loopback, so the suite needs no
 outbound network.
 
-MIT licensed. [Sponsorship](https://github.com/sponsors/Duncan-Haywood) is
+FSL-1.1-MIT licensed. [Sponsorship](https://github.com/sponsors/Duncan-Haywood) is
 optional and never changes what the tool does.
 
 **No warranty.** Provided free and as-is, without warranty of any kind. Not

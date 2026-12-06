@@ -7,7 +7,7 @@ useful life. It shows **payback, yearly return on the money tied up and break-ev
 unit** for every item, **ranks the inventory**, and finds the **lowest rental price** that pays
 an item back within the years you choose.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/event-rental-inventory-payback-calculator/
+**Live tool:** https://marisstella.app/event-rental-inventory-payback-calculator/
 
 Open `index.html` over any static server (ES module page). No build step, no
 dependencies. `node --test *.test.mjs` runs the suite.
@@ -20,4 +20,4 @@ dependencies. `node --test *.test.mjs` runs the suite.
 or financial advice. Not affiliated with any rental software or equipment maker. **Privacy.**
 Everything runs in your browser; nothing is uploaded.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

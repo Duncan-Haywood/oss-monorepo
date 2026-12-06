@@ -2,7 +2,7 @@
 
 After using this, you can **see which pages of your site nobody links to, which sentence on which existing page should link to each of them, and how much internal link equity the plan moves**, without a $77/year plugin or a desktop crawler licence.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/internal-link-planner/
+**Live tool:** https://marisstella.app/internal-link-planner/
 
 Open `index.html`, pick your site's build folder (or a handful of `.html` files) and press Analyze. The page reads the files locally and makes no network requests. The same engine runs as a command line tool for CI and for live sites.
 
@@ -60,4 +60,13 @@ There is nothing to host: the page is static (`index.html` plus three modules), 
 
 ## Disclaimer
 
-No warranty. Not legal, tax, accounting, compliance or financial advice, and no promise about search rankings or traffic. Not affiliated with any search engine or platform. MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood
+No warranty. Not legal, tax, accounting, compliance or financial advice, and no promise about search rankings or traffic. Not affiliated with any search engine or platform. FSL-1.1-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood
+
+## Known gaps (quality audit 2026-11-20)
+
+From the census audit, [`2026-11-20-internal-link-planner.json`](../../portfolio/quality/audits/2026-11-20-internal-link-planner.json). Fixed in PR #17836: relative links on folder pages resolved one level too high; clean URLs to flat `.html` builds, `http://` and `www.` links to the same site were miscounted as broken or external. Still open:
+
+- Titles with stop words inside them ("Cost of living in Paris") get no suggestions.
+- A suggestion can pick words that are already the text of another link.
+- `nofollow` links are dropped from the out-degree, which is the pre-2009 PageRank-sculpting model.
+- The deep-page threshold and the similarity weight are untested.

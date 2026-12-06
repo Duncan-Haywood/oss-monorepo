@@ -8,7 +8,7 @@ chance you need to break even, which claims are worth taking to federal IDR, how
 much rides on the win-chance assumption, and the open negotiation and IDR
 initiation dates. No patient information is needed; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/nsa-idr-offer-calculator/
+**Live tool:** https://marisstella.app/nsa-idr-offer-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -42,4 +42,4 @@ billing advice. The win-chance curve is the user's assumption, not a prediction 
 an arbitrator's decision, and the tool carries no fee schedule or QPA of its own.
 Unverified against real IDR outcomes: tested on hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

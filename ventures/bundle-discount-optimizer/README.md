@@ -5,7 +5,7 @@ costs, and see which pairs of products customers already buy together, the bundl
 the break-even** &mdash; how much more often shoppers must add the second item before the discount stops losing money.
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/bundle-discount-optimizer/
+**Live tool:** https://marisstella.app/bundle-discount-optimizer/
 
 After using this, you can now **pick the two or three bundles worth running and know the discount that pays for itself**,
 which used to be a guess on a "frequently bought together" app.
@@ -37,4 +37,4 @@ Open `index.html`, or `node --test` to run the tests. No build step, no dependen
 
 ## No warranty
 
-Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. MIT licensed.
+Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. FSL-1.1-MIT licensed.

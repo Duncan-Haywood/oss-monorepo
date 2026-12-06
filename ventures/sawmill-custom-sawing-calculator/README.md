@@ -6,7 +6,7 @@ break-even and target quote per board foot and per hour, which pricing model pay
 which log diameters lose money at your flat per-board-foot rate.** The page also shows how far the Doyle log
 scale undercounts the board feet you actually sawed. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sawmill-custom-sawing-calculator/
+**Live tool:** https://marisstella.app/sawmill-custom-sawing-calculator/
 
 After using this, you can now **quote a custom sawing job at a rate that covers your blades, fuel, helper and
 your own time**, which used to be a number copied from the next sawyer over.
@@ -24,4 +24,4 @@ Not modelled: log species or grade, lumber resale value, drying, taxes, insuranc
 The tool ships no price data; the example numbers are made up. Not legal, tax or financial advice. No warranty;
 see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private dependencies.
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private dependencies.

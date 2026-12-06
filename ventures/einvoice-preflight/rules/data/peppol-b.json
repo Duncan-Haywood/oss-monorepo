@@ -1,0 +1,671 @@
+[
+ {
+  "id": "PEPPOL-EN16931-R002",
+  "source": "peppol",
+  "terms": [
+   "BT-22"
+  ],
+  "en": {
+   "title": "More than one invoice note on the document",
+   "meaning": "Peppol allows one Invoice note (BT-22) at document level. In UBL a second cbc:Note is accepted only when the seller's and the buyer's postal address country codes are both DE. In CII the rule is stricter: more than one ram:IncludedNote fails for every country, German invoices included, and so does a single note that carries a ram:SubjectCode. Notes on invoice lines are not counted.",
+   "causes": [
+    "The software writes each free-text remark (payment instructions, a thank-you line, a delivery remark) as its own note.",
+    "A German template that adds coded notes (a subject code such as REG or AAB) was used for a Peppol invoice in CII.",
+    "Seller and buyer are both German, but one postal address country code is missing or not DE, so the UBL exception does not apply."
+   ],
+   "fix": [
+    "Merge the remarks into one cbc:Note (UBL) or one ram:IncludedNote (CII); line breaks inside the note are allowed.",
+    "In CII leave ram:SubjectCode out of the note.",
+    "Put information that has its own field there instead of in a note: payment terms in BT-20, the order number in BT-13, the buyer reference in BT-10."
+   ]
+  },
+  "de": {
+   "title": "Mehr als ein Rechnungshinweis im Dokument",
+   "meaning": "Peppol erlaubt auf Dokumentebene einen Rechnungshinweis (BT-22). In UBL wird ein zweites cbc:Note nur akzeptiert, wenn die Ländercodes der Postanschrift von Verkäufer und Käufer beide DE sind. In CII ist die Regel strenger: mehr als ein ram:IncludedNote scheitert für jedes Land, auch für deutsche Rechnungen, und ebenso ein einzelner Hinweis mit ram:SubjectCode. Hinweise auf Rechnungspositionen zählen nicht.",
+   "causes": [
+    "Die Software schreibt jede Freitext-Bemerkung (Zahlungshinweis, Dankeszeile, Lieferhinweis) als eigenen Hinweis.",
+    "Für eine Peppol-Rechnung in CII wurde eine deutsche Vorlage mit codierten Hinweisen (Betreffcode wie REG oder AAB) verwendet.",
+    "Verkäufer und Käufer sind beide deutsch, aber ein Ländercode der Postanschrift fehlt oder ist nicht DE, deshalb greift die UBL-Ausnahme nicht."
+   ],
+   "fix": [
+    "Fassen Sie die Bemerkungen in einem cbc:Note (UBL) bzw. einem ram:IncludedNote (CII) zusammen; Zeilenumbrüche im Hinweis sind erlaubt.",
+    "Lassen Sie in CII den ram:SubjectCode im Hinweis weg.",
+    "Tragen Sie Angaben mit eigenem Feld dort ein statt im Hinweis: Zahlungsbedingungen in BT-20, die Bestellnummer in BT-13, die Käuferreferenz in BT-10."
+   ]
+  },
+  "fr": {
+   "title": "Plus d'une note de facture au niveau du document",
+   "meaning": "Peppol admet une seule note de facture (BT-22) au niveau du document. En UBL, une deuxième cbc:Note n'est acceptée que si les codes pays des adresses postales du vendeur et de l'acheteur sont tous deux DE. En CII, la règle est plus stricte : plus d'une ram:IncludedNote est rejetée quel que soit le pays, factures allemandes comprises, de même qu'une seule note portant un ram:SubjectCode. Les notes des lignes de facture ne sont pas comptées.",
+   "causes": [
+    "Le logiciel écrit chaque remarque libre (instructions de paiement, remerciement, remarque de livraison) dans une note distincte.",
+    "Un modèle allemand qui ajoute des notes codées (un code sujet comme REG ou AAB) a servi pour une facture Peppol en CII.",
+    "Vendeur et acheteur sont allemands, mais un code pays d'adresse postale manque ou n'est pas DE, donc l'exception UBL ne s'applique pas."
+   ],
+   "fix": [
+    "Regroupez les remarques dans une seule cbc:Note (UBL) ou une seule ram:IncludedNote (CII) ; les retours à la ligne sont permis dans la note.",
+    "En CII, retirez ram:SubjectCode de la note.",
+    "Mettez les informations qui ont leur propre champ dans ce champ plutôt qu'en note : conditions de paiement en BT-20, numéro de commande en BT-13, référence acheteur en BT-10."
+   ]
+  },
+  "nl": {
+   "title": "Meer dan één factuurnotitie op documentniveau",
+   "meaning": "Peppol staat op documentniveau één factuurnotitie (BT-22) toe. In UBL wordt een tweede cbc:Note alleen aanvaard als de landcodes in het postadres van verkoper en koper allebei DE zijn. In CII is de regel strenger: meer dan één ram:IncludedNote faalt voor elk land, ook voor Duitse facturen, en dat geldt ook voor één notitie met een ram:SubjectCode. Notities op factuurregels tellen niet mee.",
+   "causes": [
+    "De software schrijft elke vrije opmerking (betaalinstructie, bedankregel, leveringsopmerking) als aparte notitie.",
+    "Voor een Peppol-factuur in CII is een Duits sjabloon gebruikt dat gecodeerde notities toevoegt (een onderwerpcode zoals REG of AAB).",
+    "Verkoper en koper zijn allebei Duits, maar een landcode in een postadres ontbreekt of is niet DE, zodat de UBL-uitzondering niet geldt."
+   ],
+   "fix": [
+    "Voeg de opmerkingen samen in één cbc:Note (UBL) of één ram:IncludedNote (CII); regeleinden binnen de notitie zijn toegestaan.",
+    "Laat in CII ram:SubjectCode weg uit de notitie.",
+    "Zet gegevens die een eigen veld hebben in dat veld in plaats van in een notitie: betalingsvoorwaarden in BT-20, het ordernummer in BT-13, de kopersreferentie in BT-10."
+   ]
+  },
+  "ubl": "<cbc:Note>Thank you for your order.\nPlease quote the invoice number with your payment.</cbc:Note>",
+  "cii": "<rsm:ExchangedDocument>\n  <ram:ID>INV-2026-0043</ram:ID>\n  <ram:TypeCode>380</ram:TypeCode>\n  <ram:IssueDateTime>\n    <udt:DateTimeString format=\"102\">20260824</udt:DateTimeString>\n  </ram:IssueDateTime>\n  <ram:IncludedNote>\n    <ram:Content>Thank you for your order.\nPlease quote the invoice number with your payment.</ram:Content>\n  </ram:IncludedNote>\n</rsm:ExchangedDocument>"
+ },
+ {
+  "id": "PEPPOL-EN16931-R040",
+  "source": "peppol",
+  "terms": [
+   "BT-92",
+   "BT-93",
+   "BT-94",
+   "BT-99",
+   "BT-100",
+   "BT-101",
+   "BT-136",
+   "BT-137",
+   "BT-138",
+   "BT-141",
+   "BT-142",
+   "BT-143"
+  ],
+  "en": {
+   "title": "Allowance or charge amount is not base times percentage",
+   "meaning": "When an allowance or charge, on the document or on a line, gives both a base amount and a percentage, its amount must equal base amount × percentage / 100, give or take 0.02. A 10% discount on a base of 200.00 must be 20.00; 20.02 still passes, 20.03 fails.",
+   "causes": [
+    "The percentage is written as a fraction: 0.1 for ten percent, where Peppol expects 10.",
+    "The amount was rounded per line or typed by hand, while the base amount shows the unrounded figure.",
+    "The base amount is the gross total (VAT included) or the total before an earlier discount, not the amount the percentage was really applied to."
+   ],
+   "fix": [
+    "Write the percentage as a number of percent in cbc:MultiplierFactorNumeric (UBL) or ram:CalculationPercent (CII): 10 for ten percent.",
+    "Put the amount the percentage applies to in cbc:BaseAmount (UBL) or ram:BasisAmount (CII), and recompute the amount from those two values, rounded to two decimals.",
+    "If you only know the amount, send the amount alone: base amount and percentage are optional, but if one is sent the other must be too (PEPPOL-EN16931-R041, PEPPOL-EN16931-R042)."
+   ]
+  },
+  "de": {
+   "title": "Betrag des Ab- oder Zuschlags ist nicht Basis mal Prozentsatz",
+   "meaning": "Nennt ein Ab- oder Zuschlag (auf Dokument- oder Positionsebene) sowohl einen Basisbetrag als auch einen Prozentsatz, muss sein Betrag gleich Basisbetrag × Prozentsatz / 100 sein, mit einer Toleranz von 0.02. Ein Rabatt von 10 % auf eine Basis von 200.00 muss 20.00 betragen; 20.02 besteht noch, 20.03 nicht.",
+   "causes": [
+    "Der Prozentsatz ist als Bruch geschrieben: 0.1 für zehn Prozent, wo Peppol 10 erwartet.",
+    "Der Betrag wurde je Position gerundet oder von Hand eingegeben, während der Basisbetrag den ungerundeten Wert zeigt.",
+    "Der Basisbetrag ist der Bruttobetrag (mit Umsatzsteuer) oder der Betrag vor einem früheren Rabatt, nicht der Betrag, auf den der Prozentsatz tatsächlich angewendet wurde."
+   ],
+   "fix": [
+    "Schreiben Sie den Prozentsatz als Prozentzahl in cbc:MultiplierFactorNumeric (UBL) bzw. ram:CalculationPercent (CII): 10 für zehn Prozent.",
+    "Tragen Sie den Betrag, auf den sich der Prozentsatz bezieht, in cbc:BaseAmount (UBL) bzw. ram:BasisAmount (CII) ein und berechnen Sie den Betrag aus diesen beiden Werten neu, auf zwei Nachkommastellen gerundet.",
+    "Kennen Sie nur den Betrag, senden Sie nur den Betrag: Basisbetrag und Prozentsatz sind optional, aber wenn einer gesendet wird, muss auch der andere dabei sein (PEPPOL-EN16931-R041, PEPPOL-EN16931-R042)."
+   ]
+  },
+  "fr": {
+   "title": "Montant de remise ou de frais différent de base × pourcentage",
+   "meaning": "Lorsqu'une remise ou des frais, au niveau du document ou d'une ligne, indiquent à la fois un montant de base et un pourcentage, leur montant doit être égal à montant de base × pourcentage / 100, à 0.02 près. Une remise de 10 % sur une base de 200.00 doit valoir 20.00 ; 20.02 passe encore, 20.03 est rejeté.",
+   "causes": [
+    "Le pourcentage est écrit comme une fraction : 0.1 pour dix pour cent, alors que Peppol attend 10.",
+    "Le montant a été arrondi par ligne ou saisi à la main, tandis que la base montre le chiffre non arrondi.",
+    "La base est le montant TTC ou le total avant une remise précédente, et non le montant auquel le pourcentage a vraiment été appliqué."
+   ],
+   "fix": [
+    "Indiquez le pourcentage en nombre de pour cent dans cbc:MultiplierFactorNumeric (UBL) ou ram:CalculationPercent (CII) : 10 pour dix pour cent.",
+    "Mettez le montant auquel s'applique le pourcentage dans cbc:BaseAmount (UBL) ou ram:BasisAmount (CII), puis recalculez le montant à partir de ces deux valeurs, arrondi à deux décimales.",
+    "Si vous ne connaissez que le montant, envoyez le montant seul : base et pourcentage sont facultatifs, mais si l'un est envoyé l'autre doit l'être aussi (PEPPOL-EN16931-R041, PEPPOL-EN16931-R042)."
+   ]
+  },
+  "nl": {
+   "title": "Bedrag van korting of toeslag is niet basis maal percentage",
+   "meaning": "Geeft een korting of toeslag (op documentniveau of op een regel) zowel een basisbedrag als een percentage, dan moet het bedrag gelijk zijn aan basisbedrag × percentage / 100, met een marge van 0,02. Een korting van 10% op een basis van 200,00 moet 20,00 zijn; 20,02 slaagt nog, 20,03 niet.",
+   "causes": [
+    "Het percentage is als breuk geschreven: 0.1 voor tien procent, waar Peppol 10 verwacht.",
+    "Het bedrag is per regel afgerond of met de hand ingevuld, terwijl het basisbedrag het onafgeronde getal toont.",
+    "Het basisbedrag is het bedrag inclusief btw of het totaal vóór een eerdere korting, niet het bedrag waarop het percentage echt is toegepast."
+   ],
+   "fix": [
+    "Schrijf het percentage als aantal procent in cbc:MultiplierFactorNumeric (UBL) of ram:CalculationPercent (CII): 10 voor tien procent.",
+    "Zet het bedrag waarop het percentage slaat in cbc:BaseAmount (UBL) of ram:BasisAmount (CII), en reken het bedrag opnieuw uit met die twee waarden, afgerond op twee decimalen.",
+    "Kent u alleen het bedrag, stuur dan alleen het bedrag: basisbedrag en percentage zijn optioneel, maar als het ene wordt meegestuurd moet het andere er ook bij (PEPPOL-EN16931-R041, PEPPOL-EN16931-R042)."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>10</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">200.00</cbc:BaseAmount>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>10</ram:CalculationPercent>\n  <ram:BasisAmount>200.00</ram:BasisAmount>\n  <ram:ActualAmount>20.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "PEPPOL-EN16931-R041",
+  "source": "peppol",
+  "terms": [
+   "BT-92",
+   "BT-93",
+   "BT-94",
+   "BT-99",
+   "BT-100",
+   "BT-101",
+   "BT-136",
+   "BT-137",
+   "BT-138",
+   "BT-141",
+   "BT-142",
+   "BT-143"
+  ],
+  "en": {
+   "title": "Allowance or charge has a percentage but no base amount",
+   "meaning": "An allowance or charge, on the document or on a line, gives a percentage but not the base amount it was applied to. Peppol requires the two together, so the receiver can recompute the amount (PEPPOL-EN16931-R040). An allowance or charge that gives only its amount passes.",
+   "causes": [
+    "The software prints \"10% discount\" and fills the percentage field, but has no field for the base amount.",
+    "The base amount was left out because it is the same as the line total and looked redundant."
+   ],
+   "fix": [
+    "Add the amount the percentage was applied to in cbc:BaseAmount (UBL) or ram:BasisAmount (CII); for a 10% discount on a line of 200.00 that is 200.00.",
+    "Or remove the percentage and send the allowance or charge amount alone."
+   ]
+  },
+  "de": {
+   "title": "Ab- oder Zuschlag mit Prozentsatz, aber ohne Basisbetrag",
+   "meaning": "Ein Ab- oder Zuschlag (auf Dokument- oder Positionsebene) nennt einen Prozentsatz, aber nicht den Basisbetrag, auf den er angewendet wurde. Peppol verlangt beide zusammen, damit der Empfänger den Betrag nachrechnen kann (PEPPOL-EN16931-R040). Ein Ab- oder Zuschlag, der nur seinen Betrag nennt, besteht.",
+   "causes": [
+    "Die Software druckt \"10 % Rabatt\" und füllt das Prozentfeld, hat aber kein Feld für den Basisbetrag.",
+    "Der Basisbetrag wurde weggelassen, weil er gleich dem Positionsbetrag ist und überflüssig schien."
+   ],
+   "fix": [
+    "Ergänzen Sie den Betrag, auf den der Prozentsatz angewendet wurde, in cbc:BaseAmount (UBL) bzw. ram:BasisAmount (CII); bei 10 % Rabatt auf eine Position von 200.00 ist das 200.00.",
+    "Oder entfernen Sie den Prozentsatz und senden Sie nur den Betrag des Ab- oder Zuschlags."
+   ]
+  },
+  "fr": {
+   "title": "Remise ou frais avec un pourcentage mais sans montant de base",
+   "meaning": "Une remise ou des frais, au niveau du document ou d'une ligne, indiquent un pourcentage mais pas le montant de base auquel il a été appliqué. Peppol exige les deux ensemble, pour que le destinataire puisse recalculer le montant (PEPPOL-EN16931-R040). Une remise ou des frais qui n'indiquent que leur montant passent.",
+   "causes": [
+    "Le logiciel imprime « remise 10 % » et remplit le champ pourcentage, mais n'a pas de champ pour la base.",
+    "La base a été omise parce qu'elle est égale au montant de la ligne et semblait redondante."
+   ],
+   "fix": [
+    "Ajoutez le montant auquel le pourcentage a été appliqué dans cbc:BaseAmount (UBL) ou ram:BasisAmount (CII) ; pour une remise de 10 % sur une ligne de 200.00, c'est 200.00.",
+    "Ou retirez le pourcentage et envoyez seulement le montant de la remise ou des frais."
+   ]
+  },
+  "nl": {
+   "title": "Korting of toeslag heeft een percentage maar geen basisbedrag",
+   "meaning": "Een korting of toeslag (op documentniveau of op een regel) geeft een percentage, maar niet het basisbedrag waarop het is toegepast. Peppol vereist die twee samen, zodat de ontvanger het bedrag kan narekenen (PEPPOL-EN16931-R040). Een korting of toeslag die alleen het bedrag geeft, slaagt.",
+   "causes": [
+    "De software drukt \"10% korting\" af en vult het percentageveld, maar heeft geen veld voor het basisbedrag.",
+    "Het basisbedrag is weggelaten omdat het gelijk is aan het regelbedrag en overbodig leek."
+   ],
+   "fix": [
+    "Voeg het bedrag waarop het percentage is toegepast toe in cbc:BaseAmount (UBL) of ram:BasisAmount (CII); bij 10% korting op een regel van 200,00 is dat 200,00.",
+    "Of haal het percentage weg en stuur alleen het bedrag van de korting of toeslag."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:MultiplierFactorNumeric>10</cbc:MultiplierFactorNumeric>\n  <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  <cbc:BaseAmount currencyID=\"EUR\">200.00</cbc:BaseAmount>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:CalculationPercent>10</ram:CalculationPercent>\n  <ram:BasisAmount>200.00</ram:BasisAmount>\n  <ram:ActualAmount>20.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "PEPPOL-EN16931-R042",
+  "source": "peppol",
+  "terms": [
+   "BT-92",
+   "BT-93",
+   "BT-94",
+   "BT-99",
+   "BT-100",
+   "BT-101",
+   "BT-136",
+   "BT-137",
+   "BT-138",
+   "BT-141",
+   "BT-142",
+   "BT-143"
+  ],
+  "en": {
+   "title": "Allowance or charge has a base amount but no percentage",
+   "meaning": "An allowance or charge, on the document or on a line, gives a base amount but no percentage. Peppol requires the two together: a base amount on its own says nothing the receiver can check. An allowance or charge that gives only its amount passes.",
+   "causes": [
+    "The software always fills the base amount (often with the line total), also for a fixed-amount discount that has no percentage.",
+    "The percentage was dropped when an amount was typed over the computed one."
+   ],
+   "fix": [
+    "For a percentage discount or charge, add the percentage in cbc:MultiplierFactorNumeric (UBL) or ram:CalculationPercent (CII), written as 10 for ten percent.",
+    "For a fixed amount, remove cbc:BaseAmount (UBL) or ram:BasisAmount (CII) and send the amount alone."
+   ]
+  },
+  "de": {
+   "title": "Ab- oder Zuschlag mit Basisbetrag, aber ohne Prozentsatz",
+   "meaning": "Ein Ab- oder Zuschlag (auf Dokument- oder Positionsebene) nennt einen Basisbetrag, aber keinen Prozentsatz. Peppol verlangt beide zusammen: ein Basisbetrag allein sagt dem Empfänger nichts, was er prüfen könnte. Ein Ab- oder Zuschlag, der nur seinen Betrag nennt, besteht.",
+   "causes": [
+    "Die Software füllt den Basisbetrag immer (oft mit dem Positionsbetrag), auch bei einem festen Rabattbetrag ohne Prozentsatz.",
+    "Der Prozentsatz ging verloren, als der berechnete Betrag von Hand überschrieben wurde."
+   ],
+   "fix": [
+    "Bei einem prozentualen Ab- oder Zuschlag ergänzen Sie den Prozentsatz in cbc:MultiplierFactorNumeric (UBL) bzw. ram:CalculationPercent (CII), geschrieben als 10 für zehn Prozent.",
+    "Bei einem festen Betrag entfernen Sie cbc:BaseAmount (UBL) bzw. ram:BasisAmount (CII) und senden nur den Betrag."
+   ]
+  },
+  "fr": {
+   "title": "Remise ou frais avec un montant de base mais sans pourcentage",
+   "meaning": "Une remise ou des frais, au niveau du document ou d'une ligne, indiquent un montant de base mais pas de pourcentage. Peppol exige les deux ensemble : une base seule ne donne rien que le destinataire puisse vérifier. Une remise ou des frais qui n'indiquent que leur montant passent.",
+   "causes": [
+    "Le logiciel remplit toujours la base (souvent avec le montant de la ligne), même pour une remise d'un montant fixe sans pourcentage.",
+    "Le pourcentage a disparu quand le montant calculé a été remplacé à la main."
+   ],
+   "fix": [
+    "Pour une remise ou des frais en pourcentage, ajoutez le pourcentage dans cbc:MultiplierFactorNumeric (UBL) ou ram:CalculationPercent (CII), écrit 10 pour dix pour cent.",
+    "Pour un montant fixe, retirez cbc:BaseAmount (UBL) ou ram:BasisAmount (CII) et envoyez le montant seul."
+   ]
+  },
+  "nl": {
+   "title": "Korting of toeslag heeft een basisbedrag maar geen percentage",
+   "meaning": "Een korting of toeslag (op documentniveau of op een regel) geeft een basisbedrag maar geen percentage. Peppol vereist die twee samen: een basisbedrag alleen zegt de ontvanger niets wat hij kan controleren. Een korting of toeslag die alleen het bedrag geeft, slaagt.",
+   "causes": [
+    "De software vult het basisbedrag altijd in (vaak met het regelbedrag), ook bij een vaste korting zonder percentage.",
+    "Het percentage is verdwenen toen het berekende bedrag met de hand werd overschreven."
+   ],
+   "fix": [
+    "Voeg bij een procentuele korting of toeslag het percentage toe in cbc:MultiplierFactorNumeric (UBL) of ram:CalculationPercent (CII), geschreven als 10 voor tien procent.",
+    "Haal bij een vast bedrag cbc:BaseAmount (UBL) of ram:BasisAmount (CII) weg en stuur alleen het bedrag."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Fixed discount</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">15.00</cbc:Amount>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>15.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Fixed discount</ram:Reason>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "PEPPOL-EN16931-R044",
+  "source": "peppol",
+  "terms": [
+   "BT-147",
+   "BT-148"
+  ],
+  "en": {
+   "title": "A charge on the item price is not allowed",
+   "meaning": "The price of an item may carry one allowance: the price discount (BT-147) that turns the gross price (BT-148) into the net price. In UBL that allowance's cbc:ChargeIndicator must be exactly false. A charge (true) is refused, and so is False written with a capital letter. A surcharge belongs on the line as a line charge, or in the net price itself.",
+   "causes": [
+    "The software models a per-unit surcharge (a metal or energy surcharge, a small-quantity extra) as a charge on the price.",
+    "The indicator is written as True, False or 1 instead of the lower-case words true and false."
+   ],
+   "fix": [
+    "Keep cac:Price/cac:AllowanceCharge for the price discount only, with cbc:ChargeIndicator false, cbc:Amount the discount per unit and cbc:BaseAmount the gross price.",
+    "Send a surcharge as a line charge (cac:InvoiceLine/cac:AllowanceCharge with cbc:ChargeIndicator true) or include it in the net price; the line net amount must then still equal quantity × net price plus charges minus allowances (PEPPOL-EN16931-R120)."
+   ]
+  },
+  "de": {
+   "title": "Zuschlag auf den Artikelpreis ist nicht erlaubt",
+   "meaning": "Der Preis eines Artikels darf einen Abschlag tragen: den Preisnachlass (BT-147), der aus dem Bruttopreis (BT-148) den Nettopreis macht. In UBL muss cbc:ChargeIndicator dieses Abschlags genau false sein. Ein Zuschlag (true) wird abgelehnt, ebenso False mit großem Anfangsbuchstaben. Ein Aufpreis gehört als Zuschlag auf die Position oder in den Nettopreis selbst.",
+   "causes": [
+    "Die Software bildet einen Stückzuschlag (Metall- oder Energiezuschlag, Mindermengenzuschlag) als Zuschlag auf den Preis ab.",
+    "Der Indikator ist als True, False oder 1 geschrieben statt mit den kleingeschriebenen Wörtern true und false."
+   ],
+   "fix": [
+    "Verwenden Sie cac:Price/cac:AllowanceCharge nur für den Preisnachlass, mit cbc:ChargeIndicator false, cbc:Amount als Nachlass je Einheit und cbc:BaseAmount als Bruttopreis.",
+    "Senden Sie einen Aufpreis als Zuschlag auf Positionsebene (cac:InvoiceLine/cac:AllowanceCharge mit cbc:ChargeIndicator true) oder rechnen Sie ihn in den Nettopreis ein; der Nettobetrag der Position muss dann weiterhin Menge × Nettopreis plus Zuschläge minus Abschläge sein (PEPPOL-EN16931-R120)."
+   ]
+  },
+  "fr": {
+   "title": "Des frais sur le prix de l'article ne sont pas admis",
+   "meaning": "Le prix d'un article peut porter une remise : le rabais sur prix (BT-147) qui fait passer du prix brut (BT-148) au prix net. En UBL, le cbc:ChargeIndicator de cette remise doit valoir exactement false. Des frais (true) sont refusés, tout comme False écrit avec une majuscule. Un supplément se met sur la ligne, comme frais de ligne, ou dans le prix net lui-même.",
+   "causes": [
+    "Le logiciel représente un supplément unitaire (surcharge métal ou énergie, supplément petite quantité) comme des frais sur le prix.",
+    "L'indicateur est écrit True, False ou 1 au lieu des mots en minuscules true et false."
+   ],
+   "fix": [
+    "Réservez cac:Price/cac:AllowanceCharge au rabais sur prix, avec cbc:ChargeIndicator false, cbc:Amount le rabais unitaire et cbc:BaseAmount le prix brut.",
+    "Envoyez un supplément comme frais de ligne (cac:InvoiceLine/cac:AllowanceCharge avec cbc:ChargeIndicator true) ou incluez-le dans le prix net ; le montant net de la ligne doit alors rester égal à quantité × prix net plus frais moins remises (PEPPOL-EN16931-R120)."
+   ]
+  },
+  "nl": {
+   "title": "Een toeslag op de artikelprijs is niet toegestaan",
+   "meaning": "De prijs van een artikel mag één korting dragen: de prijskorting (BT-147) die van de brutoprijs (BT-148) de nettoprijs maakt. In UBL moet cbc:ChargeIndicator van die korting precies false zijn. Een toeslag (true) wordt geweigerd, en False met een hoofdletter ook. Een toeslag hoort als regeltoeslag op de regel, of in de nettoprijs zelf.",
+   "causes": [
+    "De software verwerkt een toeslag per eenheid (metaal- of energietoeslag, kleinordertoeslag) als toeslag op de prijs.",
+    "De indicator is geschreven als True, False of 1 in plaats van de woorden true en false in kleine letters."
+   ],
+   "fix": [
+    "Gebruik cac:Price/cac:AllowanceCharge alleen voor de prijskorting, met cbc:ChargeIndicator false, cbc:Amount de korting per eenheid en cbc:BaseAmount de brutoprijs.",
+    "Stuur een toeslag als regeltoeslag (cac:InvoiceLine/cac:AllowanceCharge met cbc:ChargeIndicator true) of reken hem in de nettoprijs; het nettoregelbedrag moet dan nog steeds hoeveelheid × nettoprijs plus toeslagen min kortingen zijn (PEPPOL-EN16931-R120)."
+   ]
+  },
+  "ubl": "<cac:Price>\n  <cbc:PriceAmount currencyID=\"EUR\">100.00</cbc:PriceAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n    <cbc:Amount currencyID=\"EUR\">10.00</cbc:Amount>\n    <cbc:BaseAmount currencyID=\"EUR\">110.00</cbc:BaseAmount>\n  </cac:AllowanceCharge>\n</cac:Price>"
+ },
+ {
+  "id": "PEPPOL-EN16931-R061",
+  "source": "peppol",
+  "terms": [
+   "BT-81",
+   "BT-89"
+  ],
+  "en": {
+   "title": "Direct debit invoice without a mandate reference",
+   "meaning": "When the Payment means type code (BT-81) is 49 (direct debit) or 59 (SEPA direct debit), Peppol requires the Mandate reference identifier (BT-89): the reference of the mandate the buyer signed, which the buyer's bank checks before paying. An empty mandate element fails PEPPOL-EN16931-R008 instead.",
+   "causes": [
+    "The invoice was marked as paid by direct debit, but the mandate reference is kept only in the bank or accounting system and was not exported.",
+    "Code 49 or 59 was chosen by mistake for a credit transfer, where the buyer pays (code 30 or 58).",
+    "In CII the mandate reference was put in the payment means instead of the payment terms, where the rule looks for it."
+   ],
+   "fix": [
+    "Add the mandate reference in cac:PaymentMandate/cbc:ID inside cac:PaymentMeans (UBL) or in ram:DirectDebitMandateID inside ram:SpecifiedTradePaymentTerms (CII).",
+    "Add the account to be debited too (BT-91, cac:PayerFinancialAccount/cbc:ID in UBL) when you have it.",
+    "If the buyer pays by transfer, change the code to 58 (SEPA credit transfer) or 30 and give your own IBAN instead."
+   ]
+  },
+  "de": {
+   "title": "Lastschrift-Rechnung ohne Mandatsreferenz",
+   "meaning": "Ist der Code für die Zahlungsart (BT-81) 49 (Lastschrift) oder 59 (SEPA-Lastschrift), verlangt Peppol die Mandatsreferenz (BT-89): die Kennung des Mandats, das der Käufer unterschrieben hat und das seine Bank vor der Zahlung prüft. Ein leeres Mandatselement scheitert stattdessen an PEPPOL-EN16931-R008.",
+   "causes": [
+    "Die Rechnung ist als Lastschrift gekennzeichnet, aber die Mandatsreferenz liegt nur im Bank- oder Buchhaltungssystem und wurde nicht exportiert.",
+    "Code 49 oder 59 wurde versehentlich für eine Überweisung gewählt, bei der der Käufer zahlt (Code 30 oder 58).",
+    "In CII steht die Mandatsreferenz bei der Zahlungsart statt bei den Zahlungsbedingungen, wo die Regel sie sucht."
+   ],
+   "fix": [
+    "Tragen Sie die Mandatsreferenz in cac:PaymentMandate/cbc:ID innerhalb von cac:PaymentMeans (UBL) bzw. in ram:DirectDebitMandateID innerhalb von ram:SpecifiedTradePaymentTerms (CII) ein.",
+    "Ergänzen Sie auch das zu belastende Konto (BT-91, cac:PayerFinancialAccount/cbc:ID in UBL), wenn Sie es haben.",
+    "Zahlt der Käufer per Überweisung, ändern Sie den Code auf 58 (SEPA-Überweisung) oder 30 und geben Sie stattdessen Ihre eigene IBAN an."
+   ]
+  },
+  "fr": {
+   "title": "Facture en prélèvement sans référence de mandat",
+   "meaning": "Lorsque le code du moyen de paiement (BT-81) est 49 (prélèvement) ou 59 (prélèvement SEPA), Peppol exige la référence du mandat (BT-89) : l'identifiant du mandat signé par l'acheteur, que sa banque vérifie avant de payer. Un élément de mandat vide est rejeté par PEPPOL-EN16931-R008 à la place.",
+   "causes": [
+    "La facture indique un prélèvement, mais la référence du mandat n'existe que dans le système bancaire ou comptable et n'a pas été exportée.",
+    "Le code 49 ou 59 a été choisi par erreur pour un virement, où c'est l'acheteur qui paie (code 30 ou 58).",
+    "En CII, la référence du mandat a été placée dans le moyen de paiement au lieu des conditions de paiement, où la règle la cherche."
+   ],
+   "fix": [
+    "Ajoutez la référence du mandat dans cac:PaymentMandate/cbc:ID à l'intérieur de cac:PaymentMeans (UBL) ou dans ram:DirectDebitMandateID à l'intérieur de ram:SpecifiedTradePaymentTerms (CII).",
+    "Ajoutez aussi le compte à débiter (BT-91, cac:PayerFinancialAccount/cbc:ID en UBL) si vous l'avez.",
+    "Si l'acheteur paie par virement, passez au code 58 (virement SEPA) ou 30 et indiquez plutôt votre propre IBAN."
+   ]
+  },
+  "nl": {
+   "title": "Factuur met domiciliëring zonder mandaatreferentie",
+   "meaning": "Is de code voor de betaalwijze (BT-81) 49 (domiciliëring, automatische incasso) of 59 (SEPA-domiciliëring), dan vereist Peppol de mandaatreferentie (BT-89): de referentie van het mandaat dat de koper heeft ondertekend en dat zijn bank vóór de betaling controleert. Een leeg mandaatelement faalt in plaats daarvan op PEPPOL-EN16931-R008.",
+   "causes": [
+    "De factuur is gemarkeerd als domiciliëring, maar de mandaatreferentie staat alleen in het bank- of boekhoudsysteem en is niet geëxporteerd.",
+    "Code 49 of 59 is per vergissing gekozen voor een overschrijving, waarbij de koper betaalt (code 30 of 58).",
+    "In CII staat de mandaatreferentie bij de betaalwijze in plaats van bij de betalingsvoorwaarden, waar de regel haar zoekt."
+   ],
+   "fix": [
+    "Zet de mandaatreferentie in cac:PaymentMandate/cbc:ID binnen cac:PaymentMeans (UBL) of in ram:DirectDebitMandateID binnen ram:SpecifiedTradePaymentTerms (CII).",
+    "Voeg ook de te debiteren rekening toe (BT-91, cac:PayerFinancialAccount/cbc:ID in UBL) als u die hebt.",
+    "Betaalt de koper met een overschrijving, verander de code dan in 58 (SEPA-overschrijving) of 30 en geef uw eigen IBAN op."
+   ]
+  },
+  "ubl": "<cac:PaymentMeans>\n  <cbc:PaymentMeansCode>59</cbc:PaymentMeansCode>\n  <cbc:PaymentID>INV-2026-0042</cbc:PaymentID>\n  <cac:PaymentMandate>\n    <cbc:ID>MANDATE-0042</cbc:ID>\n    <cac:PayerFinancialAccount>\n      <cbc:ID>DE02120300000000202051</cbc:ID>\n    </cac:PayerFinancialAccount>\n  </cac:PaymentMandate>\n</cac:PaymentMeans>",
+  "cii": "<ram:SpecifiedTradeSettlementPaymentMeans>\n  <ram:TypeCode>59</ram:TypeCode>\n  <ram:PayerPartyDebtorFinancialAccount>\n    <ram:IBANID>DE02120300000000202051</ram:IBANID>\n  </ram:PayerPartyDebtorFinancialAccount>\n</ram:SpecifiedTradeSettlementPaymentMeans>\n<ram:SpecifiedTradePaymentTerms>\n  <ram:DirectDebitMandateID>MANDATE-0042</ram:DirectDebitMandateID>\n</ram:SpecifiedTradePaymentTerms>"
+ },
+ {
+  "id": "PEPPOL-EN16931-R110",
+  "source": "peppol",
+  "terms": [
+   "BT-73",
+   "BT-134"
+  ],
+  "en": {
+   "title": "Line period starts before the invoice period",
+   "meaning": "When the invoice has an Invoicing period start date (BT-73), the Invoice line period start date (BT-134) of every line that gives one must be on or after it. A line period that starts a day earlier fails. If the invoice period has no start date, this rule does not run; its twin PEPPOL-EN16931-R111 checks the end dates.",
+   "causes": [
+    "A subscription or rental line was billed from the contract date, while the invoice period is the calendar month.",
+    "A late item from the previous month was added to this month's invoice without widening the invoice period.",
+    "The two periods were filled from different time zones or date formats, so a date moved by a day."
+   ],
+   "fix": [
+    "Make the invoice period cover every line: set BT-73 (cac:InvoicePeriod/cbc:StartDate in UBL, ram:BillingSpecifiedPeriod/ram:StartDateTime in the header settlement in CII) to the earliest line start.",
+    "Or correct the line's period (cac:InvoiceLine/cac:InvoicePeriod in UBL) if it is wrong.",
+    "If the lines cover different periods and no single invoice period describes them, leave the invoice-level period out and keep the periods on the lines."
+   ]
+  },
+  "de": {
+   "title": "Positionszeitraum beginnt vor dem Rechnungszeitraum",
+   "meaning": "Hat die Rechnung ein Anfangsdatum des Abrechnungszeitraums (BT-73), muss das Anfangsdatum des Positionszeitraums (BT-134) jeder Position, die eines angibt, gleich oder später sein. Ein Positionszeitraum, der einen Tag früher beginnt, scheitert. Hat der Rechnungszeitraum kein Anfangsdatum, läuft die Regel nicht; ihr Gegenstück PEPPOL-EN16931-R111 prüft die Enddaten.",
+   "causes": [
+    "Eine Abo- oder Mietposition wurde ab dem Vertragsdatum abgerechnet, während der Rechnungszeitraum der Kalendermonat ist.",
+    "Eine verspätete Leistung aus dem Vormonat wurde in die Rechnung dieses Monats aufgenommen, ohne den Rechnungszeitraum zu erweitern.",
+    "Die beiden Zeiträume wurden aus unterschiedlichen Zeitzonen oder Datumsformaten befüllt, sodass sich ein Datum um einen Tag verschoben hat."
+   ],
+   "fix": [
+    "Lassen Sie den Rechnungszeitraum alle Positionen umfassen: setzen Sie BT-73 (cac:InvoicePeriod/cbc:StartDate in UBL, ram:BillingSpecifiedPeriod/ram:StartDateTime in den Kopf-Abrechnungsdaten in CII) auf den frühesten Positionsbeginn.",
+    "Oder korrigieren Sie den Zeitraum der Position (cac:InvoiceLine/cac:InvoicePeriod in UBL), wenn er falsch ist.",
+    "Decken die Positionen verschiedene Zeiträume ab, die kein einzelner Rechnungszeitraum beschreibt, lassen Sie den Zeitraum auf Rechnungsebene weg und behalten die Zeiträume an den Positionen."
+   ]
+  },
+  "fr": {
+   "title": "La période de ligne commence avant la période de facturation",
+   "meaning": "Lorsque la facture indique une date de début de période de facturation (BT-73), la date de début de période (BT-134) de chaque ligne qui en donne une doit être égale ou postérieure. Une période de ligne qui commence un jour plus tôt est rejetée. Sans date de début de période sur la facture, la règle ne s'applique pas ; sa jumelle PEPPOL-EN16931-R111 vérifie les dates de fin.",
+   "causes": [
+    "Une ligne d'abonnement ou de location a été facturée depuis la date du contrat, alors que la période de facturation est le mois civil.",
+    "Une prestation tardive du mois précédent a été ajoutée à la facture du mois sans élargir la période de facturation.",
+    "Les deux périodes ont été remplies depuis des fuseaux horaires ou des formats de date différents, et une date s'est décalée d'un jour."
+   ],
+   "fix": [
+    "Faites couvrir toutes les lignes par la période de facturation : mettez BT-73 (cac:InvoicePeriod/cbc:StartDate en UBL, ram:BillingSpecifiedPeriod/ram:StartDateTime dans le règlement d'en-tête en CII) au début de ligne le plus ancien.",
+    "Ou corrigez la période de la ligne (cac:InvoiceLine/cac:InvoicePeriod en UBL) si elle est fausse.",
+    "Si les lignes couvrent des périodes différentes qu'aucune période unique ne décrit, retirez la période au niveau de la facture et gardez les périodes sur les lignes."
+   ]
+  },
+  "nl": {
+   "title": "Regelperiode begint vóór de factuurperiode",
+   "meaning": "Heeft de factuur een begindatum van de factuurperiode (BT-73), dan moet de begindatum van de regelperiode (BT-134) van elke regel die er een geeft gelijk aan of later zijn. Een regelperiode die een dag eerder begint, faalt. Heeft de factuurperiode geen begindatum, dan draait de regel niet; haar tegenhanger PEPPOL-EN16931-R111 controleert de einddata.",
+   "causes": [
+    "Een abonnements- of huurregel is gefactureerd vanaf de contractdatum, terwijl de factuurperiode de kalendermaand is.",
+    "Een late post uit de vorige maand is aan de factuur van deze maand toegevoegd zonder de factuurperiode te verruimen.",
+    "De twee perioden zijn vanuit verschillende tijdzones of datumnotaties ingevuld, waardoor een datum een dag is verschoven."
+   ],
+   "fix": [
+    "Laat de factuurperiode alle regels omvatten: zet BT-73 (cac:InvoicePeriod/cbc:StartDate in UBL, ram:BillingSpecifiedPeriod/ram:StartDateTime in de afrekening op kopniveau in CII) op het vroegste regelbegin.",
+    "Of corrigeer de periode van de regel (cac:InvoiceLine/cac:InvoicePeriod in UBL) als die fout is.",
+    "Dekken de regels verschillende perioden die geen enkele factuurperiode beschrijft, laat de periode op factuurniveau dan weg en houd de perioden op de regels."
+   ]
+  },
+  "ubl": "<cac:InvoicePeriod>\n  <cbc:StartDate>2026-08-01</cbc:StartDate>\n  <cbc:EndDate>2026-08-31</cbc:EndDate>\n</cac:InvoicePeriod>\n<!-- and on the line, inside it: -->\n<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">200.00</cbc:LineExtensionAmount>\n  <cac:InvoicePeriod>\n    <cbc:StartDate>2026-08-05</cbc:StartDate>\n    <cbc:EndDate>2026-08-20</cbc:EndDate>\n  </cac:InvoicePeriod>\n</cac:InvoiceLine>",
+  "cii": "<ram:BillingSpecifiedPeriod>\n  <ram:StartDateTime><udt:DateTimeString format=\"102\">20260801</udt:DateTimeString></ram:StartDateTime>\n  <ram:EndDateTime><udt:DateTimeString format=\"102\">20260831</udt:DateTimeString></ram:EndDateTime>\n</ram:BillingSpecifiedPeriod>"
+ },
+ {
+  "id": "PEPPOL-EN16931-R111",
+  "source": "peppol",
+  "terms": [
+   "BT-74",
+   "BT-135"
+  ],
+  "en": {
+   "title": "Line period ends after the invoice period",
+   "meaning": "When the invoice has an Invoicing period end date (BT-74), the Invoice line period end date (BT-135) of every line that gives one must be on or before it. A line period that ends a day later fails. If the invoice period has no end date, this rule does not run; its twin PEPPOL-EN16931-R110 checks the start dates.",
+   "causes": [
+    "A line was billed in advance (next month's rent or licence) on an invoice whose period is the current month.",
+    "The invoice period end was set to the issue date, while a line runs to the end of the month.",
+    "The two periods were filled from different time zones or date formats, so a date moved by a day."
+   ],
+   "fix": [
+    "Make the invoice period cover every line: set BT-74 (cac:InvoicePeriod/cbc:EndDate in UBL, ram:BillingSpecifiedPeriod/ram:EndDateTime in the header settlement in CII) to the latest line end.",
+    "Or correct the line's period (cac:InvoiceLine/cac:InvoicePeriod in UBL) if it is wrong.",
+    "If the lines cover different periods and no single invoice period describes them, leave the invoice-level period out and keep the periods on the lines."
+   ]
+  },
+  "de": {
+   "title": "Positionszeitraum endet nach dem Rechnungszeitraum",
+   "meaning": "Hat die Rechnung ein Enddatum des Abrechnungszeitraums (BT-74), muss das Enddatum des Positionszeitraums (BT-135) jeder Position, die eines angibt, gleich oder früher sein. Ein Positionszeitraum, der einen Tag später endet, scheitert. Hat der Rechnungszeitraum kein Enddatum, läuft die Regel nicht; ihr Gegenstück PEPPOL-EN16931-R110 prüft die Anfangsdaten.",
+   "causes": [
+    "Eine Position wurde im Voraus abgerechnet (Miete oder Lizenz des nächsten Monats) auf einer Rechnung, deren Zeitraum der laufende Monat ist.",
+    "Das Ende des Rechnungszeitraums wurde auf das Rechnungsdatum gesetzt, während eine Position bis Monatsende läuft.",
+    "Die beiden Zeiträume wurden aus unterschiedlichen Zeitzonen oder Datumsformaten befüllt, sodass sich ein Datum um einen Tag verschoben hat."
+   ],
+   "fix": [
+    "Lassen Sie den Rechnungszeitraum alle Positionen umfassen: setzen Sie BT-74 (cac:InvoicePeriod/cbc:EndDate in UBL, ram:BillingSpecifiedPeriod/ram:EndDateTime in den Kopf-Abrechnungsdaten in CII) auf das späteste Positionsende.",
+    "Oder korrigieren Sie den Zeitraum der Position (cac:InvoiceLine/cac:InvoicePeriod in UBL), wenn er falsch ist.",
+    "Decken die Positionen verschiedene Zeiträume ab, die kein einzelner Rechnungszeitraum beschreibt, lassen Sie den Zeitraum auf Rechnungsebene weg und behalten die Zeiträume an den Positionen."
+   ]
+  },
+  "fr": {
+   "title": "La période de ligne finit après la période de facturation",
+   "meaning": "Lorsque la facture indique une date de fin de période de facturation (BT-74), la date de fin de période (BT-135) de chaque ligne qui en donne une doit être égale ou antérieure. Une période de ligne qui finit un jour plus tard est rejetée. Sans date de fin de période sur la facture, la règle ne s'applique pas ; sa jumelle PEPPOL-EN16931-R110 vérifie les dates de début.",
+   "causes": [
+    "Une ligne a été facturée d'avance (loyer ou licence du mois suivant) sur une facture dont la période est le mois en cours.",
+    "La fin de la période de facturation a été fixée à la date d'émission, alors qu'une ligne court jusqu'à la fin du mois.",
+    "Les deux périodes ont été remplies depuis des fuseaux horaires ou des formats de date différents, et une date s'est décalée d'un jour."
+   ],
+   "fix": [
+    "Faites couvrir toutes les lignes par la période de facturation : mettez BT-74 (cac:InvoicePeriod/cbc:EndDate en UBL, ram:BillingSpecifiedPeriod/ram:EndDateTime dans le règlement d'en-tête en CII) à la fin de ligne la plus tardive.",
+    "Ou corrigez la période de la ligne (cac:InvoiceLine/cac:InvoicePeriod en UBL) si elle est fausse.",
+    "Si les lignes couvrent des périodes différentes qu'aucune période unique ne décrit, retirez la période au niveau de la facture et gardez les périodes sur les lignes."
+   ]
+  },
+  "nl": {
+   "title": "Regelperiode eindigt na de factuurperiode",
+   "meaning": "Heeft de factuur een einddatum van de factuurperiode (BT-74), dan moet de einddatum van de regelperiode (BT-135) van elke regel die er een geeft gelijk aan of eerder zijn. Een regelperiode die een dag later eindigt, faalt. Heeft de factuurperiode geen einddatum, dan draait de regel niet; haar tegenhanger PEPPOL-EN16931-R110 controleert de begindata.",
+   "causes": [
+    "Een regel is vooraf gefactureerd (huur of licentie van volgende maand) op een factuur waarvan de periode de lopende maand is.",
+    "Het einde van de factuurperiode is op de factuurdatum gezet, terwijl een regel tot het einde van de maand loopt.",
+    "De twee perioden zijn vanuit verschillende tijdzones of datumnotaties ingevuld, waardoor een datum een dag is verschoven."
+   ],
+   "fix": [
+    "Laat de factuurperiode alle regels omvatten: zet BT-74 (cac:InvoicePeriod/cbc:EndDate in UBL, ram:BillingSpecifiedPeriod/ram:EndDateTime in de afrekening op kopniveau in CII) op het laatste regeleinde.",
+    "Of corrigeer de periode van de regel (cac:InvoiceLine/cac:InvoicePeriod in UBL) als die fout is.",
+    "Dekken de regels verschillende perioden die geen enkele factuurperiode beschrijft, laat de periode op factuurniveau dan weg en houd de perioden op de regels."
+   ]
+  },
+  "ubl": "<cac:InvoicePeriod>\n  <cbc:StartDate>2026-08-01</cbc:StartDate>\n  <cbc:EndDate>2026-09-30</cbc:EndDate>\n</cac:InvoicePeriod>\n<!-- widened to cover a line that runs to 2026-09-30 -->",
+  "cii": "<ram:BillingSpecifiedPeriod>\n  <ram:StartDateTime><udt:DateTimeString format=\"102\">20260801</udt:DateTimeString></ram:StartDateTime>\n  <ram:EndDateTime><udt:DateTimeString format=\"102\">20260930</udt:DateTimeString></ram:EndDateTime>\n</ram:BillingSpecifiedPeriod>"
+ },
+ {
+  "id": "PEPPOL-EN16931-R130",
+  "source": "peppol",
+  "terms": [
+   "BT-130",
+   "BT-149",
+   "BT-150"
+  ],
+  "en": {
+   "title": "Price base quantity unit differs from the invoiced quantity unit",
+   "meaning": "If the Item price base quantity (BT-149) carries a unit code (BT-150), it must be the same unit code as the Invoiced quantity (BT-130) on that line. A price per 100 pieces (C62) on a line invoiced in hours (HUR) fails. A base quantity with no unit code passes. In CII the rule checks the base quantity of the gross price as well as the net price.",
+   "causes": [
+    "The price list uses a different unit from the order line, for example a price per kilogram on a line billed per piece.",
+    "The software writes a fixed unit (often C62, one) on every base quantity, whatever the line's unit.",
+    "The line's unit was changed by hand and the price's unit was not."
+   ],
+   "fix": [
+    "Give the base quantity the line's unit: cbc:BaseQuantity unitCode in UBL, ram:BasisQuantity unitCode in CII, equal to the unitCode of cbc:InvoicedQuantity (UBL) or ram:BilledQuantity (CII).",
+    "If the units really differ, convert the price to the line's unit, or invoice the line in the price's unit.",
+    "If the base quantity is 1, you can leave it out altogether."
+   ]
+  },
+  "de": {
+   "title": "Einheit der Preisbasismenge weicht von der Rechnungsmenge ab",
+   "meaning": "Trägt die Preisbasismenge (BT-149) einen Einheitencode (BT-150), muss er derselbe sein wie der Einheitencode der in Rechnung gestellten Menge (BT-130) dieser Position. Ein Preis je 100 Stück (C62) auf einer Position in Stunden (HUR) scheitert. Eine Basismenge ohne Einheitencode besteht. In CII prüft die Regel die Basismenge des Bruttopreises ebenso wie die des Nettopreises.",
+   "causes": [
+    "Die Preisliste verwendet eine andere Einheit als die Bestellposition, etwa einen Preis je Kilogramm auf einer Position je Stück.",
+    "Die Software schreibt auf jede Basismenge eine feste Einheit (oft C62, Stück), egal welche Einheit die Position hat.",
+    "Die Einheit der Position wurde von Hand geändert, die des Preises nicht."
+   ],
+   "fix": [
+    "Geben Sie der Basismenge die Einheit der Position: cbc:BaseQuantity unitCode in UBL, ram:BasisQuantity unitCode in CII, gleich dem unitCode von cbc:InvoicedQuantity (UBL) bzw. ram:BilledQuantity (CII).",
+    "Unterscheiden sich die Einheiten wirklich, rechnen Sie den Preis in die Einheit der Position um oder stellen die Position in der Einheit des Preises in Rechnung.",
+    "Ist die Basismenge 1, können Sie sie ganz weglassen."
+   ]
+  },
+  "fr": {
+   "title": "Unité de la quantité de base du prix différente de la quantité facturée",
+   "meaning": "Si la quantité de base du prix (BT-149) porte un code d'unité (BT-150), ce doit être le même code d'unité que celui de la quantité facturée (BT-130) de la ligne. Un prix pour 100 pièces (C62) sur une ligne facturée en heures (HUR) est rejeté. Une quantité de base sans code d'unité passe. En CII, la règle vérifie la quantité de base du prix brut comme celle du prix net.",
+   "causes": [
+    "La liste de prix utilise une autre unité que la ligne de commande, par exemple un prix au kilogramme sur une ligne à la pièce.",
+    "Le logiciel écrit une unité fixe (souvent C62, unité) sur chaque quantité de base, quelle que soit l'unité de la ligne.",
+    "L'unité de la ligne a été changée à la main, mais pas celle du prix."
+   ],
+   "fix": [
+    "Donnez à la quantité de base l'unité de la ligne : cbc:BaseQuantity unitCode en UBL, ram:BasisQuantity unitCode en CII, égal au unitCode de cbc:InvoicedQuantity (UBL) ou ram:BilledQuantity (CII).",
+    "Si les unités diffèrent vraiment, convertissez le prix dans l'unité de la ligne, ou facturez la ligne dans l'unité du prix.",
+    "Si la quantité de base est 1, vous pouvez l'omettre."
+   ]
+  },
+  "nl": {
+   "title": "Eenheid van de prijsbasishoeveelheid wijkt af van de gefactureerde hoeveelheid",
+   "meaning": "Draagt de basishoeveelheid van de prijs (BT-149) een eenheidscode (BT-150), dan moet die dezelfde eenheidscode zijn als die van de gefactureerde hoeveelheid (BT-130) op die regel. Een prijs per 100 stuks (C62) op een regel in uren (HUR) faalt. Een basishoeveelheid zonder eenheidscode slaagt. In CII controleert de regel de basishoeveelheid van de brutoprijs net zo goed als die van de nettoprijs.",
+   "causes": [
+    "De prijslijst gebruikt een andere eenheid dan de orderregel, bijvoorbeeld een prijs per kilogram op een regel per stuk.",
+    "De software zet een vaste eenheid (vaak C62, stuk) op elke basishoeveelheid, ongeacht de eenheid van de regel.",
+    "De eenheid van de regel is met de hand gewijzigd, die van de prijs niet."
+   ],
+   "fix": [
+    "Geef de basishoeveelheid de eenheid van de regel: cbc:BaseQuantity unitCode in UBL, ram:BasisQuantity unitCode in CII, gelijk aan de unitCode van cbc:InvoicedQuantity (UBL) of ram:BilledQuantity (CII).",
+    "Verschillen de eenheden echt, reken de prijs dan om naar de eenheid van de regel, of factureer de regel in de eenheid van de prijs.",
+    "Is de basishoeveelheid 1, dan kunt u haar helemaal weglaten."
+   ]
+  },
+  "ubl": "<cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n<!-- and in the same line's price: -->\n<cac:Price>\n  <cbc:PriceAmount currencyID=\"EUR\">100.00</cbc:PriceAmount>\n  <cbc:BaseQuantity unitCode=\"HUR\">1</cbc:BaseQuantity>\n</cac:Price>",
+  "cii": "<ram:NetPriceProductTradePrice>\n  <ram:ChargeAmount>25.00</ram:ChargeAmount>\n  <ram:BasisQuantity unitCode=\"HUR\">1</ram:BasisQuantity>\n</ram:NetPriceProductTradePrice>\n<!-- the line's ram:BilledQuantity is in HUR too -->"
+ },
+ {
+  "id": "PEPPOL-COMMON-R043",
+  "source": "peppol",
+  "terms": [
+   "BT-29",
+   "BT-30",
+   "BT-34",
+   "BT-46",
+   "BT-47",
+   "BT-49"
+  ],
+  "en": {
+   "title": "Belgian enterprise number (scheme 0208) is not in the right format",
+   "meaning": "Wherever an identifier is marked with scheme 0208, the Belgian enterprise number (KBO/BCE), Peppol checks it: an electronic address (BT-34, BT-49), a party identifier (BT-29, BT-46) or a legal registration identifier (BT-30, BT-47). It must be exactly 10 digits, with no dots, spaces or BE prefix, and the last two digits must equal 97 minus the first eight digits modulo 97. 0123456749 passes; 0123.456.749, BE0123456749, 123456749 and 0123456789 fail.",
+   "causes": [
+    "The number was copied as printed, with dots (0123.456.749) or with the BE prefix of the VAT number.",
+    "A spreadsheet or number field dropped the leading zero, leaving 9 digits.",
+    "A typing error: one wrong digit fails the check digits."
+   ],
+   "fix": [
+    "Write the enterprise number as 10 digits only, for example <cbc:EndpointID schemeID=\"0208\">0123456749</cbc:EndpointID>, and keep it as text so the leading zero stays.",
+    "Look the number up in the Belgian company register (Crossroads Bank for Enterprises) rather than retyping it.",
+    "To send the Belgian VAT number (with BE) as an identifier, use scheme 9925, not 0208."
+   ]
+  },
+  "de": {
+   "title": "Belgische Unternehmensnummer (Schema 0208) im falschen Format",
+   "meaning": "Überall, wo eine Kennung mit dem Schema 0208 gekennzeichnet ist, der belgischen Unternehmensnummer (KBO/BCE), prüft Peppol sie: als elektronische Adresse (BT-34, BT-49), Parteikennung (BT-29, BT-46) oder Registerkennung (BT-30, BT-47). Sie muss genau 10 Ziffern haben, ohne Punkte, Leerzeichen oder BE-Präfix, und die letzten zwei Ziffern müssen 97 minus die ersten acht Ziffern modulo 97 sein. 0123456749 besteht; 0123.456.749, BE0123456749, 123456749 und 0123456789 scheitern.",
+   "causes": [
+    "Die Nummer wurde wie gedruckt übernommen, mit Punkten (0123.456.749) oder mit dem BE-Präfix der USt-IdNr.",
+    "Eine Tabellenkalkulation oder ein Zahlenfeld hat die führende Null entfernt, es bleiben 9 Ziffern.",
+    "Ein Tippfehler: eine falsche Ziffer lässt die Prüfziffern scheitern."
+   ],
+   "fix": [
+    "Schreiben Sie die Unternehmensnummer nur als 10 Ziffern, zum Beispiel <cbc:EndpointID schemeID=\"0208\">0123456749</cbc:EndpointID>, und behandeln Sie sie als Text, damit die führende Null erhalten bleibt.",
+    "Schlagen Sie die Nummer in der belgischen Unternehmensdatenbank (Zentrale Datenbank der Unternehmen) nach, statt sie abzutippen.",
+    "Für die belgische USt-IdNr. (mit BE) als Kennung verwenden Sie das Schema 9925, nicht 0208."
+   ]
+  },
+  "fr": {
+   "title": "Numéro d'entreprise belge (schéma 0208) au mauvais format",
+   "meaning": "Partout où un identifiant porte le schéma 0208, le numéro d'entreprise belge (BCE/KBO), Peppol le vérifie : adresse électronique (BT-34, BT-49), identifiant de partie (BT-29, BT-46) ou identifiant d'immatriculation (BT-30, BT-47). Il doit compter exactement 10 chiffres, sans points, espaces ni préfixe BE, et les deux derniers chiffres doivent valoir 97 moins les huit premiers chiffres modulo 97. 0123456749 passe ; 0123.456.749, BE0123456749, 123456749 et 0123456789 sont rejetés.",
+   "causes": [
+    "Le numéro a été copié tel qu'imprimé, avec des points (0123.456.749) ou avec le préfixe BE du numéro de TVA.",
+    "Un tableur ou un champ numérique a supprimé le zéro initial, il reste 9 chiffres.",
+    "Une faute de frappe : un seul chiffre faux fait échouer les chiffres de contrôle."
+   ],
+   "fix": [
+    "Écrivez le numéro d'entreprise en 10 chiffres seulement, par exemple <cbc:EndpointID schemeID=\"0208\">0123456749</cbc:EndpointID>, et gardez-le comme texte pour conserver le zéro initial.",
+    "Recherchez le numéro dans la Banque-Carrefour des Entreprises plutôt que de le retaper.",
+    "Pour envoyer le numéro de TVA belge (avec BE) comme identifiant, utilisez le schéma 9925, pas 0208."
+   ]
+  },
+  "nl": {
+   "title": "Belgisch ondernemingsnummer (schema 0208) heeft niet het juiste formaat",
+   "meaning": "Overal waar een identificatie het schema 0208 draagt, het Belgische ondernemingsnummer (KBO/BCE), controleert Peppol het: als elektronisch adres (BT-34, BT-49), partij-identificatie (BT-29, BT-46) of registratie-identificatie (BT-30, BT-47). Het moet precies 10 cijfers zijn, zonder punten, spaties of BE-voorvoegsel, en de laatste twee cijfers moeten gelijk zijn aan 97 min de eerste acht cijfers modulo 97. 0123456749 slaagt; 0123.456.749, BE0123456749, 123456749 en 0123456789 falen.",
+   "causes": [
+    "Het nummer is overgenomen zoals het gedrukt staat, met punten (0123.456.749) of met het BE-voorvoegsel van het btw-nummer.",
+    "Een rekenblad of getalveld heeft de voorloopnul weggelaten, zodat er 9 cijfers overblijven.",
+    "Een tikfout: één verkeerd cijfer laat de controlecijfers falen."
+   ],
+   "fix": [
+    "Schrijf het ondernemingsnummer als alleen 10 cijfers, bijvoorbeeld <cbc:EndpointID schemeID=\"0208\">0123456749</cbc:EndpointID>, en bewaar het als tekst zodat de voorloopnul blijft staan.",
+    "Zoek het nummer op in de Kruispuntbank van Ondernemingen in plaats van het over te typen.",
+    "Gebruik voor het Belgische btw-nummer (met BE) als identificatie het schema 9925, niet 0208."
+   ]
+  },
+  "ubl": "<cbc:EndpointID schemeID=\"0208\">0123456749</cbc:EndpointID>",
+  "cii": "<ram:URIUniversalCommunication>\n  <ram:URIID schemeID=\"0208\">0123456749</ram:URIID>\n</ram:URIUniversalCommunication>"
+ }
+]

@@ -145,6 +145,9 @@ test("exports agree with the lineup", () => {
   assert.equal(csv[0], "Player,Period 1,Period 2,Period 3,Period 4,Played,Available");
   assert.equal(playerMessages(r, { minutes: 12 }).length, spec.players.length);
   assert.equal(periodTable(r).length, 4);
+  // Every cell names a player, the first-listed one (index 0) included.
+  for (const [t, row] of periodTable(r).entries()) row.forEach((c, s) => assert.equal(c.player, r.grid[t][s] >= 0 ? r.playerNames[r.grid[t][s]] : null));
+  assert.ok(periodTable(r).flat().some((c) => c.player === r.playerNames[0]), "player 0 appears in the table");
   for (let t = 1; t < 4; t++) {
     const sub = r.subs[t - 1];
     assert.equal(sub.on.length, sub.off.length, `period ${t + 1}: as many come on as go off`);
@@ -188,4 +191,166 @@ test("minimum-play rule: even lineups pass, a squeezed child is named", () => {
 test("minimum-play never asks a late arrival for more than they can play", () => {
   const r = { periods: 4, stats: [{ name: "L", played: 1, avail: 1 }] };
   assert.deepEqual(minPlayCheck(r, 1), []);
+});
+
+// The plain, allocating cost function lineupCost replaced (2026-11-18). The
+// scratch-array version must give the same number, bit for bit, on any grid,
+// because the annealer's accept/reject decisions compare these totals.
+function plainCost(ctx, grid) {
+  const { players, periods, names } = ctx;
+  const N = players.length;
+  const S = ctx.slotNames.length;
+  let cost = 0;
+  const played = new Array(N).fill(0);
+  const onField = Array.from({ length: periods }, () => new Array(N).fill(false));
+  const count = Array.from({ length: N }, () => new Array(names.length).fill(0));
+  const strength = new Array(periods).fill(0);
+  const last = new Array(N).fill(-1);
+  for (let t = 0; t < periods; t++) {
+    for (let s = 0; s < S; s++) {
+      const p = grid[t][s];
+      if (p < 0) { cost += 1e6; continue; }
+      played[p]++;
+      onField[t][p] = true;
+      count[p][ctx.nameOf[s]]++;
+      strength[t] += players[p].skill;
+      if (last[p] === ctx.nameOf[s] && onField[t - 1]?.[p]) cost += 15;
+    }
+    for (let p = 0; p < N; p++) last[p] = -1;
+    for (let s = 0; s < S; s++) if (grid[t][s] >= 0) last[grid[t][s]] = ctx.nameOf[s];
+  }
+  for (let p = 0; p < N; p++) {
+    let avail = 0;
+    let run = 0;
+    for (let t = 0; t < periods; t++) {
+      if (!ctx.avail[p][t]) { run = 0; continue; }
+      avail++;
+      if (!onField[t][p]) { if (run > 0) cost += 400; run++; } else run = 0;
+    }
+    const eff = avail - played[p] + 0.5 * players[p].sat;
+    cost += 100 * eff * eff;
+    for (let n = 0; n < names.length; n++) {
+      const c = count[p][n];
+      cost += 10 * c * c;
+      if (ctx.isKeeper[n] && c > ctx.keeperMax) cost += 3000 * (c - ctx.keeperMax);
+    }
+  }
+  if (ctx.balance > 0) {
+    const mean = strength.reduce((a, b) => a + b, 0) / periods;
+    for (const v of strength) cost += 8 * ctx.balance * (v - mean) ** 2;
+  }
+  return cost;
+}
+
+test("lineupCost matches the plain cost function exactly on random grids", () => {
+  let a = 12345;
+  const rnd = () => { a = (Math.imul(a, 1103515245) + 12345) >>> 0; return a / 4294967296; };
+  const cases = [
+    ["GK, DEF x2, MID x2, FWD x2", EXAMPLE.players, 4, {}],
+    ["G, D x2, C, W x2", "A | skill: 2.5 | sat: 1.5\nB | sat: 3\nC | late: 1\nD | leaves: 2\nE\nF | skill: 5\nG | not: G\nH", 3, { balance: 2, keeperMax: 2 }],
+    ["Setter, Outside x2, Middle x2, Opposite", names(7), 3, { balance: 0 }],
+    ["GK, DEF x2, FWD x2", names(12), 6, {}],
+  ];
+  // One context per case and repeated calls on it, so the reused scratch
+  // arrays are exercised, including after a different-sized context ran.
+  for (let round = 0; round < 2; round++) for (const [slotsText, roster, periods, extra] of cases) {
+    const spec = make(slotsText, roster, periods, extra);
+    const ctx = buildContext(spec.players, spec.slotNames, periods, extra);
+    for (let k = 0; k < 300; k++) {
+      const grid = Array.from({ length: periods }, () => spec.slotNames.map(() => (rnd() < 0.1 ? -1 : Math.floor(rnd() * spec.players.length))));
+      assert.equal(lineupCost(ctx, grid), plainCost(ctx, grid));
+    }
+    const r = buildLineup({ ...spec, seed: 4, iterations: 2000, restarts: 2 });
+    assert.equal(lineupCost(ctx, r.grid), plainCost(ctx, r.grid));
+  }
+});
+
+test("a child whose leaves: is not after late: is reported, not silently benched all game", () => {
+  const { slots } = parseSlots("GK, DEF x2");
+  const r = parsePlayers("Ana | late: 3 | leaves: 1\nBen\nCy\nDee", slots, 4);
+  assert.ok(r.errors.some((e) => e.startsWith("Ana:") && /no period/.test(e)), r.errors.join("; "));
+  assert.ok(parsePlayers("Ana | late: 4\nBen\nCy", slots, 4).errors.some((e) => e.startsWith("Ana:")));
+  assert.deepEqual(parsePlayers("Ana | late: 1 | leaves: 2\nBen\nCy", slots, 4).errors, []);
+});
+
+test("CSV cells a spreadsheet would run as a formula are neutralised", () => {
+  const spec = make("GK, DEF", "=HYPERLINK(\"http://x\")\n+1+cmd\n@SUM(A1)\n-2+3\nBea", 2);
+  const csv = lineupCsv(buildLineup(spec)).split("\n").slice(1);
+  for (const line of csv) assert.doesNotMatch(line, /^"?[=+\-@]/, line);
+  assert.ok(csv.some((l) => l.startsWith("\"'=HYPERLINK")), csv.join("\n"));
+});
+
+test("late floors to whole periods and late: 0 means there from the start (redteam 2026-11-19)", () => {
+  const { slots } = parseSlots("A, B");
+  const r = parsePlayers("p | late: 0\nq | late: 0.9\nr | late: 1.9\ns | late: -2", slots, 3);
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.players.map((p) => p.late), [0, 0, 1, 0]);
+});
+
+test("unfilled positions name the 1-based period they are in (redteam 2026-11-19)", () => {
+  const r = buildLineup(make("GK, DEF", "A | not: DEF\nB | not: DEF", 2, { seed: 1 }));
+  assert.deepEqual(r.unfilled.map((u) => [u.period, u.position]), [[1, "DEF"], [2, "DEF"]]);
+  assert.match(r.warnings[0], /DEF in period 1, DEF in period 2/);
+});
+
+test("minPlayWarning shows the rule as a percentage (redteam 2026-11-19)", () => {
+  const short = [{ name: "A", played: 1, need: 2, avail: 4 }];
+  assert.match(minPlayWarning(short, 0.5), /^Minimum play of 50% /);
+  assert.match(minPlayWarning(short, "0.75"), /^Minimum play of 75% /);
+});
+
+test("a child allowed in no position is an error, not a silent full game on the bench (redteam 2026-11-19)", () => {
+  const { slots } = parseSlots("GK, DEF x2");
+  // An empty "can:" used to read as "can play nothing": Ann sat all game with only a sits-twice warning.
+  const empty = parsePlayers("Ann | can:\nBob\nCy", slots, 4);
+  assert.equal(empty.errors.length, 1);
+  assert.match(empty.errors[0], /^Ann: no position/);
+  const all = parsePlayers("Ann | not: GK, DEF\nBob\nCy", slots, 4);
+  assert.match(all.errors[0], /^Ann: no position/);
+  const clash = parsePlayers("Ann | can: GK | not: GK\nBob\nCy", slots, 4);
+  assert.match(clash.errors[0], /^Ann: no position/);
+  assert.deepEqual(parsePlayers("Ann | can: GK | not: DEF\nBob", slots, 4).errors, []);
+});
+
+test("preset defaults: periods and minutes a coach sees when picking a sport", () => {
+  // Pinned so a slip in the table (a 13-minute lacrosse quarter) is a deliberate change.
+  const got = Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, [p.periods, p.minutes]]));
+  assert.deepEqual(got, {
+    soccer7: [4, 12], soccer9: [4, 12], soccer11: [2, 30], soccer5: [4, 10],
+    basketball: [4, 8], hockey: [3, 15], lacrosse: [4, 12], volleyball: [3, 25],
+  });
+});
+
+test("setup links decode at every padding length", () => {
+  // base64url drops '='; a link whose length is a multiple of 4 needs none added back.
+  const lengths = new Set();
+  for (let i = 0; i < 6; i++) {
+    const setup = { players: "A".repeat(i) };
+    const link = encodeSetup(setup);
+    lengths.add(link.length % 4);
+    assert.deepEqual(decodeSetup(link).setup, setup, link);
+  }
+  assert.ok(lengths.has(0) && lengths.has(2) && lengths.has(3), [...lengths].join());
+});
+
+test("a keeper limit that is not a whole number of at least 1 falls back to 1", () => {
+  // A shared link with an unknown keepermax leaves the select empty: Number("") is 0.
+  const spec = make(PRESETS.soccer7.slots, EXAMPLE.players, 4, { seed: 1 });
+  for (const keeperMax of [0, -2, NaN, "", undefined]) {
+    assert.equal(buildContext(spec.players, spec.slotNames, 4, { keeperMax }).keeperMax, 1, String(keeperMax));
+    const r = buildLineup({ ...spec, keeperMax });
+    assert.ok(!r.warnings.some((w) => /more than 0 period|NaN/.test(w)), r.warnings.join(" / "));
+    for (const s of r.stats) assert.ok((s.positions.GK || 0) <= 1, `${s.name} kept ${s.positions.GK} with keeperMax ${keeperMax}`);
+  }
+  assert.equal(buildContext(spec.players, spec.slotNames, 4, { keeperMax: 99 }).keeperMax, 99);
+  assert.equal(buildContext(spec.players, spec.slotNames, 4, { keeperMax: "2" }).keeperMax, 2);
+});
+
+test("negative or junk minutes print no minute counts", () => {
+  const r = buildLineup(make(PRESETS.soccer7.slots, EXAMPLE.players, 4, { seed: 1 }));
+  for (const minutes of [-5, NaN, "x"]) {
+    assert.doesNotMatch(playerMessages(r, { minutes }).join("\n"), /min\)/, String(minutes));
+    assert.doesNotMatch(lineupText(r, { minutes }), /\d min/, String(minutes));
+  }
+  assert.match(playerMessages(r, { minutes: 12 })[0], /\(\d+ min\)/);
 });

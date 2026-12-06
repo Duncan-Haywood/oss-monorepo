@@ -6,7 +6,7 @@ time. List the pieces you quote. It shows the lowest price for each, the profit 
 target, what you actually keep per hour of all your time (drawing and setup included), a
 shop minimum and a single-session needle-rate ladder. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tattoo-piece-profit-calculator/
+**Live tool:** https://marisstella.app/tattoo-piece-profit-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -18,4 +18,4 @@ licensing advice. It does not model tips, taxes, deposits, no-shows, refunds or 
 contract terms. Unverified against a real business's books: tested on hand-calculated
 examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

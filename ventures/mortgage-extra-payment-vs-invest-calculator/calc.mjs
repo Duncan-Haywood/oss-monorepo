@@ -28,12 +28,12 @@ export const DEFAULTS = {
 export function num(v) {
   if (typeof v === "number") return v;
   const s = String(v ?? "").replace(/[$,%\s]/g, "");
-  return s === "" ? NaN : Number(s);
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN; // plain decimals: not "Infinity" or "0x10" (red team 2026-11-23)
 }
 export function money(x) {
   if (!Number.isFinite(x)) return "n/a";
   const n = Math.round(x);
-  return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+  return ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(n).toLocaleString("en-US"));
 }
 export function pct(x, d = 1) {
   return Number.isFinite(x) ? x.toFixed(d) + "%" : "n/a";

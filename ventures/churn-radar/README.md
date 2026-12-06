@@ -5,7 +5,7 @@ Churn Radar learns from your own past cancellations which usage patterns come
 before one, scores every active account, and says which look like the accounts
 you lost and why. MIT, one Node process, no dependencies, state in a JSON file.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/churn-radar/
+**Live tool:** https://marisstella.app/churn-radar/
 
 Try it on an export first: open `index.html` (nothing is uploaded; the page
 makes no network requests).
@@ -119,7 +119,7 @@ Fly.io: the steps are at the top of `fly.toml`.
 
 ## Disclaimer
 
-Free and MIT, provided as-is with no warranty and no uptime guarantee. Scores
+Free and FSL-1.1-MIT, provided as-is with no warranty and no uptime guarantee. Scores
 are statistical estimates and can be wrong. You run it, so you are responsible
 for how you contact customers, for backups and for your customers' privacy. Not
 legal, tax or financial advice. If it helps,

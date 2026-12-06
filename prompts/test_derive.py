@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import derive
 import promptctl
@@ -96,6 +97,16 @@ class ReworkTest(unittest.TestCase):
         self.assertEqual((r["lines_added"], r["lines_alive"], r["survival"]), (4, 2, 0.5))
         self.assertEqual((r["reverted"], r["followups"]), (0, 1))
 
+    def test_a_generated_file_is_left_out_not_blamed(self) -> None:
+        big = "".join(f"{i}\n" for i in range(derive.MAX_BLAME_LINES + 1))
+        (self.repo / "cad.step").write_text(big)
+        pr = self.commit("base\none\n", "feature (#6)", "2026-09-02T00:00:00Z")
+        self.commit("later\n", "unrelated", "2026-09-20T00:00:00Z", path="b.py")
+        r = derive.rework(pr, 6, "2026-09-02T00:00:00Z", "main", self.repo,
+                          now=datetime(2026, 10, 16, tzinfo=timezone.utc))
+        self.assertEqual((r["lines_added"], r["lines_alive"]), (1, 1))
+        self.assertEqual(r["lines_generated"], derive.MAX_BLAME_LINES + 1)
+
     def test_revert_and_open_window(self) -> None:
         pr = self.commit("base\nnew\n", "feature (#6)", "2026-09-02T00:00:00Z")
         _git(self.repo, "revert", "--no-edit", pr, when="2026-09-03T00:00:00Z")
@@ -117,9 +128,36 @@ class ReworkTest(unittest.TestCase):
                           now=datetime(2026, 10, 16, tzinfo=timezone.utc))
         self.assertEqual(r["window"], "open")
 
+    def test_a_shallow_edge_reads_unavailable_not_all_added(self) -> None:
+        pr = self.commit("base\nnew\n", "feature (#8)", "2026-09-02T00:00:00Z")
+        self.commit("later\n", "after the window", "2026-10-01T00:00:00Z", path="b.py")
+        clone = self.repo.parent / (self.repo.name + "-shallow")
+        _git(self.repo.parent, "clone", "-q", "--depth=2", f"file://{self.repo}", str(clone))
+        try:
+            self.assertEqual(derive.shallow_edge(clone), {pr})
+            r = derive.rework(pr, 8, "2026-09-02T00:00:00Z", "HEAD", clone,
+                              now=datetime(2026, 10, 16, tzinfo=timezone.utc))
+            self.assertEqual(r, {"window": "unavailable", "why": derive.SHALLOW_WHY})
+            self.assertEqual(derive.shallow_edge(self.repo), set())
+        finally:
+            subprocess.run(["rm", "-rf", str(clone)], check=False)
+
+    def test_non_utf8_lines_do_not_crash_the_blame(self) -> None:
+        (self.repo / "latin1.txt").write_bytes(b"Gr\xfc\xdfe\n")
+        _git(self.repo, "add", ".")
+        _git(self.repo, "commit", "-qm", "latin-1 file (#8)", when="2026-09-02T00:00:00Z")
+        pr = _git(self.repo, "rev-parse", "HEAD")
+        self.commit("later\n", "after the window", "2026-10-01T00:00:00Z", path="b.py")
+        r = derive.rework(pr, 8, "2026-09-02T00:00:00Z", "main", self.repo,
+                          now=datetime(2026, 10, 16, tzinfo=timezone.utc))
+        self.assertEqual((r["window"], r["lines_added"], r["survival"]), ("closed", 1, 1.0))
+
     def test_excluded_paths(self) -> None:
         self.assertTrue(derive.excluded("gitops/prod/x.yaml"))
         self.assertTrue(derive.excluded("web/package-lock.json"))
+        self.assertTrue(derive.excluded("ventures/hearth-and-horizon/feed.xml"))
+        self.assertTrue(derive.excluded("ventures/hearth-and-horizon/feeds/little-lamps.xml"))
+        self.assertFalse(derive.excluded("ventures/x/sitemap.xml"))
         self.assertFalse(derive.excluded("research/p/model.py"))
         self.assertTrue(derive.excluded("research/p/model.py", mirrored=True))
 
@@ -161,6 +199,50 @@ class FetchForbiddenTest(unittest.TestCase):
             derive.fetch(root, get=forbidden, log=logs.append)
             self.assertTrue(any("stopping" in m for m in logs))
 
+    def test_limit_fetches_the_newest_first(self) -> None:
+        asked: list[int] = []
+        def closed(path: str) -> Any:
+            if path.rsplit("/", 2)[-2] == "pulls":  # /repos/o/r/pulls/N
+                asked.append(int(path.rsplit("/", 1)[1]))
+                return {"state": "closed", "merged": True}
+            return []  # no commits, so no check runs
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "prompts"
+            (root / "runs").mkdir(parents=True)
+            for n in (5, 120, 9, 1000, 31):  # 1000 sorts first as a string; it is also the newest
+                rec = {**promptctl.RECORD_FIELDS, "date": "2026-10-01", "session": f"s{n}",
+                       "track": "ventures", "prompt_version": 1, "outcome": "success", "pr": n}
+                (root / "runs" / f"2026-10-01-s{n}.json").write_text(json.dumps(rec))
+            logs: list[str] = []
+            cache = derive.fetch(root, get=closed, log=logs.append, limit=3)
+            self.assertEqual(sorted(asked), [31, 120, 1000])
+            self.assertEqual(len(cache), 3)
+            self.assertIn("fetching 3 of 5: 0 whose rework window closed", logs[0])
+            asked.clear()
+            derive.fetch(root, get=closed, log=logs.append, limit=3)  # the backlog drains
+            self.assertEqual(sorted(asked), [5, 9])
+
+    def test_limit_saves_half_for_prs_whose_rework_window_just_closed(self) -> None:
+        asked: list[int] = []
+        def closed(path: str) -> Any:
+            if path.rsplit("/", 2)[-2] == "pulls":
+                asked.append(int(path.rsplit("/", 1)[1]))
+                return {"state": "closed", "merged": True}
+            return []
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "prompts"
+            (root / "runs").mkdir(parents=True)
+            # today 2026-11-28: the band is 11-07..11-14; 10-01 is past the deepen, 11-2x still open
+            for n, date in ((1, "2026-10-01"), (10, "2026-11-08"), (11, "2026-11-12"), (12, "2026-11-13"),
+                            (20, "2026-11-25"), (21, "2026-11-26"), (22, "2026-11-27")):
+                rec = {**promptctl.RECORD_FIELDS, "date": date, "session": f"s{n}",
+                       "track": "ventures", "prompt_version": 1, "outcome": "success", "pr": n}
+                (root / "runs" / f"{date}-s{n}.json").write_text(json.dumps(rec))
+            logs: list[str] = []
+            derive.fetch(root, get=closed, log=logs.append, limit=4, today="2026-11-28")
+            self.assertEqual(sorted(asked), [10, 11, 21, 22])  # band oldest first, then newest
+            self.assertIn("2 whose rework window closed (2026-11-07..2026-11-14)", logs[0])
+
 
 class MeasureFallbackTest(unittest.TestCase):
     def test_measured_merged_fills_a_null(self) -> None:
@@ -190,6 +272,32 @@ class MeasureFallbackTest(unittest.TestCase):
                               got["2026-10-01-s.json"]["ci_red_commits"]), (False, 3.0, 2))
             self.assertIn("names no pull request", got["2026-10-01-t.json"]["why"])
             self.assertIn("1 closed unmerged", derive.report(root))
+
+    def test_a_closed_rework_carries_over_and_the_report_says_why_others_are_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "prompts"
+            (root / "runs").mkdir(parents=True)
+            rec = {**promptctl.RECORD_FIELDS, "date": "2026-10-01", "session": "s", "track": "ventures",
+                   "prompt_version": 1, "outcome": "success"}
+            (root / "runs" / "2026-10-01-s.json").write_text(json.dumps({**rec, "pr": 9}))
+            (root / "runs" / "2026-10-01-t.json").write_text(json.dumps({**rec, "pr": 10}))
+            facts = {"state": "closed", "merged": True, "merged_at": "2026-10-01T03:00:00Z",
+                     "created_at": "2026-10-01T00:00:00Z", "merge_commit_sha": "a" * 40}
+            derive.write_json(root / "derived" / "github.json", {
+                derive.key(derive.HOME_REPO, 9): facts, derive.key(derive.HOME_REPO, 10): facts})
+            closed = {"window": "closed", "reverted": 0, "followups": 1, "survival": 0.5,
+                      "lines_added": 2, "lines_alive": 1, "window_end": "b" * 40}
+            derive.write_json(root / "derived" / "runs.json", {"rows": [
+                {"record": "2026-10-01-s.json", "measured": {"merged_at": facts["merged_at"],
+                                                             "rework": closed}}]})
+            _git(Path(tmp), "init", "-q", "-b", "main")
+            derive.build(root, cwd=Path(tmp))  # no commits here: only the carried row is measured
+            got = derive.load_measured(root)
+            self.assertEqual(got["2026-10-01-s.json"]["rework"], closed)
+            self.assertEqual(got["2026-10-01-t.json"]["rework"]["window"], "unavailable")
+            out = derive.report(root)
+            self.assertIn("| rework | 0 | 1 (window closed) |", out)
+            self.assertIn("- 1 unavailable: no local branch for", out)
 
 
 if __name__ == "__main__":

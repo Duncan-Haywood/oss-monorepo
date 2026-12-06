@@ -3,7 +3,7 @@
 A free, browser-only tool that compares buying out an equipment lease against
 returning the equipment and replacing it.
 
-**Live:** <https://duncan-haywood.github.io/oss-monorepo/equipment-lease-buyout-calculator/>
+**Live:** <https://marisstella.app/equipment-lease-buyout-calculator/>
 
 ## The problem
 
@@ -87,5 +87,5 @@ inputs and run it yourself.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). Support is optional and never changes what the
+FSL-1.1-MIT — see [LICENSE](LICENSE). Support is optional and never changes what the
 tool does: <https://github.com/sponsors/Duncan-Haywood>.

@@ -8,7 +8,7 @@ visiting and the guesthouse, retreats and events, news, a shop, contact and
 privacy pages. It also writes the sitemap, structured data and llms.txt a search
 engine or AI assistant reads.
 
-**Live builder:** https://marisstella.app/monastery-site/ (also at https://duncan-haywood.github.io/oss-monorepo/monastery-site/, which forwards there)
+**Live builder:** https://marisstella.app/monastery-site/ (also at https://marisstella.app/monastery-site/, which forwards there)
 · examples (made-up communities): [monks](https://marisstella.app/monastery-site/demo/abbey/), [nuns](https://marisstella.app/monastery-site/demo/sisters/)
 
 After using this, a community that had no website, or an old one nobody can
@@ -90,4 +90,4 @@ newsletter archive), and one-click deploys.
 `OUTREACH.md` holds drafts and rules for the owner's own personal emails to
 communities. Agents never send them (`portfolio/distribution/README.md`).
 
-Not affiliated with any order, diocese or the Holy See. MIT licensed.
+Not affiliated with any order, diocese or the Holy See. FSL-1.1-MIT licensed.

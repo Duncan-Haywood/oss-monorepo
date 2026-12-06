@@ -4,7 +4,7 @@ A free, zero-dependency CLI that scans `.github/workflows/` for steps pinned to
 a first-party `actions/*` version that runs on a deprecated or ageing Node
 runtime:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/actions-runtime-deprecation-check/
+**Live tool:** https://marisstella.app/actions-runtime-deprecation-check/
 
 1. **`shut-down-version`** — a major GitHub no longer serves
    (`upload-artifact`/`download-artifact` v1–v3, `cache` v1–v2). Jobs fail.
@@ -40,5 +40,5 @@ life; the Node 20 notices stay informational.
 python3 -m unittest test_check
 ```
 
-MIT licensed. If it saved you a debugging session, a GitHub Sponsors donation
+FSL-1.1-MIT licensed. If it saved you a debugging session, a GitHub Sponsors donation
 to the creator is welcome and never required.

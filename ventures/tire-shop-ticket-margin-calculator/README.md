@@ -8,7 +8,7 @@ parts and labor, break-even tickets for your overhead, bay utilization, what mor
 attach on each upsell is worth, and how many extra tickets a discount must win
 back. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tire-shop-ticket-margin-calculator/
+**Live tool:** https://marisstella.app/tire-shop-ticket-margin-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -20,4 +20,4 @@ financial advice. It does not model sales tax, disposal rules, financing,
 warranty and returns, comebacks or inventory carrying cost. Unverified against a
 real shop's books: tested on hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

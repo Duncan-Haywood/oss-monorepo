@@ -2,7 +2,7 @@
 
 Two free tools sharing one classification engine (`sri.mjs`):
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sri-check/
+**Live tool:** https://marisstella.app/sri-check/
 
 - **Hash generator** — paste a script or stylesheet's exact contents and get
   back the `integrity="sha384-..."` value to paste onto its `<script>` or
@@ -90,7 +90,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

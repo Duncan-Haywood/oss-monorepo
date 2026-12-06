@@ -5,7 +5,7 @@ you request a carrier quote. It turns a common shipping question, "what freight
 class is this?", into the cube, density, and class band that a shipper can check
 against the carrier's answer.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ltl-freight-class-estimator/
+**Live tool:** https://marisstella.app/ltl-freight-class-estimator/
 
 Serve this directory statically and open it at `http://localhost:8080`. Browsers
 may block the module imports when the page is opened directly as `file://`. It
@@ -73,4 +73,4 @@ reviewing and verifying its output before relying on it**, and for meeting any
 obligation it helps you prepare for. To the maximum extent permitted by law,
 the authors accept no liability for any loss or damage arising from its use.
 
-MIT licensed; see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed; see [`LICENSE`](LICENSE).

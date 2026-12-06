@@ -7,7 +7,7 @@ cost both ways, finds the break-even acreage, gives your cost per bale and the
 sale price that earns your margin, and shows what to charge neighbours so
 outside baling pays for its share of the machine. Entirely client-side.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/hay-baling-own-vs-hire-calculator/
+**Live tool:** https://marisstella.app/hay-baling-own-vs-hire-calculator/
 
 After using this, you can **see how many acres justify your own baler**, and
 whether baling for neighbours would undercut the local contractor and still pay.
@@ -32,7 +32,7 @@ tractor cost, insurance, contractor availability. Planning arithmetic, not advic
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing leaves
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing leaves
 your browser; usage counts are local, opt-out-able and honour Do Not Track.
 
 ## Run the tests

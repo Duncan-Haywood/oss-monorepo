@@ -7,7 +7,7 @@ Security (with the wage-base cap), Medicare and the Additional Medicare Tax, the
 balance due at filing, the effect of putting part in a 401(k), the employer's total cost,
 and the gross bonus needed to leave a target amount net. Entirely client-side.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/bonus-take-home-gross-up-calculator/
+**Live tool:** https://marisstella.app/bonus-take-home-gross-up-calculator/
 
 After using this, you can **see what a bonus really pays, whether the withholding was too
 high or too low, and what gross to offer to deliver a promised net amount**.
@@ -27,7 +27,9 @@ checked against the forward calculation in the tests.
 
 ## Limits
 
-Defaults are placeholders. The aggregate withholding method, W-4 effects, state-specific
+Supplemental pay past $1,000,000 for the calendar year is withheld at the mandatory 37%
+(IRS Publication 15, section 7); enter bonuses already paid this year so the tool knows where
+that line falls. Defaults are placeholders. The aggregate withholding method, W-4 effects, state-specific
 supplemental rules, local taxes, credits and phase-outs, and 401(k) limits are not modelled.
 It is not tax or payroll advice.
 

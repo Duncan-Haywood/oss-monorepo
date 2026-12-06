@@ -2,7 +2,7 @@
 
 **Find what a dozen eggs costs you in cash and hours, your profit per dozen and per hour, the price per dozen you need to pay yourself a wage, and how feed cost and winter lay rate move it.** Browser page, no install.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/backyard-egg-profit-calculator/
+**Live tool:** https://marisstella.app/backyard-egg-profit-calculator/
 
 After using this, you know whether your egg money beats the feed bill, the price you need for the wage you want, and how much a dark winter costs you.
 
@@ -24,4 +24,8 @@ No network call, no account, no analytics vendor. Anonymous feature counts (`cal
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+
+## Known gaps
+
+From the quality audit of 2026-11-23 ([`portfolio/quality/audits/2026-11-23-backyard-egg-profit-calculator.json`](../../portfolio/quality/audits/2026-11-23-backyard-egg-profit-calculator.json)): replacement cost leaves out mortality, the feed a pullet eats before she lays, and the value of a spent hen; the "dark winter" scenario applies winter rates to a whole year (the guide now says so).

@@ -26,7 +26,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1c2320; background: #eef1f6; }
     body { max-width: 1080px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 780px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #1a5a8a; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr); gap: 18px; align-items: start; }
@@ -63,7 +63,7 @@
 </head>
 <body>
   <header>
-    <p class="eyebrow">FOR DAVIS-BACON / PREVAILING-WAGE GOVERNMENT CONTRACTORS</p>
+    <p class="eyebrow">FOR DAVIS-BACON / PREVAILING-WAGE JOBS</p>
     <h1>Overtime isn&rsquo;t just 1.5&times; the base rate.</h1>
     <p>When part of the required fringe is paid in cash instead of into a bona fide benefit plan, that cash portion has to get the overtime premium too &mdash; a rule most payroll software gets wrong by default. Enter one classification&rsquo;s wage-determination figures and this week&rsquo;s hours, and see the compliant total, the compliance gap if any, and what the common shortcut would have cost.</p>
   </header>
@@ -139,6 +139,8 @@
     <p>A Davis-Bacon or prevailing-wage wage determination sets a required base rate and a required fringe rate for each classification. A contractor can satisfy the fringe portion with a bona fide plan contribution, cash paid directly to the worker, or a mix of both &mdash; but only the cash portion changes the overtime math. <a href="does-overtime-include-fringe-benefits-on-certified-payroll.html">Does overtime include fringe benefits on certified payroll?</a> walks through the rule in search-query words.</p>
     <p>It does not tell you which wage determination applies, whether your contract is covered, or what a worker's approved apprentice rate is. Those are facts from the contracting officer's wage determination and the registered apprenticeship agreement — entered here, never guessed.</p>
     <p>Filing a whole crew every week? Use the <a href="wh347-report.html"><strong>WH-347 report builder</strong></a>: every worker, hours by day, gross, deductions and net, with a prevailing-wage check on each row.</p>
+    <p>Filing certified payroll every week next to a monthly pay application? PayApps, our hosted pay-app billing for specialty subcontractors, fills the WH-347 for a job from the crew, rates and a by-day time report, alongside the schedule of values, retainage and change orders. It is <strong>open now</strong>: the weekly WH-347 and pay applications with retainage, free on one job, no card. Lien waivers, QuickBooks and job costing are in the paid plans, which are not on sale yet. <a href="https://payapps.marisstella.app/?signup&amp;from=certified-payroll-calculator">Start free in PayApps</a>.</p>
+    <p>On a state or local public works job, the payroll may also have to go to the state in its own file. What each state's upload holds beyond the WH-347, and the errors its portal rejects: <a href="california-ecpr-xml-upload.html">California eCPR XML (DIR, version 2.0)</a>, <a href="new-york-certified-payroll-bulk-upload.html">New York bulk upload (NYSDOL)</a>, <a href="new-jersey-certified-payroll-wage-hub-mw562.html">New Jersey MW-562 for the NJ Wage Hub (NJDOL)</a>, <a href="washington-prevailing-wage-xml-upload.html">Washington PWIA XML (L&amp;I)</a>, <a href="illinois-certified-transcript-of-payroll-csv.html">Illinois Certified Transcript of Payroll CSV (IDOL)</a> and <a href="oregon-certified-payroll-wh38-due-dates.html">Oregon WH-38 due dates and the 25% late hold (BOLI)</a>.</p>
     <p>Already required to submit certified payroll through <a href="vs-lcptracker.html">LCPtracker</a> across a whole project? See <a href="vs-lcptracker.html">how this one-worker, one-week checker differs</a> from LCPtracker's project-wide, subscription submission and audit workflow.</p>
     <p>Checking this by hand or in a spreadsheet instead? See <a href="vs-doing-it-by-hand.html">where a hand calculation usually goes wrong</a> &mdash; the overtime premium landing on the base rate only, with cash-in-lieu-of-fringe left at straight time even on overtime hours.</p>
   </section>
@@ -161,12 +163,12 @@
     <p><strong>Nothing leaves your browser.</strong> Wage rates, hours, and every other figure stay on this device. Usage counts are anonymous tallies of which features were used, stored locally, and never include your numbers. Turn it off above, or with Do Not Track / Global Privacy Control.</p>
     <p>Still chasing the public jobs that carry these wage determinations? The <a href="../contractor-bid-readiness/">contractor bid readiness checker</a> lays out the submission artifacts an RFP asks for &mdash; bonding, certifications, certified-payroll capability among them &mdash; so a missing one turns up before the deadline rather than after the award.</p>
     <p>Got a worker paid at two or more different hourly rates in the same week, outside a Davis-Bacon classification? The <a href="../overtime-pay-calculator/">overtime pay calculator</a> applies the FLSA weighted-average (blended rate) method &mdash; the overtime premium there is half the blended rate, not the full rate, the same step this page's own worked example walks through for one classification.</p>
-    <p>Free and open source. If it caught a payroll mistake before an auditor did, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
+    <p>Free to use and source available. If it caught a payroll mistake before an auditor did, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
     import { calculateCertifiedPayroll } from './calc.mjs';
-    import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
     import { encodeInputs, decodeInputs } from './share.mjs';
 
     const FIELD_IDS = [
@@ -188,7 +190,7 @@
     }
 
     function count(event) {
-      recordUsage(localStorage, el('usageOptOut').checked, event);
+      recordUsage(usageStorage(), el('usageOptOut').checked, event);
     }
 
     function clearOutputs(message) {
@@ -372,8 +374,8 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

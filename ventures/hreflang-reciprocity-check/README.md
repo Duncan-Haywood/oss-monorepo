@@ -4,7 +4,7 @@ A free tool that checks a page's `<link rel="alternate" hreflang="..."
 href="...">` tags for the well-documented international-SEO
 misconfigurations Google's own hreflang documentation names directly:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/hreflang-reciprocity-check/
+**Live tool:** https://marisstella.app/hreflang-reciprocity-check/
 
 - **Missing reciprocal confirmation** — page A links to page B with
   hreflang, but page B does not link back to page A. Google's documentation
@@ -124,7 +124,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

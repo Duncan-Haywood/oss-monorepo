@@ -6,7 +6,7 @@ its own production rate, plus the drive and the setup a flat per-square-foot
 quote cannot see — and shows the after-travel hourly before the price goes
 out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/pressure-washing-bid-calculator/
+**Live tool:** https://marisstella.app/pressure-washing-bid-calculator/
 
 **After using this, you can now send a bid that includes travel, setup, and
 the house-siding hours hiding behind a driveway call**, which used to take a
@@ -109,7 +109,7 @@ it**, and for meeting any obligation it helps you prepare for. To the
 maximum extent permitted by law, the authors accept no liability for any
 loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 Optional support via the [GitHub repository](https://github.com/Duncan-Haywood/monorepo-projects)
 never changes what the tool does.

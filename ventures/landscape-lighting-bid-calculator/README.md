@@ -7,7 +7,7 @@ and a transformer versus an add-on home-run, easy lawn versus irrigated
 turf versus rocky soil, then well lights, a photocell, and a driveway
 saw-cut — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/landscape-lighting-bid-calculator/
+**Live tool:** https://marisstella.app/landscape-lighting-bid-calculator/
 
 **After using this, you can now** send a walk-away landscape-lighting
 price that sees the fixtures and the trench, **which used to take**
@@ -123,7 +123,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

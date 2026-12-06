@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-IC-11: Intra-community supply without a delivery…</title>
+<meta name="description" content="BR-IC-11: If the VAT breakdown (BG-23) has an entry with category K (intra-community supply), the invoice must say when the goods were delivered: the Actual…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/br-ic-11">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-ic-11">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-ic-11">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-ic-11">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-ic-11">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-ic-11">
+<meta property="og:title" content="BR-IC-11: Intra-community supply without a delivery…">
+<meta property="og:description" content="BR-IC-11: If the VAT breakdown (BG-23) has an entry with category K (intra-community supply), the invoice must say when the goods were delivered: the Actual…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does BR-IC-11 mean?","acceptedAnswer":{"@type":"Answer","text":"If the VAT breakdown (BG-23) has an entry with category K (intra-community supply), the invoice must say when the goods were delivered: the Actual delivery date (BT-72) or the Invoicing period (BG-14). The issue date alone does not satisfy the rule."}},{"@type":"Question","name":"How do I fix BR-IC-11?","acceptedAnswer":{"@type":"Answer","text":"Add the date the goods were delivered: in UBL cac:Delivery/cbc:ActualDeliveryDate; in CII ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime. For a collective invoice covering several deliveries, give the invoicing period instead, with a start date, an end date or both. Dates in UBL are written YYYY-MM-DD; in CII as udt:DateTimeString with format 102 (YYYYMMDD)."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-invoice rule explained · EN 16931</p>
+<h1>BR-IC-11: Intra-community supply without a delivery date or invoicing period</h1>
+<nav class="langs" aria-label="Other languages"><a href="../de/br-ic-11.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-ic-11.html" hreflang="fr" lang="fr">Français</a><a href="../nl/br-ic-11.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">All rules</a></nav>
+</header>
+<section>
+<h2>Official message</h2>
+<blockquote lang="en">In an Invoice with a VAT breakdown (BG-23) where the VAT category code (BT-118) is &quot;Intra-community supply&quot; the Actual delivery date (BT-72) or the Invoicing period (BG-14) shall not be blank.</blockquote>
+<dl>
+<dt>Severity</dt><dd>Error (the invoice is rejected)</dd>
+<dt>Checked in</dt><dd>UBL, CII</dd>
+<dt>Business terms</dt><dd>BG-23, BT-118, BT-72, BG-14</dd>
+</dl>
+</section>
+<section>
+<h2>What does BR-IC-11 mean?</h2>
+<p>If the VAT breakdown (BG-23) has an entry with category K (intra-community supply), the invoice must say when the goods were delivered: the Actual delivery date (BT-72) or the Invoicing period (BG-14). The issue date alone does not satisfy the rule.</p>
+<h2>Usual causes</h2>
+<ul>
+<li>The software writes a delivery date only when it differs from the invoice date.</li>
+<li>The delivery date was put in a note or on the line instead of the delivery group.</li>
+<li>In CII an invoicing period was written with no start or end date.</li>
+</ul>
+</section>
+<section>
+<h2>How do I fix BR-IC-11?</h2>
+<ol>
+<li>Add the date the goods were delivered: in UBL cac:Delivery/cbc:ActualDeliveryDate; in CII ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime.</li>
+<li>For a collective invoice covering several deliveries, give the invoicing period instead, with a start date, an end date or both.</li>
+<li>Dates in UBL are written YYYY-MM-DD; in CII as udt:DateTimeString with format 102 (YYYYMMDD).</li>
+</ol>
+<h2>Corrected XML (minimal example we wrote)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:Delivery&gt;</span><span class="ln" style="--i:2">  &lt;cbc:ActualDeliveryDate&gt;2026-11-20<wbr>&lt;/cbc:ActualDeliveryDate&gt;</span><span class="ln" style="--i:2">  &lt;cac:DeliveryLocation&gt;</span><span class="ln" style="--i:4">    &lt;cac:Address&gt;</span><span class="ln" style="--i:6">      &lt;cbc:CityName&gt;Lyon<wbr>&lt;/cbc:CityName&gt;</span><span class="ln" style="--i:6">      &lt;cbc:PostalZone&gt;69002<wbr>&lt;/cbc:PostalZone&gt;</span><span class="ln" style="--i:6">      &lt;cac:Country&gt;</span><span class="ln" style="--i:8">        &lt;cbc:IdentificationCode&gt;FR<wbr>&lt;/cbc:IdentificationCode&gt;</span><span class="ln" style="--i:6">      &lt;/cac:Country&gt;</span><span class="ln" style="--i:4">    &lt;/cac:Address&gt;</span><span class="ln" style="--i:2">  &lt;/cac:DeliveryLocation&gt;</span><span class="ln" style="--i:0">&lt;/cac:Delivery&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:ApplicableHeaderTradeDelivery&gt;</span><span class="ln" style="--i:2">  &lt;ram:ShipToTradeParty&gt;</span><span class="ln" style="--i:4">    &lt;ram:PostalTradeAddress&gt;</span><span class="ln" style="--i:6">      &lt;ram:PostcodeCode&gt;69002<wbr>&lt;/ram:PostcodeCode&gt;</span><span class="ln" style="--i:6">      &lt;ram:CityName&gt;Lyon<wbr>&lt;/ram:CityName&gt;</span><span class="ln" style="--i:6">      &lt;ram:CountryID&gt;FR<wbr>&lt;/ram:CountryID&gt;</span><span class="ln" style="--i:4">    &lt;/ram:PostalTradeAddress&gt;</span><span class="ln" style="--i:2">  &lt;/ram:ShipToTradeParty&gt;</span><span class="ln" style="--i:2">  &lt;ram:ActualDeliverySupplyChainEvent&gt;</span><span class="ln" style="--i:4">    &lt;ram:OccurrenceDateTime&gt;</span><span class="ln" style="--i:6">      &lt;udt:DateTimeString format=&quot;102&quot;&gt;20261120<wbr>&lt;/udt:DateTimeString&gt;</span><span class="ln" style="--i:4">    &lt;/ram:OccurrenceDateTime&gt;</span><span class="ln" style="--i:2">  &lt;/ram:ActualDeliverySupplyChainEvent&gt;</span><span class="ln" style="--i:0">&lt;/ram:ApplicableHeaderTradeDelivery&gt;</span></code></pre>
+<p class="note">Example values only. Put the elements in place of, or beside, what your file has; element order matters in both syntaxes.</p>
+</section>
+<section>
+<h2>Check your file for free</h2>
+<p>The free checker runs the official EN 16931, XRechnung and Peppol rules in your browser. Your file is not uploaded.</p>
+<p><a class="button" href="../../index.html">Open the free checker</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In development — early access</span></p>
+<h2>Fix-and-explain for accountants and invoicing teams</h2>
+<p>A paid service that explains every failed rule in plain German, French, Dutch or English and proposes a corrected file is in development. <a href="https://example.invalid/industries/eu-e-invoicing/">Early access</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Rule id and official message from the CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), compiled from upstream commit 6e35e0a. The explanation, causes, fix and XML on this page are our own, not the rule publisher's. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Not tax or legal advice.</strong> This page explains what a validation rule checks and how to make a file pass it. It does not say which VAT treatment applies to your sale; ask a tax adviser. <strong>No warranty:</strong> provided free and as-is; check the result before you rely on it.</p>
+<p>Our code and explanations are FSL-1.1-MIT-licensed. Official rule messages are quoted under their publishers' licences (EUPL-1.2, Apache-2.0, MPL-2.0), named on each page.</p>
+</footer>
+</main></body></html>

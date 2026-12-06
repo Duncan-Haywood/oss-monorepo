@@ -44,6 +44,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 import { REPO_ROOT, discoverSurfaces, isPublishable, publishedPages } from './build.mjs';
+import { pathToFileURL } from 'node:url';
 
 /**
  * PRODUCT_PLAYBOOK.md 5b, first clause: free and as-is, no warranty of any
@@ -86,6 +87,14 @@ export const NOT_AFFILIATED = /not\s+affiliated\s+with/i;
 // -- and deriving that class a second time from filenames would let a page be
 // one kind for the disclaimer check and the other kind for the budget.
 export const COMPARISON_DISCLAIMER_EXEMPT = new Set([
+  // Compares against "working out loan versus withdrawal by hand" -- a manual
+  // spreadsheet method anyone can use, not a company or product this could be
+  // mistaken for.
+  '401k-loan-vs-withdrawal-calculator/vs-working-it-out-by-hand.html',
+  // Compares against "a whiteboard or spreadsheet rotation" -- a manual method
+  // any coach already uses, not a company or product this could be mistaken
+  // for.
+  'youth-lineup-rotator/vs-a-whiteboard-or-spreadsheet-rotation.html',
   // Compares against "eyeballing the decoded payload" -- a manual review habit
   // any developer already has, not a company or product this could be
   // mistaken for.
@@ -2695,12 +2704,15 @@ async function isVenture(venturesDir, slug) {
  * reading of "unknown change". Slugs whose directory the change deleted are
  * dropped: a venture that no longer exists publishes nothing.
  */
-export function touchedVentures(base, { repoRoot = REPO_ROOT } = {}) {
+export function touchedVentures(base, { repoRoot = REPO_ROOT, onActions = process.env.GITHUB_ACTIONS === 'true' } = {}) {
   if (!base || /^0+$/.test(base)) return null;
-  const out = execFileSync('git', ['diff', '--name-only', base, 'HEAD', '--', 'ventures'], {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  });
+  // Against the working tree, not `base..HEAD`: the same on a CI checkout,
+  // but under run_workflow_locally.py --for-changes an uncommitted page edit
+  // was selected and then never checked (process run 2026-11-18). Untracked
+  // files count locally only; a CI step's untracked output is no PR change.
+  const git = (args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' });
+  let out = git(['diff', '--name-only', base, '--', 'ventures']);
+  if (!onActions) out += '\n' + git(['ls-files', '--others', '--exclude-standard', '--', 'ventures']);
   const slugs = new Set();
   for (const line of out.split('\n')) {
     // A file directly under ventures/ (its CLAUDE.md) belongs to no venture.
@@ -2713,7 +2725,7 @@ export function touchedVentures(base, { repoRoot = REPO_ROOT } = {}) {
 /**
  * `node clauses.mjs`                        every surface
  * `node clauses.mjs <slug> [<slug> ...]`    those ventures
- * `node clauses.mjs --changed-since <sha>`  every venture `git diff <sha> HEAD` touched
+ * `node clauses.mjs --changed-since <sha>`  every venture changed since <sha> (locally incl. uncommitted)
  *
  * The last form is what `ventures-tests.yml` runs on every PR and push that
  * touches `ventures/**`. It replaced a step copied into 281 `<slug>-ci.yml`
@@ -2730,7 +2742,7 @@ export async function main(
   const sinceAt = argv.indexOf('--changed-since');
   let slugs;
   if (sinceAt !== -1) {
-    const touched = touchedVentures(argv[sinceAt + 1], { repoRoot });
+    const touched = touchedVentures(argv[sinceAt + 1], { repoRoot, onActions: env.GITHUB_ACTIONS === 'true' });
     if (touched !== null && touched.length === 0) {
       log('no venture touched, nothing to check');
       return 0;
@@ -2808,6 +2820,6 @@ export async function main(
   return 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   process.exit(await main());
 }

@@ -7,7 +7,7 @@ and how many hours you are free, and get the exact best chain to run, which load
 the plan is worth. For owner-operators, hotshot and box-truck drivers who choose their own loads. Browser page or
 zero-dependency CLI.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/owner-operator-load-chain-planner/
+**Live tool:** https://marisstella.app/owner-operator-load-chain-planner/
 
 ```
 node cli.mjs plan loads.csv --start "Dallas TX" --horizon 120
@@ -52,4 +52,4 @@ Do Not Track and Global Privacy Control are honoured.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

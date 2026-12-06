@@ -2,7 +2,7 @@
 
 Twitch streamers can use this free browser-local calculator to find real monthly take-home from Tier 1/2/3 subscriptions and Bits — after their revenue split (50% default, or 60%/70% under the Plus Program) — plus any other income they supply, then check it against a monthly payout goal. **After using this, you can tell how many more Tier 1 subs close an income gap, instead of guessing from a dashboard total that doesn't show the split.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/twitch-payout-calculator/
+**Live tool:** https://marisstella.app/twitch-payout-calculator/
 
 Open `index.html` directly, or serve this directory with `python3 -m http.server`. The deterministic calculation works with no account, API key, upload, or paid dependency.
 
@@ -30,4 +30,4 @@ Everything runs in your browser. Your sub counts, split, Bits, and income figure
 
 This calculator produces arithmetic observations from numbers you supply. It does not audit your payout history, confirm a deposit amount, or replace your own accountant. Twitch is a trademark of Twitch Interactive, Inc., named here only to describe what this tool calculates — this tool is not affiliated with, endorsed by, or sponsored by Twitch, and its subscription prices, split terms, and Bits pricing change over time; verify every figure against your own current Twitch dashboard.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

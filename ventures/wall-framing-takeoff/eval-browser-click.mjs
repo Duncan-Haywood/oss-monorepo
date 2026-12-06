@@ -4,9 +4,10 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { extname, join } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
+const serveRoot = resolve(root);
 let chromium;
 const { existsSync, statSync } = await import("node:fs");
 // playwright is not on the default import path in cloud containers; try the
@@ -22,7 +23,8 @@ if (!chromium) { console.log("skipped: playwright not installed"); process.exit(
 const types = { ".html": "text/html", ".mjs": "text/javascript" };
 const server = createServer(async (req, res) => {
   try {
-    const p = join(root, req.url.split("?")[0] === "/" ? "index.html" : decodeURIComponent(req.url.split("?")[0]));
+    const p = resolve(join(root, req.url.split("?")[0] === "/" ? "index.html" : decodeURIComponent(req.url.split("?")[0])));
+    if (!p.startsWith(serveRoot + sep)) throw new Error("outside root");
     const body = await readFile(p);
     res.writeHead(200, { "content-type": types[extname(p)] || "text/plain" }).end(body);
   } catch { res.writeHead(404).end(); }
@@ -68,6 +70,11 @@ await page.waitForFunction(() => document.querySelector("#fastenersOut")?.textCo
 const nailTxt = await page.textContent("#fastenersOut");
 const nailOk = /Sheathing nails/.test(nailTxt) && !/NaN|undefined/.test(nailTxt) && (await page.textContent("#budgetOut")).includes("Framing nails");
 console.log(nailOk ? "ok: nails by connection with sheathing, box count and budget line" : "FAIL: nails card\n" + nailTxt.slice(0, 400));
+// Wall braces: the select and a price reach the fasteners card and the budget line.
+await page.selectOption("#faWbOn", "1"); await page.fill("#faWbPrice", "12");
+await page.waitForFunction(() => /wall brace\(s\)/.test(document.querySelector("#fastenersOut")?.textContent || ""));
+const wbTxt = await page.textContent("#fastenersOut");
+console.log(/\d+ wall brace\(s\) at 45 degrees/.test(wbTxt) && !/NaN|undefined/.test(wbTxt) ? "ok: wall braces from the page controls" : "FAIL: wall braces\n" + wbTxt.slice(0, 400));
 // Piers: a typed group reaches the foundation card with its name, concrete and rebar.
 await page.check("#fnOn");
 await page.fill("#fnPiers", "6, 24, 12, 8, 30, 4, 4, deck posts");
@@ -234,6 +241,25 @@ await page.click("#run");
 await page.waitForFunction(() => /Stringer connection and bearing: write connector lb/.test(document.body.textContent));
 console.log("ok: malformed stringer connector/bearing refused on the page");
 await page.fill("#stCheck2", "");
+// Notched support (#stCheck3): "throat" and inches reach the saved plan; a bad value is refused.
+await page.fill("#stCheck", "40, 12, 900, 180, 1300000, 240");
+await page.fill("#stCheck3", "5");
+await page.click("#run");
+await page.waitForFunction(() => /Stringer check \(/.test(document.querySelector("#stairsOut")?.textContent || ""));
+const [svs3] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const sk3 = JSON.parse(await (await import("node:fs/promises")).readFile(await svs3.path(), "utf8")).stairs?.stringerCheck;
+console.log(sk3 && sk3.notchedSupport === 5 ? "ok: stringer notched support typed on the page, saved in the plan" : "FAIL: notchedSupport " + JSON.stringify(sk3));
+await page.fill("#stCheck3", "throat");
+await page.click("#run");
+await page.waitForFunction(() => /Stringer check \(/.test(document.querySelector("#stairsOut")?.textContent || ""));
+const [svs4] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const sk4 = JSON.parse(await (await import("node:fs/promises")).readFile(await svs4.path(), "utf8")).stairs?.stringerCheck;
+console.log(sk4 && sk4.notchedSupport === true ? "ok: stringer notched support 'throat' saved as true" : "FAIL: notchedSupport throat " + JSON.stringify(sk4));
+await page.fill("#stCheck3", "-2");
+await page.click("#run");
+await page.waitForFunction(() => /Stringer notched at the support: write throat/.test(document.body.textContent));
+console.log("ok: malformed notched support refused on the page");
+await page.fill("#stCheck3", "");
 await page.fill("#stCheck", "");
 // Winders: typed treads, turn and radius reach the stairs card (a zero pivot fails and the smallest radius is solved).
 await page.fill("#stWinders", "3, 90, 0");
@@ -293,6 +319,17 @@ await page.click("#run");
 await page.waitForFunction(() => /Deck post check: write dead psf/.test(document.body.textContent));
 console.log("ok: malformed deck post check refused on the page");
 await page.fill("#dkPostCheck", "");
+// Deck joist and beam checks: typed figures reach the deck card; a short entry is refused.
+await page.fill("#dkJoistCheck", "10, 40, 1000, 175, 1400000");
+await page.fill("#dkBeamCheck", "10, 40, 1000, 175, 1400000");
+await page.click("#run");
+await page.waitForFunction(() => /Joist check \(typed figures/.test(document.querySelector("#deckOut")?.textContent || "") && /Beam check \(typed figures/.test(document.querySelector("#deckOut")?.textContent || ""));
+console.log("ok: deck joist and beam checks typed on the page and shown on the deck card");
+await page.fill("#dkBeamCheck", "10, 40");
+await page.click("#run");
+await page.waitForFunction(() => /Deck beam check: write dead psf/.test(document.body.textContent));
+console.log("ok: malformed deck beam check refused on the page");
+await page.fill("#dkJoistCheck", ""); await page.fill("#dkBeamCheck", "");
 // Deck blocking: a typed spacing adds rows to the deck card.
 await page.fill("#dkBlocking", "48");
 await page.click("#run");

@@ -3,7 +3,7 @@
 After using this, you can now see the cheapest wholesale order that covers every stem an event needs, with a damage allowance and
 the spare stems it leaves, which used to mean rounding each flower up to a whole box by feel and over-ordering to be safe.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/wedding-flower-order-optimizer/
+**Live tool:** https://marisstella.app/wedding-flower-order-optimizer/
 
 Free, runs in the browser, nothing is uploaded. Open `index.html`.
 
@@ -24,4 +24,4 @@ it.** To the maximum extent permitted by law, the authors accept no liability fo
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or taken offline without
 notice. Do not use this as a system of record.
 
-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood
+FSL-1.1-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood

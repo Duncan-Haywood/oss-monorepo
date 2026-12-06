@@ -156,7 +156,7 @@ less than the $5 eBay label; the postage-only path keeps
 $0.14 more.
 [Should I buy eBay shipping labels or use Pirate Ship?](should-i-buy-ebay-shipping-labels.html).
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ebay-fee-calculator/
+**Live tool:** https://marisstella.app/ebay-fee-calculator/
 
 **After using the authenticity page, you can now see whether a 3% fee
 and an $8 hub label still beat skip-AG on that SKU** — which used to
@@ -522,3 +522,7 @@ genuinely differentiated wedge, discoverable through organic search and AI
 answers, with ~$0 marginal cost. A later, optional bring-your-own-key
 assistant could read a seller's exported eBay fee report and pre-fill the
 rates, but the useful core deliberately needs no AI or paid service.
+
+## Track true profit across every platform
+
+The page ends with a short section for sellers on more than one marketplace. It links the online-sellers industry page (`/industries/online-sellers/`), where Seller Books, a hosted product for payout reconciliation, cost of goods and a Schedule C-shaped profit and loss, is listed as in development, early access. It also links three guides that live in `ventures/ebay-fee-calculator/`: reconciling marketplace payouts to sales, cost of goods sold for resellers, and a Schedule C worksheet for resellers. Fee figures in the page's sourced lead were rechecked on 2026-11-24 (`docs/reports/2026-11-24-seller-tools-front-doors.md`).

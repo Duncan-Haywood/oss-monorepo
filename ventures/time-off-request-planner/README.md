@@ -5,7 +5,7 @@ roles and the vacation requests you have, set the minimum on duty per role, and 
 never drops a role below its minimum, with the reason and the nearest alternative dates for every request it cannot
 approve**. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/time-off-request-planner/
+**Live tool:** https://marisstella.app/time-off-request-planner/
 
 After using this, you can now **settle a summer of competing vacation requests in one pass instead of one email at a time,
 see what first come, first served would have cost you, and tell each person who is turned down which day clashes and which
@@ -36,4 +36,4 @@ Open `index.html`, or `node --test` to run the tests. No build step, no dependen
 
 ## No warranty
 
-Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. MIT licensed.
+Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. FSL-1.1-MIT licensed.

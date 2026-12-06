@@ -4,7 +4,7 @@ A free browser calculator for 2026 **self-employment tax** (Schedule SE) for
 freelancers, sole proprietors and gig workers. Entirely client-side; nothing
 is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/self-employment-tax-calculator/
+**Live tool:** https://marisstella.app/self-employment-tax-calculator/
 
 After using this, you can now **see your SE tax, the deductible half, the
 effect of W-2 wages and the Social Security wage base, and the percent of each
@@ -29,4 +29,4 @@ Not tax advice.
 ## Run
 
 Static ES modules, no build step: open `index.html`, or `node --test`.
-MIT licensed; support is optional via GitHub Sponsors.
+FSL-1.1-MIT licensed; support is optional via GitHub Sponsors.

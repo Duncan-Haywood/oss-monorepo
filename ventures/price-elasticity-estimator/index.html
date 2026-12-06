@@ -102,7 +102,7 @@
 
   <section class="card">
     <h2>How it is calculated</h2>
-    <p><strong>Model:</strong> ln(units) = a + e × ln(price), plus optional controls: a linear trend and one annual sine and cosine pair. Fitted by ordinary least squares; the standard error of e is heteroskedasticity-robust (HC1) and the 95% interval uses Student's t. Because the model is in logs, e is the elasticity directly. An 80% interval and the profit figures come from 400 pairs-bootstrap resamples with a fixed seed, so a result is reproducible. <strong>Profit:</strong> units at price p are predicted with the controls at their average and a smearing correction for the log; profit is (p − cost) × units. The best price is searched only between the lowest and highest price in your data. When demand is elastic the textbook price cost × e ÷ (e − 1) is shown as a reference. <strong>Back-test:</strong> the first 75% of rows fit the model, the last 25% are predicted, and the average log miss is compared with the same model with the price left out.</p>
+    <p><strong>Model:</strong> ln(units) = a + e × ln(price), plus optional controls: a linear trend and one annual sine and cosine pair. Fitted by ordinary least squares; the standard error of e is heteroskedasticity-robust (HC1) and the 95% interval uses Student's t. Because the model is in logs, e is the elasticity directly. An 80% interval and the profit figures come from 400 pairs-bootstrap resamples with a fixed seed, so a result is reproducible. <strong>Profit:</strong> units at price p are predicted with the controls at their average and a smearing correction for the log; profit is (p − cost) × units. The best price is searched only between the lowest and highest price in your data. When demand is elastic the textbook price cost × e ÷ (1 + e) (e is negative, so for e = −2 that is twice the cost) is shown as a reference. <strong>Back-test:</strong> the first 75% of rows fit the model, the last 25% are predicted, and the average log miss is compared with the same model with the price left out.</p>
     <p><strong>Not modelled:</strong> promotions and advertising you do not add to the data, competitor prices, stock-outs, cross-effects between products, customers who stock up, and the long-run response to a price change. Elasticity from history is correlation, not an experiment. <strong>Unverified:</strong> checked against simulated series with known elasticities in unit tests, not against a published dataset or a commercial tool.</p>
   </section>
 
@@ -134,7 +134,7 @@
     <p>Related tools: the <a href="../gabor-granger-price-analyzer/">Gabor-Granger price analyzer</a>, the <a href="../sales-seasonality-forecaster/">sales seasonality forecaster</a> and the <a href="../ab-test-significance-calculator/">A/B test significance calculator</a> and the <a href="../bundle-discount-optimizer/">bundle discount optimizer</a>.</p>
     <p>Quoting jobs instead of selling units? The <a href="../bid-win-rate-optimizer/">bid win-rate optimizer</a> does the same for won and lost quotes.</p>
     <p>Raising prices? The <a href="../price-increase-breakeven-calculator/">price increase break-even calculator</a> shows how many units you can lose per item before a raise stops paying.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   <p>Already have a raise in mind? The <a href="../price-increase-breakeven-calculator/">price increase break-even calculator</a> shows how many units each item can lose before the raise stops paying &mdash; nothing uploaded.</p></footer>
 
   <script type="module">
@@ -172,15 +172,17 @@
         const d = r.elasticity - prev.e;
         msg = `Since your last estimate on this device (${esc(prev.d)}): elasticity ${prev.e.toFixed(2)} to ${r.elasticity.toFixed(2)} (${d >= 0 ? "+" : ""}${d.toFixed(2)}), ${prev.n} to ${r.n} periods.`.replace(/&amp;/g, "&");
       }
-      try { localStorage.setItem(key, JSON.stringify({ e: r.elasticity, n: r.n, d: new Date().toISOString().slice(0, 10) })); } catch (e) { /* storage blocked */ }
+      try { localStorage.setItem(key, JSON.stringify({ e: r.elasticity, n: r.n, d: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) })); } catch (e) { /* storage blocked */ }
       return msg;
     }
 
     function run() {
       const parsed = parseRows($("#rows").value);
       if (parsed.error) { status.textContent = parsed.error; report.hidden = true; return false; }
-      const cost = $("#cost").value.trim() === "" ? null : Number($("#cost").value);
-      const cur = $("#current").value.trim() === "" ? undefined : Number($("#current").value);
+      // "1,200" and "12,345.67" read as numbers; anything else (e.g. "1,5") is left for the parser to reject.
+      const ungroup = (s) => (/^\s*[+-]?\d{1,3}(,\d{3})+(\.\d*)?\s*$/.test(s) ? s.replace(/,/g, "") : s);
+      const cost = $("#cost").value.trim() === "" ? null : Number(ungroup($("#cost").value));
+      const cur = $("#current").value.trim() === "" ? undefined : Number(ungroup($("#current").value));
       const r = analyze(parsed.rows, { dated: parsed.dated, cost, currentPrice: cur, trend: $("#trend").checked, season: $("#season").checked });
       if (r.error) { status.textContent = r.error; report.hidden = true; return false; }
       last = r;
@@ -204,7 +206,7 @@
       $("#prev").textContent = compareLast(r);
       report.hidden = false;
       status.textContent = "Done. Scroll down for the result.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

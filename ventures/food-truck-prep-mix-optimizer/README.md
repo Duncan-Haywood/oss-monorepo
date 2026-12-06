@@ -2,7 +2,7 @@
 
 A free browser tool for food trucks, pop-ups and market stalls: **type your prep minutes, grill or fryer minutes and ingredient cash, then each menu item's price, food cost, times and expected demand, and get the exact prep plan with the highest contribution.** It compares the result with your current plan and prices one more prep minute, one more station minute and one more ingredient dollar (shadow prices). Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/food-truck-prep-mix-optimizer/
+**Live tool:** https://marisstella.app/food-truck-prep-mix-optimizer/
 
 After using this, you can **see which limit is really capping a service, and what a helper, a second fryer or more cash is worth**, which used to take a spreadsheet Solver run almost no truck owner sets up.
 
@@ -32,5 +32,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

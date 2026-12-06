@@ -7,7 +7,7 @@ setup and teardown minutes, a generator when the site has no outlet, a paid
 attendant for a water slide or dunk tank, and general-liability insurance
 sized to the fleet actually deployed, not to the quote.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/bounce-house-rental-calculator/
+**Live tool:** https://marisstella.app/bounce-house-rental-calculator/
 
 Everything runs in the visitor's browser. No account, no network requests, no
 build step, no dependencies.
@@ -98,6 +98,6 @@ inputs and run it yourself.
 
 ## Support
 
-Free and open source under an MIT licence.
+Free to use and source available under the FSL-1.1-MIT licence.
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and
 never changes what the tool does.

@@ -4,7 +4,7 @@ After using this, you know how many hours you tracked, what they are worth, and
 how much of it you have never invoiced, and you can turn a client's unbilled
 hours into an invoice in one click.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/time-tracker/
+**Live tool:** https://marisstella.app/time-tracker/
 
 Free, no account, no watermark, works offline. Everything runs in your browser;
 entries are stored in `localStorage` on your device and never uploaded.
@@ -21,4 +21,4 @@ entries are stored in `localStorage` on your device and never uploaded.
 
 Run the tests: `node --test`. Serve `index.html` from any static host.
 
-Not legal, tax or payroll advice; see the disclaimer on the page. MIT licensed.
+Not legal, tax or payroll advice; see the disclaimer on the page. FSL-1.1-MIT licensed.

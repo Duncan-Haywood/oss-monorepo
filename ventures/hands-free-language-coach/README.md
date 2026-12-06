@@ -5,7 +5,7 @@ or commute. It works like a language game (streaks, XP, levels, spaced
 review, sharing with friends), but every step is spoken and you answer out
 loud. No tapping, no reading, no screen.
 
-**Try it in your browser:** https://duncan-haywood.github.io/oss-monorepo/hands-free-language-coach/
+**Try it in your browser:** https://marisstella.app/hands-free-language-coach/
 
 It ships in three forms, cheapest first:
 
@@ -108,4 +108,4 @@ and streak logic; `index.html` wires them to the Web Speech API.
 Related: [Listen & Learn Audio](../listen-and-learn-audio/), AI stories and
 podcasts you listen to in the language you're learning.
 
-MIT licensed. [Sponsor on GitHub](https://github.com/sponsors/Duncan-Haywood).
+FSL-1.1-MIT licensed. [Sponsor on GitHub](https://github.com/sponsors/Duncan-Haywood).

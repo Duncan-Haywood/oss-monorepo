@@ -159,10 +159,15 @@ function githubSection(gh, days) {
 function cloudflareSection(cf, days) {
   if (!cf) return 'Not collected: `cloudflare-analytics.json` is missing.\n';
   let requests = 0; let pageViews = 0; let seenZone = 0;
-  const classes = {}; const workers = {};
+  const classes = {}; const workers = {}; const rum = {}; const rumSources = {};
   for (const d of days) {
     const x = cf.days?.[d];
     if (!x) continue;
+    for (const [h, v] of Object.entries(x.rum?.hosts || {})) {
+      const o = (rum[h] ||= { page_views: 0, visits: 0 });
+      o.page_views += v.page_views || 0; o.visits += v.visits || 0;
+      for (const [src, n] of Object.entries(v.sources || {})) add(rumSources, src, n);
+    }
     if (x.zone) { seenZone++; requests += x.zone.requests || 0; pageViews += x.zone.page_views || 0; }
     for (const [c, n] of Object.entries(x.traffic?.classes || {})) add(classes, c, n);
     for (const [w, v] of Object.entries(x.workers || {})) {
@@ -173,6 +178,11 @@ function cloudflareSection(cf, days) {
   const lines = [];
   if (seenZone) lines.push(`- Edge requests: ${requests} (Cloudflare's own page-view estimate ${pageViews}); every request, crawlers included`);
   if (Object.keys(classes).length) lines.push(`- Requests by kind of client: ${list(classes, 10)}`);
+  const rumHosts = Object.entries(rum).sort((p, q) => q[1].page_views - p[1].page_views || (p[0] < q[0] ? -1 : 1));
+  if (rumHosts.length) {
+    lines.push(`- Web Analytics page views by host (the zone's beacon; the only count for the bet sites and apps, which carry no first-party beacon): ${rumHosts.map(([h, v]) => `${esc(h)} ${v.page_views} (${v.visits} visits)`).join(', ')}`);
+    lines.push(`- Web Analytics referring site kind: ${list(rumSources, 10)}`);
+  }
   for (const [w, v] of ranked(Object.fromEntries(Object.entries(workers).map(([k, v]) => [k, v.requests])))) {
     const o = workers[w];
     lines.push(`- Worker \`${esc(w)}\`: ${v} requests, ${o.errors} errors, busiest day ${o.peak} (${Math.round((o.peak / WORKER_DAILY_LIMIT) * 100)}% of the free plan's ${WORKER_DAILY_LIMIT.toLocaleString('en-US')} a day)`);
@@ -182,7 +192,7 @@ function cloudflareSection(cf, days) {
   return lines.length ? `${lines.join('\n')}\n` : 'No Cloudflare data for these days.\n';
 }
 
-const UNIT_NOTE = 'Page loads are counted by the site\'s own cookieless beacon (`platform/edge/`): one per page opened by a browser that ran the page script and did not send DNT/GPC or opt out. They are not people or sessions. Crawler beacons are counted apart and never added to page loads.';
+const UNIT_NOTE = 'Page loads are counted by the site\'s own cookieless beacon (`platform/edge/`): one per page opened by a browser that ran the page script and did not use the site opt-out (browsers sending DNT/GPC are counted from 2026-11-24; before that they were not, so earlier days read lower). They are not people or sessions. Crawler beacons are counted apart and never added to page loads.';
 
 function breakdowns(agg) {
   const covered = sum(agg.devices);

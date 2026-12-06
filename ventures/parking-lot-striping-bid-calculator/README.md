@@ -5,7 +5,7 @@ contractors. It prices a lot the way the trade actually loses money — stall
 lines, ADA hash aisles, arrows, coats, and new-layout hours — and shows the
 margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/parking-lot-striping-bid-calculator/
+**Live tool:** https://marisstella.app/parking-lot-striping-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -117,7 +117,7 @@ uptime, backups of anything you type, or that a URL will keep working. Do not
 use this as a system of record. If a tool needs to survive, export your inputs
 and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE). Support via the
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE). Support via the
 [project on GitHub](https://github.com/Duncan-Haywood/monorepo-projects) is
 entirely optional and never changes what the tool does.
 

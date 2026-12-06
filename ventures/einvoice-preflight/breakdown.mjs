@@ -1,29 +1,46 @@
-import { taxGroups, taxKey, taxPercentOf } from "./linenet.mjs";
+import { isFlatTaxRow, taxGroups, taxKey, taxPercentOf } from "./linenet.mjs";
+import { parseDecimal, roundHalfUpToCents } from "./numbers.mjs";
 
 // Offline mixed-rate tax-breakdown observations.
 // Arithmetic / document-shape only — not a tax-law determination.
 
-function finding(rule, message, fix, path) {
-  return { rule, message, fix, path };
+function finding(rule, message, fix, path, severity) {
+  return severity ? { rule, message, fix, path, severity } : { rule, message, fix, path };
 }
 
-function parseNumber(value) {
-  if (value === undefined || value === null || value === "") return null;
-  const text = typeof value === "string" ? value.trim() : String(value);
-  if (text === "" || !Number.isFinite(Number(text))) return null;
-  const result = Number(text);
-  return Number.isFinite(result) ? result : null;
+// EN 16931 BR-CO-17 as CEN's own Schematron tests it (validation 1.3.x, UBL and
+// CII): a row's VAT may differ from taxable x rate, rounded to cents, by less
+// than one currency unit (CII also accepts exactly one), and a row whose rate
+// rounds to 0 needs a tax that rounds to 0. An ERP that rounds VAT per line and
+// sums the lines lands a cent or two away and passes the official rules, so here
+// it is a warning, not a blocking error (quality audit 2026-11-19: 80 of 80 such
+// files blocked here, all passed by CEN). Stricter than CEN on purpose: a tax
+// whose sign is opposite the expected amount is still blocking (CEN compares
+// absolute values). Amounts are compared in whole cents. PINT and ZATCA files are
+// checked by their own rule sets, not CEN's, so they keep the exact figure
+// (cenRules below).
+export function cenRules(invoice) {
+  return !/pint/i.test(String(invoice?.specification_id || "")) && !/^(reporting|clearance):/i.test(String(invoice?.profile_id || "").trim());
 }
 
-function roundHalfUpToCents(value) {
-  if (!Number.isFinite(value)) return null;
-  const sign = value < 0 ? -1 : 1;
-  return (sign * Math.round(Math.abs(value) * 100 + Number.EPSILON)) / 100;
+export function brCo17Tolerated(tax, expected, percent) {
+  if (tax === null || expected === null || percent === null || tax === expected) return false;
+  if (Math.sign(tax) * Math.sign(expected) < 0) return false;
+  const cents = Math.round(Math.abs(tax - expected) * 100);
+  return Math.round(percent) === 0 ? Math.abs(Math.round(Math.abs(tax) * 100)) < 50 : cents < 100;
 }
+
+// numbers.mjs: the same reading as the CLI (no 0x64, no 1e400).
+const parseNumber = parseDecimal;
+
 
 function money(value) {
   const parsed = parseNumber(value);
   return parsed === null ? null : roundHalfUpToCents(parsed);
+}
+
+function formatCents(value) {
+  return (Math.round(value * 100) / 100).toFixed(2);
 }
 
 function rateKey(value) {
@@ -31,7 +48,7 @@ function rateKey(value) {
   return parsed === null ? null : String(parsed);
 }
 
-function checkRows(rows, expected, withCategory, unattributed) {
+function checkRows(rows, expected, withCategory, unattributed, tolerant) {
   const findings = [];
   const seen = new Map();
   rows.forEach((row, index) => {
@@ -48,6 +65,19 @@ function checkRows(rows, expected, withCategory, unattributed) {
     const percent = taxPercentOf(row);
     const taxable = money(row.taxable);
     const tax = money(row.tax);
+    // A flat-amount tax (no percentage, a scheme other than VAT/GST) has no rate to
+    // check and no line group to match; only its tax amount must be readable.
+    if (isFlatTaxRow(row)) {
+      if (tax === null) {
+        findings.push(finding(
+          "INV-038",
+          `Tax breakdown row ${index + 1} tax amount is missing or invalid.`,
+          "Set tax to the flat amount charged under this tax scheme.",
+          `${path}/tax`,
+        ));
+      }
+      return;
+    }
     if (percent === null || percent < 0 || percent > 100) {
       findings.push(finding(
         "INV-038",
@@ -88,11 +118,21 @@ function checkRows(rows, expected, withCategory, unattributed) {
       return;
     }
     const expectedTax = roundHalfUpToCents(taxable * percent / 100);
-    if (tax !== expectedTax) {
+    // PINT Oman: the row's tax may be the sum of its lines' own VAT amounts (linenet.mjs).
+    const lineTax = expected.get(key)?.lineTax ?? null;
+    if (tax !== expectedTax && !(lineTax !== null && !unattributed && tax === lineTax) && tolerant && brCo17Tolerated(tax, expectedTax, percent)) {
+      findings.push(finding(
+        "INV-038",
+        `Tax breakdown row ${index + 1} tax amount is ${formatCents(Math.abs(tax - expectedTax))} away from taxable times the percentage (${formatCents(expectedTax)}). EN 16931 accepts a difference under one currency unit (BR-CO-17), so this does not block; it is usual when VAT is rounded per line.`,
+        `Nothing is required. To match the exact figure, set tax to ${formatCents(expectedTax)} (and the tax total with it).`,
+        `${path}/tax`,
+        "warning",
+      ));
+    } else if (tax !== expectedTax && !(lineTax !== null && !unattributed && tax === lineTax)) {
       findings.push(finding(
         "INV-038",
         `Tax breakdown row ${index + 1} tax amount does not equal taxable times the percentage.`,
-        `Set tax to ${expectedTax} or correct taxable and tax_percent.`,
+        `Set tax to ${formatCents(expectedTax)} or correct taxable and tax_percent.`,
         `${path}/tax`,
       ));
     }
@@ -118,7 +158,11 @@ function checkRows(rows, expected, withCategory, unattributed) {
       ));
     }
   });
-  for (const key of expected.keys()) {
+  for (const [key, group] of expected) {
+    // The mirror of the zero row above: lines whose nets sum to zero at a rate carry
+    // no tax, so no row is needed (ZATCA's prepayment-deduction line at the advance's
+    // old rate: quantity 0, net 0.00, its 5% detail in the line's own TaxTotal).
+    if (group && group.taxable === 0) continue;
     if (!seen.has(key) && !unattributed) {
       findings.push(finding(
         "INV-038",
@@ -155,5 +199,5 @@ export function inspectTaxBreakdown(invoice) {
       "/tax_breakdown",
     )];
   }
-  return checkRows(supplied, expected, withCategory, unattributed);
+  return checkRows(supplied, expected, withCategory, unattributed, cenRules(invoice));
 }

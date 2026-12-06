@@ -54,6 +54,15 @@
     .check { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 12px 0 0; }
     .check input { width: auto; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 500px) { div.row3:has(#taxBase) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -140,7 +149,7 @@
     <p>Everything runs in your browser. Your figures are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>report_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../equipment-auction-buyer-premium-calculator/">equipment auction buyer premium calculator</a>, the <a href="../storage-auction-max-bid-calculator/">storage auction max bid calculator</a>, the <a href="../where-to-sell-calculator/">where to sell calculator</a> and the <a href="../fleet-repair-or-replace-planner/">fleet repair or replace planner</a>. Running a lot on a floorplan? The <a href="../used-car-lot-aging-planner/">used car lot aging planner</a> says when each unit should go back to auction.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -176,7 +185,7 @@
       $("#st tbody").innerHTML = r.stress.map((row) => `<tr><td>+${row.overrunPct}% repairs</td>${row.cells.map((c) => `<td class="n">${c.maxBid === null ? "no bid works" : money(c.maxBid)}</td>`).join("")}</tr>`).join("");
       report.hidden = false;
       status.textContent = "Done. Scroll down for the result.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

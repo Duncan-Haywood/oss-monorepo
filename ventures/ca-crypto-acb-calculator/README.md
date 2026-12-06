@@ -6,7 +6,7 @@ and it works out the **average adjusted cost base (ACB)** of each coin, applies
 the CRA's **superficial loss rule** to every loss, and shows each calendar year's
 taxable capital gain. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ca-crypto-acb-calculator/
+**Live tool:** https://marisstella.app/ca-crypto-acb-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -57,4 +57,4 @@ file you load. `docker compose up -d` (nginx, <http://localhost:8080>), or deplo
 Tests: `node --test deploy.test.mjs`. The Docker image has not been built in the
 session that added these files; build it once and open the page before relying on it.
 
-No warranty. Not tax advice. MIT licence, see `LICENSE`.
+No warranty. Not tax advice. FSL-1.1-MIT licence, see `LICENSE`.

@@ -9,7 +9,7 @@ that rate. **After using this, you can quote a defensible per-stay price and
 know the minimum occupancy your facility needs to break even, which used to
 take a spreadsheet and a guess about what other local kennels charge.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dog-boarding-daycare-pricing/
+**Live tool:** https://marisstella.app/dog-boarding-daycare-pricing/
 
 Open `index.html` directly, or serve this directory with `python3 -m
 http.server`. The deterministic calculation works with no account, API key,
@@ -65,4 +65,4 @@ does not evaluate whether a facility, run, or kennel meets any local
 licensing, zoning, or animal-care regulation, does not screen dogs or
 owners, and does not replace your own judgment, contract, or insurance.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

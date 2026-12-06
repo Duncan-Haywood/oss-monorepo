@@ -37,6 +37,15 @@
     .verdict { white-space: pre-line; background: #eef4f7; border-radius: 8px; padding: 12px; }
     footer { margin-top: 28px; border-top: 1px solid #d9dfe6; padding-top: 16px; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#basis) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 317px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -156,7 +165,7 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: <a href="../invoice-aging-late-payer-analyzer/">invoice aging and late payer analyzer</a>, <a href="../invoice-payment-terms-calculator/">invoice payment terms calculator</a>, <a href="../freelance-retainer-calculator/">freelance retainer calculator</a>, <a href="../client-profitability-time-analyzer/">client profitability time analyzer</a>.</p>
     <p>Unpaid on a construction job? The <a href="../mechanics-lien-deadline-calculator/">mechanics lien deadline calculator</a> shows the preliminary-notice and lien-filing dates a subcontractor or supplier may still have open.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -207,7 +216,7 @@
       $("#summary").value = planText(i, p);
       report.hidden = false;
       status.textContent = "Plan built. Nothing left this page.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

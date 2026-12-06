@@ -13,6 +13,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { analyzePattern, scanSource, mergeScans, summarize, FIXES } from "./engine.mjs";
+import { pathToFileURL } from "node:url";
 
 const SCAN_EXTENSIONS = new Set([".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".py"]);
 const IGNORE_DIRS = new Set(["node_modules", ".git", "dist", "build", "out", "coverage", "vendor", ".next", ".venv", "venv", "target", "__pycache__"]);
@@ -84,7 +85,7 @@ async function applyProbe(findings) {
   for (const f of findings) {
     if (f.severity === "info" || f.lang !== "js" || f.pattern === undefined) continue;
     const key = `${f.flags}/${f.pattern}`;
-    if (!cache.has(key)) cache.set(key, probePattern(f.pattern, f.flags || ""));
+    if (!cache.has(key)) cache.set(key, probePattern(f.pattern, f.flags || "", f.attack || null));
     const r = cache.get(key);
     f.probe = r;
     if (r.status === "confirmed") f.message += ` Confirmed: ${r.kind} -- ${describeAttack(r.attack)} took ${r.timedOut ? ">" : ""}${r.ms} ms.`;
@@ -142,7 +143,7 @@ export async function run(argv, { readFile = (p) => fs.readFile(p, "utf8"), stat
   return { exitCode, output: lines.join("\n") };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { exitCode, output } = await run(process.argv.slice(2));
   console.log(output);
   process.exitCode = exitCode;

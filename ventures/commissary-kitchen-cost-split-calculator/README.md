@@ -9,7 +9,7 @@ splitting evenly regardless of usage or negotiating it by eye every month.
 Each tenant can also carry a flat monthly base/access fee, charged before the
 proportional split. Produces a clean, itemized per-tenant bill.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/commissary-kitchen-cost-split-calculator/
+**Live tool:** https://marisstella.app/commissary-kitchen-cost-split-calculator/
 
 Open `index.html` directly, or serve this directory with
 `python3 -m http.server`. See
@@ -59,4 +59,4 @@ This tool performs arithmetic on the costs, hours, and storage figures you
 enter. It does not draft, review, or enforce a shared-kitchen or tenant
 agreement.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

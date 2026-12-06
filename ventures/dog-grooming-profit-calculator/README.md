@@ -7,7 +7,7 @@ that hits your hourly target, your week as own shop versus booth rent versus
 commission, and how many clients you can lose before a price raise costs money.
 No client or pet information is needed; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dog-grooming-profit-calculator/
+**Live tool:** https://marisstella.app/dog-grooming-profit-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -19,4 +19,4 @@ financial advice. It does not model payroll or self-employment tax, no-shows,
 rebooking freed hours or local market prices. Unverified against a real shop's
 books: tested on hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

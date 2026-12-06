@@ -6,7 +6,7 @@ break-even age for waiting, and, for a couple, the best pair of claim ages once 
 and the survivor benefit are counted**, including the case where one spouse dies early and the other
 lives long. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/social-security-claiming-age-calculator/
+**Live tool:** https://marisstella.app/social-security-claiming-age-calculator/
 
 After using this, you can now **see how much of the claiming decision is the survivor's income rather
 than a break-even age, and pick a pair of ages instead of two separate ones**, which most single-person
@@ -55,5 +55,5 @@ Not Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken,
 moved, or taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

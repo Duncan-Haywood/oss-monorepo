@@ -1,0 +1,554 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtKb8NMy5yNkAMXdryy",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T23:07:13Z",
+  "ended": "2026-11-29T23:09:09Z",
+  "wall_minutes": 5.74,
+  "tokens_in": 3512618,
+  "tokens_out": 16631,
+  "cost_usd": 1.6646,
+  "tool_calls": 46,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20511",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Edit tool turned regex escapes into literal bidi characters in shipment.ts; check_hidden_unicode failed in CI; rewritten as ASCII escapes."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Running vitest via npx from the app dir (not the campaign's node_modules/.bin/vitest --config vitest.unit.config.ts) starts miniflare and fails on a missing Cloudflare token; the campaign record's 'test' field is the command to copy."
+    },
+    {
+      "file": "platform/ci/check_hidden_unicode.py",
+      "issue": "The Edit tool wrote the \\u200e-style escapes I typed in a regex as literal bidi characters; only changed-ventures (via unwired checks) caught it after push. Write such regexes with a Python heredoc or check with check_hidden_unicode.py before pushing."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "Claimed slug redteam-payapps-billing-2026-11-29, then saw payapps billing had seven red-team PRs on 2026-11-27 and moved to jobshop-quote (bet #2) without re-claiming.",
+      "did": "Kept the claimed slug in the PR title; explained in the PR body.",
+      "result": "No collision; the slug names the run."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b: no new CI lint. The cleanText defect is one function; the three free-tool copies (1099k-reconciliation-worksheet, cash-runway-planner, vpat-acr-generator) are demoted free tools that print to screen, not to certificates.",
+      "did": "Fixed the product instance with a test only.",
+      "result": "Guarded by the unit test; class lint left for a later run."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: a red-team run of tests and a sanitiser fix tells a customer nothing new.",
+      "did": "Record and PR body carry the write-up.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Campaigns: costing.ts 6/10 -> 10/10 (1 equivalent), material-price.ts 5/8 -> 8/8 (1 equivalent), currency.ts 8/8. Real defect: shipment cleanText kept C1 and bidi controls on printed CoC/packing slip; patched. Verification: jobshop-quote unit 1076/1076 pass, tsc clean, biome clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/costing.test.ts src/shared/material-bar-setup.test.ts src/shared/material-per-foot.test.ts src/shared/material-price-cwt-metre.test.ts src/shared/quote-change-summary.test.ts src/shared/quote-diff.test.ts src/shared/repeat-parts.test.ts src/shared/routings.test.ts src/shared/shipment.test.ts src/shared/shop-load.test.ts src/shared/traveler.test.ts src/shared/win-loss.test.ts src/worker/ports/geometry.test.ts test/unit/site-castings-example.test.ts test/unit/site-cycle-time-example.test.ts test/unit/site-fai-example.test.ts test/unit/site-five-axis-example.test.ts test/unit/site-grinding-example.test.ts test/unit/site-hardware-example.test.ts test/unit/site-laser-example.test.ts test/unit/site-markup-example.test.ts test/unit/site-material-cost-example.test.ts test/unit/site-minimum-charge-example.test.ts test/unit/site-outside-processing-example.test.ts test/unit/site-plasma-example.test.ts test/unit/site-quantity-breaks.test.ts test/unit/site-quote-example.test.ts test/unit/site-router-example.test.ts test/unit/site-rush-example.test.ts test/unit/site-sheet-metal-example.test.ts test/unit/site-sinker-edm-example.test.ts test/unit/site-swiss-example.test.ts test/unit/site-tooling-example.test.ts test/unit/site-tube-bending-example.test.ts test/unit/site-turning-example.test.ts test/unit/site-waterjet-example.test.ts test/unit/site-welding-example.test.ts test/unit/site-wire-edm-example.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 367860990,
+        "commit": "0d9a82dbd",
+        "sites": 484,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 204,
+            "col": 10,
+            "operator": "eq-flip",
+            "before": "if (bps === \"invalid\") return \"invalid\";",
+            "after": "if (bps !== \"invalid\") return \"invalid\";",
+            "line_text": "  if (bps === \"invalid\") return \"invalid\";",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 563,
+            "col": 67,
+            "operator": "const-plus-one",
+            "before": ": Math.ceil(starts / (inputs.material.partsPerStock ?? 1)) *",
+            "after": ": Math.ceil(starts / (inputs.material.partsPerStock ?? 2)) *",
+            "line_text": "            : Math.ceil(starts / (inputs.material.partsPerStock ?? 1)) *",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Unreachable: a per_stock material with no partsPerStock returns material_needs_parts_per_stock at line 454 before pricing, and the zod schema enforces partsPerStock >= 1, so the ?? default never applies."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 575,
+            "col": 45,
+            "operator": "times-to-div",
+            "before": "((op.cycleMinutesPerPart ?? 0) / 60) * machine.hourlyRateCents * starts,",
+            "after": "((op.cycleMinutesPerPart ?? 0) / 60) / machine.hourlyRateCents * starts,",
+            "line_text": "        ((op.cycleMinutesPerPart ?? 0) / 60) * machine.hourlyRateCents * starts,",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 789,
+            "col": 61,
+            "operator": "const-plus-one",
+            "before": "const onlyOne = <T>(rows: T[]): T | null => (rows.length === 1 ? (rows[0] as T) : null);",
+            "after": "const onlyOne = <T>(rows: T[]): T | null => (rows.length === 2 ? (rows[0] as T) : null);",
+            "line_text": "const onlyOne = <T>(rows: T[]): T | null => (rows.length === 1 ? (rows[0] as T) : null);",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 849,
+            "col": 73,
+            "operator": "const-plus-one",
+            "before": "machine = onlyOne(machines.filter((m) => (m.cutSpeedInPerMin ?? 0) > 0));",
+            "after": "machine = onlyOne(machines.filter((m) => (m.cutSpeedInPerMin ?? 0) > 1));",
+            "line_text": "    machine = onlyOne(machines.filter((m) => (m.cutSpeedInPerMin ?? 0) > 0));",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test used a machine cut speed between 0 and 1 in/min (thick plate on a waterjet); added one in costing.test.ts."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 997,
+            "col": 88,
+            "operator": "const-plus-one",
+            "before": "const valid = holes.locations.filter((l) => l.diametersIn.length > 0 && smallest(l) > 0);",
+            "after": "const valid = holes.locations.filter((l) => l.diametersIn.length > 0 && smallest(l) > 1);",
+            "line_text": "  const valid = holes.locations.filter((l) => l.diametersIn.length > 0 && smallest(l) > 0);",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 1004,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "f.drillFeedInPerMin > 0 &&",
+            "after": "f.drillFeedInPerMin > 1 &&",
+            "line_text": "          f.drillFeedInPerMin > 0 &&",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test used a material drill feed between 0 and 1 in/min; added one."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 1041,
+            "col": 14,
+            "operator": "and-to-or",
+            "before": "peckD > 0 && perPeck > 0",
+            "after": "peckD > 0 || perPeck > 0",
+            "line_text": "    peckD > 0 && perPeck > 0",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 1044,
+            "col": 94,
+            "operator": "const-plus-one",
+            "before": "const minutes = (n * perHole) / 60 + (feed ? totalDepthIn / feed : 0) + (pecks * perPeck) / 60;",
+            "after": "const minutes = (n * perHole) / 60 + (feed ? totalDepthIn / feed : 0) + (pecks * perPeck) / 61;",
+            "line_text": "  const minutes = (n * perHole) / 60 + (feed ? totalDepthIn / feed : 0) + (pecks * perPeck) / 60;",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Existing peck test rounded to the same hundredth under /60 and /61; added a 23-peck case where the conversion shows."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/costing.ts",
+            "line": 1059,
+            "col": 16,
+            "operator": "and-to-or",
+            "before": "perHole > 0 && `${holesText} \u00d7 ${fmt(perHole, 1)} s`,",
+            "after": "perHole > 0 || `${holesText} \u00d7 ${fmt(perHole, 1)} s`,",
+            "line_text": "    perHole > 0 && `${holesText} \u00d7 ${fmt(perHole, 1)} s`,",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/material-price.test.ts src/shared/material-per-foot.test.ts src/shared/material-price-cwt-metre.test.ts src/shared/material-price-import.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 557268219,
+        "commit": "0d9a82dbd",
+        "sites": 72,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price.ts",
+            "line": 115,
+            "col": 28,
+            "operator": "neq-flip",
+            "before": "if (patch.stockPriceCents !== undefined) out.stockPriceCents = patch.stockPriceCents;",
+            "after": "if (patch.stockPriceCents === undefined) out.stockPriceCents = patch.stockPriceCents;",
+            "line_text": "  if (patch.stockPriceCents !== undefined) out.stockPriceCents = patch.stockPriceCents;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price.ts",
+            "line": 146,
+            "col": 18,
+            "operator": "or-to-and",
+            "before": "if (!maxAgeDays || maxAgeDays <= 0) return false;",
+            "after": "if (!maxAgeDays && maxAgeDays <= 0) return false;",
+            "line_text": "  if (!maxAgeDays || maxAgeDays <= 0) return false;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Only a negative maxAgeDays tells || from &&; isPriceStale is exported and the limit is a shop setting, so added a negative-limit case."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price.ts",
+            "line": 172,
+            "col": 16,
+            "operator": "or-to-and",
+            "before": "if (!material || !isPriceStale(material.priceSetAt, maxAgeDays, now)) return null;",
+            "after": "if (!material && !isPriceStale(material.priceSetAt, maxAgeDays, now)) return null;",
+            "line_text": "  if (!material || !isPriceStale(material.priceSetAt, maxAgeDays, now)) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price.ts",
+            "line": 202,
+            "col": 51,
+            "operator": "or-to-and",
+            "before": "if (previous.pricingBasis !== entry.pricingBasis || a === null || b === null || b === 0) {",
+            "after": "if (previous.pricingBasis !== entry.pricingBasis && a === null || b === null || b === 0) {",
+            "line_text": "  if (previous.pricingBasis !== entry.pricingBasis || a === null || b === null || b === 0) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price.ts",
+            "line": 207,
+            "col": 18,
+            "operator": "gt-to-ge",
+            "before": "const dir = pct > 0 ? \"up\" : \"down\";",
+            "after": "const dir = pct >= 0 ? \"up\" : \"down\";",
+            "line_text": "  const dir = pct > 0 ? \"up\" : \"down\";",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "pct is exactly 0 only when a === b, which returns \"unchanged\" two lines earlier, so > and >= never differ here."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price.ts",
+            "line": 207,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "const dir = pct > 0 ? \"up\" : \"down\";",
+            "after": "const dir = pct > 1 ? \"up\" : \"down\";",
+            "line_text": "  const dir = pct > 0 ? \"up\" : \"down\";",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test had a rise under 1%; added a 0.5% rise that must read \"up\"."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price.ts",
+            "line": 236,
+            "col": 45,
+            "operator": "eq-flip",
+            "before": "const current = materials.find((m) => m.id === id);",
+            "after": "const current = materials.find((m) => m.id !== id);",
+            "line_text": "  const current = materials.find((m) => m.id === id);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price.ts",
+            "line": 256,
+            "col": 10,
+            "operator": "and-to-or",
+            "before": "if (who && date) return `, from ${who}'s price list dated ${date}`;",
+            "after": "if (who || date) return `, from ${who}'s price list dated ${date}`;",
+            "line_text": "  if (who && date) return `, from ${who}'s price list dated ${date}`;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/currency.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/currency.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 938387593,
+        "commit": "0d9a82dbd",
+        "sites": 40,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/currency.ts",
+            "line": 89,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "const negative = cents < 0;",
+            "after": "const negative = cents < 1;",
+            "line_text": "  const negative = cents < 0;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/currency.ts",
+            "line": 91,
+            "col": 31,
+            "operator": "div-to-times",
+            "before": "const whole = Math.floor(abs / 100);",
+            "after": "const whole = Math.floor(abs * 100);",
+            "line_text": "  const whole = Math.floor(abs / 100);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/currency.ts",
+            "line": 93,
+            "col": 66,
+            "operator": "const-plus-one",
+            "before": "const wholeText = grouping ? whole.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\") : `${whole}`;",
+            "after": "const wholeText = grouping ? whole.toString().replace(/\\B(?=(\\d{4})+(?!\\d))/g, \",\") : `${whole}`;",
+            "line_text": "  const wholeText = grouping ? whole.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\") : `${whole}`;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/currency.ts",
+            "line": 193,
+            "col": 12,
+            "operator": "const-plus-one",
+            "before": "if (pre?.[1]) {",
+            "after": "if (pre?.[2]) {",
+            "line_text": "  if (pre?.[1]) {",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/currency.ts",
+            "line": 198,
+            "col": 12,
+            "operator": "const-plus-one",
+            "before": "if (suf?.[1]) {",
+            "after": "if (suf?.[2]) {",
+            "line_text": "  if (suf?.[1]) {",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/currency.ts",
+            "line": 220,
+            "col": 12,
+            "operator": "const-plus-one",
+            "before": "if (sym?.[1]) {",
+            "after": "if (sym?.[2]) {",
+            "line_text": "  if (sym?.[1]) {",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/currency.ts",
+            "line": 225,
+            "col": 47,
+            "operator": "const-plus-one",
+            "before": "const raw = code?.[1] ?? code?.[2] ?? code?.[3];",
+            "after": "const raw = code?.[1] ?? code?.[2] ?? code?.[4];",
+            "line_text": "  const raw = code?.[1] ?? code?.[2] ?? code?.[3];",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/currency.ts",
+            "line": 235,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "return mark === null || mark.codes.includes(shopCurrency(currency));",
+            "after": "return mark !== null || mark.codes.includes(shopCurrency(currency));",
+            "line_text": "  return mark === null || mark.codes.includes(shopCurrency(currency));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/shipment.ts",
+        "issue": "cleanText said 'printable text only' but kept C1 controls (U+0080-U+009F, e.g. NEL, which JS \\s does not match) and bidi overrides/isolates (U+202E etc.) in the heat/lot number, signer and ship-to lines that print on the packing slip and certificate of conformance; a pasted U+202E makes a typed lot 'LOT-987' print as 'LOT-789'. Reproduced with a failing vitest case, fixed: C1 becomes a space, bidi controls are dropped.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20511"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "37efe259-c911-55f0-a8ca-bff7c0382128",
+    "transcripts": 1,
+    "first": "2026-11-29T23:07:13Z",
+    "last": "2026-11-29T23:12:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 85,
+        "output": 16631,
+        "thinking": 3500,
+        "cache_read": 3431878,
+        "cache_write_5m": 0,
+        "cache_write_1h": 80655,
+        "api_equivalent_usd": 1.6646,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 85,
+      "output": 16631,
+      "thinking": 3500,
+      "cache_read": 3431878,
+      "cache_write_5m": 0,
+      "cache_write_1h": 80655,
+      "api_equivalent_usd": 1.6646,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 43,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.74,
+      "active_minutes": 5.74,
+      "model_minutes": 3.25,
+      "tool_minutes": 2.49,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: three mutation campaigns, five guard tests, one sanitiser fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 180.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

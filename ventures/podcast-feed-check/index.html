@@ -84,7 +84,7 @@
     <p>The CLI fetches your feed URL for real, over HTTP — no cross-origin restriction, because it isn't a browser:</p>
     <pre class="cmd" tabindex="0">node check.mjs https://example.com/feed.xml --json
 node check.mjs https://example.com/feed.xml --timeout 20000</pre>
-    <p class="note">Get <a href="https://github.com/Duncan-Haywood/monorepo-projects/tree/main/ventures/podcast-feed-check" rel="noopener">check.mjs, fetch-feed.mjs, feed-parser.mjs, and engine.mjs from the repo</a> — plain Node 18+, nothing to install. It only ever talks to the feed URL you give it — nothing goes through this site. Exit code 1 when a danger-severity finding is produced or the feed could not be fetched.</p>
+    <p class="note">Get <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/podcast-feed-check" rel="noopener">check.mjs, fetch-feed.mjs, feed-parser.mjs, and engine.mjs from the repo</a> — plain Node 18+, nothing to install. It only ever talks to the feed URL you give it — nothing goes through this site. Exit code 1 when a danger-severity finding is produced or the feed could not be fetched.</p>
   </section>
 
   <section class="card">
@@ -128,13 +128,13 @@ node check.mjs https://example.com/feed.xml --timeout 20000</pre>
     <p>Everything you paste runs in your browser and is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>check_run</code>, <code>example_loaded</code>) are counted only in local storage. Do Not Track and Global Privacy Control are honoured.</p>
     <p><label><input id="usageOptOut" type="checkbox"> Do not keep anonymous local usage counts</label></p>
     <p>Also worth a pass over the same show: <a href="../youtube-chapters-check/">YouTube Chapters Checker</a> converts episode markers into a podcast chapters.json. <a href="../social-preview-check/">Social Preview Checker</a> checks how a link to your show's site renders when shared. <a href="../hreflang-reciprocity-check/">hreflang Reciprocity Checker</a> checks a multi-language site's own language-link tags. <a href="../sitemap-lastmod-freshness-check/">Sitemap lastmod Freshness Check</a> checks whether a sitemap's freshness dates hold up.</p>
-    <p class="support">Free and open source. If this caught a feed issue before Apple's own review did, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this caught a feed issue before Apple's own review did, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
     import { classifyFeed } from './engine.mjs';
     import { parseFeed } from './feed-parser.mjs';
-    import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
 
     const $ = (sel) => document.querySelector(sel);
     const els = {
@@ -172,7 +172,7 @@ node check.mjs https://example.com/feed.xml --timeout 20000</pre>
       }
       els.status.textContent = '';
       render();
-      recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
+      recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
     });
 
     const EXAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
@@ -199,7 +199,7 @@ node check.mjs https://example.com/feed.xml --timeout 20000</pre>
       els.text.value = EXAMPLE;
       render();
       els.status.textContent = 'Worked example: missing language/category/explicit/artwork, an ISO pubDate on episode 12, and a guid reused on episode 13 (a duplicate).';
-      recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
+      recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
     });
 
     $('#clear').addEventListener('click', () => {
@@ -211,8 +211,8 @@ node check.mjs https://example.com/feed.xml --timeout 20000</pre>
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

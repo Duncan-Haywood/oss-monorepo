@@ -7,7 +7,7 @@ night shift, a hospice), and every line read as Thomas is his own text in the
 public-domain 1920 English Dominican translation, **checked word for word by a
 script**. The objections get their full strength, the way Thomas wrote them.
 
-**Watch, listen and read:** https://marisstella.app/sed-contra/ (also https://duncan-haywood.github.io/oss-monorepo/sed-contra/, which forwards there)
+**Watch, listen and read:** https://marisstella.app/sed-contra/ (also https://marisstella.app/sed-contra/, which forwards there)
 **Podcast feed:** `https://marisstella.app/sed-contra/feed.xml`
 
 ## Episodes
@@ -48,7 +48,7 @@ recurring frame, the script format and the next ten articles.
 Stories, scripts, audio and video: **CC BY-SA 4.0**. Repost, cut, translate and
 show them in class with credit to "Sed Contra", under the same licence. The
 Dominican translation in `sources/` is in the public domain in the United
-States (Project Gutenberg eBook #17611). Code: MIT (`LICENSE`).
+States (Project Gutenberg eBook #17611). Code: FSL-1.1-MIT (`LICENSE`).
 
 Written by an AI (Claude, made by Anthropic) and read by synthetic voices, from
 a Catholic point of view. It is not official Church teaching and has not been

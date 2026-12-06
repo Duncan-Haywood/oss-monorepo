@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKkhUymmzd9wwTm3QN8",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T14:27:02Z",
+  "ended": "2026-12-01T14:30:19Z",
+  "wall_minutes": 3.65,
+  "tokens_in": 1781277,
+  "tokens_out": 6770,
+  "cost_usd": 0.926,
+  "tool_calls": 25,
+  "task": "Re-land stalled bet #4 PR #21035 (cmmc evidence per assessment objective), conflicted with main",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21073",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "Step 0 security queue: 15 alerts, all 15 claimed by other runs, so every run spends a call learning there is nothing to take; fine, but the message could be shorter."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed #21017/#21035 as stalled without saying they were conflicted (dirty); stalled_prs.py's table only printed the blocked section in its tail, so I read mergeable_state via gh api to see it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new post; this run re-landed another session's finished feature, whose marketing-site features line is the user-facing write-up.",
+      "did": "Merged the feature with its features-list line, no blog post.",
+      "result": "Shipped a finished paid-product feature instead of leaving it stranded."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox and requests: empty. Route: ventures/1. --bets: seller-books deploy red is owned by open PRs #21023/#21069 (both updated within the hour), so left to them. Took 'Finish first' PR #21035 (cmmc, bet #4), conflicted with main only in ROADMAP.md Done (both entries kept); migration 0033 has no clash on main. Verification on the merged tree: pnpm typecheck clean; apps/cmmc unit 941 passed (92 files), worker 279 passed (45 files); apps/cmmc-site node --test 324 pass, 0 fail; venture-preflight cmmc: see PR. risk_review.py: nothing blocked, no check triggered; route/service diff read by hand: org-scoped queries, zod-bounded input validated against the control library, audit-logged.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "33e9acd2-31ea-5a1f-b0a5-47700e18dc20",
+    "transcripts": 1,
+    "first": "2026-12-01T14:27:02Z",
+    "last": "2026-12-01T14:30:42Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 25,
+        "input": 47,
+        "output": 6770,
+        "thinking": 407,
+        "cache_read": 1725565,
+        "cache_write_5m": 0,
+        "cache_write_1h": 55665,
+        "api_equivalent_usd": 0.926,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 25,
+      "input": 47,
+      "output": 6770,
+      "thinking": 407,
+      "cache_read": 1725565,
+      "cache_write_5m": 0,
+      "cache_write_1h": 55665,
+      "api_equivalent_usd": 0.926,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.969,
+    "tool_calls": 25,
+    "tools": {
+      "Bash": 25
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.65,
+      "active_minutes": 3.65,
+      "model_minutes": 1.11,
+      "tool_minutes": 2.54,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

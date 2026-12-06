@@ -32,7 +32,7 @@
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
     .pill.info { background: #e3e9ef; color: #1f4a5d; }
@@ -137,7 +137,7 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Read: <a href="predict-customer-lifetime-value-from-orders.html">how to predict customer lifetime value</a>, a held-out comparison of the model against the “orders per year” shortcut.</p>
     <p>Related tools: <a href="../icp-lens/">ICP Lens</a> finds the prospects that look like your best customers, the <a href="../saas-cac-payback-calculator/">SaaS CAC payback calculator</a>, the <a href="../stripe-churn-cohort-analyzer/">Stripe churn cohort analyzer</a>, the <a href="../ab-test-significance-calculator/">A/B test significance calculator</a>, and the <a href="../ad-spend-saturation-optimizer/">ad spend saturation optimizer</a>. Setting a trial length? The <a href="../trial-conversion-timing-analyzer/">trial conversion timing analyzer</a> shows on which day of a trial people first pay.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -169,7 +169,7 @@
         [pct(s.topShare, 0), "Share from the top 20% of customers"],
         [`${Math.round(s.expectedActive).toLocaleString("en-US")} of ${s.customers.toLocaleString("en-US")}`, "Customers expected still active"],
       ].map(([v, l]) => `<div><strong>${esc(v)}</strong>${esc(l)}</div>`).join("");
-      $("#report-findings").innerHTML = r.findings.map((x) => `<div class="finding"><h4><span class="pill ${x.severity}">${x.severity}</span>${esc(x.title)}</h4><p>${esc(x.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = r.findings.map((x) => `<div class="finding"><h3><span class="pill ${x.severity}">${x.severity}</span>${esc(x.title)}</h3><p>${esc(x.detail)}</p></div>`).join("");
       const n = r.newCustomer;
       $("#new-big").innerHTML = [
         [money(n.value), `Value of a new customer over ${s.horizonMonths} months (first order included)`],
@@ -197,7 +197,7 @@
       $("#params").textContent = `Purchase model (weeks): r ${p.r.toFixed(3)}, alpha ${p.alpha.toFixed(2)}, a ${p.a.toFixed(3)}, b ${p.b.toFixed(3)}. ` + (g ? `Spend model: p ${g.p.toFixed(2)}, q ${g.q.toFixed(2)}, gamma ${g.gamma.toFixed(2)}. ` : "Spend model: too few repeat buyers, observed averages used. ") + `Data: ${s.orders.toLocaleString("en-US")} orders, ${dayToIso(s.firstDay)} to ${dayToIso(s.lastDay)}` + (parsed.skipped || parsed.refunds ? `; ${parsed.skipped} unreadable rows skipped, ${parsed.refunds} refunds or zero amounts ignored.` : ".");
       report.hidden = false;
       status.textContent = "Done. Scroll down for the result.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

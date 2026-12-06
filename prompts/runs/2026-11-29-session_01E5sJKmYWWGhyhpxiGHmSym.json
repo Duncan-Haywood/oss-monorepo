@@ -1,0 +1,261 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKmYWWGhyhpxiGHmSym",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T01:18:08Z",
+  "ended": "2026-11-29T01:19:48Z",
+  "wall_minutes": 9.39,
+  "tokens_in": 2859761,
+  "tokens_out": 13196,
+  "cost_usd": 1.4063,
+  "tool_calls": 38,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20274",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "One campaign of 8 mutants, not two or three: the suite takes about 30 s per mutant, and the time went to the step 0 sweep and the real defect instead.",
+      "did": "Ran one campaign on the file the fix touched.",
+      "result": "Found 2 gaps, both now caught."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: a date-validation fix and tests don't give a customer anything new to read.",
+      "did": "Wrote it up in the PR and in this record.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Step 0: the open entry from 2026-11-28 #2 (years before 1900 outside bet #1) was checked across bets 2-6. jobshop-quote (calendarDaySchema, isCalendarDay, isShopDayString), cmmc (calendar-date.ts, poam-import iso 1990-2199) and seller-books (schemas y<1900, importer 1990-2100) already refuse it. residential-takeoff's orderby/procurement did not, and is fixed here. The entry stays patched:false for ventures outside the bets. Guard added: residential-takeoff two-digit-year.test.mjs covers every typed date in the product. Verification: run_venture_tests.py --changed gives residential-takeoff 1400 tests ok, plus the page checks ok. risk_review: nothing blocked.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+        "test": "node --test ventures/residential-takeoff/**/*.test.mjs  (in .)",
+        "seed": 719092269,
+        "commit": "90889b39e",
+        "sites": 98,
+        "baseline_seconds": 29.6,
+        "baseline_skipped": 2,
+        "mutants": [
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+            "line": 13,
+            "col": 59,
+            "operator": "plus-to-minus",
+            "before": "function daysBetween(a, b) { return Math.round((new Date(b + \"T00:00:00Z\").getTime() - new Date(a + \"T00:00:00Z\").getTime()) / 86400000); }",
+            "after": "function daysBetween(a, b) { return Math.round((new Date(b - \"T00:00:00Z\").getTime() - new Date(a + \"T00:00:00Z\").getTime()) / 86400000); }",
+            "line_text": "function daysBetween(a, b) { return Math.round((new Date(b + \"T00:00:00Z\").getTime() - new Date(a + \"T00:00:00Z\").getTime()) / 86400000); }",
+            "caught": true,
+            "seconds": 29.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+            "line": 19,
+            "col": 110,
+            "operator": "lt-to-le",
+            "before": "export function isDate(v) { return typeof v === \"string\" && /^\\d{4}-\\d{2}-\\d{2}$/.test(v) && v >= \"1990\" && v < \"2101\" && (() => { const d = new Date(v + \"T00:00:00Z\"); return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v; })(); }",
+            "after": "export function isDate(v) { return typeof v === \"string\" && /^\\d{4}-\\d{2}-\\d{2}$/.test(v) && v >= \"1990\" && v <= \"2101\" && (() => { const d = new Date(v + \"T00:00:00Z\"); return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v; })(); }",
+            "line_text": "export function isDate(v) { return typeof v === \"string\" && /^\\d{4}-\\d{2}-\\d{2}$/.test(v) && v >= \"1990\" && v < \"2101\" && (() => { const d = new Date(v + \"T00:00:00Z\"); return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v; })(); }",
+            "caught": false,
+            "seconds": 28.7,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "v is a 10-character YYYY-MM-DD string, so v <= \"2101\" and v < \"2101\" differ only for v == \"2101\", which the regex already refuses."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+            "line": 35,
+            "col": 36,
+            "operator": "or-to-and",
+            "before": "if (!o || typeof o !== \"object\" || Array.isArray(o)) { errors.push(`${tag}: not an object.`); return; }",
+            "after": "if (!o || typeof o !== \"object\" && Array.isArray(o)) { errors.push(`${tag}: not an object.`); return; }",
+            "line_text": "    if (!o || typeof o !== \"object\" || Array.isArray(o)) { errors.push(`${tag}: not an object.`); return; }",
+            "caught": false,
+            "seconds": 28.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "An array order slipped past the shape check and failed later as \"is not an activity id\"; procurement.test.mjs now asserts \"not an object\"."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+            "line": 39,
+            "col": 60,
+            "operator": "and-to-or",
+            "before": "if (!(typeof lead === \"number\" && Number.isFinite(lead) && lead >= 0 && lead <= 3650)) { errors.push(`${tag}: leadDays must be a number from 0 to 3650.`); return; }",
+            "after": "if (!(typeof lead === \"number\" && Number.isFinite(lead) || lead >= 0 && lead <= 3650)) { errors.push(`${tag}: leadDays must be a number from 0 to 3650.`); return; }",
+            "line_text": "    if (!(typeof lead === \"number\" && Number.isFinite(lead) && lead >= 0 && lead <= 3650)) { errors.push(`${tag}: leadDays must be a number from 0 to 3650.`); return; }",
+            "caught": true,
+            "seconds": 29.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+            "line": 40,
+            "col": 70,
+            "operator": "and-to-or",
+            "before": "if (!(typeof buf === \"number\" && Number.isFinite(buf) && buf >= 0 && buf <= 365)) { errors.push(`${tag}: bufferDays must be a number from 0 to 365.`); return; }",
+            "after": "if (!(typeof buf === \"number\" && Number.isFinite(buf) && buf >= 0 || buf <= 365)) { errors.push(`${tag}: bufferDays must be a number from 0 to 365.`); return; }",
+            "line_text": "    if (!(typeof buf === \"number\" && Number.isFinite(buf) && buf >= 0 && buf <= 365)) { errors.push(`${tag}: bufferDays must be a number from 0 to 365.`); return; }",
+            "caught": false,
+            "seconds": 28.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test gave bufferDays outside 0 to 365; procurement.test.mjs now refuses 400 and -5."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+            "line": 41,
+            "col": 23,
+            "operator": "and-to-or",
+            "before": "if (o.cost != null && !(typeof o.cost === \"number\" && Number.isFinite(o.cost) && o.cost >= 0 && o.cost <= 1e9)) { errors.push(`${tag}: cost must be a number from 0 to 1,000,000,000.`); return; }",
+            "after": "if (o.cost != null || !(typeof o.cost === \"number\" && Number.isFinite(o.cost) && o.cost >= 0 && o.cost <= 1e9)) { errors.push(`${tag}: cost must be a number from 0 to 1,000,000,000.`); return; }",
+            "line_text": "    if (o.cost != null && !(typeof o.cost === \"number\" && Number.isFinite(o.cost) && o.cost >= 0 && o.cost <= 1e9)) { errors.push(`${tag}: cost must be a number from 0 to 1,000,000,000.`); return; }",
+            "caught": true,
+            "seconds": 30.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+            "line": 41,
+            "col": 55,
+            "operator": "and-to-or",
+            "before": "if (o.cost != null && !(typeof o.cost === \"number\" && Number.isFinite(o.cost) && o.cost >= 0 && o.cost <= 1e9)) { errors.push(`${tag}: cost must be a number from 0 to 1,000,000,000.`); return; }",
+            "after": "if (o.cost != null && !(typeof o.cost === \"number\" || Number.isFinite(o.cost) && o.cost >= 0 && o.cost <= 1e9)) { errors.push(`${tag}: cost must be a number from 0 to 1,000,000,000.`); return; }",
+            "line_text": "    if (o.cost != null && !(typeof o.cost === \"number\" && Number.isFinite(o.cost) && o.cost >= 0 && o.cost <= 1e9)) { errors.push(`${tag}: cost must be a number from 0 to 1,000,000,000.`); return; }",
+            "caught": true,
+            "seconds": 30.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+            "line": 44,
+            "col": 194,
+            "operator": "eq-flip",
+            "before": "const row = { item: tag, for: act.id, activity: act.name, supplier: o.supplier ?? \"\", leadDays: lead, bufferDays: buf, needDate: need, orderBy, critical: !!act.critical, cost: typeof o.cost === \"number\" ? o.cost : null, status: \"open\", daysToOrder: null, daysLate: 0, earliestStart: null };",
+            "after": "const row = { item: tag, for: act.id, activity: act.name, supplier: o.supplier ?? \"\", leadDays: lead, bufferDays: buf, needDate: need, orderBy, critical: !!act.critical, cost: typeof o.cost !== \"number\" ? o.cost : null, status: \"open\", daysToOrder: null, daysLate: 0, earliestStart: null };",
+            "line_text": "    const row = { item: tag, for: act.id, activity: act.name, supplier: o.supplier ?? \"\", leadDays: lead, bufferDays: buf, needDate: need, orderBy, critical: !!act.critical, cost: typeof o.cost === \"number\" ? o.cost : null, status: \"open\", daysToOrder: null, daysLate: 0, earliestStart: null };",
+            "caught": true,
+            "seconds": 31.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/procurement.mjs",
+        "issue": "orderby.mjs and procurement.mjs accepted a need date or today with a year like 0026 (a two-digit year typed in a browser date box), so the order-by calculator (bet #6 front door) reported the item 730,727 days late; schedule.mjs already limited years to 1990-2100. Now one exported isDate with that range is used by both, with a test in orderby.test.mjs.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f49f2a3f-b3ea-53ad-ad06-50188de95014",
+    "transcripts": 1,
+    "first": "2026-11-29T01:18:08Z",
+    "last": "2026-11-29T01:27:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 69,
+        "output": 13196,
+        "thinking": 1921,
+        "cache_read": 2786593,
+        "cache_write_5m": 0,
+        "cache_write_1h": 73099,
+        "api_equivalent_usd": 1.4063,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 69,
+      "output": 13196,
+      "thinking": 1921,
+      "cache_read": 2786593,
+      "cache_write_5m": 0,
+      "cache_write_1h": 73099,
+      "api_equivalent_usd": 1.4063,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 38,
+    "tools": {
+      "Bash": 36,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.39,
+      "active_minutes": 9.39,
+      "model_minutes": 2.59,
+      "tool_minutes": 6.8,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "an engineer reproducing, fixing and testing a date bug, plus a mutation pass",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 142.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

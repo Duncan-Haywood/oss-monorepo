@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVPBMWiMnUH5ne5YqTK",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T08:56:39Z",
+  "ended": "2026-11-29T09:01:58Z",
+  "wall_minutes": 5.54,
+  "tokens_in": 4443823,
+  "tokens_out": 24669,
+  "cost_usd": 2.2072,
+  "tool_calls": 46,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20353",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/audits/2026-11-28-xer-schedule-check.json",
+      "issue": "mutation row cpm.mjs:703 (SF lag out of a finished predecessor) targets an arm unreachable under the default variant (bwDoneFS 'nolag'), so it is an equivalent mutant on the default engine; auditors should check reachability before recording a survivor"
+    },
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "queue flags 'open PR naming it' for any PR naming the slug (here a redteam PR on unrelated status/redundant-logic work), which made a free row look taken"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "CLAUDE.md prefers consolidated posts over a new short post per PR",
+      "did": "extended docs/posts/2026-11-28-quality-reaudit-xer-schedule-check.md with a 'Fixed 2026-11-29' section instead of a new quality-fix post",
+      "result": "one post now tells the whole audit -> fix story"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-quality-reaudit-xer-schedule-check.md (extended)"
+  ],
+  "goal": null,
+  "notes": "Mode: fix (seeded draw, 0 high open). Queue seed 2026-11-29-4b34 --paid; took ventures/xer-schedule-check defect 2 (medium, untested-core). quality_mutate: dcma.mjs:278 margin caught, cpm.mjs:704 SF lag caught, cpm.mjs:792 start-float caught, all with node --test cpm-mutants.test.mjs. Start float differs from finish float in this engine only via bwRsrcRemain (zero remaining duration, labour row with work left): random search of 3000 small networks with SS/FF/SF, constraints, two calendars and progress found no other case. run_venture_tests xer-schedule-check: ok 641 tests. Fix PRs: #20353.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "9dff53ee-6dd7-5006-beef-0c97e4b30600",
+    "transcripts": 1,
+    "first": "2026-11-29T08:56:39Z",
+    "last": "2026-11-29T09:02:11Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 87,
+        "output": 24669,
+        "thinking": 8351,
+        "cache_read": 4338007,
+        "cache_write_5m": 0,
+        "cache_write_1h": 105729,
+        "api_equivalent_usd": 2.2072,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 87,
+      "output": 24669,
+      "thinking": 8351,
+      "cache_read": 4338007,
+      "cache_write_5m": 0,
+      "cache_write_1h": 105729,
+      "api_equivalent_usd": 2.2072,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 44,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.54,
+      "active_minutes": 5.54,
+      "model_minutes": 4.12,
+      "tool_minutes": 1.42,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior scheduler/engineer: hand-work four CPM cases, find a start-float divergence, verify mutants",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 135.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

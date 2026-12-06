@@ -2,7 +2,7 @@
 
 Independent consultants and freelancers can use this free browser calculator to turn a take-home income goal into a sustainable hourly floor and monthly retainer. It accounts for non-billable time, business costs, and a visible scope buffer instead of hiding those assumptions inside a generic rate.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/freelance-retainer-calculator/
+**Live tool:** https://marisstella.app/freelance-retainer-calculator/
 
 **Value:** After using this, you can send a retainer price with included hours and an out-of-scope rate, compare 10–30 hour packages against the same capacity so you can quote a range, see whether that price still covers your hourly floor at 50%, 75%, 100%, and 125% usage, see whether a client's offered monthly price still clears the floor, see whether the month as a whole still reaches your income goal, see whether unused-hour rollover still covers the floor after a light first month, and see how much cash prepaid / Net 15 / Net 30 / month-end billing forces you to float — which used to take guesswork or a spreadsheet. The proposal summary can be copied or downloaded as a plain-text file for reliable handoff, and **Copy shareable link** puts the same assumptions — including income-goal, offered price, and payment terms — in the URL so a partner or future-you can reopen the exact plan.
 
@@ -36,10 +36,18 @@ Everything runs in your browser. Your data is never uploaded, and there are no a
 
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and never changes what the tool does.
 
+## Known gaps
+
+From the quality audit of 2026-11-19 ([`2026-11-19-freelance-retainer-calculator.json`](../../portfolio/quality/audits/2026-11-19-freelance-retainer-calculator.json)); the cash-float figure it found 4.5 times too high is fixed (it now uses this client's retainer).
+
+- The "client-ready" proposal prints the freelancer's own take-home goal, costs, cash float and walk-away line; a client copy should leave them out.
+- Overage is priced at the hourly floor ($75), below the retainer's own effective rate ($86.25 on the defaults), so buying a small block plus overage can undercut the larger block.
+- The rollover page calls rolled-over hours unpaid work; over two months the client still pays the effective rate, and the cost is capacity, not cash.
+
 ## Disclaimer
 
 **No warranty.** This tool is provided free and as-is, without warranty of any kind, express or implied. It is not financial advice and it does not replace a qualified professional. **You are responsible for reviewing and verifying its output before relying on it**, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.
 
 ## License
 
-MIT. See `LICENSE`.
+FSL-1.1-MIT. See `LICENSE`.

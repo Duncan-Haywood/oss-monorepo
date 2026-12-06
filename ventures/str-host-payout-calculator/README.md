@@ -7,7 +7,7 @@ shows host payout, the price the guest actually pays, the listed-price
 raise that restores the old 3% deposit, and how many stays you must keep
 going direct before the fee gap is real money.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/str-host-payout-calculator/
+**Live tool:** https://marisstella.app/str-host-payout-calculator/
 
 **After using this, you can now see which channel actually pays you on
 the same stay — and how much occupancy you can lose leaving a
@@ -119,4 +119,4 @@ relying on it**, and for meeting any obligation it helps you prepare
 for. To the maximum extent permitted by law, the authors accept no
 liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

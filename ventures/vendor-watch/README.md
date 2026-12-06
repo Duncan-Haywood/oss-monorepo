@@ -5,7 +5,7 @@ timestamped, source-linked, word-level diff when the text changes. Fetch
 failures are labeled **inconclusive** — they never overwrite a good snapshot
 and are never reported as "no change."
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/vendor-watch/
+**Live page:** https://marisstella.app/vendor-watch/
 
 This is an evidence feed, not legal, compliance, or contract-review advice.
 Only monitor pages you are authorized to monitor. Only public `http`/`https`
@@ -141,4 +141,4 @@ compute that one diff — not stored, not logged, not shown to anyone else.
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and
 does not change what the tool does.
 
-MIT licensed; see `LICENSE`.
+FSL-1.1-MIT licensed; see `LICENSE`.

@@ -5,7 +5,7 @@ and see profit per cup, monthly profit, break-even cups a day (with and without 
 target margin, volume and ingredient-cost sensitivity, and a sixty-month ramp-up with the working-capital reserve and payback.**
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/boba-tea-shop-profit-calculator/
+**Live tool:** https://marisstella.app/boba-tea-shop-profit-calculator/
 
 After using this, you can now **say how many cups a day a lease has to be covered by, and how much cash the first months burn**,
 which used to be a spreadsheet you built from a blog post.
@@ -16,4 +16,4 @@ which used to be a spreadsheet you built from a blog post.
 2. Pure logic is in `calc.mjs` (`analyze()`); tests: `node --test`.
 
 Not modelled: seasonality, tax, equipment replacement, lease terms beyond rent, multiple locations. Every figure is yours; none
-is a market claim. Not financial advice. No warranty; see the page footer. MIT licensed (`LICENSE`).
+is a market claim. Not financial advice. No warranty; see the page footer. FSL-1.1-MIT licensed (`LICENSE`).

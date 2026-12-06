@@ -4,7 +4,7 @@ A free tool for API developers: sends **six real HTTP GET requests** to a URL
 you choose, each with a different `Origin` header, and classifies the
 responses into the CORS misconfiguration patterns that actually get exploited:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cors-misconfig-check/
+**Live tool:** https://marisstella.app/cors-misconfig-check/
 
 - **Reflects an unrelated origin** — `Access-Control-Allow-Origin` echoes back
   an origin with no relationship to the target at all, meaning no allow-list
@@ -117,7 +117,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

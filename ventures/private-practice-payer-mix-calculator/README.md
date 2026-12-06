@@ -7,7 +7,7 @@ each insurance panel and your cash fee, the refill share at which dropping a pan
 breaks even, annual results at 25 to 100 percent refill, and the contract rate that
 would match your cash net. Rows are payers, never clients; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/private-practice-payer-mix-calculator/
+**Live tool:** https://marisstella.app/private-practice-payer-mix-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -19,4 +19,4 @@ legal or clinical advice. It does not model referral flow, client attrition,
 credentialing costs or contract terms. Unverified against a real practice's books:
 tested on hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

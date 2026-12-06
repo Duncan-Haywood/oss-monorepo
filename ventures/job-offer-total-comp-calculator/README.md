@@ -4,7 +4,7 @@ A free browser tool for anyone weighing job offers: **enter up to three offers a
 four-year average pay (equity cut to a confidence you choose), its true hourly rate after commute and time
 off, and the base salary you would need to counter with to match the best offer.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/job-offer-total-comp-calculator/
+**Live tool:** https://marisstella.app/job-offer-total-comp-calculator/
 
 After using this, you can now **compare an equity-heavy startup offer with a higher-cash one on the same
 footing**, which used to take a spreadsheet you had to build and trust yourself.
@@ -40,5 +40,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

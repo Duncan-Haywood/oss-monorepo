@@ -25,9 +25,11 @@ export const DEFAULT_THRESHOLDS = {
   // Additional handling, whichever comes first.
   additionalHandlingLongestSide: 48,
   additionalHandlingSecondSide: 30,
-  additionalHandlingGirth: 105,
-  // Large/oversize package.
+  additionalHandlingGirth: 105, // length plus girth, like the other *Girth limits
+  // Large/oversize package: length plus girth over 130 in, or the longest side
+  // over 96 in, whichever comes first (UPS "Large Package", FedEx "Oversize").
   largePackageGirth: 130,
+  largePackageLongestSide: 96,
   maximumLongestSide: 108,
   maximumGirth: 165,
 };
@@ -46,7 +48,9 @@ function positive(value, name) {
  * multiplication, not after, or the cube is wrong by the product of the errors.
  */
 function measured(value, round) {
-  return round ? Math.round(value) : value;
+  // A side under half an inch would round to 0 and zero the cube; whole-inch
+  // measuring reads any real side as at least 1 inch (red team 2026-11-23).
+  return round ? Math.max(1, Math.round(value)) : value;
 }
 
 /**
@@ -99,50 +103,60 @@ export function calculateBillableWeight(input) {
     throw new Error('Values are too large to calculate safely');
   }
 
-  const billedOn = dimWeight > actualWeight ? 'dimensional' : 'actual';
+  // Both weights round up to the next pound before they are compared, so a
+  // dimensional weight that rounds to the same pound as the goods costs nothing
+  // extra: that package bills on its actual weight (red team 2026-11-23).
+  const billedActual = Math.ceil(actualWeight);
+  const billedOn = Math.ceil(dimWeight) > billedActual ? 'dimensional' : 'actual';
   const billableWeight = billableFrom(actualWeight, dimWeight);
 
-  // Girth is the strap-around measurement every parcel surcharge table is
-  // written in: the longest side plus twice each of the other two.
-  const girth = longestSide + 2 * (secondSide + shortestSide);
+  // Girth is the strap around the two shorter sides (2 x width + 2 x height
+  // on the carriers' definition). Parcel surcharge tables are written in
+  // length plus girth: the longest side plus that strap.
+  const girth = 2 * (secondSide + shortestSide);
+  const lengthPlusGirth = longestSide + girth;
 
   const thresholds = { ...DEFAULT_THRESHOLDS, ...(input.thresholds ?? {}) };
   const flags = [];
-  if (longestSide > thresholds.maximumLongestSide || girth > thresholds.maximumGirth) {
+  if (longestSide > thresholds.maximumLongestSide || lengthPlusGirth > thresholds.maximumGirth) {
     flags.push({
       id: 'over-maximum',
       severity: 'blocking',
-      text: `Longest side ${longestSide}″ or girth ${girth.toFixed(0)}″ exceeds the ground maximum (${thresholds.maximumLongestSide}″ / ${thresholds.maximumGirth}″). Most carriers will not accept this as a parcel at all — it moves as freight.`,
+      text: `Longest side ${longestSide}″ or length plus girth ${lengthPlusGirth.toFixed(0)}″ exceeds the ground maximum (${thresholds.maximumLongestSide}″ / ${thresholds.maximumGirth}″). Most carriers will not accept this as a parcel at all — it moves as freight.`,
     });
-  } else if (girth > thresholds.largePackageGirth) {
+  } else if (lengthPlusGirth > thresholds.largePackageGirth || longestSide > thresholds.largePackageLongestSide) {
+    const why = lengthPlusGirth > thresholds.largePackageGirth
+      ? `Length plus girth ${lengthPlusGirth.toFixed(0)}″ is over ${thresholds.largePackageGirth}″`
+      : `Longest side ${longestSide}″ is over ${thresholds.largePackageLongestSide}″`;
     flags.push({
       id: 'large-package',
       severity: 'major',
-      text: `Girth ${girth.toFixed(0)}″ is over ${thresholds.largePackageGirth}″, so this bills as a large package: a flat surcharge plus a minimum billable weight that is usually well above the ${billableWeight} lb above.`,
+      text: `${why}, so this bills as a large package: a flat surcharge, and a minimum billable weight (90 lb on the UPS and FedEx published terms) that replaces the ${billableWeight} lb above whenever it is higher.`,
     });
   } else if (
     longestSide > thresholds.additionalHandlingLongestSide
     || secondSide > thresholds.additionalHandlingSecondSide
-    || girth > thresholds.additionalHandlingGirth
+    || lengthPlusGirth > thresholds.additionalHandlingGirth
   ) {
     flags.push({
       id: 'additional-handling',
       severity: 'minor',
-      text: `This trips additional handling on dimensions (longest side ${longestSide}″, second ${secondSide}″, girth ${girth.toFixed(0)}″). The surcharge is charged per package on top of the rate for ${billableWeight} lb.`,
+      text: `This trips additional handling on dimensions (longest side ${longestSide}″, second ${secondSide}″, length plus girth ${lengthPlusGirth.toFixed(0)}″). The surcharge is charged per package on top of the rate for ${billableWeight} lb.`,
     });
   }
 
   // The lever, in the direction the shipper can act on it. If the package is
   // billed on air, say what it would take to stop being; if it is billed on its
   // actual weight, say how much bigger the box could get before that changes.
-  // Both are the same equation read from opposite sides.
-  const breakEvenCube = actualWeight * divisor;
-  const breakEvenHeight = heightAtDimWeight(actualWeight, length, width, divisor);
+  // Both are the same equation read from opposite sides, solved for the billed
+  // pound: any cube whose dimensional weight stays at or under it bills the same.
+  const breakEvenCube = billedActual * divisor;
+  const breakEvenHeight = heightAtDimWeight(billedActual, length, width, divisor);
   const lever = billedOn === 'dimensional'
     ? {
       direction: 'reduce',
       // Air paid for: the gap between what is billed and what the goods weigh.
-      airWeight: billableWeight - Math.ceil(actualWeight),
+      airWeight: billableWeight - billedActual,
       targetCube: breakEvenCube,
       cubeReduction: cube - breakEvenCube,
       targetHeight: breakEvenHeight,
@@ -179,6 +193,7 @@ export function calculateBillableWeight(input) {
     secondSide,
     shortestSide,
     girth,
+    lengthPlusGirth,
     flags,
     lever,
   };

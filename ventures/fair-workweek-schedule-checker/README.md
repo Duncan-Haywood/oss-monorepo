@@ -5,7 +5,7 @@ restaurant, retail and hospitality managers. Paste the posted schedule, the time
 it was posted, and every change made afterwards with the time the worker was
 told. It reports:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/fair-workweek-schedule-checker/
+**Live tool:** https://marisstella.app/fair-workweek-schedule-checker/
 
 - **Late postings**: shifts that start sooner than the required notice.
 - **Short-notice changes**: shifts added or moved inside the notice window, and
@@ -31,4 +31,4 @@ employment attorney.
 **Privacy.** Everything runs in your browser; names and schedules are never
 uploaded. Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

@@ -5,7 +5,7 @@ own business, a fair daily rent and your tax rates, and see the rent excluded fr
 self-employment and state tax saved, the net after costs, and what happens if the daily rate is cut back.**
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/augusta-rule-calculator/
+**Live tool:** https://marisstella.app/augusta-rule-calculator/
 
 After using this, you can now **see in dollars what the 14-day home-rental rule (IRC section 280A(g)) is worth
 to you and whether the paperwork is worth the saving**, which used to take a spreadsheet and a guess at how
@@ -45,5 +45,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

@@ -4,7 +4,7 @@ A free browser tool for home bakers and cake decorators: **enter servings, ingre
 overhead, fees and a target margin, and get the price that pays you, the price per serving, break-even / target / premium tiers and a deposit amount.** Enter a price
 you already quoted to see what an hour of your time really earned. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cake-pricing-calculator/
+**Live tool:** https://marisstella.app/cake-pricing-calculator/
 
 After using this, you can now **quote a custom cake from its real cost instead of tripling the ingredients**, which used to leave a six-hour fondant cake paying less than minimum wage.
 
@@ -14,4 +14,4 @@ After using this, you can now **quote a custom cake from its real cost instead o
 2. Pure logic is in `calc.mjs` (`priceCake()`); tests: `node --test`.
 
 Modelled: materials, labor, delivery, overhead, fee and margin taken from the price, tiers, deposit, quoted-price check. Not modelled: cottage-food law, licences,
-insurance, sales tax, tasting costs, equipment wear. Not business or legal advice. No warranty; see the page footer. MIT licensed (`LICENSE`).
+insurance, sales tax, tasting costs, equipment wear. Not business or legal advice. No warranty; see the page footer. FSL-1.1-MIT licensed (`LICENSE`).

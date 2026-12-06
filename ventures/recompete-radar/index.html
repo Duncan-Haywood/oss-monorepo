@@ -121,12 +121,12 @@
     <label class="fine"><input id="usageOptOut" type="checkbox" style="width:auto"> Do not count anonymous local usage events</label>
     <p class="fine"><strong>Data caveats.</strong> Federal award data is self-reported by agencies and can be late, mis-coded or incomplete. Not every contract is in the NAICS you expect.</p>
     <p class="fine"><strong>No warranty.</strong> Free and as-is, without warranty of any kind. Not legal, procurement or business advice. You are responsible for verifying every lead against SAM.gov and the solicitation itself before spending money on a bid. To the maximum extent permitted by law the authors accept no liability for loss arising from its use. Not affiliated with the U.S. government. Best-effort hosting, no SLA.</p>
-    <p class="fine">Open source (<a href="LICENSE">MIT</a>). If it saves you a bid, you can <a href="https://github.com/sponsors/Duncan-Haywood">sponsor the creator</a>.</p>
+    <p class="fine">Open source (<a href="LICENSE">FSL-1.1-MIT</a>). If it saves you a bid, you can <a href="https://github.com/sponsors/Duncan-Haywood">sponsor the creator</a>.</p>
   </section>
 </div>
 <script type="module">
   import { normalizeAwards, parseCsv, analyze, readConcentration, buildRequest, recompetesToCsv, money } from "./calc.mjs";
-  import { recordUsage, readOptOut, writeOptOut } from "./usage.mjs";
+  import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
   const $ = (id) => document.getElementById(id);
   const API = "https://api.usaspending.gov/api/v2/search/spending_by_award/";
   const MAX_PAGES = 5;
@@ -160,7 +160,7 @@
     $("results").scrollIntoView({ block: "start" });
   }
 
-  function usage(event) { try { recordUsage(localStorage, $("usageOptOut").checked, event); } catch {} }
+  function usage(event) { try { recordUsage(usageStorage(), $("usageOptOut").checked, event); } catch {} }
 
   $("fetch").addEventListener("click", async () => {
     const status = $("status"); status.className = "fine"; status.textContent = "Searching…";
@@ -201,8 +201,8 @@
     URL.revokeObjectURL(url); usage("csv_downloaded");
   });
 
-  try { $("usageOptOut").checked = readOptOut(localStorage); } catch {}
-  $("usageOptOut").addEventListener("change", () => { try { writeOptOut(localStorage, $("usageOptOut").checked); } catch {} });
+  try { $("usageOptOut").checked = readOptOut(usageStorage()); } catch {}
+  $("usageOptOut").addEventListener("change", () => { try { writeOptOut(usageStorage(), $("usageOptOut").checked); } catch {} });
 </script>
 </body>
 </html>

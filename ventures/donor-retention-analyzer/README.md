@@ -8,7 +8,7 @@ position gave again within a year in your own history, times their typical gift.
 hold-out check says when the ranking should not be read as a forecast. Nothing is
 uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/donor-retention-analyzer/
+**Live tool:** https://marisstella.app/donor-retention-analyzer/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -21,4 +21,4 @@ remain responsible for the privacy and solicitation rules that apply to your don
 Unverified against a published dataset: tested on simulated donors with known giving
 odds and hand-counted examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

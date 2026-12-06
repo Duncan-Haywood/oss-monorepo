@@ -59,6 +59,7 @@ import { mergeInvoicePayments } from "./invoices.mjs";
 import { invoiceRoutes } from "./invoices-server.mjs";
 import { mergeWaitlist } from "./waitlist.mjs";
 import { waitlistRoutes } from "./waitlist-server.mjs";
+import { pathToFileURL } from "node:url";
 
 const MAX_BODY = 64 * 1024;
 const MAX_DESK = 8 * 1024 * 1024;
@@ -145,7 +146,7 @@ export function handler(state, save, env = process.env, now = Date.now, fetchImp
       return send(200, f, ext === "txt" ? "text/plain; charset=utf-8" : ext === "xml" ? "application/xml; charset=utf-8" : TYPES.html);
     }
     if (req.method === "POST" && url.pathname === "/inquiry") {
-      const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+      const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",").pop().trim();
       const hour = Math.floor(now() / 36e5);
       const key = `${ip}|${hour}`;
       hits.set(key, (hits.get(key) || 0) + 1);
@@ -175,7 +176,7 @@ export function handler(state, save, env = process.env, now = Date.now, fetchImp
       const nowMin = localMinutes(now(), env.TZ);
       const slots = () => openSlots(state.desk, { from: today, weeks, nowMin });
       if (req.method === "GET") return send(200, bookPage(state.desk, slots()));
-      const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+      const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",").pop().trim();
       const key = `book|${ip}|${Math.floor(now() / 36e5)}`;
       hits.set(key, (hits.get(key) || 0) + 1);
       if (hits.size > 5000) hits.clear();
@@ -319,7 +320,7 @@ export async function dailyDigest(state, save, env, today, fetchImpl = globalThi
   return { sent, items: items.length };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const statePath = process.env.STATE || "desk.json";
   const state = { desk: loadDesk(statePath, { dir: backupDir(process.env) }).desk }; // a damaged file is moved aside, never overwritten
   const save = () => atomicWrite(statePath, JSON.stringify(state.desk));

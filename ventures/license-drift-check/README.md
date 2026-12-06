@@ -4,7 +4,7 @@ A free tool that diffs two point-in-time snapshots of a dependency tree's
 declared licenses — and tells you exactly which packages' **license**
 changed since the last one. Not their version. Their license.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/license-drift-check/
+**Live tool:** https://marisstella.app/license-drift-check/
 
 **What it is not:** a legal opinion, a compliance certifier, or a
 substitute for reading the actual license text. It answers one narrow
@@ -111,6 +111,15 @@ CLI records nothing and makes no network call.
 ```sh
 node --test engine.test.mjs cli.test.mjs page.test.mjs
 ```
+
+The family label matches keywords as whole words and reads an SPDX expression
+leaf by leaf (the most restrictive leaf wins; a `WITH` exception is skipped).
+Until 2026-11-19 it matched letters inside words: "Proprietary, limited use"
+read as permissive ("limited" holds "mit"), and "CC0 1.0 Universal" and
+"Universal Permissive License" read as source-available ("Universal" holds
+"rsal"). `Elastic-2.0`, the SPDX id of the relicense in the table above, read
+as unknown. A run of every SPDX id in npm's `spdx-license-ids` and every PyPI
+`License ::` classifier found these; the cases are in `engine.test.mjs`.
 
 ## Status
 

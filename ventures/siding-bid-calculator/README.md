@@ -5,7 +5,7 @@ the trade actually loses money when they skip it — net wall squares plus
 waste, then stories, tear-off, openings, linear trim, and margin — and
 shows the walk-away number before a price-per-square-foot special goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/siding-bid-calculator/
+**Live tool:** https://marisstella.app/siding-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -114,4 +114,4 @@ and for meeting any obligation it helps you prepare for. To the maximum
 extent permitted by law, the authors accept no liability for any loss or
 damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

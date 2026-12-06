@@ -7,7 +7,7 @@ many days lost to weather the season can take, the rentals your fleet turns
 away, what one more kayak or boat earns and pays back in, and the price that
 earns the most along a demand curve you set. Entirely client-side.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/waterfront-rental-season-planner/
+**Live tool:** https://marisstella.app/waterfront-rental-season-planner/
 
 After using this, you can **tell whether another boat is worth buying and how
 wet a summer you can survive**, which used to be a guess.
@@ -35,7 +35,7 @@ beyond the wear you enter. Planning arithmetic, not advice.
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing leaves
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing leaves
 your browser; usage counts are local, opt-out-able and honour Do Not Track.
 
 ## Run the tests

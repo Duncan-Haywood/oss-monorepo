@@ -11,7 +11,7 @@
 // breaks (a non-convex cost) be handled by search instead of a formula.
 
 export const num = (v, d = 0) => (Number.isFinite(v) ? v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "n/a");
-export const money = (v) => (Number.isFinite(v) ? (v < 0 ? "-" : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "n/a");
+export const money = (v) => (Number.isFinite(v) ? ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : "n/a");
 export const pct = (v, d = 1) => (Number.isFinite(v) ? (v * 100).toFixed(d) + "%" : "n/a");
 
 const DRAWS = 4000;
@@ -71,6 +71,9 @@ export function parseSeasons(text) {
     let u = -1;
     for (let k = 0; k < cols.length; k++) if (Number.isFinite(numOf(cols[k].replace(/\*$/, "")))) { u = k; break; }
     if (u < 0) { if (i > 0) skipped++; return; }
+    // "2024, 610": a leading number followed by another number is a label (a
+    // year or season number), not the units.
+    if (u === 0 && cols.length > 1 && Number.isFinite(numOf(cols[1].replace(/\*$/, "")))) u = 1;
     const units = numOf(cols[u].replace(/\*$/, ""));
     if (!(units > 0)) { skipped++; return; }
     const censored = /\*$/.test(cols[u]) || cols.slice(u + 1).some((c) => /^(\*|sold ?out|stock ?out|sellout|yes|y)$/i.test(c));
@@ -215,6 +218,9 @@ function validate(o) {
   if (!(o.salvage >= 0)) return "Leftover value cannot be negative (use 0 if leftovers are worth nothing).";
   if (o.salvage > o.price) return "Leftover value is above the selling price, so nothing would ever be sold at full price. Check the two numbers.";
   if (!o.tiers?.length) return "Enter your unit cost.";
+  for (const [k, label] of [["holding", "Cost to keep or dispose of a leftover"], ["goodwill", "Cost of each lost sale"], ["fixed", "Fixed cost of placing the order"]]) {
+    if (!(Number.isFinite(o[k]) && o[k] >= 0)) return `${label} must be a number, 0 or more.`;
+  }
   return null;
 }
 
@@ -246,6 +252,7 @@ export function analyze(opts) {
     if (fit.censored) warnings.push(`${fit.censored} season(s) sold out; they are treated as "demand was at least this", not as the true demand.`);
   }
   const growth = opts.growth ?? 1;
+  if (!(Number.isFinite(growth) && growth > 0)) return { error: "Expected change must be a number above -100%." };
   const D = drawDemand(fit, { scale: growth, seed: opts.seed });
   const { curve, best, cautious, hi, step } = optimise(D, e);
   if (best.expProfit <= 0) warnings.push("No order quantity is expected to make money with these numbers. The best quantity shown is the least-bad one; ordering nothing avoids the loss.");

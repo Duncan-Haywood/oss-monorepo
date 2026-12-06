@@ -3,7 +3,7 @@
 A free on-page SEO and AI-readiness audit. **Paste a page's HTML and get a score, the mistakes ranked by how much they
 matter, and the fix for each.** Nothing is uploaded; the page makes no network calls.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/page-seo-audit/
+**Live tool:** https://marisstella.app/page-seo-audit/
 
 After using this, you can **find the mechanical SEO mistakes on a page (missing or mis-sized title, no canonical, broken
 JSON-LD, no alt text, content that only exists after JavaScript) and fix them in minutes**, without a paid crawler.
@@ -37,4 +37,4 @@ not a ranking guarantee. Relative canonical URLs are flagged because engines exp
 `analyze.mjs` (engine, shared by page and CLI), `cli.mjs`, `index.html`, `seo-checklist-for-a-single-page.html`,
 `usage.mjs` (opt-out local counters), tests: `node --test ventures/page-seo-audit/`.
 
-MIT licensed. Free; support via GitHub Sponsors is optional.
+FSL-1.1-MIT licensed. Free; support via GitHub Sponsors is optional.

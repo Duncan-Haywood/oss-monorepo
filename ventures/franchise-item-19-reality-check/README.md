@@ -3,7 +3,7 @@
 Free, browser-only reader for the earnings claim in a franchise disclosure
 document (Item 19). Type the tiers (label, units, average revenue). It reports:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/franchise-item-19-reality-check/
+**Live tool:** https://marisstella.app/franchise-item-19-reality-check/
 
 - **Average versus median**, and the share of reporting units below the average.
 - **Coverage**: how much of the system the figures describe, and the system-wide
@@ -25,4 +25,4 @@ document, an independent franchise attorney and an accountant.
 **Privacy.** Everything runs in your browser; nothing is uploaded. Anonymous feature
 counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

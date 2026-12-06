@@ -2,7 +2,7 @@
 
 Makers who sell at craft fairs, farmers markets, art festivals, and holiday markets can use this free browser-local calculator to decide whether one booth is worth taking — what the day has to sell to break even, what share of the table that represents, what the weekend actually pays per hour once prep, travel, setup and teardown are counted, and the most a booth could cost and still clear the rate they want for their own time. **After using this, you can answer an open application with arithmetic instead of a feeling, which used to take a gut check that counted the booth fee and nothing else.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/craft-fair-booth-calculator/
+**Live tool:** https://marisstella.app/craft-fair-booth-calculator/
 
 Open `index.html` directly, or serve this directory with `python3 -m http.server`. The deterministic calculation works with no account, API key, upload, or paid dependency.
 
@@ -59,4 +59,4 @@ node --test ventures/craft-fair-booth-calculator/*.test.mjs
 
 This calculator produces arithmetic observations from numbers you supply. It does not audit your books, predict how an event will actually go, read a booth contract, determine your sales-tax or vendor-permit obligations, or replace your own accountant. Sales tax you collect from a buyer and remit is not revenue — keep it out of the sales figure you enter.
 
-MIT licensed. See `LICENSE`. [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and never changes what the tool does.
+FSL-1.1-MIT licensed. See `LICENSE`. [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and never changes what the tool does.

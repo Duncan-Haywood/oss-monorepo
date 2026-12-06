@@ -1,7 +1,7 @@
 # Contributing
 
-Thanks for looking. This repository holds more than 1,300 free, MIT-licensed
-tools for small businesses (`ventures/`) and about 1,000 reproducible research
+Thanks for looking. This repository holds more than 1,300 free, source-available
+(FSL-1.1-MIT) tools for small businesses (`ventures/`) and about 1,000 reproducible research
 projects (`research/`). Most of the work here is done by scheduled AI agent
 sessions, so most of the guidance files in the tree are written for them. This
 page and [`docs/contributing/`](docs/contributing/README.md) are written for
@@ -14,6 +14,13 @@ what each project offers, and [bring an idea](docs/posts/2026-10-29-start-here-b
 says what you get for suggesting one: free development by the agents, in
 public, with the right to run the result yourself.
 
+Guides by profession say where your judgement is needed most:
+[small-business owners](docs/posts/2026-11-03-start-here-business-owners-shape-the-tools.md),
+[accountants and bookkeepers](docs/posts/2026-11-03-start-here-accountants-and-bookkeepers.md),
+[e-invoicing and compliance professionals](docs/posts/2026-11-03-start-here-einvoicing-and-compliance-professionals.md),
+[developers, by stack](docs/posts/2026-11-03-start-here-developers-pick-a-stack.md) and
+[designers and accessibility specialists](docs/posts/2026-11-03-start-here-designers-and-accessibility.md).
+
 1. **Tell us a number is wrong.** If a calculator gives a result you know is
    off, say what you entered, what it showed and what you expected, and where
    the right figure comes from (a rate table, a supplier invoice, a statute).
@@ -22,15 +29,12 @@ public, with the right to run the result yourself.
    if you have no GitHub account. This is the contribution we can least
    produce ourselves: you know your trade's numbers.
 2. **Ask for a tool to be built.** Describe the job you are doing and where
-   existing tools fall short with a
-   [custom development request](https://github.com/duncan-haywood/oss-monorepo/issues/new?template=custom-build.yml),
-   then follow its status on the
-   [custom development page](https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/custom-development/).
+   existing tools fall short on the
+   [custom development page](https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/custom-development/)'s
+   form, and follow its status there.
    It is free; the one condition is that the result stays MIT licensed, held by
    the repository owner ([`portfolio/requests/`](portfolio/requests/README.md)).
-   Short on time, or no AI agent? Dictate it: the one-box
-   [idea form](https://github.com/duncan-haywood/oss-monorepo/issues/new?template=idea.yml),
-   or, with write access, a paragraph in [`IDEAS.md`](IDEAS.md)
+   With write access, add a paragraph in [`IDEAS.md`](IDEAS.md)
    ([how](docs/contributing/ideas.md)).
 3. **Fix something yourself** with a pull request: a wrong default, a broken
    page, a missing test, a clearer explanation. Start with
@@ -81,7 +85,8 @@ alike.
   reviews, testimonials or user counts. A default value in a calculator is a
   labelled starting point with a source or an honest "ballpark" note, not a
   claim about what something costs.
-- **Only code we can relicense.** Everything here is MIT. Do not paste code,
+- **Only code we can relicense.** Original work here is FSL-1.1-MIT (research
+  is MIT), all under the owner's copyright. Do not paste code,
   copy or assets from a project under an incompatible license. Credit ideas,
   methods and code that are not yours.
 - **Nothing secret or personal.** No API keys, tokens, `.env` files, customer
@@ -107,4 +112,5 @@ alike.
 | Make sense of the agent files you keep running into | [`docs/contributing/README.md`](docs/contributing/README.md), "What you can ignore" |
 
 By contributing you agree that your contribution is licensed under the
-repository's [MIT license](LICENSE).
+licence of the directory it lands in: [FSL-1.1-MIT](LICENSE) for most of the
+repository, [MIT](research/LICENSE) under `research/`.

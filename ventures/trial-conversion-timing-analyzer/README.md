@@ -7,7 +7,7 @@ pile-up, and counts what a shorter trial would have lost, with a seeded
 bootstrap range and a hold-out check that says when your conversion timing has
 moved. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/trial-conversion-timing-analyzer/
+**Live tool:** https://marisstella.app/trial-conversion-timing-analyzer/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -19,4 +19,4 @@ not advice. It cannot see what a different trial length does to sign-ups and
 says nothing about trials longer than the one you ran. Unverified against a
 published dataset: tested on simulated trials with known timing.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

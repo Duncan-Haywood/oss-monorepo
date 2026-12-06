@@ -47,8 +47,6 @@ class T(unittest.TestCase):
         self.assertEqual(set(r["coverage_by_month"]), {"a", "b"})
 
 
-
-
 class TestDequantised(unittest.TestCase):
     def test_ties_broken_and_qhat_can_narrow(self):
         # 100 same-day permits with a loose interval [0, 10]: plain scores tie at -0... qhat <= 0
@@ -112,6 +110,21 @@ class TestMondrian(unittest.TestCase):
         pq = c.conformal_quantile(c.cqr_scores(mk(gc, yc)["lo"], mk(gc, yc)["hi"], mk(gc, yc)["y"]), 0.2)
         g1 = [i for i in range(4000) if gt[i] == 1]
         self.assertLessEqual(sum(hi[i] - lo[i] for i in g1) / len(g1), 20.0 + 2 * max(pq, 0) + 1e-9)
+
+
+class TestNonemptyInterval(unittest.TestCase):
+    def test_plain_interval_inverts_and_clipped_does_not(self):
+        import conformal as c
+        lo, hi, y = [0.0, 0.0], [0.0, 3.0], [0, 2]
+        lo2, hi2 = c.cqr_interval(lo, hi, -0.14)
+        self.assertEqual(c.coverage(lo2, hi2, y), 0.5)  # y = 0 falls outside [0.14, -0.14]
+        lo3, hi3 = c.cqr_interval_nonempty(lo, hi, -0.14)
+        self.assertEqual(c.coverage(lo3, hi3, y), 1.0)
+        self.assertTrue(all(h >= l for l, h in zip(lo3, hi3)))
+
+    def test_positive_qhat_matches_plain(self):
+        import conformal as c
+        self.assertEqual(c.cqr_interval_nonempty([1.0, 0.0], [4.0, 2.0], 2.0), c.cqr_interval([1.0, 0.0], [4.0, 2.0], 2.0))
 
 
 if __name__ == "__main__":

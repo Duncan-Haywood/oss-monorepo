@@ -2,7 +2,7 @@
 
 A free browser tool for wedding venue owners: **for each kind of date (peak Saturday, off-peak Saturday, Friday or Sunday, weekday), type the dates you have, today's price, bookings, turned-away enquiries and price sensitivity, and get the price that earns the most after the cost of hosting.** It shows expected bookings, flags date types that still sell out, and stress-tests the answer if your price-sensitivity guess is off by 30%. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/wedding-venue-date-pricing-optimizer/
+**Live tool:** https://marisstella.app/wedding-venue-date-pricing-optimizer/
 
 After using this, you can **raise the price of dates you keep selling out and stop over-pricing the dates that sit empty**, with a number behind each change.
 
@@ -32,6 +32,6 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
 

@@ -5,7 +5,7 @@ the trade actually loses money — whole pallets after waste, then soil prep,
 delivery, slope, and watering — and shows the margin before the price goes
 out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sod-install-bid-calculator/
+**Live tool:** https://marisstella.app/sod-install-bid-calculator/
 
 **After using this, you can now** send a walk-away sod price that sees
 pallets and dirt work, **which used to take** matching a published
@@ -111,7 +111,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

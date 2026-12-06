@@ -88,6 +88,15 @@ test("remediation CSV surfaces read errors as INV-READ", async () => {
   assert.match(csv, /INV-READ,1,Invoice could not be read\./);
 });
 
+test("remediation CSV defuses a cell a spreadsheet would run as a formula", () => {
+  const csv = buildRemediationCsv({
+    reports: [{ file: "a.xml", errors: [{ rule: "X-1", message: "=HYPERLINK(\"http://x\")", fix: "-12.50" }] }],
+    readErrors: [],
+  });
+  assert.match(csv, /'=HYPERLINK/);
+  assert.match(csv, /,-12\.50$/m);
+});
+
 test("oversized input is refused before parsing", async () => {
   const result = await preflightDocuments(
     [{ name: "large.json", source: JSON.stringify(VALID) }],
@@ -110,7 +119,7 @@ test("a note-only finding (INV-030) is listed but does not fail the file", async
   const json = buildJsonReport(noteOnly);
   assert.equal(json.exit_code, 0);
   assert.equal(json.reports[0].status, "pass");
-  assert.match(buildMarkdown(noteOnly), /Status: \*\*PASS\*\* \(notes only\)/);
+  assert.match(buildMarkdown(noteOnly), /Status: \*\*PASS\*\* \(notes and warnings only\)/);
   const mixed = { reports: [{ file: "a.json", errors: [note, real] }], readErrors: [] };
   assert.equal(summarizePreflight(mixed).status, "fail");
   assert.equal(buildJsonReport(mixed).exit_code, 1);

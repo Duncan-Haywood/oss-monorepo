@@ -170,7 +170,7 @@
         "file": "platform/deploy/build.test.mjs",
         "issue": "test 'server ventures get servers/<slug>.json' fails on main for ad-spend-saturation-optimizer (baseline red for build.test.mjs, unrelated to this PR)",
         "patched": true,
-        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/12779"
+        "patched_in": "this run: platform/deploy/catalog.mjs readServer skips `runtime: static` ventures"
       }
     ]
   }

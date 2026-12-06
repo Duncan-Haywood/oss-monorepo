@@ -8,7 +8,7 @@ and margin**, **payback**, the **utilization needed to break even** and to hit a
 per bike, what 10% and 20% fewer bookings do, and compares a second scenario (say thirty bikes
 instead of twenty at the lower utilization you expect).
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ebike-rental-fleet-profit-calculator/
+**Live tool:** https://marisstella.app/ebike-rental-fleet-profit-calculator/
 
 Open `index.html` over any static server (ES module page). No build step, no
 dependencies. `node --test *.test.mjs` runs the suite.
@@ -21,4 +21,4 @@ dependencies. `node --test *.test.mjs` runs the suite.
 financial advice. Does not model claims, permits or taxes. Not affiliated with any e-bike maker or
 rental software. **Privacy.** Everything runs in your browser; nothing is uploaded.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

@@ -1,0 +1,463 @@
+{
+ "id": "SW-002",
+ "name": "Underwired bikini top",
+ "category": "swim",
+ "occasion": [
+  "resort",
+  "active"
+ ],
+ "description": "Balconette bikini top with a true underwire in a fabric channel, two-piece seamed cups over thin swim foam, and a straight back band with a swim hook closure. Adjustable shoulder straps convert to a halter. Fully lined in swim lining; built like a bra so it supports a fuller bust in and out of the water.",
+ "design_details": [
+  "Two-piece cup with a horizontal seam over 3 mm laminated swim foam, so the cup holds its shape wet",
+  "Stainless or nickel-free coated underwires in a brushed plush channelling, ends bar-tacked and capped",
+  "1 cm centre gore between cups; cups set into a 3 cm underband with 12 mm plush-back swim elastic inside",
+  "Neckline edges turned over 8 mm rubber swim elastic and coverstitched (3-needle) on the outside",
+  "1.2 cm straps, adjustable at back by coated sliders and rings; strap ends cross to halter if wanted",
+  "Straight back band with a 2-hook swim closure (coated metal or acetal), fully enclosed in self fabric"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M106 142 L118 62 M194 142 L182 62\" stroke-width=\"2.5\"/><rect x=\"110\" y=\"86\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"182\" y=\"86\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M40 186 L68 188 C80 214 132 222 146 206 L154 206 C168 222 220 214 232 188 L260 186 L260 226 C200 232 100 232 40 226 Z\" fill=\"#fff\" /><rect x=\"145\" y=\"176\" width=\"10\" height=\"32\" fill=\"#fff\"/><path d=\"M146 206 L146 178 C138 158 124 146 106 142 C90 148 76 164 68 188 C80 214 132 222 146 206 Z\" fill=\"#fff\" /><path d=\"M154 206 L154 178 C162 158 176 146 194 142 C210 148 224 164 232 188 C220 214 168 222 154 206 Z\" fill=\"#fff\" /><path d=\"M70 182 C92 170 124 172 146 190 M230 182 C208 170 176 172 154 188\" stroke-width=\"0.8\"/><path d=\"M72 194 C84 211 128 217 143 203 M228 194 C216 211 172 217 157 203\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M143 180 C136 162 122 151 107 147 C93 152 81 166 73 186 M157 180 C164 162 178 151 193 147 C207 152 219 166 227 186\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M42 222 C100 228 200 228 258 222\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M120 62 L104 192 M180 62 L196 192\" stroke-width=\"2.5\"/><rect x=\"109\" y=\"118\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"183\" y=\"118\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M30 188 L144 194 L144 226 L30 222 Z\" fill=\"#fff\" /><path d=\"M270 188 L156 194 L156 226 L270 222 Z\" fill=\"#fff\" /><circle cx=\"104\" cy=\"194\" r=\"3.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"194\" r=\"3.5\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"138\" y=\"192\" width=\"24\" height=\"36\" rx=\"2\" fill=\"#fff\"/><path d=\"M144 201 L156 201 M144 210 L156 210 M144 219 L156 219\" stroke-width=\"1\"/><path d=\"M32 193 L136 198 M32 218 L136 222 M268 193 L164 198 M268 218 L164 222\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 290 L40 210 C60 140 110 100 160 96 C200 110 240 160 262 240 C240 300 120 320 40 290 Z\" fill=\"#fff\" /><path d=\"M50 284 C120 306 230 292 252 242\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M56 280 C120 300 226 288 246 240\" stroke-width=\"1\"/><path d=\"M60 270 C90 220 130 170 170 130\" stroke-width=\"0.8\"/><path d=\"M48 214 C66 150 112 112 160 106 C196 118 232 164 252 236\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><rect x=\"34\" y=\"210\" width=\"12\" height=\"80\" fill=\"#fff\"/><path d=\"M150 120 C110 180 90 240 100 296\" stroke-width=\"0.8\" stroke-dasharray=\"1.5 3\"/></svg>"
+ },
+ "base_size": "M (UK/US 34C, EU 75C)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Recycled nylon/elastane swim tricot, matte",
+   "composition": "78-82% recycled polyamide, 18-22% elastane (chlorine-resistant grade)",
+   "weight": "180-200 gsm",
+   "width_cm": 145,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    16,
+    32
+   ],
+   "alternatives": [
+    "PBT/polyester swim fabric (more chlorine-resistant, less soft)",
+    "Textured crinkle or rib swim jersey of the same weight"
+   ],
+   "notes": "Cups, gore, band, straps cut from one 0.35 m piece including 12% waste and a matching panel for the cup covers. Greatest stretch runs around the body on the band, across the cup on the cups."
+  },
+  {
+   "role": "lining",
+   "name": "Recycled nylon/elastane swim lining",
+   "composition": "~85% recycled polyamide, 15% elastane",
+   "weight": "~120 gsm",
+   "width_cm": 150,
+   "consumption": 0.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ],
+   "notes": "Lines cups and band; colour matched or skin tone under light shells."
+  },
+  {
+   "role": "cup stabiliser",
+   "name": "Laminated swim foam (cut-and-sew spacer)",
+   "composition": "Polyurethane foam laminated to nylon tricot, quick-dry",
+   "weight": "3 mm",
+   "width_cm": 150,
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    12,
+    24
+   ],
+   "alternatives": [
+    "Pre-moulded swim cups (if the cup size fits a stock mould)",
+    "Power mesh only, for an unpadded version"
+   ],
+   "notes": "Cut without seam allowance, butted and zig-zagged at the cup seam so no ridge shows."
+  },
+  {
+   "role": "band stabiliser",
+   "name": "Power mesh",
+   "composition": "Nylon/elastane",
+   "weight": "~150 gsm",
+   "width_cm": 150,
+   "consumption": 0.1,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    18
+   ],
+   "notes": "Backs the gore and the side wings for firmness."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Underwires",
+   "spec": "Stainless steel or coated spring steel, swim-rated (rust-resistant coating), balconette profile, sized to client's root measurement; tips capped",
+   "qty": 2,
+   "placement": "Cup lower edge",
+   "est_cost_each": [
+    0.4,
+    1.5
+   ]
+  },
+  {
+   "name": "Underwire channelling",
+   "spec": "10-11 mm brushed plush channelling, nylon, swim-rated",
+   "qty": 0.6,
+   "placement": "Cup/band seam (metres)",
+   "est_cost_each": [
+    1,
+    2.5
+   ]
+  },
+  {
+   "name": "Swim elastic",
+   "spec": "8 mm natural rubber or chlorine-resistant synthetic, cut to edge length x 0.85-0.90",
+   "qty": 1.0,
+   "placement": "Neckline and side wing edges (metres)",
+   "est_cost_each": [
+    0.4,
+    1.2
+   ]
+  },
+  {
+   "name": "Band elastic",
+   "spec": "12 mm brushed plush-back swim elastic",
+   "qty": 0.8,
+   "placement": "Inside lower edge of band (metres)",
+   "est_cost_each": [
+    0.8,
+    2
+   ]
+  },
+  {
+   "name": "Strap elastic",
+   "spec": "12 mm plush-back strap elastic or self-fabric strap over 10 mm rubber",
+   "qty": 1.0,
+   "placement": "Shoulder straps (metres)",
+   "est_cost_each": [
+    0.8,
+    2
+   ]
+  },
+  {
+   "name": "Sliders and rings",
+   "spec": "12 mm, nylon-coated metal or acetal, swim-rated",
+   "qty": 4,
+   "placement": "Back straps (2 sliders, 2 rings)",
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "name": "Back closure",
+   "spec": "Swim hook-and-eye or S-hook, 2-position, coated metal or acetal, fabric-covered",
+   "qty": 1,
+   "placement": "Centre back band",
+   "est_cost_each": [
+    0.8,
+    3
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Textured nylon (woolly) looper thread, polyester needle thread",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Printed heat-transfer care/content label inside back band",
+   "qty": 1,
+   "est_cost_each": [
+    0.2,
+    0.8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Single ply on a flat table, fabric relaxed 24 h off the roll. Foam cut net (no seam allowance) with a template; check cup pieces in pairs for symmetry."
+  },
+  {
+   "area": "Cups",
+   "spec": "Shell cup halves joined with 4-thread overlock 6 mm; foam halves butted and joined with 3-step zig-zag; lining cups joined; shell, foam and lining basted together at the edges, cup seam aligned through all layers."
+  },
+  {
+   "area": "Gore and band",
+   "spec": "Gore and band backed with power mesh. Cups set into band with 6 mm overlock; seam pressed down and enclosed by plush channelling stitched on both edges (single-needle, 2.5 mm), so the wire rides in the channel, not against the cup."
+  },
+  {
+   "area": "Underwires",
+   "spec": "Wires inserted from the side, tips capped, channel ends closed with a 1 cm bar-tack at gore and side; wire must sit 2-3 mm short of channel ends to avoid poke-through."
+  },
+  {
+   "area": "Edges",
+   "spec": "Neckline and side wing edges: swim elastic applied with 3-step zig-zag on the wrong side, turned once and coverstitched 3-needle 6.4 mm on the face. Band lower edge: plush elastic applied plush side to body, turned and zig-zagged."
+  },
+  {
+   "area": "Straps",
+   "spec": "Self-fabric strap turned over 10 mm rubber elastic, or plush strap elastic; front end bar-tacked to cup apex through all layers; back end through ring and slider, sewn back on itself with a box tack."
+  },
+  {
+   "area": "Back closure",
+   "spec": "Hook and eye sections enclosed between shell and lining of band ends, bar-tacked twice; closure must sit at centre back with band ends equal."
+  },
+  {
+   "area": "Stitching",
+   "spec": "Ballpoint/stretch needle 75/11; all seams must stretch to 1.5x without cracking; no straight lockstitch on stretch edges except the channelling."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Underband (relaxed)",
+   "how": "Fastened on middle hook, along lower edge, laid flat unstretched, full length",
+   "base": 68,
+   "tol": 1,
+   "grade": 5
+  },
+  {
+   "code": "B",
+   "name": "Wire span (cup width)",
+   "how": "Along the wire channel from gore end to side end, following the curve",
+   "base": 21,
+   "tol": 0.5,
+   "grade": 1
+  },
+  {
+   "code": "C",
+   "name": "Cup height",
+   "how": "From wire channel at cup centre, over the cup seam, to the neckline apex",
+   "base": 13.5,
+   "tol": 0.5,
+   "grade": 0.6
+  },
+  {
+   "code": "D",
+   "name": "Gore height",
+   "how": "Centre front, lower edge of band to top of gore",
+   "base": 5,
+   "tol": 0.3,
+   "grade": 0.2
+  },
+  {
+   "code": "E",
+   "name": "Band height",
+   "how": "At side seam, lower edge to top edge",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Strap length",
+   "how": "Cup apex to back ring, slider at middle setting",
+   "base": 40,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "G",
+   "name": "Strap width",
+   "how": "Across strap",
+   "base": 1.2,
+   "tol": 0.1,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "cup",
+   "label": "Cup size (within band size)",
+   "default": "c",
+   "choices": [
+    {
+     "id": "b",
+     "label": "B cup",
+     "instructions": "Use next-smaller wire; reduce cup height and span.",
+     "pom_delta": {
+      "B": -1,
+      "C": -0.8
+     },
+     "material_delta": -0.02
+    },
+    {
+     "id": "c",
+     "label": "C cup (base)"
+    },
+    {
+     "id": "d",
+     "label": "D cup",
+     "instructions": "Next-larger wire; add 0.8 cm cup height, raise gore 0.3 cm.",
+     "pom_delta": {
+      "B": 1,
+      "C": 0.8,
+      "D": 0.3
+     },
+     "material_delta": 0.02,
+     "labour_delta_minutes": 5
+    },
+    {
+     "id": "dd_plus",
+     "label": "DD to F cup",
+     "instructions": "Three-piece cup (vertical side-support panel lined with power mesh), wider band (4 cm) and 1.8 cm straps for support; next 2 wire sizes up.",
+     "pom_delta": {
+      "B": 2,
+      "C": 1.8,
+      "D": 0.6,
+      "E": 1,
+      "G": 0.6
+     },
+     "material_delta": 0.06,
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "padding",
+   "label": "Cup build",
+   "default": "foam",
+   "choices": [
+    {
+     "id": "foam",
+     "label": "Thin laminated foam (base)"
+    },
+    {
+     "id": "unpadded",
+     "label": "Unpadded, power-mesh lined",
+     "instructions": "Replace foam with power mesh cut on the same template; cup seam stitched normally.",
+     "labour_delta_minutes": -5
+    },
+    {
+     "id": "moulded",
+     "label": "Pre-moulded swim cup",
+     "instructions": "Use a stock moulded swim cup matched to wire size; shell cut as a single-piece cup over it, no cup seam.",
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      3,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "straps",
+   "label": "Strap style",
+   "default": "convertible",
+   "choices": [
+    {
+     "id": "convertible",
+     "label": "Adjustable, converts to halter (base)"
+    },
+    {
+     "id": "fixed",
+     "label": "Fixed straps, no hardware at back",
+     "instructions": "Cut straps to client's measured length; sew into band at back with box tack.",
+     "labour_delta_minutes": -5
+    },
+    {
+     "id": "strapless",
+     "label": "Strapless bandeau-balconette",
+     "instructions": "Omit straps; add silicone gripper tape inside top of band and cup edges, side boning (6 mm spiral or plastic, enclosed) at side seams.",
+     "pom_delta": {
+      "E": 1
+     },
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "coated",
+   "choices": [
+    {
+     "id": "coated",
+     "label": "Fabric-colour coated (base)"
+    },
+    {
+     "id": "gold",
+     "label": "Gold-tone PVD stainless",
+     "instructions": "Swap sliders, rings and hook for PVD-coated stainless; check salt-spray rating from supplier.",
+     "cost_delta": [
+      6,
+      15
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Ink navy",
+  "Terracotta",
+  "Olive",
+  "Ivory (lined in nude)"
+ ],
+ "mtm_measurements": [
+  "Underbust (snug, exhaled)",
+  "Full bust (standing, in a non-padded bra)",
+  "Wire root width (traced or measured under each breast)",
+  "Bust point to bust point",
+  "Shoulder to bust point",
+  "Shoulder over to back band level (for strap length)",
+  "Preferred bra size and brand that fits well"
+ ],
+ "labour_minutes": [
+  70,
+  110
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Needs a lingerie or swim maker (overlocker, coverstitch, zig-zag, bar-tack). Wire size is the critical fitting: try 2-3 wire sizes against the client's root before cutting. Make a fit sample in cheap swim fabric and do a wet fitting."
+  },
+  "mtm_factory": {
+   "notes": "Only use a factory with a bra/underwire swim line; ask for their wire size chart and photos of channel finishing. Send traced wire root with the order."
+  },
+  "bulk_factory": {
+   "notes": "Standard swim-factory product; band/cup grading needs a proper bra grade (cup grades separately from band). Order wires and hooks from the factory's swim-rated stock.",
+   "moq": [
+    100,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "Wires sit flat against the root, ends 2-3 mm short of channel ends, bar-tacks intact and no wire felt through the channel",
+  "Cups symmetrical: span and height within 0.3 cm left vs right",
+  "Coverstitched edges stretch to 1.5x and recover without cracked stitches",
+  "Hardware salt-water tested 24 h with no rust staining on fabric",
+  "Straps equal length within 0.5 cm at same slider setting",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Rinse in cool fresh water after each wear; hand wash cold with mild detergent; do not wring or tumble dry; dry flat in shade, cups shaped. Avoid hot tubs where possible.",
+ "labels": "Heat-transfer care/content label inside back band (composition, care, country of origin, RN/CA no. where required). No sewn label.",
+ "packaging": "Cups nested, not folded flat; in a breathable pouch with tissue.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Underwired balconette bikini is a generic swim silhouette. No logo hardware, branded rings, monogram trims or copied prints; hardware is plain stock shapes."
+ },
+ "open_questions": [
+  "Wire supplier and whether stainless or coated steel wires are available in the client's root size.",
+  "Whether to sell top and bottom (SW-003) as a matched set cut from the same fabric lot."
+ ]
+}

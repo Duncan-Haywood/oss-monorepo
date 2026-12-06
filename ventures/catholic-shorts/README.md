@@ -5,9 +5,9 @@ questions with every Scripture and Catechism reference cited and the
 strongest objection stated fairly, saints of the day told truthfully, and
 short faithful stories labelled as fiction. Written by an AI (Claude), read by
 an open-source synthetic voice (Kokoro). Scripts, cards and videos are
-**CC BY-SA 4.0**, free for anyone to repost; code is MIT.
+**CC BY-SA 4.0**, free for anyone to repost; code is FSL-1.1-MIT.
 
-**Watch:** https://marisstella.app/catholic-shorts/ (also https://duncan-haywood.github.io/oss-monorepo/catholic-shorts/, which forwards there)
+**Watch:** https://marisstella.app/catholic-shorts/ (also https://marisstella.app/catholic-shorts/, which forwards there)
 
 ## Shorts so far
 
@@ -33,6 +33,9 @@ honesty rules, tone, the steps, and a "next up" list. In short:
   `cards/<slug>.svg` (1080x1920) and `sitemap.xml`; `--check` fails on a stale
   file or a short that breaks the rules (length, sources, Catechism paragraph
   range, fiction label).
+- `make_captions.py [slug]`: writes `captions/<slug>.vtt` (WebVTT) for each video; the
+  speech window is measured from the MP4 with ffmpeg `silencedetect` and cue times are each
+  sentence's share of it, so they are close, not frame exact. `generate.mjs` adds the `<track>`.
 - `make_video.py <slug>`: renders `video/<slug>.mp4` offline (Kokoro voice via
   `platform/audio/narrate.py`, frames via Playwright, joined by ffmpeg) and
   records it in `video/manifest.json`. $0 per viewer, no API.

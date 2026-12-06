@@ -4,7 +4,7 @@ After using this, you know the price that pays you the margin you need on a
 job, the walk-away price below which the job loses money, and how far labor can
 run over before it stops paying. One calculator covers every trade.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/bid-price-engine/
+**Live tool:** https://marisstella.app/bid-price-engine/
 
 Free, no account, runs in your browser. Nothing is uploaded; a share link keeps the inputs in the address after `#`.
 
@@ -27,4 +27,4 @@ You do not need the author's site. Fork the repository and run your own:
 - **Render:** deploy from your fork with `render.yaml` (static site, no paid plan needed).
 - Nothing runs on the author's accounts, and nothing you type reaches a server. The Docker image has not been built in the session that added these files, so build it once and open the page before relying on it. Tests: `node --test deploy.test.mjs`.
 
-Defaults are planning starting points, not benchmarks. Not legal, tax or financial advice; no warranty. MIT licensed. Next after [Estimate Maker](../estimate-maker/) (turn the number into a document) and [Bid Win-Rate Optimizer](../bid-win-rate-optimizer/) (what price wins).
+Defaults are planning starting points, not benchmarks. Not legal, tax or financial advice; no warranty. FSL-1.1-MIT licensed. Next after [Estimate Maker](../estimate-maker/) (turn the number into a document) and [Bid Win-Rate Optimizer](../bid-win-rate-optimizer/) (what price wins).

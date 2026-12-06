@@ -4,7 +4,7 @@ A browser worksheet for Part 107 pilots quoting aerial mapping and
 photogrammetry survey work. Static ES modules, no build step, no dependencies,
 no network requests.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/drone-mapping-job-calculator/
+**Live tool:** https://marisstella.app/drone-mapping-job-calculator/
 
 - **[`index.html`](index.html)** — the calculator.
 - **[`how-much-to-charge-for-drone-mapping.html`](how-much-to-charge-for-drone-mapping.html)** —
@@ -109,6 +109,6 @@ browsers sending Do Not Track or Global Privacy Control.
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE). Free and open source;
+FSL-1.1-MIT — see [`LICENSE`](LICENSE). Free to use and source available;
 [sponsorship](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.

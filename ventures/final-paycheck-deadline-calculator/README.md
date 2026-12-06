@@ -4,7 +4,7 @@ A free browser calculator for the legal deadline on a departing employee's
 final paycheck, by US state and separation type. Entirely client-side;
 nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/final-paycheck-deadline-calculator/
+**Live tool:** https://marisstella.app/final-paycheck-deadline-calculator/
 
 After using this, you can now **see the actual calendar date a final
 paycheck is legally due, for the state and separation type that applies**
@@ -38,7 +38,9 @@ Wage Act guidance, and others), cross-checked against each other:
 - **Whether accrued vacation/PTO must be paid out is a separate legal
   question from the deadline, and it does not track the same states.**
   California, Colorado, Massachusetts, Montana, and Illinois treat it as
-  earned wages that cannot be forfeited. Every other state modeled here
+  earned wages (California and Colorado also bar use-it-or-lose-it
+  forfeiture; Massachusetts and Illinois allow expiry under a written
+  policy given with notice). Every other state modeled here
   leaves it entirely to the employer's written policy or the employment
   contract.
 
@@ -65,9 +67,13 @@ All in [`calc.mjs`](calc.mjs), as pure functions with no dependencies:
   choose the state; the tool does not infer it.
 - No city or county ordinances, which can be stricter than state law.
 - No commissions, bonuses, or expense reimbursement timing rules.
-- Eleven states only (California, Colorado, Massachusetts, Montana,
-  Illinois, Minnesota, Arizona, Texas, New York, Washington, Nevada); every
-  other state uses a general next-payday default.
+- Twenty-one jurisdictions only (California, Colorado, Massachusetts,
+  Montana, Illinois, Minnesota, Arizona, Texas, New York, Washington,
+  Nevada, Oregon, Connecticut, Hawaii, DC, Utah, Vermont, New Hampshire,
+  Nebraska, Louisiana, North Dakota); every other state gets a next-payday
+  fallback flagged as not modelled. Alaska, Missouri, New Mexico and Idaho
+  are known to be stricter on a discharge.
+- Business days skip weekends but not state holidays.
 - Point-in-time figures; a state's statute can change.
 
 ## Disclaimers
@@ -100,3 +106,16 @@ node --test
 `stage: prototype` in [`VENTURE.yaml`](VENTURE.yaml). The calculator and its
 test suite are done; no external user contact has happened yet — see
 `kill_criteria` in `VENTURE.yaml`.
+
+## Known gaps
+
+From the [2026-11-30 quality audit](../../portfolio/quality/audits/2026-11-30-final-paycheck-deadline-calculator.json):
+
+- Twenty-one jurisdictions are modelled. The seven stricter states the
+  audit named (OR, CT, HI, DC, UT, VT, NH) and the three vacation-payout
+  states (NE, LA, ND) were encoded on 2026-12-02. Other states still get
+  the next-payday fallback with a high-severity warning; Alaska, Missouri,
+  New Mexico and Idaho are stricter and are the next to encode.
+- Waiting-time penalties are named for California only (Lab. Code § 203).
+- A next payday before the separation date is accepted; an invalid date is
+  reported as missing; working days skip weekends but not holidays.

@@ -3,7 +3,7 @@
 A free browser tool: **list your foreign accounts with their highest and year-end balances and see whether the
 FBAR (FinCEN 114) and the Form 8938 are required, and why.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/fbar-8938-checker/
+**Live tool:** https://marisstella.app/fbar-8938-checker/
 
 After using this, you can **know which of the two filings you owe before the April 15 / October 15 deadline**,
 instead of reading two sets of instructions that use different thresholds and different tests.
@@ -40,5 +40,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
