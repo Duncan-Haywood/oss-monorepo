@@ -17,6 +17,18 @@ const ESCAPED_LEGAL = "Maris &amp; Stella &lt;Labs&gt;";
 const UNSAFE_ADDRESS = `123 Main St & <Apt> 4`;
 const ESCAPED_ADDRESS = "123 Main St &amp; &lt;Apt&gt; 4";
 
+// Live commercial sends refuse without NEXT_PUBLIC_COMPANY_ADDRESS (CAN-SPAM
+// fail-closed). Give every case a real-looking address by default; the
+// postal-address describe below unsets it on purpose.
+const ORIGINAL_COMPANY_ADDRESS = process.env.NEXT_PUBLIC_COMPANY_ADDRESS;
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_COMPANY_ADDRESS = "1 Test Way, Denver, CO 80202";
+});
+afterEach(() => {
+  if (ORIGINAL_COMPANY_ADDRESS === undefined) delete process.env.NEXT_PUBLIC_COMPANY_ADDRESS;
+  else process.env.NEXT_PUBLIC_COMPANY_ADDRESS = ORIGINAL_COMPANY_ADDRESS;
+});
+
 function sampleHandoff(overrides: Partial<DeployHandoff> = {}): DeployHandoff {
   return {
     id: "deploy_demo-cafe_1",
@@ -1630,5 +1642,73 @@ describe("resend.ts — outreach checkout links carry acquisition-source attribu
     const { sendCommerceAbandonedRecovery } = await import("./resend");
     await sendCommerceAbandonedRecovery("shopper@example.com", "Demo Cafe", "demo-cafe", "Latte");
     expect(sentHtml).not.toContain("source=outreach-email");
+  });
+});
+
+describe("resend.ts — CAN-SPAM postal address fails closed (quality audit 2026-12-01 defect 2)", () => {
+  const originalKey = process.env.RESEND_API_KEY;
+  const fetchMock = vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ id: "email_1" }),
+    text: async () => "",
+  }));
+
+  beforeEach(() => {
+    process.env.RESEND_API_KEY = "re_live_not_a_placeholder";
+    delete process.env.NEXT_PUBLIC_COMPANY_ADDRESS;
+    fetchMock.mockClear();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    if (originalKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = originalKey;
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("refuses a live outreach send while the address is the placeholder", async () => {
+    const { sendOutreachEmail } = await import("./resend");
+    const result = await sendOutreachEmail("owner@shop.test", "Shop", "shop");
+    expect(result.success).toBe(false);
+    expect(result).toMatchObject({ reason: "postal_address_unset" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("treats a whitespace-only address as unset", async () => {
+    process.env.NEXT_PUBLIC_COMPANY_ADDRESS = "   ";
+    const { sendEmail } = await import("./resend");
+    const result = await sendEmail({ to: "a@b.test", subject: "Hi", html: "<p>x</p>" });
+    expect(result.success).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("treats a bracketed stub address as unset, like the dashboard banner", async () => {
+    process.env.NEXT_PUBLIC_COMPANY_ADDRESS = "[Registered business address — Colorado, USA]";
+    const { sendEmail } = await import("./resend");
+    const result = await sendEmail({ to: "a@b.test", subject: "Hi", html: "<p>x</p>" });
+    expect(result.success).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("still sends transactional mail (skipSuppression) without the address", async () => {
+    const { sendEmail } = await import("./resend");
+    const result = await sendEmail({
+      to: "client@shop.test",
+      subject: "Receipt",
+      html: "<p>paid</p>",
+      skipSuppression: true,
+    });
+    expect(result.success).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends outreach once the address is set", async () => {
+    process.env.NEXT_PUBLIC_COMPANY_ADDRESS = "1 Test Way, Denver, CO 80202";
+    const { sendOutreachEmail } = await import("./resend");
+    const result = await sendOutreachEmail("owner@shop.test", "Shop", "shop");
+    expect(result.success).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
