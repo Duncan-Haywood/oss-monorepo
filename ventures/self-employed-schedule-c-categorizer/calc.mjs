@@ -14,8 +14,12 @@ export const DEFAULT_EQUIPMENT_LIMIT = 2500;
 export const DEFAULT_BUSINESS = "All income";
 export const MEALS_DEDUCTIBLE_SHARE = 0.5;
 
-// Schedule C, Part I and Part II. `line` is the printed line number on the 2024-era
+// Schedule C, Part I and Part II. `line` is the printed line number on the 2025
 // form; check the form for the year you file.
+// Other expenses moved from line 27a to 27b on the 2025 form (Schedule C
+// instructions 2025, "What's New"); a tax year of 2024 or earlier prints 27a.
+export const otherExpensesLine = (year) => (year && Number(year) <= 2024 ? "27a" : "27b");
+
 export const CATEGORIES = {
   receipts: { label: "Gross receipts or sales", line: "1", kind: "income" },
   other_income: { label: "Other business income (interest on business account, refunds from vendors)", line: "6", kind: "income" },
@@ -36,7 +40,7 @@ export const CATEGORIES = {
   meals: { label: "Meals (50 percent deductible)", line: "24b", kind: "expense" },
   utilities: { label: "Utilities (phone, internet)", line: "25", kind: "expense" },
   wages: { label: "Wages (employees)", line: "26", kind: "expense" },
-  other: { label: "Other expenses (software, subscriptions, education, bank fees)", line: "27a", kind: "expense" },
+  other: { label: "Other expenses (software, subscriptions, education, bank fees)", line: "27b", kind: "expense" },
   equipment: { label: "Equipment or a large purchase (depreciate or elect to expense)", line: null, kind: "excluded" },
   estimated_tax: { label: "Your own estimated income or self-employment tax payments", line: null, kind: "excluded" },
   schedule_1: { label: "Health insurance or retirement contribution (Schedule 1, not Schedule C)", line: null, kind: "excluded" },
@@ -48,6 +52,7 @@ export const CATEGORIES = {
 
 const LABEL_TO_KEY = Object.fromEntries(Object.entries(CATEGORIES).flatMap(([k, v]) => [[k, k], [v.label.toLowerCase(), k], ...(v.line && v.kind === "expense" ? [[`line ${v.line}`, k]] : [])]));
 Object.assign(LABEL_TO_KEY, {
+  "line 27a": "other",
   "receipts": "receipts", "income": "receipts", "sales": "receipts", "revenue": "receipts", "gross receipts": "receipts",
   "car": "car_truck", "truck": "car_truck", "vehicle": "car_truck", "mileage": "car_truck",
   "fees": "fees", "commissions": "fees", "processing fees": "fees",
@@ -296,6 +301,9 @@ export function analyze(txns, opts = {}) {
   if (!Number.isFinite(equipmentLimit) || equipmentLimit < 0) return { invalid: "The equipment limit must be zero or more." };
   const inYear = Number.isFinite(year) ? txns.filter((t) => t.date.startsWith(String(year))) : txns.slice();
   const outOfYear = txns.length - inYear.length;
+  // The form year: the tax year asked for, else the latest year in the file.
+  const formYear = Number.isFinite(year) ? year : Math.max(...inYear.map((t) => Number(t.date.slice(0, 4))));
+  const lineOf = (k) => (CATEGORIES[k].line === "27b" ? otherExpensesLine(formYear) : CATEGORIES[k].line);
   if (!inYear.length) return { invalid: `No transactions dated ${year}.` };
 
   const rows = inYear.map((t) => {
@@ -348,7 +356,7 @@ export function analyze(txns, opts = {}) {
     const income = t.receipts + t.other_income;
     const lines = keys.filter((k) => CATEGORIES[k].kind === "expense").map((k) => {
       const spent = -t[k];
-      return { key: k, label: CATEGORIES[k].label, line: CATEGORIES[k].line, spent: r2(spent), amount: r2(k === "meals" ? spent * MEALS_DEDUCTIBLE_SHARE : spent) };
+      return { key: k, label: CATEGORIES[k].label, line: lineOf(k), spent: r2(spent), amount: r2(k === "meals" ? spent * MEALS_DEDUCTIBLE_SHARE : spent) };
     });
     const expenses = lines.reduce((s, l) => s + l.amount, 0);
     return {
@@ -400,9 +408,9 @@ export function analyze(txns, opts = {}) {
   if (bizList.length === 1 && bizList[0] === defaultBusiness && businesses.length) findings.push({ severity: "info", title: "Everything is under one business", detail: "Each Schedule C covers one business. If you run more than one, add a business column or “keyword => business name” rules." });
   if (outOfYear) findings.push({ severity: "info", title: `${outOfYear} transaction(s) outside ${year} were left out`, detail: "Change or clear the tax year to include them." });
 
-  const categoryTotals = keys.map((k) => ({ key: k, label: CATEGORIES[k].label, line: CATEGORIES[k].line, kind: CATEGORIES[k].kind, count: rows.filter((r) => r.key === k).length, amount: r2(rows.filter((r) => r.key === k).reduce((s, r) => s + r.amount, 0)) })).filter((c) => c.count);
+  const categoryTotals = keys.map((k) => ({ key: k, label: CATEGORIES[k].label, line: lineOf(k), kind: CATEGORIES[k].kind, count: rows.filter((r) => r.key === k).length, amount: r2(rows.filter((r) => r.key === k).reduce((s, r) => s + r.amount, 0)) })).filter((c) => c.count);
 
-  return { rows, businesses, totals, findings, uncategorised, bigItems, personalish, categoryTotals, equipmentLimit };
+  return { otherLine: otherExpensesLine(formYear), rows, businesses, totals, findings, uncategorised, bigItems, personalish, categoryTotals, equipmentLimit };
 }
 
 const csvCell = (v) => { const s = String(v ?? ""); return /[",\n\r]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -410,7 +418,7 @@ const guard = (v) => (/^[=+\-@\t\r]/.test(String(v)) && !/^-?\d+(\.\d+)?$/.test(
 
 export function reportCsv(a) {
   const out = [["Date", "Description", "Amount", "Business", "Category", "Schedule C line", "Decided by", "Flags"]];
-  for (const r of a.rows) out.push([r.date, guard(r.desc), r.amount.toFixed(2), r.business, CATEGORIES[r.key].label, CATEGORIES[r.key].line ?? "", r.source, r.flags.join("; ")]);
+  for (const r of a.rows) out.push([r.date, guard(r.desc), r.amount.toFixed(2), r.business, CATEGORIES[r.key].label, (CATEGORIES[r.key].line === "27b" ? a.otherLine ?? "27b" : CATEGORIES[r.key].line ?? ""), r.source, r.flags.join("; ")]);
   return out.map((row) => row.map(csvCell).join(",")).join("\n") + "\n";
 }
 

@@ -3,10 +3,11 @@
 // the owner, the county, the total value and the amount unpaid from the sent pay apps, the first and
 // last days furnished, and the Notice to Owner and copies recorded in the log are filled in; the
 // legal description and the notary's county are typed. Printing saves nothing. Crew plan and up,
-// like the notices.
+// like the notices. Once recorded, the day, the clerk's book and page and the day served on the
+// owner are saved here (§ 713.08(4)(c)'s 15 days), and the cash page reminds until it is served.
 import type { FlClaimOfLienDto } from "@shared/api/types";
 import { formatCents } from "@shared/money";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api, downloadPost } from "../lib/api";
 import { ErrorText } from "./error";
@@ -58,6 +59,7 @@ export function FlClaimOfLienDraft(props: { base: string; savedKey: string }) {
   const n = o.notice;
   return (
     <div className="grid gap-2 rounded border border-slate-200 p-2">
+      <FlLienRecorded base={base} recorded={o.recorded} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
           Claim of lien · {n.citation}
@@ -133,6 +135,100 @@ export function FlClaimOfLienDraft(props: { base: string; savedKey: string }) {
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+/** The claim as the clerk recorded it and the day it was served on the owner (§ 713.08(4)(c)). */
+function FlLienRecorded(props: { base: string; recorded: FlClaimOfLienDto["recorded"] }) {
+  const { base, recorded } = props;
+  const qc = useQueryClient();
+  const [recordedOn, setRecordedOn] = useState(recorded?.recordedOn ?? "");
+  const [recording, setRecording] = useState(recorded?.recording ?? "");
+  const [servedOn, setServedOn] = useState(recorded?.servedOn ?? "");
+  useEffect(() => {
+    setRecordedOn(recorded?.recordedOn ?? "");
+    setRecording(recorded?.recording ?? "");
+    setServedOn(recorded?.servedOn ?? "");
+  }, [recorded?.recordedOn, recorded?.recording, recorded?.servedOn]);
+  const save = useMutation({
+    mutationFn: (body: {
+      recordedOn: string | null;
+      recording?: string;
+      servedOn?: string | null;
+    }) => api(`${base}/notices/fl/claim-of-lien/recorded`, { method: "PUT", body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["notices"] }),
+  });
+  const status = !recorded
+    ? "Not recorded yet. Once the clerk records it, save the day here."
+    : recorded.servedOn
+      ? `Recorded ${recorded.recordedOn}${recorded.recording ? ` (${recorded.recording})` : ""}, served on the owner ${recorded.servedOn}.`
+      : `Recorded ${recorded.recordedOn}${recorded.recording ? ` (${recorded.recording})` : ""}. Serve it on the owner by ${recorded.serveBy} (15 days after recording, § 713.08(4)(c)); the cash page reminds you until the day served is saved.`;
+  return (
+    <div className="grid gap-2">
+      <p className="text-slate-600" data-testid="fl-lien-recorded-status">
+        {status}
+      </p>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <div>
+          <label htmlFor="fl-lien-recorded-on" className="text-slate-600">
+            Day recorded by the clerk
+          </label>
+          <input
+            id="fl-lien-recorded-on"
+            className="input"
+            type="date"
+            value={recordedOn}
+            onChange={(e) => setRecordedOn(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="fl-lien-recording" className="text-slate-600">
+            Book and page or instrument number
+          </label>
+          <input
+            id="fl-lien-recording"
+            className="input"
+            maxLength={120}
+            value={recording}
+            placeholder="OR Book 1234, Page 567"
+            onChange={(e) => setRecording(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="fl-lien-served-on" className="text-slate-600">
+            Day served on the owner
+          </label>
+          <input
+            id="fl-lien-served-on"
+            className="input"
+            type="date"
+            value={servedOn}
+            onChange={(e) => setServedOn(e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="btn w-auto"
+          disabled={save.isPending || !recordedOn}
+          onClick={() => save.mutate({ recordedOn, recording, servedOn: servedOn || null })}
+        >
+          Save the recording
+        </button>
+        {recorded && (
+          <button
+            type="button"
+            className="btn w-auto"
+            disabled={save.isPending}
+            onClick={() => save.mutate({ recordedOn: null })}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      {save.error && <ErrorText error={save.error} />}
     </div>
   );
 }

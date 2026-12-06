@@ -1017,6 +1017,8 @@ const state = {
   legal: null,
   /** whether this server sends sign-in links (GET /v1/signin/options) */
   emailOn: false,
+  /** whether this server emails upload links to clients (UPLOAD_LINK_EMAIL, off by default) */
+  uploadEmailOn: false,
   /** @type {{ kind: "signin" | "verify", token: string } | null} a link opened from an email */
   link: takeLink(),
 };
@@ -1332,6 +1334,7 @@ async function loadOptions() {
   try {
     const o = await api("GET", "/v1/signin/options", undefined, { auth: false });
     state.emailOn = o?.email === true;
+    state.uploadEmailOn = o?.uploadEmail === true;
   } catch {
     /* an older server: API-key sign-in only */
   }
@@ -2231,7 +2234,7 @@ async function clientView() {
 
 // ---------- Client upload links (pro/README.md, "Client upload links") ----------
 
-/** The upload-link card's texts. The Polish and Dutch are the agent's, not yet read by a native speaker. */
+/** The upload-link card's texts. The Polish and Dutch, and every language's email lines (emailTo to needEmail), are the agent's, not yet read by a native speaker. */
 const UT = {
   en: {
     h: "Upload link for this client",
@@ -2248,6 +2251,13 @@ const UT = {
     copied: "Copied.",
     shownOnce: "Copy the link now: it is shown only once. Anyone with it can send files to this client's history until it expires or you stop it.",
     fromUpload: "sent by the client",
+    emailTo: "Client's email",
+    emailLang: "Language",
+    send: "Create and email",
+    sendReplace: "Replace and email",
+    sent: "Emailed to {to}. The link is below as well.",
+    notSent: "The email could not be sent. Copy the link below and send it yourself.",
+    needEmail: "To email the link from here, first confirm a sign-in email for your firm (below): the message names it as the address your client can write to.",
   },
   de: {
     h: "Upload-Link für diesen Mandanten",
@@ -2264,6 +2274,13 @@ const UT = {
     copied: "Kopiert.",
     shownOnce: "Kopieren Sie den Link jetzt: Er wird nur einmal angezeigt. Wer ihn hat, kann Dateien in den Verlauf dieses Mandanten senden, bis er abläuft oder Sie ihn sperren.",
     fromUpload: "vom Mandanten gesendet",
+    emailTo: "E-Mail des Mandanten",
+    emailLang: "Sprache",
+    send: "Erstellen und per E-Mail senden",
+    sendReplace: "Ersetzen und per E-Mail senden",
+    sent: "An {to} gesendet. Der Link steht auch unten.",
+    notSent: "Die E-Mail konnte nicht gesendet werden. Kopieren Sie den Link unten und senden Sie ihn selbst.",
+    needEmail: "Um den Link von hier zu senden, bestätigen Sie zuerst eine Anmelde-E-Mail für Ihre Kanzlei (unten): Die Nachricht nennt sie als Adresse, an die Ihr Mandant schreiben kann.",
   },
   fr: {
     h: "Lien de dépôt pour ce client",
@@ -2280,6 +2297,13 @@ const UT = {
     copied: "Copié.",
     shownOnce: "Copiez le lien maintenant : il n'est affiché qu'une fois. Toute personne qui l'a peut envoyer des fichiers dans l'historique de ce client jusqu'à son expiration ou sa désactivation.",
     fromUpload: "envoyé par le client",
+    emailTo: "E-mail du client",
+    emailLang: "Langue",
+    send: "Créer et envoyer par e-mail",
+    sendReplace: "Remplacer et envoyer par e-mail",
+    sent: "Envoyé à {to}. Le lien figure aussi ci-dessous.",
+    notSent: "L'e-mail n'a pas pu être envoyé. Copiez le lien ci-dessous et envoyez-le vous-même.",
+    needEmail: "Pour envoyer le lien d'ici, confirmez d'abord un e-mail de connexion pour votre cabinet (ci-dessous) : le message l'indique comme l'adresse à laquelle votre client peut écrire.",
   },
   pl: {
     h: "Link do przesyłania dla tego klienta",
@@ -2296,6 +2320,13 @@ const UT = {
     copied: "Skopiowano.",
     shownOnce: "Skopiuj link teraz: jest pokazywany tylko raz. Każdy, kto go ma, może przesyłać pliki do historii tego klienta, dopóki link nie wygaśnie lub go nie wyłączysz.",
     fromUpload: "przesłane przez klienta",
+    emailTo: "E-mail klienta",
+    emailLang: "Język",
+    send: "Utwórz i wyślij e-mailem",
+    sendReplace: "Zastąp i wyślij e-mailem",
+    sent: "Wysłano do {to}. Link jest też poniżej.",
+    notSent: "Nie udało się wysłać e-maila. Skopiuj link poniżej i wyślij go sam.",
+    needEmail: "Aby wysłać link stąd, najpierw potwierdź e-mail do logowania dla swojego biura (poniżej): wiadomość podaje go jako adres, na który klient może pisać.",
   },
   nl: {
     h: "Uploadlink voor deze klant",
@@ -2312,6 +2343,13 @@ const UT = {
     copied: "Gekopieerd.",
     shownOnce: "Kopieer de link nu: hij wordt maar één keer getoond. Iedereen die hem heeft, kan bestanden naar de geschiedenis van deze klant sturen tot hij verloopt of u hem stopt.",
     fromUpload: "verstuurd door de klant",
+    emailTo: "E-mailadres van de klant",
+    emailLang: "Taal",
+    send: "Maken en e-mailen",
+    sendReplace: "Vervangen en e-mailen",
+    sent: "Verstuurd naar {to}. De link staat ook hieronder.",
+    notSent: "De e-mail kon niet worden verstuurd. Kopieer de link hieronder en stuur hem zelf.",
+    needEmail: "Om de link van hieruit te e-mailen, bevestigt u eerst een aanmeldadres voor uw kantoor (hieronder): het bericht noemt dat als het adres waarnaar uw klant kan schrijven.",
   },
 };
 /** @param {keyof typeof UT.en} k @param {Record<string, string>} [vars] */
@@ -2325,13 +2363,24 @@ function uploadLinkCard(c) {
   const msg = h("div");
   const day = (/** @type {string} */ iso) => new Date(iso).toLocaleDateString(state.lang);
 
-  /** @param {any} link @param {{ url?: string | null, path?: string } | null} fresh */
+  const canEmail = state.uploadEmailOn && Boolean(state.account?.account?.email);
+  const emailIn = /** @type {HTMLInputElement} */ (h("input", { type: "email", maxlength: "254", autocomplete: "off", id: `ulemail-${c.id}` }));
+  /** The email's language: the client's country first, else the workspace's. */
+  const byCountry = /** @type {Record<string, string>} */ ({ DE: "de", AT: "de", CH: "de", LU: "fr", FR: "fr", BE: "fr", NL: "nl", PL: "pl" });
+  const langIn = /** @type {HTMLSelectElement} */ (
+    h("select", { id: `ullang-${c.id}` }, ...["de", "fr", "nl", "pl", "en"].map((l) => h("option", { value: l }, l.toUpperCase())))
+  );
+  langIn.value = byCountry[String(c.country ?? "").toUpperCase()] ?? (["de", "fr", "nl", "pl"].includes(state.lang) ? state.lang : "en");
+
+  /** @param {any} link @param {{ url?: string | null, path?: string, emailed?: boolean, emailedTo?: string } | null} fresh */
   function paint(link, fresh) {
     const live = link && new Date(link.expiresAt).getTime() > Date.now();
     const lines = [
       h("p", {}, !link ? ut("none") : live ? ut("active", { date: day(link.expiresAt) }) : ut("expired", { date: day(link.expiresAt) })),
       link?.lastUsedAt ? h("p", { class: "small" }, ut("lastUsed", { date: day(link.lastUsedAt) })) : null,
     ];
+    if (fresh?.emailed === true) lines.push(h("p", { role: "status" }, ut("sent", { to: fresh.emailedTo ?? "" })));
+    if (fresh?.emailed === false) lines.push(h("p", { class: "warn", role: "status" }, ut("notSent")));
     if (fresh) {
       const full = fresh.url ?? `${location.origin}${fresh.path}`;
       const copyMsg = h("span", { class: "small", "aria-live": "polite" });
@@ -2366,15 +2415,35 @@ function uploadLinkCard(c) {
       h("button", { type: "button", class: link ? "secondary" : "", onclick: () => act("POST") }, link ? ut("replace") : ut("create")),
       link ? h("button", { type: "button", class: "secondary", onclick: () => act("DELETE") }, ut("revoke")) : null,
     );
-    body.replaceChildren(...lines.filter(Boolean), buttons, link ? h("p", { class: "small" }, ut("replaceNote")) : "");
+    // Emailing the link (POST with `email`): only when this server sends mail; the firm's own
+    // confirmed address is the contact the message names, so without one the card says how.
+    const mail = !state.uploadEmailOn
+      ? null
+      : canEmail
+        ? h(
+            "form",
+            {
+              class: "row",
+              onsubmit: (/** @type {SubmitEvent} */ e) => {
+                e.preventDefault();
+                if (emailIn.value.trim()) act("POST", { email: emailIn.value.trim(), lang: langIn.value });
+              },
+            },
+            h("label", { for: emailIn.id }, ut("emailTo"), emailIn),
+            h("label", { for: langIn.id }, ut("emailLang"), langIn),
+            h("button", { type: "submit", class: "secondary" }, link ? ut("sendReplace") : ut("send")),
+          )
+        : h("p", { class: "small" }, ut("needEmail"));
+    body.replaceChildren(...lines.filter(Boolean), buttons, mail ?? "", link ? h("p", { class: "small" }, ut("replaceNote")) : "");
   }
 
-  /** @param {"POST" | "DELETE"} method */
-  async function act(method) {
+  /** @param {"POST" | "DELETE"} method @param {{ email?: string, lang?: string }} [extra] */
+  async function act(method, extra = {}) {
     msg.replaceChildren();
     try {
       if (method === "POST") {
-        const r = await api("POST", base, {});
+        const r = await api("POST", base, extra);
+        if (r.emailed) emailIn.value = "";
         paint(r.link, r);
       } else {
         await api("DELETE", base);

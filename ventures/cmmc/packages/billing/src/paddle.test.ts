@@ -187,6 +187,21 @@ describe("PaddleBillingProvider.parseWebhook", () => {
     }
   });
 
+  it("fails closed on a non-number tolerance or clock instead of accepting any old event", async () => {
+    // Red team 2026-12-06: `x > NaN` is false, so toleranceSeconds: NaN (e.g. Number() of an unset
+    // env var) or an Invalid-Date clock accepted a captured event replayed a year later.
+    const body = "{}";
+    const yearAgo = Math.floor(NOW / 1000) - 365 * 24 * 3600;
+    const header = await signPaddleWebhook(body, SECRET, yearAgo);
+    for (const opts of [
+      { nowMs: NOW, toleranceSeconds: Number.NaN },
+      { nowMs: NOW, toleranceSeconds: Number.POSITIVE_INFINITY },
+      { nowMs: Number.NaN },
+    ]) {
+      await assert.rejects(verifyPaddleSignature(header, body, SECRET, opts), /Stale/);
+    }
+  });
+
   it("ignores a crafted custom_data.orgId and reads subscription_id on transaction events", () => {
     const crafted = provider().normalize({
       event_id: "evt_02",

@@ -1,0 +1,455 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVPhNJj6tGyL3i9m2Bo",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T22:55:35Z",
+  "ended": "2026-12-05T22:56:09Z",
+  "wall_minutes": 6.34,
+  "tokens_in": 3908474,
+  "tokens_out": 20948,
+  "cost_usd": 1.8215,
+  "tool_calls": 48,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21699",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "land_pr.py checks --wait 1800 returned exit 3 with 11 checks still pending after 30 min (runner starvation); ran run_workflow_locally.py --for-changes instead, which surfaced the red payapps worker tests"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/check_code_point_range.py",
+      "issue": "Its docstring says it guards ventures/ and platform/, but it only globbed .js/.mjs, so every paid product (TypeScript) was outside it; fixed in this PR."
+    },
+    {
+      "file": "platform/ci/test_check_code_point_range.py",
+      "issue": "`python3 -m unittest platform/ci/test_...py` from the repo root fails with \"module 'platform' has no attribute 'ci'\" (stdlib `platform` shadows the dir); run it from platform/ci."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: a red-team fix to a PDF parser and a CI lint has nothing for customers, and CLAUDE.md asks for consolidated posts, not one per PR.",
+      "did": "Wrote the details in the PR body and this record instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: check_code_point_range.py now scans TypeScript (.ts/.tsx/.mts/.cts/.cjs, not .d.ts); on its first run over the tree it flagged main's copy of payapps pdf/fonts.ts (the defect fixed here) and nothing else. The WinAnsi/MacRoman test compares the whole high half with TextDecoder, so any future table typo fails too. CI was red because of two clock-dependent payapps worker tests that are also red on main (payapps-ci on main has failed since 2026-12-02's last green). Both are fixed here, and the full payapps suite passes locally (2384 unit + 804 worker). PR #21444 landed the same two test fixes while this PR waited on CI; main's copies were kept at merge.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/qbo-vendor.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/qbo-vendor.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 975679528,
+        "commit": "922c45198",
+        "sites": 3,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-vendor.ts",
+            "line": 36,
+            "col": 15,
+            "operator": "and-to-or",
+            "before": "return saved && saved !== tidy(booksName) ? saved : null;",
+            "after": "return saved || saved !== tidy(booksName) ? saved : null;",
+            "line_text": "  return saved && saved !== tidy(booksName) ? saved : null;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-vendor.ts",
+            "line": 36,
+            "col": 24,
+            "operator": "neq-flip",
+            "before": "return saved && saved !== tidy(booksName) ? saved : null;",
+            "after": "return saved && saved === tidy(booksName) ? saved : null;",
+            "line_text": "  return saved && saved !== tidy(booksName) ? saved : null;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-vendor.ts",
+            "line": 41,
+            "col": 19,
+            "operator": "and-to-or",
+            "before": "return l.savedAs && !l.imported ? `Imported as ${l.savedAs}, the name on your jobs` : null;",
+            "after": "return l.savedAs || !l.imported ? `Imported as ${l.savedAs}, the name on your jobs` : null;",
+            "line_text": "  return l.savedAs && !l.imported ? `Imported as ${l.savedAs}, the name on your jobs` : null;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/pdf/text.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 457390528,
+        "commit": "922c45198",
+        "sites": 223,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+            "line": 40,
+            "col": 2,
+            "operator": "const-plus-one",
+            "before": "137: \"‰\",",
+            "after": "138: \"‰\",",
+            "line_text": "  137: \"‰\",",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "WinAnsi 0x89 key moved: new test decodes 0x80-0x9F against TextDecoder('windows-1252')"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+            "line": 56,
+            "col": 2,
+            "operator": "const-plus-one",
+            "before": "156: \"œ\",",
+            "after": "157: \"œ\",",
+            "line_text": "  156: \"œ\",",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "WinAnsi 0x9C key moved: same windows-1252 table test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+            "line": 180,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i] as number);",
+            "after": "for (let i = 1; i < b.length; i++) s += String.fromCharCode(b[i] as number);",
+            "line_text": "  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i] as number);",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "latin1() dropped the ToUnicode stream's first byte: new test with a CMap starting at 'beginbfchar'"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+            "line": 187,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "for (let i = 0; i < t.length; i += 2) out.push(Number.parseInt(t.slice(i, i + 2), 16));",
+            "after": "for (let i = 1; i < t.length; i += 2) out.push(Number.parseInt(t.slice(i, i + 2), 16));",
+            "line_text": "  for (let i = 0; i < t.length; i += 2) out.push(Number.parseInt(t.slice(i, i + 2), 16));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+            "line": 194,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "for (let i = 0; i + 1 < b.length; i += 2)",
+            "after": "for (let i = 0; i + 2 < b.length; i += 2)",
+            "line_text": "  for (let i = 0; i + 1 < b.length; i += 2)",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+            "line": 217,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "const lo = m[1] ?? \"\";",
+            "after": "const lo = m[2] ?? \"\";",
+            "line_text": "      const lo = m[1] ?? \"\";",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "codespace lo read from hi: new test with mixed <00>-<7F> / <8000>-<FFFF> codespaces"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+            "line": 368,
+            "col": 65,
+            "operator": "plus-to-minus",
+            "before": "for (let k = 0; k < s.len; k++) c = c * 256 + (bytes[i + k] as number);",
+            "after": "for (let k = 0; k < s.len; k++) c = c * 256 + (bytes[i - k] as number);",
+            "line_text": "          for (let k = 0; k < s.len; k++) c = c * 256 + (bytes[i + k] as number);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+            "line": 380,
+            "col": 87,
+            "operator": "const-plus-one",
+            "before": "out.push({ text, width: widths.get(code) ?? dw, isSpace: len === 1 && code === 32 });",
+            "after": "out.push({ text, width: widths.get(code) ?? dw, isSpace: len === 1 && code === 33 });",
+            "line_text": "        out.push({ text, width: widths.get(code) ?? dw, isSpace: len === 1 && code === 32 });",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "one-byte code 32 in a composite font lost word spacing: same test applies 5 Tw and checks the width"
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/osha-ita.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/osha-ita.test.ts test/unit/osha-ita-upload.test.tsx  (in ventures/payapps/apps/payapps)",
+        "seed": 14172554,
+        "commit": "922c45198",
+        "sites": 89,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/osha-ita.ts",
+            "line": 142,
+            "col": 91,
+            "operator": "true-to-false",
+            "before": "const must = (field: ItaColumn, message: string) => out.push({ field, message, blocking: true });",
+            "after": "const must = (field: ItaColumn, message: string) => out.push({ field, message, blocking: false });",
+            "line_text": "  const must = (field: ItaColumn, message: string) => out.push({ field, message, blocking: true });",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/osha-ita.ts",
+            "line": 185,
+            "col": 15,
+            "operator": "ge-to-gt",
+            "before": "else if (avg >= 25_000)",
+            "after": "else if (avg > 25_000)",
+            "line_text": "  else if (avg >= 25_000)",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "25,000 average boundary: test 25,000 warns, 24,999 does not"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/osha-ita.ts",
+            "line": 189,
+            "col": 57,
+            "operator": "const-plus-one",
+            "before": "if (avg != null && avg > 0 && hours != null && hours > 0) {",
+            "after": "if (avg != null && avg > 0 && hours != null && hours > 1) {",
+            "line_text": "  if (avg != null && avg > 0 && hours != null && hours > 0) {",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "hours=1 skipped the per-employee checks: test hours 1, average 1 warns"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/osha-ita.ts",
+            "line": 202,
+            "col": 29,
+            "operator": "and-to-or",
+            "before": "if (avg != null && avg > 0 && caseCount(s) > 0 && avg <= caseCount(s))",
+            "after": "if (avg != null && avg > 0 || caseCount(s) > 0 && avg <= caseCount(s))",
+            "line_text": "  if (avg != null && avg > 0 && caseCount(s) > 0 && avg <= caseCount(s))",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/osha-ita.ts",
+            "line": 210,
+            "col": 21,
+            "operator": "and-to-or",
+            "before": "if (s.daysAway > 0 && s.daysAwayCases === 0)",
+            "after": "if (s.daysAway > 0 || s.daysAwayCases === 0)",
+            "line_text": "  if (s.daysAway > 0 && s.daysAwayCases === 0)",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/osha-ita.ts",
+            "line": 245,
+            "col": 40,
+            "operator": "gt-to-ge",
+            "before": "no_injuries_illnesses: caseCount(s) > 0 ? \"1\" : \"2\",",
+            "after": "no_injuries_illnesses: caseCount(s) >= 0 ? \"1\" : \"2\",",
+            "line_text": "    no_injuries_illnesses: caseCount(s) > 0 ? \"1\" : \"2\",",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/osha-ita.ts",
+            "line": 245,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "no_injuries_illnesses: caseCount(s) > 0 ? \"1\" : \"2\",",
+            "after": "no_injuries_illnesses: caseCount(s) > 1 ? \"1\" : \"2\",",
+            "line_text": "    no_injuries_illnesses: caseCount(s) > 0 ? \"1\" : \"2\",",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "single case wrote '2' (no cases): test one case says '1'"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/osha-ita.ts",
+            "line": 283,
+            "col": 14,
+            "operator": "or-to-and",
+            "before": "return line || null;",
+            "after": "return line && null;",
+            "line_text": "  return line || null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/pdf/fonts.ts",
+        "issue": "A /Differences glyph name past U+10FFFF (e.g. /u110000) made String.fromCodePoint throw a RangeError; the content-stream loop swallowed it and dropped the rest of the page, so an imported SOV PDF came back empty with chars 0 and unreadable 0 (no warning). Now such a name (or a surrogate) reads as unreadable and is counted. Class guard: platform/ci/check_code_point_range.py scanned only .js/.mjs, never the TypeScript the paid products are written in; it now scans .ts/.tsx/.mts/.cts/.cjs and flags main's copy of this file.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21699"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Red on main since about 2026-11-30: the daily-report gap preview went through GET /digest, which reads the wall clock, against report dates fixed in November, so 'last week' moved past them. It now reads previewDigest on the same pinned at('2026-11-23') clock as the send.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21444 (fixed the same way concurrently; this PR's copy was dropped in favour of main's at merge)"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "Red on main on any day whose 7th day after it is a weekend or holiday (2026-12-05): the cash action correctly gives the earlier business day ('in 6 days') but the test expected 'in 7 days'. It now takes the count from the API's own gaClock.filing.copySendBy.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21444 (fixed the same way concurrently; this PR's copy was dropped in favour of main's at merge)"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "25ac7ff7-b515-54cd-b7d3-87181a442ec1",
+    "transcripts": 1,
+    "first": "2026-12-05T22:55:35Z",
+    "last": "2026-12-05T23:01:55Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 91,
+        "output": 20948,
+        "thinking": 4964,
+        "cache_read": 3828837,
+        "cache_write_5m": 0,
+        "cache_write_1h": 79546,
+        "api_equivalent_usd": 1.8215,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 91,
+      "output": 20948,
+      "thinking": 4964,
+      "cache_read": 3828837,
+      "cache_write_5m": 0,
+      "cache_write_1h": 79546,
+      "api_equivalent_usd": 1.8215,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 48,
+    "tools": {
+      "Bash": 48
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.34,
+      "active_minutes": 6.34,
+      "model_minutes": 3.26,
+      "tool_minutes": 3.09,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior engineer: find and fix the parser defect, widen the lint, write 8 boundary tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 219.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
