@@ -49,6 +49,12 @@
       "why": "No post written: a process change to a preflight check has no customer audience; the PR body and backlog rows carry the write-up.",
       "did": "wrote no blog post",
       "result": "n/a"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "The 'test' check is red on title-length.test.mjs for ventures/jobshop-quote/.../quotedpart-alternative.html, left red on main by PR #21477 and fixed in open PR #21779; this PR touches no page.",
+      "did": "merged with --allow-red test",
+      "result": "merged; main's red is PR #21779's to clear"
     }
   ],
   "writeups": [],
