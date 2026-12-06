@@ -92,10 +92,10 @@ Maris Stella Labs LLC, Colorado, USA · hello@marisstella.app
   },
   privacy: {
     title: "Privacy Policy",
-    updatedAt: "2026-12-04",
+    updatedAt: "2026-12-06",
     markdown: `# Privacy Policy
 
-**Version 2026-12-04** · Maris Stella Labs LLC
+**Version 2026-12-06** · Maris Stella Labs LLC
 
 This policy explains what information PayApps (operated by Maris Stella Labs LLC, "we") collects, why, who processes it, and the choices you have.
 

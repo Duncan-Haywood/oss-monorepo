@@ -29,12 +29,21 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "I edited the generated src/worker/services/legal/documents.ts instead of its source docs/legal/privacy.md, so CI's sync test failed",
+      "fix": "Applied the edits to privacy.md, bumped its Version line and ran sync-documents.mjs"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets named 'subcontractor compliance documents' as the least-worked growth topic with 1 merged claim, but the ROADMAP already had five sub-compliance entries (certificates parts 1-5, W-9s/licenses, weekly email); only the 'files' Not done was left. The topic counter undercounts work merged under other slugs (sub-certificate-files, sub-w9-licenses)."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/worker/services/legal/documents.ts",
+      "issue": "Nothing at the top of this generated file says it is generated from docs/legal/*.md, and the ROADMAP's 'Privacy policy version X names the data' notes don't mention the markdown source. I edited the generated file, and CI caught it."
     }
   ],
   "deviations": [
