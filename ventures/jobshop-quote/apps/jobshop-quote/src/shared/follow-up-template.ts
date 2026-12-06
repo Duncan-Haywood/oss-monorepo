@@ -9,6 +9,31 @@
 
 export const MAX_FOLLOW_UP_TEMPLATE = 2000;
 
+/**
+ * A shop keeps two templates: one for the first follow-up email on a quote, one for the second and
+ * later ones ("checking in again"), since a shop that chases twice does not word both the same.
+ */
+export type FollowUpTemplateSlot = "first" | "later";
+
+/** Which template slot a follow-up uses, from the follow-up emails already sent for the quote. */
+export const followUpTemplateSlot = (followUpEmailsSent: number): FollowUpTemplateSlot =>
+  followUpEmailsSent > 0 ? "later" : "first";
+
+/**
+ * The template a follow-up starts from, and which slot it came from: a later follow-up uses the
+ * later template, else the first one (so a shop with one template keeps it on every follow-up, as
+ * before the later slot existed); null when neither is written and the built-in draft applies.
+ */
+export function pickFollowUpTemplate(
+  slot: FollowUpTemplateSlot,
+  templates: { first: string | null | undefined; later: string | null | undefined },
+): { template: string; used: FollowUpTemplateSlot } | null {
+  const later = cleanFollowUpTemplate(templates.later);
+  if (slot === "later" && later) return { template: later, used: "later" };
+  const first = cleanFollowUpTemplate(templates.first);
+  return first ? { template: first, used: "first" } : null;
+}
+
 export const FOLLOW_UP_PLACEHOLDERS = ["contact", "quote", "sent", "sender", "shop"] as const;
 export type FollowUpPlaceholder = (typeof FOLLOW_UP_PLACEHOLDERS)[number];
 

@@ -486,6 +486,23 @@ export const filedInventory = sqliteTable(
 );
 
 /**
+ * Business startup costs (section 195) the seller paid before the business began, as one total, and the day
+ * it began. Not stock (Part III) and not equipment. The worksheet deducts up to $5,000 the year it began and
+ * amortizes the rest over 180 months from that month (shared/startup-costs.ts). One row per shop.
+ */
+export const startupCosts = sqliteTable(
+  "startup_costs",
+  {
+    orgId: orgId(),
+    totalCents: integer("total_cents").notNull(),
+    /** YYYY-MM-DD. */
+    began: text("began").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("startup_costs_org_idx").on(t.orgId)],
+);
+
+/**
  * The seller's own figures for the quarterly estimated-tax page (routes/org/reports.ts, "estimated-tax"):
  * what the books cannot know (filing status, W-2 wages and withholding, other income, last year's tax)
  * and the estimated payments sent toward each of the year's four due dates. Saved so the page shows the
@@ -502,7 +519,7 @@ export const estimateSettings = sqliteTable(
     /** May be negative (a loss elsewhere). */
     otherIncomeCents: cents("other_income_cents").notNull(),
     withholdingCents: cents("withholding_cents").notNull(),
-    /** Form 1040 line 24 for the year before; null when not entered. */
+    /** Form 1040 line 24 less refundable credits (IRC 6654(f)) for the year before; null when not entered. */
     priorYearTaxCents: cents("prior_year_tax_cents"),
     priorAgiOver150k: bool("prior_agi_over_150k").notNull(),
     /** Form 1040 line 11 for the year before; null when not entered (the checkbox above then decides). */
