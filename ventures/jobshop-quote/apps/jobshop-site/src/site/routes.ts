@@ -161,6 +161,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/mrpeasy-alternative",
+      label: "MRPeasy alternative",
+      title: `MRPeasy alternative for job shops quoting new parts · ${SITE_NAME}`,
+      description: `MRPeasy and ${SITE_NAME} side by side from each product's own pages: price per user, how a quote is worked out, trial, AI and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-02",
+    },
+    {
       path: "/global-shop-solutions-alternative",
       label: "Global Shop Solutions alternative",
       title: `Global Shop Solutions alternative for quoting · ${SITE_NAME}`,

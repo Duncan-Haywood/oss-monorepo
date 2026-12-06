@@ -599,7 +599,8 @@ Ship when every line is true:
       tool off and the standard, publication or rate card its rules follow,
       and at least one test checks a headline output against a worked
       example from that source (or a hand calculation shown in the test),
-      not against the code's own output. In venture audits a departure
+      not against the code's own output (`venture-preflight.mjs` fails a new
+      venture without the line). In venture audits a departure
       from the practitioner's rule (`domain-rule`) is the defect auditors
       name most (126 since 2026-11-11), and 209 of 657 outputs they
       recomputed from an outside source did not match
