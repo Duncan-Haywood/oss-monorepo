@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVMDLGnwZfRmrcWDdir",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T10:56:52Z",
+  "ended": "2026-12-03T11:09:35Z",
+  "wall_minutes": 18.15,
+  "tokens_in": 6661042,
+  "tokens_out": 34650,
+  "cost_usd": 2.9195,
+  "tool_calls": 73,
+  "task": "seller-books (bet #5) front door: /vintage-clothing-reseller-taxes",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21463",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "partial",
+  "errors": [
+    "Required pull_request_target gates (risk-review, security-scan, adversarial-gate) end startup_failure on every PR since 2026-12-02T22:35Z, so PR #21463 cannot merge; nothing has merged to main since 2026-12-02T03:26Z."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets printed 'DEPLOY RED ... land it if it is ready or stalled' and 'Finish first: 65 open bet PRs' without saying merge gates are down repo-wide; the GATES DOWN banner (PR #21419) is itself stuck behind the gates. Cost ~10 minutes rediscovering the cause PR #21421 already found."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "'Every run ships something useful on main' cannot be met while the required gates fail to start; there is no stated default for that state beyond the unmerged note in PR #21421."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Did not merge: the required checks never report (owner-only fix). Opened the PR ready and left it queued, per PR #21421's 'do not re-land' advice.",
+      "did": "opened PR #21463 and stopped before merge",
+      "result": "work queued; merges when the owner allows pull_request_target"
+    },
+    {
+      "file": "prompt.md",
+      "why": "Sent the owner a second notification about the blocked gates seven hours after the first (PR #21421) because it still blocks every merge and both red deploys.",
+      "did": "one PushNotification with the exact setting to change"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/vintage-clothing-reseller-taxes, a customer-facing SEO page; no separate blog post since the page itself is the write-up)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 0 workable. Ideas inbox empty. Routed ventures/1. Verified: site tests 370/370, venture_lint ok, venture-preflight clean. Did not re-land PR #21447 (deploy fix): blocked by the same gates.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "430966e9-4beb-58fc-92f5-fc77ce284066",
+    "transcripts": 1,
+    "first": "2026-12-03T10:56:52Z",
+    "last": "2026-12-03T11:15:01Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 70,
+        "input": 134,
+        "output": 34650,
+        "thinking": 6868,
+        "cache_read": 6546318,
+        "cache_write_5m": 0,
+        "cache_write_1h": 114590,
+        "api_equivalent_usd": 2.9195,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 70,
+      "input": 134,
+      "output": 34650,
+      "thinking": 6868,
+      "cache_read": 6546318,
+      "cache_write_5m": 0,
+      "cache_write_1h": 114590,
+      "api_equivalent_usd": 2.9195,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 73,
+    "tools": {
+      "Bash": 71,
+      "PushNotification": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 18.15,
+      "active_minutes": 18.15,
+      "model_minutes": 5.22,
+      "tool_minutes": 12.93,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a senior writer-engineer drafting a sourced tax explainer page plus an engine-checked test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 102.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
