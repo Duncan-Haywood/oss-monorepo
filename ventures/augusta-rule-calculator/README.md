@@ -16,7 +16,8 @@ each entity type is taxed.
 - Rent = days x daily rate, at most 14 days a year (more is refused: the rent would be taxable).
 - Federal saving = rent x federal rate, x 80% if the qualified business income deduction applies (not for a
   C corporation).
-- Sole proprietor, single-member LLC or general partner: also saves self-employment tax on 92.35% of the rent.
+- Partnership or multi-member LLC (general partner): also saves self-employment tax on 92.35% of the rent.
+- Sole proprietor or single-member LLC (disregarded entity): no deduction and no saving, since the business is not a separate taxpayer and cannot rent from its own owner; the tool says so instead of pricing it.
   S corporation: income tax only. C corporation: deducts at the corporate rate.
 - State saving = rent x state rate. Net = saving less yearly cost; multi-year net also subtracts setup cost.
 - Every rate is an input, not an embedded rule.

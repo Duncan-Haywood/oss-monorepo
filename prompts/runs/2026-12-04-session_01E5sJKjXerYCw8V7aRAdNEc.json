@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKjXerYCw8V7aRAdNEc",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T05:09:08Z",
+  "ended": "2026-12-04T05:23:50Z",
+  "wall_minutes": 14.86,
+  "tokens_in": 3380233,
+  "tokens_out": 17796,
+  "cost_usd": 1.6685,
+  "tool_calls": 38,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21536",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never reports. Every pull_request_target run (Risk review, Security gate) has ended startup_failure with 0 jobs since about 2026-12-02 22:33 UTC (last success); the newest 200 such runs repo-wide all failed. No commit has reached main since 2026-12-02 03:26 UTC. The workflow files are unchanged since before the last success, so the cause is probably an Actions setting or billing/policy change. The /actions/permissions API returns 403 through the session proxy, so I could not confirm."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "Fix mode with --paid returned an empty high queue, and every non-paid high row was 'assumed fixed'. Three of the four rows I checked were already closed by their listed PR and only needed mark-fixed. One (Augusta #0) was still open. A queue flag that separates 'listed PR names this subject in its title' from 'listed PR is unrelated' would sort these faster."
+    },
+    {
+      "file": "platform/ci/run_workflow_locally.py",
+      "issue": "--for-changes on a post plus one venture ran the full Pages workflow, which went past a 560 s timeout. It also rewrote ventures/shed-designer/gallery-data.mjs in the working tree, which I had to restore before committing."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Says nothing about pull_request_target startup_failure leaving the required checks unreported. land_pr.py checks reported 'green' even though risk-review had never run, and the merge then returned 405."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Did not wait for the local Pages-workflow sweep to finish: it exceeded the timeout on an unrelated step. CI on the PR runs the same checks.",
+      "did": "Ran the subject tests, check_posts, quality_audit validate and risk_review locally, then relied on PR CI for the rest.",
+      "result": "see PR checks"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-04-quality-fix-the-augusta-rule-needs-a-separate-taxpayer.md"
+  ],
+  "goal": null,
+  "notes": "Quality fix mode (mode draw for 2026-12-04). No sample seed. Subjects: ventures/augusta-rule-calculator (high #0 fixed in this PR, fixed_by recorded, regression tests, mutation caught; #2 marked fixed by PR #13959). ventures/uk-savings-interest-tax-calculator: #0, #1, #5 verified closed by PR #15397 (recomputed: 100k+10k gives 5,800; marginal 60/100; ceiling 0; 5k other gives 13,570). ventures/veterinary-wellness-plan-pricing-calculator: #0 to #2 verified closed by PR #14975 (threshold mutation caught); #4 still partly open. Share meeting the bar: not measured (fix mode). Fix PRs: #21536.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "247cbc00-ae1f-556d-98b8-4f427e3735e6",
+    "transcripts": 1,
+    "first": "2026-12-04T05:09:08Z",
+    "last": "2026-12-04T05:24:00Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 38,
+        "input": 72,
+        "output": 17796,
+        "thinking": 3869,
+        "cache_read": 3298584,
+        "cache_write_5m": 0,
+        "cache_write_1h": 81577,
+        "api_equivalent_usd": 1.6685,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 38,
+      "input": 72,
+      "output": 17796,
+      "thinking": 3869,
+      "cache_read": 3298584,
+      "cache_write_5m": 0,
+      "cache_write_1h": 81577,
+      "api_equivalent_usd": 1.6685,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 38,
+    "tools": {
+      "Bash": 37,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.86,
+      "active_minutes": 14.86,
+      "model_minutes": 2.75,
+      "tool_minutes": 12.12,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

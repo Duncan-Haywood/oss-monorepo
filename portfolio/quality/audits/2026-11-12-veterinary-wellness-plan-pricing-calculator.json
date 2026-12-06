@@ -189,21 +189,24 @@
       "what": "The 'Plan discount on list prices (%)' input never affects the priced fee, margin, savings or comparison; it only feeds the displayed planValue. The example's $42.62/month fee implies a 46% discount off list while the user typed 15% (discount method: $67.29/month, $296/member/year apart), with no warning. A manager would publish a plan priced far below the discount they chose.",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/calc.mjs:52",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "medium",
       "what": "FAQ text and FAQPage JSON-LD say the tool will 'apply the plan discount, then work backwards from your own cost'; the discount is not applied to anything priced.",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/index.html:101",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "medium",
       "what": "Tests do not pin break-even use, patient savings or the a la carte margin (3 of 6 seeded mutations survived), and no test pins a concrete fee for the example; the target-margin test is a self-consistency identity.",
       "where": "ventures/veterinary-wellness-plan-pricing-calculator/calc.test.mjs:47",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/14975"
     },
     {
       "severity": "medium",
