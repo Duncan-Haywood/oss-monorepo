@@ -19,7 +19,8 @@
   "tool_calls": 55,
   "task": "Critique: post-outage stalled-PR backlog; re-land PR #21662 (stalled_prs gates missing) and land the one truly ready PR (#21692)",
   "projects": [
-    "platform/ci"
+    "platform/ci",
+    "ventures/pay-app-guides"
   ],
   "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21763",
   "repo": "Duncan-Haywood/oss-monorepo",
@@ -50,6 +51,10 @@
     {
       "file": ".github/prompts/land-your-work.md",
       "issue": "'Ready PRs that stalled' says merge main in first, but a startup_failure gate run cannot be re-run (API 403) and cloud sessions cannot push to another branch, so 38 post-outage PRs can only land by re-land, one PR each."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "PR #21741 and PR #21748 both re-landed PR #21312 and both merged within 15 s on 2026-12-05 22:08, duplicating a header link and turning main red for pay-app-guides (header 7 links > 6). The reland-<N> claim did not prevent the double re-land."
     }
   ],
   "deviations": [
@@ -62,7 +67,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "No post: a tool fix with its numbers in the PR body; the stalled-PR count is a transient outage figure, not worth a post. Backlog ids: none touched (P134 startup_failure row is renamed in PR #21757; gates run again since 2026-12-05, so it can be closed there). Merged PR #21692 (quality round 155) for another session.",
+  "notes": "No post: a tool fix with its numbers in the PR body; the stalled-PR count is a transient outage figure, not worth a post. Backlog ids: none touched (P134 startup_failure row is renamed in PR #21757; gates run again since 2026-12-05, so it can be closed there). Merged PR #21692 (quality round 155) for another session. Fixed main's red pay-app-guides tests (duplicate header link from a double re-land; nav.mjs regen) in the same PR.",
   "corrections": [],
   "redteam": null,
   "usage": {
