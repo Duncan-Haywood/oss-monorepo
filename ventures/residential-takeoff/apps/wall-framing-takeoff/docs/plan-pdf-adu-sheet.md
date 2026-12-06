@@ -103,3 +103,11 @@ node planpdf-real-bench.mjs prototype_res_small_house_model.pdf   # the VA sheet
   same way, so the bench is not one architect's linework.
 - The false finds: dimension and leader lines (thin, with arrowheads or ticks at their ends) are the
   largest share here.
+
+## 2026-12-06: stepped walls (reland-21562)
+
+`stepFaces` (a wall that changes thickness with one face flush, `plan-pdf-real-sheet.md`) was first run
+on this sheet on 2026-12-06. Without its guards it cost recall (99.6% -> 99.4%) and added 14.2 ft of
+false centre line. With the guards (both parts at least 24 in, spacings 0.5 to 4.5 in apart) this sheet
+reads 30 walls, recall 99.6%, 103.5 ft on no wall (was 100.8 ft). The sheet has no flush step, so this
+measures only the option's cost here, not what it finds.

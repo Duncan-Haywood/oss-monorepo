@@ -673,6 +673,14 @@
    "note": "roadmap_claim --bets and deploy_health print GATES DOWN when the required gates fail to start"
   },
   {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "argparse wants a number",
+   "verdict": "fixed",
+   "by": "PR #21825",
+   "at": "2026-12-06T10:16:32Z",
+   "note": "bare --claim with --slug claims the slug (roadmap-claim-bare-claim)"
+  },
+  {
    "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs",
    "match": "(?:footer disclaimer is matched)|the\\ footer\\ disclaimer\\ must\\ contain\\ the\\ literal\\ 'not\\ checked\\ against\\ any\\ code';\\ a",
    "verdict": "fixed",
