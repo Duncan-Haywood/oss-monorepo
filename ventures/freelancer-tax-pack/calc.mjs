@@ -43,8 +43,11 @@ const LINES = {
   legal_professional: ["17", "Legal and professional"], office: ["18", "Office expense"], rent_equipment: ["20a", "Rent: equipment"],
   rent_property: ["20b", "Rent: space"], repairs: ["21", "Repairs and maintenance"], supplies: ["22", "Supplies"],
   taxes_licenses: ["23", "Taxes and licences"], travel: ["24a", "Travel"], meals: ["24b", "Business meals (50%)"],
-  utilities: ["25", "Utilities"], other: ["27a", "Other expenses"],
+  utilities: ["25", "Utilities"], other: ["27b", "Other expenses"],
 };
+// Other expenses moved from line 27a to 27b on the 2025 form (Schedule C instructions
+// 2025, "What's New"); a 2024 or earlier year prints 27a.
+export const otherExpensesLine = (year) => (year && Number(year) <= 2024 ? "27a" : "27b");
 const lineOrder = (l) => parseFloat(l) + (/[a-z]$/.test(l) ? (l.charCodeAt(l.length - 1) - 96) / 100 : 0);
 
 function entryDeductible(e) {
@@ -71,7 +74,7 @@ export function expenseSummary(box, year) {
     if (!e || yearOfIso(e.date) !== year) continue;
     if (e.category === "personal" || !(e.category in LINES)) {
       if (e.category !== "personal" && e.category) {
-        const row = (byLine["27a"] ||= { line: "27a", label: LINES.other[1], spent: 0, deductible: 0, count: 0 });
+        const row = (byLine["27b"] ||= { line: "27b", label: LINES.other[1], spent: 0, deductible: 0, count: 0 });
         row.spent += int(e.cents); row.deductible += entryDeductible({ ...e, category: "other" }); row.count += 1;
         spent += int(e.cents); deductible += entryDeductible({ ...e, category: "other" }); count += 1;
       }
@@ -85,6 +88,7 @@ export function expenseSummary(box, year) {
     if (!e.receipt && int(e.cents) >= 7500) missingReceipts += 1;
   }
   const rows = Object.values(byLine).sort((a, b) => lineOrder(a.line) - lineOrder(b.line));
+  for (const r of rows) if (r.line === "27b") r.line = otherExpensesLine(year);
   return { count, spent, deductible, rows, missingReceipts };
 }
 

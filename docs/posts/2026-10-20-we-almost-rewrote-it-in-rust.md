@@ -199,6 +199,25 @@ returned identical post sets from the old full-text file and from the new
 index. A seeded test now keeps it that way. Notes:
 [`docs/history/pages-build-perf-2026-11-25-writing-search-index.md`](/docs/history/pages-build-perf-2026-11-25-writing-search-index.md).
 
+## Same day: the front page shipped its own commentary
+
+The front page's main script is written with its reasoning next to the
+code, which is how this repository keeps an AI agent from undoing a choice
+it cannot see the reason for. All of that prose was being sent to visitors.
+Of 87 KB of inline script on the page, 23 KB was comment lines. After
+compression that was 7.1 KB of a 43.6 KB page, about one sixth.
+
+The fix strips whole-line comments from the page's inline scripts when the
+site is built. Comments stay in the source. The step is cautious: it skips
+any script holding a template literal or a continued string, because those
+are the only places a line starting with `//` could be content rather than a
+comment. To check that nothing else changed, we tokenised the old and new
+scripts with a JavaScript parser. All 14,708 tokens matched. Every other
+file on the site came out byte-identical. The front page fell from 43.6 KB
+to 36.5 KB with brotli (from 52.4 KB to 43.2 KB with gzip), and the browser
+now parses 23 KB less script. Notes:
+[`docs/history/hub-perf-2026-11-25-script-comments.md`](/docs/history/hub-perf-2026-11-25-script-comments.md).
+
 ## Same day: a contractor's bid page loaded 119 trades to show a menu
 
 The free bid page for contractors offers a takeoff for 119 trades, from
@@ -442,6 +461,52 @@ output (all 1,440 tools and every link between them) came out byte-identical.
 A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
+
+## 2026-12-02: a test report that quietly downloaded history
+
+The pay-application app's browser tests took 82 s on a pull request and
+60 s on the main branch, with the same code and the same tests. The gap sat
+before the first test ran. The test runner (Playwright) adds the pull
+request's diff to its HTML report, so it asks git for the base commit. CI
+checks out a single commit with file contents left out, so git went to
+fetch the missing commit over the network, and with it history: 28 s
+measured on a fresh copy. The runner prints "timeout of 3000ms exceeded"
+but waits for the command to finish anyway. Turning off the diff in the
+report (`captureGitInfo: { diff: false }`) took the set-up from 31-39 s to
+1.2 s. All ten tests still pass, and the report keeps the commit it ran.
+Notes:
+[`docs/history/playwright-git-diff-perf-2026-12-02.md`](/docs/history/playwright-git-diff-perf-2026-12-02.md).
+## 2026-12-04: one rule, evaluated once per node of the invoice
+
+The e-invoice checker runs the official validation rules (EN 16931,
+XRechnung, Peppol) in plain JavaScript with an XPath library. A Peppol invoice
+took 128 ms to check, and the profile put 82% of the time inside that
+library. The library itself was not slow. Each rule first selects the parts of
+the invoice it applies to. Our runner wraps that selection as "anywhere in the
+document", which is right for a relative path such as `cac:Delivery`. But 28
+of the official selections are absolute already, written as a bracketed
+`(/Invoice/... | /CreditNote/...)` with a long condition attached. Wrapped,
+the whole absolute expression and its condition ran once for every element of
+the invoice, giving the same answer each time. Running those once, and skipping
+any selection that names an element the invoice does not contain at all,
+brought that Peppol invoice to 62 ms, an XRechnung invoice from 68 to 40 ms,
+and the checker's test suite from about 80 to 68 seconds. Old and new code
+gave the same findings in the same order on all 133 sample files, under three
+option sets each. Notes:
+[`docs/history/einvoice-plain-contexts-perf-2026-12-04.md`](/docs/history/einvoice-plain-contexts-perf-2026-12-04.md).
+
+## 2026-12-05: maximum compression for a 1.8% saving
+
+The CMMC site's free spreadsheet templates (31 workbooks and one Word file)
+are written by a small zip writer of our own. It compressed at zlib's
+maximum, level 9. A profile of one site build put 451 ms of its 780 ms inside
+zlib, squeezing 24 MB of spreadsheet XML. At level 6, zlib's default, that
+step took 134 ms, and the downloads came out 1.8% larger (about 1 kB each).
+The site build dropped to about 440 ms, and its 62-file test suite, which
+builds the site 37 times, went from 24.8 s to 21.1 s. Every page came out
+byte-identical, and every workbook unzips to exactly the same XML as before.
+Notes:
+[`docs/history/cmmc-site-xlsx-deflate-perf-2026-12-05.md`](/docs/history/cmmc-site-xlsx-deflate-perf-2026-12-05.md).
 
 ## The general lesson
 

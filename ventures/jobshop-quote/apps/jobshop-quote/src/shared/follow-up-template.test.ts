@@ -5,6 +5,8 @@ import {
   cleanFollowUpTemplate,
   type FollowUpTemplateFacts,
   followUpTemplateError,
+  followUpTemplateSlot,
+  pickFollowUpTemplate,
   renderFollowUpTemplate,
   toFollowUpTemplate,
 } from "./follow-up-template";
@@ -114,5 +116,32 @@ describe("toFollowUpTemplate", () => {
       customerName: null,
     });
     expect(t).toBe("Hello there, about {quote}.");
+  });
+});
+
+describe("pickFollowUpTemplate", () => {
+  it("is the first slot until a follow-up email went out", () => {
+    expect(followUpTemplateSlot(0)).toBe("first");
+    expect(followUpTemplateSlot(1)).toBe("later");
+    expect(followUpTemplateSlot(4)).toBe("later");
+  });
+
+  it("takes the later template for later follow-ups, falling back to the first", () => {
+    const both = { first: "Hi {contact}", later: "Again, {contact}\r\n" };
+    expect(pickFollowUpTemplate("first", both)).toEqual({
+      template: "Hi {contact}",
+      used: "first",
+    });
+    expect(pickFollowUpTemplate("later", both)).toEqual({
+      template: "Again, {contact}",
+      used: "later",
+    });
+    expect(pickFollowUpTemplate("later", { first: "Hi {contact}", later: "  \n " })).toEqual({
+      template: "Hi {contact}",
+      used: "first",
+    });
+    // A later template alone never reaches the first follow-up: that keeps the built-in draft.
+    expect(pickFollowUpTemplate("first", { first: null, later: "Again" })).toBeNull();
+    expect(pickFollowUpTemplate("later", { first: null, later: null })).toBeNull();
   });
 });
