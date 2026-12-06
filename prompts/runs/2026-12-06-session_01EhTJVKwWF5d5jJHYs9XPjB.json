@@ -35,6 +35,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Start here' pointed at wall-framing-takeoff #2, which already had 8 live part-claims; the stalled bet-#1 PR list (stalled_prs.py 'gates missing') was the faster path to shipping finished product work."
+    },
+    {
+      "file": "platform/ci/stalled_prs.py",
+      "issue": "Listed PR #21482 as 'gates missing' (green, just needs a push), but its payapps e2e would have failed on phone width; 'ready/green' there only means the required gates, not that the venture's own e2e ran."
     }
   ],
   "deviations": [
@@ -53,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (72 claimed). Ideas inbox empty. Routed ventures/1. Claimed reland-21482.",
+  "notes": "Security queue empty (72 claimed). Ideas inbox empty. Routed ventures/1. Claimed reland-21482. The original PR's e2e would have failed: 03-phone-width found #change-orders at 372px in a 356px box, caused by the new split button inside a non-wrapping label. Fixed by moving it out of the label; all 10 e2e specs pass locally. CI runners were starved (23 checks queued 30+ min), so run_workflow_locally.py --for-changes ran here: payapps-ci all green after the fix (e2e 10/10, app 824 tests, site, packages, migrations in sync); ventures-tests failed only on pre-existing main issues outside this diff (pay-app-guides stale pages, cmmc fod-log inherited keys); the security gates gave no local verdict (they need the PR artifact).",
   "corrections": [],
   "redteam": null,
   "usage": {
