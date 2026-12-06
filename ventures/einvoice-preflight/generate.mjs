@@ -609,8 +609,9 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
     doc: {
       profile, kind, type_code: typeCode, number, issue_date: issue, due_date: due, currency,
       buyer_reference: text(d.buyer_reference), order_reference: text(d.order_reference),
-      // BT-11, BT-12, BT-15, BT-16: project, contract, receiving advice (Wareneingang) and despatch
-      // advice (Lieferschein) references, one each (UBL-SR-01/02/03/39), 2026-12-06.
+      // BT-16, the delivery note (Lieferschein) the invoice bills. EN 16931 allows one per invoice;
+      // a collective invoice over several names the others per line (e-rechnung-sammelrechnung.html).
+      // BT-11 project, BT-12 contract, BT-15 receiving advice (Wareneingang): one each (UBL-SR-01/02/39).
       project_reference: text(d.project_reference), project_name: text(d.project_name),
       contract_reference: text(d.contract_reference),
       receiving_reference: text(d.receiving_reference), despatch_reference: text(d.despatch_reference),
@@ -910,7 +911,9 @@ export function toCii(doc) {
   o.push(`  <rsm:SupplyChainTradeTransaction>`);
   for (const l of doc.lines) {
     o.push(`    <ram:IncludedSupplyChainTradeLineItem>`);
-    o.push(`      <ram:AssociatedDocumentLineDocument><ram:LineID>${l.id}</ram:LineID></ram:AssociatedDocumentLineDocument>`);
+    // BT-127, the line note, as UBL writes it (a delivery note number per line in a Sammelrechnung).
+    const lineNote = l.note ? `<ram:IncludedNote><ram:Content>${esc(l.note)}</ram:Content></ram:IncludedNote>` : "";
+    o.push(`      <ram:AssociatedDocumentLineDocument><ram:LineID>${l.id}</ram:LineID>${lineNote}</ram:AssociatedDocumentLineDocument>`);
     o.push(`      <ram:SpecifiedTradeProduct><ram:Name>${esc(l.description)}</ram:Name></ram:SpecifiedTradeProduct>`);
     o.push(`      <ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice><ram:ChargeAmount>${l.unit_price}</ram:ChargeAmount></ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement>`);
     o.push(`      <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="${l.unit}">${l.quantity}</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>`);
