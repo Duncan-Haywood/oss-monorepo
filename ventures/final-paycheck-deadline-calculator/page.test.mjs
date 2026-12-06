@@ -40,9 +40,9 @@ test("every input and select carries a visible <label> for accessibility", () =>
   }
 });
 
-test("the page names all eleven modeled states plus the general default", () => {
+test("the page names all twenty-one modeled jurisdictions plus the general default", () => {
   const html = page("index.html");
-  for (const state of ["California", "Colorado", "Massachusetts", "Montana", "Illinois", "Minnesota", "Arizona", "Texas", "New York", "Washington", "Nevada"]) {
+  for (const state of ["California", "Colorado", "Massachusetts", "Montana", "Illinois", "Minnesota", "Arizona", "Texas", "New York", "Washington", "Nevada", "Oregon", "Connecticut", "Hawaii", "District of Columbia", "Utah", "Vermont", "New Hampshire", "Nebraska", "Louisiana", "North Dakota"]) {
     assert.match(html, new RegExp(state), `missing state ${state}`);
   }
   assert.match(html, /general next-payday default/);
@@ -101,5 +101,13 @@ test("the worked example in the page script matches calc.mjs's own arithmetic", 
 test("FAQ no longer tells unlisted-state readers that no statute exists", () => {
   const html = page("index.html");
   assert.doesNotMatch(html, /no state-specific final-paycheck-timing statute was found/);
-  assert.match(html, /Oregon \(end of the first business day after a discharge\)/);
+  assert.match(html, /Missouri \(the day of discharge\)/);
+});
+
+test("every modelled state has an option in the state picker, so none falls to 'Other'", async () => {
+  const { STATE_RULES } = await import("./calc.mjs");
+  const html = page("index.html");
+  for (const key of Object.keys(STATE_RULES)) {
+    assert.match(html, new RegExp(`<option value="${key}"`), `no option for ${key}`);
+  }
 });

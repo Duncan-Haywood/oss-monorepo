@@ -43,6 +43,11 @@ What the invoice says (`planQuoteInvoice`, `invoiceMemo`):
   The work order is the number the win gave the job (ROADMAP, "Work order numbers"), the same one on
   the traveler and the packing slip, so the customer's receiving dock and accounts payable match the
   bill to the parts. A part left blank is left out ("Per our quote Q-1001." with neither).
+- **Bill to** (`BillAddr`): when the customer has a saved bill-to (the quote page's address card),
+  the quote's customer company on the first line and the saved lines under it, as the quote PDF's
+  "Prepared for" prints them; a full five-line address goes alone, since QuickBooks keeps five
+  lines (`invoiceBillTo`, `src/shared/customer-address.ts`). With none saved, nothing is sent and
+  QuickBooks fills in the customer's own billing address.
 - **Date:** today in the shop's time zone. No due date: QuickBooks applies the customer's terms.
 - **Private note:** `From Job Shop Quote: Q1001.`
 - Nothing internal: no costs, rates, markups, operations or notes.
@@ -154,13 +159,18 @@ What the file says (`invoiceIif`, `src/shared/qbd-iif.ts`):
   lacks, so a name over 31 characters is refused rather than cut. Header order from an
   invoice example on [Intuit's community](https://quickbooks.intuit.com/learn-support/en-us/other-questions/iif-import-invoices-qb2018-pro-desktop/00/1521800)
   (`... ADDR4 DUEDATE TERMS ...`, read 2026-12-01).
+- **Bill to:** the `ADDR1` to `ADDR5` columns of the `TRNS` row (after `TERMS`) carry the same
+  lines as the Online send: the customer company over the saved bill-to, or blanks when none is
+  saved. The `ADDR` columns are the ones on the `TRNS` header of the community invoice example
+  above (`BADDR` columns belong to the customer list, `!CUST`, which this file does not write).
+  Single and batch files both write it, each invoice with its own customer's address.
 - **Text:** tabs and line breaks become spaces, a double quote becomes two apostrophes (`0.500''`),
   and a leading `=`, `+`, `-` or `@` that is not a number gets an apostrophe. Bytes are
   Windows-1252, the encoding Desktop reads IIF in; a character outside it becomes `?`.
 
-Not written: class, sales tax (`AUTOSTAX`) lines, the bill-to address (quotes keep no address
-yet), and the "to be
-printed" flag (set to N). Not yet checked by importing into a real Desktop company file; back the
+Not written: class, sales tax (`AUTOSTAX`) lines, the ship-to address, and the "to be printed"
+flag (set to N). We have not checked whether Desktop keeps more than 41 characters of an address
+line (the saved lines take up to 70). Not yet checked by importing into a real Desktop company file; back the
 file up first, since QuickBooks cannot undo an IIF import.
 
 ## Several won quotes in one file
