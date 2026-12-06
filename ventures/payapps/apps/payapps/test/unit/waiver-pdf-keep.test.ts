@@ -116,3 +116,65 @@ describe("keepHeights", () => {
     expect(keepHeights(blocks, h, 600, first)).toEqual([0, 0]);
   });
 });
+
+// Red-team 2026-12-06: mutants on the signature step, the heading-to-signature keep and the footer
+// band escaped every test above. These pin the printed geometry the keep logic relies on.
+describe("waiver PDF signature and footer geometry", () => {
+  /** PDF-space y (from the bottom) of each `Td` whose string starts with `label`. */
+  const tdY = (page: string, label: string) =>
+    [...page.matchAll(/ (-?[\d.]+) (-?[\d.]+) Td \(([^)]*)\) Tj/g)]
+      .filter((m) => (m[3] ?? "").startsWith(label))
+      .map((m) => Number(m[2]));
+
+  it("prints signature lines one 24 pt step apart", () => {
+    const blocks: Block[] = [
+      {
+        type: "signature",
+        lines: [
+          { label: "SIGA", value: "" },
+          { label: "SIGB", value: "" },
+          { label: "SIGC", value: "" },
+        ],
+      } as never,
+    ];
+    const page = pageTexts(decode(waiverPdf(doc(blocks))))[0] ?? "";
+    const [a, b, c] = ["SIGA", "SIGB", "SIGC"].map((l) => tdY(page, l)[0] ?? Number.NaN);
+    expect((a ?? 0) - (b ?? 0)).toBe(24);
+    expect((b ?? 0) - (c ?? 0)).toBe(24);
+  });
+
+  it("keeps a heading with the first line of a signature block taller than a page", () => {
+    const lines = Array.from({ length: 30 }, (_, i) => ({ label: `S${i}X`, value: "" }));
+    for (let n = 0; n <= 60; n++) {
+      const blocks: Block[] = [
+        ...padding(n),
+        { type: "heading", text: "HEADS" },
+        { type: "signature", lines } as never,
+      ];
+      const pages = pageTexts(decode(waiverPdf(doc(blocks))));
+      expect(pageOf(pages, "(S0X:)"), `padding ${n}`).toBe(pageOf(pages, "(HEADS)"));
+    }
+  });
+
+  it("draws the footer rule inside the margins and the page number in the band", () => {
+    const pages = pageTexts(decode(waiverPdf(doc(padding(80)))));
+    expect(pages.length).toBeGreaterThan(1);
+    pages.forEach((p, i) => {
+      // H - M - 38 = 700 from the top is 92 from the bottom; the rule runs M to W - M.
+      expect(p).toContain("0.30 w 54 92 m 558 92 l S");
+      expect(tdY(p, `${i + 1}/${pages.length}`)).toEqual([84]);
+    });
+  });
+});
+
+describe("keepHeights with a signature", () => {
+  const h = (b: Block) => (b.type === "signature" ? 50 : 20);
+  it("asks room for a heading and the whole signature, else the heading and its first line", () => {
+    const blocks: Block[] = [
+      { type: "heading", text: "H" },
+      { type: "signature", lines: [] } as never,
+    ];
+    expect(keepHeights(blocks, h, 600, () => 30)).toEqual([70, 50]);
+    expect(keepHeights(blocks, h, 45, () => 20)).toEqual([40, 0]);
+  });
+});

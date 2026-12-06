@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtLLzbThVgDwvkWmi8P",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T23:06:48Z",
+  "ended": "2026-12-05T23:21:55Z",
+  "wall_minutes": 15.33,
+  "tokens_in": 8470528,
+  "tokens_out": 52111,
+  "cost_usd": 3.8881,
+  "tool_calls": 80,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21709",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets took over 110 s here, past the foreground limit; the first run was killed and had to be re-run in the background (the prompt says about 30 s)."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets lists cmmc and seller-books deploy fixes as claimed 90 h ago with no PR and says to take them over once a claim is an hour old, but the cmmc log shows a Cloudflare token-scope failure (workers subdomain unreadable) that only the owner can fix; the line could point to the decision-queue row instead of offering it as work."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The 'Start here' line suggested a front-door search page for bet #6, but its free edition already has about 75 search pages that drew 12 loads in 14 days. The bet's own audit named measuring the PDF wall finder on a residential permit set as the first gap.",
+      "did": "Measured the wedge on a real public-domain ADU plan set against a hand-traced truth and fixed the triple-counted exterior walls it found.",
+      "result": "Found length 409.6 -> 241.1 ft against 140.2 ft of real wall; recall 99.6%."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the measurement is written up as docs/plan-pdf-adu-sheet.md plus the README, ROADMAP and llms.txt, and the owner asks for consolidated posts rather than one per PR.",
+      "did": "Agent and customer-facing docs only.",
+      "result": null
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "payapps (lint, types, tests, build, migrations) was red on this PR in two date-dependent worker tests (digest.test.ts last week's weekdays; ga-affidavit.test.ts 'in 7 days'). The PR touches no payapps file, and the payapps deploy on main has been red since 22:26 UTC, with another run claiming the fix.",
+      "did": "Merged with --allow-red for that check only.",
+      "result": null
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-adu-sheet.md"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (all 101 alerts claimed). Deploys red for bets 1, 2, 4 and 5; 1 and 2 were claimed by other runs minutes earlier, and 4 and 5 are a Cloudflare token-scope problem for the owner.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5ee9977e-fd85-5a20-be11-15e0b52f0312",
+    "transcripts": 1,
+    "first": "2026-12-05T23:06:48Z",
+    "last": "2026-12-05T23:22:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 75,
+        "input": 145,
+        "output": 52111,
+        "thinking": 16838,
+        "cache_read": 8322785,
+        "cache_write_5m": 0,
+        "cache_write_1h": 147598,
+        "api_equivalent_usd": 3.8881,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 75,
+      "input": 145,
+      "output": 52111,
+      "thinking": 16838,
+      "cache_read": 8322785,
+      "cache_write_5m": 0,
+      "cache_write_1h": 147598,
+      "api_equivalent_usd": 3.8881,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 80,
+    "tools": {
+      "Bash": 67,
+      "Read": 5,
+      "Write": 3,
+      "Edit": 3,
+      "ToolSearch": 1,
+      "WebSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.33,
+      "active_minutes": 15.33,
+      "model_minutes": 10.26,
+      "tool_minutes": 5.07,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "finding a public plan set, hand-tracing 12 walls, writing the scorer and merge with tests, checking chases on the VA sheet",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 154.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
