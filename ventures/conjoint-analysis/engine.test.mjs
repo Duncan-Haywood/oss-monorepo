@@ -215,3 +215,42 @@ test("exported CSV defuses spreadsheet formulas but keeps negative numbers", () 
   assert.match(csv, /,-5(,|$)/m);
   assert.doesNotMatch(csv, /,'-5/);
 });
+
+// Quality audit round 157 (portfolio/quality/audits/2026-12-05-conjoint-analysis.json): three seeded bugs survived.
+test("the none share follows the logit rule with the none utility", () => {
+  const r = analyze({ text: MEAL, levels: LEVELS, price: "Price per serving", bootstrap: 0 });
+  const base = { "Price per serving": 10, "Recipes per week": "3", Menu: "Classic", Delivery: "Fixed weekly day", Packaging: "Standard" };
+  const uA = utility(r.attributes, r.hasNone, r.beta, base);
+  const bNone = r.beta[r.beta.length - 1];
+  const s = shares(r.attributes, r.hasNone, r.beta, [base]);
+  assert.ok(Math.abs(s[1] - (100 * Math.exp(bNone)) / (Math.exp(uA) + Math.exp(bNone))) < 1e-9);
+  assert.ok(Math.abs(bNone) > 0.1, "the meal-kit none utility is not zero, so a dropped none term changes the share");
+});
+
+test("part-worth standard errors match an independent delta-method computation", () => {
+  // Recomputed by the auditor from an independent numpy conditional logit (cluster-robust covariance).
+  const r = analyze({ text: MEAL, levels: LEVELS, price: "Price per serving", bootstrap: 0 });
+  const pw = r.partWorths.find((x) => x.attr === "Recipes per week");
+  const want = [0.0462, 0.0411, 0.0432, 0.0396];
+  pw.levels.forEach((lv, i) => assert.ok(Math.abs(lv.se - want[i]) < 1e-4, `${lv.level}: ${lv.se}`));
+});
+
+test("a simulator product with name undefined keeps its default name", () => {
+  const base = { "Price per serving": 10, "Recipes per week": "3", Menu: "Classic", Delivery: "Fixed weekly day", Packaging: "Standard" };
+  const sim = analyze({ text: MEAL, levels: LEVELS, bootstrap: 0, products: [{ ...base, name: undefined }] }).simulator;
+  assert.equal(sim.products[0].name, "Product 1");
+});
+
+test("the Johnson-Orme sample-size score divides by the most levels shown, numeric attributes included", () => {
+  // 20 respondents x 6 tasks x 3 concepts (no none) / 5 price levels = 72; counting price as 2 levels would give 180.
+  const rows = ["respondent,task,concept,Price,Colour,chosen"];
+  const prices = [1, 2, 3, 4, 5];
+  for (let r = 1; r <= 20; r++) for (let t = 1; t <= 6; t++) for (let c = 1; c <= 3; c++) {
+    const pick = (r * 7 + t * 3) % 3 + 1;
+    rows.push(`r${r},${t},${c},${prices[(r + t + c) % 5]},${["Red", "Blue"][(r * t + c) % 2]},${c === pick ? 1 : 0}`);
+  }
+  const res = analyze({ text: rows.join("\n"), levels: "Price#: 1, 2, 3, 4, 5\nColour: Red, Blue", bootstrap: 0 });
+  const w = res.warnings.find((x) => /Rule-of-thumb sample size/.test(x));
+  assert.ok(w, JSON.stringify(res.warnings));
+  assert.match(w, /reaches 72\./);
+});
