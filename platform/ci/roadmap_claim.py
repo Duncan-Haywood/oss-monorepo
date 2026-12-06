@@ -1994,10 +1994,13 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
     run was already fixing, and a shared slug settles that race at the claim push.
     """
     now = time.time() if now is None else now
+    note = ""
     if red is None:
         try:
             import deploy_health
-            red = deploy_health.red_ventures()
+            rows, _ = deploy_health.health()
+            red = {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
+            note = deploy_health.shared_cause(rows)
             owner_cause = owner_cause or deploy_health.owner_cause
         except Exception:
             return []
@@ -2038,6 +2041,8 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
                          f"(exit 4: another run has it; go on below)")
             print(line + " (`deploy_health.py`; `ci_starvation.py --run <id>` first, "
                   "since a starved run is no failure).")
+    if note:  # the site and several bets red at once (2026-12-02): one cause, not N app fixes
+        print(note)
     return ranks
 
 
