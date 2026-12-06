@@ -492,6 +492,10 @@ ECI's own pages, and what to weigh before moving to JobBOSS² or anything else.
 Looking at MRPeasy? MRPeasy and
 Job Shop Quote side by side, from MRPeasy's own pages, with what its per-user plans cost a small shop.
 
+Weighing Global Shop Solutions? Global
+Shop Solutions and Job Shop Quote side by side, from its own pages, and when a full ERP is the better
+buy.
+
 Product names belong to their owners. Maris Stella Labs LLC is not affiliated with any of them.
 Descriptions are from each product's public listings and may be out of date; tell us at
 hello@marisstella.app if one is wrong and we will fix it.
@@ -1340,6 +1344,130 @@ rate.
 MRPeasy is a trademark of its owner. Maris Stella Labs LLC is not affiliated with MRPeasy,
 and this page is not endorsed by it. Its column quotes or summarises MRPeasy's public pages on the date
 given and may be out of date; tell us at
+hello@marisstella.app if anything is wrong and we will
+fix it.
+
+### Quote last month's RFQs and compare
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## Global Shop Solutions alternative
+
+Source: https://marisstella.app/jobshop/global-shop-solutions-alternative
+
+Compare
+
+## A Global Shop Solutions alternative for shops that mainly need quoting
+
+Global Shop Solutions is a full manufacturing ERP, from quote to cash, sold per
+concurrent user with an upfront cost and a quarterly fee, and its fast-track implementation aims for
+under six months. It does not publish a price. Job Shop Quote does one part of that, quoting, and
+carries a won quote onto the floor with a traveler and shipping papers. If quoting is where your hours
+go, here is how they differ, from each product's own pages.
+
+### Side by side
+
+Global Shop Solutions' column is from its public pages, read
+2026-12-05; each row names the page. Vendors change what they offer, so check with them before
+you decide.
+
+Global Shop SolutionsJob Shop Quote
+
+What it is
+An ERP for manufacturers with “35+ applications from quote to cash”: scheduling, shop floor data collection, quality, inventory, shipping and purchasing, and job costing, AR, AP, payroll, human resources and financial statements. The home page calls the company debt free and family owned.(its home page, read 2026-12-05)
+Quoting software that carries a won quote onto the floor: a work order number, a job traveler with operations signed off, the shop's load and quoted lead times, a packing slip and certificate of conformance, and an AS9102 Form 3 draft. No inventory, purchasing, scheduling board, accounting or payroll.
+
+Price
+No price published. The pricing page offers a concurrent user model (the number of employees in the system at once), with an upfront cost plus an ongoing quarterly cost, updates and support included in that ongoing cost, and a form to request a plan.(its pricing page, read 2026-12-05)
+Published: free for up to 40 RFQs a month with no card; paid plans from $199 a month (not on sale yet), sized by RFQs quoted, not by users. No upfront fee.
+
+Getting started
+A fast-track implementation service that aims to have the system “fully implemented in less than 6 months”, with data import, training (boot camps, a learning platform, on-site consultants) and project managers offered as services.(its professional services page, read 2026-12-05)
+Sign up, then load your machines, rates, materials and markups from a spreadsheet (or start from a sample rate card) and quote. No implementation project.
+
+Estimating
+Quotes from single-level and BOM estimate/routers, repeat orders from data already in the system, won quotes turned into sales orders automatically, won/lost trends by customer or salesperson, and estimated against actual time for each job sequence.(its estimating and quoting page, read 2026-12-05)
+Your rate card's machine and labor rates, set-up and cycle times, quantity breaks, outside services, material, minimums and markups, every price shown line by line. A won quote gets a work order number and a traveler. Follow-up reminders and a win/loss page.
+
+AI
+“Enhanced with AI”: the pages name AI AP Automation and AI Sales Order Entry, plus AI-driven insights and predictive analytics across the ERP.(its estimating and quoting page, read 2026-12-05)
+AI reading is not switched on yet. Fixed rules read labelled lines and parts tables, each value shown with the line it came from; you enter the rest. Measures STEP, IGES and STL solids and DXF flat patterns.
+
+Where it runs
+On-premise, cloud or SaaS; the cloud page says its cloud ERP runs on Amazon Web Services with managed maintenance and backups.(its cloud ERP page, read 2026-12-05)
+Hosted only: you sign in from a browser. Nothing to install, no server to keep.
+
+Connections
+142 applications listed on the page, Paperless Parts, SOLIDWORKS, SigmaNEST, HubSpot and Salesforce among them, each with a cost and effort to integrate that you ask for through a form.(its integrations page, read 2026-12-05)
+QuickBooks: a won quote as an Online import CSV or a Desktop IIF file today; a direct QuickBooks Online connection is built and switches on once Intuit approves it. No ERP connection.
+
+### When Global Shop Solutions is the better choice
+
+- You want one system for the whole business. Accounting, payroll, inventory,
+purchasing, scheduling, quality and shop floor data collection sit in one database there.
+Job Shop Quote has none of those, and hands a won quote to QuickBooks as a file.
+
+- You need EDI, CRM or bank connections. Its integrations page lists well over a
+hundred applications. Job Shop Quote connects to QuickBooks only.
+
+- You want to run it on your own servers. Global Shop Solutions offers on-premise
+as well as cloud. Job Shop Quote is hosted only.
+
+- You want a vendor with decades behind it. The company has been owned by the same
+family since 1976, by its own about page. Job Shop Quote is new, and we won't pretend otherwise.
+
+### When Job Shop Quote may fit better
+
+- Quoting is the bottleneck, and the rest works. If jobs run fine on paper
+travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without
+a months-long ERP project.
+
+- You want to know the price before a call. Plans and their limits are on the
+pricing page, priced by RFQs rather than users,
+with no upfront fee, and the free plan takes 40 RFQs a month with no card.
+
+- You want to start this week. Your
+rate spreadsheet imports from
+Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+up.
+
+- You still want the paperwork after the win. A won quote gets a work order
+number, a job traveler, the shop's
+load and lead times, a packing slip,
+a certificate of
+conformance, a first
+article draft and a QuickBooks
+invoice file.
+
+- You run Global Shop Solutions already and only want faster estimates. Price in
+Job Shop Quote and key the won job into your ERP. There is no Global Shop Solutions connection, so that
+step is by hand; say so before you count on it.
+
+### Questions to ask before buying any shop ERP
+
+- What is the upfront cost and the quarterly cost for the number of people who will be in the
+system at once, and what do the implementation, data import and training services add?
+
+- Who on our side does the work during the implementation months, and how much of their time does
+it take?
+
+- Which of our problems does it fix in the first month, and which wait until after go-live?
+
+- Can we export our parts, routings, rates and quote history if we leave?
+
+- If quoting is the main pain, is there a smaller tool that fixes that first?
+
+Other options, a spreadsheet, Paperless Parts, ProShop and JobBOSS² among them, with their
+published prices: machine shop quoting software
+compared. Before any tool can quote well it needs your real rates:
+how to work out a machine shop hourly
+rate.
+
+Global Shop Solutions is a trademark of its owner. Maris Stella Labs LLC is not affiliated
+with Global Shop Solutions, and this page is not endorsed by it. Its column quotes or summarises Global
+Shop Solutions' public pages on the date given and may be out of date; tell us at
 hello@marisstella.app if anything is wrong and we will
 fix it.
 
@@ -7752,6 +7880,192 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote brass machining
+
+Source: https://marisstella.app/jobshop/how-to-quote-brass-machining
+
+Guide
+
+## How to quote brass machining
+
+Free-machining brass is the fastest metal most lathes cut, and one of the dearest
+bars a shop buys by the foot. So a brass quote turns on a question a steel quote rarely asks: how
+much of the price is the bar? Here is the method, one worked fitting quoted in C360 brass and in
+12L14 steel at 25, 250 and 2,500 fittings, the quantity
+where brass stops being the cheaper quote, and what the chips are worth.
+
+### The method in six steps
+
+- Read the alloy and the finish off the drawing. C360 (free-cutting brass), a
+lead-free alloy, or "brass" with no number; any plating, passivation or cleanliness note; any
+thread gauge or pressure test. A lead-free callout (for drinking-water parts, for example) is a
+different bar that cuts differently: price the alloy the drawing calls.
+
+- Count the parts in a bar. Parts a bar = (bar length − the remnant the feeder
+cannot use) ÷ (part length + the part-off and facing allowance), rounded down. Brass is bought and
+priced by the bar, so whole bars are what the quote carries.
+
+- Time the lathe in this alloy. rpm = surface speed × 12 ÷ (π × diameter);
+minutes a pass = length ÷ (feed a rev × rpm); roughing passes = radial stock ÷ depth of cut. Use
+the speeds and feeds you run in brass on this machine, not steel's numbers.
+
+- Price the bar at today's price. In brass the bar can be close to half the cost;
+a bar price from last quarter can be wrong by more than your margin.
+
+- Add only the finishing the part needs. A brass part often ships as machined;
+the same part in steel usually goes out for plating, with the vendor's lot minimum.
+
+- Price every quantity, and decide about the chips. The cheaper material can
+change with the quantity. Brass turnings are sold back as scrap; whether that money stays with
+the shop or comes off the price is a decision, so make it on purpose.
+
+### A worked example
+
+A fitting body turned from 0.75 in round bar on a CNC lathe with a bar feeder:
+faced, roughed and finished to 0.5 in over 1.25 in, parted off at
+1.75 in, then deburred, inspected and bagged. The bar is bought in
+12 ft lengths with a 6 in remnant and a 0.125 in
+cut allowance a part, so a bar makes 73 fittings in either metal;
+2% fallout is started on top. Every number here is made up to show the
+arithmetic; they are not typical bar prices, speeds, feeds, plating prices, scrap prices
+or shop rates for any alloy, machine or region. Use your own drawing and your own times.
+
+- Machines: the CNC lathe with bar feeder at $85.00
+an hour, the bench at $55.00 an hour.
+
+- Plating: the steel fitting is zinc plated by a vendor at
+$0.18 a part with a $125.00 lot minimum,
+marked up 15%. The brass fitting ships as machined.
+
+- Markup: 20% on the bar, none on labor (the shop
+rates are taken to hold the margin already); a $250.00 minimum per
+line.
+
+What changes with the material. Lathe minutes a part are rounded up to the hundredth, as typed into the quote.
+Input12L14C360
+
+Bar a foot$1.60$6.50
+Roughing, sfm / in a rev450 / 0.008800 / 0.01
+Finishing, sfm / in a rev550 / 0.004900 / 0.005
+Part-off, sfm / in a rev300 / 0.002500 / 0.003
+Lathe minutes a part0.830.59
+Lathe setup, min6060
+Deburr, inspect, bag, min a part0.50.25
+Platedyes, sent outno
+
+In brass, for example: rough at 800 sfm on the 0.75 in bar is
+4,074 rpm; 3
+passes of 1.25 in at 0.01 in a rev take
+0.092 min. All four cuts plus 0.4 min
+of indexing, rapids and bar pull come to 0.589 min, typed
+as 0.59 min a part, against
+0.83 in 12L14 (roughing alone
+0.205 min at 450 sfm).
+
+The fitting at each quantity, steel then brass. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line25: 12L1425: C360250: 12L14250: C3602,500: 12L142,500: C360
+
+Bar (whole bars)$19.20$78.00$76.80$312.00$672.00$2,730.00Setups$85.00$85.00$85.00$85.00$85.00$85.00Run time$42.49$27.69$418.34$272.64$4,170.40$2,717.88Zinc plating (sent out)$125.00$0.00$125.00$0.00$459.36$0.00Cost$271.69$190.69$705.14$669.64$5,386.76$5,532.88Markup$22.59$15.60$34.11$62.40$203.30$546.00Minimum line top-up$0.00$43.71$0.00$0.00$0.00$0.00Price each$11.78$10.00$2.96$2.93$2.24$2.44Line total$294.50$250.00$740.00$732.50$5,600.00$6,100.00
+
+What the tables show:
+
+- Brass can be the cheaper quote. The brass line total is
+0.85, 0.99, 1.09 times the steel one at 25,
+250 and 2,500. On short runs the steel part carries the plating lot minimum
+and slower lathe minutes; the brass part carries only a dearer bar. At 25 the brass
+line is held up by the $250.00 line minimum, and is still lower.
+
+- Where it turns. Priced one quantity at a time, brass is the dearer quote from
+215 fittings on: the lot minimum is spread thinner with every part, while the
+bar's extra cost is paid again on every part.
+
+- The bar is the brass quote. The bar is 41%, 47% and
+49% of the brass cost at the three quantities, against
+12% for steel at
+2,500. A move in the brass price moves the whole quote; date the bar price on every
+brass quote and re-price before you accept a blanket order.
+
+- Whole bars matter at small quantities. 25 fittings
+(26 started) take 1 bar; 250 take
+4 and 2,500 take 35. Charging the length
+used instead of whole bars only works if the rest of the bar really goes on another job.
+
+### The chips
+
+Each fitting uses 0.828
+cu in of bar and leaves 0.466
+cu in as the part, so at brass's density (about 0.307 lb a cu in) it makes
+0.111 lb of turnings. At a made-up $2.50 a
+lb from a scrap dealer, that is:
+
+Brass turnings at each quantity, fallout included. The scrap price is made up.
+25 fittings250 fittings2,500 fittings
+
+Turnings, lb2.928.5283.6
+Worth, at the made-up scrap price$7.22$71.13$709.07
+
+At 2,500 the brass quote is $500.00 above the steel one, and its chips
+would fetch $709.07. A shop that passes the chip money on could quote brass below steel even there; one that keeps it has
+a margin the quote does not show. Keep the brass turnings clean and apart from steel chips, or
+they sell as mixed scrap. Neither choice is wrong; just make it knowingly.
+
+### Mistakes that lose money on brass jobs you win
+
+- An old bar price. When the bar is nearly half the quote, a stale price a foot
+is a stale quote. Date it, and re-price long orders.
+
+- Steel's speeds on brass, or brass's speeds on steel. Time each material from
+your own jobs; a steel cycle time on a brass part overprices it, and the reverse loses money.
+
+- The wrong alloy. Quoting free-cutting brass when the drawing calls a
+lead-free alloy ships a non-conforming part, and the lead-free bar can cut and cost differently.
+Ask, in writing, before you change anything.
+
+- Plating and tests forgotten. A plated or passivated brass part, a pressure
+test or a thread gauge on every part are lines on the quote, not surprises after it.
+
+- Chips thrown in the steel hopper. Mixed with steel, the turnings are worth a
+fraction of what clean brass fetches.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not compute lathe times or machinability: you type the minutes a part as an
+operation on your lathe, worked out as above, and can quote the part once per material to compare.
+It does not net scrap value off a quote either; that stays your decision. What it does: each quote
+line carries the bar from your rate card priced by the foot, with the bar length, the remnant and
+the cut allowance turned into parts a bar and whole bars; the lathe and the bench each at its own
+rate; plating as an outside service with its lot minimum and its own markup; fallout started on
+top. Every quantity break follows, every figure showing the rate it came from, and a line missing a
+time or a material is blocked rather than priced as if it were free. Both materials above are
+priced to the cent the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The lathe arithmetic in full:
+how to quote CNC turning; small
+brass parts on a sliding-head lathe:
+how to quote Swiss
+machining; the steel part's plating:
+how to quote plating; the bar and its
+price: machining material cost
+and material price tracking;
+other materials: how
+to quote stainless steel machining and
+how to quote titanium
+machining; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering, metallurgical, environmental or financial advice, and the bar prices, speeds, feeds,
+times, plating and scrap prices and rates in it are made up. Check every quote before you send
+it.
+
+### Quote your next brass job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote laser marking
 
 Source: https://marisstella.app/jobshop/how-to-quote-laser-marking
@@ -8894,7 +9208,9 @@ how to quote gun drilling;
 stainless parts passivated in house:
 how to quote passivation;
 blanks sawn off the bar before the lathe:
-how to quote saw cutting.
+how to quote saw cutting;
+the same turned part in brass and in plated steel:
+how to quote brass machining.
 
 For milled parts, see how to
 quote a CNC machining job and how
@@ -9969,7 +10285,9 @@ dearer, denser bar that also cuts slower,
 how to quote titanium
 machining; one block priced in aluminum and three stainless grades:
 how to quote stainless
-steel machining; a nickel-alloy bar priced many times stainless's a pound:
+steel machining; a dear bar that cuts fast, where the bar is half the quote:
+how to quote brass
+machining; a nickel-alloy bar priced many times stainless's a pound:
 how to quote Inconel
 machining.
 
@@ -11211,6 +11529,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote small-hole EDM
 - How to quote stainless steel machining
 - How to quote Inconel machining
+- How to quote brass machining
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
@@ -11877,6 +12196,7 @@ Start free
 
 - A packing slip: your shop's name and address, the customer, PO, quote and ship date, the ship-to address, and per part the quantity ordered and shipped, with partial shipments marked
 - Each customer's bill-to and ship-to address saved once on any quote to them, or on the Customers page: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF
+- Up to 10 ship-to addresses per customer (a second plant, a receiving dock, the plater you drop-ship to): the first is the default and the packing slip has a Deliver to list for the others
 - A certificate of conformance: per part the revision, quantity shipped, material (or customer-supplied), outside processing by name and the heat or lot number you enter
 - A conformance statement to the PO, drawings and revisions over a blank signature line, with the signer's name and title if you type them
 - Quantities from the job's saved PO quantities, the break the customer accepted online, or the line's only break; a partial shipment is typed per part, and a multi-break line with none of these is refused, never guessed

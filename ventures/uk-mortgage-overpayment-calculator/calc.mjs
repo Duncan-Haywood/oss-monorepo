@@ -45,12 +45,13 @@ export function simulate({ balance, ratePct, months, monthly, lump, savingsRateP
 }
 
 // Smallest whole-pound monthly overpayment that clears the loan within `target` months.
-export function extraForTarget(balance, ratePct, months, target) {
+export function extraForTarget(balance, ratePct, months, target, lump = 0) {
   if (target >= months) return 0;
+  if (simulate({ balance, ratePct, months, monthly: 0, lump, savingsRatePct: 0 }).paidOffMonth <= target) return 0;
   let lo = 0, hi = balance;
   for (let k = 0; k < 60; k++) {
     const mid = (lo + hi) / 2;
-    const sim = simulate({ balance, ratePct, months, monthly: mid, lump: 0, savingsRatePct: 0 });
+    const sim = simulate({ balance, ratePct, months, monthly: mid, lump, savingsRatePct: 0 });
     if (sim.paidOffMonth <= target) hi = mid; else lo = mid;
   }
   return Math.ceil(hi);
@@ -60,20 +61,20 @@ const durText = (m) => { const y = Math.floor(m / 12), mm = m % 12; return [y ? 
 
 export function compute(raw) {
   const errors = [];
-  const num = (k, label, { min = 0, max = Infinity } = {}) => {
+  const num = (k, label, { min = 0, max = Infinity, required = false } = {}) => {
     const s = String(raw[k] ?? "").trim();
-    const n = s === "" ? 0 : Number(s);
+    const n = s === "" ? (required ? NaN : 0) : Number(s);
     if (!Number.isFinite(n) || n < min || n > max) { errors.push(max === Infinity ? `${label} must be a number, ${min} or more.` : `${label} must be a number between ${min} and ${max}.`); return 0; }
     return n;
   };
   const v = {
     balance: num("balance", "Mortgage balance"),
-    rate: num("rate", "Interest rate", { max: 25 }),
+    rate: num("rate", "Interest rate", { max: 25, required: true }),
     years: num("years", "Remaining term (years)", { max: 40 }),
     monthly: num("monthly", "Monthly overpayment"),
     lump: num("lump", "One-off lump sum"),
-    savingsRate: num("savingsRate", "Savings rate", { max: 25 }),
-    ercPct: num("ercPct", "Free overpayment allowance (%)", { max: 100 }),
+    savingsRate: num("savingsRate", "Savings rate", { max: 25, required: true }),
+    ercPct: num("ercPct", "Free overpayment allowance (%)", { max: 100, required: true }),
     targetYears: num("targetYears", "Target payoff (years)", { max: 40 }),
   };
   if (!errors.length && v.balance <= 0) errors.push("Enter your mortgage balance.");
@@ -102,11 +103,11 @@ export function compute(raw) {
     return { monthly: m, interestSaved: round2(base.interest - sim.interest), monthsSaved: months - sim.paidOffMonth, payoff: durText(sim.paidOffMonth) };
   });
   const targetMonths = v.targetYears > 0 ? Math.round(v.targetYears * 12) : 0;
-  const targetExtra = targetMonths ? extraForTarget(v.balance, v.rate, months, targetMonths) : null;
+  const targetExtra = targetMonths ? extraForTarget(v.balance, v.rate, months, targetMonths, v.lump) : null;
 
   const findings = [];
   findings.push({ severity: "info", title: `Overpaying ${money0(v.monthly)} a month${v.lump ? ` plus ${money0(v.lump)} now` : ""} clears the mortgage in ${durText(over.paidOffMonth)} instead of ${durText(months)}, saving ${money0(interestSaved)} of interest.` });
-  if (advantage > 0.5) findings.push({ severity: "info", title: `Overpaying beats saving the same money at ${v.savingsRate}%: you end ${money0(advantage)} better off at the original end date (before any tax on savings interest).` });
+  if (advantage > 0.5) findings.push({ severity: "info", title: `Overpaying beats saving the same money at ${v.savingsRate}%: you end ${money0(advantage)} better off at the original end date (using the after-tax savings rate you entered).` });
   else if (advantage < -0.5) findings.push({ severity: "high", title: `Saving the same money at ${v.savingsRate}% would leave you ${money0(-advantage)} better off than overpaying at ${v.rate}% (before tax on interest and ignoring that you could not get the savings back out of a mortgage). Check whether your savings rate is after tax.` });
   if (!withinErc) findings.push({ severity: "high", title: `Your first-year overpayments of ${money0(firstYearOver)} exceed ${v.ercPct}% of the balance (${money0(ercAllowance)}). If you are in a fixed or discounted deal, an early repayment charge may apply to the excess. Ask your lender before paying it.` });
   if (v.monthly > 0 && interestSaved > 0 && over.paidOffMonth < months) findings.push({ severity: "medium", title: `Ask your lender whether overpayments shorten the term or just lower the monthly bill. This calculation assumes the monthly payment stays the same and the term shortens.` });

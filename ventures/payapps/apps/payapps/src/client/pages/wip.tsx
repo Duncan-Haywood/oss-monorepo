@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { ErrorText } from "../components/error";
 import { api, orgPath } from "../lib/api";
-import { JOB_COST_NOTE, overUnderText } from "./job-cost";
+import { JOB_COST_NOTE, overUnderText } from "../lib/job-cost-text";
 
 const money = (c: number | null) => (c === null ? "—" : formatCents(c));
 

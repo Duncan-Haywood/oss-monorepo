@@ -5,7 +5,12 @@
 // "Beta Machining"), which can be undone.
 
 import type { CustomerAddressDto } from "@shared/customer-address";
-import { MAX_ADDRESS_LINE_LENGTH, MAX_ADDRESS_LINES } from "@shared/customer-address";
+import {
+  formatShipTos,
+  MAX_ADDRESS_LINE_LENGTH,
+  MAX_ADDRESS_LINES,
+  MAX_SHIP_TOS,
+} from "@shared/customer-address";
 import { type CustomerTermsDto, MAX_CUSTOMER_TERMS_LENGTH } from "@shared/customer-terms";
 import { type CustomerDto, type CustomersDto, filterCustomers } from "@shared/customers";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -264,7 +269,7 @@ function AddressEditor({
 }) {
   const queryClient = useQueryClient();
   const [billTo, setBillTo] = useState(c.billTo.join("\n"));
-  const [shipTo, setShipTo] = useState(c.shipTo.join("\n"));
+  const [shipTo, setShipTo] = useState(formatShipTos(c.shipTos));
   const save = useMutation({
     mutationFn: () =>
       api<CustomerAddressDto>(orgApi(orgId, "/customers/address"), {
@@ -273,13 +278,13 @@ function AddressEditor({
       }),
     onSuccess: (saved) => {
       setBillTo(saved.billTo.join("\n"));
-      setShipTo(saved.shipTo.join("\n"));
+      setShipTo(formatShipTos(saved.shipTos));
       // The list and every quote page's address card read the saved row.
       void queryClient.invalidateQueries({ queryKey: customersKey(orgId) });
       void queryClient.invalidateQueries({ queryKey: ["customer-address", orgId] });
     },
   });
-  const dirty = billTo.trim() !== c.billTo.join("\n") || shipTo.trim() !== c.shipTo.join("\n");
+  const dirty = billTo.trim() !== c.billTo.join("\n") || shipTo.trim() !== formatShipTos(c.shipTos);
   return (
     <div>
       <h3 className="mb-1 text-sm font-semibold text-stone-800">Address</h3>
@@ -296,9 +301,12 @@ function AddressEditor({
             onChange={(e) => setBillTo(e.target.value)}
           />
         </Field>
-        <Field label="Ship to" hint="blank ships to the bill-to address">
+        <Field
+          label="Ship to"
+          hint={`blank ships to the bill-to address; several docks or plants: a blank line between them (up to ${MAX_SHIP_TOS}), the first is the default`}
+        >
           <Textarea
-            rows={3}
+            rows={shipTo.includes("\n\n") ? 6 : 3}
             value={shipTo}
             disabled={!canEdit}
             placeholder="Same as bill to"

@@ -2256,3 +2256,31 @@ The page reuses the stainless guide's arithmetic with its own inputs, every
 one made up except the alloys' nominal densities. A test in Job Shop Quote's
 code prices all three materials with the app's costing engine and checks every
 figure to the cent; the app has no machinability model, and the guide says so.
+
+## Update, 6 December 2026: brass, and when the dearer bar is the cheaper quote
+
+A new guide, [how to quote brass
+machining](https://marisstella.app/jobshop/how-to-quote-brass-machining),
+prices one made-up turned fitting (3/4 in bar, 73 parts to a 12 ft bar) in
+C360 brass, shipped as machined, and in 12L14 steel, zinc plated by a
+vendor, at 25, 250 and 2,500.
+
+- **Brass can win.** The brass line total is 0.85 and 0.99 times the steel
+  one at 25 and 250: brass turns faster here (0.59 against 0.83 min a part),
+  and the steel part carries the plating lot minimum.
+- **Until it doesn't.** Priced one quantity at a time, brass is the dearer
+  quote from 215 fittings on, and 1.09 times steel at 2,500: the lot minimum
+  thins out with every part, the dearer bar is paid again on every part.
+- **The bar is the brass quote.** It is 41 to 49% of the brass cost against
+  12% for steel at 2,500, so a brass quote with an old bar price is an old
+  quote.
+- **The chips.** Each fitting leaves 0.111 lb of turnings. At a made-up
+  $2.50 a lb, the 2,500 lot's chips would fetch $709.07, more than the
+  $500.00 brass costs over steel there. Whether that money stays with the
+  shop or comes off the price is a decision to make on purpose.
+
+Every price, speed, feed, time and the scrap price in it are made up. A test
+in Job Shop Quote's code prices both materials with the app's costing engine,
+at every quantity and either side of the 215-part crossover, and checks every
+figure to the cent. The app has no lathe-time model and does not net scrap
+value off a quote, and the guide says so.

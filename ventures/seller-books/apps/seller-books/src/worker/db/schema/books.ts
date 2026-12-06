@@ -238,6 +238,8 @@ export const mileageTrip = sqliteTable(
     /** Miles x 10 (one decimal place). */
     milesTenths: integer("miles_tenths").notNull(),
     roundTrip: integer("round_trip", { mode: "boolean" }).notNull().default(false),
+    /** Which of the year's vehicles (1 to 5, `vehicle_year.vehicle`) the trip was driven in. */
+    vehicle: integer("vehicle").notNull().default(1),
     createdAt: createdAt(),
   },
   (t) => [index("mileage_trip_org_date_idx").on(t.orgId, t.date)],
@@ -443,13 +445,18 @@ export const homeOffice = sqliteTable(
 /**
  * The vehicle behind line 9 for one tax year, for Schedule C Part IV (services/books/vehicle.ts). Business
  * miles (line 44a) come from the mileage log; everything here is typed in by the seller. Miles are x 10
- * (one decimal place); a yes/no answer is null until the seller gives it.
+ * (one decimal place); a yes/no answer is null until the seller gives it. A seller who drove more than one
+ * vehicle has one row per vehicle (1 to 5); vehicle 1 goes on the form, the rest on an attached statement.
  */
 export const vehicleYear = sqliteTable(
   "vehicle_year",
   {
     orgId: orgId(),
     year: integer("year").notNull(),
+    /** 1 to 5; trips name it in `mileage_trip.vehicle`. */
+    vehicle: integer("vehicle").notNull().default(1),
+    /** The seller's name for it ("2018 Transit"); null = "Vehicle N". */
+    name: text("name"),
     /** Line 43: the day the vehicle was placed in service for business (YYYY-MM-DD). */
     placedInService: text("placed_in_service"),
     /** Odometer on January 1 (or the day the vehicle was bought) and on December 31 (or when sold). */
@@ -466,7 +473,7 @@ export const vehicleYear = sqliteTable(
     evidenceWritten: bool("evidence_written"),
     updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex("vehicle_year_org_year_idx").on(t.orgId, t.year)],
+  (t) => [uniqueIndex("vehicle_year_org_year_vehicle_idx").on(t.orgId, t.year, t.vehicle)],
 );
 
 /**

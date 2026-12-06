@@ -7,6 +7,7 @@ describe("quote labels", () => {
     expect(quoteLabel(1001, 1)).toBe("Q-1001");
     expect(quoteLabel(1001, 2)).toBe("Q-1001 Rev 2");
     expect(quoteFileLabel(1001, 1)).toBe("Q-1001");
+    expect(quoteFileLabel(1001, 2)).toBe("Q-1001-R2");
     expect(quoteFileLabel(1001, 3)).toBe("Q-1001-R3");
   });
 
