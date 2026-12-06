@@ -7,6 +7,21 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Empty years on the estimate, Sales and receipts pages (2026-12-06, empty-range-pages): the "Not done" of the
+  empty-range entry below. The quarterly estimate page opened on the calendar year, so from January 1 to the
+  fourth payment's due date (January 15, or the next business day) a seller saw an empty new year instead of
+  the payment due that week. It now opens on last year until that date (`estimateYearOn`,
+  `src/shared/due-dates.ts`), says so in a card with a "Show <this year>" button, and shows the same
+  empty-range card as the P&L when the year on screen holds no dated rows ("Show <year>" for the year that
+  does). The Sales page, which lists the latest sales rather than a year, showed bare table headers to a new
+  shop; it now says "No sales yet" with a link to Imports (or, with the unlinked filter on, that every order
+  is linked). The receipts card on Inventory offers last year when the current year has no stock bought.
+  Tests: `test/unit/estimate-year.test.ts` (January 15, a weekend plus Martin Luther King Jr. Day, the rest
+  of the year), `test/e2e/26-empty-years.spec.ts` (the browser clock set to 2027-01-05). Built without a
+  seller asking (every Next item waits on demand). Not done: the reminder emails and the calendar feed
+  already date the January payment correctly and were not touched; the Inventory page's item list still has
+  no empty-state line.
+
 - Reseller profit and loss page (2026-12-05, reseller-profit-and-loss): the site's `/reseller-profit-and-loss`
   lays one invented shop's 2025 out as a P&L (net sales, cost of goods from Part III, fees, labels, supplies,
   mileage at the 2025 IRS rate, net profit) with each figure's Schedule C line, and sets it against "payouts
