@@ -1085,16 +1085,18 @@ export function ProjectPage() {
           >
             Add change order
           </button>
-          <label className="col-span-2 flex items-center gap-2 text-xs text-slate-500 sm:col-span-6">
-            <span className="shrink-0">Cost budget change ($, optional)</span>
-            <input
-              className="input w-32 text-right"
-              inputMode="decimal"
-              aria-label="Cost budget change in dollars (optional)"
-              title="What the change adds to your cost on the line (cost with tax, without markup). On plans with job costing, approving the change order moves the line's job-cost budget by it."
-              value={co.budget}
-              onChange={(e) => setCo({ ...co, budget: e.target.value })}
-            />
+          <div className="col-span-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 sm:col-span-6">
+            <label className="flex items-center gap-2">
+              <span className="shrink-0">Cost budget change ($, optional)</span>
+              <input
+                className="input w-32 text-right"
+                inputMode="decimal"
+                aria-label="Cost budget change in dollars (optional)"
+                title="What the change adds to your cost on the line (cost with tax, without markup). On plans with job costing, approving the change order moves the line's job-cost budget by it."
+                value={co.budget}
+                onChange={(e) => setCo({ ...co, budget: e.target.value })}
+              />
+            </label>
             <button
               type="button"
               className="underline"
@@ -1104,7 +1106,7 @@ export function ProjectPage() {
             >
               {coSplitOpen ? "No split" : "Split by cost type"}
             </button>
-          </label>
+          </div>
           {coSplitOpen && (
             <fieldset className="col-span-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 sm:col-span-6">
               <legend className="sr-only">Cost budget change by cost type</legend>
