@@ -64,6 +64,9 @@ describe("startup costs (section 195)", () => {
   it("counts the year to date for quarterly estimates", () => {
     const input = { totalCents: 720_000, began: "2026-04-15" };
     expect(startupCostsForYear(input, 2026, 3).months).toBe(0);
+    // January is a whole month of a quarter-to-date estimate, not a bad month.
+    const jan = { totalCents: 720_000, began: "2026-01-10" };
+    expect(startupCostsForYear(jan, 2026, 1)).toMatchObject({ months: 1, amortizationCents: 1_222 });
     expect(startupCostsForYear(input, 2026, 6)).toMatchObject({
       months: 3,
       amortizationCents: 3_667,
