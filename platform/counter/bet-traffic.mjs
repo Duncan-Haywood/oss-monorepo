@@ -174,6 +174,26 @@ export function renderText(r, { top = 3 } = {}) {
   return lines.join('\n');
 }
 
+/**
+ * A line saying the Web Analytics columns stopped updating, or null. The daily pull keeps the
+ * days it already has when a later pull fails, so the table still fills and a "0" for the last
+ * days reads like no visitors (2026-12-02: the pull answered 401 on every dataset and the report
+ * kept printing 0 for the PayApps site with no hint). Reads `last_pull` from
+ * cloudflare-analytics.json.
+ */
+export function pullWarning(doc) {
+  const lp = doc?.last_pull;
+  if (!lp) return null;
+  const errors = lp.errors || [];
+  const auth = errors.find((e) => /\b401\b|not active|Authentication error/.test(e));
+  if (lp.days_pulled !== 0) return null;
+  const rumDays = Object.keys(doc.days || {}).filter((d) => doc.days[d]?.rum).sort();
+  const last = rumDays[rumDays.length - 1] || 'never';
+  const why = auth ? `the token was refused (${auth.slice(0, 160)})` : `${errors.length} dataset error(s)`;
+  return `warning: the Cloudflare pull on ${lp.on || '?'} got 0 days: ${why}. Web Analytics ("site", "app", "from search") `
+    + `stops at ${last}; later days are missing, not zero.`;
+}
+
 function readLocal(name) {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'portfolio', 'usage', name), 'utf8')); } catch { return null; }
 }
@@ -194,7 +214,10 @@ export function main(argv = process.argv.slice(2), { log = console.log, err = co
   const fetched = fetch();
   if (!fetched) err('warning: reading main\'s copies only; they can trail the usage-data branch by days');
   const visits = read('site-visits.json', fetched)?.days || {};
-  const rum = read('cloudflare-analytics.json', fetched)?.days || {};
+  const cf = read('cloudflare-analytics.json', fetched);
+  const rum = cf?.days || {};
+  const stale = pullWarning(cf);
+  if (stale) err(stale);
   let ventures = [];
   try {
     ventures = JSON.parse(fs.readFileSync(path.join(ROOT, 'portfolio', 'monetization', 'verticals.json'), 'utf8')).ventures || [];

@@ -87,3 +87,18 @@ test('main reads both files, prints JSON on --json and exits 2 on a bad flag', (
   assert.equal(main(['--days', 'x'], { log: () => {}, err: () => {}, fetch: () => true, read }), 2);
   assert.equal(main([], { log: () => {}, err: () => {}, fetch: () => false, read: () => null }), 1);
 });
+
+test('pullWarning names a pull that got nothing and where Web Analytics stops', async () => {
+  const { pullWarning } = await import('./bet-traffic.mjs');
+  assert.equal(pullWarning(null), null);
+  assert.equal(pullWarning({ last_pull: { on: '2026-12-01', days_pulled: 14, errors: ['httpRequests1dGroups: not authorized'] } }), null);
+  const doc = {
+    last_pull: { on: '2026-12-02', days_pulled: 0, errors: ['zone: 403', 'workersInvocationsAdaptive: GraphQL answered 401: Authentication error'] },
+    days: { '2026-11-29': { rum: {} }, '2026-11-30': { rum: {} }, '2026-12-01': { workers: {} } },
+  };
+  const w = pullWarning(doc);
+  assert.match(w, /2026-12-02 got 0 days/);
+  assert.match(w, /token was refused/);
+  assert.match(w, /stops at 2026-11-30/);
+  assert.match(pullWarning({ last_pull: { on: 'x', days_pulled: 0, errors: ['a', 'b'] } }), /2 dataset error\(s\).*stops at never/);
+});

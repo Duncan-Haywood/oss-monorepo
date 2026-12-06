@@ -40,3 +40,10 @@ What a later session needs to know about `platform/counter/pull-cloudflare.mjs`.
   probably an outside crawler.
 - **Cache rate is low (6%).** Static assets served from Workers Static
   Assets may be reported as uncached. Check before "fixing" it.
+
+## 2026-12-02: a refused token falls back to the deploy token
+
+The 2026-12-02 pull got 0 days, every dataset answering 401. The script now checks each token with
+Cloudflare's verify endpoints, skips one that is expired or revoked (named in `last_pull.errors`)
+and records the one used in `last_pull.token`. Details:
+[explore-2026-12-02-cloudflare-token-fallback.md](explore-2026-12-02-cloudflare-token-fallback.md).
