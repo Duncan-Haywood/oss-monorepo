@@ -58,7 +58,7 @@ const pad = (a) => Array.from({ length: YEARS }, (_, i) => a[i] || 0);
 export function compute(input, limits = DEFAULT_LIMITS) {
   const price = Math.max(0, Number(input.price) || 0);
   const biz = Math.min(1, Math.max(0, (Number(input.businessPct) || 0) / 100));
-  const klass = CLASSES[input.vehicleClass] ? input.vehicleClass : "passenger";
+  const klass = Object.hasOwn(CLASSES, input.vehicleClass) ? input.vehicleClass : "passenger";
   const rate = Math.min(1, Math.max(0, (Number(input.taxRate) || 0) / 100));
   const income = input.businessIncome === undefined || input.businessIncome === "" || input.businessIncome === null
     ? null : Math.max(0, Number(input.businessIncome) || 0);
