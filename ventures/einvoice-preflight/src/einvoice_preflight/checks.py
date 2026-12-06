@@ -159,6 +159,8 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
         fail("INV-007", "Invoice has no line items.", "Add at least one line item.", "/lines")
         lines = []
     expected_net = Decimal("0")
+    # A line the totals cannot be summed from (INV-009/010/011) is reported once, on the line (checks.mjs).
+    net_unreadable = tax_unreadable = False
     for index, line in enumerate(lines, 1):
         if not isinstance(line, dict):
             fail("INV-008", f"Line {index} is not an object.", "Provide description, quantity, unit_price, and tax_percent.", f"/lines/{index - 1}")
@@ -174,7 +176,10 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
         if price is None or price < 0:
             fail("INV-010", f"Line {index} unit price is invalid.", "Use a non-negative numeric unit price.", f"/lines/{index - 1}/unit_price")
         if tax is None or tax < 0 or tax > 100:
+            tax_unreadable = True
             fail("INV-011", f"Line {index} tax percentage is invalid.", "Use the tax percentage supplied by your authoritative source; this tool does not choose it.", f"/lines/{index - 1}/tax_percent")
+        if quantity is None or price is None or price < 0:
+            net_unreadable = tax_unreadable = True
         if quantity is not None and price is not None and price >= 0:
             supplied = _money(line.get("net"))
             line_net = accepted_line_net(line, supplied)
@@ -205,7 +210,7 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
     net, tax_total, gross = (_money(totals.get(key)) for key in ("net", "tax", "gross"))
     if net is None or (net < 0 and not negative_invoice):
         fail("INV-013", "Invoice net total is missing or invalid.", "Provide a non-negative numeric net total.", "/totals/net")
-    elif net != expected_net:
+    elif net != expected_net and not net_unreadable:
         if invoice.get("adjustments"):
             fail("INV-014", "Invoice net total does not match line items after header allowances and charges.", f"Set net total to {expected_net} or correct the line items and adjustments.", "/totals/net")
         else:
@@ -216,7 +221,7 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
         pass
     elif tax_total is None or (tax_total < 0 and not negative_invoice):
         fail("INV-015", "Invoice tax total is missing or invalid.", "Provide a non-negative numeric tax total.", "/totals/tax")
-    elif not unattributed and flat_tax is not None and tax_total != expected_tax and tax_total != line_tax_total and tax_total != stated_breakdown_tax(invoice):
+    elif not unattributed and not tax_unreadable and flat_tax is not None and tax_total != expected_tax and tax_total != line_tax_total and tax_total != stated_breakdown_tax(invoice):
         fail("INV-018", "Invoice tax total does not match its line tax percentages.", f"Set tax total to {expected_tax} or correct the line inputs.", "/totals/tax")
     if gross is None or (gross < 0 and not negative_invoice):
         fail("INV-016", "Invoice gross total is missing or invalid.", "Provide a non-negative numeric gross total.", "/totals/gross")
