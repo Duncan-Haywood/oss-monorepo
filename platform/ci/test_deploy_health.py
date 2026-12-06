@@ -112,6 +112,8 @@ class GatesDownTest(unittest.TestCase):
         def boom(wf):
             raise OSError("proxy refused")
         self.assertIsNone(dh.gates_down(fetch=boom))
+
+
 class OwnerCauseTest(unittest.TestCase):
     def runs(self, wf):
         return [{"id": 7, "conclusion": "failure"}, {"id": 6, "conclusion": "success"}]
