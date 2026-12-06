@@ -33,10 +33,25 @@ labor rate down in $1 steps.
 
 ## What this does not cover
 
-Whether the volume is delivered (the number is the insurer's promise, not a
+The "without the program" month assumes the jobs you already do for that insurer stay
+with you at your retail prices; in practice an insurer may pay a non-program shop only
+its "prevailing rate" and steer some of that work elsewhere, so for a keep-or-drop
+decision lower `repricedRos` or your retail rates to match. Whether the volume is delivered (the number is the insurer's promise, not a
 measurement), cycle-time scorecards, steering and consumer-choice rules, contract
 terms, effects on your retail jobs, seasonality and tax. Planning arithmetic, not
 advice. Not affiliated with any insurer or estimating system.
+
+## Known gaps
+
+From the [2026-12-05 quality audit](../../portfolio/quality/audits/2026-12-05-collision-shop-drp-profit-calculator.json)
+(round 149), still open:
+
+- No "prevailing rate" or lost-volume model for the no-program case (see above).
+- Program jobs carry the same hours as retail jobs: estimating guidelines, denied
+  operations and alternative-parts rules cannot be entered.
+- Technicians scale without a bay, paint-booth or hiring limit.
+- The page silently turns a blank field into the default, a negative into 0 and a
+  fractional order count into a whole one, without saying so.
 
 ## License and privacy
 
