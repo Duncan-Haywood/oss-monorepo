@@ -56,6 +56,35 @@ describe("normaliseWorksheet", () => {
     // A kind the rule lists as specialized defaults to "cannot be fully secured", as in the worksheet.
     expect(s.assets[1]?.unsecurable).toBe(true);
   });
+  it("caps each text field at the worksheet's lengths (the import route has no other cap)", () => {
+    const long = "x".repeat(5000);
+    const s = normaliseWorksheet({
+      company: long,
+      assets: [
+        {
+          name: long,
+          kind: "server",
+          owner: long,
+          location: long,
+          policy: long,
+          separation: long,
+          notes: long,
+        },
+      ],
+    });
+    expect(s.company).toHaveLength(200);
+    const a = s.assets[0];
+    expect([a?.name, a?.owner, a?.location].map((v) => v?.length)).toEqual([200, 200, 200]);
+    expect([a?.policy, a?.separation, a?.notes].map((v) => v?.length)).toEqual([2000, 2000, 2000]);
+  });
+  it('reads a kind that only names an Object.prototype member as "other"', () => {
+    for (const kind of ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]) {
+      const [a] = normaliseWorksheet({ assets: [{ name: "PC", kind, cui: "yes" }] }).assets;
+      expect(a?.kind).toBe("other");
+      expect(a?.unsecurable).toBe(false);
+      expect(classifyWorksheetAsset({ ...(a as NonNullable<typeof a>), kind }).cat).toBe("cui");
+    }
+  });
   it("recognises the saved file only by its format field", () => {
     expect(isWorksheetFile(JSON.parse(fixture("scoping-worksheet-example.json")))).toBe(true);
     expect(isWorksheetFile({ assets: [] })).toBe(false);

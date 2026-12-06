@@ -114,7 +114,7 @@ export function calculateBid(input) {
 
   const services = servicesInput.map((service, index) => {
     const label = service.name?.trim() || `Service ${index + 1}`;
-    const unit = service.unit && UNIT_LABELS[service.unit] ? service.unit : 'sqft';
+    const unit = service.unit && Object.hasOwn(UNIT_LABELS, service.unit) ? service.unit : 'sqft';
     const quantity = number(service.quantity ?? 0, `${label}: quantity`);
     const productionRate = number(
       service.productionRate ?? 0,
