@@ -28,7 +28,8 @@ import type {
   QuoteQuickBooksDto,
 } from "@shared/api";
 import { shopCurrency } from "@shared/currency";
-import { invoiceBillTo } from "@shared/customer-address";
+import { invoiceBillTo, invoiceShipTo } from "@shared/customer-address";
+import { invoiceTerms } from "@shared/customer-terms";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import { invoiceIif, QBD_DEFAULTS, toWindows1252 } from "@shared/qbd-iif";
 import {
@@ -56,6 +57,7 @@ import { sha256Hex } from "../lib/hash";
 import { openJson, sealJson } from "../lib/token-box";
 import type { QboGateway } from "../ports/accounting";
 import { addressFor } from "./customer-addresses";
+import { savedTermsFor } from "./customer-terms";
 import {
   booksNamesFor,
   customerKey,
@@ -318,9 +320,11 @@ export async function quoteQuickBooks(
     fileExportsFor(ctx, orgId, [quoteId]),
     addressFor(ctx, orgId, q.customerCompany),
   ]);
-  const booksName = (await booksNamesFor(ctx, orgId, [q.customerCompany])).get(
-    customerKey(q.customerCompany),
-  );
+  const [booksNames, customerTerms] = await Promise.all([
+    booksNamesFor(ctx, orgId, [q.customerCompany]),
+    savedTermsFor(ctx, orgId, q.customerCompany),
+  ]);
+  const booksName = booksNames.get(customerKey(q.customerCompany));
   return {
     available: ctx.qbo !== null,
     connected: conn !== undefined,
@@ -337,7 +341,8 @@ export async function quoteQuickBooks(
     accepted,
     docNumber: qboDocNumber(q.quoteNumber, q.revNumber),
     memo: invoiceMemo(q),
-    defaultDueDays: dueDaysFromTerms(settings.quoteTerms),
+    defaultDueDays: invoiceTerms(customerTerms, dueDaysFromTerms(settings.quoteTerms)).dueDays,
+    customerTerms,
     inFile: files.get(quoteId) ?? null,
     booksCustomer: booksName ?? null,
     // The same lines the send and the Desktop file use, so the card says what the bill will show.
@@ -712,6 +717,8 @@ export async function sendQuoteInvoice(
   ]);
   // The saved bill-to goes on the invoice; with none, QuickBooks fills in the customer's own.
   const billAddr = invoiceBillTo(q.customerCompany, address.billTo);
+  // The ship-to (else the bill-to, as the packing slip ships); with neither, QuickBooks keeps its own.
+  const shipAddr = invoiceShipTo(q.customerCompany, address);
   const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
   const billed: QuoteInvoiceLineDto[] = plan.lines.map((l) => ({
     lineId: l.lineId,
@@ -744,6 +751,7 @@ export async function sendQuoteInvoice(
         txnDate: shopDay(ctx.now(), settings.timeZone),
         customerMemo: invoiceMemo(q),
         ...(billAddr.length > 0 ? { billAddr } : {}),
+        ...(shipAddr.length > 0 ? { shipAddr } : {}),
         privateNote: `From Job Shop Quote: ${docNumber}.`,
         requestId: await invoiceRequestId(orgId, quoteId),
         lines: plan.lines.map((l) => ({

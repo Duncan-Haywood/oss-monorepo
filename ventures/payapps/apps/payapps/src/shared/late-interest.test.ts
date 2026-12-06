@@ -32,6 +32,16 @@ describe("lateInterest", () => {
     expect(lateInterest(tx, null, 4_000_000, [], "2026-04-22")).toBeNull();
   });
 
+  it("accrues from the first day late, and counts days across a leap day and a century", () => {
+    // 4,000,000 x 0.015 x 1/30 = 2,000 cents for one day.
+    expect(lateInterest(tx, "2026-03-08", 4_000_000, [], "2026-03-09")).toEqual({
+      interestCents: 2_000,
+      daysLate: 1,
+    });
+    expect(lateInterest(tx, "2000-02-28", 4_000_000, [], "2000-03-01")?.daysLate).toBe(2);
+    expect(lateInterest(tx, "2099-12-31", 4_000_000, [], "2100-01-01")?.daysLate).toBe(1);
+  });
+
   it("a payment after the due date lowers the balance from the day it came in", () => {
     // $10,000 due 2026-01-01; $6,000 in on day 30; asOf day 60.
     // 1,000,000 x 0.015 x 30/30 + 400,000 x 0.015 x 30/30 = 15,000 + 6,000.

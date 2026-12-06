@@ -28,12 +28,9 @@ const LANGS = /** @type {const} */ (["en", "de", "fr", "nl"]);
  * against plain/en16931-*.json). The second id has no page of its own: its explanation is the
  * first one's, linked to that page, which names the twin.
  */
-export const TWINS = /** @type {const} */ ({
-  "BR-CO-21": "BR-33",
-  "BR-CO-22": "BR-38",
-  "BR-CO-23": "BR-42",
-  "BR-CO-24": "BR-44",
-});
+// Empty since 2026-12-06: BR-CO-21..24 (twins of BR-33/38/42/44) now have rule pages of their own.
+/** @type {Record<string, string>} */
+export const TWINS = {};
 
 /** @param {string} s */
 const sentence = (s) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
