@@ -431,8 +431,17 @@ function mergeCollinear(segs, angTol, offTol, gap) {
  * wall's face), and `rejected` counts them. `capOverhang` stops a face that
  * runs on more than the wall's thickness past the other face's end (see
  * `capOverhang`); the plan PDF reader sets it, the DXF import does not.
+ * `stepFaces` (needs `capOverhang`) lets a face that is already paired pair
+ * again, with a partner on the same side and over a stretch it has not used:
+ * a wall that changes thickness with one face flush (a 2x6 plumbing wall run
+ * on as a 2x4) is one long face and two shorter ones at two spacings, and
+ * without it the thinner part was missed. A partner on the other side is never
+ * taken (a face has a wall on one side only), so a dashed line outside a
+ * stopped-off face cannot pair with the remainder. Where one face holds two
+ * pairs, both centre lines end at the step, halfway between the partners'
+ * facing ends. Each centre line then carries its own `thickness`.
  * @param {Seg[]} segs
- * @param {{ minT: number, maxT: number, angTol: number, capOverhang?: boolean, accept?: (centre: { a: Pt, b: Pt }) => boolean }} o
+ * @param {{ minT: number, maxT: number, angTol: number, capOverhang?: boolean, stepFaces?: boolean, accept?: (centre: { a: Pt, b: Pt }) => boolean }} o
  * @returns {{ segs: Seg[], pairs: number, single: number, thickness: number, rejected: number }}
  */
 export function pairDoubleLines(segs, o) {
@@ -455,27 +464,78 @@ export function pairDoubleLines(segs, o) {
     cand.push({ i, j, ov, d });
   }
   cand.sort((p, q) => q.ov - p.ov);
-  const used = new Set();
-  /** @type {Seg[]} */
-  const out = [];
-  let pairs = 0, thick = 0, rejected = 0;
+  const step = !!(o.stepFaces && o.capOverhang);
+  /** where each run is paired: its partner's side and the stretch used, both along the run
+   * @type {Map<number, { side: number, spans: { lo: number, hi: number, d: number, p: number, face: 0 | 1 }[] }>} */
+  const used = new Map();
+  const along = (R, p) => (p.x - R.a.x) * R.dx + (p.y - R.a.y) * R.dy;
+  const sideOf = (R, p) => Math.sign((p.x - R.a.x) * -R.dy + (p.y - R.a.y) * R.dx);
+  /** @param {number} k @param {Pt} p0 @param {Pt} p1 @param {Pt} q a point on the partner @param {number} d */
+  const free = (k, p0, p1, q, d) => {
+    const u = used.get(k);
+    if (!u) return true;
+    if (!step || sideOf(runs[k], q) !== u.side) return false;
+    const lo = Math.min(along(runs[k], p0), along(runs[k], p1)), hi = Math.max(along(runs[k], p0), along(runs[k], p1));
+    // the caps leave each pair its spacing past the step, so two pairs on
+    // one face may overlap by the two spacings (and an inch)
+    return u.spans.every((s) => Math.min(hi, s.hi) - Math.max(lo, s.lo) <= s.d + d + 1);
+  };
+  /** @type {{ f: [Pt, Pt, Pt, Pt], d: number }[]} faces a0, a1, b0, b1 of each pair taken */
+  const taken = [];
+  let rejected = 0;
+  const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
   for (const c of cand) {
-    if (used.has(c.i) || used.has(c.j)) continue;
     const A = runs[c.i], B = runs[c.j];
+    if (!step && (used.has(c.i) || used.has(c.j))) continue;
     const sameDir = A.dx * B.dx + A.dy * B.dy > 0;
     let a0 = A.a, a1 = A.b, b0 = sameDir ? B.a : B.b, b1 = sameDir ? B.b : B.a;
-    const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+    if (step) {
+      // where the pair would sit once capped, to test it against what each face has used
+      const [c0, c1, d0, d1] = capOverhang(A, b0, b1, sameDir ? 1 : -1, B, c.d);
+      if (!free(c.i, c0, c1, B.a, c.d) || !free(c.j, d0, d1, A.a, c.d)) continue;
+    }
     // accept is asked about the whole pair, so the cap moves ends only and
     // never changes which pairs are taken
     if (o.accept && !o.accept({ a: mid(a0, b0), b: mid(a1, b1) })) { rejected++; continue; }
     if (o.capOverhang) [a0, a1, b0, b1] = capOverhang(A, b0, b1, sameDir ? 1 : -1, B, c.d);
-    const centre = { a: mid(a0, b0), b: mid(a1, b1) };
-    used.add(c.i); used.add(c.j);
-    out.push({ layer: "centre", ...centre });
-    pairs++; thick += c.d;
+    const p = taken.length;
+    taken.push({ f: [a0, a1, b0, b1], d: c.d });
+    for (const [k, R, q, e0, e1, face] of /** @type {const} */ ([[c.i, A, B.a, a0, a1, 0], [c.j, B, A.a, b0, b1, 1]])) {
+      const u = used.get(k) ?? { side: sideOf(R, q), spans: [] };
+      const t0 = along(R, e0), t1 = along(R, e1);
+      u.spans.push({ lo: Math.min(t0, t1), hi: Math.max(t0, t1), d: c.d, p, face });
+      used.set(k, u);
+    }
   }
+  if (step) {
+    // a face holding two pairs: end both at the step, halfway between the
+    // partners' facing ends (where the thicker part's other face stops)
+    for (const [k, u] of used) {
+      if (u.spans.length < 2) continue;
+      const R = runs[k], on = (t) => ({ x: R.a.x + t * R.dx, y: R.a.y + t * R.dy });
+      const ends = (s) => {
+        const f = taken[s.p].f, other = s.face ? [f[0], f[1]] : [f[2], f[3]];
+        const t = other.map((q) => along(R, q));
+        return { lo: Math.min(...t), hi: Math.max(...t) };
+      };
+      const sp = [...u.spans].sort((x, y) => x.lo - y.lo);
+      for (let n = 0; n + 1 < sp.length; n++) {
+        const at = on((ends(sp[n]).hi + ends(sp[n + 1]).lo) / 2);
+        for (const [s, hiEnd] of /** @type {const} */ ([[sp[n], true], [sp[n + 1], false]])) {
+          const f = taken[s.p].f, i0 = s.face ? 2 : 0;
+          const t0 = along(R, f[i0]), t1 = along(R, f[i0 + 1]);
+          // the face end on the step's side of this pair
+          const which = (t0 > t1) === hiEnd ? i0 : i0 + 1;
+          f[which] = at;
+        }
+      }
+    }
+  }
+  /** @type {Seg[]} */
+  const out = taken.map(({ f, d }) => ({ layer: "centre", a: mid(f[0], f[2]), b: mid(f[1], f[3]), ...(step ? { thickness: d } : {}) }));
+  const pairs = taken.length, thick = taken.reduce((s, t) => s + t.d, 0);
   runs.forEach((r, k) => { if (!used.has(k)) out.push({ layer: "centre", a: r.a, b: r.b }); });
-  return { segs: out, pairs, single: runs.length - 2 * pairs, thickness: pairs ? thick / pairs : 0, rejected };
+  return { segs: out, pairs, single: runs.length - used.size, thickness: pairs ? thick / pairs : 0, rejected };
 }
 
 /**
