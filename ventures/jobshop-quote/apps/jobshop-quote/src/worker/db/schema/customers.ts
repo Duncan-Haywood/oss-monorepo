@@ -23,6 +23,24 @@ export const customerAddresses = sqliteTable(
   (t) => [primaryKey({ columns: [t.orgId, t.customerKey] })],
 );
 
+// One customer spelling merged into another (services/customers.ts, shared/customers.ts): "Beta Inc"
+// counted under "Beta Machining" on the Customers page and sharing its saved address, without
+// rewriting a quote. Both keys are `customerKey` form. `into_key` is always a final customer (the
+// service re-points a chain when it merges), and deleting the row undoes the merge.
+export const customerMerges = sqliteTable(
+  "customer_merges",
+  {
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    fromKey: text("from_key").notNull(),
+    intoKey: text("into_key").notNull(),
+    mergedBy: text("merged_by").references(() => user.id, { onDelete: "set null" }),
+    mergedAt: ts("merged_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.fromKey] })],
+);
+
 // A customer's payment terms ("Net 45", "Due on receipt"), saved from the Customers page
 // (services/customer-terms.ts, shared/customer-terms.ts). Every QuickBooks invoice to that customer
 // starts from them: the due days ("Net 45" is 45) and the Desktop TERMS column. Same key as above.

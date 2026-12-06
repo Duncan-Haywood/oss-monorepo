@@ -6,7 +6,9 @@
 //   PRO-DEC-001  an amount has more than two decimals (EN 16931 BR-DEC-*).
 //   PRO-DATE-001 a date is not in the XSD form (UBL xs:date YYYY-MM-DD; CII format 102 YYYYMMDD).
 //   PRO-CUR-001  the document currency code is missing (BT-5, mandatory; BR-05).
-//   PRO-SUM-001  totals are not exact to the cent (BR-CO-10, -13, -15, -16), see exactSums().
+//   PRO-SUM-001  totals are not exact to the cent (BR-CO-10, -11, -12, -13, -15, -16), see exactSums().
+//   PRO-ALW-001  a document-level allowance or charge has no VAT category (BR-32, BR-37), or the
+//                invoice has some but no allowance / charge total (BR-CO-11, -12), see allowanceRules().
 import { blockRanges, dateIsWellFormed, dateLeaves, decimalsOf, inside, leaves, maskComments, restrictedAmounts, syntaxOf } from "./xml-scan.mjs";
 
 /** @typedef {{ rule: string, message: string, fix: string, path: string }} ProFinding */
@@ -51,6 +53,7 @@ export function proRules(xml, ctx = {}) {
     }
   }
   out.push(...exactSums(xml));
+  out.push(...allowanceRules(xml));
   if ((ctx.readErrors ?? []).some((e) => /DocumentCurrencyCode|InvoiceCurrencyCode/.test(e) && /missing/i.test(e))) {
     out.push({
       rule: "PRO-CUR-001",
@@ -146,11 +149,124 @@ export function exactSums(xml) {
       });
     }
   };
+  // BR-CO-11 / -12: a stated allowance or charge total equals the sum of the document-level ones
+  // (zero when there are none). A missing total next to allowances is PRO-ALW-001's to report.
+  const adjustments = documentAllowanceCharges(xml);
+  for (const [br, label, isCharge, stated] of /** @type {const} */ ([
+    ["BR-CO-11", "the sum of document-level allowances (BT-107)", false, t.AllowanceTotalAmount],
+    ["BR-CO-12", "the sum of document-level charges (BT-108)", true, t.ChargeTotalAmount],
+  ])) {
+    const amounts = adjustments.filter((a) => a.charge === isCharge).map((a) => a.amount);
+    if (amounts.every((v) => v !== undefined)) check(br, label, amounts, [], stated, false);
+  }
   if (lineNets.length && lineNets.every((v) => v !== undefined))
     check("BR-CO-10", "the total of line net amounts (BT-106)", lineNets, [], t.LineExtensionAmount, false);
   check("BR-CO-13", "the total without VAT", [t.LineExtensionAmount, t.ChargeTotalAmount], [t.AllowanceTotalAmount], t.TaxExclusiveAmount);
   if (t.TaxAmount !== undefined) check("BR-CO-15", "the total with VAT", [t.TaxExclusiveAmount, t.TaxAmount], [], t.TaxInclusiveAmount);
   check("BR-CO-16", "the amount due", [t.TaxInclusiveAmount, t.PayableRoundingAmount], [t.PrepaidAmount], t.PayableAmount);
+  return out;
+}
+
+// --- PRO-ALW-001: document-level allowances and charges (EN 16931 BR-32, BR-37, BR-CO-11, BR-CO-12) ---
+// The built-in INV rules fold header allowances and charges into the net total (INV-014) but never
+// read their VAT category or the stated allowance / charge totals; only the official rules did
+// (ROADMAP, "Skonto" and "Rundungsdifferenz" entries). Mirrors the official tests:
+//   UBL  /Invoice/cac:AllowanceCharge: cac:TaxCategory with a cbc:ID and TaxScheme VAT;
+//   CII  ApplicableHeaderTradeSettlement/SpecifiedTradeAllowanceCharge: CategoryTradeTax with
+//        TypeCode VAT and a CategoryCode.
+// Line-level (BG-27/28) and price-level allowances are not document-level and are skipped.
+
+/** @typedef {{ charge: boolean, amount: string | undefined, hasCategory: boolean, start: number }} DocAllowanceCharge */
+
+/** @param {string | undefined} v */
+const indicator = (v) => {
+  const s = (v ?? "").trim().toLowerCase();
+  return s === "true" || s === "1" ? true : s === "false" || s === "0" ? false : null;
+};
+
+/** Document-level allowances and charges, in document order. @param {string} xml @returns {DocAllowanceCharge[]} */
+export function documentAllowanceCharges(xml) {
+  xml = maskComments(xml);
+  const syntax = syntaxOf(xml);
+  /** @type {DocAllowanceCharge[]} */
+  const out = [];
+  if (syntax === "ubl") {
+    const lineBlocks = blockRanges(xml, "(?:InvoiceLine|CreditNoteLine)");
+    for (const [a, b] of blockRanges(xml, "AllowanceCharge")) {
+      if (inside(a, lineBlocks)) continue;
+      const block = xml.slice(a, b);
+      const charge = indicator(leaves(block, "ChargeIndicator")[0]?.value);
+      if (charge === null) continue; // an unreadable indicator is the XSD's to report
+      const hasCategory = blockRanges(block, "TaxCategory").some(([x, y]) => {
+        const cat = block.slice(x, y);
+        const schemes = blockRanges(cat, "TaxScheme");
+        const vat = schemes.some(([p, q]) => leaves(cat.slice(p, q), "ID").some((l) => l.value.trim().toUpperCase() === "VAT"));
+        return vat && leaves(cat, "ID").some((l) => !inside(l.start, schemes));
+      });
+      out.push({ charge, amount: leaves(block, "Amount")[0]?.value, hasCategory, start: a });
+    }
+  } else if (syntax === "cii") {
+    const settlement = blockRanges(xml, "ApplicableHeaderTradeSettlement")[0];
+    if (!settlement) return out;
+    const head = xml.slice(settlement[0], settlement[1]);
+    for (const [a, b] of blockRanges(head, "SpecifiedTradeAllowanceCharge")) {
+      const block = head.slice(a, b);
+      const charge = indicator(leaves(block, "Indicator")[0]?.value);
+      if (charge === null) continue;
+      const hasCategory = blockRanges(block, "CategoryTradeTax").some(([x, y]) => {
+        const cat = block.slice(x, y);
+        return leaves(cat, "TypeCode").some((l) => l.value.trim().toUpperCase() === "VAT") && leaves(cat, "CategoryCode").length > 0;
+      });
+      out.push({ charge, amount: leaves(block, "ActualAmount")[0]?.value, hasCategory, start: settlement[0] + a });
+    }
+  }
+  return out;
+}
+
+/** @param {string} xml @returns {ProFinding[]} */
+export function allowanceRules(xml) {
+  xml = maskComments(xml);
+  const syntax = syntaxOf(xml);
+  const adjustments = documentAllowanceCharges(xml);
+  if (!adjustments.length) return [];
+  /** @type {ProFinding[]} */
+  const out = [];
+  const word = (/** @type {boolean} */ c) => (c ? "charge" : "allowance");
+  adjustments.forEach((a, i) => {
+    if (a.hasCategory) return;
+    const n = adjustments.slice(0, i + 1).filter((x) => x.charge === a.charge).length;
+    const amount = a.amount?.trim() ? ` of ${a.amount.trim()}` : "";
+    out.push({
+      rule: "PRO-ALW-001",
+      message: `Document-level ${word(a.charge)} ${n}${amount} has no VAT category (${a.charge ? "BR-37" : "BR-32"}), so the VAT breakdown cannot place it.`,
+      fix:
+        syntax === "ubl"
+          ? `Add <cac:TaxCategory> with the category code (for example S), the rate and <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme> to the ${word(a.charge)}, matching the VAT group it reduces or adds to.`
+          : `Add <ram:CategoryTradeTax> with TypeCode VAT, the CategoryCode (for example S) and the rate to the ${word(a.charge)}, matching the VAT group it reduces or adds to.`,
+      path: `/${syntax === "ubl" ? "AllowanceCharge" : "SpecifiedTradeAllowanceCharge"}@${a.start}`,
+    });
+  });
+  // A stated total is compared in exactSums (PRO-SUM-001); here only a missing one.
+  const totals = syntax === "ubl" ? blockRanges(xml, "LegalMonetaryTotal")[0] : blockRanges(xml, "SpecifiedTradeSettlementHeaderMonetarySummation")[0];
+  if (!totals) return out;
+  const block = xml.slice(totals[0], totals[1]);
+  for (const [charge, br, bt, leaf] of /** @type {const} */ ([
+    [false, "BR-CO-11", "BT-107", "AllowanceTotalAmount"],
+    [true, "BR-CO-12", "BT-108", "ChargeTotalAmount"],
+  ])) {
+    const mine = adjustments.filter((a) => a.charge === charge);
+    if (!mine.length || leaves(block, leaf).length) continue;
+    const sum = mine.reduce((acc, a) => {
+      const c = acc === null ? null : cents(a.amount);
+      return acc === null || c === null ? null : acc + c;
+    }, /** @type {bigint | null} */ (0n));
+    out.push({
+      rule: "PRO-ALW-001",
+      message: `The invoice has ${mine.length} document-level ${word(charge)}${mine.length > 1 ? "s" : ""} but no ${word(charge)} total (${bt}); ${br} needs the total whenever there is one.`,
+      fix: `Add ${leaf}${sum === null ? "" : ` ${show(sum)}`} to the document totals.`,
+      path: `/totals/${br}`,
+    });
+  }
   return out;
 }
 

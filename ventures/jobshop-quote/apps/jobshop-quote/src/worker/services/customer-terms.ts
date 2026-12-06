@@ -4,6 +4,7 @@
 //
 // - Scoped by orgId; saved only under a company this shop has a quote for (the caller checks).
 // - Blank forgets the entry.
+// - A spelling merged into another customer (`customer_merges`) reads that customer's terms.
 // - Logs carry the org, never the customer or the terms.
 import { type CustomerTermsDto, parseCustomerTerms, TermsError } from "@shared/customer-terms";
 import { customerKey } from "@shared/qbo-customer";
@@ -11,8 +12,9 @@ import { termsDueDays } from "@shared/qbo-invoice";
 import { and, eq, inArray } from "drizzle-orm";
 import type { AppContext } from "../context";
 import { allInChunks } from "../db/in-chunks";
-import { customerTerms } from "../db/schema";
+import { customerMerges, customerTerms } from "../db/schema";
 import { badRequest } from "../lib/errors";
+import { mergedKey } from "./customer-addresses";
 
 /** Saved terms by customer key, for these companies (every saved row when none are named). */
 export async function termsFor(
@@ -23,16 +25,40 @@ export async function termsFor(
   const keys = companies ? [...new Set(companies.map(customerKey).filter(Boolean))] : null;
   if (keys && keys.length === 0) return new Map();
   const cols = { customerKey: customerTerms.customerKey, terms: customerTerms.terms };
-  const rows = keys
-    ? await allInChunks(keys, (slice) =>
-        ctx.db
-          .select(cols)
-          .from(customerTerms)
-          .where(and(eq(customerTerms.orgId, orgId), inArray(customerTerms.customerKey, slice)))
-          .all(),
-      )
-    : await ctx.db.select(cols).from(customerTerms).where(eq(customerTerms.orgId, orgId)).all();
-  return new Map(rows.map((r) => [r.customerKey, r.terms]));
+  if (!keys) {
+    const rows = await ctx.db
+      .select(cols)
+      .from(customerTerms)
+      .where(eq(customerTerms.orgId, orgId))
+      .all();
+    return new Map(rows.map((r) => [r.customerKey, r.terms]));
+  }
+  // A spelling merged into another customer takes that customer's terms, falling back to any saved
+  // under its own spelling before the merge (as customer-addresses.ts does for addresses).
+  const merges = await allInChunks(keys, (slice) =>
+    ctx.db
+      .select({ fromKey: customerMerges.fromKey, intoKey: customerMerges.intoKey })
+      .from(customerMerges)
+      .where(and(eq(customerMerges.orgId, orgId), inArray(customerMerges.fromKey, slice)))
+      .all(),
+  );
+  const into = new Map(merges.map((m) => [m.fromKey, m.intoKey]));
+  const lookup = [...new Set([...keys, ...into.values()])];
+  const rows = await allInChunks(lookup, (slice) =>
+    ctx.db
+      .select(cols)
+      .from(customerTerms)
+      .where(and(eq(customerTerms.orgId, orgId), inArray(customerTerms.customerKey, slice)))
+      .all(),
+  );
+  const saved = new Map(rows.map((r) => [r.customerKey, r.terms]));
+  const out = new Map<string, string>();
+  for (const key of keys) {
+    const merged = into.get(key);
+    const terms = (merged ? saved.get(merged) : undefined) ?? saved.get(key);
+    if (terms) out.set(key, terms);
+  }
+  return out;
 }
 
 /** The saved terms for one company, or null. */
@@ -52,8 +78,10 @@ export async function saveCustomerTerms(
   userId: string | null,
   text: string,
 ): Promise<CustomerTermsDto> {
-  const key = customerKey(company);
-  if (!key) throw badRequest("Name the customer");
+  const own = customerKey(company);
+  if (!own) throw badRequest("Name the customer");
+  // Saved under the customer this spelling was merged into, so every spelling of it shares them.
+  const key = await mergedKey(ctx, orgId, own);
   let terms: string;
   try {
     terms = parseCustomerTerms(text);

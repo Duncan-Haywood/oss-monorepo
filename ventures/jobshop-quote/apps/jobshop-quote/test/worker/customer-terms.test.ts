@@ -46,7 +46,7 @@ async function shop() {
   };
   const a = await wonQuote(t, "Example Robotics LLC", inputs);
   const b = await wonQuote(t, "Northwind Fab", inputs);
-  return { t, a, b };
+  return { t, a, b, inputs };
 }
 
 const saveTerms = (t: Tenant, body: { company: string; terms: string }, as = t.userId) =>
@@ -77,11 +77,11 @@ describe("customer payment terms", () => {
       .replace(/^\uFEFF/, "")
       .trim()
       .split("\r\n");
-    expect(lines[0]?.endsWith(",Ship to,Payment terms")).toBe(true);
-    expect(lines.find((l) => l.startsWith("Example Robotics LLC,"))?.endsWith(",Net 45")).toBe(
+    expect(lines[0]?.endsWith(",Ship to,Payment terms,Merged from")).toBe(true);
+    expect(lines.find((l) => l.startsWith("Example Robotics LLC,"))?.endsWith(",Net 45,")).toBe(
       true,
     );
-    expect(lines.find((l) => l.startsWith("Northwind Fab,"))?.endsWith(",")).toBe(true);
+    expect(lines.find((l) => l.startsWith("Northwind Fab,"))?.endsWith(",,")).toBe(true);
 
     // Terms naming no days are kept as written; their due days are null.
     expect(
@@ -193,5 +193,32 @@ describe("customer payment terms", () => {
       ["Example Robotics LLC", "Net 45", true],
       ["Northwind Fab", "Net 15", true],
     ]);
+  });
+
+  it("gives a spelling merged into another customer that customer's terms, and saves under it", async () => {
+    const { t, a, inputs } = await shop();
+    const alias = await wonQuote(t, "Example Robotics", inputs);
+    const card = (id: string) =>
+      json<QuoteQuickBooksDto>(api(t.path(`/quotes/${id}/quickbooks`), { as: t.userId }));
+    const merge = (body: { from: string; into?: string }, method: "POST" | "DELETE") =>
+      json<CustomersDto>(api(t.path("/customers/merge"), { method, as: t.userId, json: body }));
+
+    await json(saveTerms(t, { company: "Example Robotics LLC", terms: "Net 60" }));
+    expect(await card(alias.id)).toMatchObject({ customerTerms: null });
+    await merge({ from: "Example Robotics", into: "Example Robotics LLC" }, "POST");
+    expect(await card(alias.id)).toMatchObject({ defaultDueDays: 60, customerTerms: "Net 60" });
+    const batch = await json<InvoiceBatchDto>(
+      api(t.path("/quotes/invoice-batch"), { as: t.userId }),
+    );
+    expect(batch.items.find((i) => i.quoteId === alias.id)?.paymentTerms).toBe("Net 60");
+
+    // Saving under the merged spelling changes the customer's own terms, so both quotes follow.
+    await json(saveTerms(t, { company: "Example Robotics", terms: "Net 45" }));
+    expect(await card(a.id)).toMatchObject({ customerTerms: "Net 45" });
+    expect(Object.values((await customers(t)).paymentTerms)).toEqual(["Net 45"]);
+
+    // Undone, the spelling has no terms of its own again.
+    await merge({ from: "Example Robotics" }, "DELETE");
+    expect(await card(alias.id)).toMatchObject({ customerTerms: null });
   });
 });

@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtHtHwTy5SKUCuZQk9U",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T03:07:14Z",
+  "ended": "2026-12-02T03:10:35Z",
+  "wall_minutes": 3.53,
+  "tokens_in": 1584213,
+  "tokens_out": 10646,
+  "cost_usd": 0.9194,
+  "tool_calls": 24,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21264",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "docker build could not run: no Docker daemon in the container; relied on the live Alpine 3.24 APKINDEX instead",
+    "pyenv.py run with no module list picked an interpreter without pytest; naming pytest pyyaml fixed it",
+    "required adversarial-gate fails on every PR started after #21211 (sparse checkout omits platform/security/locks); fix PR #21267 is itself blocked by the same gate and ruleset 26239454 has no bypass actors; owner notified; PR #21264 left ready, unmerged"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "pyenv.py 'run --' without module names resolves to a python3 lacking pytest; the working form is pyenv.py pytest pyyaml -- -m pytest"
+    },
+    {
+      "file": "platform/security/scan.py",
+      "issue": "trivy-image scans only the FROM ref, so every Alpine CVE fixed after the pinned digest needs a baseline entry even when apk upgrade already ships the fix; third such batch for this Dockerfile in three days"
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "a broken main copy of a required gate deadlocks its own fix: the ruleset has no bypass actor, so a gate regression needs the owner every time"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/alert-file (alerts/1887.md)",
+      "why": "it says a false-positive baseline entry goes in a PR of its own; the baseline entries and the Dockerfile version floor that justifies them are one change, and risk_review blocked nothing",
+      "did": "one PR with both",
+      "result": "risk review clean; see PR checks"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "a security fix carries no post (security prompt-0 says so)",
+      "did": "no post",
+      "result": null
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Claimed #1887 with batch #1888 and #1889. Code mitigation already existed (apk upgrade, npm removed). Added a libcrypto3/libssl3 >= 3.5.10-r0 floor so the build fails rather than ships the old package, a test for the floor (checked by mutation), and three digest-tied baseline entries.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3a3e2378-eeec-5ac4-a344-1a75fc4fcd4b",
+    "transcripts": 1,
+    "first": "2026-12-02T03:07:14Z",
+    "last": "2026-12-02T03:10:45Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 23,
+        "input": 44,
+        "output": 10646,
+        "thinking": 2423,
+        "cache_read": 1534234,
+        "cache_write_5m": 0,
+        "cache_write_1h": 49935,
+        "api_equivalent_usd": 0.9194,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 23,
+      "input": 44,
+      "output": 10646,
+      "thinking": 2423,
+      "cache_read": 1534234,
+      "cache_write_5m": 0,
+      "cache_write_1h": 49935,
+      "api_equivalent_usd": 0.9194,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 24,
+    "tools": {
+      "Bash": 24
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.53,
+      "active_minutes": 3.53,
+      "model_minutes": 2.34,
+      "tool_minutes": 1.2,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "security engineer verifying package indexes, editing Dockerfile, test and baseline",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 108.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

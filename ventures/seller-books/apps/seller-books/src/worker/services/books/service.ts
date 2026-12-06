@@ -16,6 +16,7 @@ import {
   platformCharge,
   sale,
   saleFee,
+  startupCosts,
   vehicleYear,
 } from "../../db/schema";
 import { notFound } from "../../lib/errors";
@@ -459,50 +460,60 @@ async function loadScheduleCInput(
 ): Promise<Omit<ScInput, "businessMiles">> {
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
-  const [sales, charges, expenses, itemRows, lots, filedOpeningCents, equipmentAssets, additions] =
-    await Promise.all([
-      loadSales(ctx, orgId, from, to),
-      loadCharges(ctx, orgId, from, to),
-      loadExpenses(ctx, orgId, from, to),
-      ctx.db
-        .select({
-          id: inventoryItem.id,
-          acquiredDate: inventoryItem.acquiredDate,
-          costCents: inventoryItem.costCents,
-          materialsCents: inventoryItem.materialsCents,
-          otherCostsCents: inventoryItem.otherCostsCents,
-          status: inventoryItem.status,
-          disposedDate: inventoryItem.disposedDate,
-          returnSaleId: inventoryItem.returnSaleId,
-          title: inventoryItem.title,
-          sku: inventoryItem.sku,
-          donatedValueCents: inventoryItem.donatedValueCents,
-          storeRefundCents: inventoryItem.storeRefundCents,
-        })
-        .from(inventoryItem)
-        .where(and(eq(inventoryItem.orgId, orgId), lte(inventoryItem.acquiredDate, to))),
-      ctx.db
-        .select()
-        .from(inventoryLot)
-        .where(
-          and(
-            eq(inventoryLot.orgId, orgId),
-            gte(inventoryLot.acquiredDate, from),
-            lte(inventoryLot.acquiredDate, to),
-          ),
+  const [
+    sales,
+    charges,
+    expenses,
+    itemRows,
+    lots,
+    filedOpeningCents,
+    equipmentAssets,
+    additions,
+    startup,
+  ] = await Promise.all([
+    loadSales(ctx, orgId, from, to),
+    loadCharges(ctx, orgId, from, to),
+    loadExpenses(ctx, orgId, from, to),
+    ctx.db
+      .select({
+        id: inventoryItem.id,
+        acquiredDate: inventoryItem.acquiredDate,
+        costCents: inventoryItem.costCents,
+        materialsCents: inventoryItem.materialsCents,
+        otherCostsCents: inventoryItem.otherCostsCents,
+        status: inventoryItem.status,
+        disposedDate: inventoryItem.disposedDate,
+        returnSaleId: inventoryItem.returnSaleId,
+        title: inventoryItem.title,
+        sku: inventoryItem.sku,
+        donatedValueCents: inventoryItem.donatedValueCents,
+        storeRefundCents: inventoryItem.storeRefundCents,
+      })
+      .from(inventoryItem)
+      .where(and(eq(inventoryItem.orgId, orgId), lte(inventoryItem.acquiredDate, to))),
+    ctx.db
+      .select()
+      .from(inventoryLot)
+      .where(
+        and(
+          eq(inventoryLot.orgId, orgId),
+          gte(inventoryLot.acquiredDate, from),
+          lte(inventoryLot.acquiredDate, to),
         ),
-      getFiledInventory(ctx, orgId, year - 1),
-      loadEquipmentAssets(ctx, orgId, to),
-      ctx.db
-        .select({
-          itemId: itemCostAddition.itemId,
-          date: itemCostAddition.date,
-          kind: itemCostAddition.kind,
-          amountCents: itemCostAddition.amountCents,
-        })
-        .from(itemCostAddition)
-        .where(eq(itemCostAddition.orgId, orgId)),
-    ]);
+      ),
+    getFiledInventory(ctx, orgId, year - 1),
+    loadEquipmentAssets(ctx, orgId, to),
+    ctx.db
+      .select({
+        itemId: itemCostAddition.itemId,
+        date: itemCostAddition.date,
+        kind: itemCostAddition.kind,
+        amountCents: itemCostAddition.amountCents,
+      })
+      .from(itemCostAddition)
+      .where(eq(itemCostAddition.orgId, orgId)),
+    getStartupCosts(ctx, orgId),
+  ]);
   // Every dated addition, whatever its date: an item's cost holds them all, and the builder takes out those after
   // the day it counts.
   const byItem = new Map<string, CostAddition[]>();
@@ -549,6 +560,7 @@ async function loadScheduleCInput(
     mileageRateCents,
     filedOpeningCents,
     equipmentAssets,
+    startupCosts: startup,
   };
 }
 
@@ -942,6 +954,42 @@ export async function putFiledInventory(
       target: [filedInventory.orgId, filedInventory.year],
       set: { closingCents, updatedAt: new Date() },
     });
+}
+
+/** The shop's startup costs (section 195) and the day the business began, or null when none are entered. */
+export async function getStartupCosts(
+  ctx: AppContext,
+  orgId: string,
+): Promise<{ totalCents: number; began: string } | null> {
+  const [row] = await ctx.db
+    .select({ totalCents: startupCosts.totalCents, began: startupCosts.began })
+    .from(startupCosts)
+    .where(eq(startupCosts.orgId, orgId));
+  return row ?? null;
+}
+
+export async function putStartupCosts(
+  ctx: AppContext,
+  orgId: string,
+  totalCents: number,
+  began: string,
+): Promise<void> {
+  await ctx.db
+    .insert(startupCosts)
+    .values({ orgId, totalCents, began })
+    .onConflictDoUpdate({
+      target: [startupCosts.orgId],
+      set: { totalCents, began, updatedAt: new Date() },
+    });
+}
+
+/** Removes the shop's startup costs; false when there were none. */
+export async function deleteStartupCosts(ctx: AppContext, orgId: string) {
+  const res = await ctx.db
+    .delete(startupCosts)
+    .where(eq(startupCosts.orgId, orgId))
+    .returning({ orgId: startupCosts.orgId });
+  return res.length > 0;
 }
 
 /** Removes the year's filed figure; false when there was none. */

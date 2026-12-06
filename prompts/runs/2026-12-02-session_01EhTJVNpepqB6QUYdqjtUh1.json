@@ -1,0 +1,523 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVNpepqB6QUYdqjtUh1",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T15:56:30Z",
+  "ended": "2026-12-02T15:58:04Z",
+  "wall_minutes": 12.51,
+  "tokens_in": 4815629,
+  "tokens_out": 25225,
+  "cost_usd": 2.1891,
+  "tool_calls": 52,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21359",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "PR #21359 green except required adversarial-gate, which fails on every PR since #21211 (main's pull_request_target copy sparse-checks-out without platform/security/locks/pyyaml.txt). Not mergeable until an admin lands PR #21267/#21288/#21293."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam.py",
+      "issue": "Campaign on payapps sov-import/schedule.ts listed only 3 suites; the sov-import tests import from \".\" and were invisible to vitest_guards. Escapes looked like gaps until I noticed an existing test already covered one (fixed in this PR)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while main is frozen by its own required gate (adversarial-gate, since 03:26 UTC 2026-12-02); three fix PRs exist and the owner was already notified, so this run left its PR open rather than piling on a fourth fix or a duplicate notification."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: a red-team run's fixes (a tooling fix and a CSV parsing edge case) are not customer-facing news, and the owner asked for consolidated posts rather than one per PR.",
+      "did": "Wrote the findings into the run record and PR body only.",
+      "result": "n/a"
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for a guard that runs without a red-team run; the class fix here is in the red-team tool itself (suite selection), which improves every future campaign's measurement rather than CI.",
+      "did": "Fixed the class in redteam.py with a unit test that prompts' unittest CI runs.",
+      "result": "Rerun of the record found the barrel-reached suites for schedule.ts, csv.ts and opening.ts (10-13 suites instead of 1-3)."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: redteam.py vitest_guards follows directory barrels (index.ts re-exports), so payapps/jobshop/seller-books campaigns run every suite that reaches a file. Real fix: payapps readMoney reads '$ (1,234.50)'. Catch rate 62.5% raw -> 100% after fix.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/sov-import/misread-columns.test.ts src/shared/sov-import/misread.test.ts src/shared/sov-import/opening.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 267941598,
+        "commit": "6aa46378f",
+        "sites": 299,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 55,
+            "col": 6,
+            "operator": "true-to-false",
+            "before": "ok: true;",
+            "after": "ok: false;",
+            "line_text": "  ok: true;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": false,
+            "note": "line 55 is the `ok: true` field of the SovImportOk interface: a type, erased at compile time."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 210,
+            "col": 25,
+            "operator": "or-to-and",
+            "before": "if (isBlank(grid[r]) || isLetterRow(grid[r])) continue;",
+            "after": "if (isBlank(grid[r]) && isLetterRow(grid[r])) continue;",
+            "line_text": "    if (isBlank(grid[r]) || isLetterRow(grid[r])) continue;",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "equivalent",
+            "caught_after_fix": false,
+            "note": "Starting a header at a blank or letter row (A B C ...) only glues that row's text in front of the real header's cells. Every header rule is either unanchored (same match) or anchored at ^ (a letter prefix breaks it), so the glued block never scores more hits, and on a tie the shallower block found later wins: the same header is chosen."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 267,
+            "col": 50,
+            "operator": "const-plus-one",
+            "before": "if (/^\\d{1,3}(,\\d{3})+\\.\\d{1,2}$|^\\d+\\.\\d{1,2}$/.test(t)) return false;",
+            "after": "if (/^\\d{1,3}(,\\d{3})+\\.\\d{1,2}$|^\\d+\\.\\d{1,3}$/.test(t)) return false;",
+            "line_text": "      if (/^\\d{1,3}(,\\d{3})+\\.\\d{1,2}$|^\\d+\\.\\d{1,2}$/.test(t)) return false;",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Was caught by sov-import.test.ts ('reads 12.500 as twelve thousand...'), which the campaign never ran: redteam.py's vitest suite picker ignored tests importing through the directory barrel (from \".\"). Fixed in redteam.py; rerun runs the full suite and catches it."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 374,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "let coCents = 0;",
+            "after": "let coCents = 1;",
+            "line_text": "  let coCents = 0;",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test checked the sheet-total tolerance at its edge (one cent a line). Added 'checks the sheet's own total to within a cent a line, and no further' in sov-import.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 452,
+            "col": 18,
+            "operator": "eq-flip",
+            "before": "if (valueCell === \"\") {",
+            "after": "if (valueCell !== \"\") {",
+            "line_text": "    if (valueCell === \"\") {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 661,
+            "col": 33,
+            "operator": "const-plus-one",
+            "before": "const dt = new Date(Date.UTC(1899, 11, 30) + n * 86_400_000);",
+            "after": "const dt = new Date(Date.UTC(1900, 11, 30) + n * 86_400_000);",
+            "line_text": "    const dt = new Date(Date.UTC(1899, 11, 30) + n * 86_400_000);",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 665,
+            "col": 32,
+            "operator": "or-to-and",
+            "before": "if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d)",
+            "after": "if (dt.getUTCFullYear() !== y && dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d)",
+            "line_text": "  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d)",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test fed readDate a year below 100, which Date.UTC maps to 19xx so only the year differs. Added readDate('2026-13-01') and readDate('0099-12-31') to opening.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+            "line": 707,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "const n = Number(m[1]);",
+            "after": "const n = Number(m[2]);",
+            "line_text": "  const n = Number(m[1]);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/gc-export/procore-ssov.test.ts src/shared/gc-export/trimble-pay-sov.test.ts src/shared/submittal-import.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 265396238,
+        "commit": "6aa46378f",
+        "sites": 23,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 9,
+            "col": 11,
+            "operator": "const-plus-one",
+            "before": "[\"\\t\", 0],",
+            "after": "[\"\\t\", 1],",
+            "line_text": "    [\"\\t\", 0],",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 15,
+            "col": 69,
+            "operator": "plus-to-minus",
+            "before": "else if (!q && counts.has(c)) counts.set(c, (counts.get(c) ?? 0) + 1);",
+            "after": "else if (!q && counts.has(c)) counts.set(c, (counts.get(c) ?? 0) - 1);",
+            "line_text": "    else if (!q && counts.has(c)) counts.set(c, (counts.get(c) ?? 0) + 1);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 30,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "for (let i = 0; i < src.length; i++) {",
+            "after": "for (let i = 1; i < src.length; i++) {",
+            "line_text": "  for (let i = 0; i < src.length; i++) {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 30,
+            "col": 20,
+            "operator": "lt-to-le",
+            "before": "for (let i = 0; i < src.length; i++) {",
+            "after": "for (let i = 0; i <= src.length; i++) {",
+            "line_text": "  for (let i = 0; i < src.length; i++) {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 33,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (c === '\"' && src[i + 1] === '\"') {",
+            "after": "if (c !== '\"' && src[i + 1] === '\"') {",
+            "line_text": "      if (c === '\"' && src[i + 1] === '\"') {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 49,
+            "col": 12,
+            "operator": "neq-flip",
+            "before": "if (field !== \"\" || row.length) {",
+            "after": "if (field === \"\" || row.length) {",
+            "line_text": "  if (field !== \"\" || row.length) {",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test parsed a CSV whose last line is one cell with no newline after it. Added 'keeps a last line with one cell and no newline after it' in sov-import.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 49,
+            "col": 19,
+            "operator": "or-to-and",
+            "before": "if (field !== \"\" || row.length) {",
+            "after": "if (field !== \"\" && row.length) {",
+            "line_text": "  if (field !== \"\" || row.length) {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 54,
+            "col": 50,
+            "operator": "eq-flip",
+            "before": "return rows.map((r) => (r.every((x) => x.trim() === \"\") ? [] : r));",
+            "after": "return rows.map((r) => (r.every((x) => x.trim() !== \"\") ? [] : r));",
+            "line_text": "  return rows.map((r) => (r.every((x) => x.trim() === \"\") ? [] : r));",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/sov-import/opening.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/sov-import/opening.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 792135604,
+        "commit": "6aa46378f",
+        "sites": 212,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/opening.ts",
+            "line": 95,
+            "col": 50,
+            "operator": "const-plus-one",
+            "before": "return Math.sign(x) * Math.floor((Math.abs(x) + 5000) / 10_000);",
+            "after": "return Math.sign(x) * Math.floor((Math.abs(x) + 5001) / 10_000);",
+            "line_text": "  return Math.sign(x) * Math.floor((Math.abs(x) + 5000) / 10_000);",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Only an exact half was tested (12,345 x 10%); nothing just below half. Added lineRetainage(4_999, 0, 1, 0) = 0 and (5_000, 0, 1, 0) = 1."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/opening.ts",
+            "line": 111,
+            "col": 50,
+            "operator": "or-to-and",
+            "before": "if (!sheet.billingColumns.some((c) => c === \"D\" || c === \"E\" || c === \"G\"))",
+            "after": "if (!sheet.billingColumns.some((c) => c === \"D\" && c === \"E\" || c === \"G\"))",
+            "line_text": "  if (!sheet.billingColumns.some((c) => c === \"D\" || c === \"E\" || c === \"G\"))",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/opening.ts",
+            "line": 195,
+            "col": 36,
+            "operator": "eq-flip",
+            "before": "if (row.billing?.completedCents === null || row.billing === undefined) {",
+            "after": "if (row.billing?.completedCents !== null || row.billing === undefined) {",
+            "line_text": "    if (row.billing?.completedCents === null || row.billing === undefined) {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/opening.ts",
+            "line": 195,
+            "col": 45,
+            "operator": "or-to-and",
+            "before": "if (row.billing?.completedCents === null || row.billing === undefined) {",
+            "after": "if (row.billing?.completedCents === null && row.billing === undefined) {",
+            "line_text": "    if (row.billing?.completedCents === null || row.billing === undefined) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/opening.ts",
+            "line": 390,
+            "col": 60,
+            "operator": "neq-flip",
+            "before": "if (applicationNumber === null && s.applicationNumber !== null) {",
+            "after": "if (applicationNumber === null && s.applicationNumber === null) {",
+            "line_text": "      if (applicationNumber === null && s.applicationNumber !== null) {",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Every summary test's continuation sheet already had an application number. Added a summary.test.ts case where it has none and the summary's number is taken and noted."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/opening.ts",
+            "line": 506,
+            "col": 61,
+            "operator": "const-plus-one",
+            "before": "const due = (r: Row, bps = r.bps) => lineRetainage(r.work, 0, bps, 0);",
+            "after": "const due = (r: Row, bps = r.bps) => lineRetainage(r.work, 1, bps, 0);",
+            "line_text": "  const due = (r: Row, bps = r.bps) => lineRetainage(r.work, 0, bps, 0);",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": false,
+            "note": "due() passes 0 as the stored-materials rate, so stored x storedBps is 0 whether stored is 0 or 1."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/opening.ts",
+            "line": 508,
+            "col": 85,
+            "operator": "const-plus-one",
+            "before": "const out: Record<string, number> = Object.fromEntries(rows.map((r) => [r.line.id, 0]));",
+            "after": "const out: Record<string, number> = Object.fromEntries(rows.map((r) => [r.line.id, 1]));",
+            "line_text": "  const out: Record<string, number> = Object.fromEntries(rows.map((r) => [r.line.id, 0]));",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/opening.ts",
+            "line": 555,
+            "col": 9,
+            "operator": "neq-flip",
+            "before": "if (to !== null && to in next) next[to] = (next[to] ?? 0) + cents;",
+            "after": "if (to === null && to in next) next[to] = (next[to] ?? 0) + cents;",
+            "line_text": "  if (to !== null && to in next) next[to] = (next[to] ?? 0) + cents;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "prompts/redteam.py",
+        "issue": "vitest_guards() matched only ./x, ../x and @alias specifiers, so a test importing a directory barrel (from \".\" or \"../sov-import\") never guarded the files the barrel re-exports. payapps' sov-import tests all import from \".\": a campaign on schedule.ts ran 3 of its 10 suites and reported 38% with 5 escapes, at least one of which the skipped suites catch. Fixed: bare . and .. specifiers, directory specifiers resolve to index.ts, and index.ts barrels that re-export the target (to any depth) count as the target. Test: test_vitest_suite_reached_through_a_barrel_guards_the_file.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21359"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/sov-import/schedule.ts",
+        "issue": "readMoney rejected Excel Accounting-format negatives with the dollar sign outside the parentheses (\"$ (1,234.50)\", \"$(500.00)\"), as a CSV saved as displayed holds them: 'is not a dollar amount' instead of a negative amount (and so the 'negative line, add it as a change order' message). Reproduced with a failing test; fixed by dropping a $ that directly precedes the parenthesis.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21359"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "63b689e4-319c-5e74-b875-62c1445c117e",
+    "transcripts": 1,
+    "first": "2026-12-02T15:56:30Z",
+    "last": "2026-12-02T16:09:01Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 100,
+        "output": 25225,
+        "thinking": 9510,
+        "cache_read": 4723080,
+        "cache_write_5m": 0,
+        "cache_write_1h": 92449,
+        "api_equivalent_usd": 2.1891,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 100,
+      "output": 25225,
+      "thinking": 9510,
+      "cache_read": 4723080,
+      "cache_write_5m": 0,
+      "cache_write_1h": 92449,
+      "api_equivalent_usd": 2.1891,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 52
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.51,
+      "active_minutes": 12.51,
+      "model_minutes": 4.26,
+      "tool_minutes": 8.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: triage 9 mutants, fix test-selection tool, one parser fix, 8 tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 137.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -59,14 +59,21 @@ export function calculateCenter(input) {
   const full = monthly(input, groups, groups.map((g) => num(g.capacity)));
 
   // Break-even occupancy: smallest uniform fill % (applied to every group's capacity) with profit >= 0.
-  let breakEvenPct = null;
+  // Profit is a sawtooth (a new teacher at each ratio step), so it can cross zero, fall back below it at the next
+  // cliff, and cross again. sustainedBreakEvenPct is the lowest fill at and above which every level is profitable.
+  const fillAt = (p) => groups.map((g) => Math.min(num(g.capacity), Math.round((num(g.capacity) * p) / 100)));
+  const childrenAt = (p) => fillAt(p).reduce((s, n) => s + n, 0);
+  let breakEvenPct = null, sustainedBreakEvenPct = null;
   for (let p = 0; p <= 100; p++) {
-    const list = groups.map((g) => Math.min(num(g.capacity), Math.round((num(g.capacity) * p) / 100)));
-    if (monthly(input, groups, list).profit >= 0) { breakEvenPct = p; break; }
+    if (monthly(input, groups, fillAt(p)).profit >= 0) {
+      if (breakEvenPct === null) breakEvenPct = p;
+      if (sustainedBreakEvenPct === null) sustainedBreakEvenPct = p;
+    } else sustainedBreakEvenPct = null;
   }
   const capacityTotal = groups.reduce((s, g) => s + num(g.capacity), 0);
   const enrolledTotal = current.reduce((s, n) => s + n, 0);
-  const breakEvenChildren = breakEvenPct === null ? null : groups.reduce((s, g) => s + Math.min(num(g.capacity), Math.round((num(g.capacity) * breakEvenPct) / 100)), 0);
+  const breakEvenChildren = breakEvenPct === null ? null : childrenAt(breakEvenPct);
+  const sustainedBreakEvenChildren = sustainedBreakEvenPct === null ? null : childrenAt(sustainedBreakEvenPct);
 
   // Tuition rise (uniform %) needed to break even at today's enrollment.
   const tuitionRisePct = now.profit >= 0 || now.revenue <= 0 ? 0 : round2((-now.profit / now.revenue) * 100);
@@ -107,6 +114,10 @@ export function calculateCenter(input) {
     findings.unshift({ severity: "high", title: `Losing ${money(-now.profit)} a month at ${enrolledTotal} children`,
       detail: `${breakEvenChildren === null ? "Even full, this setup does not break even; look at wages, ratios or tuition." : `Break-even is about ${breakEvenChildren} children (${breakEvenPct}% of capacity).`} A ${tuitionRisePct}% across-the-board tuition increase alone would close the gap at today's enrollment.` });
   }
+  if (sustainedBreakEvenPct !== null && sustainedBreakEvenPct > breakEvenPct) {
+    findings.push({ severity: "medium", title: `Break-even is not one number: ${breakEvenChildren} children first, ${sustainedBreakEvenChildren} to stay there`,
+      detail: `Profit first reaches zero at about ${breakEvenChildren} children (${breakEvenPct}% of capacity), but a ratio cliff above that adds a teacher and pushes it back below zero. Only from about ${sustainedBreakEvenChildren} children (${sustainedBreakEvenPct}%) is every higher fill level profitable. Plan enrollment against the higher number.` });
+  }
   const fixedShare = now.revenue > 0 ? Math.round((now.fixed / now.revenue) * 100) : null;
   if (fixedShare !== null && fixedShare > 30) {
     findings.push({ severity: "medium", title: `Rent, director and fixed costs eat ${fixedShare}% of tuition`,
@@ -116,7 +127,7 @@ export function calculateCenter(input) {
   return {
     revenue: now.revenue, staff: now.staff, variable: now.variable, fixed: now.fixed, profit: now.profit, margin,
     teachers: now.teachers, groups: now.rows, enrolledTotal, capacityTotal, occupancyPct: capacityTotal ? Math.round((enrolledTotal / capacityTotal) * 100) : 0,
-    fullProfit: full.profit, breakEvenPct, breakEvenChildren, tuitionRisePct, ladder, findings,
+    fullProfit: full.profit, breakEvenPct, breakEvenChildren, sustainedBreakEvenPct, sustainedBreakEvenChildren, tuitionRisePct, ladder, findings,
     staffShare: now.revenue > 0 ? Math.round((now.staff / now.revenue) * 100) : null,
   };
 }
@@ -127,6 +138,7 @@ export function summaryText(r) {
     `Tuition ${money(r.revenue)} - staff ${money(r.staff)} - fixed ${money(r.fixed)} - per-child costs ${money(r.variable)} = ${money(r.profit)} a month${r.margin === null ? "" : ` (${r.margin}% margin)`}.`,
     r.breakEvenChildren === null ? "Does not break even even when full." : `Break-even: about ${r.breakEvenChildren} children (${r.breakEvenPct}% of capacity). Full-capacity profit: ${money(r.fullProfit)} a month.`,
   ];
+  if (r.sustainedBreakEvenPct != null && r.sustainedBreakEvenPct > r.breakEvenPct) lines.push(`Profitable at every fill level from about ${r.sustainedBreakEvenChildren} children (${r.sustainedBreakEvenPct}% of capacity); below that a ratio cliff can push it back into a loss.`);
   if (r.tuitionRisePct > 0) lines.push(`Tuition increase needed to break even today: ${r.tuitionRisePct}%.`);
   return lines.join("\n");
 }
