@@ -84,6 +84,8 @@ export function frame(v = {}) {
     precutStuds: r.orders.filter((o) => /^2x[46]$/.test(o.size)).flatMap((o) => o.lines).filter((l) => l.length < 96).reduce((s, l) => s + l.qty, 0),
     sheets: { wall: sh.summary.sheets, floor: floor ? floor.sheets.count : 0, roof: roof.sheets.count },
     wallFeet: r.summary.wallFeet,
+    roofSquares: roof.roofing.squares,
+    orders: r.orders.map((o) => ({ size: String(o.size), lines: o.lines.map((l) => ({ length: l.length, qty: l.qty })) })),
   };
 }
 

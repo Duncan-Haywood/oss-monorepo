@@ -26,6 +26,9 @@ from .lineext import inspect_line_extension
 from .terms import inspect_payment_terms
 from .vat import inspect_party_vat
 
+# ISO 4217 codes the EN 16931 rules accept (BR-CL-04); the same list as currencies.mjs.
+ISO_4217_CODES = frozenset("AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNH CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VES VED VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG".split())
+
 
 def _money(value: Any) -> Decimal | None:
     result = _number(value)
@@ -84,6 +87,10 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
     # ISO 4217 alpha-3 is three ASCII letters (BR-CL-04); str.isupper() let "E1R" and "ÉUR" through.
     if not isinstance(invoice.get("currency"), str) or not re.fullmatch(r"[A-Z]{3}", invoice["currency"]):
         fail("INV-004", "Currency is not a three-letter uppercase code.", "Use an ISO-style code such as EUR or GBP.", "/currency")
+    elif invoice["currency"] not in ISO_4217_CODES:
+        # Right shape, but not on the code list the official rules use (red team 2026-12-06; currencies.mjs).
+        fail("INV-004", f'Currency "{invoice["currency"]}" is not an ISO 4217 code the EN 16931 rules accept (BR-CL-04).',
+             "Use the current ISO 4217 code, for example EUR, GBP or USD (BGN is no longer accepted since Bulgaria adopted the euro; ANG became XCG).", "/currency")
     for party_name in ("supplier", "customer"):
         party = invoice.get(party_name)
         # BT-46 (buyer identifier) is optional in EN 16931. A parsed file may omit it when the buyer
@@ -159,6 +166,8 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
         fail("INV-007", "Invoice has no line items.", "Add at least one line item.", "/lines")
         lines = []
     expected_net = Decimal("0")
+    # A line the totals cannot be summed from (INV-009/010/011) is reported once, on the line (checks.mjs).
+    net_unreadable = tax_unreadable = False
     for index, line in enumerate(lines, 1):
         if not isinstance(line, dict):
             fail("INV-008", f"Line {index} is not an object.", "Provide description, quantity, unit_price, and tax_percent.", f"/lines/{index - 1}")
@@ -174,7 +183,10 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
         if price is None or price < 0:
             fail("INV-010", f"Line {index} unit price is invalid.", "Use a non-negative numeric unit price.", f"/lines/{index - 1}/unit_price")
         if tax is None or tax < 0 or tax > 100:
+            tax_unreadable = True
             fail("INV-011", f"Line {index} tax percentage is invalid.", "Use the tax percentage supplied by your authoritative source; this tool does not choose it.", f"/lines/{index - 1}/tax_percent")
+        if quantity is None or price is None or price < 0:
+            net_unreadable = tax_unreadable = True
         if quantity is not None and price is not None and price >= 0:
             supplied = _money(line.get("net"))
             line_net = accepted_line_net(line, supplied)
@@ -205,7 +217,7 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
     net, tax_total, gross = (_money(totals.get(key)) for key in ("net", "tax", "gross"))
     if net is None or (net < 0 and not negative_invoice):
         fail("INV-013", "Invoice net total is missing or invalid.", "Provide a non-negative numeric net total.", "/totals/net")
-    elif net != expected_net:
+    elif net != expected_net and not net_unreadable:
         if invoice.get("adjustments"):
             fail("INV-014", "Invoice net total does not match line items after header allowances and charges.", f"Set net total to {expected_net} or correct the line items and adjustments.", "/totals/net")
         else:
@@ -216,7 +228,7 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
         pass
     elif tax_total is None or (tax_total < 0 and not negative_invoice):
         fail("INV-015", "Invoice tax total is missing or invalid.", "Provide a non-negative numeric tax total.", "/totals/tax")
-    elif not unattributed and flat_tax is not None and tax_total != expected_tax and tax_total != line_tax_total and tax_total != stated_breakdown_tax(invoice):
+    elif not unattributed and not tax_unreadable and flat_tax is not None and tax_total != expected_tax and tax_total != line_tax_total and tax_total != stated_breakdown_tax(invoice):
         fail("INV-018", "Invoice tax total does not match its line tax percentages.", f"Set tax total to {expected_tax} or correct the line inputs.", "/totals/tax")
     if gross is None or (gross < 0 and not negative_invoice):
         fail("INV-016", "Invoice gross total is missing or invalid.", "Provide a non-negative numeric gross total.", "/totals/gross")

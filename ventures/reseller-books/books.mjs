@@ -711,7 +711,7 @@ export function summaryText(result) {
   if (inv && !inv.invalid) out.push(`Schedule C Part III (${inv.year}, at cost): opening inventory ${m(inv.line35)}, purchases ${m(inv.line36)}, closing inventory ${m(inv.line41)}, cost of goods sold ${m(inv.line42)}${inv.unmatchedUnits ? ` (${inv.unmatchedUnits} sold unit(s) not in the inventory log)` : ""}.`);
   if (inv && inv.aged && inv.aged.units) out.push(`Stock on hand at ${inv.aged.asOf}: ${inv.aged.units} unit(s), ${m(inv.aged.total)} at cost, average ${inv.aged.avgAgeDays ?? "–"} days since purchase; ${inv.aged.buckets.filter((b) => b.units).map((b) => `${b.label.toLowerCase()} ${m(b.cost)}`).join(", ")}.`);
   if (result.mileage) out.push(`Mileage: ${result.mileage.businessMiles} business miles, car and truck expenses ${m(result.mileage.carTruck)} (standard rate)${t.profitAfterCar === null ? "" : `; profit after the car ${m(t.profitAfterCar)}`}.`);
-  for (const c of result.channels) out.push(`${c.label}: ${c.orders} orders, sales ${m(c.sales)}, kept ${m(c.net)} (${(c.keepRate * 100).toFixed(1)}%)${c.profit === null ? "" : `, profit ${m(c.profit)}`}`);
+  for (const c of result.channels) out.push(`${c.label}: ${c.orders} orders, sales ${m(c.sales)}, kept ${m(c.net)} (${c.keepRate === null ? "–" : `${(c.keepRate * 100).toFixed(1)}%`})${c.profit === null ? "" : `, profit ${m(c.profit)}`}`);
   return out.join("\n");
 }
 

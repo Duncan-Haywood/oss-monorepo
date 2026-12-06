@@ -260,6 +260,12 @@ export function buildJournals(rows, opts = {}) {
       put("fx", -fx);
       if (r.kind === "payment") bankBooked += cash;
       fxTotal += fx;
+    } else if (r.kind === "adjustments") {
+      // Like withholding, an adjustment (invalid traffic, a reversal) is taken out before
+      // the payment row, which is already the cash that reached the bank. So it is earned
+      // revenue that was not paid: Dr Adjustments, Cr Revenue, and the bank is untouched.
+      put("revenue", cash);
+      put(r.kind, -cash);
     } else {
       put("bank", cash);
       put(r.kind, -cash);

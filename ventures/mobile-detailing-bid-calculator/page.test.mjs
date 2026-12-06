@@ -333,3 +333,16 @@ test('index links one hop to the car-wash-membership-calculator sibling', () => 
   assert.match(html, /href="\.\.\/car-wash-membership-calculator\/"/);
   assert.match(html, /car wash membership calculator/i);
 });
+
+test('the target line warns when the wage is $0 and stays quiet when a wage is set', () => {
+  const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  assert.match(html, /r\.wage === 0 \? ' With the wage at \$0 this pays nothing for your own time/);
+});
+
+test('the flat-price page states the ratio and setup time its own numbers give', () => {
+  const html = readFileSync(new URL('./vs-a-flat-per-vehicle-price.html', import.meta.url), 'utf8');
+  // 60 mi x 0.67 = 40.20 against 24 mi x 0.67 = 16.08 is 2.5 times, and setup 0.25 h + cleanup 0.25 h is 30 minutes.
+  assert.doesNotMatch(html, /triples to \$40\.20/);
+  assert.doesNotMatch(html, /25 minutes of setup and cleanup/);
+  assert.equal(Math.round(60 * 0.67 / (24 * 0.67) * 10) / 10, 2.5);
+});
