@@ -48,7 +48,7 @@
     "docs/reports/2026-12-06-redteam-einvoice-total-cascade.md"
   ],
   "goal": null,
-  "notes": "Guard added (class, not instance): one rule in checkInvoice/check_invoice suppresses every total comparison (INV-014, INV-018) while any line is unreadable. It covers all three line-input rules and both totals, in three implementations, with tests in each suite. Page-bound tests on two German pages caught the moved results on the first run. Security queue: 72 alerts, all claimed (exit 3). Ideas inbox empty.",
+  "notes": "Guard added (class, not instance): one rule in checkInvoice/check_invoice suppresses every total comparison (INV-014, INV-018) while any line is unreadable. It covers all three line-input rules and both totals, in three implementations, with tests in each suite. Page-bound tests on two German pages caught the moved results on the first run. Security queue: 72 alerts, all claimed (exit 3). Ideas inbox empty. Also fixed a check that was red on main (test_inherited_keys over cmmc fod-log.ts, from PR #21782), found by run_workflow_locally.py --for-changes while CI was starved (543 runs queued).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -577,6 +577,12 @@
       {
         "file": "ventures/einvoice-preflight/checks.mjs",
         "issue": "A line with an unreadable quantity, unit price or VAT rate (INV-009/010/011) is left out of the summed totals, and INV-014/INV-018 then fired too, advising 'Set net/tax total to 0.00' (or -38.00 for a negative price) on invoices whose totals were right. Same in the einvoice-pro copy and the Python CLI checks.py.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21833"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/fod-log.ts",
+        "issue": "Red on main since PR #21782: the CSV export looked up FOD_KIND_LABEL[r.kind] and FOD_RESULT_LABEL[r.result] by an unchecked key, so 'constructor' or 'toString' returned Object.prototype members. platform/ci/test_inherited_keys.py failed every ventures-tests run. Now uses Object.hasOwn with the raw value as the fallback.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21833"
       }
