@@ -5,9 +5,10 @@
 //   openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null | node check.mjs - --host example.com
 //   node check.mjs cert.pem chain.pem --fix > fullchain.pem
 //
-// Exit 0: no error or high finding (or no --fail-on-risk); 2: risk with --fail-on-risk; 1: bad usage or unreadable file.
+// Exit 0: no error, high or medium finding, or no --fail-on-risk; 2: such a finding, or no certificate found,
+// with --fail-on-risk; 1: bad usage or unreadable file.
 import { readFileSync } from "node:fs";
-import { scan, hasRisk, fullchainPem } from "./scan.mjs";
+import { scan, hasRisk, fullchainPem, toPem } from "./scan.mjs";
 
 const HELP = `usage: node check.mjs FILE... [options]     (FILE - reads stdin)
   --host NAME        check that the server certificate covers NAME (DNS name or IP)
@@ -51,8 +52,11 @@ for (const f of opts.files) {
     process.exit(1);
   }
 }
-// One DER file is read as bytes; anything else is joined as text.
-const input = parts.length === 1 && parts[0][0] === 0x30 ? new Uint8Array(parts[0]) : parts.map((b) => b.toString("latin1")).join("\n");
+// One DER file is read as bytes; with several files, each DER file (first byte 0x30, a SEQUENCE)
+// becomes PEM so a mix of PEM and DER files, or several DER files, reads as one chain.
+const input = parts.length === 1 && parts[0][0] === 0x30
+  ? new Uint8Array(parts[0])
+  : parts.map((b) => (b[0] === 0x30 ? toPem(new Uint8Array(b)) : b.toString("latin1"))).join("\n");
 
 const report = await scan(input, { host: opts.host, at: opts.at, warnDays: opts.warnDays });
 
@@ -63,7 +67,8 @@ if (opts.fix) {
 } else {
   console.log(textReport(report));
 }
-process.exit(opts.failOnRisk && hasRisk(report) ? 2 : 0);
+// exitCode, not process.exit(): exit() drops stdout still queued for a pipe (a 150 KB JSON report was cut at 64 KiB).
+process.exitCode = opts.failOnRisk && (hasRisk(report) || report.verdict === "no-certificates") ? 2 : 0;
 
 function textReport(r) {
   const out = [];

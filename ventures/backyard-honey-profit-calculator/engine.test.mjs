@@ -58,3 +58,32 @@ test("formatters", () => {
   assert.equal(money(-5), "-$5.00");
   assert.equal(pct(5), "5.0%");
 });
+
+// Quality audit 2026-12-03 (round 137): the scenario tables users read had no value tests;
+// three seeded bugs in them survived. Values recomputed by hand from the defaults.
+test("scenario tables carry hand-checked values", () => {
+  const r = computeHoney();
+  const p8 = r.priceScenarios.find((s) => s.factor === 0.8);
+  assert.equal(money(p8.price), "$8.00");
+  assert.equal(money(p8.marginYear), "$1,855.00"); // 450 lb x $8 - $1,745
+  assert.equal(money(p8.afterWageYear), "-$2,145.00"); // 1,855 - 200 h x $20
+  assert.equal(money(p8.profitPerHour), "$9.28"); // 1,855 / 200 h
+  const y20 = r.yieldScenarios.find((s) => s.factor === 0.4);
+  close(y20.yieldLbs, 20);
+  assert.equal(money(y20.costPerLb), "$8.04"); // (450 + 400 + 250 + 198 + 150) / 180 lb
+  const w40 = r.winterScenarios.find((s) => s.factor === 1.6);
+  close(w40.winterLossPct, 40);
+  assert.equal(money(w40.costPerLb), "$4.48"); // (720 + 400 + 250 + 495 + 150) / 450 lb
+  assert.equal(pct(r.biggestShare * 100), "28.4%"); // jars 495 / 1,745
+});
+
+test("no cash costs: the summary does not name a largest line at 0%", () => {
+  const r = computeHoney({ jarCost: 0, treatCost: 0, equipYear: 0, otherYear: 0, winterLossPct: 0 });
+  assert.equal(r.biggestShare, null);
+  assert.doesNotMatch(summarize(r).text, /largest cash line/);
+  assert.match(summarize(r).text, /no cash costs/);
+});
+
+test("hives must be a whole number", () => {
+  assert.throws(() => computeHoney({ hives: 2.5 }), /whole number/);
+});

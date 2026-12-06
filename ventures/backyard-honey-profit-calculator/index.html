@@ -162,6 +162,8 @@
         r = computeHoney(options());
       } catch (e) {
         status.innerHTML = `<span class="error">${escapeHtml(e.message)}</span>`;
+        $("#result-card").hidden = true;
+        lastText = "";
         return;
       }
       status.textContent = "";

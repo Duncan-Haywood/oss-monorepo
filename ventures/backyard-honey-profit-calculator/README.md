@@ -18,6 +18,15 @@ Cash cost per year = hives x winter loss x replacement colony cost + equipment +
 
 Not financial, tax, legal, food-safety or business advice, and no warranty. It ignores sales tax, licences, honey-grading and labelling rules, the value of pollination and the resale value of your colonies.
 
+## Known gaps
+
+From the [2026-12-03 quality audit](../../portfolio/quality/audits/2026-12-03-backyard-honey-profit-calculator.json):
+
+- Replacement colonies are counted as producing a full crop in their first season; a new split or nuc usually makes little surplus.
+- The 25% winter-loss default is below the US Beekeeping Survey's backyard averages (37.5% winter, 17-year mean); the input note now says so, but the default and the guide's worked numbers still use 25%.
+- The retail price range ($8-14 a lb) and yield range (30-60 lb a hive) are not yet cited.
+- No line for market commission or card fees; fold them into "other cost per year".
+
 ## Privacy
 
 No network call, no account, no analytics vendor. Anonymous feature counts (`calculate_run`, `example_loaded`) live in local storage only and can be switched off on the page; Do Not Track and Global Privacy Control are honoured.
