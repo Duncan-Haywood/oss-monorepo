@@ -868,6 +868,18 @@ schedule of values, and where that trade usually loses money.
   lines, extra moves on signed T&M tickets, permanent fence by the foot,
   gates and operators split from their start-up, rock at post holes noticed
   before drilling, and retainage on the temporary fence when it comes down.
+- [Fireproofing, SFRM and intumescent](https://marisstella.app/pay-app-guides/fireproofing-contractor-billing.html)
+  (added 2026-12-06): SFRM and intumescent split by floor and product so the
+  month bills what is sprayed, steel that is not ready (clips, hangers,
+  primer, deck) sent as an RFI before it is covered, inspection reports kept
+  with the pay app, other trades' damage patched on signed T&M tickets after
+  the floor is accepted, overspray answered with photos, and retainage by floor.
+- [Rebar, furnish and place](https://marisstella.app/pay-app-guides/rebar-contractor-billing.html)
+  (added 2026-12-06): detailing, fabricated bar and placing on their own lines
+  by pour, tons billed on the approved placing-drawing weight, delivered bar as
+  stored material, the inspection before each pour kept with the pay app,
+  bar fabricated to drawings that later changed priced as extra work, and
+  retainage asked for by stage instead of at the end of the building.
 
 ## What exists now, free
 

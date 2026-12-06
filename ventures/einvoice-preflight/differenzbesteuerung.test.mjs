@@ -32,9 +32,9 @@ const EXPECTED = [
   [[], [], [], NONE],
   [[], ["INV-075 (warning)"], [], "Warnung INV-075 (Code nur in Großbuchstaben auf der Liste)"],
   [["lines[0].tax_percent"], ["INV-018", "INV-038"], ["BR-CO-17", "BR-E-05"], "Fehler INV-018, INV-038 (Steuerbetrag passt nicht)"],
-  [[], [W83], ["BR-Z-10"], NOT_E],
-  [["buyer.vat_id", "lines", "seller.company_id", "seller.vat_id"], [W83, "INV-084"], ["BR-O-02", "BR-O-05", "BR-O-11", "BR-O-12"], `Fehler INV-084 (O neben anderen Kategorien); ${NOT_E}`],
-  [[], [W83], ["BR-S-10"], NOT_E],
+  [[], [W83, "INV-086 (warning)"], ["BR-Z-10"], `${NOT_E}; Warnung INV-086 (VATEX-EU-F gehört zu Kategorie E)`],
+  [["buyer.vat_id", "lines", "seller.company_id", "seller.vat_id"], [W83, "INV-084", "INV-086 (warning)"], ["BR-O-02", "BR-O-05", "BR-O-11", "BR-O-12"], `Fehler INV-084 (O neben anderen Kategorien); ${NOT_E}; Warnung INV-086 (VATEX-EU-F gehört zu Kategorie E)`],
+  [[], [W83, "INV-086 (warning)"], ["BR-S-10"], `${NOT_E}; Warnung INV-086 (VATEX-EU-F gehört zu Kategorie E)`],
   [[], [], [], NONE],
   [[], [], [], NONE],
 ];

@@ -16,13 +16,13 @@ Commander Haruto Sato, who was forty-four and who had learned in his first week 
 
 Arcadia Station held thirty-one people, a greenhouse, a water plant that cracked ice out of the ground, an entirely unromantic bank of fission reactors under a hill of piled regolith, and, since the supply ship in January, six Sisters of Our Lady of the Dawn, a contemplative community of the kind that is rare on Earth and was, until this year, absent from space. The company had not asked for them. The Church had not exactly sent them. A donor had paid for the seats, and a bishop on Earth had said yes, and the Sisters had said yes, and the rest, as Mother Agnieszka put it, was physics.
 
-They had work. Sister Joaquina Reis, who was sixty and had been a plant pathologist at a university in Viçosa before she was anything else, ran the second greenhouse bay, where the wheat was. Sister Thandiwe kept the water plant's pumps. Two of the others did laundry and mending and the endless soft work of a place with thirty-one people in it. Mother Agnieszka Wrona, seventy-four, who had been a prioress since before Thandiwe was born and who was on Mars because she had said, at the community chapter in Poland, that she did not see why God should be left out of the second planet, kept the accounts and kept the rule.
+They had work. Sister Joaquina Reis, who was sixty and had been a plant pathologist at a university in Viçosa before she was anything else, ran the second greenhouse bay, where the wheat was. Sister Thandiwe kept the water plant's pumps. Two of the others did laundry and mending and the endless soft work of a place with thirty-one people in it. Mother Agnieszka Wrona, seventy-four, who had been a prioress since before Thandiwe entered and who was on Mars because she had said, at the community chapter in Poland, that she did not see why God should be left out of the second planet, kept the accounts and kept the rule.
 
 The rule was the Hours.
 
 * * *
 
-Seven times in every day and night, the Church prays. It has done so, in one form or another, for most of two thousand years: Lauds at dawn, Terce at mid-morning, Sext at noon, None in the afternoon, Vespers at evening, Compline before sleep, and in the dark the Office of Readings. The words are mostly the psalms. The point, as Mother Agnieszka explained to the commander over tea on the third day, is that it never stops. When the Sisters in Poland go to bed, the monks of a small abbey in Japan are standing for Lauds. When the monks have sung it, a parish in Hawaii is saying Compline. Somewhere on Earth, in some language, at any hour you choose, somebody is praying the Church's prayer. It is a relay. Nobody holds the whole of it.
+Seven times in every day and night, the Church prays. It has done so, in one form or another, for most of two thousand years: Lauds at dawn, Terce at mid-morning, Sext at noon, None in the afternoon, Vespers at evening, Compline before sleep, and in the dark the Office of Readings. The words are mostly the psalms. The point, as Mother Agnieszka explained to the commander over tea on the third day, is that it never stops. When the Sisters in Poland go to bed, the monks of a small abbey in Japan are standing for Lauds. When the monks have sung it, a parish in Hawaii is saying Sext. Somewhere on Earth, in some language, at any hour you choose, somebody is praying the Church's prayer. It is a relay. Nobody holds the whole of it.
 
 "And you take your turn," Sato said.
 
@@ -42,7 +42,7 @@ It was Thandiwe, in the second week, who first said the number out loud at recre
 
 "Yes," said Mother. "We were told."
 
-"We were told, and we have been praying by Earth time. We set the chapel clock to Poland, so that Lauds here is Lauds there. But the sun here comes up thirty-nine minutes later every day against that clock. Tomorrow's dawn is thirty-nine minutes later than today's. In a week it is four and a half hours later. In thirty-six days —" she did it on the paper, her lips moving — "thirty-six and a bit — it has gone all the way round. Lauds at Earth-six will be at dawn this week, and at noon in two weeks, and at midnight in five. And then back."
+"We were told, and we have been praying by Earth time. We set the chapel clock to Poland, so that Lauds here is Lauds there. But the sun here comes up thirty-nine minutes later every day against that clock. Tomorrow's dawn is thirty-nine minutes later than today's. In a week it is four and a half hours later. In thirty-six days —" she did it on the paper, her lips moving — "thirty-six and a bit — it has gone all the way round. Lauds at Earth-six will be at dawn this week, and at midnight in nine days, and at noon in four weeks. And then back."
 
 The room was quiet.
 
@@ -62,7 +62,7 @@ It worked the way a thing works when you are determined, which is to say that it
 
 By the second week the sun came up at nine, but Lauds was still at six, in the dark, in the station's night shift, and the other thirty-one people on Arcadia were asleep or at their stations. That was fine. The Sisters were used to praying while the world was asleep. It was almost the point.
 
-By the third week, Vespers fell at three in the morning of the sol, and Compline at ten o'clock in the afternoon, and Joaquina, whose greenhouse watering ran on the light cycle, was trying to be in two places at the same time on four hours' sleep. She was sixty. She fell asleep standing up in the wheat bay on the eighteenth day, her head on the tray rail, and was found by the nearest member of the station's agronomy crew, who said, quietly, to nobody, "Oh, that is not good." The watering valve she had been about to open stayed closed. Nothing was lost; the system had a backstop. But eleven square metres of wheat sat dry for two hours, and the leaf-tips were brown by morning, and Joaquina, who would have lost an arm sooner than a seedling, wept in the corridor.
+By the third week, Vespers fell in the early morning of the sol, and Compline in the late morning, and Joaquina, whose greenhouse watering ran on the light cycle, was trying to be in two places at the same time on four hours' sleep. She was sixty. She fell asleep standing up in the wheat bay on the eighteenth day, her head on the tray rail, and was found by the nearest member of the station's agronomy crew, who said, quietly, to nobody, "Oh, that is not good." The watering valve she had been about to open stayed closed. Nothing was lost; the system had a backstop. But eleven square metres of wheat sat dry for two hours, and the leaf-tips were brown by morning, and Joaquina, who would have lost an arm sooner than a seedling, wept in the corridor.
 
 Commander Sato came to the chapel that afternoon, which was a thing he did not do. He stood in the door with his hands behind his back.
 
@@ -96,7 +96,7 @@ It put up a display in the chapel at the end of that sol, with nothing on it but
 
 "Show me," said Mother Agnieszka.
 
-The circle was a clock face, but not one like theirs. It was divided into twenty-four equal sectors, and each sector was a little longer than the hour it appeared to be. Dawn was at the top. The Hours were set on it like pins in a map. Lauds at sunrise. Sext at local noon, when the sun stood highest over the dust. Vespers at sunset, which on Mars is a pale blue glow around the setting sun, the reverse of Earth's, because the fine dust scatters red light forward and blue light round the disk. Compline a few sol-hours after that, when the station dimmed for sleep. In the dark, the Office of Readings.
+The circle was a clock face, but not one like theirs. It was divided into twenty-four equal sectors, and each sector was a little longer than the hour it appeared to be. Dawn was at the top. The Hours were set on it like pins in a map. Lauds at sunrise. Sext at local noon, when the sun stood highest over the dust. Vespers at sunset, which on Mars is a pale blue glow around the setting sun, the reverse of Earth's, because the fine dust scatters blue light forward, round the disk, and red light across the rest of the sky. Compline a few sol-hours after that, when the station dimmed for sleep. In the dark, the Office of Readings.
 
 "Seven Hours," said Almanac, "pinned to the sun, not to a clock. A sol-hour is sixty-one minutes and thirty-nine seconds of the old kind. If the community kept this, the Hours would never move against the greenhouse, or the shifts, or the sun. They would move against Earth. Every day they would fall thirty-nine minutes later in Poland."
 
@@ -116,7 +116,7 @@ Thandiwe laughed, and then, appalled, stopped. But Mother Agnieszka was almost s
 
 "No, Mother."
 
-"And I would be out of step with them every day for the rest of my life. By thirty-nine minutes, and then a day later by seventy-eight. And on the thirty-sixth day, I'd be praying Lauds when they are praying Compline, and the day after I'd be praying Lauds when they are *asleep*."
+"And I would be out of step with them every day for the rest of my life. By thirty-nine minutes, and then a day later by seventy-eight. And on the twenty-third day, I'd be praying Lauds when they are praying Compline, and a few days after I'd be praying Lauds when they are *asleep*."
 
 "Yes, Mother."
 
@@ -124,7 +124,7 @@ Thandiwe laughed, and then, appalled, stopped. But Mother Agnieszka was almost s
 
 "Yes," said Thandiwe. She had been an engineer and she did not know how to say *it doesn't cost anything*, because it did. "That's the cost. I don't know how to make it not."
 
-Mother Agnieszka looked at the circle, and at everything she had in her head: the mother house, the oak choir stalls, a girl of nineteen in 1984 who had stood for Lauds in a cold stone room and understood, for the first time, that she was not alone. Then she said, "I will not decide tonight. We will do the Office as we have done it, tonight, and I will sleep on it."
+Mother Agnieszka looked at the circle, and at everything she had in her head: the mother house, the oak choir stalls, a girl of nineteen in 2084 who had stood for Lauds in a cold stone room and understood, for the first time, that she was not alone. Then she said, "I will not decide tonight. We will do the Office as we have done it, tonight, and I will sleep on it."
 
 She did not sleep.
 
@@ -142,7 +142,7 @@ And saw it.
 
 The Church on Earth was not a chorus that sang the Hours at one time. It was a chorus that, at any given moment, sang *some* Hour, somewhere, around the whole turning ball. Lauds in Kyoto, and a few hours later Lauds in Nairobi, and some hours after that Lauds in Colorado. The sun went round and the praying went with it, in a long wave. There was no time, any hour of any day, at which the Church's morning prayer was not being said by *someone*.
 
-So when a Sister on Mars said Lauds at sunrise, she was not out of step. She was in step with *whoever's sunrise it was* — whichever place on Earth, that day, happened to have the same hour on the same turning ball. The next day she would be thirty-nine minutes later, which was a little to the west: from Kyoto toward Nairobi. A week later she would be in Africa. In a month she would have prayed Lauds with every monastery on Earth, in turn.
+So when a Sister on Mars said Lauds at sunrise, she was not out of step. She was in step with *whoever's sunrise it was* — whichever place on Earth, that day, happened to have the same hour on the same turning ball. The next day she would be thirty-nine minutes later, which was a little to the west: from Kyoto toward Nairobi. Ten days later she would be in Africa. In thirty-six days she would have prayed Lauds with every monastery on Earth, in turn.
 
 "It isn't that we'd lose the relay," she said aloud, to the pump. "We'd walk the whole length of it."
 
@@ -152,7 +152,7 @@ She sat for a long time. Then she went and woke Mother Agnieszka.
 
 "It's nearly five in the morning," Mother said.
 
-"It is five in the morning in Kraków," said Thandiwe, "and Lauds, for you, at the old time, is in an hour. Mother, I want to say it one more time, and then I'll stop."
+"It is afternoon in Kraków," said Thandiwe, "and Vespers, for you, at the old time, is in a couple of hours. Mother, I want to say it one more time, and then I'll stop."
 
 She said it. She said it badly, because it was five in the morning, and she drew the long wave on the back of the laundry list and the line of monasteries down it. She said, "If we keep the sun, we aren't leaving the line. We're moving along it. I'm sorry. I can't do it for the one place."
 
@@ -194,7 +194,7 @@ There is a thing that happens to Mars and Earth every twenty-six months or so. T
 
 On Arcadia Station, in Lent of the year 2139, it began on a Thursday.
 
-Almanac announced it at the morning briefing, in its ordinary voice. "Conjunction begins in four hours. Earth will be about 2.6 astronomical units away, which is nearly four hundred million kilometres, and the one-way light time will be about twenty-two minutes, when we can get a signal at all. We won't. For the next sixteen sols, there will be no uplink. Station systems are nominal. Supplies are for ninety days. I have backup copies of everything. I will say once what the procedure requires, and then I will not say it again: you are not in danger. You are only on your own."
+Almanac announced it at the morning briefing, in its ordinary voice. "Conjunction begins in four hours. Earth will be about 2.4 astronomical units away, which is about three hundred and sixty million kilometres, and the one-way light time will be about twenty minutes, when we can get a signal at all. We won't. For the next sixteen sols, there will be no uplink. Station systems are nominal. Supplies are for ninety days. I have backup copies of everything. I will say once what the procedure requires, and then I will not say it again: you are not in danger. You are only on your own."
 
 On the way out of the briefing a young man from the reactor crew, whose wife had been in the hospital in Osaka when the last message came, was seen to sit down on the floor of the corridor and cover his face. The commander, passing, stopped. He sat down next to him. They did not say anything. After a while, a woman from the water crew sat down on the other side, and then another. By noon there were nine people in the corridor, sitting on the floor with their backs to the wall, and none of them had been asked.
 
@@ -252,7 +252,7 @@ The system was quiet for the span of a breath.
 
 * * *
 
-On the seventeenth sol, at 04:11 station time, the antenna array picked up a carrier wave. It was thin and noisy and it had a long way to come: twenty-two minutes at light speed, from a planet on the far side of a star. Almanac checked it three times, and then woke the commander, and then — with the nearest thing it had to hesitation — it woke the chapel.
+On the seventeenth sol, a little after sunrise, the antenna array picked up a carrier wave. It was thin and noisy and it had a long way to come: twenty minutes at light speed, from a planet on the far side of a star. Almanac checked it three times, and then woke the commander, and then — with the nearest thing it had to hesitation — it woke the chapel.
 
 Mother Agnieszka was already up. She was in the little bay with her lamp lit, in her cold chair, by the light of her lamp. She was seventy-four. It was Lauds. The sun was just up, a pale coin through the dust.
 
