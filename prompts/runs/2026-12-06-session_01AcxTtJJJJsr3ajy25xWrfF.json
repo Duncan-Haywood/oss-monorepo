@@ -30,10 +30,17 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "every-module-tested.test.ts failed on the first full unit run: the new shared module had no direct test; added one in us-states.test.ts"
+    "every-module-tested.test.ts failed on the first full unit run: the new shared module had no direct test; added one in us-states.test.ts",
+    "CI changed-ventures red: ventures/pay-app-guides/levelset.test.mjs regex-reads LIEN_DEADLINE_STATES out of lien-deadline.ts source text; my grep had listed the file and I did not open it. Pointed it at lien-deadline-states.ts.",
+    "A land_pr.py checks --wait 1800 run was killed by my own 600 s background timeout; restarted with a longer one."
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Moving a symbol in a bet's app can break another venture's tests that read the app's source as text (pay-app-guides reads payapps/src/shared/*.ts). run_venture_tests.py --changed does not reach those dependents locally; only CI's changed-ventures caught it."
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/goals.md",
