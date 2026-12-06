@@ -41,6 +41,10 @@
     {
       "file": "platform/ci/land_pr.py",
       "issue": "Shared REST budget spent by other sessions again (0 left at 09:22 UTC); opening the PR waited ~45 min. Same as three other reports in the last 3 days."
+    },
+    {
+      "file": "ventures/pay-app-guides",
+      "issue": "Generated nav/bond blocks go stale whenever two front-door PRs merge minutes apart (#21772, #21739); each PR is green alone, main goes red. A post-merge regen or a merge queue (P042, owner) would stop this class."
     }
   ],
   "deviations": [
@@ -49,6 +53,12 @@
       "did": "No blog post; the change is described in the PR body and docs/security/risk-review.md.",
       "why": "An internal review-tool fix is agent tooling, not post material (consolidated posts, CLAUDE.md).",
       "result": "n/a"
+    },
+    {
+      "file": "prompts/process/prompt-2.md",
+      "did": "Folded two unrelated main fixes into this process PR: regenerated pay-app-guides nav/bond pages (semantic race between #21772 and #21739) and applied PR #21827's identical cmmc fod-log.ts hasOwn patch.",
+      "why": "changed-ventures was red on main for reasons outside this PR; an identical patch merges cleanly with #21827 whichever lands first.",
+      "result": "pay-app-guides 643/643 and test_inherited_keys pass locally."
     }
   ],
   "writeups": [
