@@ -111,6 +111,15 @@ in order:
    bundles, `slope` and `hipFeet` / 4. Leaving the overhang out drops 11.1% of the roof and orders 4 to 6 bundles
    short (`roof-pitch-bench.mjs`, pinned by its test). Not done: valleys and cross wings at a second pitch, and a
    live pitch-to-squares box on the page (the roof calculator does it).
+   Subfloor adhesive tubes: **front door 2026-12-03** (how-many-tubes-of-subfloor-adhesive).
+   `how-many-tubes-of-subfloor-adhesive.html` (both editions): the floor engine's `adhesive` count on the eight
+   subfloor-sheets floors at 16 and 24 in, 28 and 10 oz tubes, 3/8 and 1/4 in beads: 22 to 46 tubes of 28 oz at
+   16 in (one per 38.6 to 41.7 sq ft, 1.3 sheets per tube), 0.68 to 0.71 times that at 24 in, a stairwell the
+   same or one fewer (`subfloor-adhesive-bench.mjs`, pinned by its test). Also fixed in `floor.mjs` (both
+   editions and the payapps vendor copy): the count glued both plies of every doubled trimmer, joist doubled under
+   a wall and stair header, against its own "doubled joists get one bead" rule, so a stairwell added 1 or 2 tubes.
+   Not done: an adhesive field in the floor calculator's form (it takes `"adhesive": true` in the JSON) and a
+   maker's coverage figure (no outside host reachable from the session).
    Anchor bolts: **front door 2026-12-03** (how-many-anchor-bolts). `how-many-anchor-bolts.html` (both
    editions): the foundation takeoff's `anchorBolts` count (each wall's sill cut into equal pieces no longer than
    the board, a bolt within 12 in of each piece end, the rest at most 6 ft apart, two minimum) on four houses: 30,
