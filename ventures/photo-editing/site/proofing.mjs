@@ -180,7 +180,8 @@ export function readFavourites(text, proofs, others = []) {
   const matched = [], seen = new Set(), unknown = [], ambiguous = [];
   const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/);
   for (let line of lines) {
-    line = line.trim();
+    // "> " quote markers: a list pasted from an email reply.
+    line = line.trim().replace(/^(?:>\s*)+/, "");
     if (!line || line.startsWith(LIST_HEADER)) continue;
     const whole = clean(line);
     const tokens = byKey.has(whole.toLowerCase()) ? [whole] : line.split(/[\s,;]+/).map(clean).filter(Boolean);
@@ -188,7 +189,9 @@ export function readFavourites(text, proofs, others = []) {
       let hit = byKey.get(t.toLowerCase());
       if (!hit && /^\d{2,}$/.test(t)) {
         // A bare frame number: the frames whose stem ends in it.
-        hit = new Set(all.filter((p) => new RegExp(`(^|\\D)0*${t.replace(/^0+/, "")}$`).test(stemOf(p.original))).map((p) => p.original));
+        // "00" is frame zero, not "any stem": keep one digit after stripping zeros.
+        const n = t.replace(/^0+/, "") || "0";
+        hit = new Set(all.filter((p) => new RegExp(`(^|\\D)0*${n}$`).test(stemOf(p.original))).map((p) => p.original));
         if (!hit.size) hit = null;
       }
       if (!hit) { unknown.push(t); continue; }

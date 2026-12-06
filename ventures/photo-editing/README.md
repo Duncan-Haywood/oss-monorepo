@@ -251,12 +251,14 @@ browser), and presses "Copy my list" or downloads `favourites.txt`. Pasting
 that reply into the cull page labels the matching frames (Purple by default),
 so Show › Colour labelled lists them and the XMP sidecars carry the label into
 Lightroom. The reader also takes what clients type instead: raw names, stems,
-`1. IMG_0412`, comma lists and bare frame numbers ("0412"); a number or stem
+`1. IMG_0412`, comma lists, bare frame numbers ("0412") and a list quoted in
+an email reply (`> IMG_0412.jpg`); a number or stem
 that fits two frames is reported and left alone. Nothing is uploaded.
 
 Code: `site/proofing.mjs` (pure functions: which frames, proof names,
 size, watermark layout, the gallery page with every text escaped, the list
-reader), `site/proofing.test.mjs` (9 tests), wiring in `site/cull.html`.
+reader), `site/proofing.test.mjs` (14 tests, including one that runs the gallery's
+own script against a stand-in DOM: hearts, large view, per-set storage key), wiring in `site/cull.html`.
 Checked end to end in Chromium (`eval/cull-proofing-set-2026-11-25.md`):
 three rated JPEGs became 2048x1365, 1365x2048 and 2048x1365 proofs, the gallery
 loaded all three from `file://`, two hearts came back as two Purple labels, no
