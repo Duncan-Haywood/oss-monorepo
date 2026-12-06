@@ -309,7 +309,8 @@
       {
         "file": "ventures/pay-app-guides/finish-carpentry-contractor-billing.html",
         "issue": "main was red: page.test.mjs failed twice. PR #21741 and PR #21748 landed the same door-hardware page twice, leaving a duplicate header link (7 links, the limit is 6), and the door-hardware and Florida claim-of-lien pages' all-guides block was stale (node nav.mjs not run). Found through this PR's changed-ventures check.",
-        "patched": true
+        "patched": true,
+        "patched_in": "already fixed on main by a parallel run while this PR waited; the merge left no diff in pay-app-guides"
       },
       {
         "file": "ventures/jobshop-quote/apps/jobshop-site/src/site/routes.ts",
