@@ -52,6 +52,10 @@ What the invoice says (`planQuoteInvoice`, `invoiceMemo`):
   its own (`billTo` on `GET /quotes/:id/quickbooks`, the same `invoiceBillTo` lines the send and the
   Desktop file use; `BillToNote` in `src/client/routes/quickbooks.tsx`). It also says that the Online
   import CSV carries no address.
+- **Ship to** (`ShipAddr`): the company over where the parts go, the saved ship-to, else the saved
+  bill-to (blank ship-to means the bill-to, the packing slip's rule), five lines at most in the
+  same way (`invoiceShipTo`). With no address saved, nothing is sent and QuickBooks fills in the
+  customer's own shipping address.
 - **Date:** today in the shop's time zone. No due date: QuickBooks applies the customer's terms.
 - **Private note:** `From Job Shop Quote: Q1001.`
 - Nothing internal: no costs, rates, markups, operations or notes.
