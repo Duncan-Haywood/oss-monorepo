@@ -218,6 +218,7 @@ import {
   pricePowderCoatingExample,
 } from "./powder-coating-example";
 import { PS_READ, PS_ROWS, PS_SOURCES } from "./proshop-alternative";
+import { QP_INTEGRATIONS, QP_PRICE, QP_READ, QP_ROWS, QP_SOURCES } from "./quotedpart-alternative";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, startsFor, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
@@ -250,6 +251,14 @@ import {
   EXAMPLE as SINKER_EXAMPLE,
   attendedRateVariant as sinkerAttendedVariant,
 } from "./sinker-edm-example";
+import {
+  EXAMPLE as EDM_HOLE_EXAMPLE,
+  type EdmBreak,
+  type EdmQuote,
+  quoteRoute as edmHoleQuoteRoute,
+  priceSmallHoleEdmExample,
+  sendingOutPaysFrom,
+} from "./small-hole-edm-example";
 import {
   priceStampingExample,
   EXAMPLE as STAMP_EXAMPLE,
@@ -1036,13 +1045,13 @@ export const ALTERNATIVES: readonly Alternative[] = [
   {
     name: "QuotedPart",
     kind: "Dedicated quoting software, priced per shop",
-    price: "$199 a month per shop, as listed",
+    price: "$399 a month per shop, or $199 kept for as long as you stay if you subscribe by December 31, as listed",
     source: {
-      label: "Toolradar",
-      url: "https://toolradar.com/tools/quotedpart",
-      read: "2026-11-24",
+      label: "QuotedPart's home page",
+      url: "https://quotedpart.com/",
+      read: "2026-12-03",
     },
-    fits: "Shops that want a flat per-shop price rather than per-seat fees.",
+    fits: "Shops that want a flat per-shop price with unlimited users, or a quote sent straight into their ERP.",
   },
   {
     name: "JobBOSS\u00b2",
@@ -1160,6 +1169,8 @@ export function comparePage(ctx: RenderContext): Html {
     <p>Weighing ProShop? <a class="link" href="${href(ctx, "/proshop-alternative")}">ProShop and
     ${SITE_NAME} side by side</a>, from ProShop's own pages, and when its ERP and quality system is the
     better buy.</p>
+    <p>Weighing QuotedPart? <a class="link" href="${href(ctx, "/quotedpart-alternative")}">QuotedPart and
+    ${SITE_NAME} side by side</a>, from QuotedPart's own pages, and where it is ahead today.</p>
     <p>Still on E2? <a class="link" href="${href(ctx, "/e2-shop-system-alternative")}">Where E2 stands, from
     ECI's own pages</a>, and what to weigh before moving to JobBOSS\u00b2 or anything else.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
@@ -1367,6 +1378,107 @@ export function jobbossAlternativePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /quotedpart-alternative: for an owner or estimator weighing QuotedPart, the closest rival (quoting
+ * software for machine and sheet metal shops, priced per shop). Every statement about QuotedPart is from
+ * its own pages (./quotedpart-alternative, with the date read); the page says plainly where QuotedPart is
+ * ahead today: ERP connections, an ITAR vault and unlimited users at one price.
+ */
+export function quotedpartAlternativePage(ctx: RenderContext): Html {
+  const { aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>A QuotedPart alternative, side by side</h1>
+    <p class="lead">QuotedPart and ${SITE_NAME} do the same job: turn a drawing and an RFQ into a priced
+    quote for a machine or fabrication shop. QuotedPart lists $${QP_PRICE.list} a month per shop, or
+    $${QP_PRICE.early} if you subscribe by ${QP_PRICE.earlyUntil}. Here is how the two differ, from each
+    product's own pages, including where QuotedPart is ahead.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">QuotedPart's column is from its public pages, read ${QP_READ}; each row
+        names the page. Vendors change what they offer, so check with them before you decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">QuotedPart</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${QP_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.quotedpart}<br><span class="fineprint">(<a class="link" href="${QP_SOURCES[r.source].url}" rel="nofollow">${QP_SOURCES[r.source].label}</a>, read ${QP_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When QuotedPart is the better choice</h2>
+    <ul>
+      <li><strong>You want won orders to land in your ERP.</strong> QuotedPart's integrations page names
+      ${QP_INTEGRATIONS.length} systems, JobBOSS², ProShop, Plex, Epicor Kinetic and Business Central
+      among them. ${SITE_NAME} connects to QuickBooks only, and to no ERP.</li>
+      <li><strong>You quote ITAR parts.</strong> QuotedPart has an ITAR vault in every plan, with files
+      encrypted in the browser before upload (its security page also says it claims no ITAR registration or
+      CMMC certification). ${SITE_NAME} is not for CUI or export-controlled drawings.</li>
+      <li><strong>Many people quote, and volume is high.</strong> QuotedPart's one price covers unlimited
+      users, quotes and parts. ${SITE_NAME}'s plans are sized by RFQs a month and seats, so a busy shop with
+      many estimators should compare the two at its own volume.</li>
+      <li><strong>You can lock in the early price.</strong> If you subscribe by ${QP_PRICE.earlyUntil},
+      QuotedPart's page says $${QP_PRICE.early} a month is kept for as long as you stay.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>You want to keep quoting without a deadline.</strong> The free plan takes ${freeRfqs} RFQs
+      a month with no card, not a 14-day trial; plans and limits are on the
+      <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>${paidPlans ? "" : " (paid plans are not on sale yet)"}.</li>
+      <li><strong>You want every number to come from your own rate card.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, and each price on a quote is shown line by line from it.</li>
+      <li><strong>You want the paperwork after the win in the same place.</strong> A won quote gets a work
+      order number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the
+      shop's <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing
+      slip, a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a>, a <a class="link" href="${href(ctx, "/first-article-inspection-software")}">first
+      article draft</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>. The three QuotedPart pages we read do not mention these papers; ask it what it
+      covers.</li>
+      <li><strong>You run on QuickBooks, not an ERP.</strong> Both work with QuickBooks (here, an import file
+      for each won quote today); if that is your only system, the ERP list matters less than the price at
+      your volume.</li>
+    </ul>
+
+    <h2>How to decide between two quoting tools</h2>
+    <ol>
+      <li>Quote the same five of last month's RFQs in both, from your own rates, and compare each with what
+      the job really cost.</li>
+      <li>Time how long each takes from drawing to sent quote, including fixing what the AI read wrong.</li>
+      <li>Price both at your real volume and number of estimators, for the first year and the second.</li>
+      <li>Check that your rate card and quote history export if you leave.</li>
+      <li>If you quote controlled drawings, ask each vendor in writing what it supports.</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, JobBOSS² and ProShop among them, with their
+    published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software
+    compared</a>. Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">QuotedPart is a trademark of its owner. ${PUBLISHER} is not affiliated with
+    QuotedPart, and this page is not endorsed by it. Its column quotes or summarises QuotedPart's public
+    pages on the date given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>`;
 }
 
 /**
@@ -5721,7 +5833,8 @@ export function wireEdmGuidePage(ctx: RenderContext): Html {
     to quote a CNC machining job</a>; minimums on a line:
     <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
     cavities burned with an electrode: <a class="link" href="${href(ctx, "/how-to-quote-sinker-edm")}">how
-    to quote sinker EDM</a>.</p>
+    to quote sinker EDM</a>; the start holes burned first:
+    <a class="link" href="${href(ctx, "/how-to-quote-small-hole-edm")}">how to quote small-hole EDM</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
     every quote before you send it.</p>
@@ -5943,7 +6056,9 @@ export function sinkerEdmGuidePage(ctx: RenderContext): Html {
     the shop rates themselves: <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to
     work out a machine shop hourly rate</a>; how long a sinker job holds the machine:
     <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">quoting lead times from shop
-    load</a>.</p>
+    load</a>; small holes burned with a tube:
+    <a class="link" href="${href(ctx, "/how-to-quote-small-hole-edm")}">how to quote small-hole
+    EDM</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the removal rates, wear, prices, times and rates in it are made
     up. Check every quote before you send it.</p>
@@ -8012,6 +8127,234 @@ export function titaniumGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next titanium part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make about small holes in hard parts ("how to quote small
+ * hole EDM", "EDM hole drilling cost", "hole popper cost per hole", "EDM start hole price"). Method plus
+ * one made-up hardened D2 guide plate with eight small through holes, burned in house on a hole popper
+ * (load, position, burn with a breakthrough, tube electrode wear) or sent to an EDM shop (a price a
+ * hole, a lot minimum, freight, days), priced in ./small-hole-edm-example to the cent the app's costing
+ * engine gives (apps/jobshop-quote/test/unit/site-small-hole-edm-example.test.ts), with the quantity
+ * where sending the holes out pays. No industry figures are quoted.
+ */
+export function smallHoleEdmGuidePage(ctx: RenderContext): Html {
+  const e = EDM_HOLE_EXAMPLE;
+  const r = priceSmallHoleEdmExample(e);
+  const p = e.popper;
+  const v = e.vendor;
+  const from = sendingOutPaysFrom(e);
+  const [iSmall, iMid, iLarge] = r.inHouse;
+  const [oSmall, oMid, oLarge] = r.outside;
+  if (!iSmall || !iMid || !iLarge || !oSmall || !oMid || !oLarge || from === null || from < 2)
+    throw new Error("the small-hole EDM guide example quotes three quantities both ways");
+  const iBefore = edmHoleQuoteRoute(e, from - 1, true).break;
+  const oBefore = edmHoleQuoteRoute(e, from - 1, false).break;
+  const iAt = edmHoleQuoteRoute(e, from, true).break;
+  const oAt = edmHoleQuoteRoute(e, from, false).break;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const popperRate = e.machines[p.machine]?.hourlyRateCents ?? 0;
+  const inHouseEach =
+    (r.popper.minutesPerPart / 60) * popperRate +
+    r.popper.electrodePerPartCents * (1 + e.materialMarkupBps / 10_000);
+  const outsideEach = r.sentOut.perPartCents * (1 + e.outsideServiceMarkupBps / 10_000);
+  const burnShare = (e.holes * r.popper.burnMinutesPerHole) / r.popper.minutesExact;
+  const minimumCovers = Math.ceil(v.lotMinimumCents / r.sentOut.perPartCents);
+  const lines: [string, (b: EdmBreak) => string][] = [
+    ["Material (plate)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Outside services", (b) => usdCents(b.finishingCents)],
+    ["Bought (electrode or freight)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (caption: string, quotes: readonly EdmQuote[]) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote small-hole EDM</h1>
+    <p class="lead">A small hole in a hardened part is priced by the inch burned. Each hole takes a
+    position, a burn through the depth and a little past it, and a length of brass tube that wears away
+    as it burns; a part with many holes is mostly burn time. Burn them on your own hole popper, or send
+    them to an EDM shop at a price a hole with a lot minimum and freight. Here is the method, one worked
+    plate quoted both ways at ${qty(iSmall.break.quantity)}, ${qty(iMid.break.quantity)} and
+    ${qty(iLarge.break.quantity)} ${plural(iLarge.break.quantity)}, the quantity where sending the holes
+    out starts to pay, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Count the holes off the drawing.</strong> How many, their diameter, the depth each
+      goes through, whether any start on a slope or a curved face, the position tolerance, and whether
+      they are finished holes or start holes for wire EDM. Note the material and its hardness: a part
+      already hardened is the usual reason a hole is burned and not drilled.</li>
+      <li><strong>Time the burn.</strong> Minutes a hole = position and touch off + (depth + a
+      breakthrough allowance) ÷ the burn rate. The breakthrough is the extra burn past the far face so
+      the hole is open its full size. Take the burn rate from your own machine in this material with
+      this tube size, not a brochure.</li>
+      <li><strong>Add the load.</strong> Minutes a part = load and indicate + holes × minutes a hole.
+      Round up to the hundredth and type it as the cycle time of an operation on the hole popper.</li>
+      <li><strong>Count the electrode.</strong> The tube shortens as it burns. Tube a part = holes ×
+      (depth + breakthrough) × the wear ratio, the inches of tube lost an inch burned. Electrode a part
+      = the tube's price × that length ÷ the inches of a tube you can burn before the stub is thrown
+      away. It goes on the quote as a bought cost a part.</li>
+      <li><strong>Price the outside route too.</strong> An EDM shop quotes a price a hole and a minimum
+      a lot; add freight both ways and the working days it adds to your lead time.</li>
+      <li><strong>Quote every quantity both ways.</strong> Your setup is small and the vendor's minimum
+      is not, but a vendor with production machines may burn a hole for less than your rate does, so
+      the cheaper route changes with the quantity. Repeat the sum at each break.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A guide plate in ${e.materialName}, bought cut and ground, milled soft, sent out to be hardened,
+    ground flat, then given ${e.holes} holes ${e.holeIn} in across through its ${e.depthIn} in
+    thickness, a depth of ${r.depthToDiameter.toFixed(0)} times the diameter. <strong>Every number here
+    is made up to show the arithmetic</strong>; they are not typical burn rates, wear ratios, tube
+    prices, vendor prices, minimums or rates for any machine, electrode, material, vendor or region. Use
+    your own drawing, your own times and your own vendor's quote.</p>
+    <ul>
+      <li><strong>Material:</strong> the plate at ${usdCents(e.stockPriceCents)} a piece.</li>
+      <li><strong>${machineName(e.milling.machine)}:</strong> ${rateOf(e.milling.machine)} an hour,
+      ${e.milling.setupMinutes} min setup and ${e.milling.cycleMinutesPerPart} min a plate to square it,
+      mill the pockets and bolt holes, and tap. Both routes.</li>
+      <li><strong>${e.heatTreat.name}:</strong> ${usdCents(e.heatTreat.perPartCents)} a plate, at least
+      ${usdCents(e.heatTreat.lotChargeCents)} a lot. Both routes.</li>
+      <li><strong>${machineName(e.grinding.machine)}:</strong> ${rateOf(e.grinding.machine)} an hour,
+      ${e.grinding.setupMinutes} min setup and ${e.grinding.cycleMinutesPerPart} min a plate to grind
+      both faces after heat treat. Both routes.</li>
+      <li><strong>${machineName(e.finish.machine)}:</strong> ${rateOf(e.finish.machine)} an hour,
+      ${e.finish.cycleMinutesPerPart} min a plate to deburr, check every hole with a pin gauge and pack.
+      Both routes.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+      tube, the freight), ${pctBps(e.outsideServiceMarkupBps)} on outside services, none on labor (the
+      shop rates are taken to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per
+      line.</li>
+    </ul>
+
+    <h3>Route 1: burn them in house</h3>
+    <ul>
+      <li><strong>A hole:</strong> (${e.depthIn} + ${p.breakthroughIn}) in ÷ ${p.burnInPerMin} in/min =
+      ${r.popper.burnMinutesPerHole.toFixed(2)} min burning, + ${p.positionMinutesPerHole} min to position
+      and touch off = ${r.popper.minutesPerHole.toFixed(2)} min.</li>
+      <li><strong>A plate:</strong> ${p.loadMinutes} min to load and indicate + ${e.holes} ×
+      ${r.popper.minutesPerHole.toFixed(2)} = ${r.popper.minutesExact.toFixed(2)} min, typed as
+      ${r.popper.minutesPerPart.toFixed(2)} min a plate on the hole popper at
+      ${rateOf(p.machine)} an hour, about ${usdCents(Math.round((r.popper.minutesPerPart / 60) * popperRate))}
+      a plate, plus ${p.setupMinutes} min to fit the guide and tube, set the flush, load the hole list,
+      and burn and check a first hole.</li>
+      <li><strong>Electrode:</strong> ${e.holes} × ${r.popper.burnIn.toFixed(2)} in × ${p.wearRatio} =
+      ${r.popper.tubeInPerPart.toFixed(2)} in of tube a plate; a tube at ${usdCents(p.tubeCents)} burns
+      ${p.usableTubeIn} in before its stub is thrown away: ${usdCents(p.tubeCents)} ×
+      ${r.popper.tubeInPerPart.toFixed(2)} ÷ ${p.usableTubeIn} = ${usdCents(r.popper.electrodePerPartCents)}
+      a plate, rounded up to the cent.</li>
+    </ul>
+
+    <h3>Route 2: send them to an EDM shop</h3>
+    <ul>
+      <li><strong>The holes:</strong> ${e.holes} × ${usdCents(v.perHoleCents)} a hole =
+      ${usdCents(r.sentOut.perPartCents)} a plate, at least ${usdCents(v.lotMinimumCents)} a lot, so the
+      minimum is what you pay up to ${qty(minimumCovers - 1)} plates. It goes on the quote as an outside
+      service.</li>
+      <li><strong>Freight:</strong> ${usdCents(v.freightLotCents)} a lot, there and back, as a bought
+      cost.</li>
+      <li><strong>Days:</strong> the trip adds about ${v.addsDays} working days to the lead time (made up
+      too); the price below does not show them.</li>
+    </ul>
+    ${table("The made-up plate with its holes burned in house. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.inHouse)}
+    ${table("The same plate with its holes sent out. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.outside)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The holes are mostly burning.</strong> Of the ${r.popper.minutesExact.toFixed(2)}
+      minutes a plate, ${Math.round(burnShare * 100)}% is the burn itself; positioning and loading are the
+      rest. Twice the thickness is nearly twice the time and the tube.</li>
+      <li><strong>The vendor is cheaper a plate.</strong> Burned in house, the holes cost about
+      ${usdCents(Math.round(inHouseEach))} a plate in machine time and tube with its markup; sent out,
+      ${usdCents(Math.round(outsideEach))} with the outside-service markup.</li>
+      <li><strong>The minimum is not.</strong> At ${qty(iSmall.break.quantity)} plates the vendor's
+      ${usdCents(v.lotMinimumCents)} minimum and the freight outweigh your setup, so burning in house is
+      cheaper: ${usdCents(iSmall.break.unitPriceCents)} a plate against
+      ${usdCents(oSmall.break.unitPriceCents)}.</li>
+      <li><strong>Sending out pays from ${qty(from)} plates.</strong> At ${qty(from - 1)} it saves
+      nothing yet (${usdCents(iBefore.totalCents)} in house, ${usdCents(oBefore.totalCents)} sent out);
+      from ${qty(from)} plates it does (${usdCents(oAt.totalCents)} against
+      ${usdCents(iAt.totalCents)}).</li>
+      <li><strong>Price and days together.</strong> At ${qty(iMid.break.quantity)} plates sending out is
+      ${usdCents(oMid.break.unitPriceCents)} each against ${usdCents(iMid.break.unitPriceCents)}; at
+      ${qty(iLarge.break.quantity)}, ${usdCents(oLarge.break.unitPriceCents)} against
+      ${usdCents(iLarge.break.unitPriceCents)}. If the customer needs the plates sooner than the trip
+      allows, or your hole popper is idle, the in-house price may still be the one to send. A dearer
+      hole popper rate moves the crossover down; a higher vendor minimum or price a hole moves it up:
+      run your own numbers.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Timing to the far face.</strong> The hole is not open its full size until the tube
+      has burned past it; leave out the breakthrough and every hole is short.</li>
+      <li><strong>Pricing the tube as free.</strong> The electrode wears with every inch burned, and the
+      stub in the chuck is thrown away; a deep hole or a dense hole pattern uses tubes fast.</li>
+      <li><strong>One burn rate for every job.</strong> Material, hardness, tube size and a slope or a
+      cross hole on the way change the rate; time them from your own jobs.</li>
+      <li><strong>Quoting a vendor's price a hole without the minimum.</strong> On a short run the lot
+      minimum is most of the outside cost, and freight comes on top.</li>
+      <li><strong>Leaving the days out.</strong> A sent-out step adds days between heat treat and the
+      bench; quote the lead time from the route you price.</li>
+      <li><strong>Quoting holes in a hard part that could be drilled soft.</strong> If the tolerance
+      allows the holes to move a little in heat treat, drilling before hardening can be cheaper than
+      either route; that is a question for the drawing, not the quote.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out burn times, tube wear or crossovers: you type the minutes a plate
+    as an operation on your hole popper, as above, or put the EDM shop on your rate card as an outside
+    service with its price and lot minimum, and can quote the plate twice to compare. What it does:
+    each quote line carries the plate from your rate card at its price a piece, the mill, grinder, hole
+    popper and bench each at its own rate, the heat treat and any sent-out holes as outside services
+    with their lot minimums and markup, and the tube or the freight as a bought cost. Every quantity
+    break follows, every figure showing the rate it came from, and a line missing a time or a material is
+    blocked rather than priced as if it were free. Both routes above are priced to the cent the app gives
+    for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Profiles cut from the start holes:
+    <a class="link" href="${href(ctx, "/how-to-quote-wire-edm")}">how to quote wire EDM</a>; cavities
+    burned with a shaped electrode:
+    <a class="link" href="${href(ctx, "/how-to-quote-sinker-edm")}">how to quote sinker EDM</a>; the
+    heat treat and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to quote heat treating</a>;
+    any step sent to a vendor:
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; long holes drilled before hardening:
+    <a class="link" href="${href(ctx, "/how-to-quote-gun-drilling")}">how to quote gun drilling</a>;
+    where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the burn rates, wear ratios, times, prices, minimums and rates in
+    it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next hardened part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -12267,6 +12610,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/paperless-parts-alternative": paperlessAlternativePage,
   "/jobboss-alternative": jobbossAlternativePage,
   "/proshop-alternative": proshopAlternativePage,
+  "/quotedpart-alternative": quotedpartAlternativePage,
   "/e2-shop-system-alternative": e2AlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
@@ -12299,6 +12643,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-honing": honingGuidePage,
   "/how-to-quote-gun-drilling": gunDrillingGuidePage,
   "/how-to-quote-titanium-machining": titaniumGuidePage,
+  "/how-to-quote-small-hole-edm": smallHoleEdmGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

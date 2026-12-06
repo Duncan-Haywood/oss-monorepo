@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Version 2026-11-27** · Maris Stella Labs LLC
+**Version 2026-12-06** · Maris Stella Labs LLC
 
 ## 1. Who we are
 
@@ -19,7 +19,7 @@ The Service does arithmetic on the records you give it. It does not see your mar
 - **Fees come from your reports.** Every fee is taken from a column of the report you import; the Service never estimates a fee from a published rate. Marketplaces change their report layouts without notice. The Service refuses a file whose required columns it cannot find, but it can still misread a report it has not seen before. Check the totals against your marketplace statements.
 - **Cost of goods is what you enter.** Profit is only as accurate as the costs, lots and allocations you record.
 - **The Schedule C worksheet is not a tax return.** It is a summary of your records arranged by Schedule C line, to help you or your tax preparer fill in your own return. It is not a filing, and the Service does not file anything with the IRS or any state. The standard mileage rate is the one you choose.
-- **Quarterly estimated tax figures are estimates.** They come from your books and the figures you type, using the federal rules named on the page. They leave out credits, itemized deductions, state tax and other income sources the page lists, and they do not compute any underpayment penalty. You decide what to pay; the Service does not pay or file anything.
+- **Quarterly estimated tax figures are estimates.** They come from your books and the figures you type, using the federal rules named on the page (and California's Form 540-ES worksheet for a full-year California resident who asks for it). They leave out credits, itemized deductions, other states' tax and other income sources the page lists, and they do not compute any underpayment penalty. You decide what to pay; the Service does not pay or file anything.
 - **Deduction choices are yours.** Whether your home office space qualifies, whether a purchase may be deducted at once under the de minimis safe harbor (which needs an election with your return), and the inventory value you record are your or your tax preparer's decisions. The Service applies the arithmetic you choose.
 - **Exports are for you to check.** A QuickBooks journal or other export uses the account names you set and is not posted anywhere by the Service; review it before importing it into other software.
 - **Form 1099-K notes are general information.** The reporting thresholds shown come from the sources named beside each note, may be out of date, and do not decide whether your income is taxable.

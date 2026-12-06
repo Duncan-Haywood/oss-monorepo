@@ -542,6 +542,38 @@ export const estimateSettings = sqliteTable(
 );
 
 /**
+ * The California 540-ES figures on the estimated-tax page (shared/ca-estimated-tax.ts), per shop and tax
+ * year, for the same owner and admins as the federal ones above: what the books cannot know (California AGI
+ * when it differs, itemized deductions, exemptions, last year's California tax and AGI, state withholding)
+ * and the 540-ES payments sent toward each of the four dates. `resident` is the page's "I live in
+ * California all year" box: unticking it keeps the figures but leaves California out of the calendar feed.
+ */
+export const caEstimateSettings = sqliteTable(
+  "ca_estimate_settings",
+  {
+    orgId: orgId(),
+    year: integer("year").notNull(),
+    resident: bool("resident").notNull(),
+    /** Null: the same as the federal AGI the books project. */
+    caAgiCents: cents("ca_agi_cents"),
+    /** Null: the standard deduction. */
+    itemizedCents: cents("itemized_cents"),
+    dependents: integer("dependents").notNull(),
+    /** Blind and 65-or-older exemptions. */
+    extraPersonal: integer("extra_personal").notNull(),
+    priorYearTaxCents: cents("prior_year_tax_cents"),
+    priorYearAgiCents: cents("prior_year_agi_cents"),
+    withholdingCents: cents("withholding_cents").notNull(),
+    paidQ1Cents: cents("paid_q1_cents").notNull(),
+    paidQ2Cents: cents("paid_q2_cents").notNull(),
+    paidQ3Cents: cents("paid_q3_cents").notNull(),
+    paidQ4Cents: cents("paid_q4_cents").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("ca_estimate_settings_org_year_idx").on(t.orgId, t.year)],
+);
+
+/**
  * Who asked for the 1040-ES reminder email (services/books/estimate-reminders.ts): one row per member per
  * shop, owner and admins only (the amount in it comes from their saved figures). `lastSentDue` is the due
  * date last reminded of, claimed with a conditional update before sending so two runs never mail twice.
