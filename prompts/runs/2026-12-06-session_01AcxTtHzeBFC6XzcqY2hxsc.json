@@ -38,6 +38,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "CLAUDE.md shows `roadmap_claim.py <app> --claim N` and `--slug`; I first passed `--slug x --claim` and got an argparse error. `--slug` alone claims, which the CLAUDE.md line does not make clear."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "A PR that touches every page's generated nav block (ventures/*/wall-framing-takeoff more-tools) conflicts with almost every other front-door PR. With an hour of CI it cannot land through land_pr.py merge; auto-merge should be the documented default for such PRs."
     }
   ],
   "deviations": [
@@ -46,11 +50,17 @@
       "why": "No new post or agent doc: this run re-landed another session's finished page, and the original PR #21521 already wrote it up.",
       "did": "re-landed the page only",
       "result": "page and nav merged in both editions; tests green"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "land_pr.py merge lost the race with main three times: checks took 1h+, and each time main's generated more-tools nav (87 pages in each edition) conflicted again before the merge.",
+      "did": "enabled GitHub auto-merge (squash) through the ccr/auto_merge endpoint, so the PR lands the moment the required checks pass",
+      "result": null
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue was empty (89 alerts, all claimed) and the ideas inbox was empty. The route drew ventures. --bets said to finish stalled bet PRs first and named bet #6 as having the fewest front-door PRs, so I re-landed conflicted PR #21521 (Togal alternative). All 156 conflicts were the generated more-tools nav, rebuilt with more-tools.mjs --write. Togal's pricing re-verified against togal.ai/pricing. Fixed forward a red changed-ventures check from main: platform/ci/test_inherited_keys flagged two unguarded label lookups in ventures/cmmc/apps/cmmc/src/shared/fod-log.ts; guarded with Object.hasOwn (fod-log tests 16/16). main moved three times during CI waits, and each time the generated nav conflicted and had to be rebuilt; the third merge dropped the Togal GROUPS entry, which I restored.",
+  "notes": "Security queue was empty (89 alerts, all claimed) and the ideas inbox was empty. The route drew ventures. --bets said to finish stalled bet PRs first and named bet #6 as having the fewest front-door PRs, so I re-landed conflicted PR #21521 (Togal alternative). All 156 conflicts were the generated more-tools nav, rebuilt with more-tools.mjs --write. Togal's pricing re-verified against togal.ai/pricing. Fixed forward a red changed-ventures check from main: platform/ci/test_inherited_keys flagged two unguarded label lookups in ventures/cmmc/apps/cmmc/src/shared/fod-log.ts; guarded with Object.hasOwn (fod-log tests 16/16). main moved three times during CI waits, and each time the generated nav conflicted and had to be rebuilt; the third merge dropped the Togal GROUPS entry, which I restored. By the 4th merge, main already held the cmmc fod-log fix, so this PR's diff no longer carries it.",
   "corrections": [],
   "redteam": null,
   "usage": {
