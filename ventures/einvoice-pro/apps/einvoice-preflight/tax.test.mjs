@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkInvoice } from "./checks.mjs";
-import { inspectTaxExemption, looksLikeExemptionCategory, normalizeTaxCategory } from "./tax.mjs";
+import { inspectGermanVatRates, inspectOutOfScopeMix, inspectTaxExemption, looksLikeExemptionCategory, normalizeTaxCategory } from "./tax.mjs";
 import { parseUblInvoice } from "./ubl.mjs";
 
 function invoice(overrides = {}) {
@@ -169,6 +169,30 @@ test("INV-070 stays silent on negated reverse-charge wording", async () => {
   }
 });
 
+// Red team 2026-12-03: the negation after the phrase had to follow it directly, so
+// a copula ("reverse charge is not applicable", "Reverse-Charge ist nicht anwendbar",
+// "l'autoliquidation ne s'applique pas") read as an affirmation and told the seller
+// of an exempt (E) line to recode it as AE.
+test("INV-070 stays silent when a copula sits between the phrase and its negation", async () => {
+  const { inspectReverseChargeCategory } = await import("./tax.mjs");
+  const row = (reason) => ({ lines: [{ tax_category: "E", tax_percent: 0, tax_reason: reason }] });
+  for (const reason of [
+    "Exempt under Art. 132; reverse charge is not applicable",
+    "Reverse charge is N/A",
+    "Reverse-Charge ist nicht anwendbar",
+    "Reverse-Charge findet keine Anwendung",
+    "Reverse-Charge entfällt",
+    "L'autoliquidation ne s'applique pas",
+    "Autoliquidation n'est pas applicable",
+    "Btw verlegd is niet van toepassing",
+    "Inversión del sujeto pasivo no aplica",
+  ]) assert.deepEqual(inspectReverseChargeCategory(row(reason)), [], reason);
+  // A negation that belongs to another noun in the next clause does not cancel the mention.
+  for (const reason of ["Reverse charge: VAT not applicable", "Reverse charge, VAT is not applicable", "Reverse charge applies; VAT n/a"]) {
+    assert.equal(inspectReverseChargeCategory(row(reason))[0]?.rule, "INV-070", reason);
+  }
+});
+
 test("INV-070 trusts an explicit non-AE VATEX code over loose reverse-charge wording", async () => {
   const { inspectReverseChargeCategory } = await import("./tax.mjs");
   const k = (reason, code) => ({
@@ -182,4 +206,36 @@ test("INV-070 trusts an explicit non-AE VATEX code over loose reverse-charge wor
   assert.equal(inspectReverseChargeCategory(k("Reverse charge", "VATEX-EU-AE"))[0]?.rule, "INV-070");
   // The document-level reason follows the same rule.
   assert.deepEqual(inspectReverseChargeCategory({ lines: [{ tax_category: "K" }], tax_exemption_reason: "Intra-EU supply, reverse charge", tax_exemption_reason_code: "VATEX-EU-IC" }), []);
+});
+
+// Red team 2026-12-06: a VAT breakdown row's own code field (exemption_reason_code, BT-121 as
+// the JSON input names it) saying VATEX-EU-AE under category E passed with no warning, because
+// INV-070 read the row's reason text and tax_reason_code but not that field.
+test("INV-070 reads a breakdown row's exemption_reason_code", async () => {
+  const { inspectReverseChargeCategory } = await import("./tax.mjs");
+  const invoice = (code) => ({
+    lines: [{ tax_category: "E", tax_percent: 0, net: 100 }],
+    tax_breakdown: [{ tax_category: "E", tax_percent: 0, taxable: 100, tax: 0, exemption_reason_code: code }],
+  });
+  const [warning] = inspectReverseChargeCategory(invoice("VATEX-EU-AE"));
+  assert.equal(warning?.rule, "INV-070");
+  assert.equal(warning?.path, "/tax_breakdown/0/tax_category");
+  assert.deepEqual(inspectReverseChargeCategory(invoice("VATEX-EU-132-1C")), []);
+});
+
+// Red team 2026-12-06: two escaped mutants in tax.mjs.
+test("INV-084: one O line next to exactly one other category is flagged (BR-O-11)", () => {
+  const two = { lines: [{ tax_category: "O" }, { tax_category: "S" }] };
+  assert.deepEqual(inspectOutOfScopeMix(two).map((f) => f.rule), ["INV-084"]);
+  assert.deepEqual(inspectOutOfScopeMix({ lines: [{ tax_category: "O" }, { tax_category: "O" }] }), []);
+});
+
+test("INV-078: 16 % is a German rate only for supplies from July to December 2020", () => {
+  const at = (date) => inspectGermanVatRates({
+    supplier: { country: "DE" }, issue_date: date,
+    lines: [{ tax_category: "S", tax_percent: 16 }],
+  }).map((f) => f.rule);
+  assert.deepEqual(at("2020-09-15"), []);
+  assert.deepEqual(at("2021-03-01"), ["INV-078"]);
+  assert.deepEqual(at("2020-06-30"), ["INV-078"]);
 });

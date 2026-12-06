@@ -10,7 +10,7 @@ const page = readFileSync(new URL("levelset-alternatives.html", here), "utf8");
 const count = (key) => Number(page.match(new RegExp(`data-count="${key}">(\\d+)<`))[1]);
 
 test("lien deadline states match LIEN_DEADLINE_STATES (D.C. said separately)", () => {
-  const src = readFileSync(new URL("apps/payapps/src/shared/lien-deadline.ts", app), "utf8");
+  const src = readFileSync(new URL("apps/payapps/src/shared/lien-deadline-states.ts", app), "utf8");
   const list = src.match(/LIEN_DEADLINE_STATES = \[([^\]]*)\]/)[1].match(/"([A-Z]{2})"/g).map((s) => s.slice(1, 3));
   assert.ok(list.includes("DC"));
   assert.equal(count("lien-states"), list.length - 1);

@@ -21,6 +21,7 @@ import {
   getTakeoffPlan,
   listEstimates,
   loadEstimateDocument,
+  recordEstimateEmailed,
   setEstimateLines,
   setTakeoffPlan,
   updateEstimate,
@@ -68,6 +69,12 @@ routes.post("/:estimateId/win", editor, validate("json", winEstimateSchema), asy
     await winEstimate(c.var.ctx, c.var.tenant, c.req.param("estimateId"), c.req.valid("json")),
     201,
   ),
+);
+
+// An email draft to the GC was copied or opened ("last emailed" on the estimate and in the list).
+// Editors only, like the other changes; PayApps sends nothing, so this records the contractor's step.
+routes.post("/:estimateId/emailed", editor, async (c) =>
+  c.json(await recordEstimateEmailed(c.var.ctx, c.var.tenant.orgId, c.req.param("estimateId"))),
 );
 
 routes.delete("/:estimateId", editor, async (c) => {

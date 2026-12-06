@@ -88,7 +88,7 @@ export function score(r) {
 export function detect(text, opts = {}) {
   const head = headOf(text); // once, not once per platform: the split was a tenth of a large file's read
   const ranked = PLATFORMS.map((p) => {
-    const result = p.engine.validate(text, { ...opts, mapping: undefined });
+    const result = p.engine.validate(text, { ...opts, mapping: undefined, orders: undefined }); // the second file never sways detection
     const base = score(result);
     return { id: p.id, label: p.label, score: base ? base + signatureBoost(p.id, head, base) : 0 };
   }).sort((a, b) => b.score - a.score);

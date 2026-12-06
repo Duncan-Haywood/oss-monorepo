@@ -507,6 +507,8 @@ export interface EstimateSummaryDto {
   bidDueOn: string | null;
   sentOn: string | null;
   decidedOn: string | null;
+  /** The last day an email draft to the GC was copied or opened from PayApps; null: never. */
+  lastEmailedOn: string | null;
   status: EstimateStatus;
   validDays: number;
   markupBps: Record<CostCategory, number>;
@@ -1561,6 +1563,8 @@ export interface SubDocumentDto {
   status: "current" | "expiring" | "expired" | "no_expiry";
   daysLeft: number | null;
   updatedAt: string;
+  /** The files kept with this record (the signed W-9, the license card), newest first. */
+  files: InsuranceFileDto[];
 }
 
 export interface SubDocumentListDto {

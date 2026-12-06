@@ -406,6 +406,10 @@ instead. Nothing is written to QuickBooks.
    vendor, memo and number from there, never from the browser; a line no longer there as listed
    (deleted, retagged, moved out of the dates) refuses the whole import (409) so nothing half-lands.
    The cost's reference is the transaction type and number ("Bill INV-7781", "Card").
+   A line from one of the job's lower-tier subs whose insurance certificate is missing, expired,
+   short of the job's requirements or expiring (the subs' insurance rule, ROADMAP "Subcontractors'
+   insurance", parts 1 to 6) says so on its row before it is imported, and a note under the import
+   button names those subs while one of their lines is ticked. It warns and never blocks.
 
 - **Never twice.** Each imported cost keeps its source, `<realm>:<type>:<txn id>:<line id>`, in
   `job_cost_entries.qbo_source`, unique per org, so a second import (or two at once) skips it. A

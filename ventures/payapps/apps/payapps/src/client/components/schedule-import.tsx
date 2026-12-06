@@ -1,8 +1,10 @@
-// Import the job's activities from the GC's Primavera P6 schedule (.xer export), read in the browser
-// (src/shared/schedule-xer.ts): the file never leaves it, only the activities the contractor ticks
+// Import the job's activities from the GC's Primavera P6 schedule (.xer export, src/shared/schedule-xer.ts)
+// or the schedule's PDF (P6's or Project's print, src/shared/schedule-pdf.ts), read in the browser: the
+// file never leaves it, only the activities the contractor ticks
 // go to POST .../schedule/import. A later export of the GC's update, read the same way, updates
 // the activities already imported (matched by P6 activity ID) and adds the new ones.
 import type { ScheduleDto, ScheduleImportDto } from "@shared/api/types";
+import { readPdfSchedule } from "@shared/schedule-pdf";
 import {
   filterXerActivities,
   pickPredecessor,
@@ -25,6 +27,7 @@ export function scheduleImportBody(
   keep: ReadonlySet<string>,
   onJob: ReadonlyMap<string, string>,
   trade: string,
+  source: "p6" | "pdf" = "p6",
 ) {
   const kept = activities.filter((a) => keep.has(a.code));
   // What a predecessor can be: an activity on the job after the import, with its finish then.
@@ -42,7 +45,7 @@ export function scheduleImportBody(
         percentComplete: a.percentComplete,
         predecessorCode: pred?.code ?? null,
         lagDays: pred?.lagDays ?? 0,
-        notes: xerNotes(a, pred),
+        notes: xerNotes(a, pred, source),
       };
     }),
   };
@@ -65,6 +68,7 @@ export function ScheduleImport({
   const [trade, setTrade] = useState("");
   const [done, setDone] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
+  const [source, setSource] = useState<"p6" | "pdf">("p6");
 
   // P6 activity ID -> finish, for the activities already imported onto the job.
   const onJob = new Map<string, string>();
@@ -81,8 +85,11 @@ export function ScheduleImport({
     setDone(null);
     try {
       const b = new Uint8Array(await file.arrayBuffer());
-      setBytes(b);
-      show(readXerSchedule(b));
+      // A PDF starts "%PDF" (within its first kilobyte); anything else is read as an .xer.
+      const isPdf = new TextDecoder("latin1").decode(b.subarray(0, 1024)).includes("%PDF");
+      setSource(isPdf ? "pdf" : "p6");
+      setBytes(isPdf ? null : b);
+      show(isPdf ? await readPdfSchedule(b, file.name) : readXerSchedule(b));
     } finally {
       setReading(false);
     }
@@ -125,7 +132,7 @@ export function ScheduleImport({
   return (
     <details className="mt-4 text-sm" open={read !== null || undefined}>
       <summary className="cursor-pointer font-medium">
-        Import from the GC's P6 schedule (.xer)
+        Import from the GC's schedule (P6 .xer or a schedule PDF)
       </summary>
       <div className="mt-2 space-y-2">
         <p className="text-slate-600">
@@ -135,10 +142,16 @@ export function ScheduleImport({
           it, and the notes name its other links. When the GC sends an update, import it the same
           way: the activities already here are matched by P6 activity ID and updated.
         </p>
+        <p className="text-slate-600">
+          Only have the PDF? Choose it here: the table P6 or Microsoft Project prints (activity ID,
+          name, start and finish, with duration, percent complete and predecessors when printed) is
+          read the same way, with WBS bands kept as each activity's WBS. Check the dates against the
+          sheet before importing; a scanned PDF with no text cannot be read.
+        </p>
         <input
           type="file"
-          aria-label="P6 XER file"
-          accept=".xer,text/plain"
+          aria-label="P6 XER or schedule PDF file"
+          accept=".xer,.pdf,text/plain,application/pdf"
           onChange={(e) => void onFile(e.target.files?.[0])}
           disabled={reading}
         />
@@ -205,7 +218,7 @@ export function ScheduleImport({
                 <thead>
                   <tr className="text-left text-xs text-slate-500">
                     <th>Add</th>
-                    <th>P6 ID</th>
+                    <th>{source === "pdf" ? "ID" : "P6 ID"}</th>
                     <th>Activity</th>
                     <th>Start</th>
                     <th>Finish</th>
@@ -256,7 +269,7 @@ export function ScheduleImport({
                 disabled={keep.size === 0 || save.isPending}
                 onClick={() => {
                   if (read?.ok)
-                    save.mutate(scheduleImportBody(read.activities, keep, onJob, trade));
+                    save.mutate(scheduleImportBody(read.activities, keep, onJob, trade, source));
                 }}
               >
                 Import {keep.size}

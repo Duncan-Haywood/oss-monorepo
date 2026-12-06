@@ -95,6 +95,22 @@ export function sendProbe(targetUrl, originHeader, { timeoutMs = DEFAULT_TIMEOUT
  * without it that check could only fire on a server already flagged for
  * trusting arbitrary origins.
  */
+/**
+ * Best-effort registrable domain ("api.example.com" -> "example.com",
+ * "shop.example.co.uk" -> "example.co.uk"). No Public Suffix List: a
+ * two-letter country TLD under a common second level (co, com, org, net,
+ * gov, edu, ac) takes three labels, anything else two. IP addresses and
+ * single-label hosts are returned as they are.
+ */
+export function registrableDomain(hostname) {
+  if (/^[\d.]+$/.test(hostname) || hostname.includes(':')) return hostname;
+  const labels = hostname.split('.').filter(Boolean);
+  if (labels.length <= 2) return labels.join('.');
+  const [sld, tld] = labels.slice(-2);
+  const take = tld.length === 2 && ['co', 'com', 'org', 'net', 'gov', 'edu', 'ac'].includes(sld) ? 3 : 2;
+  return labels.slice(-take).join('.');
+}
+
 export function buildProbeSet(targetUrl, { randomOrigin } = {}) {
   const parsed = new URL(targetUrl);
   const targetOrigin = parsed.origin;
@@ -106,7 +122,12 @@ export function buildProbeSet(targetUrl, { randomOrigin } = {}) {
     { label: 'reflect', requestOrigin: nonce },
     { label: 'null-origin', requestOrigin: 'null' },
     { label: 'prefix-match', requestOrigin: `${targetOrigin}.attacker-controlled.invalid` },
-    { label: 'suffix-match', requestOrigin: `https://evil-${hostname}` },
+    // "evil" glued to the registrable domain ("https://evilexample.com"): a
+    // name anyone can register that still passes endsWith("example.com").
+    // Built from the full host instead ("evil-api.example.com"), it would be
+    // a subdomain of the owner's own domain, which a correctly dot-anchored
+    // *.example.com allow-list rightly trusts and no attacker can register.
+    { label: 'suffix-match', requestOrigin: `https://evil${registrableDomain(hostname)}` },
     { label: 'same-origin', requestOrigin: targetOrigin },
   ];
 }

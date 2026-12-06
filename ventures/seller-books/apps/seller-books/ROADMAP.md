@@ -7,6 +7,28 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sales page empty card for viewers (2026-12-03, empty-year-hint-sales-inventory; salvaged onto main on
+  2026-12-06): the rest of this branch (the Quarterly estimates hint and the Sales empty card) landed first as
+  empty-range-pages below. What remained: a viewer, who cannot import, was told to "import a report"; the card
+  now says an owner, admin or editor imports, and keeps main's wording and link for editors. Built without a
+  seller asking.
+- P&L statement in the year-end ZIP (2026-12-06, every plan, claim `pnl-csv`): the first "Not done" of the
+  pnl-statement-download entry below. "Everything for your preparer" now carries the year's profit and loss
+  statement by month as CSV and PDF, byte for byte the single `pnl-statement.csv|pdf` downloads for January 1 to
+  December 31, and its README names both with the year's net profit and says the worksheet's lines are the ones
+  for the return. Test: `test/worker/year-end.test.ts` (file list, each file equal to its single download, README).
+  (This run first built its own `pnl.csv` and dropped it on finding PR #21762 merged the same statement.)
+- Reselling with your spouse front door (2026-12-02, reseller-spouse-business): `/reseller-spouse-business` on
+  the site, for the search a married couple makes once they flip together ("husband and wife reselling business
+  taxes", "qualified joint venture"). Nine sentences quoted word for word from the IRS page "Election for married
+  couples unincorporated businesses" (read 2026-12-02): partnership by default, the three qualified joint venture
+  tests, the split by ownership, no LLC, no EIN needed. One invented $30,000 profit worked both ways through the
+  app's own `selfEmploymentTax` (one Schedule C $4,238.87, two 50/50 Schedule Cs $2,119.43 each), so the page
+  shows the total barely moves and the gain is Social Security credit for both. Linked from the footer and the
+  LLC page's two-owner section. Not done: the app keeps one Schedule C per business, so a qualified joint
+  venture splits the year-end file by hand (an ownership-share setting that prints two Schedule Cs is the
+  product follow-up, if couples ask for it).
+
 - Self-employed health insurance and retirement contributions (2026-12-06, qbi-se-adjustments), closing
   qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which reduce
   line 2) are still not modelled". A reseller who buys their own health cover or puts money in a SEP or solo
@@ -74,7 +96,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/unit/pnl-statement.test.ts` (every column sums to the page's month, the month columns to the total,
   fee kinds, notes, CSV width, PDF pages), `test/worker/pnl-statement.test.ts` (the CSV's totals equal
   `/reports/pnl`, 400s, another shop gets 404). Built without a seller asking (every Next item waits on demand).
-  Not done: the statement in the year-end ZIP; a quarter or year-over-year column layout; accrual basis (the
+  Not done: a quarter or year-over-year column layout; accrual basis (the
   books are cash basis throughout); the empty-state line and the download card have no e2e spec.
 
 - Receipts panel offers the nearest year with stock (2026-12-02, empty-range-other-pages; salvaged onto
@@ -177,7 +199,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/worker/getting-started.test.ts` (empty, after an import and a 2019 trip, another shop's span,
   non-member 404), `test/e2e/25-empty-range.spec.ts`. Built without a seller asking (every Next item waits
   on demand). Not done: the Sales, Inventory and Estimated tax pages still open on the current year with no
-  such hint.
+  such hint (Sales and Quarterly estimates since empty-year-hint-sales-inventory, above).
 
 - The QBI loss on the Schedule C worksheet, and kept from viewers (2026-12-01, qbi-loss-on-worksheet), closing
   the entry below's "Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF". The

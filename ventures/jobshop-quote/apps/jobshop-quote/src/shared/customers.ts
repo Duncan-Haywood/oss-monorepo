@@ -39,7 +39,8 @@ export interface CustomerQuoteInput {
 export interface CustomerAddressInput {
   customerKey: string;
   billTo: string[];
-  shipTo: string[];
+  /** Every saved delivery address, the default first. */
+  shipTos: string[][];
 }
 
 export interface CustomerMergeInput {
@@ -75,7 +76,9 @@ export interface CustomerDto {
   firstQuoteAt: string;
   lastQuoteAt: string;
   billTo: string[];
+  /** The default delivery address (the first of `shipTos`). */
   shipTo: string[];
+  shipTos: string[][];
   /** Other spellings merged into this customer, newest spelling of each, sorted. */
   mergedFrom: string[];
   recent: CustomerQuoteDto[];
@@ -85,6 +88,8 @@ export interface CustomersDto {
   customers: CustomerDto[];
   /** More quotes than the service reads: the oldest are left out and the page says so. */
   truncated: boolean;
+  /** Saved payment terms by customer key (services/customer-terms.ts); absent when none. */
+  paymentTerms: Record<string, string>;
 }
 
 const value = (q: CustomerQuoteInput) =>
@@ -152,6 +157,7 @@ export function customerList(
         lastQuoteAt: q.createdAt,
         billTo: [],
         shipTo: [],
+        shipTos: [],
         mergedFrom: [],
         recent: [],
       };
@@ -198,7 +204,8 @@ export function customerList(
     const a = saved.get(c.key) ?? fromKeys.map((k) => saved.get(k)).find(Boolean);
     if (a) {
       c.billTo = a.billTo;
-      c.shipTo = a.shipTo;
+      c.shipTo = a.shipTos[0] ?? [];
+      c.shipTos = a.shipTos;
     }
   }
   return [...byKey.values()];
@@ -220,7 +227,7 @@ export function filterCustomers(
       c.contact ?? "",
       c.email ?? "",
       ...c.billTo,
-      ...c.shipTo,
+      ...c.shipTos.flat(),
       ...c.mergedFrom,
     ]
       .join(" ")

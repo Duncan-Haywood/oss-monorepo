@@ -1,0 +1,209 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/xer-schedule-check",
+  "stratum": "flagship",
+  "seed": "2026-12-06-f-631c",
+  "round": 163,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a senior construction scheduler (AACE PSP) who reviews contractors' P6 updates against the DCMA 14-point assessment; first checks: does each point's count match a hand count on a file whose answer is known, does it exclude LOE/summary work and only the project start/finish milestones, and does CPLI go below 1 for a late project",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Built a 10-activity XER by hand (scratchpad xa/mkfix.py, my own writer, not the venture's test helper: Mon-Fri 8 h calendar, data date Wed 2025-12-10 08:00, one complete start milestone, one complete task, one in-progress task, a 50-day task, a lead, an SS+8h lag, an FF link, an FS+16h lag, a CS_MANDFIN constraint, an LOE, a finish milestone, stored floats of 50/45/44/-2 days, one forecast start before the data date, one resource assignment) plus a baseline XER. My own Python counter (xa/indep.py, written from the DCMA 14-point definitions) and hand arithmetic give points 1-11 and 14 as 2/7, 1 lead of 8, 2/8 = 25%, 6/8 = 75% FS, 1/7, 2/7, 1/7, 1/6, 1 invalid, 5/6, 1/2 missed, BEI 0.5; `node cli.mjs fix.xer` printed every one identically. With the baseline: missed 3/3 (100%), BEI 1/3 = 0.333, identical. Hand forward pass: A4 (50 d) from Wed 10 Dec ends Tue 17 Feb 2026 17:00, the tool's forecast finish; CPLI with must-finish 10 Feb = (50 - 5)/50 = 0.90, the tool printed 0.9 FAIL. The page in Chromium (Playwright, files served by page.route) gave the same numbers with the baseline loaded. Not 4: the counts that depart from DCMA practice (LOE predecessors in points 2-4, every start milestone exempt in point 1) are still there and reproduce on variant fixtures.",
+    "completeness": "Checked end to end: DCMA 14 points on CLI and page, --baseline / #dcma-base rescoring 11 and 14, n/a handling (no must-finish date -> '1 of 13 pass (1 not measurable on this file: point 13)', the prior audit's medium defect now closed), critical path test (600 of 600 days moved), CPM forecast finish, the PayApps block on all 19 pages (one block each, inside <main>, test-enforced), the PayApps sign-up link (HTTP 200), the served page at marisstella.app/xer-schedule-check/ carries the block. All 111 eval/ files cited in README, llms.txt and the pages exist. The converters, risk, TIA and windows features were not walked this round.",
+    "verification": "`cd ventures/xer-schedule-check && node --test '*.test.mjs'`: 645 pass, 0 fail, 5.1 s. Eleven mutants seeded with quality_mutate.py in DCMA and CPM core logic: 7 caught (point 8 threshold, point 11 lateness, PROJCOST as a resource load, FT_SF float branch, point 12 margin, point 3 threshold, SF backward lag at cpm.mjs:704; the last three were the prior audit's survivors, now closed by cpm-mutants.test.mjs), 4 survived: point 4's 90% FS threshold lowered to 70%, point 9's forecast-start test given 30 days of slack, CS_MSOB (start on or before) dropped from the hard-constraint set, and the point-1 predecessor exemption widened to finish milestones. Four of the 14 published points still have an untested threshold or population rule, so 2.",
+    "craft": "Read dcma.mjs (621 lines: points 1-14 and the extra checks), cpm.mjs:30-40 and 690-710 (hard constraints, backward pass), payapps-cta.mjs and its test, usage.mjs. Code is direct and commented with the reason for each rule; CLI errors are one line. Defects: cpm.mjs carries ~50 `V.` variant switches from engine experiments, some of whose non-default arms are unreachable in production (cpm.mjs:703's lag arm never runs with bwDoneFS='nolag'), and the README is 1,953 lines. Page at 375 px: scrollWidth 375, 0 console errors, 0 requests leave the page.",
+    "claims": "PayApps block (commit dc24dc7d7): 'open now' backed by ventures/pay-app-guides/cta.mjs APP_URL and a 200 from payapps.marisstella.app; 'free on one job' by apps/payapps/src/shared/plans.ts (Free: maxActiveJobs 1, price 0); 'Lien waivers, QuickBooks and job costing are in the paid plans, which are not on sale yet' by plans.ts (Crew+: lienWaivers/quickbooks/jobCosting true) and PAID_PLANS_ON = false; 'schedule of values, pay application, retainage and change orders' by the app's own page description and ROADMAP; 'nothing from this page is sent to it' true (a plain link; grep finds no fetch/sendBeacon in index.html; usage counting is localStorage with an opt-out); AIA note present; no customer counts or ratings. Tool claims: n/a points left out of the pass count (llms.txt) verified on a fixture; 14,268 of 14,270 and 111 eval citations all have files. 'All rights reserved' matches LICENSE. Disclaimer and no-warranty lines present (index.html:562, 591).",
+    "fitness": "Walked the job of a monthly update review: open the update and the baseline XER on the page, read the scorecard, open each failing point's activity list. On the fixture every listed activity was the right one (A5/A9 for logic, A6 for the hard constraint and negative float, A2/A3/A9 missed against the baseline). A scheduler can finish a DCMA review without a P6 seat; they would need to discount point 1 where interim start milestones exist and points 2-4 where LOE work drives links.",
+    "domain": "Compared against the DCMA 14-point assessment as practised (population: incomplete, non-LOE, non-summary; only the project start and finish exempt from point 1; CPLI = (CPL + TF)/CPL against the contract finish; BEI = completed to date / baseline-due). Matches on thresholds, hard-constraint types (MSO, MFO, SNLT/MSOB, FNLT/MEOB, mandatory), CPLI sign for a late project and BEI numerator. Departures, each low: an open interim start milestone with no predecessor is exempt (variant fixture: 2/8 counted, DCMA 3/8); a link from an LOE predecessor is counted in points 2-4 (variant fixture: 9 links, lags 22.2%, FS 77.8%; DCMA 8 links, 25%, 75%); point 8 reads remaining duration for started work rather than the baseline duration (variant: 1/6 vs 2/6), disclosed in its note."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "DCMA points 1-10 counts on a hand-built 10-activity XER",
+      "method": "hand design + own Python counter on raw XER tables from the DCMA 14-point definitions (scratchpad xa/indep.py, written this session)",
+      "command": "S=/tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/xa; cd $S && python3 -I mkfix.py && python3 -I indep.py fix.xer && node /home/user/oss-monorepo/ventures/xer-schedule-check/cli.mjs fix.xer",
+      "expected": "logic 2/7 28.6%, leads 1 (of 8), lags 2/8 25%, FS 75%, hard 1/7, high float 2/7 (50 d and 45 d; 44 d not counted), negative 1/7, high duration 1/6, invalid dates 1, resources 5/6",
+      "observed": "identical on all ten points",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "missed tasks and BEI without and with a baseline file",
+      "method": "hand count by activity: planned dates (A2 due 5 Dec finished on time, A3 due 9 Dec unfinished); baseline (A2 baseline 4 Dec finished 5 Dec, A3 9 Dec and A9 8 Dec unfinished)",
+      "command": "cd $S && python3 -I indep.py fix.xer base.xer && node /home/user/oss-monorepo/ventures/xer-schedule-check/cli.mjs fix.xer --baseline base.xer",
+      "expected": "planned: missed 1/2 50%, BEI 0.5; baseline: missed 3/3 100%, BEI 0.333",
+      "observed": "planned: 50 % 1/2, BEI 0.5; baseline: 100 % 3/3, BEI 0.333 1/3",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "CPM forecast finish and CPLI for a late project",
+      "method": "hand forward pass on a Mon-Fri 8 h calendar: A4 50 working days from Wed 10 Dec 2025 -> Tue 17 Feb 2026 17:00; CPLI = (CPL + TF)/CPL = (50 - 5)/50 against must-finish Tue 10 Feb",
+      "command": "node /home/user/oss-monorepo/ventures/xer-schedule-check/cli.mjs $S/fix.xer | grep -E 'forecast finish|CPLI'",
+      "expected": "finish 2026-02-17 17:00, CPLI 0.90 FAIL",
+      "observed": "forecast finish 2026-02-17 17:00; CPLI 0.9 FAIL",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "page gives the same numbers as the CLI, with the baseline loaded",
+      "method": "Playwright in Chrome at 375 px, venture files served by page.route, foreign requests aborted",
+      "command": "node $S/pw.cjs /home/user/oss-monorepo/ventures/xer-schedule-check $S/fix.xer $S/base.xer",
+      "expected": "logic 2/7, lags 2/8, missed 3/3, CPLI 0.9, BEI 0.333; no foreign requests",
+      "observed": "'1 of 14 points pass', 28.6 % 2/7, 25 % 2/8, 100 % 3/3, 0.9, 0.333 1/3; foreign []; console errors []; scrollWidth 375",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "open interim start milestone with no predecessor (prior low defect)",
+      "method": "variant fixture with A11, an open TT_Mile mid-project, no predecessor; DCMA exempts only the project start",
+      "command": "cd $S && python3 -I mkna.py && node /home/user/oss-monorepo/ventures/xer-schedule-check/cli.mjs na.xer | grep ' 1\\. '",
+      "expected": "3/8 37.5%",
+      "observed": "2/8 25% (A11 exempt)",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "link from an LOE predecessor in points 2-4 (prior low defect)",
+      "method": "variant fixture adding LOE A7 -> A8 FS; DCMA population excludes LOE",
+      "command": "node /home/user/oss-monorepo/ventures/xer-schedule-check/cli.mjs $S/fix-loe.xer | grep -E ' (2|3|4)\\. '",
+      "expected": "8 links: lags 25%, FS 75%",
+      "observed": "9 links: lags 22.2%, FS 77.8%",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "point 8 on a started activity with 50 d original, 2 d remaining",
+      "method": "DCMA high duration read on baseline duration; variant fixture dur.xer",
+      "command": "cd $S && python3 -I mkdur.py && node /home/user/oss-monorepo/ventures/xer-schedule-check/cli.mjs dur.xer | grep ' 8\\. '",
+      "expected": "2/6 by baseline duration",
+      "observed": "1/6 (remaining duration used for started work; disclosed in the point's note)",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "n/a points left out of the pass count (prior medium defect)",
+      "method": "fixture with no must-finish-by date",
+      "command": "node /home/user/oss-monorepo/ventures/xer-schedule-check/cli.mjs $S/na.xer | grep -E 'pass|13\\.'",
+      "expected": "CPLI n/a, headline over 13",
+      "observed": "'1 of 13 pass (1 not measurable on this file: point 13)', 'N/A 13.'",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "PayApps block: open now, free on one job, paid plans not on sale, features",
+      "method": "read ventures/pay-app-guides/cta.mjs (APP_URL, PAID_PLANS_ON=false), ventures/payapps/apps/payapps/src/shared/plans.ts, curl the sign-up link and app",
+      "command": "curl -s -o /dev/null -w '%{http_code}' 'https://payapps.marisstella.app/?signup&from=xer-schedule-check'; grep -n 'PAID_PLANS_ON =' ventures/pay-app-guides/cta.mjs; grep -n 'maxActiveJobs\\|lienWaivers: true' ventures/payapps/apps/payapps/src/shared/plans.ts",
+      "expected": "app live; free plan 1 active job; lien waivers/QuickBooks/job costing only on paid plans; checkout off",
+      "observed": "200; PAID_PLANS_ON = false; Free maxActiveJobs 1 price 0; Crew lienWaivers/quickbooks/jobCosting true; app description lists schedule of values, change orders, retainage",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "PayApps block on every page and on the served site",
+      "method": "grep pages; curl served page",
+      "command": "cd ventures/xer-schedule-check && grep -c 'payapps-cta: generated' *.html | grep -v ':1$'; curl -s https://marisstella.app/xer-schedule-check/ | grep -c payapps-cta",
+      "expected": "one block on each of 19 pages; served",
+      "observed": "no page differs from 1; served page has the start and end markers (2)",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "eval files cited in README, llms.txt and pages exist",
+      "method": "grep every eval/ path and test -e",
+      "command": "cd ventures/xer-schedule-check && grep -oh -E 'eval/[A-Za-z0-9._-]+\\.(md|json|mjs|sh|txt)' README.md llms.txt *.html | sort -u | while read f; do [ -e \"$f\" ] || echo MISSING $f; done",
+      "expected": "none missing",
+      "observed": "111 cited, 0 missing",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'nothing uploaded' and the disclaimer",
+      "method": "grep index.html for network calls; Playwright foreign-request log",
+      "command": "grep -n -o -E 'fetch\\(|sendBeacon\\(|XMLHttpRequest' ventures/xer-schedule-check/index.html; grep -n -o -i 'not legal advice\\|No warranty' ventures/xer-schedule-check/index.html",
+      "expected": "no network calls; disclaimer present",
+      "observed": "none; index.html:562 'not legal advice', :591 'No warranty'; 0 foreign requests in Chrome",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "cd ventures/xer-schedule-check && node --test '*.test.mjs'",
+      "expected": "all pass",
+      "observed": "645 pass, 0 fail, 5.1 s",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "CPM variant switches leave unreachable arms",
+      "method": "read cpm.mjs:364 defaults and 695-704; mutant on the 703 lag arm survives because bwDoneFS='nolag' never reaches it",
+      "command": "sed -n '364p;695,704p' ventures/xer-schedule-check/cpm.mjs",
+      "expected": "production paths only, experiments in tests",
+      "observed": "~50 V.* switches; lag arms of the bwDoneFS branches unreachable with the defaults",
+      "result": "partial"
+    }
+  ],
+  "mutations": [
+    {"where": "dcma.mjs:169", "change": "point 4: pct(fs, rels.length) >= 90 -> >= 70", "caught": false, "test_cmd": "node --test *.test.mjs"},
+    {"where": "dcma.mjs:211", "change": "point 9: es < dd -> es < dd - 30 * 1440 (30 days of slack on forecast starts)", "caught": false, "test_cmd": "node --test *.test.mjs"},
+    {"where": "cpm.mjs:38", "change": "drop CS_MSOB from the hard-constraint set (point 5)", "caught": false, "test_cmd": "node --test *.test.mjs"},
+    {"where": "dcma.mjs:146", "change": "point 1 predecessor exemption widened to TT_FinMile", "caught": false, "test_cmd": "node --test *.test.mjs"},
+    {"where": "dcma.mjs:196", "change": "point 8: days(t, dur(t)) > DAYS_44 -> >= 10", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "dcma.mjs:241", "change": "point 11: t.actEnd > bFin(t) -> t.actEnd > bFin(t) + 7 days", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "dcma.mjs:222", "change": "point 10: PROJCOST no longer counts as a load", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "dcma.mjs:162", "change": "point 3: lags <= 5% -> <= 50%", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "dcma.mjs:278", "change": "point 12: moved >= delayDays - 1 -> delayDays - 300", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "cpm.mjs:792", "change": "FT_SF ? startF -> FT_SF ? finF", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "cpm.mjs:704", "change": "SF backward lag lc.subWork(lf, rel.lag) -> lc.subWork(lf, 0)", "caught": true, "test_cmd": "node --test *.test.mjs"}
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Four seeded bugs in DCMA point rules pass all 645 tests: point 4's 90% FS threshold (to 70%), point 9's forecast-start test (30 days of slack), the hard-constraint set for point 5 (CS_MSOB dropped) and point 1's milestone exemption (widened to finish milestones)",
+      "where": "ventures/xer-schedule-check/dcma.mjs:169",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Every start milestone is exempt from needing a predecessor and every finish milestone from a successor; DCMA practice exempts only the project start and finish (fixture: an open interim start milestone with no predecessor is not counted, 2/8 instead of 3/8). Open since 2026-11-19, listed in NEXT.md",
+      "where": "ventures/xer-schedule-check/dcma.mjs:146",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Points 2-4 count links whose predecessor is LOE or WBS summary because rels are filtered on the successor only (fixture: 9 links, lags 22.2%, FS 77.8% instead of 8, 25%, 75%). Open since 2026-11-19",
+      "where": "ventures/xer-schedule-check/dcma.mjs:135",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Point 8 uses remaining duration for started activities instead of the baseline (original) duration, even when a baseline file is given (fixture: 1/6 instead of 2/6); disclosed in the point's note",
+      "where": "ventures/xer-schedule-check/dcma.mjs:195",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "CPM engine keeps ~50 experiment switches (V.*) in production code; some non-default arms are unreachable with the defaults (the lag arm at cpm.mjs:703 never runs with bwDoneFS='nolag'), so mutants there are equivalent and the code is harder to review",
+      "where": "ventures/xer-schedule-check/cpm.mjs:364",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21867"],
+  "verdict": "On a 10-activity XER I built by hand, with a baseline, every one of the 14 DCMA points, the CPM forecast finish and CPLI for a late project (0.90) matched my own counter and hand arithmetic, on the CLI and on the page in Chrome. The prior audit's n/a defect is closed (CPLI with no must-finish date is n/a and left out of the pass count), and its three surviving CPM/point-12 mutants are now caught. The new PayApps call to action is honest: the app answers, the free tier and the not-yet-on-sale paid features match plans.ts and PAID_PLANS_ON=false, it states nothing is sent from the page, and it carries the AIA note. It misses the bar on verification: 4 of 11 seeded bugs survive, all in DCMA point rules (point 4 threshold, point 9 tolerance, point 5 constraint set, point 1 exemption). Two low DCMA population departures (interim milestones exempt, LOE predecessors counted) remain from 2026-11-19."
+}

@@ -14,13 +14,17 @@ const PAGES = readdirSync(new URL("./", import.meta.url)).filter((f) => f.endsWi
 for (const name of PAGES) {
   test(`${name} carries the disclaimer, privacy line and sponsor link`, () => {
     const html = page(name);
-    assert.match(html, /No warranty/);
-    assert.match(html, /not engineering, construction, building-code/i);
-    // The footer's last disclaimer sentence must keep this wording, whatever the page's
-    // subject: "<your inputs> are not checked against any code." (index.html's footer).
-    assert.match(html, /not checked against any (?:span table or )?code/, `${name}: the footer needs "... are not checked against any code." (or "any span table or code"), as in index.html`);
-    assert.match(html, /github\.com\/sponsors\/Duncan-Haywood/);
-    assert.match(html, /Not affiliated with any (?:lumberyard|ready-mix plant)/);
+    // The footer lines are matched as phrases, so a page that rewords one for
+    // its own subject fails here: keep these words and add to them, and copy
+    // the footer of a sibling page (e.g. index.html) when starting a new one.
+    const footer = [
+      [/No warranty/, '"No warranty"'],
+      [/not engineering, construction, building-code/i, '"not engineering, construction, building-code ... advice"'],
+      [/not checked against any (?:span table or )?code/, '"not checked against any code" (or "any span table or code"), word for word'],
+      [/github\.com\/sponsors\/Duncan-Haywood/, "the GitHub Sponsors link"],
+      [/Not affiliated with any (?:lumberyard|ready-mix plant)/, '"Not affiliated with any lumberyard" (or "ready-mix plant")'],
+    ];
+    for (const [re, want] of footer) assert.match(html, re, `${name}: the footer disclaimer must keep ${want}; see index.html's footer`);
     assert.match(html, /<html lang="en">/);
     assert.match(html, /<meta name="description" content="[^"]{80,}/);
     assert.match(html, /<link rel="canonical" href="\.\/[\w-]+\.html">/);
@@ -1392,4 +1396,26 @@ test("water supply sizing page: FAQ matches its JSON-LD, and its figures are the
   const big = bath(64);
   assert.equal(((big.quantile(0.99) - approx(big)) / big.quantile(0.99) * 100).toFixed(1), "1.4");
   for (const t of ["27.2 gpm", "12.2 gpm", "8.1 ft/s", "4.11 gpm", "18% low", "10.76 gpm", "about 1.4%"]) assert.ok(html.includes(t), t);
+});
+
+test("the Togal alternative page: FAQ matches its data, linked from sitemap and llms.txt, figures match their source pages", () => {
+  assert.match(page("sitemap.xml"), /<loc>\.\/togal-alternative\.html<\/loc>/);
+  assert.match(page("llms.txt"), /togal-alternative\.html/);
+  const html = page("togal-alternative.html");
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1])).find((b) => b["@type"] === "FAQPage");
+  assert.ok(faq && faq.mainEntity.length >= 4);
+  for (const q of faq.mainEntity) {
+    assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
+    assert.ok(html.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name);
+  }
+  // Each figure quoted from another page must still be on that page.
+  assert.ok(html.includes("0.2 to 0.4%") && html.includes("18.9 to 29.8%"));
+  assert.ok(page("construction-waste-factors.html").includes("0.2 to 0.4%") && page("construction-waste-factors.html").includes("18.9"));
+  assert.ok(html.includes("2.8% more") && html.includes("22.3% more"));
+  assert.ok(page("vs-ordering-lumber-by-hand.html").includes("(+2.8%)") && page("vs-ordering-lumber-by-hand.html").includes("(+22.3%)"));
+  // The comparison is dated and says where Togal wins, and the paid edition is not offered for sale.
+  assert.match(html, /December 2026/);
+  assert.match(html, /When Togal is the better pick/);
+  assert.match(html, /not on sale yet/);
+  assert.match(html, /No warranty/);
 });
