@@ -7,6 +7,23 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Self-employed health insurance and retirement contributions (2026-12-06, qbi-se-adjustments), closing
+  qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which reduce
+  line 2) are still not modelled". A reseller who buys their own health cover or puts money in a SEP or solo
+  401(k) had both left out, so the estimate overstated AGI, QBI and the quarterly payments, and the worksheet's
+  Form 8995 line 2 was too high. The estimated-tax page now takes both (two boxes, saved with the year's figures,
+  owner and admin only like the wages; migration 0034). `selfEmployedAdjustments` (shared/estimated-tax.ts)
+  holds retirement to the profit less half SE tax and health insurance to what is left after it (Form 7206's
+  limit, one business, no other earned income); `yearTax` takes them off AGI (Schedule 1 lines 16 and 17) and
+  `qbiOf` off QBI; the projection lists both; a warning says when the profit could not support what was typed.
+  The worksheet's line 2 (page, CSV, PDF) takes the saved amounts off with a note naming them; a viewer's
+  worksheet leaves them out, as it does the wages. Earlier years' saved amounts feed the loss carried in too.
+  Tests: `test/unit/se-adjustments.test.ts` (hand-worked: limits, a loss year, AGI/QBI/taxable on a $50,000
+  shop, the estimate's warnings, line 2's note), `test/worker/se-adjustments.test.ts` (save and read back,
+  line 2 for owner vs viewer, the estimate's AGI and QBI, a negative amount refused), the settings round trip.
+  Built without a seller asking (every Next item waits on demand); the form figures were not re-read this
+  session (no outside hosts reachable). Not done: the plan's own contribution limit is not checked, the
+  annualized periods use the whole year's amounts as if paid evenly, and no e2e spec types the two boxes.
 - California estimate saved to the shop, and in the calendar (2026-12-06, ca-estimate-saved): the first "Not
   done" of the 540-ES entry below. The California card's figures (the "I live in California all year" box,
   California AGI and itemized deductions when they differ, dependents, blind/65+ count, last year's California

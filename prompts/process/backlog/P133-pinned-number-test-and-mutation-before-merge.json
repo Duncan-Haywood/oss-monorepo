@@ -39,6 +39,10 @@
     {
       "date": "2026-12-06",
       "note": "Renumbered P132 -> P133: three items landed as P132 in parallel (named-history-open-step, pull-request-target-startup-failure, this one)."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "PRODUCT_PLAYBOOK.md section 7 already carried both definition-of-done lines (pinned outside source; seed one bug with quality_mutate.py). PR #21777 (landed after #21737 closed this row) shipped the missing automation: redteam.py campaign --changed mutates only lines the branch added, in the guarded file it changed most; the playbook step now leads with it. Metric to check: share of quality audits with a surviving seeded mutation, on venture subjects merged after this."
     }
   ]
 }

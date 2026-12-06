@@ -13,6 +13,27 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Family pages on the marketing site (2026-12-06, cmmc-family-pages, front door): 14 pages at
+  `/cmmc-<family>-requirements` (for searches like "CMMC access control requirements" or "NIST 800-171 audit and
+  accountability"), between the Level 2 hub and the 110 requirement pages. Each lists the family's requirements word
+  for word with points, partial credit, POA&M verdict, objectives count and Rev. 3 fate, its totals, the Level 1
+  requirements drawn from it and the free templates that reach into it, all computed from data the site already
+  tests (`apps/cmmc-site/src/family-pages.mjs`, `test/family-pages.test.mjs`). Not done: no per-family evidence
+  checklist beyond the one-line "usually shows" example; templates still missing for a few requirements (PR #21426
+  lists them).
+
+- Supplier review history (2026-12-03, supplier-review-history, Level 2 + Quality to record, readable on every
+  plan): the supplier review entry's "Not done: a review history (only the latest review is kept; the audit log has
+  each one)". ISO 9001 8.4.1 asks for retained documented information of supplier evaluations, and a registrar asks
+  for last year's as well as this year's; until now recording a review overwrote the last one. Each review is now a
+  `supplier_review` row (migration 0038, which copies each supplier's existing latest review in as its first row);
+  the supplier row keeps the latest by date, so a review from last year typed in late from the paper file never
+  pulls the next review date back, and the same date and decision recorded twice (a double click) is kept once (up
+  to 200 per supplier). `GET /suppliers/:id/performance-reviews` (every member, tenant-scoped, 404 for another
+  org's supplier) and an "All reviews" toggle on the performance table's review cell. Tests:
+  `test/worker/supplier-review.test.ts` (order, late older review, double click, viewer read, tenants) and
+  `Receipts.test.tsx` (the list). Not done: a per-supplier page, review dates in the calendar file (PR #21424),
+  history in the supplier CSV export, editing or deleting a recorded review (the audit log is the correction trail).
 - Suspect parts report dates in the due-dates calendar (2026-12-06, suspect-parts-ics): the suspect parts
   reminders' "Not done: an .ics alarm for the report date". Why: the email goes to admins and owners only, while
   whoever sends the notice may work from a calendar instead, and the workspace's .ics file and
@@ -1290,6 +1311,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   on the open build, linked from every footer, the pricing page and the site's privacy notice, and listed in
   the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
   and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
+
+- Word for every document (2026-12-03, docx-every-document): the internal audit report, management review minutes, ISO
+  9001 self-check, the policy manual and each policy version, the incident response plan, each incident record and each
+  incident response test record download as Word beside their Markdown, at the same path ending `.docx` (one helper,
+  `docFile` in `src/worker/routes/org/index.ts`, picks the format from the path and runs the SSP's writer,
+  `src/shared/docx.ts`). Each tab's button now offers "(Word)" first and "Markdown" beside it. Before this only the SSP
+  and the supplier answers had a Word file, and a shop handing minutes or an audit report to a registrar had a .md file
+  most of them cannot open. Tests: each route's worker test reads the .docx back (`test/worker/docx-download.ts`). Not
+  done: the POA&M as .docx (it is a CSV/table export today) and opening each new file in Word itself (the writer was
+  checked in LibreOffice when the SSP shipped, 2026-11-30).
 
 ## Must do before a public launch
 
