@@ -32,7 +32,9 @@ separately). Pages: home, features, pricing, early access, privacy, and the Term
 ## Launching
 
 Set `APP_URL` on the same day as `APP_URL` in `ventures/pay-app-guides/cta.mjs`, to the app's public
-origin. `normaliseAppUrl` refuses a `workers.dev` address (its subdomain is the Cloudflare account's,
+origin. `ventures/xer-schedule-check/payapps-cta.mjs` imports that file's `APP_URL` and
+`PAID_PLANS_ON`; after flipping either, run `node ventures/xer-schedule-check/payapps-cta.mjs` too
+(its test fails until you do). `normaliseAppUrl` refuses a `workers.dev` address (its subdomain is the Cloudflare account's,
 a person's name), a path, or plain http, so a wrong value fails the build instead of shipping. Bump
 `CONTENT_UPDATED` the same day: the feed's "open on the Free plan" entry takes that date.
 

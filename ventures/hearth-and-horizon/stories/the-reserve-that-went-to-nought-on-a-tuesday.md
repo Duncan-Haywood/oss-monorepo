@@ -28,7 +28,7 @@ The food bank in Brigg is not large. It gives out between forty and sixty bags a
 
 The money for the shop comes from three collecting boxes, one in each of the churches that started the food bank, the cash tin on the supermarket trolley, and fourteen people.
 
-The fourteen are the regulars. They are not the same fourteen every year, but they are mostly the same. They give when they think of it: a cheque in an envelope through the chapel door, a bank transfer on the first of a month, two twenty-pound notes folded into the box on a Sunday with a name written on the outside so that Dennis can claim the Gift Aid. Between them, over a year, they give about £260 a week. But they do not give it weekly. One of them gives £300 at Easter and £300 at Michaelmas and nothing in between. One gives when her pension goes in, which is every four weeks and not every month, so that twice a year she gives twice in a month. One gives when the football has gone well.
+The fourteen are the regulars. They are not the same fourteen every year, but they are mostly the same. They give when they think of it: a cheque in an envelope through the chapel door, a bank transfer on the first of a month, two twenty-pound notes folded into the box on a Sunday with a name written on the outside so that Dennis can claim the Gift Aid. Between them, over a year, they give about £260 a week. But they do not give it weekly. One of them gives £300 at Easter and £300 at Michaelmas and nothing in between. One gives when her pension goes in, which is every four weeks and not every month, so that once a year she gives twice in a month. One gives when the football has gone well.
 
 So the cash that came in, week by week, was not £640. It was £640 on average, and in a given week it was £410 or £880 or £590, and it wandered. I knew the scatter. It is in the bank feed: over two years, the weekly cash in had a standard deviation of about £220 about its mean. I knew it, and I did not think it was the answer to Dennis's question, because Dennis had asked whether we were eating the reserve, and on average we were not.
 
@@ -66,7 +66,7 @@ A walk with no drift does not stay where it starts. It wanders, and the distance
 
 I ran it. I took a reserve of £1,800, a shop of £640, and a cash in of £640 a week with a scatter of £220, each week drawn fresh, and I let two hundred thousand food banks walk for ten years, and counted how many of them had a Tuesday when the cash was not enough for the list.
 
-Within one year: 23 in a hundred. Within three years: 49 in a hundred. Within five: 59. Within ten: 70. And it does not stop at seventy; given long enough, it is all of them. Half the food banks had their short Tuesday within 168 weeks, a little over three years. I have since found the thing in the books, as I should have done before: when the steps are fair, the walk starts at k, and there is a ceiling at N where the walk would stop as well, the chance that it reaches nought before N is 1 − k/N. If the trustees had a rule that anything over £5,000 went on a new freezer, our chance of a short Tuesday before the freezer would be 1 − 1,800/5,000, about 64 in a hundred, and my two hundred thousand said 63. There is no such rule, so there is no N. Take N away and the chance is one.
+Within one year: 23 in a hundred. Within three years: 49 in a hundred. Within five: 59. Within ten: 70. And it does not stop at seventy; given long enough, it is all of them. Half the food banks had their short Tuesday within 168 weeks, a little over three years. I have since found the thing in the books, as I should have done before: when the steps are fair, the walk starts at k, and there is a ceiling at N where the walk would stop as well, the chance that it reaches nought before N is 1 − k/N. If the trustees had a rule that anything over £5,000 went on a new freezer, our chance of a short Tuesday before the freezer would be 1 − 1,800/5,000, about 64 in a hundred, and a hundred thousand walks said 63. There is no such rule, so there is no N. Take N away and the chance is one.
 
 The average time to the short Tuesday is not three years. It has no average. The walks that wander up take so long to come back that, the more of them you run, the further the mean goes off; the mean waiting time of a fair walk to its floor is infinite. That is not the same as never. Most of the food banks had their short Tuesday inside ten years. The reserve did not have to be eaten to run out. It only had to be walked.
 
@@ -126,7 +126,7 @@ I did not stop there, because a smaller scatter alone is not enough. With the sc
 
 She had not said anything all meeting. She had driven back from Scunthorpe two days before with half the eggs.
 
-"The families," I said. "Every week the reserve is under the line, there is £80 less of milk and eggs and margarine across forty or fifty bags. In the first year, from nought, the model says that is about sixteen weeks of the short list. After that, about three or four weeks a year. That is the price. The other price is a Tuesday like last Tuesday, when the bags are short by whatever the till says and I choose at the till what goes back."
+"The families," I said. "Every week the reserve is under the line, there is £80 less of milk and eggs and margarine across forty or fifty bags. In the first year, from nought, the model says that is about sixteen weeks of the short list. After that, about two to four weeks a year. That is the price. The other price is a Tuesday like last Tuesday, when the bags are short by whatever the till says and I choose at the till what goes back."
 
 "I'd rather know on a Monday," said Nell, "than find out with the man and his pallet truck behind me."
 
@@ -140,7 +140,7 @@ And I gave them the numbers from where we were, which was nought. From nought, w
 
 "Seventeen," said Margaret.
 
-"About seventeen," I said. "Most of them in the first year, while the reserve kept hitting the floor and bouncing off."
+"About seventeen," I said. "Nearly half of them in the first year, while the reserve kept hitting the floor and bouncing off."
 
 Dennis wrote, on the old printout, under *Reserve: safe (T.)*, in the same biro, *Reserve: walks.* Then he rang the fourteen.
 
@@ -150,7 +150,7 @@ He rang them on the Friday and the Saturday, from his kitchen, with the list of 
 
 The short list ran from Tuesday 26 January.
 
-It ran for twelve weeks. The reserve after the first shop was £80, and after the second £199. It came up slowly, as a walk that leans comes up, a little more often up than down: £243, £208, £228, £180, £267, and then a good week in the middle of March and £522, and three weeks that went nowhere, and £681 on the first Tuesday of April. On Tuesday 13 April, in Holy Week, the shop was still the short list, and when it was done the reserve was £807.
+It ran for twelve weeks. The reserve after the first shop was £80, and after the second £199. It came up slowly, as a walk that leans comes up, a little more often up than down: £243, £208, £228, £180, £267, and then a good week in the middle of March and £522, and two weeks that went nowhere, and £681 on the first Tuesday of April. On Tuesday 13 April, in Holy Week, the shop was still the short list, and when it was done the reserve was £807.
 
 There was no short Tuesday. The model had said there might be one in four-in-ten of the worlds where we started from nought, and this was not one of them; I told the trustees that, at the April meeting, and that the next walk might be.
 

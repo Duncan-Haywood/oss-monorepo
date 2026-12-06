@@ -256,10 +256,10 @@ export function fodCsv(rows: readonly FodLike[]): string {
     .map((r) => [
       r.ref,
       r.on,
-      FOD_KIND_LABEL[r.kind],
+      Object.hasOwn(FOD_KIND_LABEL, r.kind) ? FOD_KIND_LABEL[r.kind] : String(r.kind),
       r.area,
       r.by,
-      FOD_RESULT_LABEL[r.result],
+      Object.hasOwn(FOD_RESULT_LABEL, r.result) ? FOD_RESULT_LABEL[r.result] : String(r.result),
       r.what,
       r.partRef,
       r.productAffected ? "Yes" : "No",
