@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKnXhR8KFXiHjZxPqBL",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T02:17:50Z",
+  "ended": "2026-12-06T02:27:15Z",
+  "wall_minutes": 9.73,
+  "tokens_in": 6362559,
+  "tokens_out": 30245,
+  "cost_usd": 2.8275,
+  "tool_calls": 61,
+  "task": "payapps (bet #1): subs' W-9s and licenses in the weekly money-to-chase email [subcontractor-compliance-documents-weekly-email]",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21738",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "success",
+  "errors": [
+    "`npx tsc` blocked by hook before deps were installed; ran `pnpm install --frozen-lockfile` in ventures/payapps then `pnpm exec tsc`.",
+    "First foreground `roadmap_claim.py --bets` hit the 110 s timeout; reran it in the background (~3 min).",
+    "pay-app-guides tests failing on main (stale generated links from two parallel merges); regenerated in this PR."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "Says `roadmap_claim.py --bets` takes 'about 30 s'; this session it took about 3 minutes (it probes outside hosts), so a foreground call timed out."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the change is a feature inside an existing module; the customer-facing copy lives in the payapps marketing module, SEO text and llms.txt, which were updated instead of a thin post (CLAUDE.md asks for consolidated posts, not one per PR).",
+      "did": "Updated marketing module + llms.txt + ROADMAP entry.",
+      "result": "Marketing claims match the shipped behaviour."
+    }
+  ],
+  "writeups": [
+    "ventures/payapps/apps/payapps/ROADMAP.md (Done entry 2026-12-06)",
+    "ventures/payapps/apps/payapps-site/src/shared/modules.ts (licenses module copy)"
+  ],
+  "goal": "$10k MRR: deepen bet #1's subcontractor-compliance module (table stakes vs COI-tracking tools)",
+  "notes": "Security queue: 101 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. --bets: no free ungated Next item; took the least-worked growth topic (subcontractor compliance documents) via the sub-w9-licenses entry's 'weekly email' Not done. Also fixed a pre-existing bug: city/county-named sub licenses lowercased mid-sentence ('mesa business license'). Fixed forward: pay-app-guides failed 2 tests on main (generated nav/bond-state links stale after PRs #21418 and #21710 merged in parallel); regenerated with bond-states.mjs and nav.mjs (8 lines), 631/631 pass. Local venture tests: payapps 3991 passed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "257f6ac7-ed50-5c2c-b447-79ae6b545b73",
+    "transcripts": 1,
+    "first": "2026-12-06T02:17:50Z",
+    "last": "2026-12-06T02:27:34Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 60,
+        "input": 115,
+        "output": 30245,
+        "thinking": 3318,
+        "cache_read": 6240697,
+        "cache_write_5m": 0,
+        "cache_write_1h": 121747,
+        "api_equivalent_usd": 2.8275,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 60,
+      "input": 115,
+      "output": 30245,
+      "thinking": 3318,
+      "cache_read": 6240697,
+      "cache_write_5m": 0,
+      "cache_write_1h": 121747,
+      "api_equivalent_usd": 2.8275,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 61,
+    "tools": {
+      "Bash": 61
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.73,
+      "active_minutes": 9.73,
+      "model_minutes": 4.2,
+      "tool_minutes": 5.53,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 2.64,
+        "calls": 2
+      },
+      "git_pr": {
+        "minutes": 2.16,
+        "calls": 6
+      },
+      "shell_other": {
+        "minutes": 0.36,
+        "calls": 10
+      },
+      "building": {
+        "minutes": 0.22,
+        "calls": 4
+      },
+      "reading": {
+        "minutes": 0.12,
+        "calls": 34
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 2
+      },
+      "testing": {
+        "minutes": 0.01,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 2.64,
+        "calls": 2,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 1.84,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.34,
+        "calls": 9,
+        "category": "shell_other"
+      },
+      "sed": {
+        "minutes": 0.19,
+        "calls": 15,
+        "category": "git_pr"
+      },
+      "slug_dupe.py subcontractor-compliance-documents-weekly-email": {
+        "minutes": 0.16,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "pnpm": {
+        "minutes": 0.09,
+        "calls": 2,
+        "category": "building"
+      },
+      "grep": {
+        "minutes": 0.09,
+        "calls": 12,
+        "category": "reading"
+      },
+      "git add": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 1.84,
+        "calls": 2
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior dev: digest rules + email section + tests + copy, mirroring an existing section",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 141.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

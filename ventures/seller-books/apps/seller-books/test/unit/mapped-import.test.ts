@@ -365,6 +365,60 @@ describe("the /discogs-taxes worked month", () => {
   });
 });
 
+// The worked month on the site's /tcgplayer-taxes page (seller-books-site/src/pages.mjs, TCGPLAYER_EXAMPLE)
+// is this fixture: invented orders, since TCGplayer's help centre says its Order List exports to CSV but lists
+// no column names (docs/IMPORTERS.md, "TCGplayer"). The fees are worked at the Level 1-4 rates the page
+// states. It goes through the real import with the suggested mapping, so the page's figures are what the
+// importer books: the tax TCGplayer collected stays out, the canceled order is skipped, and the commission
+// and the per-order transaction fee land as fees.
+describe("the /tcgplayer-taxes worked month", () => {
+  const text = readFileSync(
+    new URL("../fixtures/tcgplayer-orders-like.csv", import.meta.url),
+    "utf8",
+  );
+  const s = suggestMapping(headerRow(text), "tcgplayer");
+  const r = parseMappedCsv(text, "tcgplayer", {
+    ...s.fields,
+    date: s.fields.date ?? "",
+    itemPrice: s.fields.itemPrice ?? "",
+    fees: s.fees,
+    priceIncludes: s.priceIncludes,
+  });
+
+  it("suggests the product amount as the price and never the facilitator tax as the seller's", () => {
+    expect(s.fields.itemPrice).toBe("Product Amount");
+    expect(s.fields.shipping).toBe("Shipping Amount");
+    expect(s.fields.salesTax).toBeUndefined();
+    expect(s.fields.net).toBe("Net Payout");
+    expect(s.priceIncludes).toEqual([]);
+  });
+
+  it("books three orders with no sales tax of the seller's, and skips the canceled one", () => {
+    expect(r.platform).toBe("tcgplayer");
+    expect(
+      r.sales.map((x) => [x.externalId, x.itemCents, x.shippingChargedCents, x.salesTaxCents]),
+    ).toEqual([
+      ["TCG-1001", 8500, 499, 0],
+      ["TCG-1002", 1200, 131, 0],
+      ["TCG-1004", 100, 131, 0],
+    ]);
+    expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Canceled": not a sale' }]);
+  });
+
+  it("files the commission and the transaction fee, and the payout is the sale less them", () => {
+    expect(r.sales.map((x) => x.fees.map((f) => f.amountCents))).toEqual([
+      [967, 271],
+      [143, 66],
+      [25, 36],
+    ]);
+    expect(r.sales.map((x) => x.netCents)).toEqual([7761, 1122, 170]);
+    for (const x of r.sales) {
+      const fees = x.fees.reduce((a, f) => a + f.amountCents, 0);
+      expect(x.itemCents + x.shippingChargedCents - fees).toBe(x.netCents);
+    }
+  });
+});
+
 // The worked month on the site's /grailed-taxes page (seller-books-site/src/pages.mjs, GRAILED_EXAMPLE) is
 // this fixture: an invented sheet of sold listings, since Grailed offers no sales export (docs/IMPORTERS.md).
 // It goes through the real import with the suggested mapping, so the page's figures are what the importer
