@@ -90,5 +90,6 @@ file the two new problems you hit along the way.
   start.
 
 Before merging, run `python3 prompts/promptctl.py validate` and
-`python3 -m unittest discover -s prompts`, then record the run
+`python3 -m unittest discover -s prompts` (plus, from `platform/ci`,
+`python3 -m unittest test_<tool>` for each tool you changed), then record the run
 (`--track process`). Give the backlog ids you touched in `notes`.
