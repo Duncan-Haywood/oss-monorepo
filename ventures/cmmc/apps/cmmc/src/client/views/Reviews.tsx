@@ -16,6 +16,7 @@ import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
 import { ObjectivesCard } from "./Objectives";
+import { RiskRegisterCard } from "./RiskRegister";
 
 export interface ReviewItem {
   id: string;
@@ -241,6 +242,7 @@ export function ReviewsView({
             />
           );
         })()}
+      <RiskRegisterCard orgId={orgId} info={info} onUpgrade={onUpgrade} />
       <ObjectivesCard orgId={orgId} canRecord={canRecord} />
     </div>
   );
