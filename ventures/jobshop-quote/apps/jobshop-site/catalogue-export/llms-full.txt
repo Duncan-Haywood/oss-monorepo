@@ -6003,7 +6003,9 @@ bore taken to size after drilling:
 how to quote honing; sending the
 drilling out:
 how to quote outside
-processing; where the setup is spread:
+processing; a part in a harder-to-cut alloy:
+how to quote titanium
+machining; where the setup is spread:
 how to set quantity price
 breaks.
 
@@ -6012,6 +6014,213 @@ engineering or financial advice, and the speeds, feeds, pecks, penetration rates
 prices and rates in it are made up. Check every quote before you send it.
 
 ### Quote your next deep hole this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote titanium machining
+
+Source: https://marisstella.app/jobshop/how-to-quote-titanium-machining
+
+Guide
+
+## How to quote titanium machining
+
+A titanium part costs more than the same part in aluminum, but not by one fixed
+factor. The bar is dearer and heavier, the cutter runs slower and wears out sooner, and each of those
+costs grows with the quantity while the setup does not. Here is the method, one worked bracket quoted
+in 6061 aluminum and in Ti-6Al-4V at 5, 50 and
+250 brackets, what a flat "aluminum times N" rule
+would have charged, and the mistakes that lose money on titanium jobs you win.
+
+### The method in six steps
+
+- Read the alloy and condition off the drawing. Grade 2 and Grade 5
+(Ti-6Al-4V) machine differently, annealed differs from aged, and a material cert, a heat lot or a
+flow-down from an aerospace or medical customer can change what bar you can buy and what paperwork
+you send.
+
+- Price the bar by weight, at titanium's density. The same blank weighs about
+1.6× what it does in aluminum, before the higher price a
+pound. Get a current price and the supplier's minimum; titanium minimums are often what sets the
+material cost of a short run.
+
+- Time the roughing from the metal removed. Roughing minutes = (blank volume −
+part volume) ÷ the removal rate you actually hold in this alloy, on your machine, with your
+tools. Take it from your own titanium jobs, not from the aluminum program run slower.
+
+- Time the finishing from the path. Finishing minutes = the finishing toolpath
+length ÷ the finishing feed. Add the load, tool changes and probing, which do not change with the
+material.
+
+- Count the cutters. End mill wear a part = the tool's price × the cutting
+minutes ÷ the cutting minutes it lasts in this alloy. In aluminum this is pennies; in titanium it is
+a real line, and it goes on the quote as a bought cost a part.
+
+- Quote every quantity from the parts up. Material, run time and tools scale with
+the parts; the setup does not. Price each break from its own sum, never as the aluminum price times
+a factor.
+
+### A worked example
+
+A bracket milled in one op in a vise from a 4.25 × 2.25 ×
+1.25 in block, the finished part 3.6 cu in, with 300 in
+of finishing path. Every number here is made up to show the arithmetic; they are not
+typical removal rates, feeds, tool lives, tool prices, bar prices or rates for any machine, cutter,
+alloy or region. Use your own drawing and your own times. Both quotes use the
+3-axis VMC at $95.00 an hour and the bench at
+$60.00; markup is 20% on material and on what is bought (the
+end mills), none on labor (the shop rates are taken to hold the margin already), with a
+$200.00 minimum per line.
+
+#### In 6061-T6 aluminum bar
+
+- Material: the blank, 4.25 × 2.25 ×
+1.25 in = 11.953 cu in at 0.0975 lb/cu in,
+is 1.165 lb, at $4.20 a lb plus
+10% for saw cuts and bar ends, with a $35.00 supplier
+minimum per line.
+
+- Roughing: 8.353 cu in to remove ÷
+4 cu in/min = 2.09 min.
+
+- Finishing: 300 in of finishing path ÷ 120 in/min
+= 2.50 min.
+
+- Mill time: 2.09 + 2.50
++ 3 min load, tool changes and probing = 7.588, typed as
+7.59 min a bracket at $95.00 an hour, about
+$12.02 a bracket, plus 60 min
+setup.
+
+- End mill wear: an end mill at $90.00 lasts
+600 cutting minutes: $90.00 × 4.59 ÷
+600 = $0.69 a bracket.
+
+- Bench: 3 min a bracket at $60.00 an
+hour to deburr, break edges, wash and pack.
+
+#### In Ti-6Al-4V bar
+
+- Material: the blank, 4.25 × 2.25 ×
+1.25 in = 11.953 cu in at 0.16 lb/cu in,
+is 1.913 lb, at $30.00 a lb plus
+10% for saw cuts and bar ends, with a $150.00 supplier
+minimum per line.
+
+- Roughing: 8.353 cu in to remove ÷
+0.6 cu in/min = 13.92 min.
+
+- Finishing: 300 in of finishing path ÷ 25 in/min
+= 12.00 min.
+
+- Mill time: 13.92 + 12.00
++ 3 min load, tool changes and probing = 28.922, typed as
+28.93 min a bracket at $95.00 an hour, about
+$45.81 a bracket, plus 90 min
+setup.
+
+- End mill wear: an end mill at $140.00 lasts
+120 cutting minutes: $140.00 × 25.92 ÷
+120 = $30.25 a bracket.
+
+- Bench: 5 min a bracket at $60.00 an
+hour to deburr, break edges, wash and pack.
+
+The made-up bracket in 6061 aluminum. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line5 brackets50 brackets250 brackets
+
+Mill minutes a bracket7.597.597.59
+Material (bar)$35.00$269.21$1,346.07Setups$95.00$95.00$95.00Run time$75.09$750.88$3,754.38Bought (end mill wear)$3.45$34.50$172.50Cost$208.54$1,149.59$5,367.95Markup$7.69$60.74$303.71Price each$43.25$24.21$22.69Line total$216.25$1,210.50$5,672.50
+
+The same bracket in Ti-6Al-4V. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line5 brackets50 brackets250 brackets
+
+Mill minutes a bracket28.9328.9328.93
+Material (bar)$315.56$3,155.63$15,778.13Setups$142.50$142.50$142.50Run time$254.03$2,540.29$12,701.46Bought (end mill wear)$151.25$1,512.50$7,562.50Cost$863.34$7,350.92$36,184.59Markup$93.36$933.63$4,668.13Price each$191.34$165.70$163.42Line total$956.70$8,285.00$40,855.00
+
+What the tables show:
+
+- The ratio is not a constant. Titanium comes to 4.4× the aluminum line
+total at 5 brackets, 6.8× at
+50 and 7.2× at 250. At
+5 the aluminum quote is mostly setup and its material minimum
+(62% of its cost),
+which titanium raises only a little; as the quantity grows both quotes become mostly bar, spindle
+time and cutters, which titanium raises a lot.
+
+- A flat multiplier loses money at volume. Take the 4.4× from the
+5-piece quote and apply it to 250: the aluminum
+total of $5,672.50 becomes $25,095.40, against
+$40,855.00 built up from the parts, $15,759.60 short on one
+line.
+
+- The spindle time nearly quadruples. 7.59
+min a bracket becomes 28.93; the load, tool changes and
+probing are the same 3 min, so the whole increase is cutting.
+
+- The cutters become a line of their own. End mill wear goes from
+$0.69 to $30.25 a
+bracket, 21% of the titanium cost at
+250.
+
+- The bar is the biggest change. At 250 the titanium
+bar is $15,778.13 against $1,346.07 in
+aluminum, 44% of the titanium cost. At
+5 the per-pound price already beats the
+$150.00 minimum, while the aluminum line is still paying its
+$35.00 minimum.
+
+### Mistakes that lose money on jobs you win
+
+- Quoting titanium as aluminum times a factor. The factor depends on the
+quantity, the part's shape and how much metal comes off; a factor that was right on a prototype
+is wrong on the production order.
+
+- Pricing the bar at steel's or aluminum's weight. Price it by the pound at
+titanium's own density, with the supplier's minimum and the cut charge.
+
+- Running the aluminum times slower. A titanium program is a different program:
+lighter radial engagement, different tools, more passes. Time it from your own titanium jobs.
+
+- Pricing the cutters as free. In titanium a cutter can last a small fraction
+of what it lasts in aluminum, and a part with more cutting uses more of it.
+
+- Forgetting the first part. The first titanium part is often run at reduced
+feed and checked before the rest; the extra setup minutes are paid once a lot.
+
+- Leaving out the paperwork. Certs, heat lot traceability and a first article
+report are real minutes on aerospace and medical titanium; quote them as their own lines.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out removal rates, finishing feeds or tool life: you type the mill
+minutes a part and the end mill wear as above, and can quote the same part in two materials to
+compare. What it does: each quote line carries the bar from your rate card priced by the pound at its
+own density with its minimum, the mill and bench each at its own rate, and the tool wear as a bought
+cost a part. Every quantity break is built from those parts, every figure showing the rate it came
+from, and a line missing a time or a material is blocked rather than priced as if it were free. Both
+quotes above are priced to the cent the app gives for the same inputs, checked by a test in its code.
+You can see how a quote is built.
+
+The milling time itself:
+how to estimate CNC
+machining time; the bar cost:
+machining material cost; a
+titanium part that needs more faces:
+how to quote 5-axis
+machining; the first article report:
+how to quote first
+article inspection; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the removal rates, feeds, tool lives, times, prices and rates in
+it are made up. Check every quote before you send it.
+
+### Quote your next titanium part this way
 
 The Early access plan is free and needs no card.
 
@@ -8222,7 +8431,9 @@ charges in the table are the ones the app gives for the same inputs, checked by 
 For the rest of the price (setups, cycle time, outside processes and quantity breaks), see
 how to quote a CNC machining job
 and how to estimate CNC
-machining time.
+machining time; for a dearer, denser bar that also cuts slower,
+how to quote titanium
+machining.
 
 This page explains a common estimating method. It is not engineering, accounting
 or financial advice, it does not quote metal prices, and the figures in it are made up. Check every
@@ -9455,6 +9666,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote broaching
 - How to quote honing
 - How to quote gun drilling
+- How to quote titanium machining
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
