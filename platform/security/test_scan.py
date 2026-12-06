@@ -332,6 +332,53 @@ class ContainerImages(unittest.TestCase):
         nf = next(f for f in got if f.rule == "image-not-scanned")
         self.assertIn("demo/app:latest", nf.message)
 
+    def test_upgraded_stage_refs(self):
+        up = scan.upgraded_stage_refs
+        self.assertEqual(up("a/Dockerfile", "FROM nginx:1@sha256:a\nCOPY . /x\nRUN apk upgrade --no-cache\n"), {"nginx:1@sha256:a"})
+        self.assertEqual(up("a/Dockerfile", "FROM debian:12\nRUN apt-get update \\\n && apt-get upgrade -y \\\n && rm -rf /var/lib/apt/lists/*\n"),
+                         {"debian:12"})
+        self.assertEqual(up("a/Dockerfile", "FROM debian:12\nRUN apt-get -y dist-upgrade && apt-get update\n"), {"debian:12"})
+        # Not a full upgrade from a fresh index: no index refresh, named packages only, a comment, a Compose file.
+        for path, text in [("a/Dockerfile", "FROM alpine:3\nRUN apk upgrade\n"),
+                           ("a/Dockerfile", "FROM debian:12\nRUN apt-get upgrade -y\n"),
+                           ("a/Dockerfile", "FROM alpine:3\nRUN apk upgrade --no-cache openssl\n"),
+                           ("a/Dockerfile", "FROM debian:12\nRUN apt-get update && apt-get install -y --only-upgrade libssl3\n"),
+                           ("a/Dockerfile", "FROM alpine:3\n# RUN apk upgrade --no-cache\nRUN apk add --no-cache curl\n"),
+                           ("docker-compose.yml", "services:\n  a:\n    image: alpine:3\n")]:
+            self.assertEqual(up(path, text), set(), text)
+        # The upgrade belongs to its stage: the runtime stage on the same image without one is not covered.
+        text = "FROM alpine:3 AS build\nRUN apk upgrade --no-cache\nFROM alpine:3\nCOPY --from=build /o /o\n"
+        self.assertEqual(up("a/Dockerfile", text), set())
+        text = "FROM golang:1 AS build\nRUN go build\nFROM alpine:3\nRUN apk upgrade --no-cache && apk add --no-cache ca-certificates\n"
+        self.assertEqual(up("a/Dockerfile", text), {"alpine:3"})
+
+    def test_os_package_findings_dropped_only_when_every_user_upgrades(self):
+        data = load("trivy-image.json")
+        self.assertEqual(scan.parse_trivy_image(data, "alpine:3.18.0", "a/Dockerfile", os_upgraded=True), [])
+        mixed = {"Results": data["Results"] + [{"Class": "lang-pkgs", "Type": "node-pkg", "Vulnerabilities": [
+            {"VulnerabilityID": "CVE-2099-1", "PkgName": "x", "InstalledVersion": "1", "FixedVersion": "2", "Severity": "HIGH"}]}]}
+        kept = scan.parse_trivy_image(mixed, "alpine:3.18.0", "a/Dockerfile", os_upgraded=True)
+        self.assertEqual([f.rule for f in kept], ["CVE-2099-1"])  # language packages are never dropped
+        with tempfile.TemporaryDirectory() as t:
+            root, work = Path(t, "tree"), Path(t, "work")
+            for app, run_line in [("a", "RUN apk upgrade --no-cache\n"), ("b", "")]:
+                (root / app).mkdir(parents=True)
+                (root / app / "Dockerfile").write_text("FROM alpine:3.18.0@sha256:abc\n" + run_line)
+            work.mkdir()
+
+            def fake_run(argv, **kw):
+                Path(argv[argv.index("--output") + 1]).write_text(json.dumps(data))
+                return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+
+            pats = scan.load_tools()["trivy-image"]["paths"]
+            with mock.patch.object(scan, "run", side_effect=fake_run):
+                both = scan.scan_images(Path("/bin/trivy"), root, None, pats, work)
+                only_a = scan.scan_images(Path("/bin/trivy"), root, ["a/Dockerfile"], pats, work)
+        # b ships the image without an upgrade: the findings stay, filed under b, not under a.
+        self.assertEqual({f.path for f in both}, {"b/Dockerfile"})
+        self.assertEqual(len(both), 3)
+        self.assertEqual(only_a, [])
+
     def test_applicable_and_not_required(self):
         tools = scan.load_tools()
         self.assertIn("trivy-image", scan.applicable(tools, ["ventures/x/Dockerfile"]))
