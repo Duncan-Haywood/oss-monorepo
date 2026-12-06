@@ -62,9 +62,9 @@ export async function measure(bytes) {
   const r = await readPlanPdf(bytes, inflate, { pages: [PAGE] });
   const page = r.pages.find(Boolean);
   const u = planUnderlay(page);
-  if (!u.ok) return { error: u.error };
+  if ("error" in u) return { error: u.error };
   const f = findWalls(page, u.trace, BOX);
-  if (!f.ok) return { error: f.error };
+  if ("error" in f) return { error: f.error };
   const kinds = { door: 0, window: 0, cased: 0 };
   for (const o of f.openings) kinds[o.cased ? "cased" : o.kind]++;
   return { scale: u.scale, walls: f.walls, found: f.walls.length, ...kinds, score: score(f.walls, TRUTH) };
