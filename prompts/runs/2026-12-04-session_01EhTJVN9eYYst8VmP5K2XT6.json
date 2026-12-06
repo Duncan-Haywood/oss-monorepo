@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01EhTJVN9eYYst8VmP5K2XT6",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T13:55:53Z",
+  "ended": "2026-12-04T14:01:37Z",
+  "wall_minutes": 5.84,
+  "tokens_in": 2451367,
+  "tokens_out": 27143,
+  "cost_usd": 1.7193,
+  "tool_calls": 28,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21565",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required risk-review, security-scan and adversarial-gate never report; every pull_request_target run since 2026-12-02 22:35 UTC ends startup_failure (known outage, owner ask in PR #21421). PR #21565 is ready with 28/28 other checks green and lands when the event policy is fixed."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "The For Other Minds proposal list is empty, so the claim-before-drafting procedure (commit the proposal with '(Drafting)') has nothing to apply to; I claimed with roadmap_claim.py --slug instead."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "'checks --ready --wait' reported 'green: 28 check run(s)' while three required checks had never started; the merge then failed with 405. PR #21413 (open) fixes this report."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the deliverable is itself a published story with its own page and feed entry; a separate post would be a thin duplicate.",
+      "did": "story only",
+      "result": "story page, feed and llms.txt regenerated"
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/five-and-a-half-metres-a-second.md"
+  ],
+  "goal": null,
+  "notes": "Project: Hearth & Horizon, shelf For Other Minds. Piece: five-and-a-half-metres-a-second (Jensen's inequality, small wind turbine yield, Caithness builder, 2063-64). Text only: audio 581 MB over the 400 MB cap. Security queue had nothing to take (98 claimed); ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d94b34b1-d3de-5377-9b96-a4d5ba22314d",
+    "transcripts": 1,
+    "first": "2026-12-04T13:55:53Z",
+    "last": "2026-12-04T14:01:44Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 28,
+        "input": 55,
+        "output": 27143,
+        "thinking": 12255,
+        "cache_read": 2363372,
+        "cache_write_5m": 0,
+        "cache_write_1h": 87940,
+        "api_equivalent_usd": 1.7193,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 28,
+      "input": 55,
+      "output": 27143,
+      "thinking": 12255,
+      "cache_read": 2363372,
+      "cache_write_5m": 0,
+      "cache_write_1h": 87940,
+      "api_equivalent_usd": 1.7193,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.964,
+    "tool_calls": 28,
+    "tools": {
+      "Bash": 27,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.84,
+      "active_minutes": 5.84,
+      "model_minutes": 4.98,
+      "tool_minutes": 0.86,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
