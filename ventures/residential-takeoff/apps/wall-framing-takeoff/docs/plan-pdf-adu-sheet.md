@@ -103,7 +103,8 @@ node planpdf-real-bench.mjs prototype_res_small_house_model.pdf   # the VA sheet
   wall) on a whole wall.~~ Done 2026-12-06 for this sheet's three, below; a bifold drawn as folded
   leaves is still not read (this sheet has none, despite the earlier notes).
 - A second residential sheet of another drafter's style (LA's standard plans, Santa Ana's), traced the
-  same way, so the bench is not one architect's linework.
+  same way, so the bench is not one architect's linework. Done 2026-12-06: San Diego County's Plan C,
+  `plan-pdf-sdc-sheet.md` (that change leaves this sheet's counts as they were).
 - The false finds: dimension and leader lines (thin, with arrowheads or ticks at their ends) are the
   largest share here.
 
@@ -206,7 +207,10 @@ judged, and re-judging it is open.
 **The VA sheet** (`planpdf-real-bench.mjs`, the copy measured 2026-11-29, re-fetched 2026-12-06):
 page 43, 146 walls and 18 doors, and page 47, 149 walls and 12 doors, before and after alike. So
 nothing on that sheet reads as a part-open leaf or a bypass pair; it neither gains a door nor a false
-one.
+one. Re-run after merging main (which had since added short returns): 25 and 21 doors on main and
+with this change alike. The San Diego County ADU sheet (`planpdf-sdc-bench.mjs`, the second
+drafter's sheet main added the same day) gives byte-identical bench output with and without it: its
+bypass closets are drawn with a gap in the wall, which `bridgeDoorGaps` already reads.
 
 Tests: `planpdf-leaf.test.mjs` (made-up pages: a leaf 10, 20 and 60 degrees open on either hand, with
 curve or straight chords; a pair meeting; a leaf drawn as a rectangle; no arc, only half an arc, a

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import hashlib
 import json
 import math
@@ -545,11 +546,15 @@ def render_md(s: dict) -> str:
 
 # --- sampling ----------------------------------------------------------------
 
-def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None = None, pop: dict[str, list[str]] | None = None, today: dt.date | None = None, exclude: set[str] | frozenset = frozenset(), k_research: int | None = None) -> list[dict]:
+def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None = None, pop: dict[str, list[str]] | None = None, today: dt.date | None = None, exclude: set[str] | frozenset = frozenset(), k_research: int | None = None,
+         unchanged=None) -> list[dict]:
     """Today's subjects: the least recently audited flagship, then uniform draws per stratum
     (`k_research` research projects, default `k`; the CLI passes 0 while research is paused).
 
-    `exclude` holds subjects another round in flight already drew (held_subjects)."""
+    `exclude` holds subjects another round in flight already drew (held_subjects).
+    `unchanged(subject, last_audit_date)` true skips a due flagship nobody committed to since
+    its audit: on 2026-12-06 the rotation drew league-schedule-generator, untouched since its
+    2026-11-28 audit, and ~29 min of auditor time re-confirmed the same code (two run records)."""
     audits = load_audits() if audits is None else audits
     pop = population() if pop is None else pop
     today = today or dt.date.today()
@@ -559,7 +564,8 @@ def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None =
     picked: list[dict] = []
     taken: set[str] = set(exclude)
     flag_cutoff = (today - dt.timedelta(days=FLAGSHIP_REAUDIT_DAYS)).isoformat()
-    due = [s for s in pop["flagship"] if last.get(s, "") < flag_cutoff and s not in taken]
+    due = [s for s in pop["flagship"] if last.get(s, "") < flag_cutoff and s not in taken
+           and not (unchanged and last.get(s) and unchanged(s, last[s]))]
     if due:
         order = sorted(due, key=lambda s: (last.get(s, ""), pop["flagship"].index(s)))
         picked.append({"stratum": "flagship", "subject": order[0], "last_audited": last.get(order[0])})
@@ -573,11 +579,20 @@ def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None =
     return picked
 
 
+@functools.lru_cache(maxsize=None)
+def flagship_unchanged(subject: str, date: str) -> bool:
+    """True only when git shows no commit under `subject` since `date` (sweeps aside);
+    an unknown answer (shallow history, no git) keeps the flagship in the rotation."""
+    sys.path.insert(0, str(Path(__file__).parent))
+    import quality_metrics
+    return quality_metrics.changes_since(subject, date)["status"] == "untouched"
+
+
 SEED_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 
 
 def held_subjects(prs: list[tuple[int, str | None]], audits: list[dict], pop: dict[str, list[str]] | None = None,
-                  today: dt.date | None = None, max_age_days: int = 1) -> set[str]:
+                  today: dt.date | None = None, max_age_days: int = 1, unchanged=None) -> set[str]:
     """Subjects the open round PRs drew, replayed from the seeds in their titles.
 
     The flagship pick is deterministic (least recently audited), so two rounds
@@ -600,7 +615,7 @@ def held_subjects(prs: list[tuple[int, str | None]], audits: list[dict], pop: di
             continue
         if not 0 <= (today - day).days <= max_age_days:
             continue
-        held |= {p["subject"] for p in draw(sd, audits=audits, pop=pop, today=day, exclude=held)}
+        held |= {p["subject"] for p in draw(sd, audits=audits, pop=pop, today=day, exclude=held, unchanged=unchanged)}
     return held
 
 
@@ -785,9 +800,11 @@ def main(argv: list[str] | None = None) -> int:
         seed = args.seed or claim_seed(free_seed(dt.date.today().isoformat(), every + held))
         pop = population()
         # --seed reproduces a round, so its own claim PR is not another round in flight
-        in_flight = held_subjects([(r, sd) for r, sd in prs if sd != args.seed], every, pop)
+        unchanged = None if args.offline else flagship_unchanged
+        in_flight = held_subjects([(r, sd) for r, sd in prs if sd != args.seed], every, pop,
+                                  unchanged=unchanged)
         picks = draw(seed, args.k, args.k_platform, audits=every, pop=pop, exclude=in_flight,
-                     k_research=None if args.research else 0)
+                     k_research=None if args.research else 0, unchanged=unchanged)
         rnd = next_round(in_flight=tuple(r for r, _ in prs))
         if args.json:
             print(json.dumps({"seed": seed, "round": rnd, "subjects": picks}, indent=1))
@@ -815,7 +832,8 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  {st:<9} none drawn: standalone research is paused since 2026-11-25 (--research draws it)")
                 elif st not in drawn:
                     days = FLAGSHIP_REAUDIT_DAYS if st == "flagship" else SKIP_DAYS
-                    print(f"  {st:<9} none drawn: every subject was audited in the last {days} days (or none exist)")
+                    why = " or is unchanged since its audit" if st == "flagship" and unchanged else ""
+                    print(f"  {st:<9} none drawn: every subject was audited in the last {days} days{why} (or none exist)")
         return 0
     if args.cmd == "mark-fixed":
         if not args.defects and not args.all:

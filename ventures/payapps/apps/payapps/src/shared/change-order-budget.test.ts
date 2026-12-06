@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { changeOrderSchema } from "./api/schemas";
 import {
   budgetSplitSum,
   changeOrderBudgetNote,
@@ -157,6 +158,23 @@ describe("planBudgetMoves", () => {
     expect(
       planBudgetMoves([{ sovLineId: "a", budgetCents: 0, budgetSplit: tooMuch }], lines).skipped,
     ).toEqual([{ sovLineId: "a", changeCents: 0, reason: "below-zero" }]);
+  });
+});
+
+describe("the change order a budget split comes in on (schema)", () => {
+  const co = (budgetCents: number | null, budgetSplit: Record<string, number> | null) => ({
+    number: "7",
+    description: "Swap fixtures",
+    items: [{ sovLineId: "a", amountCents: 0, budgetCents, budgetSplit }],
+  });
+  const ok = (b: number | null, s: Record<string, number> | null) =>
+    changeOrderSchema.safeParse(co(b, s)).success;
+
+  it("takes a split that adds up to the budget change", () => {
+    expect(ok(50_000, { labor: 20_000, material: 30_000 })).toBe(true);
+    expect(ok(-10_000, { labor: -10_000 })).toBe(true);
+    expect(ok(50_000, { labor: 20_000 })).toBe(false);
+    expect(ok(null, { labor: 0 })).toBe(false);
   });
 });
 
