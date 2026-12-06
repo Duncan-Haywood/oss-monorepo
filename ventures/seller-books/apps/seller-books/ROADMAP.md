@@ -56,6 +56,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   Built without a seller asking (every Next item waits on demand); the form figures were not re-read this
   session (no outside hosts reachable). Not done: the plan's own contribution limit is not checked, the
   annualized periods use the whole year's amounts as if paid evenly, and no e2e spec types the two boxes.
+
 - California estimate saved to the shop, and in the calendar (2026-12-06, ca-estimate-saved): the first "Not
   done" of the 540-ES entry below. The California card's figures (the "I live in California all year" box,
   California AGI and itemized deductions when they differ, dependents, blind/65+ count, last year's California
@@ -770,6 +771,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   proxy this session. Not done: the consignee side (a seller taking other people's things on consignment) is named
   and sent to a preparer, with no rule stated, until an IRS source on reporting the owner's share can be read; the
   app has no "at a consignment shop" location on an item, so the year-end count sheet does not separate them.
+
+- LEGO reselling taxes page (2026-12-06, lego-reselling-taxes): the site's `/lego-reselling-taxes` works an invented
+  LEGO reseller's 2026 to Schedule C: a new set ($99.99 plus an invented 8% tax) parted out by expected price over two
+  minifigures, a lot of commons, the model's parts and the box, one figure kept for the seller's shelf (out of line 36,
+  Publication 334), the parts unsold on December 31, a retired sealed set bought in 2024 sold in February (line 35), and
+  a garage-sale tub of bricks; plus a childhood set sold at a loss kept off Schedule C. No new outside source (the
+  regulation and Publication 334 as the storage-unit and retail arbitrage pages quote them); every fee and label is
+  invented, and no marketplace's rate is stated. Linked from `/cost-of-goods-sold` and the footer. Site
+  `test/lego-reselling-taxes.test.mjs` runs the part-out through `allocateLotCost` and the year through
+  `buildScheduleC`. No app change. Not done: no BrickLink sales import (its order export's columns are not in the repo).
 
 ## Next
 

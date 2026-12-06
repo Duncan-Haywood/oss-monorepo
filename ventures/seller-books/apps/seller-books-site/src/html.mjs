@@ -190,6 +190,7 @@ ${stackTables(page.body)}
       <a href="${href("/vintage-clothing-reseller-taxes")}">Vintage clothing taxes</a>
       <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a>
       <a href="${href("/sneaker-reselling-taxes")}">Sneaker reselling taxes</a>
+      <a href="${href("/lego-reselling-taxes")}">LEGO reselling taxes</a>
       <a href="${href("/crosslisting-taxes")}">Crosslisting taxes</a>
       <a href="${href("/reseller-returns")}">Returns and refunds</a>
       <a href="${href("/reseller-tax-software")}">Filing in tax software</a>
