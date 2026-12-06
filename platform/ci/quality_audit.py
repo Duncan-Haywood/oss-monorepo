@@ -582,10 +582,24 @@ def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None =
 @functools.lru_cache(maxsize=None)
 def flagship_unchanged(subject: str, date: str) -> bool:
     """True only when git shows no commit under `subject` since `date` (sweeps aside);
-    an unknown answer (shallow history, no git) keeps the flagship in the rotation."""
+    an unknown answer (shallow history, no git) keeps the flagship in the rotation.
+    The commit that landed that audit is not a change since it: audit PRs often carry their
+    own fixes, and without this league-schedule-generator (2026-11-28 reaudit, PR #20088)
+    read as changed though nothing touched it before round 161 drew it again."""
     sys.path.insert(0, str(Path(__file__).parent))
     import quality_metrics
-    return quality_metrics.changes_since(subject, date)["status"] == "untouched"
+    return quality_metrics.changes_since(subject, date, audit_path=audit_file_for(subject, date))["status"] == "untouched"
+
+
+def audit_file_for(subject: str, date: str, audits_dir: Path = AUDITS) -> str | None:
+    """Repo-relative path of the last audit file of `subject` dated `date` on disk, else None."""
+    for f in sorted(audits_dir.glob(f"{date}-*.json"), reverse=True):
+        try:
+            if json.loads(f.read_text()).get("subject") == subject:
+                return str(f.relative_to(ROOT)) if f.is_relative_to(ROOT) else str(f)
+        except (OSError, ValueError):
+            continue
+    return None
 
 
 SEED_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")

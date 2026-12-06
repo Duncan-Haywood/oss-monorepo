@@ -125,6 +125,16 @@ class QualityAuditTest(unittest.TestCase):
         assert all(p["stratum"] != "flagship" for p in q.draw("x", audits=old, pop=POP, today=today, unchanged=lambda s, d: True))
         assert q.draw("x", audits=[], pop=POP, today=today, unchanged=lambda s, d: True)[0]["stratum"] == "flagship"
 
+    def test_audit_file_for_finds_the_subjects_audit(self):
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "2026-11-28-a.json").write_text(json.dumps({"subject": "ventures/a"}))
+            Path(d, "2026-11-28-b-reaudit.json").write_text(json.dumps({"subject": "ventures/b"}))
+            Path(d, "2026-11-28-bad.json").write_text("{")
+            assert q.audit_file_for("ventures/b", "2026-11-28", Path(d)).endswith("2026-11-28-b-reaudit.json")
+            assert q.audit_file_for("ventures/c", "2026-11-28", Path(d)) is None
+            assert q.audit_file_for("ventures/a", "2026-11-29", Path(d)) is None
+
     def test_draw_skips_subjects_rounds_in_flight_hold(self):
         today = dt.date(2026, 11, 19)
         first = q.draw("2026-11-19-d-0001", audits=[], pop=POP, today=today)
