@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "Ran `roadmap_claim.py payapps --slug reland-21674 --claim` with a bare --claim: argparse rejected it (PR #21825, merged during this run, makes it legal)."
+    "Ran `roadmap_claim.py payapps --slug reland-21674 --claim` with a bare --claim: argparse rejected it (PR #21825, merged during this run, makes it legal).",
+    "The shared GitHub token's REST budget ran out during land_pr checks --wait, which cost about 25 minutes."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -59,7 +60,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 72 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1 by draw.",
+  "notes": "Security queue: 72 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1 by draw. CI's changed-ventures check went red on main's test_inherited_keys (cmmc fod-log.ts, from PR #21782). Fixed in this PR with Object.hasOwn guards; cmmc's 1994 tests pass. The first checks wait was stopped by the GitHub REST rate limit.",
   "corrections": [],
   "redteam": null,
   "usage": {
