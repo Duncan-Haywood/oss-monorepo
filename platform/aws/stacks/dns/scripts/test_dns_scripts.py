@@ -137,8 +137,11 @@ class Export(unittest.TestCase):
         self.assertEqual({r["replaced_by"] for r in doc["records"]}, {"needs-decision"})
 
     def test_seed_file_is_marked_unverified(self):
-        seed = json.loads((HERE.parent / "records.json").read_text())
-        self.assertFalse(seed["verified"], "records.json is a seed until cf_export.py replaces it")
+        # records.json is now the live export (verified); the seed fixture stays unverified.
+        seed = json.loads((HERE.parent / "tests" / "records.seed.json").read_text())
+        self.assertFalse(seed["verified"], "the seed fixture is never a verified export")
+        live = json.loads((HERE.parent / "records.json").read_text())
+        self.assertTrue(live["verified"], "records.json comes from cf_export.py")
         self.assertIn("UNVERIFIED", seed["source"])
 
 
@@ -201,7 +204,7 @@ class Diff(unittest.TestCase):
         # Cloudflare as the seed describes it: two proxied names, no mail.
         cf_raw = [{"name": ZONE, "type": "A", "content": "104.21.17.112", "proxied": True, "ttl": 1},
                   {"name": f"grants.{ZONE}", "type": "A", "content": "104.21.17.112", "proxied": True, "ttl": 1}]
-        seed = json.loads((HERE.parent / "records.json").read_text())
+        seed = json.loads((HERE.parent / "tests" / "records.seed.json").read_text())
         cf = zone_diff.cloudflare_sets(cf_raw, ZONE)
         r53 = zone_diff.route53_sets(r53_from(seed), ZONE)
         differences, notes = zone_diff.diff(cf, r53, PLANNED, ZONE)

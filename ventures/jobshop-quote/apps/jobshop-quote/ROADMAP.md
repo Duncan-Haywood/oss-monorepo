@@ -26,6 +26,28 @@ checks the pair. No customers yet.
   quote, a launch team) and that there is no Fulcrum connection. Tests:
   `jobshop-site/test/unit/site.test.ts` ("/fulcrum-alternative"). Not done: a QuotedPart page, a
   Global Shop page.
+- Merge two spellings of one customer (2026-12-03, every plan to read, estimators to merge, claim
+  `customer-merge`; migration 0065; the Customers page entry's "Not done: renaming or merging two
+  customers spelled differently ('Beta Inc' vs 'Beta Machining')"). Why: the Customers page groups by
+  the typed company, so a shop whose estimators type "Beta Inc" one week and "Beta Machining" the next
+  sees two customers with half the history each: two win rates, two won totals, and an address saved
+  on one that the other's quote PDF never prints. Open either row, pick "Same company as", Merge: the
+  spelling's quotes, value and win rate count under the other customer, which keeps its own name and
+  lists "Also spelled Beta Inc"; the old spelling's quote cards read and save that customer's one
+  address (falling back to an address saved under the old spelling before the merge). No quote is
+  rewritten, so a sent quote's PDF still says what went out, and "Undo merge" puts the spelling back
+  on its own. Merging into a customer that was itself merged goes to the final one, and a customer
+  others were merged into takes them along (`into_key` is always final); merging the other way round
+  is a 409. `customer_merges` (org, from key, into key); `POST`/`DELETE /api/orgs/:orgId/customers/merge`
+  (estimators; 400 the same customer twice or an extra field, 404 a company this shop never quoted
+  or no such merge, 403 viewers; at most 1,000 merges a shop). The CSV gains "Merged from". Logic
+  `resolveMerges` and `customerList` in `src/shared/customers.ts`; `mergeCustomers`, `unmergeCustomer`
+  in `services/customers.ts`; `mergedKey` in `services/customer-addresses.ts`. Tests:
+  `src/shared/customers.test.ts` ("customer merges": counts, naming, address fallback, search, chain,
+  loop), `test/worker/customers.test.ts` (merge, shared address both ways, quote not renamed, CSV,
+  chain, reverse 409, undo, every refusal, roles, tenants). The site's win-rate module page and
+  llms-full.txt say it. Not done: the QuickBooks names and the follow-up/win-loss reports still group
+  by each quote's own spelling; renaming a customer to a spelling no quote uses; a browser test.
 - Clocked cycle times into the saved routing (2026-12-02, every plan, claim `clocked-to-routing`; the
   clocked cycle times entry's "Not done: the clocked times do not yet update the shop's saved
   routings"; bets.md wedge "learning each shop's rates"). Why: "Use clocked cycle times" corrected
@@ -124,6 +146,17 @@ checks the pair. No customers yet.
   with no address" box narrows the list to customers with no bill-to saved (their quote PDF prints a
   bare company name), with the search or alone (`filterCustomers(..., noAddressOnly)`; test
   `src/shared/customers.test.ts`).
+- QuotedPart alternative page (2026-12-03, front door, claim `quotedpart-alternative`; the ProShop and
+  E2 pages' "Not done: a QuotedPart page"): https://marisstella.app/jobshop/quotedpart-alternative. Why:
+  QuotedPart is the closest rival (quoting software for machine and sheet metal shops, priced per shop)
+  and the one the plans are anchored on. Every QuotedPart row quotes its home, ERP integrations and
+  security pages, read 2026-12-03. Found while reading: its list price is $399/mo per shop, with $199/mo
+  kept for shops that subscribe by December 31; the `/compare` row, `docs/PRICING.md`, `docs/BILLING.md`,
+  `plans.ts` and bets.md had only the $199 from a Toolradar listing and now cite QuotedPart's page. The
+  page says where QuotedPart is ahead today (12 ERP and accounting connections, an ITAR vault, unlimited
+  users and quotes at one price, the early price lock) and that this app connects to QuickBooks only.
+  Tests: `jobshop-site/test/unit/site.test.ts` ("/quotedpart-alternative"). Not done: re-check the price
+  after December 31 (the early offer may end or change); QuotedPart's per-system "How it works" pages.
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
@@ -277,7 +310,25 @@ checks the pair. No customers yet.
   in `src/shared/follow-up-template.ts`; unit tests (slots, fallbacks) and a worker test (typo
   refused, first then later after one email, fallback to first, then the draft). docs/EMAIL.md, "The
   later template". Not done: both templates and the signature in the settings spreadsheet
-  import/export, and no e2e spec for the save buttons.
+  import/export (landed: the first template and the signature in `settings-sheet-template-signature`,
+  the later template in `settings-sheet-later-template`, both below), and no e2e spec for the save
+  buttons.
+
+- Later follow-up template in the settings sheet (2026-12-06, every plan, admins, claim
+  `settings-sheet-later-template`; closes the rest of the later template entry's "Not done"). Why:
+  the settings CSV and the workbook's "Shop settings" tab carried the signature and the first
+  follow-up template but not the later one, so a shop copying its wording to a second account, or
+  keeping it with its rates, lost the second chase's words. The export now writes **Later follow-up
+  email template** after the first and the import reads it back unchanged (verbatim, cleaned and
+  placeholder-checked by the editor's own schema, so `{contct}` is refused with its name; `(none)`
+  clears it). A follow-up label naming a later chase ("Second follow-up message", "2nd follow up
+  email", "Follow-up again template") reads as the later template; one without ("First follow-up
+  email", "Follow up message") stays the first; "Follow-up days" is still left out with why, now
+  naming both labels. `matchSettingLabel` and `EXPORT_ORDER` in `src/shared/settings-import.ts`;
+  docs/EMAIL.md, "In the settings spreadsheet". Tests: `src/shared/settings-import.test.ts` (labels,
+  read, clean, typo, clear, the round trip), `test/worker/settings-import.test.ts` (both templates
+  and the signature moved between two shops through the sheet). Not done: no e2e spec for the
+  rate card's import of these rows.
 
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
@@ -2189,8 +2240,9 @@ checks the pair. No customers yet.
     quote and sent threaded, done 2026-11-28; win rate by follow-ups logged and days to decision on
     the Win/loss page done 2026-12-01, win-rate-by-follow-ups; the shop-level follow-up template, with
     "Save as the shop's template" on the form, done 2026-12-01, quote-follow-up-template; the template
-    and the signature in the settings spreadsheet done 2026-12-06, settings-sheet-template-signature):
-    a second template for later follow-ups, if shops ask.
+    and the signature in the settings spreadsheet done 2026-12-06, settings-sheet-template-signature;
+    the later follow-up template done 2026-12-06, quote-follow-up-later-template, and in the settings
+    spreadsheet, settings-sheet-later-template): more follow-up wording, if shops ask.
 15. Material price lists, part 2 (part 1 done 2026-11-27: price dates, history, the stale-price
     warning, "New price"; "quotes this changes" done 2026-11-27; the supplier's sheet with supplier,
     date, the move per row and the quotes each change touches done 2026-11-27, part 2b): the
