@@ -98,6 +98,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote plating", path: "/how-to-quote-plating" },
       { label: "How to quote passivation", path: "/how-to-quote-passivation" },
       { label: "How to quote black oxide", path: "/how-to-quote-black-oxide" },
+      { label: "How to quote chem film", path: "/how-to-quote-chem-film" },
       { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "How to quote deburring", path: "/how-to-quote-deburring" },
       { label: "How to quote saw cutting", path: "/how-to-quote-saw-cutting" },
@@ -645,7 +646,7 @@ export const MODULES: readonly ModuleData[] = [
       "Refuses what it cannot read for certain: a bare 0.05 for a percentage, $/kg columns, a material price that does not say per lb or per piece, a setup column with no unit",
       'Each finishing step\'s vendor and the customer\'s approval code from "Vendor" and "Supplier code" columns, carried onto the first article\'s Form 2 so nobody retypes them',
       "Cut speeds from your laser or waterjet cut chart, and removal rates and drill feeds per material, from the same kinds of sheet; metric charts converted by exact factors, each conversion shown on the row",
-      'Shop settings from the same workbook, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"',
+      'Shop settings from the same workbook, the email signature and follow-up email template included, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"',
     ],
     limits: [
       "Only an admin can import, and nothing is imported until the preview is confirmed",

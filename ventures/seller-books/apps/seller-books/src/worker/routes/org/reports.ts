@@ -381,9 +381,8 @@ routes.delete(
 // worksheet deducts up to $5,000 that year and amortizes the rest over 180 months. Dollars in, cents stored.
 const startupCostsBody = z.object({
   total: z.number().min(0).max(100_000_000),
-  began: z
-    .string()
-    .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "began must be a YYYY-MM-DD date"),
+  // isoDate, like every other date field: the old regex let 2026-02-31 through.
+  began: isoDate,
 });
 
 routes.get("/startup-costs", async (c) => {
