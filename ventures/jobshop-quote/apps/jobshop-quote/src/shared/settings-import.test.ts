@@ -519,7 +519,7 @@ describe("email signature and follow-up template", () => {
     };
     const csv = exportSettingsCsv(set);
     expect(csv).toContain('Email signature,"\'-- \nDana Reyes, estimator\nAcme Machine"');
-    const back = readSettingsSheet(parseCsv(csv.replace(/^﻿/, "")));
+    const back = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
     expect(back.errors).toEqual([]);
     const plan = planSettingsImport(back.rows, set);
     expect(plan.errors).toEqual([]);
