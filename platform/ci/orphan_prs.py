@@ -13,9 +13,11 @@ build's default origin, a fix two polish runs had asked for) had been a draft
 for three days with its branch untouched, while later runs kept reporting the
 bug it fixed in their `doc_friction`.
 
-This prints the other half of the queue: each same-repo open PR that changes
-no CODEOWNERS path, whose head commit is older than the stall threshold (2 h
-for a ready PR, 24 h for a draft), with
+This prints each same-repo open PR whose head commit is older than the stall
+threshold (2 h for a ready PR, 24 h for a draft). One that changes a
+CODEOWNERS path is listed too, marked "owned": the ruleset needs no code-owner
+review (`require_code_owner_review: false`), so agents land those after
+reading the diff as sensitive (stalled_prs.py says why, 2026-12-06). Each row has
 
   * its age since the last push, and whether it is a draft;
   * its check runs on the head commit (green, red, pending, none);
@@ -122,8 +124,8 @@ def landed_numbers(ref: str = "origin/main", since: str = "120 days ago") -> dic
 
 def classify(prs: list[dict], info_of, rules, now: dt.datetime, main=ohp.NoMain(),
              landed: dict[int, str] | None = None) -> list[dict]:
-    """Rows for the same-repo open PRs that touch no owned path and whose head
-    is older than its stall threshold, stalest first.
+    """Rows for the same-repo open PRs whose head is older than its stall
+    threshold, stalest first; `owned` counts their CODEOWNERS files.
 
     `info_of(pr)` returns {"files": [...], "pushed_at": iso, "checks": [...],
     "mergeable": bool|None} for one PR (files as the API lists them; check runs
@@ -141,8 +143,6 @@ def classify(prs: list[dict], info_of, rules, now: dt.datetime, main=ohp.NoMain(
     rows = []
     for pr, info in zip(candidates, infos):
         files = info["files"]
-        if any(cpg.owners_for(f["filename"], rules) for f in files):
-            continue  # owner_held_prs.py's list
         pushed = parse_time(info.get("pushed_at", "")) or parse_time(pr.get("updated_at", ""))
         if pushed is None:
             continue
@@ -159,6 +159,7 @@ def classify(prs: list[dict], info_of, rules, now: dt.datetime, main=ohp.NoMain(
             "checks": checks_summary(info.get("checks") or []),
             "merge": merge_word(info.get("mergeable")),
             "files": len(files),
+            "owned": sum(1 for f in files if cpg.owners_for(f["filename"], rules)),
             "on_main": bool(files) and all(ohp.change_on_main(f, main) for f in files),
             "landed": (landed or {}).get(pr["number"], ""),
             "says_wait": wait.group(0) if wait else "",
@@ -176,17 +177,19 @@ def render(rows: list[dict]) -> str:
     live = [r for r in rows if not r["says_wait"]]
     waiting = [r for r in rows if r["says_wait"]]
     if not rows:
-        return ("No stalled same-repo PR outside the owner gate: nothing for another agent to land "
-                "(owner_held_prs.py lists the gated ones).\n")
-    out = [f"{len(live)} stalled PR(s) any agent may land or close (no CODEOWNERS path; ready and idle 2h+, "
+        return "No stalled same-repo PR: nothing for another agent to land.\n"
+    out = [f"{len(live)} stalled PR(s) any agent may land or close (ready and idle 2h+, "
            "or draft and idle 24h+), stalest first. Read the diff, verify on today's main, then merge or close "
-           "with a reason (.github/prompts/land-your-work.md).", ""]
+           "with a reason (.github/prompts/land-your-work.md). (owned N): N CODEOWNERS files, "
+           "review that diff as sensitive.", ""]
     if live:
         out += ["| PR | idle | checks | merge | files | title | note |", "|---|---|---|---|---|---|---|"]
         for r in live:
             title = r["title"].replace("|", "/")
             if r["draft"]:
                 title = "(draft) " + title
+            if r.get("owned"):
+                title = f"(owned {r['owned']}) " + title
             if r.get("landed"):
                 note = f"landed on main as {r['landed']}: close with that commit"
             elif r["on_main"]:

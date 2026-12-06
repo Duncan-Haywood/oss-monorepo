@@ -1,0 +1,408 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKnqcBM48CZUrXwtx9X",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T01:18:02Z",
+  "ended": "2026-12-04T01:23:38Z",
+  "wall_minutes": 15.95,
+  "tokens_in": 5287131,
+  "tokens_out": 21526,
+  "cost_usd": 2.1832,
+  "tool_calls": 63,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21524",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Ran `redteam.py targets --under <venture app> --probe 20` in the foreground: it probes every file and timed out at 120 s while loading the box (load 13), which made the next per-file probes read >20 s. Stopped it and probed single files instead.",
+    "Missed that trim.mjs is vendored into apps/payapps (src/client/vendor/takeoff); payapps CI's takeoff-vendor-parity test failed until `node apps/payapps/scripts/sync-takeoff.mjs` was re-run. run_venture_tests.py residential-takeoff does not reach payapps' parity test."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Suggests `targets --under ventures/<slug> --probe 20` to pick a file; on residential-takeoff (hundreds of guarded files) that probes each one, runs past the 120 s foreground limit and saturates the CPU so later probes misreport as too slow. Say to probe single files with --target, or run --under probes in the background."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`open` on an unpushed branch fails with a bare 'Validation Failed (HTTP 422)'; it could say the head branch is not on origin yet."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Nothing on main or in the session-start docs says merges have been frozen since 2026-12-02; the outage note only lives in open PR #21421, so this run found out at merge time."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post written: the change fixes an undercount inside the takeoff engine and adds tests; the public trim calculator page's figures do not move (no door offsets there), so there is nothing new for a customer post to say. The PR body and this record carry the write-up.",
+      "did": "wrote no blog post",
+      "result": "fix and guards landed; no customer-facing number changed"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': land_pr.py merge returned 405 because required risk-review never reported. Every pull_request_target run has ended startup_failure since 2026-12-02 22:35 UTC (PR #21421, owner ask allow-pull-request-target).",
+      "did": "left PR #21524 ready and green on every check that runs; no re-land, no gate swap",
+      "result": "waits on the owner's Actions event policy like every open PR"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Targets chosen on bet #6 (residential-takeoff): billing.mjs (the paid path) and eaves.mjs, neither attacked by an earlier campaign. Real defect found by reading trim.mjs (a sibling): baseboard runs ignored door offsets. Guard added: a 500-case property test on baseRuns and a sample-house board-count test, both in trim.test.mjs which CI runs. No new CI lint: the class (a module ignoring positional data the plan carries) is not lintable cheaply.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/residential-takeoff/apps/wall-framing-takeoff/billing.mjs",
+        "test": "node --test ventures/residential-takeoff/apps/wall-framing-takeoff/bid-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidlevel.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidpackage.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/billing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/braces-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/budget.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-flags.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-plan-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-sweep.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/compare.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/construction-waste-factors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/floor-joist-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/framing-takeoff-template.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-overhang-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-vent-area.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ganged.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/headers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hip-rafter-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-nested-lists.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/house-wrap-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-nails-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-rafters-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-trusses-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hurricane-ties-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/jchannel-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/landscape-guide.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist-prices.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/opening-by-hand.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pdf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planKeys.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planlist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/platform-gable.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-fasteners.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-wall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-edge-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-estimate-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-vents-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofdxf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sample-pack.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/schedule.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sensitivity.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/shingle-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/siding-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/skeleton.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/soffit-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stackfloors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/step-flashing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stucco-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/subfloor-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/takeoff-example.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/underlayment-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/wall-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/whole-house-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yard-quotes-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yards.test.mjs  (in .)",
+        "seed": 1015971800,
+        "commit": "994e33081",
+        "sites": 13,
+        "baseline_seconds": 14.8,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/billing.mjs",
+            "line": 49,
+            "col": 34,
+            "operator": "true-to-false",
+            "before": "return v.renewed ? { valid: true, reason: \"\", plan: PRODUCT_PLAN, renewed: v.renewed } : { valid: true, reason: \"\", plan: PRODUCT_PLAN };",
+            "after": "return v.renewed ? { valid: false, reason: \"\", plan: PRODUCT_PLAN, renewed: v.renewed } : { valid: true, reason: \"\", plan: PRODUCT_PLAN };",
+            "line_text": "      return v.renewed ? { valid: true, reason: \"\", plan: PRODUCT_PLAN, renewed: v.renewed } : { valid: true, reason: \"\", plan: PRODUCT_PLAN };",
+            "caught": false,
+            "seconds": 15.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "renewed-key branch of the Paddle provider had no test; added one with a lapsed subscription key and a stub renewal fetch"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/billing.mjs",
+            "line": 62,
+            "col": 43,
+            "operator": "false-to-true",
+            "before": "wireBuy: (el) => { if (el) el.hidden = false; return !!el; },",
+            "after": "wireBuy: (el) => { if (el) el.hidden = true; return !!el; },",
+            "line_text": "    wireBuy: (el) => { if (el) el.hidden = false; return !!el; },",
+            "caught": false,
+            "seconds": 15.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "fake provider's wireBuy never checked el.hidden; test now does"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/billing.mjs",
+            "line": 64,
+            "col": 27,
+            "operator": "eq-flip",
+            "before": "const t = typeof key === \"string\" ? key.trim() : \"\";",
+            "after": "const t = typeof key !== \"string\" ? key.trim() : \"\";",
+            "line_text": "      const t = typeof key === \"string\" ? key.trim() : \"\";",
+            "caught": true,
+            "seconds": 15.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/billing.mjs",
+            "line": 65,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "const k = /^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(t) ? t : null;",
+            "after": "const k = /^[A-Za-z0-10][A-Za-z0-9._-]{7,99}$/.test(t) ? t : null;",
+            "line_text": "      const k = /^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(t) ? t : null;",
+            "caught": false,
+            "seconds": 14.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "fake provider key-shape regex boundaries (leading 9, 8 chars, 100 vs 101 chars) untested; added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/billing.mjs",
+            "line": 65,
+            "col": 44,
+            "operator": "const-plus-one",
+            "before": "const k = /^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(t) ? t : null;",
+            "after": "const k = /^[A-Za-z0-9][A-Za-z0-9._-]{8,99}$/.test(t) ? t : null;",
+            "line_text": "      const k = /^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(t) ? t : null;",
+            "caught": false,
+            "seconds": 15.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "fake provider key-shape regex boundaries (leading 9, 8 chars, 100 vs 101 chars) untested; added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/billing.mjs",
+            "line": 65,
+            "col": 46,
+            "operator": "const-plus-one",
+            "before": "const k = /^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(t) ? t : null;",
+            "after": "const k = /^[A-Za-z0-9][A-Za-z0-9._-]{7,100}$/.test(t) ? t : null;",
+            "line_text": "      const k = /^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(t) ? t : null;",
+            "caught": false,
+            "seconds": 15.1,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "fake provider key-shape regex boundaries (leading 9, 8 chars, 100 vs 101 chars) untested; added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/billing.mjs",
+            "line": 68,
+            "col": 26,
+            "operator": "and-to-or",
+            "before": "return isPlanKey(p) && p !== \"free\" ? { valid: true, reason: \"\", plan: p } : { valid: false, reason: \"key not recognised\", plan: null };",
+            "after": "return isPlanKey(p) || p !== \"free\" ? { valid: true, reason: \"\", plan: p } : { valid: false, reason: \"key not recognised\", plan: null };",
+            "line_text": "      return isPlanKey(p) && p !== \"free\" ? { valid: true, reason: \"\", plan: p } : { valid: false, reason: \"key not recognised\", plan: null };",
+            "caught": true,
+            "seconds": 15.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/billing.mjs",
+            "line": 68,
+            "col": 31,
+            "operator": "neq-flip",
+            "before": "return isPlanKey(p) && p !== \"free\" ? { valid: true, reason: \"\", plan: p } : { valid: false, reason: \"key not recognised\", plan: null };",
+            "after": "return isPlanKey(p) && p === \"free\" ? { valid: true, reason: \"\", plan: p } : { valid: false, reason: \"key not recognised\", plan: null };",
+            "line_text": "      return isPlanKey(p) && p !== \"free\" ? { valid: true, reason: \"\", plan: p } : { valid: false, reason: \"key not recognised\", plan: null };",
+            "caught": true,
+            "seconds": 15.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.mjs",
+        "test": "node --test ventures/residential-takeoff/apps/wall-framing-takeoff/bid-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidlevel.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidpackage.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/braces-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/budget.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-flags.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-plan-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-sweep.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/compare.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/construction-waste-factors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves-gutters-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/floor-joist-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/framing-takeoff-template.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-overhang-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-vent-area.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ganged.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/headers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hip-rafter-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-nested-lists.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/house-wrap-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-nails-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-rafters-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-trusses-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hurricane-ties-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/jchannel-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/landscape-guide.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist-prices.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/opening-by-hand.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pdf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planKeys.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planlist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/platform-gable.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-fasteners.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-wall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-edge-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-estimate-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-vents-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofdxf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sample-pack.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/schedule.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sensitivity.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/shingle-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/siding-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/skeleton.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/soffit-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stackfloors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/step-flashing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stucco-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/subfloor-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/takeoff-example.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/text-numbers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/underlayment-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/validators-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/wall-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/whole-house-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yard-quotes-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yards.test.mjs  (in .)",
+        "seed": 107379061,
+        "commit": "994e33081",
+        "sites": 187,
+        "baseline_seconds": 14.9,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.mjs",
+            "line": 39,
+            "col": 36,
+            "operator": "le-to-lt",
+            "before": "if (v != null && !(v >= 48 && v <= 288)) e.push(`${n} length must be between 48 and 288 inches.`);",
+            "after": "if (v != null && !(v >= 48 && v < 288)) e.push(`${n} length must be between 48 and 288 inches.`);",
+            "line_text": "    if (v != null && !(v >= 48 && v <= 288)) e.push(`${n} length must be between 48 and 288 inches.`);",
+            "caught": false,
+            "seconds": 15.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "stock length 288 in (inside the stated range) never tested; added 288 ok / 289 refused"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.mjs",
+            "line": 70,
+            "col": 88,
+            "operator": "minus-to-plus",
+            "before": "eaveRuns = e.map((a, i) => { const b = e[(i + 1) % e.length]; return Math.hypot(b.x - a.x, b.y - a.y); });",
+            "after": "eaveRuns = e.map((a, i) => { const b = e[(i + 1) % e.length]; return Math.hypot(b.x + a.x, b.y - a.y); });",
+            "line_text": "    eaveRuns = e.map((a, i) => { const b = e[(i + 1) % e.length]; return Math.hypot(b.x - a.x, b.y - a.y); });",
+            "caught": true,
+            "seconds": 15.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.mjs",
+            "line": 80,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "const cut = wg.width + 2 * oh, i = eaveRuns.findIndex((r) => r >= cut);",
+            "after": "const cut = wg.width + 3 * oh, i = eaveRuns.findIndex((r) => r >= cut);",
+            "line_text": "    const cut = wg.width + 2 * oh, i = eaveRuns.findIndex((r) => r >= cut);",
+            "caught": true,
+            "seconds": 15.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.mjs",
+            "line": 96,
+            "col": 13,
+            "operator": "const-plus-one",
+            "before": "if (oh > 0) for (const r of eaveRuns) for (let i = Math.ceil(r / pw - 1e-9); i > 0; i--) acrossPieces.push(oh);",
+            "after": "if (oh > 1) for (const r of eaveRuns) for (let i = Math.ceil(r / pw - 1e-9); i > 0; i--) acrossPieces.push(oh);",
+            "line_text": "    if (oh > 0) for (const r of eaveRuns) for (let i = Math.ceil(r / pw - 1e-9); i > 0; i--) acrossPieces.push(oh);",
+            "caught": false,
+            "seconds": 15.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a 1 in overhang hung across was never tested; added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.mjs",
+            "line": 97,
+            "col": 101,
+            "operator": "const-plus-one",
+            "before": "if (rakeSoffit && rake > 0) for (const r of rakeRuns) for (let i = Math.ceil(r / pw - 1e-9); i > 0; i--) acrossPieces.push(rake);",
+            "after": "if (rakeSoffit && rake > 0) for (const r of rakeRuns) for (let i = Math.ceil(r / pw - 1e-9); i > 1; i--) acrossPieces.push(rake);",
+            "line_text": "    if (rakeSoffit && rake > 0) for (const r of rakeRuns) for (let i = Math.ceil(r / pw - 1e-9); i > 0; i--) acrossPieces.push(rake);",
+            "caught": false,
+            "seconds": 15.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "rake soffit hung across never counted in a test; added by-hand count"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.mjs",
+            "line": 100,
+            "col": 57,
+            "operator": "const-plus-one",
+            "before": "const up = (/** @type {number} */ n) => Math.ceil(n * (1 + waste) - 1e-9);",
+            "after": "const up = (/** @type {number} */ n) => Math.ceil(n * (2 + waste) - 1e-9);",
+            "line_text": "  const up = (/** @type {number} */ n) => Math.ceil(n * (1 + waste) - 1e-9);",
+            "caught": true,
+            "seconds": 14.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.mjs",
+            "line": 102,
+            "col": 74,
+            "operator": "const-plus-one",
+            "before": "const sp = sPieces.length ? packPieces(sPieces, panelStock) : { boards: 0, usedIn: 0 };",
+            "after": "const sp = sPieces.length ? packPieces(sPieces, panelStock) : { boards: 1, usedIn: 0 };",
+            "line_text": "  const sp = sPieces.length ? packPieces(sPieces, panelStock) : { boards: 0, usedIn: 0 };",
+            "caught": false,
+            "seconds": 15.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "no-overhang, no-rake-soffit case never asserted panels 0; added"
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.mjs",
+            "line": 117,
+            "col": 63,
+            "operator": "const-plus-one",
+            "before": "vented = { needed, fits: needed <= panels, solid: Math.max(0, panels - needed) };",
+            "after": "vented = { needed, fits: needed <= panels, solid: Math.max(1, panels - needed) };",
+            "line_text": "    vented = { needed, fits: needed <= panels, solid: Math.max(0, panels - needed) };",
+            "caught": true,
+            "seconds": 15.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/trim.mjs",
+        "issue": "layoutTrim split each wall's net baseboard length evenly over the runs its doors leave, ignoring the door offsets the takeoff plan carries; even halves pack better than the real pieces, so the sample house ordered 25 baseboard boards where its real runs need 26 (and splices were miscounted on walls with a door near a corner). Reproduced with samplePlan(); fixed with baseRuns() using offsets, even split kept only for a hand-made door list without offsets.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21524"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Time bomb: the weekly-digest daily-gaps test seeded fixed November daily reports, then read the preview through GET /digest, which uses the wall clock; from 2026-12-01 'last week' no longer covered those dates and payapps CI went red on every PR (expected [] to deeply equal [school]). Fixed by reading previewDigest as of the same 2026-11-23 date the send uses.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21524"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1d3f71f3-f560-57f5-aab9-8b540b62e10f",
+    "transcripts": 1,
+    "first": "2026-12-04T01:18:02Z",
+    "last": "2026-12-04T01:33:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 62,
+        "input": 123,
+        "output": 21526,
+        "thinking": 4806,
+        "cache_read": 5197936,
+        "cache_write_5m": 0,
+        "cache_write_1h": 89072,
+        "api_equivalent_usd": 2.1832,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 62,
+      "input": 123,
+      "output": 21526,
+      "thinking": 4806,
+      "cache_read": 5197936,
+      "cache_write_5m": 0,
+      "cache_write_1h": 89072,
+      "api_equivalent_usd": 2.1832,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 58,
+      "ToolSearch": 2,
+      "Edit": 2,
+      "TaskStop": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.95,
+      "active_minutes": 15.95,
+      "model_minutes": 3.57,
+      "tool_minutes": 12.38,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior estimator-developer: read 3 modules, find and fix the trim undercount, write 10 tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 137.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

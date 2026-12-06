@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-20: The tax representative's address has no country code</title>
+<meta name="description" content="BR-20: The postal address of a seller tax representative (BG-12) must carry a country code (BT-69), an ISO 3166-1 alpha-2 code such as FR. In UBL that is…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/br-20">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-20">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-20">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-20">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-20">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-20">
+<meta property="og:title" content="BR-20: The tax representative's address has no country code">
+<meta property="og:description" content="BR-20: The postal address of a seller tax representative (BG-12) must carry a country code (BT-69), an ISO 3166-1 alpha-2 code such as FR. In UBL that is…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does BR-20 mean?","acceptedAnswer":{"@type":"Answer","text":"The postal address of a seller tax representative (BG-12) must carry a country code (BT-69), an ISO 3166-1 alpha-2 code such as FR. In UBL that is cac:Country/cbc:IdentificationCode, and an empty code fails BR-20 and also BR-CL-14 (the code list check); in CII it is ram:CountryID."}},{"@type":"Question","name":"How do I fix BR-20?","acceptedAnswer":{"@type":"Answer","text":"Add the two-letter code: cac:Country/cbc:IdentificationCode in UBL, ram:CountryID in CII. Use the code of the country where the representative is registered, not the seller's."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-invoice rule explained · EN 16931</p>
+<h1>BR-20: The tax representative's address has no country code</h1>
+<nav class="langs" aria-label="Other languages"><a href="../de/br-20.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-20.html" hreflang="fr" lang="fr">Français</a><a href="../nl/br-20.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">All rules</a></nav>
+</header>
+<section>
+<h2>Official message</h2>
+<blockquote lang="en">The Seller tax representative postal address (BG-12) shall contain a Tax representative country code (BT-69), if the Seller (BG-4) has a Seller tax representative party (BG-11).</blockquote>
+<dl>
+<dt>Severity</dt><dd>Error (the invoice is rejected)</dd>
+<dt>Checked in</dt><dd>UBL, CII</dd>
+<dt>Business terms</dt><dd>BT-69, BG-12, BG-11</dd>
+</dl>
+</section>
+<section>
+<h2>What does BR-20 mean?</h2>
+<p>The postal address of a seller tax representative (BG-12) must carry a country code (BT-69), an ISO 3166-1 alpha-2 code such as FR. In UBL that is cac:Country/cbc:IdentificationCode, and an empty code fails BR-20 and also BR-CL-14 (the code list check); in CII it is ram:CountryID.</p>
+<h2>Usual causes</h2>
+<ul>
+<li>The country is written as a name (&quot;France&quot;) in the city or an address line, and the code element is left out.</li>
+<li>The export writes an empty country element when the field in the software is blank.</li>
+</ul>
+</section>
+<section>
+<h2>How do I fix BR-20?</h2>
+<ol>
+<li>Add the two-letter code: cac:Country/cbc:IdentificationCode in UBL, ram:CountryID in CII.</li>
+<li>Use the code of the country where the representative is registered, not the seller's.</li>
+</ol>
+<h2>Corrected XML (minimal example we wrote)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:TaxRepresentativeParty&gt;</span><span class="ln" style="--i:2">  &lt;cac:PartyName&gt;<wbr>&lt;cbc:Name&gt;Tax Rep SARL<wbr>&lt;/cbc:Name&gt;<wbr>&lt;/cac:PartyName&gt;</span><span class="ln" style="--i:2">  &lt;cac:PostalAddress&gt;</span><span class="ln" style="--i:4">    &lt;cbc:CityName&gt;Paris<wbr>&lt;/cbc:CityName&gt;</span><span class="ln" style="--i:4">    &lt;cac:Country&gt;<wbr>&lt;cbc:IdentificationCode&gt;FR<wbr>&lt;/cbc:IdentificationCode&gt;<wbr>&lt;/cac:Country&gt;</span><span class="ln" style="--i:2">  &lt;/cac:PostalAddress&gt;</span><span class="ln" style="--i:2">  &lt;cac:PartyTaxScheme&gt;</span><span class="ln" style="--i:4">    &lt;cbc:CompanyID&gt;FR61954506077<wbr>&lt;/cbc:CompanyID&gt;</span><span class="ln" style="--i:4">    &lt;cac:TaxScheme&gt;<wbr>&lt;cbc:ID&gt;VAT<wbr>&lt;/cbc:ID&gt;<wbr>&lt;/cac:TaxScheme&gt;</span><span class="ln" style="--i:2">  &lt;/cac:PartyTaxScheme&gt;</span><span class="ln" style="--i:0">&lt;/cac:TaxRepresentativeParty&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:SellerTaxRepresentativeTradeParty&gt;</span><span class="ln" style="--i:2">  &lt;ram:Name&gt;Tax Rep SARL<wbr>&lt;/ram:Name&gt;</span><span class="ln" style="--i:2">  &lt;ram:PostalTradeAddress&gt;</span><span class="ln" style="--i:4">    &lt;ram:CityName&gt;Paris<wbr>&lt;/ram:CityName&gt;</span><span class="ln" style="--i:4">    &lt;ram:CountryID&gt;FR<wbr>&lt;/ram:CountryID&gt;</span><span class="ln" style="--i:2">  &lt;/ram:PostalTradeAddress&gt;</span><span class="ln" style="--i:2">  &lt;ram:SpecifiedTaxRegistration&gt;<wbr>&lt;ram:ID schemeID=&quot;VA&quot;&gt;FR61954506077<wbr>&lt;/ram:ID&gt;<wbr>&lt;/ram:SpecifiedTaxRegistration&gt;</span><span class="ln" style="--i:0">&lt;/ram:SellerTaxRepresentativeTradeParty&gt;</span></code></pre>
+<p class="note">Example values only. Put the elements in place of, or beside, what your file has; element order matters in both syntaxes.</p>
+</section>
+<section>
+<h2>Check your file for free</h2>
+<p>The free checker runs the official EN 16931, XRechnung and Peppol rules in your browser. Your file is not uploaded.</p>
+<p><a class="button" href="../../index.html">Open the free checker</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In development — early access</span></p>
+<h2>Fix-and-explain for accountants and invoicing teams</h2>
+<p>A paid service that explains every failed rule in plain German, French, Dutch or English and proposes a corrected file is in development. <a href="https://example.invalid/industries/eu-e-invoicing/">Early access</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Rule id and official message from the CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), compiled from upstream commit 6e35e0a. The explanation, causes, fix and XML on this page are our own, not the rule publisher's. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Not tax or legal advice.</strong> This page explains what a validation rule checks and how to make a file pass it. It does not say which VAT treatment applies to your sale; ask a tax adviser. <strong>No warranty:</strong> provided free and as-is; check the result before you rely on it.</p>
+<p>Our code and explanations are FSL-1.1-MIT-licensed. Official rule messages are quoted under their publishers' licences (EUPL-1.2, Apache-2.0, MPL-2.0), named on each page.</p>
+</footer>
+</main></body></html>

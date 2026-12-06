@@ -128,6 +128,7 @@ const WORDS = {
     invoice: "Rechnung", creditNote: "Gutschrift", number: "Nr.", none: "nicht angegeben",
     issueDate: "Rechnungsdatum", dueDate: "Fällig am", period: "Leistungszeitraum",
     buyerRef: "Käuferreferenz (Leitweg-ID)", orderRef: "Bestellnummer", original: "Bezieht sich auf Rechnung",
+    despatchRef: "Lieferschein", receivingRef: "Wareneingang", contractRef: "Vertrag", projectRef: "Projekt",
     kind: "Rechnungsart", currency: "Währung", framework: null,
     vatId: "USt-IdNr.", taxNumber: "Steuernummer", legalId: null, endpoint: "Elektronische Adresse",
     contact: "Kontakt", phone: "Telefon", email: "E-Mail",
@@ -147,6 +148,7 @@ const WORDS = {
     invoice: "Facture", creditNote: "Avoir", number: "N°", none: "non renseigné",
     issueDate: "Date de facture", dueDate: "Échéance", period: "Période de prestation",
     buyerRef: "Référence acheteur (BT-10)", orderRef: "Bon de commande", original: "Facture d'origine",
+    despatchRef: "Bon de livraison", receivingRef: "Avis de réception", contractRef: "Contrat", projectRef: "Projet",
     kind: "Type de document", currency: "Devise", framework: "Cadre de facturation (BT-23)",
     vatId: "N° de TVA", taxNumber: "Identifiant fiscal", legalId: "Identifiant légal", endpoint: "Adresse électronique",
     contact: "Contact", phone: "Téléphone", email: "E-mail",
@@ -323,6 +325,10 @@ export function renderInvoiceHtml(invoice, { source = "", lang = "de" } = {}) {
   }
   if (invoice.buyer_reference) meta.push([w.buyerRef, esc(invoice.buyer_reference)]);
   if (invoice.order_reference) meta.push([w.orderRef, esc(invoice.order_reference)]);
+  // BT-16, BT-15, BT-12, BT-11 (2026-12-06): the buyer matches the invoice to them as to the order.
+  for (const [field, label] of [["despatch_reference", w.despatchRef], ["receiving_reference", w.receivingRef], ["contract_reference", w.contractRef], ["project_reference", w.projectRef]]) {
+    if (invoice[field] && label) meta.push([label, esc(invoice[field])]);
+  }
   if (invoice.original_invoice) meta.push([w.original, esc(invoice.original_invoice)]);
   if (invoice.document_code) meta.push([w.kind, codeLabel(w.types, invoice.document_code)]);
   if (w.framework && invoice.profile_id) {

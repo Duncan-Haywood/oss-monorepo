@@ -2778,7 +2778,7 @@ temperature (`"ColorMatrix1+2 at 3584 K"`).
 
 How it was checked (`eval/dng-colour-2026-11-12.md`):
 
-- `tests/test_dng_colour.py` (15 tests) writes DNGs from a known scene: a camera whose true
+- `tests/test_dng_colour.py` (14 tests) writes DNGs from a known scene: a camera whose true
   response under A differs from the one under D65, photographing patches lit by that light.
   Under tungsten the new model gives the patches back within 0.0004 in linear light; the old
   one misses them by 0.036. It also covers daylight, greys staying grey at any white, a
@@ -2911,7 +2911,7 @@ profile without one. A profile's own curve, even a straight line, always wins. T
 
 How it was checked (`eval/default-tone-curve-2026-11-12.md`):
 
-- `tests/test_default_tone_curve.py` (12 tests): the knots pass the tag checks and the table
+- `tests/test_default_tone_curve.py` (10 tests): the knots pass the tag checks and the table
   never falls; the curve's published landmarks within 6e-4; auto, always and never; a
   profile's own curve (and a straight line) wins; after the tables; the off switches; a `.dcp`
   with an Adobe copyright; numpy byte-identical to pure Python. With
