@@ -3152,6 +3152,33 @@ nothing to copy. No customers yet. Paid plans are dark
   page (it stays on the estimate the job came from), a plan edited in the suite rather than re-chosen,
   and the free edition of the takeoff (`ventures/wall-framing-takeoff`) has no `planlist.mjs`.
 
+- Estimates, part 2, the kept takeoff plan edited in the suite (2026-12-02, every plan;
+  takeoff-plan-edit, the entry above's "Not done: a plan edited in the suite rather than re-chosen",
+  and bet #6's suite step 3 "the plan edited inside the suite"). Why: a change order on a house is
+  usually a wall lengthened, a window added or widened, a door moved or taken out; before this the
+  estimator had to open the takeoff page, load the plan, edit it, save the file and choose it again.
+  "Edit the plan here" (beside "Re-run the takeoff from the kept plan") opens a form of the plan's
+  walls (name, length) and each wall's windows and doors (offset from the wall's start, width,
+  height), with add and remove for openings and walls, the stud spacing and length, and "Edit the
+  plan JSON instead" for anything else. Lengths take feet and inches or inches (the takeoff's own
+  reader). Only moved values are written back, in inches; everything the form does not show (roof,
+  floor, siding, headers, stock, prices) is carried through untouched. A new opening takes the header
+  of the plan's narrowest opening at least as wide (else the widest), since the takeoff refuses an
+  opening without one unless the plan has a header table; a new wall takes the first wall's stud.
+  "Save the edited plan and re-run" runs the takeoff on the edit in the browser first and keeps it
+  (as "<name> (edited).json") only when the takeoff accepts it, so a window past its wall's end is
+  refused with the takeoff's own message and nothing is sent. The re-run goes into the comparison,
+  and a won job's pending change order description ends with the edits in words ("Plan changes: Left
+  wall 24' 0\" to 32' 0\"; Left: window \"Bed 2\" added, 3' 0\" x 4' 0\" at 8' 0\" (2x8 header)"). The
+  editor and the takeoff's length reader load only when opened. Code: `src/client/lib/plan-edit.ts`,
+  `src/client/components/takeoff-plan-editor.tsx`, `revisionDescription`'s `planChanges`.
+  Tests: `test/unit/plan-edit.test.ts` (form read, untouched plan unchanged, only moved values written,
+  header pick, removed wall, refusals by name, the edited plan re-runs to more boards),
+  `test/unit/kept-takeoff-plan-ui.test.tsx` (edit, keep as edited, re-run into the comparison; a bad
+  length and a takeoff-refused window keep nothing), `src/shared/takeoff-revision.test.ts`. Not done:
+  roof, floor and siding fields in the form (the JSON view covers them), a header sized from the span
+  rather than copied, and the editor on the won job's own page.
+
 - Estimates, part 2, a revised takeoff's labor scaled with its material (2026-12-01, every plan, as
   the revised takeoff is; revised-takeoff-labor-scaled): the second Not done of the entry above. A
   "Scale labor with each bid item's material" box on "Compare a revised takeoff" scales each bid
@@ -4448,8 +4475,8 @@ nothing to copy. No customers yet. Paid plans are dark
   `src/shared/sub-documents.test.ts`, `test/worker/sub-documents.test.ts`. Why: a contractor that
   pays a sub needs its TIN for the 1099-NEC and can owe backup withholding without one, and GCs and
   owners ask that lower tiers be licensed; COI-tracking tools small GCs pay for collect the W-9 and
-  license next to the certificate. Not done, if people ask: files kept with each sub document (a
-  signed W-9 needs the same consent tick as the company's own), the subs' W-9 and license gaps in
+  license next to the certificate. Not done, if people ask: files kept with each sub document (done
+  2026-12-06, "files per record" entry below), the subs' W-9 and license gaps in
   the weekly email (done 2026-12-06, next entry), (the 1099-NEC list from the job costs is done, year-end 1099 list below), and a sourced guide section (irs.gov
   was unreachable from the session).
 - Subcontractors' W-9s and licenses in the weekly email (2026-12-06, every plan,
@@ -4477,8 +4504,33 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/unit/cash-page.test.tsx` (preview). Why: the weekly email is where a contractor sees what
   to collect before the next payment run, and a missing W-9 found in January (1099-NEC season)
   is too late to have asked for it cheaply; COI-tracking tools small GCs pay for send the same
-  reminder. Not done, if people ask: files kept with each sub document, and an .ics reminder for a
-  sub license's expiry.
+  reminder. Not done, if people ask: an .ics reminder for a sub license's expiry (files kept with
+  each sub document done 2026-12-06, next entry).
+- Subcontractors' W-9s and licenses, files per record (2026-12-06, every plan,
+  subcontractor-compliance-documents-sub-document-files): the "files" Not done of the two entries
+  above. Each record in the subs' "W-9s and licenses" section keeps up to 10 files (the sub's
+  license card or the board's printout, a business license, the signed W-9), through the same files
+  panel as the subs' certificates ("Add the file", then "Files (n)"; every member downloads, editors
+  add and delete). A signed W-9 shows the sub's EIN or SSN, so, as for the company's own W-9, its
+  file is kept only by the contractor's choice: the panel explains and asks for a tick first, and
+  the Worker refuses the upload without `keepTaxId=yes`; the typed record still never holds the
+  number, and a record with files cannot be edited into a W-9 (delete the files or add the W-9 as a
+  new record). Same type allow-list, nosniff attachment downloads and the company's one storage
+  limit (`usedBytes` now counts these files). Deleting the record deletes its objects. `files` on
+  each record in the list and on an edit's answer. Endpoints `GET/POST
+  /api/orgs/:orgId/sub-documents/:id/attachments`, `GET/DELETE .../attachments/:fileId`; service
+  `services/sub-document-files.ts`, table `sub_document_files` (migration 0130; in the company
+  export by its `org_id`), keys under `orgs/{orgId}/sub-documents/{documentId}/`; rule
+  `subDocumentFileProblem` in `src/shared/sub-documents.ts`. Privacy policy version 2026-12-06.1
+  names the files. Marketing site's licenses module, the SEO summary and llms.txt updated
+  (catalogue re-exported). Why: a typed record says what a paper claims; the GC's prequalification,
+  the 1099 preparer and the premium auditor ask for the paper itself, and the COI-tracking tools
+  small GCs pay for keep the W-9 and license file next to the certificate. Test:
+  `test/worker/sub-document-files.test.ts` (list, download headers, files on the list and on an
+  edit, W-9 consent and the record still numberless, no edit into a W-9 with files, type and
+  category refusals, the shared storage total, record delete, viewer and editor gates, tenant
+  isolation). Not done, if people ask: offering a sub's files as pay-application backup (the
+  company's own documents do this; GCs ask for the company's papers, rarely its subs').
 - Year-end 1099 list (2026-12-03, every member reads; the costs come from job costing, Crew and up,
   year-end-1099-subs): "Year-end 1099 list" on `/orgs/:orgId/vendors` (Subs and suppliers) sums
   each sub's Subcontract costs for a calendar year across every job, grouped by company on
