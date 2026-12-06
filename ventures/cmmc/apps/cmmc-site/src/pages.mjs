@@ -22,6 +22,7 @@ import { cuiEmailPage } from "./cui-email.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
 import { documentListPage } from "./document-master-list.mjs";
 import { enclavePage } from "./enclave.mjs";
+import { familyPages } from "./family-pages.mjs";
 import { fciCuiPage } from "./fci-cui.mjs";
 import { FIPS_PATH, fipsPage } from "./fips.mjs";
 import { gaugeLogPage } from "./gauge-log.mjs";
@@ -515,6 +516,7 @@ ${cta}`,
     level1RequirementsPage({ cite, statusBox, sourcesList, cta }),
     ...level1RequirementPages({ cite, statusBox, sourcesList, cta }),
     level2RequirementsPage({ cite, statusBox, sourcesList, cta }),
+    ...familyPages({ cite, statusBox, sourcesList, cta }),
     ...requirementPages({ cite, statusBox, sourcesList, cta }),
     rev2VsRev3Page({ cite, statusBox, sourcesList, cta }),
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
