@@ -32,7 +32,9 @@
   "review_findings": null,
   "tests_added": 0,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "git auto-merged sitemap.xml without a conflict but put main's Preiseinheit <loc> and the PR's Lieferadresse <loc> into one <url>; the full free-edition suite caught it (bledy-ksef-page and xrechnung-fehler-page sitemap checks, 2 fails), fixed by splitting the entry. Full suites after the fix: free 2736 pass 0 fail, pro 2840 pass 0 fail."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -54,7 +56,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "No new post: the re-landed page is itself the customer-facing German front door; its ROADMAP Done entry records the measurement. Owner should close PR #21631 once #21730 merges (or the reland tooling does).",
+  "notes": "No new post: the re-landed page is itself the customer-facing German front door; its ROADMAP Done entry records the measurement. Owner should close PR #21631 once #21730 merges (or the reland tooling does). Lesson for re-lands: an auto-merged sitemap.xml can be malformed without a conflict marker; run the venture's whole suite, not just the page tests.",
   "corrections": [],
   "redteam": null,
   "usage": {
