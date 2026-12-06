@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   type Charge,
+  centsToMicros,
   fullMonthlyCost,
   hostingMicros,
   llmCostMicros,
@@ -200,6 +201,16 @@ describe("cost model primitives", () => {
     assert.equal(
       deriveLargestQuota([{ cents: 100, interval: "month" }], (q) => q * 10_000_000),
       0,
+    );
+  });
+
+  it("deriveLargestQuota keeps a quota whose markup lands exactly on the target", () => {
+    // $1/month; each unit costs a quarter of the price: q=2 is exactly 2x, q=3 is 1.33x.
+    const charge: Charge = { cents: 100, interval: "month" };
+    const perUnit = centsToMicros(100) / 4;
+    assert.equal(
+      deriveLargestQuota([charge], (q) => q * perUnit, 2),
+      2,
     );
   });
 
