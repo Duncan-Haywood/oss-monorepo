@@ -149,6 +149,7 @@ export function initCreator(t = {}, examples = EN_EXAMPLES) {
     const d = {
       document_type: g("document_type"), number: g("number"), issue_date: g("issue_date"), due_date: g("due_date"), currency: g("currency"),
       buyer_reference: g("buyer_reference"), order_reference: g("order_reference"), original_invoice: g("original_invoice"),
+      despatch_reference: g("despatch_reference"), contract_reference: g("contract_reference"), project_reference: g("project_reference"),
       prepaid: g("prepaid") || 0, terms: g("terms"), seller: party("seller"), buyer: party("buyer"), lines: lines(),
       delivery_date: g("delivery_date"), period: { start: g("period_start"), end: g("period_end") },
       original_invoice_date: g("original_invoice_date"), delivery_country: g("delivery_country"),

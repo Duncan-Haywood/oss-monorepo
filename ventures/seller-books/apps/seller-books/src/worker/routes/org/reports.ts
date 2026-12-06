@@ -959,7 +959,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
   const from = `${q.year}-01-01`;
   const to = `${q.year}-12-31`;
   const platformLabel = (p: string) => PLATFORM_LABELS[p as Platform] ?? p;
-  const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows] =
+  const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows, pnl] =
     await Promise.all([
       scheduleCWorksheet(ctx, orgId, q.year, rate, saved(c)),
       yearEndInventory(ctx, orgId, q.year),
@@ -969,7 +969,9 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       shopName(c),
       yearReceipts(ctx, orgId, q.year),
       yearPurchaseReceipts(ctx, orgId, q.year),
+      pnlReport(ctx, orgId, from, to),
     ]);
+  const statement = buildPnlStatement(pnl);
   // Read one at a time: a shop's receipts are capped (SHOP_RECEIPT_LIMIT_BYTES), so they fit in memory.
   const receiptFiles: { name: string; data: Uint8Array }[] = [];
   for (const r of receiptRows) {
@@ -1017,6 +1019,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       line9Cents: log.line9Cents,
       expenses: expenses.count,
       expensesCents: expenses.totalCents,
+      pnlNetProfitCents: pnl.total.netProfitCents,
     },
     receipts: {
       files: receiptRows.length,
@@ -1038,6 +1041,8 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       data: scheduleCPdf({ worksheet: ws, shopName: name, mileageRate: rate }),
     },
     { name: files.ledger, data: csv.ledger },
+    { name: files.pnl, data: pnlStatementCsv(statement, name) },
+    { name: files.pnlPdf, data: pnlStatementPdf(statement, name) },
     { name: files.inventory, data: csv.inventory },
     { name: files.mileage, data: csv.mileage },
     { name: files.expenses, data: csv.expenses },

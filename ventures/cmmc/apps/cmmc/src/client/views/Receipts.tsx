@@ -110,7 +110,14 @@ function PassMarks({
       </p>
       <p className="text-xs text-stone-600">
         The marks are yours (or your customer's): the app sets none and only flags a supplier below
-        one. AS9100D asks for a periodic review of each supplier's conformity and on-time delivery.
+        one. AS9100D asks for a periodic review of each supplier's conformity and on-time delivery.{" "}
+        <a
+          className="underline"
+          href={`/api/orgs/${orgId}/suppliers/performance-reviews/export.csv`}
+          data-testid="reviews-csv"
+        >
+          Download every review (CSV)
+        </a>
       </p>
       {open && (
         <form
