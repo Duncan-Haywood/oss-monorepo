@@ -410,6 +410,31 @@ describe("purchaseOrdersFromEstimate", () => {
     expect(po?.amountCents).toBe((r.bidItems[0]?.costCents ?? 0) + (r.bidItems[0]?.taxCents ?? 0));
   });
 
+  // Red-team 2026-12-02: a one-cent tax was dropped when the share test read `taxCents > 1`.
+  it("passes a one-cent tax to the only supplier", () => {
+    const lines = [buy("Caulk", "material", "Yard", 1, 0.14)];
+    const r = computeEstimate(lines, rates);
+    expect(r.bidItems[0]?.taxCents).toBe(1);
+    const [po] = purchaseOrdersFromEstimate(lines, r);
+    expect(po?.taxCents).toBe(1);
+    expect(po?.amountCents).toBe(14 + 1);
+  });
+
+  // Red-team 2026-12-02: a credit line (returned stock, no supplier) shrank the item's material,
+  // and the supplier's tax share, worked out against that smaller total, came to double the item's
+  // whole tax: 1,000.00 of material less a 500.00 credit is taxed 37.50, and the order took 75.00.
+  it("never gives an order more than the item's tax when a credit line nets the material down", () => {
+    const lines = [
+      buy("Trim", "material", "Yard", 1, 1000, "Casing"),
+      buy("Trim", "material", null, 1, -500, "Returned casing"),
+    ];
+    const r = computeEstimate(lines, rates);
+    expect(r.bidItems[0]?.taxCents).toBe(3_750);
+    const [po] = purchaseOrdersFromEstimate(lines, r);
+    expect(po?.taxCents).toBeLessThanOrEqual(3_750);
+    expect(po?.taxCents).toBe(3_750);
+  });
+
   it("never passes an item's tax across random suppliers", () => {
     let seed = 7;
     const rnd = () => {
@@ -428,6 +453,29 @@ describe("purchaseOrdersFromEstimate", () => {
       expect(pos.reduce((s, p) => s + p.amountCents, 0)).toBeLessThanOrEqual(
         (r.bidItems[0]?.costCents ?? 0) + (r.bidItems[0]?.taxCents ?? 0),
       );
+    }
+  });
+
+  it("never passes an item's tax across random suppliers and credit lines", () => {
+    let seed = 11;
+    const rnd = () => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return seed / 2_147_483_648;
+    };
+    const names = ["A", "B", null];
+    for (let t = 0; t < 300; t++) {
+      const lines = Array.from({ length: 1 + Math.floor(rnd() * 8) }, () =>
+        buy(
+          "X",
+          "material",
+          names[Math.floor(rnd() * 3)] ?? null,
+          1 + rnd() * 20,
+          rnd() * 900 - 300,
+        ),
+      );
+      const r = computeEstimate(lines, { ...rates, materialTaxBps: Math.floor(rnd() * 1500) });
+      const tax = purchaseOrdersFromEstimate(lines, r).reduce((s, p) => s + p.taxCents, 0);
+      expect(tax).toBeLessThanOrEqual(Math.max(0, r.bidItems[0]?.taxCents ?? 0));
     }
   });
 
