@@ -20,6 +20,7 @@
 // - Logs carry ids and counts, never customer names or amounts.
 
 import type { InvoiceBatchDto, InvoiceBatchItemDto } from "@shared/api";
+import { invoiceBillTo } from "@shared/customer-address";
 import { iifField, invoicesIif, QBD_DEFAULTS, QBD_LIMITS, toWindows1252 } from "@shared/qbd-iif";
 import {
   dueDaysFromTerms,
@@ -38,6 +39,7 @@ import type { AppContext } from "../context";
 import { allInChunks } from "../db/in-chunks";
 import { qboQuoteInvoices, quoteLines, quoteResponses, quotes, rfqs } from "../db/schema";
 import { badRequest } from "../lib/errors";
+import { billToByCustomer } from "./customer-addresses";
 import { onlineImportItemName } from "./quickbooks";
 import {
   booksNamesFor,
@@ -274,6 +276,11 @@ export async function invoiceBatchIif(
     readyQuotes(ctx, orgId, body.quoteIds),
     getSettings(ctx, orgId),
   ]);
+  const billTo = await billToByCustomer(
+    ctx,
+    orgId,
+    chosen.map((p) => p.quote.customer),
+  );
   // Desktop keeps 41 characters of a customer name and would add a longer one as a new customer:
   // name each quote over it, so the estimator types the books' name for that customer on the card.
   const { typedList, customerOf } = namesFor(chosen, body);
@@ -302,6 +309,7 @@ export async function invoiceBatchIif(
         itemName: body.itemName || QBD_DEFAULTS.item,
         incomeAccount: body.incomeAccount || QBD_DEFAULTS.incomeAccount,
         terms: body.terms,
+        billTo: invoiceBillTo(p.quote.customer, billTo.get(customerKey(p.quote.customer)) ?? []),
         lines: p.lines,
       })),
     );
