@@ -436,6 +436,30 @@ def queue(audits: list[dict], severity: str = "medium", seed: str | None = None,
     return out
 
 
+def empty_queue_hint(audits: list[dict], severity: str, paid: bool = False, research: bool = False,
+                     paid_set: set[str] | None = None) -> str:
+    """The next step when `queue` at `severity` (and `--paid`) is empty: the first lower severity, or the unfiltered
+    queue, that holds rows, as a command. Fix mode hands sessions `queue --severity high`, and with no highs a bare
+    "0 open defects" left each one to guess (run-record doc friction on portfolio/quality/README.md, 2026-12-02)."""
+    flag = " --paid" if paid else ""
+    extra = " --research" if research else ""
+    cmd = "python3 platform/ci/quality_audit.py queue"
+    for sev in [s for s in SEV_RANK if SEV_RANK[s] > SEV_RANK[severity]]:
+        rows = drop_paused(queue(audits, sev), research)[0]
+        if paid:
+            rows = keep_paid(rows, paid_ventures() if paid_set is None else paid_set)
+        if rows:
+            return (f"Nothing at {severity}{' in a for-profit product' if paid else ''}: {len(rows)} open at {sev} or"
+                    f" worse. Fix mode works the next severity down: `{cmd} --severity {sev}{flag}{extra}`")
+    if paid:
+        n = len(drop_paused(queue(audits, "low"), research)[0])
+        if n:
+            return (f"No open defect in a for-profit product; {n} open elsewhere (`{cmd} --severity low{extra}`)."
+                    " Or take `reaudit --paid` or a census instead (portfolio/quality/README.md, 'Five modes')")
+    return ("No open defect left to fix: run `python3 platform/ci/quality_audit.py reaudit --paid` or a census"
+            " instead (portfolio/quality/README.md, 'Five modes'), and record the switch as a deviation")
+
+
 def touched(audits: list[dict], paths, severity: str = "low") -> list[dict]:
     """Open defects (as `queue` reads them) in the subjects that `paths` fall under, worst first.
 
@@ -1168,11 +1192,18 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
               f" {n_assumed} of them only assumed fixed by a listed fix PR (shown after the others of their severity)")
         if n_paused:
             print(paused_note(n_paused, "open defects"))
+        if not rows:
+            # Fix mode's handed-over command is `queue --severity high`; with no highs left it printed a bare 0 and
+            # sessions guessed the next step (run-record doc friction, 2026-12-02: `--severity high --paid` gave 0,
+            # the session fell back to `--severity medium --paid` by hand). Say what the next severity holds.
+            print(empty_queue_hint(audits, args.severity, getattr(args, "paid", False),
+                                   getattr(args, "research", False)))
         if in_flight:
             print(f"{in_flight} shown already have an open PR naming the subject or a live claim: extend or wait for"
                   " that PR, or pick another row (a fix PR that has not merged is not yet in fix_prs)")
-        print("Before fixing a row: `python3 platform/ci/quality_audit.py claim <subject>` (exit 4: another session"
-              " has it, take the next row)")
+        if rows:
+            print("Before fixing a row: `python3 platform/ci/quality_audit.py claim <subject>` (exit 4: another"
+                  " session has it, take the next row)")
         if changed:
             print(f"{changed} shown sit under a subject changed since its audit: check whether a commit already fixed"
                   " it, and if so record that PR in the audit's fix_prs (and the defect's fixed_by) instead of fixing"
