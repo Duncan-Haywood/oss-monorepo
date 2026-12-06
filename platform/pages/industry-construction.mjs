@@ -257,6 +257,7 @@ export const PROBLEMS = [
       ['pay-app-guides/nebraska-payment-bond-claims.html', 'Nebraska bond claim deadlines', 'Not paid on a Nebraska public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
       ['pay-app-guides/nevada-payment-bond-claims.html', 'Nevada bond claim deadlines', 'Not paid on a Nevada public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
       ['pay-app-guides/new-jersey-payment-bond-claims.html', 'New Jersey bond claim deadlines', 'Not paid on a New Jersey public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
+      ['pay-app-guides/arkansas-payment-bond-claims.html', 'Arkansas bond claim deadlines', 'Not paid on an Arkansas public job? The 90-day notice to the contractor and surety, the suit limit, and a calculator for your dates.'],
       ['pay-app-guides/mississippi-payment-bond-claims.html', 'Mississippi bond claim deadlines', 'Not paid on a Mississippi public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
       ['pay-app-guides/new-mexico-payment-bond-claims.html', 'New Mexico bond claim deadlines', 'Not paid on a New Mexico public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
       ['pay-app-guides/new-york-payment-bond-claims.html', 'New York bond claim deadlines', 'Not paid on a New York public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],

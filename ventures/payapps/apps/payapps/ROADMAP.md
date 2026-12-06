@@ -4637,6 +4637,17 @@ nothing to copy. No customers yet. Paid plans are dark
   sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
   lists change orders, not their lines; additions less deductions give the same line 2 either way.
 - **Material price escalation front door** (2026-12-01, material-price-escalation): `pay-app-guides/material-price-escalation.html` and `escalation.mjs` work an escalation clause per material (threshold paid on the excess or in full, two-way, cap on increases, markup on a net increase, notice date) and draft the change order request; the approved result goes into PayApps as an ordinary change order line or deduction. Not done: escalation inside the app (a saved clause per job and a monthly index check), if contractors ask.
+- State bond claims, Arkansas (2026-12-06, arkansas-payment-bond-claims, every plan). Read from Act 986
+  of 2021 (House Bill 1855) on arkleg.state.ar.us, rendered page by page because the PDF marks
+  deletions by strike-through; the as-amended §§ 18-44-503, 18-44-508 and 22-9-403 appended to
+  `ventures/pay-app-guides/sources/state-bond-claims.txt`. Bond required over $50,000 (§ 18-44-503(a));
+  anyone with no contract with the bonded contractor notifies the contractor and its surety within
+  90 days after its last day (§ 18-44-508(d)); the suit within one year from final payment or the
+  prime stopping work, whichever is first (§ 18-44-508(b)), listed undated with the day it waits for.
+  Forty-three states and D.C. in `STATE_BOND_RULES`; test in `src/shared/state-bond.test.ts`. The bond
+  pages' generator now writes "an Arizona"/"an Ohio" and "the District of Columbia" (it wrote "a Ohio").
+  Not done: Tennessee (no free official host); amendments to the Arkansas sections by the 2023 or 2025
+  sessions not checked.
 - State bond claims, Mississippi (2026-12-05, state-bond-claims-ar-ms-tn, every plan). Miss. Code
   Ann. § 31-5-51 read in 2024 House Bill 1060 and § 31-5-53 in 2004 House Bill 1581, both reprinted
   in full on billstatus.ls.state.ms.us (the code itself is only on a commercial host, which refused

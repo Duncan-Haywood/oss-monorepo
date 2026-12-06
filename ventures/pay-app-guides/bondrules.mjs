@@ -8,7 +8,7 @@
 //    dates PayApps counts here: the 90-day notice a second-tier claimant gives the prime, and the
 //    one-year limit on the suit. They take the lien deadline's place on the job page, the cash page
 //    and the weekly email. State and local jobs have each state's own bond law ("little Miller
-//    Act"): there it shows no lien date, and lists the bond claim steps in the forty-two states
+//    Act"): there it shows no lien date, and lists the bond claim steps in the forty-three states
 //    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
 //    the job page. Kentucky is the exception: a lien on the funds the public body owes the
 //    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
@@ -1140,6 +1140,18 @@ export const STATE_BOND_RULES                                = {
       "Only a claimant in contract with a subcontractor, and not with the contractor, gives the notice: written, to the contractor within 90 days from your last day, stating with substantial accuracy the amount claimed and who you worked for. Deliver it in person or mail it certified, return receipt requested, to the contractor or the surety at any place it keeps an office or does business; without it you cannot sue (§ 31-5-51(3)).",
       'The suit limit is one year after your own last day, "and not later" (§ 31-5-53(b)), brought in the county where the contract or part of it was performed, or where the principal or the surety can be served (§ 31-5-53(c)).',
       "Text read from the Legislature's own bill texts, which reprint each section in full: § 31-5-51 in 2024 House Bill 1060 and § 31-5-53 in 2004 House Bill 1581 (as sent to the Governor). A later amendment to either section would not show there; the bond threshold in § 31-5-51(5) was the subject of that 2024 bill, so ask the public body whether your contract carries a payment bond.",
+    ],
+  },
+  AR: {
+    name: "Arkansas",
+    law: "Ark. Code Ann. §§ 18-44-503, 18-44-508",
+    url: "https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2021R%2FPublic%2FACT986.pdf",
+    checkedOn: "2026-12-06",
+    notes: [
+      "A payment bond for the full contract sum is required on a public construction contract over $50,000 let by the State, a county, a city, a school district or another local taxing unit, and it covers all claims for labor and materials necessary or used for the contract, including equipment rental, testing fees and fuel (§ 18-44-503(a), (b)).",
+      "Only a claimant with no contract, express or implied, with the contractor that furnished the bond gives the notice: written, to the contractor and its surety within 90 days after your last day, stating the amount claimed and who you worked for. Serve it by any means that gives written third-party proof of delivery to the contractor's residence or any place it keeps an office or does business, or as the rules of civil procedure allow for serving process (§ 18-44-508(d)).",
+      "The suit limit is one year from the final payment on the contract or the day the prime contractor on the bond stops work on it, whichever comes first (§ 18-44-508(b)), days PayApps does not know. Ask the public body when final payment is made, and do not wait for it if the GC has left the job. The suit may not be brought outside Arkansas (§ 18-44-508(e)).",
+      "Text read from Act 986 of 2021 (House Bill 1855) on the Arkansas Legislature's site, which rewrote these sections and struck the old one-year-from-final-payment limit in § 22-9-403 so that public bonds follow § 18-44-508. It is the latest amendment found; a 2023 or 2025 change would not show there.",
     ],
   },
   NM: {
@@ -2283,6 +2295,31 @@ function stateBondSteps(state        , d          )                  {
           L,
           addOneYear,
           LAST,
+        ),
+      ];
+    case "AR":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the contractor and its surety written notice of your claim, with third-party proof of delivery",
+            citation: "Ark. Code Ann. § 18-44-508(d)",
+            rule: `within 90 days after ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond against the surety, in Arkansas",
+            citation: "Ark. Code Ann. § 18-44-508(b)",
+            rule: "within one year from the final payment on the prime contract or the day the prime contractor stops work, whichever comes first",
+          },
+          null,
+          null,
+          "the final payment on the prime contract or the day the prime contractor stops work, whichever comes first",
         ),
       ];
     case "NM":
