@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers";
 import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
 import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
-import { sendWeeklyDigests } from "@worker/services/payapps/digest";
+import { previewDigest, sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
@@ -678,9 +678,8 @@ describe("weekly digest", () => {
   });
 
   it("lists last week's weekdays without a daily report on active jobs, never alone", async () => {
-    // The preview (GET /digest) reads the real clock, and the report dates below are fixed: pin
-    // the clock to the Monday the email is sent (2026-11-23), or from three weeks after the last
-    // report the school's log counts as stopped and the preview lists no gaps (red from 2026-12-04).
+    // The preview reads the real clock; the fixture's reports are dated the week before 2026-11-23,
+    // so pin Date there (the test went red once those dates were more than two weeks old).
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-23T13:00:00Z"));
     onTestFinished(() => {
@@ -719,15 +718,14 @@ describe("weekly digest", () => {
 
     // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
     // every weekday.
-    const quiet = await call<{ preview: unknown }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(quiet.preview).toBeNull();
+    // The preview is pinned to the week the test's report dates sit in; through the route it
+    // would read the real clock, and "last week" stopped containing 2026-11-18 on 2026-11-30.
+    expect(await previewDigest(at("2026-11-23"), orgId)).toBeNull();
 
     // With money to chase, the email goes out and lists the missing days.
     await lateJob(orgId, as, "Clinic TI");
-    const preview = await call<{
-      preview: { dailyGaps: { projectId: string; days: string[] }[] };
-    }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
+    const preview = await previewDigest(at("2026-11-23"), orgId);
+    expect(preview?.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
     let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);

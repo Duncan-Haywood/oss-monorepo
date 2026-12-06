@@ -296,6 +296,19 @@ describe("estimate", () => {
     expect(e.exempt).toBe(true);
     expect(e.rows.every((r) => r.stillToPay === 0)).toBe(true);
   });
+  it("still needs payments at exactly $1,000 after withholding (6654(e)(1) is 'less than')", () => {
+    const base = estimate(yearOver({ profitToDate: [0, 0, 0, 2_000_000], withholding: 0 }));
+    const total = base.projected?.total ?? 0;
+    expect(total).toBeGreaterThan(100_000);
+    const at = estimate(
+      yearOver({ profitToDate: [0, 0, 0, 2_000_000], withholding: total - 100_000 }),
+    );
+    expect(at.exempt).toBe(false);
+    const under = estimate(
+      yearOver({ profitToDate: [0, 0, 0, 2_000_000], withholding: total - 99_999 }),
+    );
+    expect(under.exempt).toBe(true);
+  });
   it("projects a year in progress and figures only the periods begun", () => {
     // 2026-02-14 is day 45 of 365: $1,000 so far projects to $8,111.11.
     const e = estimate(
