@@ -142,9 +142,14 @@ export function PoliciesView({
         title="Security policies"
         actions={
           counts && counts.written > 0 ? (
-            <a className={btnGhostCls} href={`/api/orgs/${orgId}/policies/export.md`}>
-              Download all (Markdown)
-            </a>
+            <span className="flex flex-wrap gap-2">
+              <a className={btnGhostCls} href={`/api/orgs/${orgId}/policies/export.docx`}>
+                Download all (Word)
+              </a>
+              <a className={btnGhostCls} href={`/api/orgs/${orgId}/policies/export.md`}>
+                Markdown
+              </a>
+            </span>
           ) : null
         }
       >
@@ -319,8 +324,13 @@ function PolicyEditor({
             {preview ? "Edit" : "Preview"}
           </button>
           {p && (
+            <a className={btnGhostCls} href={`${base}.docx`}>
+              Download v{p.version} (Word)
+            </a>
+          )}
+          {p && (
             <a className={btnGhostCls} href={base}>
-              Download v{p.version}
+              Markdown
             </a>
           )}
         </div>
