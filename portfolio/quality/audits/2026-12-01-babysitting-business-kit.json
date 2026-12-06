@@ -210,21 +210,24 @@
       "what": "quarterlyDueDates moves dates off weekends only, not legal holidays (IRC 7503): tax-year 2027 Q4 shows 2028-01-17 (MLK Day; actual 2028-01-18) and tax-year 2028 Q1 shows 2028-04-17 (DC Emancipation Day observed; actual 2028-04-18). Early, so safe-sided; the comment admits it.",
       "where": "ventures/babysitting-business-kit/engine.mjs:390",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21554"
     },
     {
       "severity": "low",
       "what": "POST /inquiry rejects a submission without a `contact` field even though leadFromForm accepts `email` or `phone` as the contact; a JSON client or hand-built form using `email` gets a 400 'Almost' page.",
       "where": "ventures/babysitting-business-kit/server.mjs:161",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21554"
     },
     {
       "severity": "low",
       "what": "The July 1 2026 mileage raise to 76c is still described as 'reported ... confirm on irs.gov'; irs.gov's standard-mileage page now states it (2026 rates July 1 - Dec 31: 76 cents/mile). Same hedge on the taxes guide.",
       "where": "ventures/babysitting-business-kit/llms.txt:27",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21554"
     },
     {
       "severity": "low",
@@ -238,9 +241,10 @@
       "what": "README repeats the 'References & testimonials' bullet (the second is the longer, current one).",
       "where": "ventures/babysitting-business-kit/README.md:34",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21554"
     }
   ],
-  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20971"],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20971", "https://github.com/Duncan-Haywood/oss-monorepo/pull/21554"],
   "verdict": "Does not meet the bar, on verification alone. Every 2026 tax constant matches the IRS text fetched today (Rev. Proc. 2025-32, the 2026 newsroom page, Pub 926, the standard-mileage page), and seven of eight recomputed outputs (SE tax, two federal estimates, safe harbor, a multi-child late quote, the guide's set-aside table, constants) match hand calculations exactly; the server turns a website inquiry into a scored lead with a reply draft, and the served site and its seven guides load. Against: 3 of 8 seeded boundary mutants survive the 334-test suite (the $3,000 household-employee line, the July 1 mileage step, the cancellation cut-off), a sit starting after midnight loses its late-night extra, due dates ignore holidays from 2028, and, as a product the portfolio classes as a subscription, it has no paid tier or hosted option at all. Scores: correctness 3, completeness 3, verification 2, craft 3, claims 3, fitness 3, domain 3."
 }

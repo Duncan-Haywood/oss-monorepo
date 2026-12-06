@@ -8,6 +8,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Every EN 16931 decimal rule explained without a model (2026-12-05, br-dec-rule-pages): the 20 BR-DEC rules
+  that had no text (document allowance and charge amounts and bases, the totals, the VAT breakdown, line
+  allowance and charge amounts and bases) gained free rule pages in EN/DE/FR/NL
+  (`ventures/einvoice-preflight/rules/data/en16931-f.json`), and `pro/explain-catalog-official.mjs` now holds
+  242 official rules (was 222). Of the 223 EN 16931 rule ids, 148 now have a template (was 128); 75 still fall
+  back to the checker's English message without a model key. Each claim is checked under the official rules in
+  UBL and CII (free edition `rules/rules.test.mjs`, "decimal (BR-DEC) pages"), which found that BR-DEC-13 and
+  BR-DEC-15 can never fire in UBL (their XPath looks for `cbc:DocumentCurrencyCode` under `cbc:TaxAmount`), so
+  UBL-DT-01 is what reports those decimals, and that in CII they compare values (48.500 passes). Next by the
+  same measure: the VAT-category allowance and charge rules (BR-AE/E/G/IC/IG/IP/O/S/Z-03, -04, -06, -07,
+  about 36) and BR-CO-25 (BR-CO-20 to -24 are done, entry below), which together would bring EN 16931 to about 185 of 223.
+
 - Allowance and charge reason codes and line periods explained without a model (2026-12-02,
   br-co-allowance-reason-pages): BR-CL-19 (allowance reason, UNCL 5189), BR-CL-20 (charge reason, UNCL 7161)
   and BR-CO-20 (line period with no date) gained free rule pages in EN/DE/FR/NL
