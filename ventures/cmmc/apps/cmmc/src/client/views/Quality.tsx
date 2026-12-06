@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import type { Evidence, Member, OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { FirstArticlesCard } from "./FirstArticles";
 
 const TONE: Record<QualityStatus, string> = {
   not_assessed: "bg-stone-100 text-stone-700",
@@ -226,6 +227,7 @@ export function QualityView({
           </Card>
         )}
       </div>
+      <FirstArticlesCard orgId={orgId} info={info} onUpgrade={onUpgrade} />
     </div>
   );
 }
