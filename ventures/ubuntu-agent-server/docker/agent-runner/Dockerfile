@@ -19,8 +19,15 @@
 # deleted once the CLIs are installed, so neither the stale Debian
 # packages nor npm's own vulnerable deps are in the image that runs.
 # Rebuild (make provision, which passes --pull) to pick up new fixes.
+#
+# The -slim variant, not the full node:22-bookworm: the full one is built on
+# buildpack-deps, which carries hundreds of -dev and media libraries
+# (libtiff, libheif, librsvg, the kernel headers, ...) that nothing here
+# uses, and each new CVE in one of them was another security alert
+# (#1890-#1892, #2019-#2024). The few everyday tools the agents may reach
+# for that slim lacks are installed explicitly below.
 
-FROM node:22-bookworm
+FROM node:22-bookworm-slim
 
 ARG AGENT_UID=1000
 ARG AGENT_GID=1000
@@ -29,6 +36,7 @@ RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
       git curl ca-certificates gnupg python3 \
+      openssh-client procps less unzip make \
     && rm -rf /var/lib/apt/lists/*
 
 # The base image's `node` user usually holds uid 1000, the same uid the

@@ -499,6 +499,11 @@ def test_sandbox_image_does_not_run_as_root():
     uses = [i for i, ln in enumerate(code) if ln.startswith(("RUN npm ", "&& npm ")) or " npm install" in ln]
     assert uses and max(uses) < rm[0], "npm is used after it is removed, or never used"
     assert any("/usr/local/bin/npx" in ln for ln in code[rm[0]:rm[0] + 3])
+    # The slim base: the full node:22-bookworm ships buildpack-deps' -dev and
+    # media libraries (libtiff, libheif, librsvg, ...) that the image never
+    # uses, and their CVEs were code-scanning alerts #1890-#1892, #2019-#2024.
+    froms = [ln.split()[1] for ln in code if ln.startswith("FROM ")]
+    assert froms and all(f.split("@")[0].endswith("-slim") for f in froms), froms
     # nothing piped from the network into a shell during the build
     assert not any("| bash" in ln or "| sh" in ln for ln in lines if not ln.startswith("#"))
 
