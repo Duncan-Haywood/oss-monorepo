@@ -120,8 +120,10 @@ ${body}
             <li><a href="${href(ctx, "/paperless-parts-alternative")}">Paperless Parts alternative</a></li>
             <li><a href="${href(ctx, "/jobboss-alternative")}">JobBOSS\u00b2 alternative</a></li>
             <li><a href="${href(ctx, "/proshop-alternative")}">ProShop alternative</a></li>
+            <li><a href="${href(ctx, "/fulcrum-alternative")}">Fulcrum alternative</a></li>
             <li><a href="${href(ctx, "/quotedpart-alternative")}">QuotedPart alternative</a></li>
             <li><a href="${href(ctx, "/e2-shop-system-alternative")}">E2 Shop System alternative</a></li>
+            <li><a href="${href(ctx, "/mrpeasy-alternative")}">MRPeasy alternative</a></li>
             <li><a href="${href(ctx, "/machine-shop-hourly-rate")}">Machine shop hourly rate</a></li>
             <li><a href="${href(ctx, "/machine-shop-markup")}">Markup and margin</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-machining")}">How to quote a machining job</a></li>
@@ -133,6 +135,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-plating")}">How to quote plating</a></li>
             <li><a href="${href(ctx, "/how-to-quote-passivation")}">How to quote passivation</a></li>
             <li><a href="${href(ctx, "/how-to-quote-black-oxide")}">How to quote black oxide</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-bead-blasting")}">How to quote bead blasting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-chem-film")}">How to quote chem film</a></li>
             <li><a href="${href(ctx, "/how-to-quote-tube-bending")}">How to quote tube bending</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plate-rolling")}">How to quote plate rolling</a></li>

@@ -107,6 +107,14 @@ describe("subDocumentGaps", () => {
     );
     expect(late?.problem).toBe("expired");
     expect(late?.message).toContain("The renewal on file starts 2026-12-11.");
+    // A copy that took effect today and lapses sooner is not a renewal: still expiring.
+    expect(
+      subDocumentGaps(
+        one,
+        [w9, lic("old", "2026-12-20"), lic("short", "2026-12-10", TODAY)],
+        TODAY,
+      )[0],
+    ).toMatchObject({ problem: "expiring", documentId: "old" });
   });
 
   it("licenses in two states are checked apart; one with no expiry never lapses", () => {
