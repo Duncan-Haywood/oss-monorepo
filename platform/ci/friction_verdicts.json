@@ -615,6 +615,14 @@
    "by": "ROADMAP.md 'Known gaps (quality audit 2026-11-19)': 'Closed: two-face outlet cable holes'",
    "at": "2026-12-05T01:09:38Z",
    "note": "the gap list already marks it closed (electrical.test.mjs, 2026-11-28)"
+  },
+  {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "(?:claim was taken 0 min later|single 'Finish first' pointer)|\\-\\-bets\\ 'Finish\\ first'\\ points\\ at\\ a\\ stalled\\ PR,\\ but\\ the\\ slug\\ claim\\ for\\ that\\ work\\ s",
+   "verdict": "fixed",
+   "by": "finish-first-rotate: Finish first head rotated per session tag",
+   "at": "2026-12-05T05:57:53Z",
+   "note": ""
   }
  ]
 }

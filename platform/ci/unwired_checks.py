@@ -13,9 +13,8 @@ covered from the PR that adds it.
     python3 platform/ci/unwired_checks.py          # run them, exit 1 if any fails
     python3 platform/ci/unwired_checks.py --list   # just name them
 
-Checks that need a built site (main_health.NEEDS_SITE) or read the live site's
-state (LIVE_STATE) are left out. A check wired into a workflow later drops out
-of this set by itself.
+Checks that need a built site (main_health.NEEDS_SITE) are left out. A check
+wired into a workflow later drops out of this set by itself.
 
 It also runs every `platform/ci/test_*.py` suite that no pull-request
 workflow names. On 2026-11-13, 71 of 121 suites were named by no workflow and
@@ -81,17 +80,16 @@ def workflow_text(workflows=WORKFLOWS):
                      for p in sorted(workflows.glob("*.y*ml")))
 
 
-# Checks of the live production state, which no pull request can change: run on
-# every PR touching platform/, check_site_fresh.py turned each one red for the
-# three days (2026-12-02 to 05) an expired Cloudflare token stopped the deploy,
-# whatever the PR held. main_health.py still runs them; that is where an outage
-# shows, and it reaches the owner through the decision queue, not a PR's CI.
+# Checks that report the state of production, not of the diff, so a pull request
+# can neither cause nor fix what they find. check_site_fresh.py reads the live
+# site's version.json: from 2026-12-02 an expired Cloudflare token stopped every
+# deploy, the site went stale, and this check turned `changed-ventures` red on
+# every ventures PR, the deploy fixes among them. main_health.py still runs them.
 LIVE_STATE = {"check_site_fresh.py"}
 
 
 def unwired(here=HERE, workflows=WORKFLOWS):
-    """The check_*.py scripts under `here` that no workflow file names, less the
-    ones that need a built site or read the live site."""
+    """The check_*.py scripts under `here` that no workflow file names."""
     text = workflow_text(workflows)
     return [p for p in sorted(here.glob("check_*.py"))
             if p.name not in main_health.NEEDS_SITE and p.name not in LIVE_STATE
