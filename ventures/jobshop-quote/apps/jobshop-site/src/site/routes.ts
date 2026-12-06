@@ -363,6 +363,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-saw-cutting",
+      label: "How to quote saw cutting",
+      title: `How to quote saw cutting: time a cut, price a blank · ${SITE_NAME}`,
+      description:
+        "Quote bar sawn to length: cut time from the section area, index and bar load, kerf and facing on every piece, and why a flat price per cut loses on large bar.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-gear-hobbing",
       label: "How to quote gear hobbing",
       title: `How to quote gear hobbing: cycle time and stacking · ${SITE_NAME}`,
