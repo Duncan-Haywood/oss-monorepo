@@ -75,11 +75,18 @@ yet.
 
 ## What is left
 
-- Seven days on (2026-12-12 or later): `retire` the Workers that serve
-  nothing (`monorepo-projects-site`, the shard Worker; `retire.json`), with a
-  new Cloudflare token.
-- The Cloudflare deploy in `priv-portfolio-pages.yml` still runs; remove it
-  at retire.
+- Done early, on 2026-12-06 at the owner's ask ("lets move everything we can
+  over tonight"), instead of after the seven-day cool-off: the shard Worker
+  is deleted, `monorepo-projects-site` is now only a 301 from its workers.dev
+  address to marisstella.app (`platform/pages/cloudflare/redirect.mjs`), and
+  `priv-portfolio-pages.yml` no longer deploys to Cloudflare (IndexNow moved
+  to `indexnow-manifest` and `announce-indexnow` around `deploy-aws`). Rolling
+  the site back to Workers now means redeploying the old router from git
+  history, not a DNS flip.
+- Staying on Cloudflare on purpose: DNS and the domain (Cloudflare is the
+  registrar, which requires its DNS), Email Routing and `marisstella-mail`,
+  and `monorepo-projects-edge` (the feedback and page-view API the site calls
+  at its workers.dev address; it has a D1 database, so it moves like a paid app).
 - `stacks/site` and `stacks/dns` are not in CI's apply list and keep their
   state in the shared-infra bucket; moving them under `priv-aws-apply.yml`
   needs `stacks/github-oidc` applied (the site apply roles).

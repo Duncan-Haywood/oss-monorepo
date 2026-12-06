@@ -1,3 +1,7 @@
+// RETIRED 2026-12-06: no Worker runs this file any more (the site is on AWS
+// CloudFront; see README.md). It stays because build.test.mjs (APP_DIRS) and
+// page-weight.mjs (SHARD_DIRS) still read its constants, and as the record of
+// the routing that viewer-request.js (platform/aws/modules/static-site) replaced.
 // The site Worker. Cloudflare's free plan deploys at most 20,000 static files
 // per Worker and the site is past that, so it is split in two: this Worker
 // serves most of it from its own assets, and the directories below live in
