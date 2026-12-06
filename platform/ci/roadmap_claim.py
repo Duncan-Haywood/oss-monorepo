@@ -1745,7 +1745,7 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
 
 
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None) -> int:
+                          claimed: set[int] | None = None, tag: str | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1754,6 +1754,10 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     record named it ("9+ finished bet front-door PRs sit green but conflicted for 13+ hours.
     Nothing in the routing surfaces those stalled PRs before new work"). A PR that is written
     and verified is the cheapest revenue work there is: it needs a main merge, not a session.
+
+    The oldest few are rotated by this session's tag (`spread`): on 2026-12-02 two records
+    reported "Finish first" naming #21200 to every run, and the reland-21200 claim went to
+    another run 0 min after one of them read it. The rest stay oldest first.
     """
     live = rows is None
     if live:
@@ -1764,7 +1768,7 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     if claimed is None:
         claimed = reland_claims(repo, now) if stalled and live else set()
     taken = [r for r in stalled if r["number"] in claimed]
-    stalled = [r for r in stalled if r["number"] not in claimed]
+    stalled = spread([r for r in stalled if r["number"] not in claimed], tag)
     if taken:
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
@@ -1900,8 +1904,13 @@ def read_claims(home: str, app: str) -> tuple[dict[str, tuple[int, str]], dict[s
 
 def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
                       open_rows: list[dict] | None | bool = True, claims=read_claims,
-                      tag: str | None = None, now: float | None = None) -> list[int]:
+                      tag: str | None = None, now: float | None = None,
+                      owner_cause=None) -> list[int]:
     """Lead with any bet whose production deploy on main is red; returns their ranks.
+
+    A red whose newest failure is an owner-only cause (`deploy_health.owner_cause`, e.g. the
+    Cloudflare token rejected) is printed as an owner step with no claim slug: on 2026-12-05
+    three runs in 25 minutes claimed one such red, read the log and released it.
 
     payapps-deploy failed on every push for 58 merges (~21 h, 2026-11-27/28) while about 50
     runs built features into it, each sent there by this listing (run record
@@ -1918,6 +1927,7 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
         try:
             import deploy_health
             red = deploy_health.red_ventures()
+            owner_cause = owner_cause or deploy_health.owner_cause
         except Exception:
             return []
     ranks = []
@@ -1933,6 +1943,13 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
             line = (f"DEPLOY RED: bet #{rank} {app}: {wf} failed {n} run(s) in a row on main since {since}. "
                     f"Nothing merged since then is live, so fixing it comes before any item below")
             held = []
+            cause = owner_cause(wf) if owner_cause else None
+            if cause:
+                print(line + f". Its newest failure says \"{cause}\": only the owner can fix that "
+                      "(a new repository Cloudflare token, `portfolio/ledger/asks.yaml` "
+                      "paid-app-deploy-settings), so do not claim or re-read it; go on below "
+                      "(`deploy_health.py`).")
+                continue
             if not fixes and claims is not None:
                 info, merged = claims(app_home(app, repo)[0], app)
                 held = deploy_fix_claims(since, info, merged, tag)
@@ -2025,7 +2042,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         if closed:
             print(closed)
         print_red_deploys(bets, repo, tag=tag)
-        print_stalled_bet_prs(PUBLIC_ROOT, now)
+        print_stalled_bet_prs(PUBLIC_ROOT, now, tag=tag)
     start = None
     launch_start = None
     landed: set[str] | None = None
