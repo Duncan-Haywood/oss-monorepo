@@ -274,7 +274,10 @@ export function readLine(line: string, fallback: "in" | "mm"): Found[] {
   for (const m of line.matchAll(unequal)) {
     const at = m.index ?? 0;
     const [, rn, s1, r1, s2, r2] = m;
-    if (!rn || !r1 || !r2 || s1 === s2) continue;
+    if (!rn || !r1 || !r2) continue;
+    // Both deviations on one side of nominal (Ø20 +0.021/+0.000, an H7 bore) only when both are
+    // written with a decimal point, so a date ("2024-12-02") is not read as one.
+    if (s1 === s2 && !(/[.,]/.test(r1) && /[.,]/.test(r2))) continue;
     const n = toNum(rn);
     const a = toNum(r1) * (s1 === "-" ? -1 : 1);
     const b = toNum(r2) * (s2 === "-" ? -1 : 1);
@@ -288,6 +291,35 @@ export function readLine(line: string, fallback: "in" | "mm"): Found[] {
         lower: round(n + Math.min(a, b), places),
         upper: round(n + Math.max(a, b), places),
         unit: angle ? "°" : unit,
+        record: "value",
+      },
+      true,
+    );
+  }
+  // One deviation written as a bare zero (Ø20 +0.05/0, Ø20 0/-0.05), common on metric drawings.
+  const zero = String.raw`(?:0(?:[.,]0+)?|[.,]0+)(?![\d.,])`;
+  const zeroLimit = new RegExp(
+    String.raw`${prefix}(${NUM})${suffix}\s*([+-])\s*(${NUM})${suffix}\s*/\s*${zero}|${prefix}(${NUM})${suffix}\s+${zero}\s*/\s*([+-])\s*(${NUM})${suffix}`,
+    "giu",
+  );
+  for (const m of line.matchAll(zeroLimit)) {
+    const at = m.index ?? 0;
+    const rn = m[1] ?? m[4];
+    const sign = m[2] ?? m[5];
+    const rd = m[3] ?? m[6];
+    if (!rn || !rd) continue;
+    const n = toNum(rn);
+    const d = toNum(rd) * (sign === "-" ? -1 : 1);
+    if (!(d !== 0) || !Number.isFinite(n)) continue;
+    const places = Math.max(decimals(rn), decimals(rd));
+    add(
+      {
+        at,
+        end: at + m[0].length,
+        kind: "dimension",
+        lower: round(n + Math.min(0, d), places),
+        upper: round(n + Math.max(0, d), places),
+        unit: /°/.test(m[0]) ? "°" : unit,
         record: "value",
       },
       true,

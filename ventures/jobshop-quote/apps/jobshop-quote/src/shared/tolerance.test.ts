@@ -34,6 +34,26 @@ describe("readTolerances", () => {
     expect(zones("+0.1/-0.05 mm")).toEqual([["unequal", 0.0059055]]);
   });
 
+  it("reads limits on one side of nominal as their difference (redteam 2026-12-02)", () => {
+    // An H7 bore written as deviations: 0.021 mm zone, a tight tolerance that was not read at all.
+    expect(zones("Ø20 +0.021/+0.000 mm")).toEqual([["unequal", 0.0008268]]);
+    expect(zones("-0.02/-0.05 mm")).toEqual([["unequal", 0.0011811]]);
+    expect(zones("10 mm +0.1/+0.05")).toEqual([["unequal", 0.0019685]]);
+    // A date or a glued part number is not a pair of same-side limits.
+    expect(zones("rev 2024-12-02")).toEqual([]);
+    expect(zones("PN 4-12-02")).toEqual([]);
+  });
+
+  it("reads a bare zero limit as unilateral (redteam 2026-12-02)", () => {
+    expect(zones("Ø20 mm +0.05/0")).toEqual([["unequal", 0.0019685]]);
+    expect(zones("Ø20 mm 0/-0.05")).toEqual([["unequal", 0.0019685]]);
+    expect(zones("Ø.500 +.002/0")).toEqual([["unequal", 0.002]]);
+    // Not read again as a bilateral or a limit pair.
+    expect(readTolerances("Ø20 mm +0.05/0").reads).toHaveLength(1);
+    // A zero glued to a digit is not a bare zero ("10/-0.05").
+    expect(zones("10/-0.05 mm")).toEqual([]);
+  });
+
   it("reads millimetres and microns, with a comma decimal", () => {
     expect(zones("±0,02 mm")).toEqual([["bilateral", 0.0015748]]);
     expect(zones("±0.1mm")).toEqual([["bilateral", 0.007874]]);
@@ -289,6 +309,12 @@ describe("ISO 2768 at the part's measured sizes", () => {
     // A size outside the table (0.3 mm) is skipped; none in the table gives null.
     expect(iso2768AtPartSizes("m", [{ label: "x", mm: 0.3 }])).toBeNull();
     expect(iso2768AtPartSizes("v", [{ label: "x", mm: 2 }])).toBeNull();
+    // A full tie (same ± at the same size) keeps the size listed first.
+    const tie = iso2768AtPartSizes("m", [
+      { label: "first", mm: 10 },
+      { label: "second", mm: 10 },
+    ]);
+    expect(tie?.tightest.label).toBe("first");
   });
 
   it("reads a class with no size at the part's tightest size instead of assuming 6-30 mm", () => {
