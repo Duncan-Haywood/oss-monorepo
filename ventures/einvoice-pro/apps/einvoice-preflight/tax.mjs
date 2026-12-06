@@ -151,6 +151,36 @@ export function inspectOutOfScopeMix(invoice) {
   )];
 }
 
+// INV-077 (2026-12-06, re-landed from PR #21219): an invoice whose rows are all not subject to
+// VAT (category O) names the seller's or buyer's VAT number (BT-31, BT-48). EN 16931 BR-O-02
+// forbids both there; the official rules reject the file. Typical case: disbursements (débours,
+// a durchlaufender Posten) moved to an invoice of their own as O, which the seller's software still
+// stamps with its VAT number. debours-bench.mjs measured it: the official rules rejected it
+// (BR-O-02) and the built-in checks said nothing. O beside other categories is INV-084's.
+export function inspectOutOfScopeVatIds(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const categories = new Set();
+  for (const field of ["lines", "tax_breakdown", "allowances", "charges"]) {
+    if (!Array.isArray(invoice[field])) continue;
+    for (const row of invoice[field]) {
+      if (row && typeof row === "object" && !Array.isArray(row)) {
+        const c = normalizeTaxCategory(row.tax_category);
+        if (c) categories.add(c);
+      }
+    }
+  }
+  if (!categories.has("O") || categories.size !== 1) return [];
+  const party = (key) => invoice[key] && typeof invoice[key] === "object" && typeof invoice[key].vat_id === "string" && invoice[key].vat_id.trim();
+  const named = [["supplier", "seller"], ["customer", "buyer"]].filter(([key]) => party(key));
+  if (!named.length) return [];
+  return [finding(
+    "INV-077",
+    `An invoice not subject to VAT (category O) names the ${named.map(([, who]) => who).join(" and ")}'s VAT number (BT-31, BT-48). EN 16931 forbids both on such an invoice (BR-O-02); the official rules reject the file.`,
+    "Leave the VAT numbers off the O-only invoice and identify the parties by their registration number (in France the SIREN, BT-30 / BT-47), or code the amounts in the category that applies to them.",
+    `/${named[0][0]}/vat_id`,
+  )];
+}
+
 // INV-070 (2026-11-30): a reverse-charge mention under another VAT category. A reason that says
 // "Autoliquidation", "Reverse charge", "§ 13b UStG" or the code VATEX-EU-AE, on an invoice with
 // no category AE anywhere, puts the right words on the wrong category: E (exempt), O (outside
