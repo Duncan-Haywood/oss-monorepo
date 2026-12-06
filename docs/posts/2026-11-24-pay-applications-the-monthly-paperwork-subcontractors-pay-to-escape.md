@@ -880,6 +880,13 @@ schedule of values, and where that trade usually loses money.
   stored material, the inspection before each pour kept with the pay app,
   bar fabricated to drawings that later changed priced as extra work, and
   retainage asked for by stage instead of at the end of the building.
+- [Piling and deep foundations](https://marisstella.app/pay-app-guides/deep-foundations-contractor-billing.html)
+  (added 2026-12-06): mobilization of each rig on its own line, test piles
+  before production, piles billed by the foot against the contract quantity
+  with the signed pile records or drilling logs as backup, obstructions and rig
+  standby noticed in writing and logged on T&M tickets, piles and casing as
+  stored material, and retainage asked for when the foundation work is
+  accepted rather than at the end of the building.
 
 ## What exists now, free
 
