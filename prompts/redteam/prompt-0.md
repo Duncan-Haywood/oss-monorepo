@@ -92,7 +92,8 @@ zero, negative, empty, huge, a non-number, a shared link with fields
 missing. Look for a disclaimer that is missing, a number on the page that
 disagrees with the code, or a check in `platform/ci/` that passes on the
 input it exists to reject. Reproduce each one with a command or a failing
-test before you call it a defect. Add it to `redteam.real_defects` in the
+test before you call it a defect (a scratch vitest probe's `console.log` can
+be swallowed: write to `process.stderr`; two runs lost minutes to it). Add it to `redteam.real_defects` in the
 record: `{"file", "issue", "patched": false}`.
 
 ## 3. Blue: triage, guard, patch

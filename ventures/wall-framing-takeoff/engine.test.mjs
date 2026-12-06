@@ -189,6 +189,68 @@ test("the optimiser covers every piece, stays above its bound, and matches the e
   assert.ok(lpExact / total > 0.7, `LP rounding matched exact on ${lpExact}/${total}`);
 });
 
+// exactStock stops a state's scan once the best equals a proven floor (cents, 2026-12-04). This is
+// the plain DP it replaced: every pattern, every state, in dollars, no bitsets, no early stop.
+// Same patterns in the same order, so the answer (cost to the last bit, and each bar) must match.
+function referenceExactStock(items, boards) {
+  const n = items.length;
+  const radix = items.map((it) => it.d + 1);
+  const states = radix.reduce((a, b) => a * b, 1);
+  let pats = [];
+  boards.forEach((bd, k) => {
+    const c = new Array(n).fill(0);
+    const rec = (i, room) => {
+      if (i === n) { if (c.some((v) => v)) pats.push({ board: k, counts: [...c], price: bd.price }); return; }
+      for (let v = 0; v <= items[i].d && v * items[i].w <= room; v++) { c[i] = v; rec(i + 1, room - v * items[i].w); }
+      c[i] = 0;
+    };
+    rec(0, bd.cap);
+  });
+  const cheapest = new Map();
+  for (const p of pats) { const key = p.counts.join(","); const kept = cheapest.get(key); if (!kept || p.price < kept.price - 1e-12) cheapest.set(key, p); }
+  pats = pats.filter((p) => cheapest.get(p.counts.join(",")) === p);
+  const mult = [];
+  for (let i = 0, m = 1; i < n; i++) { mult.push(m); m *= radix[i]; }
+  const digits = (idx) => radix.map((r, i) => Math.floor(idx / mult[i]) % r);
+  const f = new Array(states).fill(Infinity);
+  const how = new Array(states).fill(-1);
+  f[0] = 0;
+  for (let idx = 1; idx < states; idx++) {
+    const d = digits(idx);
+    pats.forEach((p, j) => {
+      if (!p.counts.every((v, i) => v <= d[i])) return;
+      const v = p.price + f[idx - p.counts.reduce((s, x, i) => s + x * mult[i], 0)];
+      if (v < f[idx] - 1e-12) { f[idx] = v; how[idx] = j; }
+    });
+  }
+  const bars = [];
+  for (let idx = states - 1; idx > 0; idx -= pats[how[idx]].counts.reduce((s, x, i) => s + x * mult[i], 0)) {
+    const p = pats[how[idx]];
+    const pieces = p.counts.flatMap((v, i) => Array(v).fill(i));
+    bars.push({ board: p.board, pieces, used: pieces.reduce((s, i) => s + items[i].w, 0) });
+  }
+  return { cost: f[states - 1], bars };
+}
+
+test("exactStock's early stop gives the plain DP's answer, cost bit for bit", () => {
+  const rand = rng(29);
+  const priceSets = [[1], [7.72], [3.98, 5.47, 6.97], [10, 15, 20], [0.1, 0.2, 0.3], [12.35, 12.35], [0, 2.5], [40 / 3, 7]];
+  let checked = 0;
+  for (let n = 0; n < 160; n++) {
+    const prices = priceSets[n % priceSets.length];
+    const boards = prices.map((price, k) => ({ cap: 770 + 384 * k + 32 * Math.floor(rand() * 3), price }));
+    const items = Array.from({ length: 1 + Math.floor(rand() * 4) }, () => ({ w: 2 + 16 * (12 + Math.floor(rand() * 60)), d: 1 + Math.floor(rand() * 4) }));
+    if (items.some((it) => !boards.some((b) => b.cap >= it.w))) continue;
+    const got = exactStock(items, boards, 1e8);
+    const want = referenceExactStock(items, boards);
+    assert.ok(got, `case ${n} ran out of work`);
+    assert.ok(Object.is(got.cost, want.cost), `case ${n}: cost ${got.cost} vs ${want.cost}`);
+    assert.deepEqual(got.bars, want.bars, `case ${n}`);
+    checked++;
+  }
+  assert.ok(checked >= 120, `only ${checked} cases`);
+});
+
 test("a piece longer than every board is an error, not a silent drop", () => {
   assert.throws(() => optimizeStock([{ length: 200, qty: 1 }], [{ length: 192, price: 16 }]), /longer than every board/);
 });
