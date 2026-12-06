@@ -44,6 +44,10 @@
     {
       "what": "shared GitHub REST budget spent twice (opening and checking the PR), then a 429 'too many merges' and a merge conflict",
       "fix": "waited for resets with wait_for.py, merged main in"
+    },
+    {
+      "what": "changed-ventures red after merging main: platform/ci/test_inherited_keys flags two unguarded label lookups in ventures/cmmc/apps/cmmc/src/shared/fod-log.ts, from main",
+      "fix": "guarded both with Object.hasOwn in this PR; test_inherited_keys OK, cmmc 1977 tests pass"
     }
   ],
   "integrity_issues": [],
