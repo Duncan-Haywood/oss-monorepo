@@ -138,7 +138,7 @@ export function summarizeCloseout(items: CloseoutItemFacts[], today: string): Cl
   s.toSend = s.missing + s.overdue;
   const counted = s.total - s.waived;
   if (counted > 0) {
-    s.deliveredPct = Math.floor(((s.sent + s.accepted) / counted) * 100);
+    s.deliveredPct = Math.floor(((s.sent + s.accepted) * 100) / counted);
     s.delivered = s.toSend === 0;
   }
   return s;

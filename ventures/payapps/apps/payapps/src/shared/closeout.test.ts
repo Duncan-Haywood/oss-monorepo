@@ -62,6 +62,13 @@ describe("closeout status", () => {
       delivered: false,
     });
     expect(s.deliveredPct).toBe(66);
+    // 29 of 50 is 58%: (29 / 50) * 100 is 57.99999999999999 in floating point, so a floor of the
+    // ratio times 100 showed 57%.
+    const many = [
+      ...Array.from({ length: 29 }, () => item({ sentOn: TODAY })),
+      ...Array.from({ length: 21 }, () => item()),
+    ];
+    expect(summarizeCloseout(many, TODAY).deliveredPct).toBe(58);
     expect(summarizeCloseout([item({ waivedNote: "n/a" })], TODAY)).toMatchObject({
       deliveredPct: null,
       delivered: false,

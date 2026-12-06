@@ -95,7 +95,7 @@ export function capacityMinutes(p) {
 }
 // Most self-serve washes one tub can do in a day with no full-service dogs.
 export function capacityPerTub(p) {
-  return Math.floor((p.openHours * 60) / (p.washMinutes + p.cleanupMinutes) * 100) / 100;
+  return Math.floor((p.openHours * 60 * 100) / (p.washMinutes + p.cleanupMinutes)) / 100;
 }
 
 export function startupCost(p) {

@@ -142,9 +142,10 @@ export function qualityReadiness(
       sec.notAssessed++;
     }
   }
-  // Floor, so 99.6% never shows as 100 while a clause is still open.
+  // Floor, so 99.6% never shows as 100 while a clause is still open. In whole numbers (half a
+  // point per partial, so 50 per point): (14.5 / 25) * 100 is 57.999... in floating point.
   if (out.applicable - out.notAssessed > 0) {
-    out.percentInPlace = Math.floor(((out.inPlace + out.partial / 2) / out.applicable) * 100);
+    out.percentInPlace = Math.floor(((2 * out.inPlace + out.partial) * 50) / out.applicable);
   }
   out.sections = [...sections.values()].filter((s) => s.total > 0);
   return out;

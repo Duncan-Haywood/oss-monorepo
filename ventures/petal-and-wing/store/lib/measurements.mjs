@@ -435,7 +435,7 @@ export function completeness(profile, items) {
   const missing = list.filter((i) => !(i.id in p.values)).map((i) => i.id);
   const needed = list.length;
   const filled = needed - missing.length;
-  return { needed, filled, missing, pct: needed ? Math.floor((filled / needed) * 100) : 100, complete: missing.length === 0 };
+  return { needed, filled, missing, pct: needed ? Math.floor((filled * 100) / needed) : 100, complete: missing.length === 0 };
 }
 
 /** The measurements an order should carry: the needed ids only, in cm, labelled. */

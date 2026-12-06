@@ -58,6 +58,9 @@ describe("workdays", () => {
     expect(workdaysBetween("2026-11-28", "2026-11-29")).toBe(0);
     expect(workdaysBetween("2026-11-27", "2026-11-30")).toBe(2);
     expect(workdaysBetween("2026-12-04", "2026-11-30")).toBe(0);
+    // A date that does not parse counts no workdays (and does not throw).
+    expect(workdaysBetween("2026-11-30", "2026-12-xx")).toBe(0);
+    expect(workdaysBetween("", "2026-12-04")).toBe(0);
     // 2026: 365 days from Thursday Jan 1, 52 weeks + 1 day (Thursday Dec 31): 261.
     expect(workdaysBetween("2026-01-01", "2026-12-31")).toBe(261);
     // Agrees with walking day by day.
@@ -249,6 +252,12 @@ describe("lookahead and summary", () => {
       percentComplete: 46,
     });
     expect(summarizeSchedule([], "2026-12-01").percentComplete).toBeNull();
+    // One activity at 29% is 29% complete, not 28% (0.29 * 100 is 28.999999999999996).
+    for (const pct of [29, 57, 58]) {
+      expect(
+        summarizeSchedule([act({ number: 1, percentComplete: pct })], "2026-12-01").percentComplete,
+      ).toBe(pct);
+    }
   });
 
   it("labels and numbers", () => {
