@@ -400,7 +400,7 @@ export function checkInvoice(invoice) {
     }
   }
 
-  // INV-079: an amount still due with neither a due date (BT-9) nor payment terms (BT-20).
+  // INV-082: an amount still due with neither a due date (BT-9) nor payment terms (BT-20).
   // EN 16931-1 states this as BR-CO-25, and validation 1.3.8 checked it, but the current CEN
   // artefacts (plain/en16931-*.json) and XRechnung no longer do, so such a file passes every
   // official check (zahlungsbedingungen-bench.mjs, 2026-12-05). Parsed files only; a warning,
@@ -410,7 +410,7 @@ export function checkInvoice(invoice) {
   const hasDueDate = typeof invoice.due_date === "string" && invoice.due_date.trim() !== "";
   if (typeof invoice.source_format === "string" && typeof due === "number" && due > 0
     && !hasDueDate && !termsText && invoice.document_type !== "credit_note" && !CREDIT_CODES.has(String(invoice.document_code || "").trim())) {
-    fail("INV-079", "An amount is due, but the invoice gives neither a payment due date (BT-9) nor payment terms (BT-20).",
+    fail("INV-082", "An amount is due, but the invoice gives neither a payment due date (BT-9) nor payment terms (BT-20).",
       "Add the due date, or payment terms such as \"Zahlbar innerhalb von 30 Tagen ohne Abzug\" (EN 16931 BR-CO-25; the current official rules no longer check it).",
       "/due_date", "warning");
   }
