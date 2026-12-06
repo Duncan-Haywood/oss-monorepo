@@ -13,6 +13,7 @@
 // A BT-111 in another currency needs the seller's exchange rate and is not checked.
 
 import { parseDecimal } from "./numbers.mjs";
+import { isIso4217Code } from "./currencies.mjs";
 
 function cents(value) {
   const parsed = parseDecimal(value);
@@ -51,10 +52,10 @@ export function inspectTaxCurrency(invoice) {
   const findings = [];
   if (typeof invoice.tax_currency === "string") {
     const bt6 = invoice.tax_currency.trim();
-    if (!/^[A-Z]{3}$/.test(bt6)) {
+    if (!/^[A-Z]{3}$/.test(bt6) || !isIso4217Code(bt6)) {
       findings.push({
         rule: "INV-071",
-        message: `The VAT accounting currency (BT-6) "${bt6}" is not a three-letter uppercase ISO 4217 code (EN 16931 BR-CL-05); the official rules reject it.`,
+        message: `The VAT accounting currency (BT-6) "${bt6}" is not an ISO 4217 code in capitals (EN 16931 BR-CL-05); the official rules reject it.`,
         fix: `Write it as the ISO code in capitals, for example EUR${bt6 ? ` (not "${bt6}")` : ""}, and use the same code in the currencyID of the VAT total in that currency (BT-111).`,
         path: "/tax_currency",
       });

@@ -46,6 +46,45 @@ export const TRUTH = [
   { name: "coat closet, back", a: { x: 829.5, y: 394.5 }, b: { x: 860.9, y: 394.5 } },
 ];
 
+/**
+ * The swing doors, hinge to latch on the traced wall line, grid inches, read
+ * from each arc's end points in the PDF and checked on a 150 dpi render
+ * (2026-12-06, door-swing-arc-whole-wall). Doors with no swing arc are not
+ * here: the coat closet's bifold (door 3), the laundry's bifold (4) and the
+ * bedroom closet's bypass pair (7); docs/plan-pdf-adu-sheet.md lists them.
+ * @type {{ name: string, a: Pt, b: Pt }[]}
+ */
+export const DOORS = [
+  { name: "door 1, entry", a: { x: 868.6, y: 438.3 }, b: { x: 904.5, y: 438.3 } },
+  { name: "door 2, water-heater closet (drawn 45 degrees open)", a: { x: 1087.5, y: 184.4 }, b: { x: 1087.5, y: 214.4 } },
+  { name: "door 5, bath", a: { x: 986.7, y: 246.4 }, b: { x: 986.7, y: 282.4 } },
+  { name: "door 6, bedroom", a: { x: 986.7, y: 323.3 }, b: { x: 986.7, y: 359.3 } },
+];
+
+/**
+ * Matches found openings to traced doors: an opening is a hit when both its
+ * ends are within `tol` inches of a traced door's ends (either way round).
+ * @param {{ a: Pt, b: Pt }[]} walls found walls
+ * @param {{ wall: number, offset: number, width: number }[]} openings
+ * @param {{ name: string, a: Pt, b: Pt }[]} doors
+ * @param {number} [tol]
+ */
+export function scoreDoors(walls, openings, doors, tol = 3) {
+  const hit = doors.map(() => false);
+  let wrong = 0;
+  for (const o of openings) {
+    const w = walls[o.wall];
+    if (!w) { wrong++; continue; }
+    const L = len(w);
+    const at = (/** @type {number} */ t) => ({ x: w.a.x + (w.b.x - w.a.x) * t / L, y: w.a.y + (w.b.y - w.a.y) * t / L });
+    const p = at(o.offset), q = at(o.offset + o.width);
+    const d = (/** @type {Pt} */ u, /** @type {Pt} */ v) => Math.hypot(u.x - v.x, u.y - v.y);
+    const k = doors.findIndex((t) => (d(p, t.a) <= tol && d(q, t.b) <= tol) || (d(p, t.b) <= tol && d(q, t.a) <= tol));
+    if (k < 0) wrong++; else hit[k] = true;
+  }
+  return { hit, found: hit.filter(Boolean).length, wrong };
+}
+
 const len = (/** @type {{ a: Pt, b: Pt }} */ s) => Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
 
 /**
@@ -111,7 +150,7 @@ export async function measure(bytes) {
   if ("error" in f) return { error: f.error };
   const kinds = { door: 0, window: 0, cased: 0 };
   for (const o of f.openings) kinds[o.cased ? "cased" : o.kind]++;
-  return { scale: u.scale, walls: f.walls, found: f.walls.length, ...kinds, score: score(f.walls, TRUTH) };
+  return { scale: u.scale, walls: f.walls, found: f.walls.length, ...kinds, score: score(f.walls, TRUTH), doors: scoreDoors(f.walls, f.openings, DOORS) };
 }
 
 async function main() {
@@ -133,6 +172,8 @@ async function main() {
   console.log(`${m.found} walls, ${ft(s.foundLen)} ft of centre line against ${TRUTH.length} traced walls, ${ft(s.truthLen)} ft`);
   console.log(`recall ${(100 * s.recall).toFixed(1)}% (${ft(s.covered)} ft covered); ${ft(s.doubled)} ft doubled (a second copy of a found wall); ${ft(s.falseLen)} ft on no wall`);
   console.log(`openings joined: ${m.door} doors, ${m.window} windows, ${m.cased} cased`);
+  console.log(`swing doors placed: ${m.doors.found} of ${DOORS.length}; ${m.doors.wrong} opening(s) on no traced door`);
+  DOORS.forEach((d, k) => console.log(`  ${d.name}: ${m.doors.hit[k] ? "placed" : "missed"}`));
   TRUTH.forEach((t, k) => console.log(`  ${t.name}: ${(100 * s.walls[k].covered).toFixed(0)}% covered, ${s.walls[k].copies} piece(s)`));
   if (process.argv.includes("--json")) console.log(JSON.stringify(m.walls));
 }
