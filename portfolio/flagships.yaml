@@ -772,8 +772,8 @@ flagships:
       unexplained areas (eval/curved-and-faces-2026-11-22.md, The 14 left); figures
       in doubt (node eval/in-doubt.mjs): 0 areas left 2026-11-24 (copings'
       undersides, eval/signed-faces-2026-11-24.md); 1 volume, ARK_NUS #1167770,
-      needs a second Revit join case; revisions: EngiWorld's Archicad gui and
-      cross-software pairs (eval/engiworld-archicad-diff-2026-11-23.md, Left).
+      needs a second Revit join case; revisions: EngiWorld's
+      revit--archicad--abaqus folder (eval/engiworld-gui-cross-2026-11-24.md, Left).
     hosts: [https://github.com]
     next: >-
       History and every measurement: README and eval/; search guides 2026-11-22. its

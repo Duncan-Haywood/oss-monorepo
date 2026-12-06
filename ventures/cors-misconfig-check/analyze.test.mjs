@@ -25,7 +25,7 @@ function healthySet() {
     probe('reflect', 'https://cors-probe-abc123.invalid'),
     probe('null-origin', 'null'),
     probe('prefix-match', 'https://api.example.com.attacker-controlled.invalid'),
-    probe('suffix-match', 'https://evil-api.example.com'),
+    probe('suffix-match', 'https://evilexample.com'),
     probe('same-origin', 'https://api.example.com'),
   ];
 }
