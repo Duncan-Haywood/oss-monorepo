@@ -49,6 +49,15 @@ import {
   EXAMPLE as CAST_EXAMPLE,
   priceCastingsExample,
 } from "./castings-example";
+import {
+  EXAMPLE as CF_EXAMPLE,
+  type CfBreak,
+  type CfLoadCheck,
+  type CfVariantResult,
+  lineCentsPerPart as cfLineCentsPerPart,
+  largestQuantityInLoads as largestQuantityInCfLoads,
+  priceChemFilmExample,
+} from "./chem-film-example";
 import { appLink, CMMC_SITE_URL, CONTACT_EMAIL, type Launch, PUBLISHER, SITE_NAME } from "./config";
 import { EXAMPLE as CYCLE_EXAMPLE, cycleTimeExample, DEEP_HOLE_RATIO } from "./cycle-time-example";
 import {
@@ -220,6 +229,12 @@ import {
   EXAMPLE as ROUTER_EXAMPLE,
 } from "./router-example";
 import { compareRush, type LineBreak, RUSH, rushLine } from "./rush-example";
+import {
+  flatCoversUpTo,
+  priceSawCuttingExample,
+  EXAMPLE as SAW_EXAMPLE,
+  type SawBreak as SawBreakRow,
+} from "./saw-cutting-example";
 import { flatBlank, priceSheetExample, EXAMPLE as SHEET_EXAMPLE } from "./sheet-metal-example";
 import {
   EMPLOYER_FICA,
@@ -235,6 +250,14 @@ import {
   EXAMPLE as SINKER_EXAMPLE,
   attendedRateVariant as sinkerAttendedVariant,
 } from "./sinker-edm-example";
+import {
+  EXAMPLE as EDM_HOLE_EXAMPLE,
+  type EdmBreak,
+  type EdmQuote,
+  quoteRoute as edmHoleQuoteRoute,
+  priceSmallHoleEdmExample,
+  sendingOutPaysFrom,
+} from "./small-hole-edm-example";
 import {
   priceStampingExample,
   EXAMPLE as STAMP_EXAMPLE,
@@ -2776,6 +2799,195 @@ ${ctaBand(ctx, "Quote your next machined part this way", ctx.launch.open ? "The 
 }
 
 /**
+ * A guide aimed at the searches shops make about cutting bar to length ("how to quote saw cutting",
+ * "saw cutting price per cut", "bandsaw cutting time", "cut to length charge"). Method plus one made-up
+ * job: 1018 round bar sawn into spacer blanks, the cut time from the cross-section area and a cutting
+ * rate, the index per cut and a share of each bar's load, the kerf and facing on every piece, priced in
+ * ./saw-cutting-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-saw-cutting-example.test.ts), then the same saw at other
+ * diameters set against a flat price per cut. No industry figures.
+ */
+export function sawCuttingGuidePage(ctx: RenderContext): Html {
+  const e = SAW_EXAMPLE;
+  const r = priceSawCuttingExample(e);
+  const covers = flatCoversUpTo(e);
+  const [small, mid, large] = r.breaks;
+  const big = r.diameters[r.diameters.length - 1];
+  if (!small || !mid || !large || !big || covers === null)
+    throw new Error(
+      "the saw cutting guide example quotes three quantities and the flat charge covers a row",
+    );
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const s = e.saw;
+  const t = r.time;
+  const perPieceRunCents = Math.round((t.minutes / 60) * s.hourlyRateCents);
+  const setupCents = Math.round((s.setupMinutes / 60) * s.hourlyRateCents);
+  const lostOnBig = -big.flatMinusCostCents;
+  const lines: [string, (b: SawBreakRow) => string][] = [
+    ["Material (bar by the foot)", (b) => usdCents(b.materialCents)],
+    ["Setup", (b) => usdCents(b.setupCents)],
+    ["Saw time", (b) => usdCents(b.runCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Line minimum adjustment", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote saw cutting</h1>
+    <p class="lead">Almost every turned part, and many milled ones, starts as a piece sawn off a bar, and
+    some shops sell cut-to-length blanks on their own. The saw time is often a guess and the price a flat
+    charge per cut. Here is how to time a cut from the bar's cross-section, a worked example at
+    ${small.quantity}, ${mid.quantity.toLocaleString("en-US")} and ${large.quantity.toLocaleString("en-US")}
+    pieces, and what a flat price per cut does to large bar.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the order for the length and its tolerance.</strong> A sawn length is good to a
+      tolerance your saw holds; a tighter one, a square or a finish on the ends means facing after the
+      saw, and the facing stock goes on every piece's length. Note the material and its condition: hard,
+      tough or work-hardening alloys cut slower and wear blades faster.</li>
+      <li><strong>Add the cut allowance to each piece.</strong> Piece length + the saw's kerf + any facing
+      stock is what each piece takes off the bar. Pieces a bar = (bar length − the end the vise cannot
+      hold) ÷ that length, rounded down.</li>
+      <li><strong>Time each cut from the cross-section.</strong> A bandsaw's cutting rate is usually
+      measured in square inches of section a minute, so a cut's minutes = section area ÷ your rate. A round
+      bar's area is π × (diameter ÷ 2)²; a tube is the ring of metal, not the circle; a beam or angle is its
+      section area from the mill's table. Time your own saw on your own materials: the rate depends on the
+      blade, the material, the feed and the saw.</li>
+      <li><strong>Add the handling.</strong> Each cut: index the bar to the stop, clamp, take the piece
+      off. Each bar: load it and square its end, shared over the pieces it yields. Once per job: set the
+      stop, cut and measure the first piece.</li>
+      <li><strong>Price the material by the foot with the allowance on.</strong> The cut allowance on every
+      piece, a scrap share for bar ends, and your supplier's minimum, or the whole bars the job uses if the
+      offcut is not worth keeping.</li>
+      <li><strong>Price every quantity, with a line minimum.</strong> A short order pays for the setup and
+      the paperwork whatever its saw time; a long one is mostly material and minutes a piece.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>${e.quantities.map((q) => q.toLocaleString("en-US")).join(", ")} ${e.partName}s, ${e.blankLengthIn} in
+    long, sawn from ${e.materialName}, ${e.barDiameterIn} in across, on a
+    ${s.name.toLowerCase()}. <strong>Every number here is made up to show the arithmetic</strong>; they
+    are not typical cutting rates, times, prices or shop rates for any saw, material or region. Use your
+    own.</p>
+    <ul>
+      <li><strong>Each piece takes</strong> ${e.blankLengthIn} in + ${e.cutAllowanceIn} in for kerf and
+      facing = ${r.cutLengthIn} in of bar. A ${e.barLengthIn} in bar less a ${e.barRemnantIn} in end the vise
+      cannot hold is ${e.barLengthIn - e.barRemnantIn} in ÷ ${r.cutLengthIn} in = ${t.piecesPerBar} pieces a
+      bar.</li>
+      <li><strong>The material:</strong> ${usdCents(e.pricePerFootCents)} a foot on the length used plus
+      ${pctBps(e.scrapBps)} for bar ends, minimum ${usdCents(e.materialMinimumCents)}.</li>
+      <li><strong>The cut:</strong> π × (${e.barDiameterIn} ÷ 2)² = ${t.areaSqIn.toFixed(3)} sq in ÷
+      ${s.sqInPerMinute} sq in a minute = ${t.cutMinutes.toFixed(3)} min, plus ${s.indexMinutesPerCut} min
+      to index, clamp and take the piece off, plus ${s.barLoadMinutes} min to load and square each bar ÷
+      ${t.piecesPerBar} pieces = ${t.barLoadShareMinutes} min: ${t.minutes.toFixed(2)} min a piece, rounded
+      up, at ${usdCents(s.hourlyRateCents)} an hour, or ${usdCents(perPieceRunCents)} a piece.</li>
+      <li><strong>The setup:</strong> ${s.setupMinutes} min to set the stop and cut and measure the first
+      piece, ${usdCents(setupCents)} once per quantity break.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material, none on labor (the shop rate
+      is taken to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} pieces</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The short order is the line minimum.</strong> ${small.quantity} pieces cost
+      ${usdCents(small.costCents)} with the material at its ${usdCents(e.materialMinimumCents)} minimum, and
+      the ${usdCents(e.minimumLineCents)} line minimum adds ${usdCents(small.minimumAdjustmentCents)}:
+      ${usdCents(small.unitPriceCents)} each.</li>
+      <li><strong>The long order is material and minutes.</strong> At
+      ${large.quantity.toLocaleString("en-US")} pieces the material is ${usdCents(large.materialCents)} and
+      the saw ${usdCents(large.runCents)} of a ${usdCents(large.totalCents)} line; the setup is
+      ${usdCents(large.setupCents)}. ${usdCents(mid.unitPriceCents)} each at
+      ${mid.quantity.toLocaleString("en-US")}, ${usdCents(large.unitPriceCents)} at
+      ${large.quantity.toLocaleString("en-US")}.</li>
+      <li><strong>The kerf is material you buy.</strong> ${e.cutAllowanceIn} in on a ${e.blankLengthIn} in
+      piece is ${((e.cutAllowanceIn / e.blankLengthIn) * 100).toFixed(1)}% more bar than the pieces
+      themselves; leave it off and every piece's material is short-charged by that much.</li>
+    </ul>
+
+    <h2>The same saw on other bar, against a flat price per cut</h2>
+    <p>A flat charge per cut is easy to quote and to explain. But the cut time follows the section area,
+    which grows with the square of the diameter. The table times one cut (the cut and the index, without
+    the share of the bar's load, which depends on the piece length) on the same saw, at the same made-up
+    rate, against a made-up flat ${usdCents(e.flatPerCutCents)} a cut. Real cutting rates change with the
+    section too; time your own.</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Minutes a cut rounded up to the hundredth; cost a cut at ${usdCents(s.hourlyRateCents)} an hour, rounded to the cent.</caption>
+        <thead><tr><th scope="col">Round bar</th><th scope="col">Section</th><th scope="col">Minutes a cut</th><th scope="col">Cost a cut</th><th scope="col">Flat ${usdCents(e.flatPerCutCents)} less cost</th></tr></thead>
+        <tbody>
+          ${r.diameters.map(
+            (d) =>
+              html`<tr><th scope="row">${d.diameterIn} in</th><td>${d.areaSqIn.toFixed(2)} sq in</td><td>${d.minutesPerCut.toFixed(2)}</td><td>${usdCents(d.costPerCutCents)}</td><td>${d.flatMinusCostCents >= 0 ? usdCents(d.flatMinusCostCents) : `−${usdCents(-d.flatMinusCostCents)}`}</td></tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>Here the flat charge covers the saw up to ${covers} in bar and loses money above it: on
+    ${big.diameterIn} in bar each cut takes ${big.minutesPerCut.toFixed(2)} min and costs
+    ${usdCents(big.costPerCutCents)}, ${usdCents(lostOnBig)} more than the flat charge, on every cut. On
+    small bar the same list overcharges, which is where a competitor who times the cut wins the work.
+    If you publish a cut charge, make it a table by size and material, not one number.</p>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One price per cut for every size.</strong> The minutes follow the section area.</li>
+      <li><strong>Leaving the kerf and facing off the length.</strong> Every piece takes more bar than its
+      finished length.</li>
+      <li><strong>Forgetting the bar end.</strong> The last few inches of every bar are too short to clamp;
+      on short orders from long bars, decide whether the offcut is stock or scrap, and charge for it if it
+      is scrap.</li>
+      <li><strong>Pricing tube and structural shapes as solid.</strong> A tube cuts much faster than a bar
+      of the same diameter; a heavy beam much slower than its depth suggests.</li>
+      <li><strong>Leaving out the blade.</strong> A blade is a consumable; on hard or abrasive materials it
+      belongs in the rate or as a charge per job.</li>
+      <li><strong>Ignoring bundle cutting.</strong> Strapping several bars and cutting them together shares
+      each cut's index and handling over the bundle; on a long run of small bar it can change the time a
+      piece. Time a bundle on your saw before you quote it.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not time saw cuts: you work out the minutes above and type them in. Each quote
+    line then carries the bar from your rate card by the foot, with its cut allowance added to every
+    piece, a scrap share or the whole bars charged, and your supplier's minimum, one operation on the saw
+    at its rate with the setup charged once per quantity break, and your markups and line minimum. Every
+    quantity break then follows, every figure showing the rate it came from, and a line missing a time or
+    a material is blocked rather than priced as if it were free. The table above is priced to the cent
+    the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Buying the bar: <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material
+    cost</a> (by the foot, by the whole bar, by weight); the part after the saw:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a> and
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; your saw's hourly rate: <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to
+    work out a machine shop hourly rate</a>; the smallest order worth taking:
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charge</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the cutting rates, times, prices and rates in it are made up.
+    Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next sawn blank this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches shops with their own powder line make ("how to quote powder coating",
  * "powder coating price per square foot", "how much powder do I need", "powder coating cost
  * calculator"). Method plus one made-up steel guard panel: the coated area from its size, the powder
@@ -3409,7 +3621,9 @@ export function anodizingGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
     <p>For anodizing sent out to a vendor with a lot minimum rather than done in house, see
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
-    processing</a>; for the parts before they are anodized,
+    processing</a>; for chem film (chromate conversion) on aluminum, racked on the same kind of line
+    with no current, <a class="link" href="${href(ctx, "/how-to-quote-chem-film")}">how to quote chem
+    film</a>; for the parts before they are anodized,
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
     job</a> and <a class="link" href="${href(ctx, "/how-to-quote-deburring")}">how to quote
     deburring</a>; for small parts plated in a barrel and priced per hundred,
@@ -4197,6 +4411,274 @@ export function blackOxideGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next black oxide job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches chem film shops and machine shops with their own line make ("how to
+ * quote chem film", "chem film price per part", "alodine cost", "chromate conversion coating price per
+ * rack"). Method plus one made-up job of machined 6061 aluminum plates: the area, parts per rack and per
+ * load by count (no current, so no rectifier limit), racking by hand, each part's share of a load
+ * through the line, the bath check and first-piece check as setups, chemistry per part, the certificate
+ * per lot, priced in ./chem-film-example with a longer and a shorter dip to the cent the app's costing
+ * engine gives (apps/jobshop-quote/test/unit/site-chem-film-example.test.ts), then checked against the
+ * whole loads the starts need, the station cost per part, and a flat per-rack price list. No industry
+ * figures, specification values, bath recipes or finishers' prices are quoted.
+ */
+export function chemFilmGuidePage(ctx: RenderContext): Html {
+  const e = CF_EXAMPLE;
+  const r = priceChemFilmExample(e);
+  const [heavy, light] = r.variants;
+  if (!heavy || !light) throw new Error("the chem film guide prices two variants");
+  const [small, mid, large] = heavy.breaks;
+  const [lSmall, lMid, lLarge] = light.breaks;
+  const [ldSmall, ldMid, ldLarge] = heavy.loads;
+  const [rkSmall, rkMid, rkLarge] = heavy.racks;
+  const lrkLarge = light.racks[2];
+  if (
+    !small ||
+    !mid ||
+    !large ||
+    !lSmall ||
+    !lMid ||
+    !lLarge ||
+    !ldSmall ||
+    !ldMid ||
+    !ldLarge ||
+    !rkSmall ||
+    !rkMid ||
+    !rkLarge ||
+    !lrkLarge
+  )
+    throw new Error("the chem film guide example quotes three quantities");
+  const v0 = e.variants[0];
+  const v1 = e.variants[1];
+  if (!v0 || !v1) throw new Error("the chem film guide prices two variants");
+  const n = (q: number) => q.toLocaleString("en-US");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const mills = (m: number) => `$${(m / 1000).toFixed(3)}`;
+  const tenth = (c: number) => `${c.toFixed(1)}¢`;
+  const each = (b: CfBreak) =>
+    b.unitPriceMills != null ? mills(b.unitPriceMills) : usdCents(b.unitPriceCents);
+  const heavyLine = cfLineCentsPerPart(e, heavy);
+  const lightLine = cfLineCentsPerPart(e, light);
+  const handsCents = Math.round((r.rackCentsPerPart + r.finishCentsPerPart) * 10) / 10;
+  const wholeLoads = ldLarge.loads - 1;
+  const fitsLoads = largestQuantityInCfLoads(wholeLoads, r.partsPerLoad, e.falloutBps);
+  const fitsStarts = startsFor(fitsLoads, e.falloutBps);
+  const dipGapCents = large.totalCents - lLarge.totalCents;
+  const dipGapPct = ((dipGapCents / large.totalCents) * 100).toFixed(1);
+  const list = e.rackList;
+  const lines: [string, (b: CfBreak) => string][] = [
+    ["Parts started", (b) => n(b.starts)],
+    ["Setup (bath check, first-piece check)", (b) => usdCents(b.setupCents)],
+    ["Run time (rack, line, unrack)", (b) => usdCents(b.runCents)],
+    ["Chemistry and certificate", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Lot charge (line minimum)", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", each],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (res: CfVariantResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${res.breaks.map((b) => html`<th scope="col">${n(b.quantity)} ${e.partName}s</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${res.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const loadRow = (l: CfLoadCheck) =>
+    html`<tr><th scope="row">${n(l.quantity)}</th><td>${n(l.starts)}</td><td>${l.loads} (last ${l.lastLoadParts})</td><td>${n(l.minutesRun)}</td><td>${n(l.chargedMinutes)}</td><td>${usdCents(l.shortCents)}</td></tr>`;
+  const rackRows = heavy.racks.map((k, i) => {
+    const lt = light.racks[i];
+    const hb = heavy.breaks[i];
+    const lb = light.breaks[i];
+    if (!lt || !hb || !lb) throw new Error("the chem film guide example quotes three quantities");
+    return html`<tr><th scope="row">${n(k.quantity)}</th><td>${k.racks}</td><td>${usdCents(k.listCents)}</td><td>${usdCents(hb.totalCents)}</td><td>${usdCents(lb.totalCents)}</td></tr>`;
+  });
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote chem film</h1>
+    <p class="lead">Chem film (chromate conversion coating, often called by a brand name such as Alodine
+    or Iridite) is a short dip on an aluminum line, so it is tempting to price it from the tank time or
+    from a flat price per rack. The dip is the smallest part of the job. Every part is racked and unracked
+    by hand, every load runs the same clean and deoxidize steps whatever is on it, and the bath check,
+    first-piece check and certificate cost the same for ${n(small.quantity)} parts as for
+    ${n(large.quantity)}. Here is the method, a worked example at ${n(small.quantity)}, ${n(mid.quantity)}
+    and ${n(large.quantity)} aluminum plates with a longer and a shorter dip, and what a flat per-rack list
+    would have charged for the same work.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in seven steps</h2>
+    <ol>
+      <li><strong>Read the purchase order for what changes the price.</strong> The alloy and its
+      condition, the specification it names (for example MIL-DTL-5541) with its type and class, the
+      colour (clear or gold), areas to mask or leave bare, whether rack marks are allowed and where, a
+      certificate of conformance, any test it asks for, and packaging. A missing specification, type or
+      class is a question to the customer, not a guess.</li>
+      <li><strong>Work out a part's area.</strong> Every face the solution touches counts: both faces,
+      the edges, bores and pockets. The area drives the chemistry and the waste treatment.</li>
+      <li><strong>Find the parts per load.</strong> Chem film draws no current, so there is no rectifier
+      limit as there is for anodizing: the load holds the parts per rack × the racks the tanks take
+      together. Count the rack spots for this part, since a bigger or awkward part takes fewer.</li>
+      <li><strong>Time the hands, then the line.</strong> Racking each part to a spot and unracking it
+      after are minutes per part at the bench rate, whatever the tank time. The clean, rinse, deoxidize,
+      rinse, conversion dip, rinses and dry are one cycle for the whole load; the cycle ÷ the parts in a
+      load is each part's share, rounded up to the time you type.</li>
+      <li><strong>Charge the once-per-job work once.</strong> The bath check before the job and the
+      first-piece coverage check are setups; the certificate is written once per lot.</li>
+      <li><strong>Add an allowance for parts that come back.</strong> Patchy, streaky or powdery film is
+      stripped and run again, so plan the parts started, not just the parts shipped.</li>
+      <li><strong>Add a lot charge, quote every quantity and check the loads.</strong> Repeat the sum at
+      each break, count the loads the starts take, and set the result beside your price list before you
+      send it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied machined 6061 aluminum ${e.partName}s, ${e.part.lengthIn} × ${e.part.widthIn} ×
+    ${e.part.thicknessIn} in, chem filmed on every face, quoted two ways: a longer dip for a heavier film
+    and a shorter dip for a lighter one. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical dip times, coating weights, rack sizes, chemistry costs,
+    finishers' prices, rates or allowances for any alloy, specification, class, line, region or trade, and
+    nothing here says which film, type or class a part needs. Use your own. The only physics is a plate's
+    area.</p>
+    <ul>
+      <li><strong>Area:</strong> two faces of ${e.part.lengthIn} × ${e.part.widthIn} and four edges at
+      ${e.part.thicknessIn} in thick come to ${r.areaIn2PerPart.toFixed(2)} sq in,
+      ${r.areaFt2PerPart.toFixed(4)} sq ft.</li>
+      <li><strong>Parts per load:</strong> a rack holds ${e.partsPerRack} ${e.partName}s, one to a spot, and
+      the tanks take ${e.racksPerLoad} racks, so a load is ${r.partsPerLoad} parts.</li>
+      <li><strong>Rack the parts</strong> at the ${machineName(e.rack.machine)} at
+      ${rateOf(e.rack.machine)} an hour: ${e.rack.minutesPerPart} min a part.</li>
+      <li><strong>The line</strong>, ${machineName(e.line.machine).toLowerCase()} at
+      ${rateOf(e.line.machine)} an hour: ${e.line.otherStepsMinutes} min of cleaning, deoxidizing, rinses and
+      drying plus a ${v0.dipMinutes} min dip is a ${heavy.cycleMinutes} min load,
+      ${heavy.lineMinutesExact.toFixed(4)} min a part, typed as ${heavy.lineMinutes}. The ${v1.dipMinutes} min
+      dip makes a ${light.cycleMinutes} min load, ${light.lineMinutesExact.toFixed(4)} min a part, typed as
+      ${light.lineMinutes}. The bath check is ${e.line.bathCheckMinutes} min once per job.</li>
+      <li><strong>Unrack, check coverage and bag</strong> at the ${machineName(e.finish.machine)}:
+      ${e.finish.minutesPerPart} min a part, and ${e.finish.firstPieceMinutes} min for the first-piece
+      check once per job.</li>
+      <li><strong>Chemistry and certificate:</strong> ${usdCents(v0.chemistryCentsPerFt2)} a sq ft for the
+      longer dip is ${usdCents(heavy.chemistryCents)} a part; ${usdCents(v1.chemistryCentsPerFt2)} for the
+      shorter one is ${usdCents(light.chemistryCents)}. The certificate of conformance is
+      ${usdCents(e.certLotCents)} a lot. Both are marked up ${pctBps(e.materialMarkupBps)}.</li>
+      <li><strong>Parts that come back:</strong> ${pctBps(e.falloutBps)} of the parts started, so
+      ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)} are priced on ${n(small.starts)},
+      ${n(mid.starts)} and ${n(large.starts)} started.</li>
+      <li><strong>Markup and lot charge:</strong> none on labor (the shop rates are taken to hold the margin
+      already); a ${usdCents(e.minimumLineCents)} minimum per line as the lot charge.</li>
+    </ul>
+    ${table(heavy, `${heavy.label}, at three quantities. Each component is rounded to the cent, then summed; under a dollar a part the price each is rounded up to the tenth of a cent, otherwise to the cent.`)}
+    ${table(light, `${light.label}: the same ${e.partName}s, ${v0.dipMinutes - v1.dipMinutes} min less in the tank per load.`)}
+    <p>Then count the loads the starts need, against the line minutes the per-part share charges:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The line, longer dip: loads of ${r.partsPerLoad} parts, ${heavy.cycleMinutes} min each, at ${rateOf(e.line.machine)} an hour.</caption>
+        <thead><tr><th scope="col">Plates</th><th scope="col">Started</th><th scope="col">Loads</th><th scope="col">Minutes run</th><th scope="col">Minutes charged</th><th scope="col">Not recovered</th></tr></thead>
+        <tbody>${heavy.loads.map(loadRow)}</tbody>
+      </table>
+    </div>
+    <p>And set each quote beside a flat price list of ${usdCents(list.centsPerRack)} a rack with a
+    ${usdCents(list.lotMinimumCents)} lot minimum (made up too), the kind of list that is quoted from the
+    rack count alone:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Racks the shipped ${e.partName}s fill (${e.partsPerRack} to a rack, a part-full rack counted whole), the flat list's charge, and each quote's line total.</caption>
+        <thead><tr><th scope="col">Plates</th><th scope="col">Racks</th><th scope="col">Flat list</th><th scope="col">Longer dip</th><th scope="col">Shorter dip</th></tr></thead>
+        <tbody>${rackRows}</tbody>
+      </table>
+    </div>
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The small lot is all fixed cost.</strong> ${n(small.quantity)} ${e.partName}s start
+      ${ldSmall.starts}, one load under half full of the ${r.partsPerLoad} it holds: the line runs
+      ${ldSmall.minutesRun} min while the shares charge ${ldSmall.chargedMinutes},
+      ${usdCents(ldSmall.shortCents)} not recovered. The ${usdCents(e.minimumLineCents)} minimum adds
+      ${usdCents(small.minimumAdjustmentCents)} with the longer dip and
+      ${usdCents(lSmall.minimumAdjustmentCents)} with the shorter, so both orders are
+      ${usdCents(small.totalCents)}, ${each(small)} a part.</li>
+      <li><strong>The hands cost more than the tank.</strong> At ${n(large.quantity)} parts each one carries
+      ${tenth(r.rackCentsPerPart)} of racking and ${tenth(r.finishCentsPerPart)} of unracking and bagging,
+      ${tenth(handsCents)} at the bench, against ${tenth(heavyLine)} of line time with the longer dip. A
+      part that takes longer to wire, or needs masking, moves the price more than the dip does.</li>
+      <li><strong>The dip time barely moves the price.</strong> ${v0.dipMinutes - v1.dipMinutes} more
+      minutes in the tank per load is ${tenth(heavyLine - lightLine)} a part of line time; at
+      ${n(large.quantity)} ${e.partName}s the longer dip comes to ${usdCents(large.totalCents)} against
+      ${usdCents(lLarge.totalCents)}, ${usdCents(dipGapCents)} or ${dipGapPct}% more. Price the film the
+      purchase order names, but don't expect the tank time alone to set the price.</li>
+      <li><strong>A flat per-rack list overcharges here, and charges for empty spots.</strong> At
+      ${n(large.quantity)} ${e.partName}s the list's ${usdCents(rkLarge.listCents)} is
+      ${usdCents(-rkLarge.listShortCents)} over the longer-dip quote and ${usdCents(-lrkLarge.listShortCents)}
+      over the shorter one: a bid a shop that works out its cost can beat. At ${n(mid.quantity)} the last of
+      ${rkMid.racks} racks holds ${mid.quantity - (rkMid.racks - 1) * e.partsPerRack} parts and is charged as
+      full. The made-up list is simply set high for this part; the point is that a per-rack price only
+      tracks cost while every part racks in the same time and the same number fit, so work out your own
+      before you publish one.</li>
+      <li><strong>The last load.</strong> ${n(large.quantity)} parts start ${n(ldLarge.starts)}:
+      ${ldLarge.loads} loads, the last with ${ldLarge.lastLoadParts} parts on it. ${n(fitsLoads)} parts
+      start ${n(fitsStarts)} and fit in ${wholeLoads} full loads; when the customer's count is near a load
+      size, offer that quantity too.</li>
+      <li><strong>Rounding the share up pays for part-full loads.</strong> The longer-dip share of
+      ${heavy.lineMinutesExact.toFixed(4)} min typed as ${heavy.lineMinutes} is why the ${n(large.quantity)}
+      row charges a little more line time than its ${ldLarge.loads} loads run (a negative "not recovered"),
+      while the ${n(mid.quantity)} row, with a last load of ${ldMid.lastLoadParts}, still falls
+      ${usdCents(ldMid.shortCents)} short.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing from the dip time.</strong> The conversion tank is minutes per load; the racking,
+      cleaning, deoxidizing and drying around it are most of the cost.</li>
+      <li><strong>One price per rack for every part.</strong> A part that takes twice as long to wire, or
+      fits half as many to a rack, costs more per rack. Check the list against the hands and the load.</li>
+      <li><strong>Not asking about masking and rack marks.</strong> Bare areas for electrical contact, or
+      contact points the drawing forbids, add minutes per part; quote them as their own step.</li>
+      <li><strong>Leaving the paperwork off.</strong> A certificate costs the same on a small lot as a big
+      one; price it per lot.</li>
+      <li><strong>No lot charge.</strong> A load with a handful of parts runs the same cycle as a full
+      one.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not measure surface area, count rack spots, count loads or keep a per-rack price
+    list: you work out the area, the parts per load and each station's share, and type them in. Each quote
+    line then carries the customer's parts as customer-supplied material (no material charge), one
+    operation per station at that station's rate (bench and chem film line), the bath check and the
+    first-piece check as setups charged once per quantity break, chemistry as an extra per part and the
+    certificate as an extra per lot, the allowance for parts that come back as fallout, so the station
+    shares are priced on the parts started, and the line minimum as the lot charge. Both tables are priced
+    to the cent the app gives for the same inputs, checked by a test in its code. The load count and the
+    per-rack check are yours. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For chem film sent out to a finisher with a lot minimum rather than done in house, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for anodizing on the same kind of racked aluminum line, with a rectifier,
+    <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a>; for steel
+    parts blackened in bulk baskets, <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to
+    quote black oxide</a>; for the parts before they are filmed,
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; for lot charges in general,
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
+    for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a shop
+    hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what a chem film specification, type or class requires
+    or which finish a part needs, and the dip times, rack sizes, chemistry costs, prices and rates in it
+    are made up. Brand names belong to their owners and are used only to name the process. Check every
+    quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next chem film job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -5247,7 +5729,8 @@ export function wireEdmGuidePage(ctx: RenderContext): Html {
     to quote a CNC machining job</a>; minimums on a line:
     <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
     cavities burned with an electrode: <a class="link" href="${href(ctx, "/how-to-quote-sinker-edm")}">how
-    to quote sinker EDM</a>.</p>
+    to quote sinker EDM</a>; the start holes burned first:
+    <a class="link" href="${href(ctx, "/how-to-quote-small-hole-edm")}">how to quote small-hole EDM</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
     every quote before you send it.</p>
@@ -5469,7 +5952,9 @@ export function sinkerEdmGuidePage(ctx: RenderContext): Html {
     the shop rates themselves: <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to
     work out a machine shop hourly rate</a>; how long a sinker job holds the machine:
     <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">quoting lead times from shop
-    load</a>.</p>
+    load</a>; small holes burned with a tube:
+    <a class="link" href="${href(ctx, "/how-to-quote-small-hole-edm")}">how to quote small-hole
+    EDM</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the removal rates, wear, prices, times and rates in it are made
     up. Check every quote before you send it.</p>
@@ -7541,6 +8026,234 @@ ${ctaBand(ctx, "Quote your next titanium part this way", ctx.launch.open ? "The 
 }
 
 /**
+ * A guide aimed at the searches machine shops make about small holes in hard parts ("how to quote small
+ * hole EDM", "EDM hole drilling cost", "hole popper cost per hole", "EDM start hole price"). Method plus
+ * one made-up hardened D2 guide plate with eight small through holes, burned in house on a hole popper
+ * (load, position, burn with a breakthrough, tube electrode wear) or sent to an EDM shop (a price a
+ * hole, a lot minimum, freight, days), priced in ./small-hole-edm-example to the cent the app's costing
+ * engine gives (apps/jobshop-quote/test/unit/site-small-hole-edm-example.test.ts), with the quantity
+ * where sending the holes out pays. No industry figures are quoted.
+ */
+export function smallHoleEdmGuidePage(ctx: RenderContext): Html {
+  const e = EDM_HOLE_EXAMPLE;
+  const r = priceSmallHoleEdmExample(e);
+  const p = e.popper;
+  const v = e.vendor;
+  const from = sendingOutPaysFrom(e);
+  const [iSmall, iMid, iLarge] = r.inHouse;
+  const [oSmall, oMid, oLarge] = r.outside;
+  if (!iSmall || !iMid || !iLarge || !oSmall || !oMid || !oLarge || from === null || from < 2)
+    throw new Error("the small-hole EDM guide example quotes three quantities both ways");
+  const iBefore = edmHoleQuoteRoute(e, from - 1, true).break;
+  const oBefore = edmHoleQuoteRoute(e, from - 1, false).break;
+  const iAt = edmHoleQuoteRoute(e, from, true).break;
+  const oAt = edmHoleQuoteRoute(e, from, false).break;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const popperRate = e.machines[p.machine]?.hourlyRateCents ?? 0;
+  const inHouseEach =
+    (r.popper.minutesPerPart / 60) * popperRate +
+    r.popper.electrodePerPartCents * (1 + e.materialMarkupBps / 10_000);
+  const outsideEach = r.sentOut.perPartCents * (1 + e.outsideServiceMarkupBps / 10_000);
+  const burnShare = (e.holes * r.popper.burnMinutesPerHole) / r.popper.minutesExact;
+  const minimumCovers = Math.ceil(v.lotMinimumCents / r.sentOut.perPartCents);
+  const lines: [string, (b: EdmBreak) => string][] = [
+    ["Material (plate)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Outside services", (b) => usdCents(b.finishingCents)],
+    ["Bought (electrode or freight)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (caption: string, quotes: readonly EdmQuote[]) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote small-hole EDM</h1>
+    <p class="lead">A small hole in a hardened part is priced by the inch burned. Each hole takes a
+    position, a burn through the depth and a little past it, and a length of brass tube that wears away
+    as it burns; a part with many holes is mostly burn time. Burn them on your own hole popper, or send
+    them to an EDM shop at a price a hole with a lot minimum and freight. Here is the method, one worked
+    plate quoted both ways at ${qty(iSmall.break.quantity)}, ${qty(iMid.break.quantity)} and
+    ${qty(iLarge.break.quantity)} ${plural(iLarge.break.quantity)}, the quantity where sending the holes
+    out starts to pay, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Count the holes off the drawing.</strong> How many, their diameter, the depth each
+      goes through, whether any start on a slope or a curved face, the position tolerance, and whether
+      they are finished holes or start holes for wire EDM. Note the material and its hardness: a part
+      already hardened is the usual reason a hole is burned and not drilled.</li>
+      <li><strong>Time the burn.</strong> Minutes a hole = position and touch off + (depth + a
+      breakthrough allowance) ÷ the burn rate. The breakthrough is the extra burn past the far face so
+      the hole is open its full size. Take the burn rate from your own machine in this material with
+      this tube size, not a brochure.</li>
+      <li><strong>Add the load.</strong> Minutes a part = load and indicate + holes × minutes a hole.
+      Round up to the hundredth and type it as the cycle time of an operation on the hole popper.</li>
+      <li><strong>Count the electrode.</strong> The tube shortens as it burns. Tube a part = holes ×
+      (depth + breakthrough) × the wear ratio, the inches of tube lost an inch burned. Electrode a part
+      = the tube's price × that length ÷ the inches of a tube you can burn before the stub is thrown
+      away. It goes on the quote as a bought cost a part.</li>
+      <li><strong>Price the outside route too.</strong> An EDM shop quotes a price a hole and a minimum
+      a lot; add freight both ways and the working days it adds to your lead time.</li>
+      <li><strong>Quote every quantity both ways.</strong> Your setup is small and the vendor's minimum
+      is not, but a vendor with production machines may burn a hole for less than your rate does, so
+      the cheaper route changes with the quantity. Repeat the sum at each break.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A guide plate in ${e.materialName}, bought cut and ground, milled soft, sent out to be hardened,
+    ground flat, then given ${e.holes} holes ${e.holeIn} in across through its ${e.depthIn} in
+    thickness, a depth of ${r.depthToDiameter.toFixed(0)} times the diameter. <strong>Every number here
+    is made up to show the arithmetic</strong>; they are not typical burn rates, wear ratios, tube
+    prices, vendor prices, minimums or rates for any machine, electrode, material, vendor or region. Use
+    your own drawing, your own times and your own vendor's quote.</p>
+    <ul>
+      <li><strong>Material:</strong> the plate at ${usdCents(e.stockPriceCents)} a piece.</li>
+      <li><strong>${machineName(e.milling.machine)}:</strong> ${rateOf(e.milling.machine)} an hour,
+      ${e.milling.setupMinutes} min setup and ${e.milling.cycleMinutesPerPart} min a plate to square it,
+      mill the pockets and bolt holes, and tap. Both routes.</li>
+      <li><strong>${e.heatTreat.name}:</strong> ${usdCents(e.heatTreat.perPartCents)} a plate, at least
+      ${usdCents(e.heatTreat.lotChargeCents)} a lot. Both routes.</li>
+      <li><strong>${machineName(e.grinding.machine)}:</strong> ${rateOf(e.grinding.machine)} an hour,
+      ${e.grinding.setupMinutes} min setup and ${e.grinding.cycleMinutesPerPart} min a plate to grind
+      both faces after heat treat. Both routes.</li>
+      <li><strong>${machineName(e.finish.machine)}:</strong> ${rateOf(e.finish.machine)} an hour,
+      ${e.finish.cycleMinutesPerPart} min a plate to deburr, check every hole with a pin gauge and pack.
+      Both routes.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+      tube, the freight), ${pctBps(e.outsideServiceMarkupBps)} on outside services, none on labor (the
+      shop rates are taken to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per
+      line.</li>
+    </ul>
+
+    <h3>Route 1: burn them in house</h3>
+    <ul>
+      <li><strong>A hole:</strong> (${e.depthIn} + ${p.breakthroughIn}) in ÷ ${p.burnInPerMin} in/min =
+      ${r.popper.burnMinutesPerHole.toFixed(2)} min burning, + ${p.positionMinutesPerHole} min to position
+      and touch off = ${r.popper.minutesPerHole.toFixed(2)} min.</li>
+      <li><strong>A plate:</strong> ${p.loadMinutes} min to load and indicate + ${e.holes} ×
+      ${r.popper.minutesPerHole.toFixed(2)} = ${r.popper.minutesExact.toFixed(2)} min, typed as
+      ${r.popper.minutesPerPart.toFixed(2)} min a plate on the hole popper at
+      ${rateOf(p.machine)} an hour, about ${usdCents(Math.round((r.popper.minutesPerPart / 60) * popperRate))}
+      a plate, plus ${p.setupMinutes} min to fit the guide and tube, set the flush, load the hole list,
+      and burn and check a first hole.</li>
+      <li><strong>Electrode:</strong> ${e.holes} × ${r.popper.burnIn.toFixed(2)} in × ${p.wearRatio} =
+      ${r.popper.tubeInPerPart.toFixed(2)} in of tube a plate; a tube at ${usdCents(p.tubeCents)} burns
+      ${p.usableTubeIn} in before its stub is thrown away: ${usdCents(p.tubeCents)} ×
+      ${r.popper.tubeInPerPart.toFixed(2)} ÷ ${p.usableTubeIn} = ${usdCents(r.popper.electrodePerPartCents)}
+      a plate, rounded up to the cent.</li>
+    </ul>
+
+    <h3>Route 2: send them to an EDM shop</h3>
+    <ul>
+      <li><strong>The holes:</strong> ${e.holes} × ${usdCents(v.perHoleCents)} a hole =
+      ${usdCents(r.sentOut.perPartCents)} a plate, at least ${usdCents(v.lotMinimumCents)} a lot, so the
+      minimum is what you pay up to ${qty(minimumCovers - 1)} plates. It goes on the quote as an outside
+      service.</li>
+      <li><strong>Freight:</strong> ${usdCents(v.freightLotCents)} a lot, there and back, as a bought
+      cost.</li>
+      <li><strong>Days:</strong> the trip adds about ${v.addsDays} working days to the lead time (made up
+      too); the price below does not show them.</li>
+    </ul>
+    ${table("The made-up plate with its holes burned in house. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.inHouse)}
+    ${table("The same plate with its holes sent out. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.outside)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The holes are mostly burning.</strong> Of the ${r.popper.minutesExact.toFixed(2)}
+      minutes a plate, ${Math.round(burnShare * 100)}% is the burn itself; positioning and loading are the
+      rest. Twice the thickness is nearly twice the time and the tube.</li>
+      <li><strong>The vendor is cheaper a plate.</strong> Burned in house, the holes cost about
+      ${usdCents(Math.round(inHouseEach))} a plate in machine time and tube with its markup; sent out,
+      ${usdCents(Math.round(outsideEach))} with the outside-service markup.</li>
+      <li><strong>The minimum is not.</strong> At ${qty(iSmall.break.quantity)} plates the vendor's
+      ${usdCents(v.lotMinimumCents)} minimum and the freight outweigh your setup, so burning in house is
+      cheaper: ${usdCents(iSmall.break.unitPriceCents)} a plate against
+      ${usdCents(oSmall.break.unitPriceCents)}.</li>
+      <li><strong>Sending out pays from ${qty(from)} plates.</strong> At ${qty(from - 1)} it saves
+      nothing yet (${usdCents(iBefore.totalCents)} in house, ${usdCents(oBefore.totalCents)} sent out);
+      from ${qty(from)} plates it does (${usdCents(oAt.totalCents)} against
+      ${usdCents(iAt.totalCents)}).</li>
+      <li><strong>Price and days together.</strong> At ${qty(iMid.break.quantity)} plates sending out is
+      ${usdCents(oMid.break.unitPriceCents)} each against ${usdCents(iMid.break.unitPriceCents)}; at
+      ${qty(iLarge.break.quantity)}, ${usdCents(oLarge.break.unitPriceCents)} against
+      ${usdCents(iLarge.break.unitPriceCents)}. If the customer needs the plates sooner than the trip
+      allows, or your hole popper is idle, the in-house price may still be the one to send. A dearer
+      hole popper rate moves the crossover down; a higher vendor minimum or price a hole moves it up:
+      run your own numbers.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Timing to the far face.</strong> The hole is not open its full size until the tube
+      has burned past it; leave out the breakthrough and every hole is short.</li>
+      <li><strong>Pricing the tube as free.</strong> The electrode wears with every inch burned, and the
+      stub in the chuck is thrown away; a deep hole or a dense hole pattern uses tubes fast.</li>
+      <li><strong>One burn rate for every job.</strong> Material, hardness, tube size and a slope or a
+      cross hole on the way change the rate; time them from your own jobs.</li>
+      <li><strong>Quoting a vendor's price a hole without the minimum.</strong> On a short run the lot
+      minimum is most of the outside cost, and freight comes on top.</li>
+      <li><strong>Leaving the days out.</strong> A sent-out step adds days between heat treat and the
+      bench; quote the lead time from the route you price.</li>
+      <li><strong>Quoting holes in a hard part that could be drilled soft.</strong> If the tolerance
+      allows the holes to move a little in heat treat, drilling before hardening can be cheaper than
+      either route; that is a question for the drawing, not the quote.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out burn times, tube wear or crossovers: you type the minutes a plate
+    as an operation on your hole popper, as above, or put the EDM shop on your rate card as an outside
+    service with its price and lot minimum, and can quote the plate twice to compare. What it does:
+    each quote line carries the plate from your rate card at its price a piece, the mill, grinder, hole
+    popper and bench each at its own rate, the heat treat and any sent-out holes as outside services
+    with their lot minimums and markup, and the tube or the freight as a bought cost. Every quantity
+    break follows, every figure showing the rate it came from, and a line missing a time or a material is
+    blocked rather than priced as if it were free. Both routes above are priced to the cent the app gives
+    for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Profiles cut from the start holes:
+    <a class="link" href="${href(ctx, "/how-to-quote-wire-edm")}">how to quote wire EDM</a>; cavities
+    burned with a shaped electrode:
+    <a class="link" href="${href(ctx, "/how-to-quote-sinker-edm")}">how to quote sinker EDM</a>; the
+    heat treat and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to quote heat treating</a>;
+    any step sent to a vendor:
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; long holes drilled before hardening:
+    <a class="link" href="${href(ctx, "/how-to-quote-gun-drilling")}">how to quote gun drilling</a>;
+    where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the burn rates, wear ratios, times, prices, minimums and rates in
+    it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next hardened part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches job shops and marking shops make ("how to quote laser marking", "laser
  * engraving cost per part", "laser marking pricing", "how to price laser engraving serial numbers",
  * "UID marking cost"). Method plus one made-up batch of customer-supplied anodized housings marked
@@ -9082,7 +9795,9 @@ export function turningGuidePage(ctx: RenderContext): Html {
     a long hole down the center:
     <a class="link" href="${href(ctx, "/how-to-quote-gun-drilling")}">how to quote gun drilling</a>;
     stainless parts passivated in house:
-    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>.</p>
+    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>;
+    blanks sawn off the bar before the lathe:
+    <a class="link" href="${href(ctx, "/how-to-quote-saw-cutting")}">how to quote saw cutting</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
@@ -9536,7 +10251,9 @@ export function outsideProcessingGuidePage(ctx: RenderContext): Html {
     passivation on your own line, or as a passivator:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>; for black
     oxide in bulk baskets, on your own line or as a finisher:
-    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for what goes on the quote you send, the
+    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for chem
+    film on racked aluminum parts, on your own line or as a finisher:
+    <a class="link" href="${href(ctx, "/how-to-quote-chem-film")}">how to quote chem film</a>; for what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the prices, minimums, times and rates in it are made up.
@@ -10254,7 +10971,9 @@ export function materialCostGuidePage(ctx: RenderContext): Html {
     <p>For the rest of the price (setups, cycle time, outside processes and quantity breaks), see
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining job</a>
     and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
-    machining time</a>; for a dearer, denser bar that also cuts slower,
+    machining time</a>; the saw time for cutting bar to length:
+    <a class="link" href="${href(ctx, "/how-to-quote-saw-cutting")}">how to quote saw cutting</a>; for a
+    dearer, denser bar that also cuts slower,
     <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
     machining</a>.</p>
     <p class="fineprint">This page explains a common estimating method. It is not engineering, accounting
@@ -11794,12 +12513,14 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
   "/how-to-quote-deburring": deburringGuidePage,
+  "/how-to-quote-saw-cutting": sawCuttingGuidePage,
   "/how-to-quote-powder-coating": powderCoatingGuidePage,
   "/how-to-quote-heat-treating": heatTreatingGuidePage,
   "/how-to-quote-anodizing": anodizingGuidePage,
   "/how-to-quote-plating": platingGuidePage,
   "/how-to-quote-passivation": passivationGuidePage,
   "/how-to-quote-black-oxide": blackOxideGuidePage,
+  "/how-to-quote-chem-film": chemFilmGuidePage,
   "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-plate-rolling": plateRollingGuidePage,
@@ -11817,6 +12538,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-honing": honingGuidePage,
   "/how-to-quote-gun-drilling": gunDrillingGuidePage,
   "/how-to-quote-titanium-machining": titaniumGuidePage,
+  "/how-to-quote-small-hole-edm": smallHoleEdmGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

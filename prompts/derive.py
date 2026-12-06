@@ -254,7 +254,9 @@ def fetch(root: Path = ROOT, refresh: bool = False, get: Callable[[str], Any] = 
 
 
 def git(*args: str, cwd: Path = REPO_ROOT, check: bool = True) -> str:
-    out = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    # errors="replace": one blamed file holding non-UTF-8 bytes (0xfc) killed a
+    # 43-minute build and every row with it (2026-11-13).
+    out = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, errors="replace")
     if check and out.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)}: {out.stderr.strip()}")
     return out.stdout

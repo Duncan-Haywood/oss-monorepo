@@ -23,6 +23,8 @@ mock_provider "aws" {
 
 variables {
   deploy_role_arn = "arn:aws:iam::111111111111:role/gha-oss-monorepo-dns-plan"
+  # The unverified seed, kept as a fixture: records.json is now a live export.
+  records_file = "tests/records.seed.json"
 }
 
 run "seed_is_refused_without_the_override" {

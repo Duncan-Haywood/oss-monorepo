@@ -74,3 +74,25 @@ test("share link only carries known keys", () => {
   assert.deepEqual(decodeShare("#" + enc + "&__proto__=1"), sampleInput());
   assert.match(toCsv(plan(sampleInput())), /^classes_pct,/);
 });
+
+test("break-even swimmers counts supplies only for swimmers who show", () => {
+  // Quality audit 2026-12-05: with cancellations at 0 the old test could not tell supplies*show from supplies, so a
+  // mutant charging supplies for no-shows survived. By hand: 60-minute class, instructor $25 + pool $45 = $70 per class;
+  // each booked swimmer brings $10 x 50% shown = $5 and costs $4 x 50% = $2 in supplies, so $3 net: 70 / 3 = 23.3 -> 24.
+  const base = { ...sampleInput(), groupPrice: "10", groupMin: "60", cancelPct: "50", cardFeePct: "0", suppliesPerLesson: "4" };
+  const g = plan(base).lines.find((l) => l.id === "group");
+  assert.equal(g.breakEvenSwimmers, 24);
+  assert.ok(plan({ ...base, groupSwimmers: "24" }).lines.find((l) => l.id === "group").profit >= 0);
+  assert.ok(plan({ ...base, groupSwimmers: "23" }).lines.find((l) => l.id === "group").profit < 0);
+});
+
+test("the target price is per lesson: empty rented hours and fixed cost come on top", () => {
+  // Quality audit 2026-12-05: the README said the target-margin price counted the empty hours; it does not.
+  const s = sampleInput();
+  const r = plan(s);
+  const at = { ...s };
+  for (const l of r.lines) at[l.id + "Price"] = String(l.targetPrice);
+  const r2 = plan(at);
+  for (const l of r2.lines) assert.ok(Math.abs(l.marginPct - 35) < 0.6);
+  assert.ok(r2.week.net / r2.week.revenue < 0.3, "the week clears less than the per-lesson margin when hours sit empty");
+});
