@@ -21,6 +21,8 @@ Free to use and source available (FSL-1.1-MIT). Results are estimates from the n
 
 ## Answers
 
+<!-- Generated from each page's "Common questions" section by platform/pages/llms-answers.mjs: edit the page, then re-run it. -->
+
 The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.
 
 - [What is a pay application?](https://marisstella.app/pay-application-generator/#faq): A pay application (also called a payment application, progress billing or draw request) is the document a contractor sends the owner each period to be paid for the work done so far. It shows the contract sum, change orders, how much is complete and stored, the retainage held back, what was already paid, and what is due now.

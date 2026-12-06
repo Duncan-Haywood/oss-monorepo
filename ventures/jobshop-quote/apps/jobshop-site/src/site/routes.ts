@@ -260,6 +260,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-bead-blasting",
+      label: "How to quote bead blasting",
+      title: `How to quote bead blasting, masking included · ${SITE_NAME}`,
+      description:
+        "Quote glass bead blasting: nozzle minutes from the area, handling per part, masking bores and threads, lot charges and per-square-inch price lists.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plating",
       label: "How to quote plating",
       title: `How to quote plating jobs · ${SITE_NAME}`,
@@ -475,6 +485,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote small-hole EDM: burn time and tubes · ${SITE_NAME}`,
       description:
         "Quote small holes in a hardened part: burn minutes a hole, tube electrode wear, an EDM shop's price a hole and minimum, and where sending out pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-stainless-steel-machining",
+      label: "How to quote stainless steel machining",
+      title: `How to quote stainless machining: 303 vs 304 vs 316 · ${SITE_NAME}`,
+      description:
+        "Quote a stainless part: bar by weight, slower cuts, end mill wear, passivation, and the same block priced in 6061, 303, 304 and 316 at three quantities.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,

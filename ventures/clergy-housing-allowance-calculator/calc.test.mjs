@@ -77,3 +77,21 @@ test("sample and CSV", () => {
   assert.ok(!r.error);
   assert.match(toCsv(r), /^measure,annual_amount\ndesignated,24000/);
 });
+
+// Quality audit 2026-12-06 (portfolio/quality/audits/2026-12-06-clergy-housing-allowance-calculator.json): IRS Pub 517 puts the
+// whole housing allowance, not only the excluded part, into net earnings from self-employment; for a parsonage, its fair rental
+// value plus any utility allowance. Values recomputed by hand: (48,000 + 30,000) x 0.9235 x 0.153 = 11,021.05.
+test("SE earnings include the full allowance, not just the excluded part", () => {
+  const over = plan({ ...base, designated: 30000, expenses: "Rent, 1500, month" });
+  assert.equal(over.excluded, 18000);
+  assert.equal(over.seEarnings, 78000);
+  assert.equal(over.seWith, 11021.05);
+  assert.equal(plan({ ...base, designated: 20000, bizExpenses: 2500 }).seEarnings, 65500);
+  const p = plan({ mode: "parsonage", wages: 40000, designated: 3000, fairRental: 1800, fedRate: 12, expenses: "Utilities, 200, month" });
+  assert.equal(p.seEarnings, 40000 + 21600 + 3000);
+});
+
+test("self-employment floor: $400 of net earnings is taxed, $399.99 is not", () => {
+  assert.ok(seTax(400 / 0.9235, 184500) > 0);
+  assert.equal(seTax(433, 184500), 0);
+});

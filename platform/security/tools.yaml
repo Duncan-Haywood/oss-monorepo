@@ -109,7 +109,10 @@ tools:
     # Dockerfiles and Compose files name. Each image not pinned by @sha256 is a
     # medium finding (reported); a high or critical vulnerability with a fix,
     # in an image the PR adds or changes, blocks. An image that cannot be
-    # fetched is reported as `image-not-scanned`, never as clean. Not required:
+    # fetched is reported as `image-not-scanned`, never as clean. OS-package
+    # findings are dropped for an image every Dockerfile stage on it fully
+    # upgrades (apk upgrade --no-cache, apt-get update + upgrade): the built
+    # image has the fix (scan.py upgraded_stage_refs, P136). Not required:
     # it pulls from public registries, so a registry outage cannot stop dev.
     kind: go
     module: github.com/aquasecurity/trivy

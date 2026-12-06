@@ -57,7 +57,10 @@ already current; check with `git rev-parse HEAD origin/main` after the fetch.
    run of any check is red, required or not: PR #20992 merged with its
    venture check red, and the production deploy, which runs the same lint,
    failed on every merge after it. Fix the check, or pass `--allow-red NAME`
-   for one shown unrelated and say why in `deviations`. A research
+   for one shown unrelated and say why in `deviations`. GitHub auto-merge
+   skips that refusal (it waits only for required checks: 7 of 12
+   auto-merged PRs on 2026-12-06 landed red), so to land when the gates
+   return, use `land_pr.py auto`, which arms only an all-green head. A research
    mirror PR is the one exception: it merges with a merge commit, not a
    squash (`prompt.md`). No need to wait for a human or for bot approvals.
    If the merge won't go:
