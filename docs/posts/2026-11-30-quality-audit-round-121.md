@@ -165,11 +165,13 @@ The audit's own case now comes out right. An Oregon firing on 2026-11-20 is due 
 |---|---|---|
 | Oregon | end of the next business day (ORS 652.140(1)) | Mon 2026-11-23 |
 | Connecticut | next business day (CGS 31-71c(a)) | Mon 2026-11-23 |
-| Hawaii | next working day at the latest (HRS 388-3(a)) | Mon 2026-11-23 |
+| Hawaii | at the time of discharge (HRS 388-3(a)) | Fri 2026-11-20 |
 | DC | the working day after (D.C. Code 32-1303(1)) | Mon 2026-11-23 |
 | Utah | 24 hours (Utah Code 34-28-5) | Sat 2026-11-21 |
 | Vermont | 72 hours (21 V.S.A. 342(c)) | Mon 2026-11-23 |
 | New Hampshire | 72 hours (RSA 275:44) | Mon 2026-11-23 |
+
+Correction, 2026-12-06: Hawaii was first encoded as the next working day. HRS 388-3(a) makes a discharged employee's pay due in full at the time of discharge, and allows the next working day only when the discharge happens under conditions that make immediate payment impossible, so the calculator now shows the day of discharge and notes the exception.
 
 Three of the new states set a quit deadline that depends on notice:
 
