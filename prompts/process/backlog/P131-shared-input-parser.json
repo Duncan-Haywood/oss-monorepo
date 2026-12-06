@@ -1,7 +1,7 @@
 {
   "id": "P131",
   "title": "One tested input parser for the calculator template instead of a copy per venture",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 2,
   "cost": 2,
@@ -18,12 +18,16 @@
   "baseline": "133 of 901",
   "opened": "2026-11-10",
   "source": "portfolio/quality/reflections/2026-11-10-where-quality-drops-off.md",
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21734",
   "result": null,
   "history": [
     {
       "date": "2026-12-05",
       "note": "Opened as P069 in PR #14434 (2026-11-10), which stalled in the CI outage; renumbered on landing because P069 has since gone to another item. Evidence is as of 2026-11-10."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "Shipped platform/inputs/parse.mjs (parseAmount, parseDate + detectDateOrder, parseCsv; {value, error} results so a blank is an error) with 10 node tests, a browser load check, and a contract (checkNumberParser) plus `--sweep` over the venture copies. There is no single calculator template to wire it into (ventures copy each other), so PRODUCT_PLAYBOOK's form section points new work at it. First sweep: 128 exported copies checked, 85 differ on at least one case (9 thousands comma, 44 currency sign, 6 minus sign, 38 blank read as a number, 40 trailing junk read as a number); many are deliberate in strict file-format checkers, so the sweep is a triage list, not a gate."
     }
   ]
 }
