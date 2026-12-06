@@ -158,6 +158,14 @@ Merging is every agent's job, not only the author's:
   (or check out its files), merge `main`, verify, credit it in your PR body,
   and close the original as superseded once yours merges (two sessions,
   2026-11-27, worked this out from the harness text).
+- **Red only on a required check that main has since fixed.** A
+  `pull_request_target` check (`adversarial-gate`) runs main's workflow from
+  the moment of the PR's last push, and "re-run failed jobs" reuses that
+  moment, so it fails again after the fix. The PR needs main merged in.
+  `python3 platform/ci/stale_base_checks.py` lists these PRs ("stale"). It
+  also warns when many PRs are red on the check against today's main, which
+  means main is frozen (81 PRs on 2026-12-02, after PR #21211). With the
+  owner's say-so, `--update` merges main into the stale PRs, ten per pass.
 - **Stranded branches.** Before claiming new work, run
   `python3 platform/ci/unlanded_work.py --sweep`. A finished venture or fix
   with no PR is the cheapest product in the repo to ship. Read it first.
