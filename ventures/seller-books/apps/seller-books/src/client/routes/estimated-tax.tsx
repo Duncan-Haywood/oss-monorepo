@@ -366,7 +366,11 @@ export function EstimatedTaxPage() {
           {field("W-2 wages this year", "wages", "Yours (and a spouse's on a joint return)")}
           {field("Federal tax withheld", "withholding", "From those wages, for the year")}
           {field("Other taxable income", "otherIncome", "Interest, dividends, ...")}
-          {field("Last year's total tax", "priorYearTax", "Form 1040, line 24")}
+          {field(
+            "Last year's total tax",
+            "priorYearTax",
+            "Form 1040, line 24, less refundable credits (earned income, additional child, American opportunity)",
+          )}
           {field(
             "Last year's AGI",
             "priorYearAgi",

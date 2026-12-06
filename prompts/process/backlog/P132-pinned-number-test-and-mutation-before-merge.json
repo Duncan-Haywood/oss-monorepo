@@ -30,7 +30,7 @@
     },
     {
       "date": "2026-12-06",
-      "note": "Renumbered from P128: P128 also went to the main-frozen banner item (PR #21708) on the same day, and `promptctl.py backlog` flagged the duplicate."
+      "note": "Renumbered from P128: P128 also went to the main-frozen banner item (PR #21708), which landed at the same time; this open item had no PR naming it."
     }
   ]
 }

@@ -58,7 +58,7 @@ export function taxPack(books, year) {
   }
   const se = selfEmployment(Math.max(0, sc.netProfit), { year });
   add("self_employment.csv", csv([["Measure", "Amount"], ...Object.entries(se).filter(([, v]) => typeof v === "number").map(([k, v]) => [k, Number.isInteger(v) && Math.abs(v) > 1000 ? d(v) : v])]));
-  for (const u of sc.unmapped ?? []) notes.push(`Account ${u.code} ${u.name} (${d(u.cents)}) has no Schedule C line and went to 27a.`);
+  for (const u of sc.unmapped ?? []) notes.push(`Account ${u.code} ${u.name} (${d(u.cents)}) has no Schedule C line and went to ${sc.otherExpensesLine ?? "27b"}.`);
 
   const nec = contractors1099(books, { year });
   if (nec.payees.length) {
