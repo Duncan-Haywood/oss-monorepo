@@ -7,7 +7,7 @@ https://github.com/buildingSMART/Sample-Test-Files at commit
 Ltd., licensed under Creative Commons Attribution 4.0
 (http://creativecommons.org/licenses/by/4.0/). Unmodified.
 
-They are not covered by this venture's MIT licence. `infra.test.mjs` checks
+They are not covered by this venture's own licence. `infra.test.mjs` checks
 `../infrastructure-and-mep.ids.xml` against them; the other seven Simple-Scene
 models are fetched by `eval/fetch-bsi-simple-scene.sh`
 (`eval/infra-mep-crosscheck-2026-11-17.md`).
