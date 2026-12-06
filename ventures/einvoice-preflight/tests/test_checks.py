@@ -70,6 +70,17 @@ class ChecksTest(unittest.TestCase):
         invoice["currency"] = "HUF"
         self.assertNotIn("INV-004", [e["rule"] for e in check_invoice(invoice)])
 
+    def test_currency_must_be_on_the_iso_4217_list(self):
+        # Red team 2026-12-06: "XYZ" and BGN passed the shape test but fail BR-CL-04.
+        for code in ("XYZ", "BGN"):
+            invoice = json.loads(json.dumps(VALID))
+            invoice["currency"] = code
+            self.assertIn("INV-004", [e["rule"] for e in check_invoice(invoice)], code)
+        src = (Path(__file__).resolve().parents[1] / "currencies.mjs").read_text(encoding="utf-8")
+        import re
+        from einvoice_preflight.checks import ISO_4217_CODES
+        self.assertEqual(set(re.findall(r'"([A-Z]{3})"', src[src.index("new Set(["):])), set(ISO_4217_CODES))
+
     def test_ubl_invoice_maps_to_supported_shape(self):
         self.assertEqual(check_invoice(parse_ubl_invoice(UBL_VALID)), [])
 
