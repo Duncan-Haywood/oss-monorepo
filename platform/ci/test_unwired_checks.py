@@ -39,6 +39,17 @@ class Unwired(unittest.TestCase):
         # and with a leftover local build it failed a sweep CI never fails.
         self.assertNotIn("check_orphan_pages.py", [p.name for p in u.unwired()])
 
+    def test_a_check_of_live_production_state_is_left_out(self):
+        # check_site_fresh.py reads https://marisstella.app/version.json: a stale
+        # site (failing deploys) is not something a pull request's diff caused.
+        self.assertNotIn("check_site_fresh.py", [p.name for p in u.unwired()])
+        with tempfile.TemporaryDirectory() as d:
+            here, wf = Path(d) / "ci", Path(d) / "wf"
+            here.mkdir(); wf.mkdir()
+            for n in ("check_site_fresh.py", "check_b.py"):
+                (here / n).write_text("")
+            self.assertEqual([p.name for p in u.unwired(here, wf)], ["check_b.py"])
+
     def test_main_exits_1_when_any_is_red_and_0_when_all_pass(self):
         """The exit code is the whole contract run_venture_tests.py and CI read."""
         cases = {
@@ -63,17 +74,19 @@ class Unwired(unittest.TestCase):
         """One pool for checks, suites, node suites and EXTRA (2026-11-14); each
         item keeps its runner, and a timeout is re-run alone with that runner."""
         seen = []
-        calls = {"n": 0}
 
         def check(p):
             seen.append(("check", p))
             return p, 0, ""
 
         def suite(p):
-            calls["n"] += 1
             seen.append(("suite", p))
-            # The first call times out; the solo re-run passes.
-            return p, (u.main_health.TIMED_OUT if calls["n"] == 1 else 0), ""
+            # test_b.py's first call times out; its solo re-run passes. Keyed on
+            # the path, not the call count: test_d.py also goes through
+            # run_suite, and the pool's order is not fixed (flaky on main
+            # 2026-12-04 when test_d.py ran first).
+            first = seen.count(("suite", "test_b.py")) == 1 and p == "test_b.py"
+            return p, (u.main_health.TIMED_OUT if first else 0), ""
 
         def node(p):
             seen.append(("node", p))
