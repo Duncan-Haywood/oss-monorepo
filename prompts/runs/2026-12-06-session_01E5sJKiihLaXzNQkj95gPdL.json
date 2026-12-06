@@ -54,6 +54,12 @@
       "why": "No new blog post: the owner asked for consolidated posts rather than one short post per PR. The customer page for this module (contractor-license-tracking) and llms.txt were updated instead.",
       "did": "Updated the marketing module copy, the SEO summary and llms.txt",
       "result": "Catalogue re-exported, site tests green"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "Merged with --allow-red test. The one failing case, 'no venture page ... title over 70 characters', is ventures/jobshop-quote/apps/jobshop-site/catalogue-export/quotedpart-alternative.html. It went red on main with PR #21477, open PR #21779 fixes it, and this PR touches no jobshop file.",
+      "did": "land_pr.py merge --allow-red test",
+      "result": "merged"
     }
   ],
   "writeups": [
