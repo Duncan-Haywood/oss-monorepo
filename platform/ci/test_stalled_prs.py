@@ -28,7 +28,7 @@ GREEN = [{"status": "completed", "conclusion": "success"},
          {"status": "completed", "conclusion": "skipped"}]
 
 
-def run(prs, files=None, checks=None, records=None, main=None):
+def run(prs, files=None, checks=None, records=None, main=None, required=()):
     by_n = {p["number"]: p for p in prs}
     by_sha = {p["head"]["sha"]: p for p in prs}
     files = files or {}
@@ -42,7 +42,7 @@ def run(prs, files=None, checks=None, records=None, main=None):
         head_time_of=lambda sha: NOW - dt.timedelta(hours=by_sha[sha]["_quiet"]),
         rules=RULES, now=NOW,
         record_of=None if records is None else lambda path, sha: records[(path, sha)],
-        main_blob=None if main is None else main.get, nap=lambda s: None)
+        main_blob=None if main is None else main.get, nap=lambda s: None, required=required)
 
 
 class ChecksState(unittest.TestCase):
@@ -51,12 +51,38 @@ class ChecksState(unittest.TestCase):
         self.assertEqual(sp.checks_state(GREEN), "green")
         self.assertEqual(sp.checks_state(GREEN + [{"status": "in_progress"}]), "pending")
         self.assertEqual(sp.checks_state(GREEN + [{"status": "completed", "conclusion": "failure"}]), "red")
-        self.assertEqual(sp.checks_state([{"status": "completed", "conclusion": "cancelled"}]), "red")
+        cancelled = {"status": "completed", "conclusion": "cancelled"}
+        self.assertEqual(sp.checks_state([cancelled]), "cancelled")
+        self.assertEqual(sp.checks_state(GREEN + [cancelled]), "cancelled",
+                         "PR #21509: cancelled, none failed, needs a re-run, not a fix")
+        self.assertEqual(sp.checks_state(GREEN + [cancelled, {"status": "completed", "conclusion": "failure"}]),
+                         "red", "a real failure outranks a cancelled run")
+        self.assertEqual(sp.checks_state([{"status": "completed", "conclusion": "timed_out"}]), "red")
 
 
 class Buckets(unittest.TestCase):
     def bucket(self, rows, n):
         return next((r["bucket"] for r in rows if r["number"] == n), None)
+
+    def test_green_without_a_required_gate_is_not_ready(self):
+        # 2026-12-02..05: every pull_request_target run failed at startup, so
+        # risk-review never reported and ~100 PRs listed as "ready" all 405'd.
+        named = [{"name": "ci-policy", "status": "completed", "conclusion": "success"},
+                 {"name": "risk-review", "status": "completed", "conclusion": "success"}]
+        rows = run([pr(1, 5), pr(2, 5), pr(3, 5, mergeable=False)],
+                   checks={"s1": named[:1], "s2": named, "s3": named[:1]},
+                   required=["ci-policy", "risk-review"])
+        self.assertEqual(self.bucket(rows, 1), "gates missing")
+        self.assertEqual(next(r for r in rows if r["number"] == 1)["missing"], ["risk-review"])
+        self.assertEqual(self.bucket(rows, 2), "ready")
+        self.assertEqual(self.bucket(rows, 3), "conflicted", "a conflict still comes first")
+        self.assertIn("missing: risk-review", sp.render(rows))
+
+    def test_required_checks_reads_the_committed_ruleset(self):
+        names = sp.required_checks()
+        self.assertIn("risk-review", names)
+        self.assertIn("security-scan", names)
+        self.assertEqual(sp.required_checks(sp.RULESET.with_name("absent.json")), [])
 
     def test_ready_needs_two_quiet_hours(self):
         rows = run([pr(1, 3), pr(2, 1)])
@@ -67,6 +93,14 @@ class Buckets(unittest.TestCase):
         rows = run([pr(1, 25, draft=True), pr(2, 10, draft=True)])
         self.assertEqual(self.bucket(rows, 1), "orphan draft")
         self.assertIsNone(self.bucket(rows, 2))
+
+    def test_cancelled_only_is_its_own_bucket(self):
+        rows = run([pr(1, 5), pr(2, 5, mergeable=False)],
+                   checks={"s1": GREEN + [{"status": "completed", "conclusion": "cancelled"}],
+                           "s2": [{"status": "completed", "conclusion": "cancelled"}]})
+        self.assertEqual(self.bucket(rows, 1), "cancelled")
+        self.assertEqual(self.bucket(rows, 2), "conflicted", "a conflict still needs a merge first")
+        self.assertIn("## cancelled (1)", sp.render(rows))
 
     def test_red_pending_none_and_conflicted(self):
         rows = run([pr(1, 5), pr(2, 5), pr(3, 5), pr(4, 5, mergeable=False), pr(5, 5, mergeable=None)],
@@ -103,12 +137,17 @@ class Buckets(unittest.TestCase):
                     pr(3, 1, draft=True, title="research: milestone 4 [in progress]")])
         self.assertEqual([self.bucket(rows, n) for n in (1, 2, 3)], ["blocked"] * 3)
 
-    def test_owned_and_fork_prs_are_left_out(self):
+    def test_owned_prs_are_listed_and_marked_forks_left_out(self):
+        # 2026-12-06: green bet PRs (#21432, #21620) touching a CODEOWNERS file were
+        # hidden here while --bets named them; the ruleset needs no code-owner review.
         rows = run([pr(1, 50), pr(2, 50), pr(3, 50, fork=True)],
                    files={1: ["prompts/goals.md", "ventures/x/a.mjs"], 2: ["prompts/runs/r.json"]})
-        self.assertIsNone(self.bucket(rows, 1), "touches an owned path: owner_held_prs.py lists it")
+        self.assertEqual(self.bucket(rows, 1), "ready", "owned PRs are landable after review")
+        self.assertEqual([r.get("owned") for r in rows if r["number"] == 1], [1])
         self.assertEqual(self.bucket(rows, 2), "ready", "prompts/runs/ is unowned")
+        self.assertNotIn("owned", [r for r in rows if r["number"] == 2][0])
         self.assertIsNone(self.bucket(rows, 3), "fork PRs are never merged here")
+        self.assertIn("[owned 1]", sp.render(rows))
 
     def test_dead_session_draft_is_unfinished_not_orphan(self):
         # 2026-11-18: #16116/#16245 were listed "mark ready, merge"; their records

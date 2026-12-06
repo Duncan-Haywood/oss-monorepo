@@ -109,3 +109,9 @@ test("card column: ACH and check count as direct payments, anything else as card
   assert.equal(analyze(mk("Check")).summary.needing1099, 1);
   assert.equal(analyze(mk("Visa")).summary.needing1099, 0);
 });
+
+test("parseMoney refuses a doubled sign instead of cancelling it (red team 2026-12-05)", () => {
+  assert.ok(Number.isNaN(parseMoney("(-500.00)")));
+  assert.equal(parseMoney("(500.00)"), -50000);
+  assert.equal(parseMoney("-500.00"), -50000);
+});

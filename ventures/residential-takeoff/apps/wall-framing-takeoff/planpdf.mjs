@@ -247,7 +247,9 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * where the gap has a swing arc or a glazing line drawn in it
  * (`bridgeDoorGaps`), or, unless `opts.cased` is false, with nothing drawn in
  * it, as a cased opening (`cased: true`, framed like a door, for the user to
- * confirm); `openings` lists those, by index into `walls`. `lines` counts the face lines read and
+ * confirm), and, on a wall drawn whole through its doorway, where a door's
+ * swing arc has its hinge and latch on the wall (`swingArcDoors`, marked
+ * `swing: true`); `openings` lists those, by index into `walls`. `lines` counts the face lines read and
  * `filled` those that came from fills. A pair whose faces are drawn along
  * less than 30% of its length on either side is turned down (`faceCover`)
  * while pairing, so its lines stay free to pair with the right partner, and
@@ -256,8 +258,8 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * @param {any} page a page from `readPlanPdf`
  * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
  * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
- * @param {{ cased?: boolean }} [opts] `cased: false` leaves empty gaps as two walls
- * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
+ * @param {{ cased?: boolean, swings?: boolean }} [opts] `cased: false` leaves empty gaps as two walls; `swings: false` reads no door from a swing arc beside a whole wall
+ * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
  */
 export function findWalls(page, trace, box, opts = {}) {
   if (!page || !trace) return { ok: false, error: "Open a plan PDF first." };
@@ -296,21 +298,23 @@ export function findWalls(page, trace, box, opts = {}) {
     if (Math.hypot(c.b.x - c.a.x, c.b.y - c.a.y) >= 24) thin++;
     return false;
   };
-  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, capOverhang: true, accept });
+  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, capOverhang: true, stepFaces: true, accept });
   // pairDoubleLines puts its paired centre lines first, then the unpaired runs
-  const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: r.thickness }))
+  const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: /** @type {any} */ (s).thickness ?? r.thickness }))
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
+  mergeTwins(walls);
   joinEnds(walls);
   const bridged = bridgeDoorGaps(walls, marks, r.thickness, { cased: opts.cased !== false });
+  if (opts.swings !== false) swingArcDoors(bridged, marks);
   const q = (v) => Math.round(v * 16) / 16;
-  /** @type {{ wall: number, kind: "door" | "window", offset: number, width: number, cased?: true }[]} */
+  /** @type {{ wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[]} */
   const openings = [];
   /** @type {{ a: Pt, b: Pt, thickness: number }[]} */
   const out = [];
   for (const w of bridged) {
     const o = { a: { x: q(w.a.x), y: q(w.a.y) }, b: { x: q(w.b.x), y: q(w.b.y) }, thickness: w.thickness };
     if (Math.hypot(o.b.x - o.a.x, o.b.y - o.a.y) < 24) continue;
-    for (const op of w.openings) openings.push({ wall: out.length, kind: op.kind, offset: q(op.offset), width: q(op.width), ...(op.cased ? { cased: /** @type {true} */ (true) } : {}) });
+    for (const op of w.openings) openings.push({ wall: out.length, kind: op.kind, offset: q(op.offset), width: q(op.width), ...(op.cased ? { cased: /** @type {true} */ (true) } : {}), ...(/** @type {any} */ (op).swing ? { swing: /** @type {true} */ (true) } : {}) });
     out.push(o);
   }
   return { ok: true, walls: out, openings, lines: lines.length, filled, thickness: r.thickness, thin };
@@ -436,6 +440,154 @@ export function bridgeDoorGaps(walls, marks, thickness, opts = {}) {
   return result.filter((_, i) => !gone.has(i));
 }
 
+export const SWING_MIN = 18, SWING_MAX = 48; // inches: one door leaf, a closet door to a 4 ft door
+const ARC_PIECE_MAX = 16; // inches: longest chord read as part of a swing arc
+const ARC_JOIN = 0.3; // inches: piece ends this close are one point
+const ARC_TURN_MAX = 30 * Math.PI / 180; // bend between neighbouring chords of one arc
+
+/**
+ * The swing arcs drawn on the sheet as chains of short pieces: curve chords
+ * and straight ones alike, since a CAD export often flattens a door's swing
+ * into a dozen straight chords with no curve flag (the Escondido ADU sheet's
+ * doors 5 and 6, twelve 4.7 in chords each). A chain grows from a piece at
+ * both ends through pieces that meet it end to end and bend the same way by
+ * under 30 degrees, so a leaf or a jamb line meeting the arc at a right angle
+ * stops it. A chain is kept as an arc when its points sit on one circle
+ * (within an inch or 4% of the radius) that it sweeps 40 to 110 degrees of:
+ * a door's quarter turn, or a door drawn part open (door 2 on the ADU sheet,
+ * swung out 45 degrees). Circles (a sink, a toilet bowl, a range's burners)
+ * sweep far more and tub corners are too small, so the caller's radius check
+ * and this sweep check leave them out.
+ * @param {{ a: Pt, b: Pt }[]} marks
+ * @returns {{ c: Pt, r: number, p: Pt, q: Pt }[]} centre, radius and the two ends
+ */
+export function swingArcs(marks) {
+  const pieces = marks.filter((m) => { const l = Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y); return l >= ARC_JOIN && l <= ARC_PIECE_MAX; });
+  // end points bucketed on a 1 in grid, so a chain finds its neighbours without a scan
+  const key = (/** @type {Pt} */ p) => `${Math.round(p.x)},${Math.round(p.y)}`;
+  /** @type {Map<string, number[]>} */
+  const at = new Map();
+  pieces.forEach((m, i) => {
+    for (const p of [m.a, m.b]) for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
+      const k = `${Math.round(p.x) + dx},${Math.round(p.y) + dy}`;
+      const l = at.get(k);
+      if (l) { if (l.at(-1) !== i) l.push(i); } else at.set(k, [i]);
+    }
+  });
+  const used = new Uint8Array(pieces.length);
+  const dir = (/** @type {Pt} */ p, /** @type {Pt} */ q) => Math.atan2(q.y - p.y, q.x - p.x);
+  const wrap = (/** @type {number} */ t) => Math.atan2(Math.sin(t), Math.cos(t));
+  /** @type {{ c: Pt, r: number, p: Pt, q: Pt }[]} */
+  const arcs = [];
+  for (let s = 0; s < pieces.length; s++) {
+    if (used[s]) continue;
+    used[s] = 1;
+    /** @type {Pt[]} */
+    const pts = [pieces[s].a, pieces[s].b];
+    let turnSign = 0;
+    // grow forward from the last point, then backward from the first
+    for (const forward of [true, false]) {
+      for (;;) {
+        const end = forward ? pts.at(-1) : pts[0], prev = forward ? pts.at(-2) : pts[1];
+        if (!end || !prev) break;
+        const heading = forward ? dir(prev, end) : dir(end, prev);
+        let best = -1, bestNext = /** @type {Pt | null} */ (null), bestTurn = Infinity;
+        for (const j of at.get(key(end)) || []) {
+          if (used[j]) continue;
+          const m = pieces[j];
+          const [near, far] = Math.hypot(m.a.x - end.x, m.a.y - end.y) <= ARC_JOIN ? [m.a, m.b] : Math.hypot(m.b.x - end.x, m.b.y - end.y) <= ARC_JOIN ? [m.b, m.a] : [null, null];
+          if (!near || !far) continue;
+          const t = wrap((forward ? dir(near, far) : dir(far, near)) - heading);
+          if (Math.abs(t) > ARC_TURN_MAX || Math.abs(t) < 1e-3) continue; // a straight run is a line, not an arc
+          if (turnSign && Math.sign(t) !== turnSign) continue;
+          if (Math.abs(t) < bestTurn) { best = j; bestNext = far; bestTurn = Math.abs(t); }
+        }
+        if (best < 0 || !bestNext) break;
+        const t = wrap((forward ? dir(end, bestNext) : dir(bestNext, end)) - heading);
+        turnSign = turnSign || Math.sign(t);
+        used[best] = 1;
+        if (forward) pts.push(bestNext); else pts.unshift(bestNext);
+        if (pts.length > 400) break;
+      }
+    }
+    if (pts.length < 4) continue;
+    const p = pts[0], q = pts.at(-1), m = pts[Math.floor(pts.length / 2)];
+    if (!p || !q || !m) continue;
+    // the circle through the two ends and the middle point
+    const d = 2 * (p.x * (m.y - q.y) + m.x * (q.y - p.y) + q.x * (p.y - m.y));
+    if (Math.abs(d) < 1e-9) continue;
+    const p2 = p.x * p.x + p.y * p.y, m2 = m.x * m.x + m.y * m.y, q2 = q.x * q.x + q.y * q.y;
+    const c = { x: (p2 * (m.y - q.y) + m2 * (q.y - p.y) + q2 * (p.y - m.y)) / d, y: (p2 * (q.x - m.x) + m2 * (p.x - q.x) + q2 * (m.x - p.x)) / d };
+    const r = Math.hypot(p.x - c.x, p.y - c.y);
+    if (!(r > 0) || pts.some((v) => Math.abs(Math.hypot(v.x - c.x, v.y - c.y) - r) > Math.max(1, 0.04 * r))) continue;
+    let sweep = 0;
+    for (let k = 1; k < pts.length; k++) sweep += wrap(dir(c, pts[k]) - dir(c, pts[k - 1]));
+    sweep = Math.abs(sweep) * 180 / Math.PI;
+    if (sweep < 40 || sweep > 110) continue;
+    arcs.push({ c, r, p, q });
+  }
+  return arcs;
+}
+
+/**
+ * Doors read from a swing arc beside a whole wall. Where a wall's faces are
+ * drawn straight through the doorway (a permit set drawn in Revit often draws
+ * the wall whole and the door as a family on top of it), there is no gap for
+ * `bridgeDoorGaps` to find: on the Escondido ADU sheet, doors 1, 5 and 6 came
+ * in as plain wall, so the takeoff counted no header, kings or jacks there.
+ * A framer reads such a door off its swing: the arc's centre is the hinge, on
+ * the wall's face, one end of the arc is the latch side, on the wall too, and
+ * the other is the open leaf, standing a door's width off the wall. So an arc
+ * (`swingArcs`) whose radius is `SWING_MIN` to `SWING_MAX`, whose centre and
+ * one end both lie within the wall's band (half its thickness plus 3 in, for
+ * a hinge drawn on a finish line) and inside its length, and whose other end
+ * stands off the wall by at least 60% of the radius (a leaf swung 40 degrees
+ * or more), puts a door on that wall
+ * from the hinge to the latch, the radius wide. A door already on the wall
+ * there (bridged from a gap) is kept and the arc ignored; two leaves of a
+ * pair that meet (within 2 in) are one opening.
+ * @template {{ a: Pt, b: Pt, thickness: number, openings: { kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[] }} T
+ * @param {T[]} walls
+ * @param {{ a: Pt, b: Pt }[]} marks every piece drawn in the box
+ * @returns {number} doors added
+ */
+export function swingArcDoors(walls, marks) {
+  let added = 0;
+  for (const arc of swingArcs(marks)) {
+    if (arc.r < SWING_MIN || arc.r > SWING_MAX) continue;
+    let best = null;
+    for (const w of walls) {
+      const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+      if (!(L > 0)) continue;
+      const ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L;
+      const along = (/** @type {Pt} */ v) => (v.x - w.a.x) * ux + (v.y - w.a.y) * uy;
+      const across = (/** @type {Pt} */ v) => Math.abs(-(v.x - w.a.x) * uy + (v.y - w.a.y) * ux);
+      const band = w.thickness / 2 + 3;
+      const on = (/** @type {Pt} */ v) => across(v) <= band && along(v) >= -1 && along(v) <= L + 1;
+      if (!on(arc.c)) continue;
+      const [latch, leaf] = on(arc.p) && across(arc.q) >= 0.6 * arc.r ? [arc.p, arc.q] : on(arc.q) && across(arc.p) >= 0.6 * arc.r ? [arc.q, arc.p] : [null, null];
+      if (!latch || !leaf) continue;
+      const fit = across(arc.c) + across(latch);
+      if (!best || fit < best.fit) best = { w, L, fit, t0: Math.min(along(arc.c), along(latch)), t1: Math.max(along(arc.c), along(latch)) };
+    }
+    if (!best) continue;
+    const t0 = Math.max(0, best.t0), t1 = Math.min(best.L, best.t1);
+    if (t1 - t0 < SWING_MIN - 2) continue;
+    const ops = best.w.openings;
+    if (ops.some((o) => o.offset < t1 - 1 && o.offset + o.width > t0 + 1 && !o.swing)) continue; // already read from a gap
+    const mate = ops.find((o) => o.swing && o.offset <= t1 + 2 && o.offset + o.width >= t0 - 2);
+    if (mate) {
+      if (mate.offset < t1 - 1 && mate.offset + mate.width > t0 + 1) continue; // the same leaf drawn twice
+      const lo = Math.min(mate.offset, t0), hi = Math.max(mate.offset + mate.width, t1);
+      mate.offset = lo; mate.width = hi - lo;
+      continue;
+    }
+    ops.push({ kind: "door", offset: t0, width: t1 - t0, swing: true });
+    added++;
+  }
+  return added;
+}
+
 const MIN_FACE_COVER = 0.3; // share of a wall's length each face must be drawn along
 
 /**
@@ -528,6 +680,54 @@ function maskedFills(page) {
  * less than 2 ft is cut back too: the sketch is there to correct.
  * @param {{ a: Pt, b: Pt, thickness: number }[]} walls changed in place
  */
+/**
+ * One wall per wall. A real exterior wall is drawn with more than two parallel
+ * lines (finish, sheathing, the stud's faces, a hatched band's edges), and
+ * each pair of them comes out of the pairing as its own centre line, under an
+ * inch from the others: on the Escondido ADU sheet (`planpdf-adu-bench.mjs`)
+ * every exterior wall came in three times. Two centre lines under 3 in apart
+ * (`TWIN_MAX`, and under the walls' thickness) are one wall, since no two real
+ * walls stand that close. The limit is not the whole thickness: a plumbing
+ * chase (two thin walls with a gap) pairs once across both and once as one
+ * thin wall about 4 in off, and those are two walls to frame (the VA sheet,
+ * `planpdf-real-bench.mjs`). So a shorter wall within 2 degrees of parallel to
+ * a longer one, both its ends that near the longer's line, and at least half
+ * its length alongside it, is folded into the longer: the longer keeps its
+ * line and is stretched to cover the shorter's ends.
+ * @param {{ a: Pt, b: Pt, thickness: number }[]} walls changed in place
+ */
+export const TWIN_MAX = 3; // inches: no two real walls' centre lines are this close (a 2x3 and its finish is about 3-1/2 in)
+export function mergeTwins(walls) {
+  const L = (w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+  const order = walls.map((w, i) => ({ w, i, l: L(w) })).sort((p, q) => q.l - p.l || p.i - q.i);
+  /** @type {{ w: { a: Pt, b: Pt, thickness: number }, i: number }[]} */
+  const kept = [];
+  for (const { w, i, l } of order) {
+    let into = null;
+    for (const k of kept) {
+      const K = k.w, KL = L(K);
+      if (!(KL > 0) || !(l > 0)) continue;
+      const ux = (K.b.x - K.a.x) / KL, uy = (K.b.y - K.a.y) / KL;
+      if (Math.abs(ux * (w.b.y - w.a.y) - uy * (w.b.x - w.a.x)) / l > Math.sin(2 * Math.PI / 180)) continue;
+      const reach = Math.min(TWIN_MAX, Math.max(K.thickness, w.thickness));
+      const perp = (p) => Math.abs((p.x - K.a.x) * -uy + (p.y - K.a.y) * ux);
+      if (perp(w.a) >= reach || perp(w.b) >= reach) continue;
+      const s = (p) => (p.x - K.a.x) * ux + (p.y - K.a.y) * uy;
+      const lo = Math.min(s(w.a), s(w.b)), hi = Math.max(s(w.a), s(w.b));
+      if (Math.min(hi, KL) - Math.max(lo, 0) < 0.5 * l) continue;
+      const a0 = Math.min(lo, 0), a1 = Math.max(hi, KL);
+      const A = { ...K.a };
+      K.a = { x: A.x + ux * a0, y: A.y + uy * a0 };
+      K.b = { x: A.x + ux * a1, y: A.y + uy * a1 };
+      into = k;
+      break;
+    }
+    if (!into) kept.push({ w, i });
+  }
+  kept.sort((p, q) => p.i - q.i);
+  walls.splice(0, walls.length, ...kept.map((k) => k.w));
+}
+
 const STUB = 24; // inches an end may run past a crossing wall and still be cut back to it
 function joinEnds(walls) {
   const orig = walls.map((w) => ({ a: { ...w.a }, b: { ...w.b } }));

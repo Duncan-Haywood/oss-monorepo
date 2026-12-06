@@ -4,6 +4,8 @@
 
 Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 
+Choose the project's state: for Arizona (Ariz. Rev. Stat. § 33-1008), Nevada (Nev. Rev. Stat. § 108.2457), Texas (Tex. Prop. Code § 53.284) and Utah (Utah Code § 38-1a-802) it names the statute that sets the waiver wording and quotes its rule; these four were read on each legislature's site on 2026-11-25. Utah sets only two forms (progress and final, both effective once the check is paid) and no unconditional form. California, Florida, Georgia and Michigan get a pointer to check the statute, not yet checked here.
+
 ## Pages
 
 - [Lien waiver checker](https://marisstella.app/lien-waiver-checker/): paste a waiver; findings ranked high, medium and info, each with the change to ask for; checklist and CSV download.
@@ -18,6 +20,8 @@ Free to use and source available (FSL-1.1-MIT). Results are estimates from the n
 PayApps, hosted pay-app billing for subcontractors (schedule of values, retainage, change orders and lien waivers), is open now: pay applications with retainage are free on one job with no card; lien waivers, QuickBooks and job costing are in paid plans that are not on sale yet: https://payapps.marisstella.app/?signup&from=lien-waiver-checker
 
 ## Answers
+
+<!-- Generated from each page's "Common questions" section by platform/pages/llms-answers.mjs: edit the page, then re-run it. -->
 
 The questions each page answers in its "Common questions" section, with the answer as the page states it. Each link opens that section; the page has the sources.
 

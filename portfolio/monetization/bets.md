@@ -112,7 +112,7 @@ marked "(built: <where>)", which the run that finds a topic shipped adds.
   months](https://thenextweb.com/news/forgepoint-9-8m-seed-ai-quoting-manufacturers-frank);
   CloudNC [$20M with a Quote Agent](https://thenextweb.com/news/cloudnc-20m-cam-assist-quote-agent);
   Uptool [$6M seed](https://pulse2.com/uptool-6-million-seed-funding-closed-for-helping-u-s-shops-quote-10x-faster/amp/).
-- **Prices:** QuotedPart [$199/mo per shop](https://toolradar.com/tools/quotedpart);
+- **Prices:** QuotedPart [$399/mo per shop, or $199/mo locked in by December 31](https://quotedpart.com/) (its own page, read 2026-12-03);
   JobBOSS² [about $3,000/yr](https://softwareconnect.com/manufacturing-estimating-quoting);
   ProShop [$650–715/mo](https://www.g2.com/products/proshop/pricing);
   Paperless Parts raised [$30M Series B](https://www.businesswire.com/news/home/20210913005163/en/Paperless-Parts-Announces-30M-Series-B-Funding-Led-by-OpenView-Partners).
@@ -235,7 +235,8 @@ marked "(built: <where>)", which the run that finds a topic shipped adds.
 - **Size:** [128,187 residential remodeler establishments (2022)](https://eyeonhousing.org/2025/07/residential-remodelers-outnumber-single-family-builders-in-the-u-s/).
 - **Wedge:** a roofing/siding or framing material list from a PDF plan set.
   Crowded and well funded; becomes the estimating module of #1.
-- **Growth path:** waste factors, supplier price lists, siding lists,
+- **Growth path:** waste factors, supplier price lists (built: `pricelist.mjs`,
+  `yards.mjs`, the page's price-list import and yard comparison, 2026-11-28 to 12-01), siding lists,
   hand-off to estimating in #1.
 
 ### 7. Grant Autopilot
@@ -380,6 +381,40 @@ marked "(built: <where>)", which the run that finds a topic shipped adds.
     building on a calendar, NFPA 25 and 72 report forms, deficiencies that
     become a change order or quote, and a filing export. Start only after
     #1 has paying customers, or if a fire-protection sub asks.
+
+## Candidates from the 2026-11-27 sweep
+
+Owner, 2026-11-27: "finding wide array of smb owner profiles and targeting
+product suites to them for all of the most common problems they have." Four
+research passes covered 29 owner profiles. Evidence, sources, the watch list
+and the skip list are in
+[`docs/reports/2026-11-27-smb-profile-sweep.md`](../../docs/reports/2026-11-27-smb-profile-sweep.md).
+Establishment counts there are secondary (Census was blocked); re-read them
+with `portfolio/smb/cbp_counts.py` before relying on one. Scores are judgment.
+
+The finding: generic scheduling and POS tools are saturated, so the openings
+are paperwork an outside party demands (fire marshal, county, DEA, licensing
+surveyor, surety, a GC's insurance exhibit). The best of them grow out of
+apps already built, so they are modules or siblings of the ranked bets, not
+new standalone apps.
+
+| Candidate | Customer | Total | Grows out of | How |
+|---|---|---|---|---|
+| WIP schedule + surety pack from QuickBooks | CPAs with contractor clients; the contractors | 20 | #1 PayApps | module, plus a CPA tier |
+| Plans/photo/email → priced quote | cabinet, millwork and sign shops | 19 / 18 | #2 Job Shop Quote | same engine, new rate-card templates and pages |
+| DEA controlled-drug audit readiness | independent vet clinics | 19 | #4 CMMC engine | sibling app, no PHI |
+| Fire and life-safety inspection reports, deficiency quotes, fire-authority filing (+ backflow) | sprinkler, extinguisher, alarm contractors | 18 | #1, #2, #4 | next construction-family app |
+| Contract-to-coverage check | GCs; independent P&C agencies | 18 | #1 PayApps | module |
+| Caregiver-file and state-survey readiness | non-medical home care agencies | 18 | #4 CMMC engine | sibling app, per-state packs |
+| Staff-file and licensing-inspection readiness | child care centres | 19, low WTP | #4 CMMC engine | later |
+| County maintenance reports | Texas aerobic septic providers | 18 | none | small niche |
+| ALTA/NSPS 2026 title-commitment exceptions | land surveyors | 18 | #2 extraction | small niche |
+
+**Suggested order:** the two PayApps modules once PayApps is live; widen Job
+Shop Quote to cabinet and sign shops; fire and life-safety after PayApps'
+first payment; vet DEA on the CMMC engine. Interview about ten owners per
+candidate before building. Move a candidate into the ranked table above only
+with that evidence, in its own PR.
 
 ## Hardware (long term, not a ranked bet)
 

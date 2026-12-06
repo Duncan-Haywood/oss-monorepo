@@ -283,6 +283,28 @@ class Runners(unittest.TestCase):
         self.assertEqual(self.runs_on(FORK_RUNNER.replace(" && ", "  &&  ")), [])
 
 
+class ForkRunner(unittest.TestCase):
+    """A job a pull request can start must not reach the owner's CI_RUNNER without the fork guard."""
+
+    BARE = "${{ vars.CI_RUNNER || 'ubuntu-latest' }}"
+
+    def job(self, on: str, runs_on: str, cond: str = "") -> dict:
+        doc = cp.load_yaml(textwrap.dedent(with_job(on=on)).replace("runs-on: ubuntu-latest", f"runs-on: {runs_on}{cond}"))
+        return doc, doc["jobs"]["test"]
+
+    def test_bare_switch_on_pull_request_is_refused(self):
+        for on in ("on: [pull_request]\n", "on:\n  pull_request_target:\n  push:\n"):
+            self.assertIsNotNone(cp.fork_runner_problem(*self.job(on, self.BARE)), on)
+
+    def test_guarded_switch_push_only_or_pr_excluded_job_passes(self):
+        self.assertIsNone(cp.fork_runner_problem(*self.job("on: [pull_request]\n", FORK_RUNNER)))
+        self.assertIsNone(cp.fork_runner_problem(*self.job("on: [push]\n", self.BARE)))
+        self.assertIsNone(cp.fork_runner_problem(*self.job(
+            "on: [push, pull_request]\n", self.BARE, "\n    if: github.event_name != 'pull_request'")))
+        self.assertIsNotNone(cp.fork_runner_problem(*self.job(
+            "on: [push, pull_request]\n", self.BARE, "\n    if: github.event_name == 'pull_request'")))
+
+
 class Squatting(unittest.TestCase):
     def test_job_id_named_like_required_check(self):
         errs = unpriv(with_job().replace("  test:\n", "  control-plane:\n"))
