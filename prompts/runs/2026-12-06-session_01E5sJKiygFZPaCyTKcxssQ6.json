@@ -1,0 +1,238 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKiygFZPaCyTKcxssQ6",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T03:17:51Z",
+  "ended": "2026-12-06T03:31:37Z",
+  "wall_minutes": 27.7,
+  "tokens_in": 8443476,
+  "tokens_out": 35800,
+  "cost_usd": 3.3639,
+  "tool_calls": 80,
+  "task": "jobshop-quote (bet #2): nest drawing on the quote line and 'Use N per sheet' [nest-drawing]",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 9,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST quota for the account was exhausted (0 of 15000) at 03:25 UTC, reset 04:08; the PR could not be opened until then, so the branch was pushed and verified locally first.",
+    "roadmap_claim.py --bets exceeded the 120 s foreground timeout; rerun in the background."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets takes over 120 s here and tries outside hosts (wikipedia, law.cornell.edu, example.com) the proxy refuses; the master prompt says 'about 30 s'."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Its 'Not done' gap list pointed at the customers entry's 'renaming or merging' note, but open PR #21499 already builds it; slug_dupe found that only after the claim. --bets could check open PR slugs before naming a gap."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "Nothing warns that the GitHub REST quota is shared by about sixteen runs an hour and can be empty at session start; stalled_prs.py plus a few PR reads used up what was left."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Most PRs carry a new post, but the owner asked for consolidated customer pages rather than one post per PR.",
+      "did": "Updated the sheet metal module page on the jobshop site (module-data.ts, catalogue export) instead of writing a post.",
+      "result": "The customer-facing page says what shipped, and no thin post was added."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Every bet's Next items wait on demand. Bet #1's front-door trade pages are crowded (tile already claimed) and need outside sources, which this proxy refuses.",
+      "did": "Built a ROADMAP Next 5 item for bet #2 (0 live claims): a nest drawing and putting the count back.",
+      "result": "The feature shipped with unit and e2e tests; venture tests and preflight pass."
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/module-data.ts (sheet metal module page)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1 by weighted draw. Verified with nest unit tests (23 pass), e2e 34-nest-drawing (pass), run_venture_tests --changed (2,612 tests, 0 failed), venture-preflight jobshop-quote clean, risk_review: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "896053f5-3611-5641-be04-3e7ad8ca6ef7",
+    "transcripts": 1,
+    "first": "2026-12-06T03:17:51Z",
+    "last": "2026-12-06T03:45:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 78,
+        "input": 150,
+        "output": 35800,
+        "thinking": 7069,
+        "cache_read": 8320427,
+        "cache_write_5m": 0,
+        "cache_write_1h": 122899,
+        "api_equivalent_usd": 3.3639,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 78,
+      "input": 150,
+      "output": 35800,
+      "thinking": 7069,
+      "cache_read": 8320427,
+      "cache_write_5m": 0,
+      "cache_write_1h": 122899,
+      "api_equivalent_usd": 3.3639,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 80,
+    "tools": {
+      "Bash": 77,
+      "Write": 3
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 27.7,
+      "active_minutes": 27.69,
+      "model_minutes": 5.25,
+      "tool_minutes": 22.44,
+      "waiting_on_human_minutes": 0.01,
+      "human_prompts": 2,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 17.97,
+        "calls": 7
+      },
+      "git_pr": {
+        "minutes": 2.54,
+        "calls": 20
+      },
+      "reading": {
+        "minutes": 1.55,
+        "calls": 35
+      },
+      "shell_other": {
+        "minutes": 0.39,
+        "calls": 9
+      },
+      "testing": {
+        "minutes": 0.04,
+        "calls": 3
+      },
+      "editing": {
+        "minutes": 0.0,
+        "calls": 4
+      },
+      "building": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 17.97,
+        "calls": 6,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 1.85,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "stalled_prs.py": {
+        "minutes": 1.39,
+        "calls": 3,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.39,
+        "calls": 7,
+        "category": "shell_other"
+      },
+      "roadmap_claim.py jobshop-quote": {
+        "minutes": 0.2,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "slug_dupe.py customer-merge": {
+        "minutes": 0.14,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.13,
+        "calls": 11,
+        "category": "git_pr"
+      },
+      "git push": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "pnpm": {
+        "minutes": 0.06,
+        "calls": 2,
+        "category": "building"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 1.84,
+        "calls": 3
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "senior web engineer: layout extraction from the nest search, SVG component, unit and e2e tests, site copy",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 148.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
