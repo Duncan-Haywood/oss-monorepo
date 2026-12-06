@@ -604,6 +604,30 @@ def held_subjects(prs: list[tuple[int, str | None]], audits: list[dict], pop: di
     return held
 
 
+def round_listing(prs: list[tuple[int, str | None]], today: dt.date | None = None, max_age_days: int = 1) -> str:
+    """The `open round PRs` line: in-flight rounds in full, older ones as one count.
+
+    Only seeds dated within `max_age_days` are replayed as in flight (held_subjects),
+    yet every open round PR was listed, so on 2026-12-05 `sample` printed 33 of them
+    back to round 34 and two quality runs reported the line as hard to read
+    (friction_rank.py, doc_friction on this file). Older ones are stalled PRs: they
+    still reserve their round numbers (next_round), so they are counted, not dropped."""
+    today = today or dt.date.today()
+    recent, older = [], []
+    for r, sd in sorted(prs, key=lambda x: (x[0], x[1] or "")):
+        m = SEED_DATE_RE.match(sd or "")
+        try:
+            fresh = bool(m) and 0 <= (today - dt.date.fromisoformat(m.group(1))).days <= max_age_days
+        except ValueError:
+            fresh = False
+        (recent if fresh else older).append((r, sd))
+    txt = ", ".join(f"{r}/{sd or '?'}" for r, sd in recent) or "none"
+    if older:
+        txt += (f"; plus {len(older)} older round PR(s) (rounds {older[0][0]}..{older[-1][0]}, seeds over "
+                f"{max_age_days} day(s) old): stalled, not in flight, their round numbers stay reserved")
+    return txt
+
+
 # --- cli ---------------------------------------------------------------------
 
 # What a session runs and names its post in each mode. The track prompt (owner-held) describes only `sample`, so
@@ -737,8 +761,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("NOTE: --anyway: today's mode is not sample, so this round is a deviation to record.")
             print(f"seed {seed}   round {rnd} (next post: docs/posts/<date>-quality-audit-round-{rnd}.md)")
             if not args.offline:
-                held_txt = ", ".join(f"{r}/{sd or '?'}" for r, sd in sorted(prs)) or "none"
-                print(f"  open round PRs (round/seed, skipped): {held_txt}"
+                print(f"  open round PRs (round/seed, skipped): {round_listing(prs)}"
                       + ("" if fetched else "; origin/main NOT fetched, so merged rounds may be missing"))
                 if in_flight:
                     print(f"  subjects those rounds drew (replayed from their seeds, skipped): {', '.join(sorted(in_flight))}")
