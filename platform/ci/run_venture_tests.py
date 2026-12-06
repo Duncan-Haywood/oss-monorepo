@@ -940,6 +940,27 @@ def page_checks(slugs):
     return True, ok, out
 
 
+_VENTURE_PATH = re.compile(r"ventures/([a-z0-9][a-z0-9-]*)/")
+
+
+def red_elsewhere(out, slugs, changed):
+    """The other ventures a red page-check output names, when it names none of
+    `slugs` and no file this branch changed; else an empty list.
+
+    The page checks scan the whole portfolio, so a page another PR merged red
+    fails a run that names an unrelated venture; two run records (2026-12-06,
+    PR #21477's jobshop title) spent a minute ruling that out by hand. The
+    exit status is unchanged (CI fails on it all the same); only the label says
+    where to look.
+    """
+    named = set(re.findall(_VENTURE_PATH, out))
+    if not named or named & set(slugs):
+        return []
+    if changed and any(path in out for path in changed if path.startswith("ventures/")):
+        return []
+    return sorted(named)
+
+
 def _has_ts_check(slug):
     """Whether a venture has a .js/.mjs file that may opt in with `// @ts-check`
     (typecheck.mjs makes the exact call; this only spares node a start)."""
@@ -1239,6 +1260,12 @@ def main(argv):
                   f"{', '.join(PAGE_CHECKS)})", flush=True)
             if not ok:
                 print(failures(out))
+                elsewhere = red_elsewhere(out, lint_slugs, since_paths("origin/main") or [])
+                if elsewhere:
+                    print(f"     the red lines name only {', '.join(elsewhere)}, not "
+                          f"{', '.join(lint_slugs)} or a file this branch changed: likely red "
+                          "on main from another PR (`git log origin/main -- ventures/"
+                          f"{elsewhere[0]}`); merge main once it is fixed", flush=True)
     # The changed-ventures job's tsc step (ventures-tests.yml); on Actions it
     # is a step of its own.
     if named and not ON_ACTIONS and not args.no_typecheck:
