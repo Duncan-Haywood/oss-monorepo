@@ -27,14 +27,15 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": 1,
+  "ci_failures_before_green": 2,
   "review_findings": null,
   "tests_added": 0,
   "outcome": "success",
   "errors": [
     "GitHub REST rate limit (5,000/h, shared by every session on the account) hit 0 at 05:21 UTC while listing open einvoice PRs' files to find free INV ids; PR open waited ~40 min for the 06:08 reset",
     "second main merge (main had added INV-084): I resolved one conflict, missed three because output was cut to tail -2, and pushed a commit with conflict markers; pro app suite went 42 files red locally; fixed in the next commit before CI finished",
-    "main's title-length test was red on ventures/jobshop-quote/.../quotedpart-alternative.html (72 chars, PR #21477); shortened to 67 here"
+    "main's title-length test was red on ventures/jobshop-quote/.../quotedpart-alternative.html (72 chars, PR #21477); shortened to 67 here",
+    "main's jobshop-site biome check was red (import order and one long line from PR #21477, pages.ts and site.test.ts); fixed with biome 2.6.8 --write here"
   ],
   "integrity_issues": [],
   "doc_friction": [
