@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKj5heTGWXqNKHWKos3",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T09:24:49Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": null,
+  "projects": [],
+  "pr": null,
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit (5,000/h, shared by the fleet) was exhausted at the start of the run (remaining 0, reset ~47 min later), so stalled_prs/PR reads and opening the PR waited on it."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed #21316 as a quiet open PR to re-land, but it had already merged on main (a61e85bad); I claimed it, fetched it and found an empty diff before releasing. --bets could check origin/main's log for '(#N)' before listing."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at bet #1 front-door pages, but candidate slugs (tile-, sheet-metal-contractor-billing, cmmc annual affirmation) were already claimed or built; with ~16 runs/hour the suggested area is saturated by the time a run reads it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "No free, ungated bet item; new front-door pages for bets #1/#4 were claimed or already built, and the site (marisstella.app) and every outside host were unreachable from the session.",
+      "did": "Took the 'Finish first' route instead: re-landed stalled PR #21750 (bet #3, 22 EN 16931 rule pages in four languages, paid catalog to 259 rules) as a squash on today's main, rebuilt the pages byte-identical and ran its tests.",
+      "result": "Finished bet #3 work lands instead of a duplicate new page."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new post; this is a re-land of another session's finished work whose own record covers the write-up.",
+      "did": "No post.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 72 alerts, all claimed (exit 3). IDEAS.md and requests empty. Route: ventures/1.",
+  "corrections": [],
+  "redteam": null
+}
