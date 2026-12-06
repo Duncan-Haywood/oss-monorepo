@@ -186,6 +186,30 @@ describe("projectCash", () => {
     expect(r.outstandingCents).toBe(0);
   });
 
+  it("calls any positive contract sum complete once nothing is left to finish, down to one cent", () => {
+    const input = job([p1], [{ status: "paid", applicationDate: "2026-01-31" }]);
+    const app = input.apps[0];
+    if (!app) throw new Error("fixture");
+    const tiny = {
+      ...input,
+      contractSumToDateCents: 1,
+      apps: [
+        {
+          ...app,
+          summary: { ...app.summary, contractSumToDateCents: 1 },
+          totals: { ...app.totals, balanceToFinishCents: 0 },
+        },
+      ],
+    };
+    expect(projectCash(tiny, "2026-02-10").workComplete).toBe(true);
+    const zero = {
+      ...tiny,
+      contractSumToDateCents: 0,
+      apps: [{ ...tiny.apps[0], summary: { ...app.summary, contractSumToDateCents: 0 } }],
+    };
+    expect(projectCash(zero as typeof tiny, "2026-02-10").workComplete).toBe(false);
+  });
+
   it("flags a finished job whose retainage is still held", () => {
     const done = period(3, "2026-03-31", { L2: line(3_000_000) });
     const r = projectCash(
@@ -396,6 +420,9 @@ describe("pay terms: due dates, past due and the 30-day forecast", () => {
     // #1 due 03-17 is a day late on 03-18; #2 is not due until 04-14.
     const r = projectCash(sent(["2026-01-31", "2026-02-28"]), "2026-03-18");
     expect(r.outstanding.filter((o) => o.daysPastDue > 0).map((o) => o.number)).toEqual([1]);
+    // A single day late already counts toward the past-due total.
+    expect(r.pastDueCents).toBe(r.outstanding.find((o) => o.number === 1)?.amountCents);
+    expect(r.pastDueCents).toBeGreaterThan(0);
     const text = r.actions.join(" ");
     expect(text).toMatch(/#1 was due on 2026-03-17 \(45 days\) and is 1 day late: follow up/);
     expect(text).not.toContain("more past due");

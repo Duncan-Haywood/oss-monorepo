@@ -12,6 +12,7 @@ import {
   nextTicketNumber,
   parsePercentToBps,
   priceTicket,
+  rateFor,
   ratesFromTickets,
   signatureProblem,
   signedFactsKey,
@@ -160,6 +161,27 @@ it("carries the latest rate per trade, material and equipment from earlier ticke
   expect(r.equipment).toEqual({ "scissor lift, 19 ft": 3500 });
 });
 
+it("reads a line named like a built-in object key as a name, not a rate", () => {
+  // "constructor", "toString" and friends live on Object.prototype: a plain-object lookup found
+  // a function there and the ticket form filled "NaN" as the rate.
+  const r = ratesFromTickets([
+    {
+      ...ticket({
+        labor: [{ trade: "Constructor", workers: 1, hoursEach: 1, rateCents: 5000 }],
+        material: [{ description: "toString", quantity: 1, unit: null, unitCostCents: 12 }],
+      }),
+      workDate: "2026-11-22",
+    },
+  ]);
+  expect(r.labor).toEqual({ constructor: 5000 });
+  expect(rateFor(r.labor, "constructor")).toBe(5000);
+  expect(rateFor(r.material, "toString")).toBe(12);
+  for (const name of ["valueOf", "hasOwnProperty", "__proto__", "isPrototypeOf"]) {
+    expect(rateFor(r.labor, name)).toBeNull();
+    expect(rateFor(r.equipment, name)).toBeNull();
+  }
+});
+
 it("summarizes the signed work not yet on a change order", () => {
   const s = summarizeTickets([
     { workDate: "2026-11-02", stage: "signed", totalCents: 50000, manHours: 8 },
@@ -218,6 +240,8 @@ it("reads percent text as basis points", () => {
   expect(parsePercentToBps("100.01")).toBeNull();
   expect(parsePercentToBps("ten")).toBeNull();
   expect(parsePercentToBps("1.234")).toBeNull();
+  // At most three whole digits: "0015" is a typo, not 15%.
+  expect(parsePercentToBps("0015")).toBeNull();
 });
 
 describe("signature JPEG", () => {
