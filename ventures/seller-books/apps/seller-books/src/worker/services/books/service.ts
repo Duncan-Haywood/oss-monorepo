@@ -1,7 +1,13 @@
 // Database side of the books: loads tenant rows for the pure P&L / Schedule C builders and keeps lot costs
 // allocated. Every query filters by orgId.
 import type { ExpenseCategory } from "@shared/enums";
-import { PERIODS, qbiOf, SS_WAGE_BASE, selfEmploymentTax } from "@shared/estimated-tax";
+import {
+  PERIODS,
+  qbiOf,
+  SS_WAGE_BASE,
+  selfEmployedAdjustments,
+  selfEmploymentTax,
+} from "@shared/estimated-tax";
 import { buildPricingModels } from "@shared/pricing";
 import { and, eq, gt, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -605,9 +611,19 @@ export async function scheduleCWorksheet(
   const carry = await qbiCarryIn(ctx, orgId, year, settings?.qbiLossCarryforward ?? null, {
     savedFigures,
   });
+  // Self-employed health insurance and retirement contributions saved with the year's figures (owner and
+  // admin only, like the wages) also come off line 2, held to what the profit supports.
+  const se = selfEmploymentTax(profit, SS_WAGE_BASE[year], wages);
+  const adjustments = selfEmployedAdjustments(
+    profit,
+    se,
+    Math.round((settings?.seHealthInsurance ?? 0) * 100),
+    Math.round((settings?.seRetirement ?? 0) * 100),
+  );
   const form8995 = form8995Figures({
     year,
-    qbiCents: qbiOf(profit, selfEmploymentTax(profit, SS_WAGE_BASE[year], wages)),
+    qbiCents: qbiOf(profit, se, adjustments),
+    adjustments,
     carryInCents: carry.cents,
     source: carry.source,
     savedFigures,
@@ -697,8 +713,14 @@ export async function priorQbiLoss(
     const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
     const wages = Math.max(0, Math.round((settings?.wages ?? 0) * 100));
     const se = selfEmploymentTax(profit, SS_WAGE_BASE[y], wages);
+    const adjustments = selfEmployedAdjustments(
+      profit,
+      se,
+      Math.round((settings?.seHealthInsurance ?? 0) * 100),
+      Math.round((settings?.seRetirement ?? 0) * 100),
+    );
     return {
-      qbiCents: qbiOf(profit, se),
+      qbiCents: qbiOf(profit, se, adjustments),
       typedCarryInCents:
         settings?.qbiLossCarryforward == null
           ? null

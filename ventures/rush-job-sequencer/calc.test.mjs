@@ -101,3 +101,27 @@ test("fourteen jobs solve quickly", () => {
 });
 
 test("money formats", () => assert.equal(money(1234.4), "$1,234"));
+
+// Quality round 161 (portfolio/quality/audits/2026-12-06-rush-job-sequencer.json).
+test("an overdue job (negative due time) counts lateness from its due time, not from now", () => {
+  // due 3 h ago, 2 h of work, $10 an hour late: finishes 5 h after due = $50.
+  assert.equal(analyze([{ name: "o", hours: 2, dueIn: -3, perHour: 10 }], {}).cost, 50);
+});
+
+test("the costliest job's saving is split into its own cost and its cost on the other jobs", () => {
+  const a = analyze(EXAMPLE_ITEMS, EXAMPLE_SHARED);
+  assert.equal(Math.round(a.costliest.saving), 1095);
+  assert.equal(Math.round(a.costliest.own), 960);
+  assert.equal(Math.round(a.costliest.onRest), 135);
+});
+
+test("overtime and sensitivity figures are pinned on the example (independent brute force)", () => {
+  const a = analyze(EXAMPLE_ITEMS, EXAMPLE_SHARED);
+  assert.deepEqual(a.capacity.map((c) => [c.hours, Math.round(c.saving)]), [[1, 360], [4, 665]]);
+  assert.equal(a.sensitivity[0].same, false);
+});
+
+test("Moore-Hodgson instance: with flat fee 1 and no hourly cost, cost is the minimum number of late jobs", () => {
+  const J = [[2, 3], [4, 5], [3, 6], [5, 9], [1, 10], [6, 12], [2, 13]].map(([h, d], i) => ({ name: "j" + i, hours: h, dueIn: d, flatFee: 1, perHour: 0 }));
+  assert.equal(analyze(J, {}).cost, 3);
+});

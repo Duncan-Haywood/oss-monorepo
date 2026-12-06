@@ -1,0 +1,236 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVMknswjrQSQH9x56gJ",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T04:12:38Z",
+  "ended": "2026-12-06T04:24:33Z",
+  "wall_minutes": 12.11,
+  "tokens_in": 3602489,
+  "tokens_out": 14347,
+  "cost_usd": 1.7136,
+  "tool_calls": 42,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21761",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Shared GitHub REST budget exhausted three times (04:34, 05:33, 06:54 UTC); each cost a wait for the hourly reset",
+    "Main moved during the wait and conflicted; resolved with merge_main.mjs (6 conflicts, tests 28/0)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "issue": "Says to search open PRs so you do not duplicate a piece, but not that finished pieces can pile up unmerged: 17 story PRs (some 4 days old) were waiting while creative_due.py still drew a shelf for a new story. creative_due.py could count open unmerged story PRs and send the run to land them first."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/merge_main.mjs",
+      "issue": "Union of 'both sides added' entries duplicated an entry both sides had added verbatim (re-land PR #21689 vs main); fixed in this PR."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags 'rated', 'number one', 'certified' in fiction text and 'checkout' in git commands as marketing/payment risks; noise on every story PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "creative_due.py drew For Other Minds for a new story, but 17 finished story PRs (including 7 For Other Minds stories) were stuck behind conflicts; landing them publishes far more readers' work than one more story",
+      "did": "Landed PR #21668's merge tool and merged all 17 queued story branches through it in one PR, fixing a duplication bug found on the way",
+      "result": "17 PRs merged into one branch with venture tests green after each; 636 stories vs 616 on main"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Session may push only to its own branch, so the re-landed PRs' branches were not updated in place",
+      "did": "Carried their commits into claude/ecstatic-volta-vze1ts; GitHub marks each original PR merged when its head lands",
+      "result": "pending merge"
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "why": "Portfolio Pages 'test' was red on title-length.test.mjs for ventures/jobshop-quote/apps/jobshop-site/catalogue-export/quotedpart-alternative.html (75-char title from PR #21477, already on main); this PR does not touch that file",
+      "did": "merged with land_pr.py --allow-red test",
+      "result": "pending"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Creative track; projects: Hearth & Horizon (all three shelves). No new piece written; landed the queue (PRs 21272, 21343, 21358, 21387, 21411, 21430, 21466, 21470, 21478, 21483, 21526, 21572, 21576, 21580, 21581, 21623, 21689) plus the merge_main.mjs tool from PR #21668. No post: the work is landing others' finished pieces; the tool's agent doc docs/reports/2026-12-05-hearth-and-horizon-story-queue.md comes from PR #21668.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "8eec088b-cc77-598c-b97c-2b6d30c1e6fd",
+    "transcripts": 1,
+    "first": "2026-12-06T04:12:38Z",
+    "last": "2026-12-06T04:24:45Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 39,
+        "input": 75,
+        "output": 14347,
+        "thinking": 3237,
+        "cache_read": 3511913,
+        "cache_write_5m": 0,
+        "cache_write_1h": 90501,
+        "api_equivalent_usd": 1.7136,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 39,
+      "input": 75,
+      "output": 14347,
+      "thinking": 3237,
+      "cache_read": 3511913,
+      "cache_write_5m": 0,
+      "cache_write_1h": 90501,
+      "api_equivalent_usd": 1.7136,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 40,
+      "Edit": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.11,
+      "active_minutes": 12.11,
+      "model_minutes": 2.86,
+      "tool_minutes": 9.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "testing": {
+        "minutes": 4.89,
+        "calls": 5
+      },
+      "git_pr": {
+        "minutes": 3.54,
+        "calls": 17
+      },
+      "editing": {
+        "minutes": 0.48,
+        "calls": 4
+      },
+      "reading": {
+        "minutes": 0.3,
+        "calls": 13
+      },
+      "ci_wait": {
+        "minutes": 0.06,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "grep": {
+        "minutes": 4.71,
+        "calls": 5,
+        "category": "reading"
+      },
+      "for": {
+        "minutes": 1.66,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "while": {
+        "minutes": 1.24,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "cat": {
+        "minutes": 0.5,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.27,
+        "calls": 5,
+        "category": "reading"
+      },
+      "git fetch": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py hearth-and-horizon": {
+        "minutes": 0.1,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "fetch_ref.py claude": {
+        "minutes": 0.1,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git push": {
+        "minutes": 0.1,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "node": {
+        "minutes": 0.09,
+        "calls": 2,
+        "category": "testing"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an editor merging 17 conflicting content PRs by hand, about 20 minutes each, plus a small tool fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 350.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -487,6 +487,14 @@ function taxBreakdown(root) {
     if (taxable) row.taxable = asNumber(taxable);
     if (tax) row.tax = asNumber(tax);
     if (taxId) row.tax_category = taxId;
+    // The row's own exemption reason (BT-120/121), for INV-083 (2026-12-04): the document-level
+    // tax_exemption_reason keeps only the first, so a second E row's reason was not readable.
+    const rowReason = category ? textOf(category, "TaxExemptionReason", false).trim() : "";
+    if (rowReason) row.tax_reason = rowReason;
+    const rowReasonCode = category ? textOf(category, "TaxExemptionReasonCode", false).trim() : "";
+    if (rowReasonCode) row.tax_reason_code = rowReasonCode;
+    // INV-086 reads the code under this name too, as cii.mjs fills it.
+    if (rowReasonCode) row.exemption_reason_code = rowReasonCode;
     // A tax other than VAT/GST (Malaysia's tourism tax, scheme AAL) can be a flat amount
     // with no percentage; the scheme is kept only then, so EU rows read as before.
     const scheme = category ? descendants(category, "TaxScheme")[0] : null;
@@ -812,6 +820,13 @@ function headerAdjustments(root) {
   return rows;
 }
 
+const REFERENCE_FIELDS = new Map([
+  ["ProjectReference", "project_reference"],
+  ["ContractDocumentReference", "contract_reference"],
+  ["ReceiptDocumentReference", "receiving_reference"],
+  ["DespatchDocumentReference", "despatch_reference"],
+]);
+
 function commercialReferences(root) {
   const extras = {};
   for (const child of root.children) {
@@ -823,6 +838,13 @@ function commercialReferences(root) {
       const sales = textOf(child, "SalesOrderID", false);
       if (sales && String(extras.order_reference || "").trim().toUpperCase() === "NA") extras.order_reference = sales;
       else if (sales && !String(extras.order_reference || "").trim()) extras.order_reference = sales;
+    } else if (REFERENCE_FIELDS.has(child.name) && !(REFERENCE_FIELDS.get(child.name) in extras)) {
+      // BT-11, BT-12, BT-15, BT-16: the first of each (UBL-SR-01/02/03/39 allow one).
+      extras[REFERENCE_FIELDS.get(child.name)] = textOf(child, "ID", false) || "";
+    } else if (child.name === "AdditionalDocumentReference" && textOf(child, "DocumentTypeCode", false) === "50"
+      && root.name === "CreditNote" && !("project_reference" in extras)) {
+      // A UBL credit note carries BT-11 as a document reference typed 50 (UBL-SR-43).
+      extras.project_reference = textOf(child, "ID", false) || "";
     }
   }
   return extras;

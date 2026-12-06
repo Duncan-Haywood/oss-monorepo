@@ -8274,7 +8274,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
   </table></div>
   <p>Every dollar of cost of goods, fees and mileage you record lowers QBI as well as profit, but the deduction never makes an expense worth leaving out: a dollar of expense takes about 20 cents off the QBI deduction and still lowers taxable income by about 80 cents, and lowers self-employment tax besides. Where the expenses come from: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>, <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> and the <a href="${href("/mileage-deduction")}">mileage deduction</a>.</p>
   <h2>The QBI deduction in ${esc(SITE_NAME)}</h2>
-  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a> and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It carries a loss forward too: a loss year in the app's books (or the figure from last year's Form 8995 line 16, typed in) comes off this year's QBI before the 20%, and a loss larger than this year's QBI shows what carries on to next year. The Schedule C worksheet (on screen, CSV and PDF) lists this business's Form 8995 lines 2, 3, 4 and 16, so the loss to keep for next year is written down with the rest of the year. It does not fill in the rest of Form 8995 or model the wage and property limit for a business with employees; your tax preparer or tax software does that.</p>
+  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a>, any self-employed health insurance and retirement contributions you type in (from AGI and from QBI, held to what the profit supports), and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It carries a loss forward too: a loss year in the app's books (or the figure from last year's Form 8995 line 16, typed in) comes off this year's QBI before the 20%, and a loss larger than this year's QBI shows what carries on to next year. The Schedule C worksheet (on screen, CSV and PDF) lists this business's Form 8995 lines 2, 3, 4 and 16, so the loss to keep for next year is written down with the rest of the year. It does not fill in the rest of Form 8995 or model the wage and property limit for a business with employees; your tax preparer or tax software does that.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -8306,7 +8306,7 @@ ${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
 
 ## In ${SITE_NAME}
 
-The quarterly estimates page shows the QBI deduction as its own line in the year's projection, from the books' Schedule C profit, with the $400 minimum and the phase-out for a business with no payroll. It takes a qualified business loss carried in (Form 8995 line 3) off the year's QBI, worked out from the books' earlier years or typed from last year's line 16. The Schedule C worksheet lists this business's Form 8995 lines 2, 3, 4 and 16. It does not fill in the rest of Form 8995 or model the wage and property limit.
+The quarterly estimates page shows the QBI deduction as its own line in the year's projection, from the books' Schedule C profit less half the self-employment tax and any self-employed health insurance and retirement contributions typed in, with the $400 minimum and the phase-out for a business with no payroll. It takes a qualified business loss carried in (Form 8995 line 3) off the year's QBI, worked out from the books' earlier years or typed from last year's line 16. The Schedule C worksheet lists this business's Form 8995 lines 2, 3, 4 and 16. It does not fill in the rest of Form 8995 or model the wage and property limit.
 
 ## Questions
 
@@ -13178,6 +13178,348 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /vintage-clothing-reseller-taxes: the searches vintage clothing sellers make ("vintage clothing reseller taxes",
+// "vintage wholesale bale taxes", "is shipping on a bale part of cost of goods"). What sets them apart from thrift
+// flippers: much of their stock arrives as a wholesale bale or box bought by the pound and shipped by freight, so
+// one price plus the freight has to become a cost per garment; pieces get mended (a zipper, buttons, a patch)
+// before listing; and a good piece is sometimes kept to wear. Sources: IRS Publication 334 (2025 returns), chapter
+// 6, as quoted (read 2026-11-30) on the furniture page (materials, freight-in, labor, closing inventory)
+// and the unsold-inventory page (personal use); the lot split rule as on the storage-unit page; mileage at the IRS
+// rates copied from the app. No wholesaler, marketplace or price is quoted: the bale price, the freight and the
+// fees are invented amounts. test/vintage-clothing-reseller-taxes.test.mjs runs the year through the app's own
+// allocateLotCost, priceMileage and buildScheduleC.
+export const VINTAGE_YEAR = 2026;
+/** One invented vintage clothing seller's 2026: one wholesale bale, one estate-sale find, two drives. */
+export const VINTAGE_EXAMPLE = {
+  bale: {
+    id: "bale",
+    title: "Wholesale bale of mixed vintage, bought by the pound",
+    date: "2026-02-10",
+    priceCents: 22500,
+    freightCents: 4150,
+    items: [
+      {
+        id: "tee",
+        title: "Single-stitch band tee",
+        expectedCents: 6500,
+        sold: { date: "2026-03-08", cents: 6800, feeCents: 884 },
+      },
+      {
+        id: "chore",
+        title: "Canvas chore coat",
+        expectedCents: 9000,
+        materials: { date: "2026-03-02", cents: 650, what: "five replacement buttons" },
+        sold: { date: "2026-04-19", cents: 9500, feeCents: 1235 },
+      },
+      {
+        id: "jeans",
+        title: "Selvedge jeans",
+        expectedCents: 7000,
+        materials: { date: "2026-05-30", cents: 480, what: "denim patch and thread" },
+        sold: { date: "2026-06-14", cents: 7200, feeCents: 936 },
+      },
+      {
+        id: "varsity",
+        title: "Wool varsity jacket",
+        expectedCents: 12000,
+        materials: { date: "2026-11-14", cents: 1150, what: "replacement zipper" },
+      },
+      { id: "souvenir", title: "Souvenir tee", expectedCents: 3000, kept: "2026-02-20" },
+      {
+        id: "flannels",
+        title: "Three flannel shirts",
+        expectedCents: 4500,
+        sold: { date: "2026-09-26", cents: 4200, feeCents: 546 },
+      },
+      { id: "windbreaker", title: "Nylon windbreaker", expectedCents: 3500 },
+    ],
+  },
+  singles: [
+    {
+      id: "leather",
+      title: "Leather jacket, estate sale",
+      date: "2026-05-30",
+      costCents: 3500,
+      sold: { date: "2026-07-11", cents: 18500, feeCents: 2405 },
+    },
+  ],
+  trips: [
+    { date: "2026-05-30", miles: 16.2, purpose: "Estate sale, the leather jacket" },
+    { date: "2026-11-14", miles: 7.4, purpose: "Notions shop, the varsity jacket's zipper" },
+  ],
+  /** Poly mailers, hangers, lint rollers: used across every piece, not traced to one. */
+  suppliesCents: 2360,
+  /** A garment steamer, kept and used: equipment, under the de minimis limit. */
+  steamer: { date: "2026-02-12", cents: 6999 },
+};
+
+/**
+ * Every garment with its cost: the bale's price and freight together split by expected price (the freight is
+ * part of what the goods cost, so it rides with them), plus any mending added after.
+ */
+export function vintageItems(ex = VINTAGE_EXAMPLE) {
+  const b = ex.bale;
+  const shares = splitLot(b.priceCents + b.freightCents, b.items, "value");
+  const out = b.items.map((i) => {
+    const share = shares.find((s) => s.id === i.id).cents;
+    const materialsCents = i.materials?.cents ?? 0;
+    return {
+      ...i,
+      acquiredDate: b.date,
+      shareCents: share,
+      materialsCents,
+      costCents: share + materialsCents,
+    };
+  });
+  for (const s of ex.singles)
+    out.push({ ...s, acquiredDate: s.date, shareCents: s.costCents, materialsCents: 0 });
+  return out;
+}
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function vintageYear(ex = VINTAGE_EXAMPLE) {
+  const items = vintageItems(ex);
+  const sum = (list, f) => list.reduce((s, i) => s + f(i), 0);
+  const sold = items.filter((i) => i.sold);
+  const kept = items.filter((i) => i.kept);
+  const line36 = sum(items, (i) => i.shareCents) - sum(kept, (i) => i.shareCents);
+  const line38 = sum(items, (i) => i.materialsCents);
+  const line40 = line36 + line38;
+  const line41 = sum(
+    items.filter((i) => !i.sold && !i.kept),
+    (i) => i.costCents,
+  );
+  const line42 = line40 - line41;
+  const line1 = sum(sold, (i) => i.sold.cents);
+  const line10 = sum(sold, (i) => i.sold.feeCents);
+  const mileage = thriftMileage(ex.trips);
+  const line5 = line1 - line42;
+  const line28 = mileage.cents + line10 + ex.suppliesCents + ex.steamer.cents;
+  return {
+    items,
+    mileage,
+    keptCents: sum(kept, (i) => i.costCents),
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      9: mileage.cents,
+      10: line10,
+      22: ex.suppliesCents,
+      "27b": ex.steamer.cents,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 38: line38, 40: line40, 41: line41, 42: line42 },
+  };
+}
+
+function vintageClothingResellerTaxes() {
+  const path = "/vintage-clothing-reseller-taxes";
+  const title = "Vintage clothing reseller taxes: bales, mending";
+  const description =
+    "Vintage clothing reseller taxes: a wholesale bale and its freight split into a cost per garment, mending, the piece you keep, and a year to Schedule C.";
+  const ex = VINTAGE_EXAMPLE;
+  const b = ex.bale;
+  const y = vintageYear(ex);
+  const m = y.mileage;
+  const [h1, h2] = m.byRate;
+  const L = y.lines;
+  const P = y.partIII;
+  const item = (id) => y.items.find((i) => i.id === id);
+  const varsity = item("varsity");
+  const souvenir = item("souvenir");
+  const tee = item("tee");
+  const baleTotal = b.priceCents + b.freightCents;
+  const expectedAll = b.items.reduce((s, i) => s + i.expectedCents, 0);
+  const evenShare = Math.floor(baleTotal / b.items.length);
+  const fate = (i) =>
+    i.sold
+      ? `sold ${rateDate(i.sold.date)}, ${dollars(i.sold.cents)}`
+      : i.kept
+        ? "kept to wear"
+        : "in stock Dec 31";
+  const itemRows = y.items
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}</th><td>${i.expectedCents ? dollars(i.expectedCents) : "&mdash;"}</td><td>${dollars(i.shareCents)}</td><td>${i.materialsCents ? `${dollars(i.materialsCents)} <span class="muted">(${esc(i.materials.what)})</span>` : "&mdash;"}</td><td>${dollars(i.costCents)}</td><td>${esc(fate(i))}</td></tr>`,
+    )
+    .join("\n");
+  const tripRows = ex.trips
+    .map(
+      (t) =>
+        `        <tr><th scope="row">${esc(rateDate(t.date))}</th><td>${esc(t.purpose)}</td><td>${t.miles.toFixed(1)}</td><td>${MILEAGE_RATES.find((r) => t.date >= r.from && t.date <= r.to).cents}¢</td></tr>`,
+    )
+    .join("\n");
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const partRows = rows([
+    ["35", "Inventory at the start of the year (the first year)", P[35]],
+    [
+      "36",
+      "Purchases: the bale with its freight and the estate-sale jacket, less the tee kept",
+      P[36],
+    ],
+    ["38", "Materials and supplies: buttons, a patch, a zipper", P[38]],
+    ["40", "Add lines 35 through 39", P[40]],
+    ["41", "Inventory at the end of the year (two pieces unsold)", P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const lineRows = rows([
+    ["1", "Gross receipts (the five sales)", L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["9", "Car and truck expenses (the two drives)", L[9]],
+    ["10", "Commissions and fees (invented amounts)", L[10]],
+    ["22", "Supplies (mailers, hangers, lint rollers)", L[22]],
+    ["27b", "Other expenses (the steamer, under the de minimis limit)", L["27b"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const faqs = [
+    {
+      q: "Do I pay tax on selling vintage clothing?",
+      a: "On the profit, when you buy pieces in order to resell them: that is a business (or, rarely, a hobby), and its profit goes on Schedule C whether you sold through an app, at a market stall or to a friend, and whether or not a Form 1099-K arrives. Clothes from your own closet sold for less than you paid are different: not income, and the loss is not deductible.",
+    },
+    {
+      q: "How do I get a cost per item from a bale bought by the pound?",
+      a: `Split the bale's cost over the pieces in it. An even split gives every piece the same share; a split in proportion to what you expect each to sell for gives the good pieces more. The bale on this page cost ${dollars(baleTotal)} with its freight; split evenly, each of its ${b.items.length} pieces would carry about ${dollars(evenShare)}, but split by expected price the band tee carries ${dollars(tee.shareCents)} and the varsity jacket ${dollars(varsity.shareCents)}. Either way the shares add back up to what you paid; which split fits is a call for you and your preparer.`,
+    },
+    {
+      q: "Is the shipping I paid on a bale deductible?",
+      a: `Yes, as part of the goods' cost, not as a shipping expense. Publication 334: “${PUB_334_FREIGHT_IN_QUOTE}” So the freight goes into each piece's cost and comes off as that piece sells; the part riding with a piece still unsold on December 31 waits in closing inventory. Postage on the labels you buy to ship to your own buyers is a different cost, an expense in the year you pay it.`,
+    },
+    {
+      q: "Can I deduct buttons, zippers and patches?",
+      a: `Yes, as part of the piece they went into. Publication 334, on Schedule C line 38: “${PUB_334_MATERIALS_QUOTE}” Mending a jacket is the nearest fit to that rule, so the zipper is part of the jacket's cost. Your own hours mending are not a cost: the form's line 37 says “${LINE_37_FORM_TEXT}.”`,
+    },
+    {
+      q: "I kept a piece from a bale to wear. What happens to its cost?",
+      a: `It comes out of your purchases. Publication 334: “${PUB_334_PERSONAL_QUOTE}” The souvenir tee on this page carried ${dollars(souvenir.costCents)} of the bale's cost; that amount leaves line 36 and is never deducted.`,
+    },
+    {
+      q: "What about pieces still unsold on December 31?",
+      a: `Their whole cost, their share of the bale and freight plus any mending, is closing inventory on line 41, and comes off in the year they sell. The varsity jacket carries ${dollars(varsity.costCents)} into ${VINTAGE_YEAR + 1}, its ${dollars(varsity.materialsCents)} zipper included.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Vintage clothing reselling often starts with a wholesale bale: fifty pounds of mixed garments for one price, plus freight to get it to your door. On the tax side, that one price has to become a cost per garment, the freight goes with the goods, the zipper you replace becomes part of the jacket, and the tee you keep to wear comes out. This page works one invented year to Schedule C.</p>
+  <h2>Is it taxable?</h2>
+  <p>Buying clothes to resell is a business, and its profit is taxable whether you sell through an app, at a market stall or in person, and whether or not a <a href="${href("/1099-k")}">Form 1099-K</a> arrives. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, and what each piece cost comes off through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> as it sells. Clearing out your own closet is not part of it: see <a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a>. Most vintage sells on a few apps at once: see <a href="${href("/depop-taxes")}">Depop</a>, <a href="${href("/etsy-taxes")}">Etsy</a>, <a href="${href("/poshmark-taxes")}">Poshmark</a> and <a href="${href("/crosslisting-taxes")}">crosslisting</a>.</p>
+  <h2>A bale is one price for many garments</h2>
+  <p>Part III needs a cost for each piece that sold and each piece still on the rack, so a bale's price is split over its pieces. An even split is simple; a split in proportion to what you expect each piece to sell for puts more of the cost on the band tee and less on the windbreaker, so each piece's profit, and the stock you carry into next year, follow what the pieces are worth. A lump-sum cost apportioned by relative value is the usual way to divide it (<a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping</a> works one lot both ways). Thrift-store hauls and bins work the same way: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a>.</p>
+  <h2>The freight rides with the goods</h2>
+  <p>The shipping you pay to have a bale delivered is part of what the garments cost, not a shipping expense. <a href="${IRS_PUB_334}">Publication 334</a>: &ldquo;${esc(PUB_334_FREIGHT_IN_QUOTE)}&rdquo; So it is split over the pieces with the bale's price, and each piece's share comes off when it sells. Postage on the labels you buy to send pieces to your own buyers is the other direction, an expense in the year you pay it: <a href="${href("/shipping-costs")}">shipping costs for resellers</a>.</p>
+  <h2>Mending is part of the piece</h2>
+  <p>Replacement buttons, a zipper, a denim patch: what goes into a garment is part of its cost. Publication 334, on line 38: &ldquo;${esc(PUB_334_MATERIALS_QUOTE)}&rdquo; The publication writes this for manufacturing; mending a garment is the nearest fit. What you use across every piece and cannot trace to one, mailers, hangers, lint rollers, is supplies on line 22. A garment steamer you keep is equipment: under the de minimis limit it can be deducted at once, as <a href="${href("/home-office-and-equipment")}">home office and equipment</a> explains. Your own hours of mending are not a cost: line 37 reads &ldquo;${esc(LINE_37_FORM_TEXT)}&rdquo;.</p>
+  <h2>The piece you keep</h2>
+  <p>Every bale has one you want to wear. Its share of the bale is not a business cost: &ldquo;${esc(PUB_334_PERSONAL_QUOTE)}&rdquo; Mark it as kept on the day you take it, and its cost leaves line 36.</p>
+  <h2>Unsold on December 31</h2>
+  <p>A piece still on the rack at New Year carries its whole cost, its share of the bale and freight and any mending, into closing inventory on line 41: &ldquo;${esc(PUB_334_CLOSING_QUOTE)}&rdquo;. It comes off in the year it sells. A count at year end tells you which pieces those are: <a href="${href("/year-end-inventory-count")}">the year-end inventory count</a>.</p>
+  <h2>One vintage seller's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026: one bale at ${dollars(b.priceCents)} with ${dollars(b.freightCents)} of freight, split by expected price, and one leather jacket from an estate sale. The bale price, the freight and every fee are invented amounts, not any wholesaler's or marketplace's rates.</p>
+    <div class="table-scroll"><table>
+      <caption>The pieces</caption>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Expected price</th><th scope="col">Share of bale and freight</th><th scope="col">Mending</th><th scope="col">Its cost</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${itemRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Drives in your own car</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Where and why</th><th scope="col">Miles</th><th scope="col">Rate</th></tr></thead>
+      <tbody>
+${tripRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The bale's ${dollars(baleTotal)} is split over ${b.items.length} pieces in proportion to their expected prices, which add up to ${dollars(expectedAll)}. The souvenir tee's ${dollars(souvenir.costCents)} leaves the year's purchases, and the varsity jacket and the windbreaker carry ${dollars(P[41])} into ${VINTAGE_YEAR + 1}. Every dollar paid for the bale and its freight is this year's cost of goods, next year's opening stock, or the kept tee. The ${m.miles.toFixed(1)} miles are worth ${dollars(L[9])}: ${h1.miles.toFixed(1)} before July 1 at ${h1.cents}¢ and ${h2.miles.toFixed(1)} after at ${h2.cents}¢ (<a href="${IRS_MILEAGE}">IRS standard mileage rates</a>, read ${esc(MILEAGE_RATES_CHECKED_ON)}; more in <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>).</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, add the bale as a lot with its price and freight as one cost, list its pieces with what you expect each to sell for, and choose the split by expected price; the shares add back up to exactly what you paid. When you buy a zipper for a piece, &ldquo;Add to cost&rdquo; on that piece adds it as materials with the day you spent it, so the worksheet puts it on line 38. Mark the tee you keep as personal use, and its cost leaves line 36. A marketplace's own sales report brings its fees to line 10; supplies and the steamer are expenses, and drives go in the mileage log at the rate on each day. The freight entered with the bale sits with it on line 36; it is in cost of goods either way. <code>test/vintage-clothing-reseller-taxes.test.mjs</code> runs this year through the app's own lot split and worksheet.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from IRS Publication 334 (for 2025 returns), chapter 6, read ${esc(FURNITURE_SOURCES_READ_ON)}, and the IRS pages linked here; the year above is invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "vintage" })}</div>`;
+  const text = `# ${title}
+
+Vintage clothing reselling: a wholesale bale bought for one price plus freight becomes a cost per garment, mending is part of the piece, and a piece kept to wear comes out of purchases.
+
+## Is it taxable?
+
+Buying clothes to resell is a business: sales on Schedule C line 1, each piece's cost through cost of goods sold as it sells. Your own closet sold at a loss is not income.
+
+## The bale and its freight
+
+Split the bale's cost (price plus freight) over its pieces, evenly or by expected price. Publication 334 (${IRS_PUB_334}): "${PUB_334_FREIGHT_IN_QUOTE}"
+
+## Mending, the kept piece, year end
+
+Line 38: "${PUB_334_MATERIALS_QUOTE}" Line 37: "${LINE_37_FORM_TEXT}." Personal use: "${PUB_334_PERSONAL_QUOTE}" Unsold pieces carry their whole cost into line 41.
+
+## One invented year (${VINTAGE_YEAR})
+
+${mdList(
+  y.items.map(
+    (i) =>
+      `${i.title}: share ${dollars(i.shareCents)}${i.materialsCents ? `, mending ${dollars(i.materialsCents)} (${i.materials.what})` : ""}; cost ${dollars(i.costCents)}; ${fate(i)}.`,
+  ),
+)}
+- Bale ${dollars(b.priceCents)} plus freight ${dollars(b.freightCents)}, split by expected price.
+- Drives: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
+- Supplies ${dollars(ex.suppliesCents)} (line 22); steamer ${dollars(ex.steamer.cents)} (line 27b, de minimis).
+
+Part III: line 36 ${dollars(P[36])}, line 38 ${dollars(P[38])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. ${SITE_NAME}'s worksheet gives the same figures. The bale price, freight and fees are invented amounts.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Vintage clothing reseller taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /retail-arbitrage-taxes: the searches retail arbitrage sellers make ("retail arbitrage taxes", "is sales tax
 // part of cost of goods sold", "do I pay taxes on retail arbitrage"). What sets them apart: they buy new goods at
 // full retail checkouts, so every receipt carries sales tax and often a coupon, an unsold item can go back to the
@@ -15859,7 +16201,7 @@ function resellerLlc() {
   <h2>The S corporation question</h2>
   <p>&ldquo;LLC to save tax&rdquo; usually means an LLC that elects to be taxed as an S corporation (Form 2553). Then the business files its own return, Form 1120-S, runs payroll for you, and: &ldquo;${esc(S_CORP_PAY_QUOTE)}&rdquo; (<a href="${IRS_S_CORP_PAY_URL}">IRS, S corporation compensation</a>). Self-employment tax is saved only on what is paid out above that reasonable wage, and payroll, a second return and the state's fees all cost money first. Whether it pays at your profit is a calculation to make with a tax professional, with your own numbers; this page does not make it.</p>
   <h2>Two owners is a different return</h2>
-  <p>&ldquo;${esc(LLC_PARTNERSHIP_QUOTE)}&rdquo; A partnership files Form 1065 and each owner gets a Schedule K-1 (<a href="${IRS_LLC_CORP_URL}">IRS, LLC filing as a corporation or partnership</a>). That includes spouses: &ldquo;${esc(LLC_SPOUSES_QUOTE)}&rdquo; Community property states are the exception, on the <a href="${IRS_SMLLC_URL}">same IRS page</a>.</p>
+  <p>&ldquo;${esc(LLC_PARTNERSHIP_QUOTE)}&rdquo; A partnership files Form 1065 and each owner gets a Schedule K-1 (<a href="${IRS_LLC_CORP_URL}">IRS, LLC filing as a corporation or partnership</a>). That includes spouses: &ldquo;${esc(LLC_SPOUSES_QUOTE)}&rdquo; Community property states are the exception, on the <a href="${IRS_SMLLC_URL}">same IRS page</a>. Co-owning without an LLC is a partnership by default too, unless you elect otherwise: <a href="${href("/reseller-spouse-business")}">reselling with your spouse</a> covers the qualified joint venture election.</p>
   <h2>What matters more than the LLC</h2>
   <p>With or without one, the tax is figured from the books: sales after refunds, every marketplace fee, <a href="${href("/cost-of-goods-sold")}">cost of goods</a> as items sell, <a href="${href("/mileage-deduction")}">the miles</a>, and a <a href="${href("/1099-k")}">1099-K</a> reconciled rather than copied. A seller who forms an LLC and keeps mixing personal and business money has the cost without the separation.</p>
   <h2>In ${esc(SITE_NAME)}</h2>
@@ -16174,6 +16516,186 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Reseller business loss", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /reseller-spouse-business: the search a married couple makes once they resell together ("husband and wife
+// reselling business taxes", "qualified joint venture ebay", "spouse and I both sell on poshmark schedule c").
+// Every rule is quoted from the IRS page "Election for married couples unincorporated businesses", read on
+// SPOUSE_CHECKED_ON. The couple and their profit are invented; test/reseller-spouse-business.test.mjs runs both
+// ways of filing through the app's own Schedule SE function (apps/seller-books src/shared/estimated-tax.ts), so
+// the self-employment tax shown is the app's.
+export const SPOUSE_CHECKED_ON = "2026-12-02";
+export const IRS_QJV_URL =
+  "https://www.irs.gov/businesses/small-businesses-self-employed/election-for-married-couples-unincorporated-businesses";
+export const QJV_PARTNERSHIP_QUOTE =
+  "An unincorporated business jointly owned by a married couple is generally classified as a partnership for federal tax purposes.";
+export const QJV_ONE_SPOUSE_QUOTE =
+  "Married co-owners failing to file properly as a partnership may have been reporting on a Schedule C in the name of one spouse, so that only one spouse received credit for Social Security and Medicare coverage purposes.";
+export const QJV_CREDIT_QUOTE =
+  "Under the election, both spouses will receive credit for Social Security and Medicare coverage purposes.";
+export const QJV_TESTS_QUOTE =
+  "(1) the only members of the joint venture are a married couple who file a joint return, (2) both spouses materially participate in the trade or business, and (3) both spouses elect not to be treated as a partnership.";
+export const QJV_SHARE_QUOTE =
+  "The spouses must share the items of income, gain, loss, deduction, and credit in accordance with each spouse's interest in the business.";
+export const QJV_LLC_QUOTE =
+  "Only businesses that are owned and operated by spouses as co-owners (and not in the name of a state law entity) qualify for the election.";
+export const QJV_SE_QUOTE =
+  "The same allocation will apply for calculating self-employment tax if applicable, and may affect each spouse’s Social Security benefits.";
+export const QJV_EIN_QUOTE =
+  "In general, spouses do not need an employer identification number (EIN) for the qualified joint venture";
+export const QJV_PROPERTY_QUOTE =
+  "Note also that mere joint ownership of property that is not a trade or business does not qualify for the election.";
+/**
+ * One invented couple: a $30,000 Schedule C profit for 2026, no W-2 wages, owned half and half.
+ * seOneCents is the app's Schedule SE on the whole profit (all on one spouse); seEachCents is its figure on
+ * each spouse's half. The totals differ by a cent of rounding, not by any rule.
+ */
+export const SPOUSE_EXAMPLE = {
+  year: 2026,
+  profitCents: 3000000,
+  shares: [50, 50],
+  netEarningsOneCents: 2770500,
+  seOneCents: 423887,
+  netEarningsEachCents: 1385250,
+  seEachCents: 211943,
+};
+
+function resellerSpouseBusiness() {
+  const path = "/reseller-spouse-business";
+  const title = "Reselling with your spouse: one Schedule C or two?";
+  const description =
+    "Married and reselling together? The IRS starts from a partnership; the qualified joint venture election gives each of you a Schedule C. One profit worked.";
+  const ex = SPOUSE_EXAMPLE;
+  const usd = (c) =>
+    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const half = ex.profitCents / 2;
+  const faqs = [
+    {
+      q: "My spouse and I both source and list. Do we file one Schedule C?",
+      a: `Not by default. The IRS: “${QJV_PARTNERSHIP_QUOTE}” A partnership files Form 1065. A married couple filing jointly, both working in the business, can instead elect to be a qualified joint venture and file two Schedule Cs, one each.`,
+    },
+    {
+      q: "How do we make the qualified joint venture election?",
+      a: `There is no separate form. You make it on your joint Form 1040 by splitting every line of the business between you by ownership and attaching a Schedule C, and if required a Schedule SE, for each spouse. The three tests: “${QJV_TESTS_QUOTE}”`,
+    },
+    {
+      q: "Does filing two Schedule Cs cost more self-employment tax?",
+      a: `Usually not much, if any. Splitting a profit in two splits the tax in two while both halves stay under the Social Security wage base and neither spouse has other wages: the worked example on this page comes to the same total, to the cent of rounding. What changes is whose earnings record it goes on: “${QJV_CREDIT_QUOTE}”`,
+    },
+    {
+      q: "We set up an LLC together. Can we still elect?",
+      a: `No. “${QJV_LLC_QUOTE}” A two-member LLC files as a partnership, except under Rev. Proc. 2002-69 in community property states. See do I need an LLC to resell?`,
+    },
+    {
+      q: "Do we need an EIN?",
+      a: `The IRS: “${QJV_EIN_QUOTE}”. Each spouse is treated as a sole proprietor, and a sole proprietor without employees or excise tax returns does not need one. If you had one for a partnership, the IRS page explains what happens to it.`,
+    },
+    {
+      q: "My spouse helps now and then. Does that make it a joint business?",
+      a: `Not necessarily. The election needs both spouses to materially participate, and the IRS page adds: “${QJV_PROPERTY_QUOTE}” A business that one of you runs, with occasional help from the other, is usually one Schedule C. Who owns it and who works in it is a question about your facts; a tax professional can answer it.`,
+    },
+    {
+      q: `Can ${SITE_NAME} make two Schedule Cs?`,
+      a: `Not yet. ${SITE_NAME} keeps one set of books per business and produces one Schedule C-ready P&L. For a qualified joint venture you apply each spouse's share to every line of it; for a 50/50 business, each Schedule C is half of each line. It does not prepare Form 1065.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">One of you hits estate sales on Saturday, the other photographs and lists on Sunday, and the payouts land in a joint account. For the IRS, a business a married couple owns and runs together is a partnership unless you elect otherwise, and the usual habit (one Schedule C, in one name) is not one of the options. This page covers the rules, quoted from the IRS, and one profit worked both ways.</p>
+  <h2>Where the IRS starts: a partnership</h2>
+  <p>&ldquo;${esc(QJV_PARTNERSHIP_QUOTE)}&rdquo; (<a href="${IRS_QJV_URL}">IRS, election for married couples unincorporated businesses</a>). A partnership files Form 1065 every year and gives each partner a Schedule K-1. The IRS also names the common shortcut and what it costs: &ldquo;${esc(QJV_ONE_SPOUSE_QUOTE)}&rdquo;</p>
+  <h2>The qualified joint venture election</h2>
+  <p>A couple can instead elect to be a qualified joint venture. The business then files no partnership return, and each spouse files a Schedule C as a sole proprietor. The IRS lists three tests: &ldquo;${esc(QJV_TESTS_QUOTE)}&rdquo;</p>
+  <p>There is no form to send. You make the election on your joint Form 1040 by splitting every line of the business between you and attaching a <a href="${href("/schedule-c-worksheet")}">Schedule C</a> for each spouse, plus a Schedule SE for each one who needs it. The split follows ownership: &ldquo;${esc(QJV_SHARE_QUOTE)}&rdquo; If you own the business half and half, each Schedule C gets half the sales, half the fees, half the <a href="${href("/cost-of-goods-sold")}">cost of goods</a> and half the <a href="${href("/mileage-deduction")}">mileage</a>.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col"></th><th scope="col">Partnership (the default)</th><th scope="col">Qualified joint venture</th><th scope="col">One spouse's business</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Who it fits</th><td>Co-owned, no election made</td><td>Co-owned, married filing jointly, both materially participate</td><td>One spouse owns and runs it</td></tr>
+      <tr><th scope="row">Business return</th><td>Form 1065, K-1 to each spouse</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">On your Form 1040</th><td>Schedule E, from the K-1s</td><td>Two Schedule Cs, split by ownership</td><td>One Schedule C</td></tr>
+      <tr><th scope="row">Schedule SE</th><td>Each spouse, on their share</td><td>Each spouse, on their share</td><td>The owner only</td></tr>
+      <tr><th scope="row">Through an LLC?</th><td>Yes, the usual case</td><td>No</td><td>A one-owner LLC, still Schedule C</td></tr>
+    </tbody>
+  </table></div>
+  <h2>One profit, worked both ways</h2>
+  <p>An invented couple own their reselling business half and half and make ${usd(ex.profitCents)} of profit in ${ex.year}, with no W-2 wages. Using ${esc(SITE_NAME)}&rsquo;s own Schedule SE arithmetic:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col"></th><th scope="col">All on one spouse's Schedule C</th><th scope="col">Two Schedule Cs, 50/50</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Schedule C profit</th><td>${usd(ex.profitCents)}</td><td>${usd(half)} each</td></tr>
+      <tr><th scope="row">Net earnings from self-employment (92.35%)</th><td>${usd(ex.netEarningsOneCents)}</td><td>${usd(ex.netEarningsEachCents)} each</td></tr>
+      <tr><th scope="row">Self-employment tax</th><td>${usd(ex.seOneCents)}</td><td>${usd(ex.seEachCents)} each, ${usd(ex.seEachCents * 2)} together</td></tr>
+      <tr><th scope="row">Earnings credited for Social Security</th><td>One spouse</td><td>Both spouses</td></tr>
+    </tbody>
+  </table></div>
+  <p>The tax is the same to the cent of rounding, because splitting a profit that sits under the Social Security wage base splits the tax with it. Income tax is the same too, since both ways end up on one joint return. The real difference is the last row: &ldquo;${esc(QJV_CREDIT_QUOTE)}&rdquo; And: &ldquo;${esc(QJV_SE_QUOTE)}&rdquo; The totals can differ when one spouse also has W-2 wages near the wage base, or when a share falls under the $400 floor for Schedule SE. See <a href="${href("/self-employment-tax")}">self-employment tax for resellers</a> for how the tax is figured.</p>
+  <h2>If you formed an LLC together</h2>
+  <p>&ldquo;${esc(QJV_LLC_QUOTE)}&rdquo; A two-member LLC is a partnership for federal tax unless it elects to be taxed as a corporation, and that includes spouses outside community property states (Rev. Proc. 2002-69 covers those). <a href="${href("/reseller-llc")}">Do I need an LLC to resell?</a> covers what an LLC does and does not change.</p>
+  <h2>When it is really one spouse's business</h2>
+  <p>Not every couple who resell co-own a business. If one of you owns it and the other packs an order now and then, it is usually one Schedule C in the owner's name. The election needs both spouses to materially participate, and &ldquo;${esc(QJV_PROPERTY_QUOTE)}&rdquo; Who owns the business and who works in it are facts about your household; this page cannot decide them, and a tax professional can.</p>
+  <h2>Keeping the books for two</h2>
+  <p>Whichever way you file, the books are one set: one business, one stock list, one mileage log. The split happens at the end, on the return. Two habits make it easy. Keep every sale, fee and purchase in the business's records, whichever of you made it. Write down your ownership shares before the year starts, so the split is not decided later by whichever answer looks best.</p>
+  <h2>In ${esc(SITE_NAME)}</h2>
+  <p>${esc(SITE_NAME)} keeps one set of books for the business, so both spouses' marketplace accounts go in it: eBay, Poshmark, Mercari, Whatnot and Depop payout reports imported and split into fees, shipping and refunds, cost of goods tracked by item and lot, a mileage log, quarterly estimates and a Schedule C-ready year-end file. It does not yet split that file into two Schedule Cs. For a qualified joint venture you apply each spouse's share to every line, which for 50/50 is half of each. It does not prepare Form 1065.</p>
+  <p class="muted">IRS wording read ${esc(SPOUSE_CHECKED_ON)} from the page linked above. The couple and the profit are invented; the self-employment tax is the app's own ${ex.year} Schedule SE figure.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "spouse" })}</div>`;
+  const text = `# ${title}
+
+A business a married couple owns and runs together is a partnership for federal tax unless they elect to be a qualified joint venture. With the election, each spouse files a Schedule C on their share.
+
+## Where the IRS starts
+
+IRS (${IRS_QJV_URL}): "${QJV_PARTNERSHIP_QUOTE}" "${QJV_ONE_SPOUSE_QUOTE}"
+
+## The qualified joint venture election
+
+"${QJV_TESTS_QUOTE}" Made on the joint Form 1040 with a Schedule C (and, if required, Schedule SE) for each spouse. "${QJV_SHARE_QUOTE}" "${QJV_EIN_QUOTE}".
+
+## One profit, worked (invented)
+
+${usd(ex.profitCents)} of ${ex.year} profit, no W-2 wages, owned 50/50. All on one spouse: self-employment tax ${usd(ex.seOneCents)}. Two Schedule Cs: ${usd(ex.seEachCents)} each, ${usd(ex.seEachCents * 2)} together. "${QJV_CREDIT_QUOTE}" "${QJV_SE_QUOTE}"
+
+## LLCs
+
+"${QJV_LLC_QUOTE}" A two-member LLC files as a partnership (Rev. Proc. 2002-69 for community property states).
+
+## One spouse's business
+
+"${QJV_PROPERTY_QUOTE}" A business one spouse owns and runs is one Schedule C.
+
+## In ${SITE_NAME}
+
+One set of books for the business and one Schedule C-ready P&L; for a qualified joint venture, apply each spouse's share to every line. It does not prepare Form 1065. Wording read ${SPOUSE_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reselling with your spouse", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -16953,6 +17475,7 @@ export function allPages() {
     bookFlippingTaxes(),
     consignmentTaxes(),
     furnitureFlippingTaxes(),
+    vintageClothingResellerTaxes(),
     retailArbitrageTaxes(),
     sneakerResellingTaxes(),
     crosslistingTaxes(),
@@ -16974,6 +17497,7 @@ export function allPages() {
     qbiDeductionPage(),
     resellerLlc(),
     resellerStartupCosts(),
+    resellerSpouseBusiness(),
     resellerBusinessLoss(),
     compare(),
     sellerLedgerAlternative(),

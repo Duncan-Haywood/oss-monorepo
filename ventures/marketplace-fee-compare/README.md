@@ -63,7 +63,8 @@ schedule; a seller's own statement wins, and the page says so.
 Three modelling decisions worth knowing about:
 
 - **Percentages are charged on the whole order**, item price plus any shipping
-  the buyer paid. That is how every modelled channel actually bills, and it is the most common
+  the buyer paid. That is how every modelled channel bills except Poshmark, where the buyer pays
+  the label and the fee is on the price alone. It is the most common
   way a "free shipping" margin quietly goes negative.
 - **Subscriptions are spread over the seller's own monthly order count**, not
   ignored. Ignoring them is what makes a $39.99 Amazon plan look free at three
@@ -115,6 +116,21 @@ almost any item — arithmetically true and operationally misleading, because it
 also sends you no buyers. When it wins, the page names the best channel that
 *does* bring demand and the gap between them, and calls that gap the
 advertising budget.
+
+## Known gaps
+
+From [quality audit round 159](../../portfolio/quality/audits/2026-12-06-marketplace-fee-compare.json) (2026-12-06):
+
+- **Amazon and Walmart price tiers.** Each category uses one referral rate, but both
+  platforms tier some categories by price: Beauty and Grocery drop to 8% at $10 or $15
+  and under, Clothing to 5% or 10% under $15 or $20, and Jewelry falls to 5% on the part
+  above $250. Low-priced beauty, grocery and clothing items, and jewelry over $250, are
+  ranked on the wrong rate. The page says so next to the category field. The fix is
+  dated tier tables, shared with `amazon-fba-calculator` and
+  `walmart-marketplace-calculator`, which carry the same presets.
+- **eBay Jewelry & Watches** is 15% (up to $5,000); the tool uses 13.6% for every category.
+- **Amazon's $0.30 minimum referral fee** is not modelled.
+- Most rate constants carry no source URL or checked-on date.
 
 ## Bulk catalogue mode
 
@@ -188,7 +204,7 @@ not tax, financial, or business advice.
 
 ## Specialist marketplaces
 
-Reverb (musical gear), Grailed, Poshmark, Depop and Mercari (fashion), StockX
+Reverb (musical gear), Grailed (fashion), StockX
 (sneakers and streetwear), TCGplayer and Whatnot (trading cards) and Discogs
 (records) only take one kind of item, so they are not in the ten-row ranking.
 When the category is *Musical instruments & gear*, *Clothing & accessories*,

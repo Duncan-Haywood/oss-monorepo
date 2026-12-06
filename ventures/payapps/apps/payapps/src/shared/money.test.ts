@@ -51,6 +51,14 @@ describe("money", () => {
     // A minus inside accounting parentheses is malformed, not a double negative that flips the sign.
     expect(parseDollarsToCents("(-5)")).toBeNull();
     expect(parseDollarsToCents("-(5)")).toBeNull();
+    // Red-team 2026-12-03: a leading zero group is never a thousands separator. "0,500" (half a
+    // dollar from a three-decimal European export) was read as $500.00.
+    expect(parseDollarsToCents("0,500")).toBeNull();
+    expect(parseDollarsToCents("-0,250")).toBeNull();
+    expect(parseDollarsToCents("00,500")).toBeNull();
+    expect(parseDollarsToCents("012,345")).toBeNull();
+    expect(parseDollarsToCents("10,500")).toBe(1_050_000);
+    expect(parseDollarsToCents("100,000.00")).toBe(10_000_000);
   });
 
   it("formats and parses percentages as basis points", () => {
