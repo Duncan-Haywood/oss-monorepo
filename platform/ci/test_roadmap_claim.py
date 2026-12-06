@@ -751,6 +751,18 @@ class ClaimRaceTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.main(self.b, "--claim", "one-slug", "--slug", "another-slug")
 
+    def test_bare_claim_with_slug_claims_the_slug(self):
+        # 2026-12-04..06 friction (2 sessions): `--slug X --claim` died on argparse's
+        # "expected one argument"; it now claims X, and bare --claim alone says what to pass.
+        code, out = self.main(self.a, "--slug", "new thing", "--claim", "--note", "x")
+        self.assertEqual(code, 0, out)
+        self.assertIn("CLAIMED claim/payapps/new-thing", out)
+        code, out = self.main(self.b, "--claim", "--slug", "new thing")
+        self.assertEqual(code, 4, out)
+        self.assertIn("TAKEN", out)
+        with self.assertRaises(SystemExit):
+            self.main(self.b, "--claim")
+
     def test_number_used_twice_needs_a_slug(self):
         # jobshop-quote's Next numbered two items 15 (2026-11-27); --claim 15 took the second.
         roadmap = self.a / "apps" / "payapps" / "ROADMAP.md"
