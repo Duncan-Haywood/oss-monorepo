@@ -369,6 +369,18 @@
         "issue": "vitest_guards counted a `new URL(\"../worker/\", import.meta.url)` file-read path in payapps' attachments.test.ts as an import of the Worker entry src/worker/index.ts, which imports every cron service, so a campaign on digest.ts ran that unrelated suite alone and recorded 0 of 10 caught; the Workers-pool suites (test/worker/**) that really guard Worker files were never considered. Fixed: new URL() paths are not specifiers, and a file with no unit importer falls back to the worker-config suites that import it (payapps: 174 -> 214 reachable files).",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21846"
+      },
+      {
+        "file": "ventures/pay-app-guides/mississippi-payment-bond-claims.html",
+        "issue": "Red on main: the Mississippi bond-claim page and fireproofing-contractor-billing.html were stale against their generators (bond-states.mjs, nav.mjs) after PRs #21772 and #21739, failing changed-ventures for every PR. Regenerated.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21846"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/fod-log.ts",
+        "issue": "Red on main: FOD_KIND_LABEL[r.kind] and FOD_RESULT_LABEL[r.result] in the FOD log export were new unguarded lookups (an inherited key such as 'constructor' returns Object.prototype), failing platform/ci/test_inherited_keys.py. Guarded with Object.hasOwn and a raw-value fallback.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21846"
       }
     ]
   },
