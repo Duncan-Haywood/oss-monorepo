@@ -87,7 +87,7 @@ def s12_filigree(lines, solids=(), cut=None, z=TL):
 
 # ------------------------------------------------------------------ the medallion
 
-def s12_medallion(size='M', color='blush', shape='oval', rot=90):
+def s12_medallion(size='M', color='blush', shape='oval', rot=90, gallery=False):
     """Centre stone in a milgrain-edged collar with a halo of white 1.5 mm stones. Returns
     (metal, seats, outline polygon of the collar). Long axis of fancy stones along local y (rot=90)."""
     d, hd = MED[size]
@@ -109,6 +109,9 @@ def s12_medallion(size='M', color='blush', shape='oval', rot=90):
         collar = so.unary_union([out.buffer(0.6)] + [q.buffer(hd / 2 + 0.72, 32) for q in pts]).buffer(-0.3).buffer(0.3)
         for q in pts:
             seats.append(dict(kind='bezel', d=hd, pos=(q.x, q.y, CT + 0.12), color='white'))
+        if gallery:   # a gallery rail under the halo that swallows the bead-set posts (thin tube walls otherwise)
+            band = so.unary_union([q.buffer(hd / 2 + 0.4, 24) for q in pts]).buffer(0.25).buffer(-0.25)
+            parts.append(plate(band, 1.02, refine=None).translate([0, 0, -1.02]))
         for i in range(n):   # granules between the halo stones
             q = ring_.interpolate(i / n, normalized=True)
             parts.append(M.sphere(0.42, 12).translate([q.x, q.y, CT]))
@@ -143,14 +146,14 @@ def s12_scrolls(x0, R=1.25):
     return lines
 
 
-def put_medallion(L, size='M', x=0.0, y=0.0, color='blush', shape='oval', rot=90, lyres=None, tip_d=2.0, spin=0.0):
+def put_medallion(L, size='M', x=0.0, y=0.0, color='blush', shape='oval', rot=90, lyres=None, tip_d=2.0, spin=0.0, sides=(1, -1), gallery=False):
     """medallion + optional side ornaments ('lyre' or 'scroll') on both sides (along local x),
     the whole group rotated by `spin` and placed at (x, y)."""
-    m, s, collar = s12_medallion(size, color, shape, rot)
+    m, s, collar = s12_medallion(size, color, shape, rot, gallery)
     parts, seats = [m], list(s)
     x0 = collar.bounds[2] - 0.5
     if lyres:
-        for sgn in (1, -1):
+        for sgn in sides:
             if lyres == 'lyre':
                 R = 2.3 if size in ('XL', 'L') else 1.7
                 tip = x0 + (6.6 if size in ('XL', 'L') else 4.8)
@@ -188,7 +191,7 @@ def build_s12_ring_cocktail(size=6.0):
     def lay(L):
         put_medallion(L, 'L', color='blush')
         for sgn in (1, -1):
-            put_medallion(L, 'M', x=sgn * 7.0, y=0, color='champagne')
+            put_medallion(L, 'M', x=sgn * 6.0, y=0, color='champagne')
     return ring('s12-ring-cocktail', lay, size, 'split', gap_top=4.0)
 
 
@@ -214,11 +217,11 @@ def build_s12_ring_stacker(size=6.0):
            'Open bypass ending in a champagne oval medallion in a white halo and a small blush medallion with scrolls.')
 def build_s12_ring_bypass(size=6.0):
     def end_a():
-        L = Layout(); put_medallion(L, 'L', color='champagne'); return union(L.parts), L.seats
+        L = Layout(); put_medallion(L, 'L', x=1.0, color='champagne'); return union(L.parts), L.seats
     def end_b():
-        L = Layout(); put_medallion(L, 'S', color='blush', lyres='scroll', spin=90); return union(L.parts), L.seats
+        L = Layout(); put_medallion(L, 'S', x=-0.6, color='blush', lyres='scroll', spin=90); return union(L.parts), L.seats
     # bypass() recolours 'white' seats to `color`; passing white keeps the halos white
-    return bypass('s12-ring-bypass', size, end_a, end_b, leaves=False, color='white')
+    return bypass('s12-ring-bypass', size, end_a, end_b, leaves=False, color='white', overlap_deg=30, y_sep=3.4)
 
 
 @set_piece('s12-ring-toi-et-moi', 'Victorian Lace Toi et Moi', 'ring', SET,
@@ -287,16 +290,16 @@ def build_s12_station_necklace(size=None):
 @set_piece('s12-studs', 'Victorian Lace Studs', 'earrings', SET,
            'Blush medallion studs (pair): a 3 mm stone in a white halo and milgrain.', bom=BOM['stud'], qty=2)
 def build_s12_studs(size=None):
-    return earring('s12-studs', lambda L: put_medallion(L, 'M', color='blush'), 'stud')
+    return earring('s12-studs', lambda L: put_medallion(L, 'M', color='blush', gallery=True), 'stud')
 
 
 @set_piece('s12-drops', 'Victorian Lace Drops', 'earrings', SET,
-           'A champagne medallion over filigree scrolls and a blush oval in a halo (pair, on ear wires).',
+           'A champagne medallion over a blush oval in a white halo, ending in a filigree lyre tipped with a white stone (pair, on ear wires).',
            bom=BOM['drop'], qty=2)
 def build_s12_drops(size=None):
     def lay(L):
-        put_medallion(L, 'L', color='blush', rot=0, lyres='scroll', spin=90)
-        put_medallion(L, 'S', y=8.6, color='champagne')
+        put_medallion(L, 'L', color='blush', rot=0, lyres='lyre', spin=90, sides=(-1,))
+        put_medallion(L, 'S', y=7.6, color='champagne')
     return earring('s12-drops', lay, 'drop')
 
 

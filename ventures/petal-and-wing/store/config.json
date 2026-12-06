@@ -4,5 +4,10 @@
   "markupRange": [0.4, 0.6],
   "checkoutUrl": null,
   "contactEmail": null,
-  "_note": "checkoutUrl and contactEmail are set outside the repository (owner's hosted checkout / support address). While null, checkout falls back to downloading the order."
+  "region": "GB",
+  "currency": "GBP",
+  "gbpPerUsd": 0.79,
+  "gbpPerUsdSet": "2026-12-02",
+  "vatRegistered": false,
+  "_note": "checkoutUrl and contactEmail are set outside the repository (owner's hosted checkout / support address). While null, checkout falls back to downloading the order. Costs are in US dollars; the store shows pounds at gbpPerUsd, a planning rate to check against the day's rate before a quote is written. vatRegistered false: prices carry no VAT; set true (and add VAT to prices) once registered."
 }

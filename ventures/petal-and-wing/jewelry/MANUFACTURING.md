@@ -1,6 +1,6 @@
 # Manufacturing and fulfilment
 
-How a Für Leya order becomes a cast, set, finished and shipped piece, with as
+How a Petal & Wing order becomes a cast, set, finished and shipped piece, with as
 little human work as possible and never below cost. Machine-readable vendor
 data: [`vendors.yaml`](vendors.yaml). Researched 2026-12-01.
 

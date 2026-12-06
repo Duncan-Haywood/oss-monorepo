@@ -167,14 +167,17 @@ def lace_fly(size='M', up_col='blush', lo_col='lavender', body_col='white', fill
     if P['body']:
         shp, bd = P['body']
         bl = bd[0]
-        spine = sg.box(-bd[1] / 2 - 0.15, -bl * 0.65 - 0.6 * k, bd[1] / 2 + 0.15, bl * 0.3 + 0.4).buffer(0.4)
+        # tapered body: thorax round under the head, narrowing to a rounded tail (no rectangular plate)
+        spine = sg.MultiPolygon([sg.Point(0, bl * 0.3 + 0.1).buffer(bd[1] / 2 + 0.55, 40),
+                                 sg.Point(0, -bl * 0.65 - 0.6 * k).buffer(0.8, 24)]).convex_hull
         parts.append(plate(spine, T8 + 0.1, refine=None))
         seats.append(dict(kind='prong', shape=shp, d=bd, pos=(0, -bl * 0.18, T8 + 0.1 + fz(bd[1]) - 0.3),
                           rot=90, color=body_col))
         hy = bl * 0.3 + 0.4 + 1.0
     else:
         # beaded body: a 1.5 mm white stone at the thorax and three tapering beads for the abdomen
-        parts.append(plate(sg.box(-0.9, -3.2 * k - 0.6, 0.9, 1.4).buffer(0.35), T8, refine=None))
+        parts.append(plate(sg.MultiPolygon([sg.Point(0, 0.3).buffer(1.2, 32),
+                                            sg.Point(0, -3.2 * k - 0.4).buffer(0.55, 20)]).convex_hull, T8, refine=None))
         seats.append(dict(kind='bezel', d=1.5, pos=(0, 0.25, T8 + 0.08), color=body_col))
         for i in range(3):
             parts.append(M.sphere(0.62 - 0.08 * i, 16).translate([0, -1.4 - 0.95 * i, T8 + 0.05]))
@@ -284,6 +287,14 @@ def rosette(L, r=5.6, d=5.0, color='blush', x=0.0, y=0.0):
     rim = sg.Point(0, 0).buffer(r, 96).exterior
     region = sg.Point(0, 0).buffer(r - BAR / 2, 96).difference(pad)
     lines = s08_fill_scrolls(region, so.unary_union([rim, pad.exterior]), rmin=0.7, rmax=1.4, hand=1)
+    if r < 4.5:
+        # a small rosette has no room for free scrolls: tie the stone pad to the rim with six lace spokes,
+        # each with a bead at the rim (otherwise the pad floats; s08-tiara failed on this)
+        lines = []
+        for i in range(6):
+            a = math.radians(30 + 60 * i)
+            lines.append([((d / 2 + 0.3) * math.cos(a), (d / 2 + 0.3) * math.sin(a)),
+                          ((r - 0.2) * math.cos(a), (r - 0.2) * math.sin(a))])
     rim_l = list(rim.coords)
     lat = s08_lattice([rim_l] + lines, solids=[pad])
     zt = T8 - 0.12
@@ -310,7 +321,7 @@ def build_s08_ring_lace_band(size=6.0):
 
 
 @set_piece('s08-ring-stacker', 'Little Lace Butterfly Stacker', 'ring', SET,
-           'Dainty band with one small filigree butterfly: blush and lavender eyes, a white stone body.')
+           'Dainty band with one small filigree butterfly: blush wing eyes, a white stone body, open scroll lower wings.')
 def build_s08_ring_stacker(size=6.0):
     return ring('s08-ring-stacker', lambda L: fly(L, 'S'), size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
 
@@ -320,10 +331,10 @@ def build_s08_ring_stacker(size=6.0):
 def build_s08_ring_bypass(size=6.0):
     def end_a():
         m, s = lace_fly('S', 'blush', 'lavender')
-        return m.rotate([0, 0, 25]), [dict(q, pos=_rot(q['pos'], 25), rot=q.get('rot', 0) + 25) for q in s]
+        return m.rotate([0, 0, 90]), [dict(q, pos=_rot(q['pos'], 90), rot=q.get('rot', 0) + 90) for q in s]
     def end_b():
         m, s = lace_fly('S', 'aqua', 'lavender')
-        return m.rotate([0, 0, 205]), [dict(q, pos=_rot(q['pos'], 205), rot=q.get('rot', 0) + 205) for q in s]
+        return m.rotate([0, 0, -90]), [dict(q, pos=_rot(q['pos'], -90), rot=q.get('rot', 0) - 90) for q in s]
     return bypass('s08-ring-bypass', size, end_a, end_b, leaves=False, y_sep=3.4, color='white')
 
 
@@ -401,7 +412,7 @@ def build_s08_station_necklace(size=None):
 # ------------------------------------------------------------------ earrings (2 pairs)
 
 @set_piece('s08-studs', 'Little Lace Butterfly Studs', 'earrings', SET,
-           'Small filigree butterfly studs (pair), blush and lavender eyes.', bom=BOM['stud'], qty=2)
+           'Small filigree butterfly studs (pair): blush wing eyes, a white stone body, open scroll lower wings.', bom=BOM['stud'], qty=2)
 def build_s08_studs(size=None):
     return earring('s08-studs', lambda L: fly(L, 'S'), 'stud')
 

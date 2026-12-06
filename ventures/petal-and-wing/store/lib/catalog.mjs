@@ -27,9 +27,31 @@ function normApparel(p) {
   };
 }
 
-function normJewelry(j) {
+/**
+ * Jewelry variants ship compact in data/catalog.json ({m: metal, n: 1 when no
+ * stones, g: grams, c: cost, p: price}, labels once in `jewelryMetals`) to keep
+ * the file small; this expands them to {id, label, metal, stones, grams925,
+ * cost, price}. Full variant objects pass through unchanged.
+ */
+export function expandVariant(v, metals = {}) {
+  if (!v || typeof v !== 'object' || typeof v.m !== 'string') return v;
+  const stones = !v.n;
+  const name = metals && Object.hasOwn(metals, v.m) ? metals[v.m] : v.m;
+  return {
+    id: `${v.m}${stones ? '' : '-no-stones'}`,
+    label: `${name}${stones ? '' : ', no stones'}`,
+    metal: v.m,
+    stones,
+    grams925: v.g,
+    cost: v.c,
+    price: v.p,
+  };
+}
+
+function normJewelry(j, metals) {
   return {
     ...j,
+    ...(Array.isArray(j.variants) ? { variants: j.variants.map((v) => expandVariant(v, metals)) } : {}),
     kind: 'jewelry',
     id: str(j.id),
     name: str(j.name ?? j.title ?? j.id),
@@ -43,7 +65,8 @@ function normJewelry(j) {
 export function loadCatalog(json) {
   const raw = typeof json === 'string' ? JSON.parse(json) : json || {};
   const apparel = arr(raw.apparel).filter((p) => p && p.id).map(normApparel);
-  const jewelry = arr(raw.jewelry).filter((j) => j && j.id).map(normJewelry);
+  const metals = raw.jewelryMetals && typeof raw.jewelryMetals === 'object' ? raw.jewelryMetals : {};
+  const jewelry = arr(raw.jewelry).filter((j) => j && j.id).map((j) => normJewelry(j, metals));
   const index = new Map();
   for (const p of [...apparel, ...jewelry]) index.set(p.id, p);
   return {

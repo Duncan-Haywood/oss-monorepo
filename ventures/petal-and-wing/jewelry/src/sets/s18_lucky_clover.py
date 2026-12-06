@@ -228,22 +228,24 @@ def build_s18_drops(size=None):
 # ------------------------------------------------------------------ anklet + tiara
 
 @set_piece('s18-anklet', 'Lucky Clover Anklet', 'anklet', SET,
-           'Anklet chain with a pair of little silver clovers as its station (9 in chain for a 7.5 in ankle).',
+           'Anklet chain with a pair of silver clovers as its station (9 in chain for a 7.5 in ankle).',
            bom=BOM['anklet'])
 def build_s18_anklet(size=None):
     return station('s18-anklet', 'anklet',
-                   lambda L: (clover(L, 'S', -3.0, 0, 0, center='mint'), clover(L, 'S', 3.0, 0, 45, center='pink')))
+                   lambda L: (clover(L, 'PM', -3.9, 0, 0, center='mint'), clover(L, 'PM', 3.9, 0, 45, center='pink')))
 
 
 @set_piece('s18-tiara', 'Lucky Clover Tiara', 'tiara', SET,
            'A meadow of clovers on stems rising to a big heart-stone clover, for a stock tiara band.', bom=BOM['tiara'])
 def build_s18_tiara(size=None):
     def lay(L):
-        for x in range(-56, 57, 8):
-            ax = abs(x)
-            s = 'XL' if ax == 0 else 'L' if ax == 8 else 'PL' if ax <= 24 else 'PM' if ax <= 40 else 'S'
-            h = {'XL': 13.0, 'L': 10.5, 'PL': 9.0, 'PM': 6.8, 'S': 4.6}[s] + (4 - ax / 10.0 if ax < 40 else 0)
-            clover(L, s, x, h, 0 if s in STONE else (x // 8 % 2) * 45, center='pink' if (x // 8) % 2 else 'mint')
-            L.put(capsule_chain([[x, 0.8, 0.5], [x + 0.6 * math.copysign(1, x or 1), h * 0.5, 0.5], [x, h - EDGE[s] * 0.5, 0.5]],
-                                0.5, 10))
+        # centre to tips: a big stone clover, then stone, pierced, silver and tiny clovers, spaced so none overlap
+        ladder = [(0, 'XL', 14.5), (12.5, 'L', 11.5), (23.5, 'PL', 9.6), (32.5, 'PL', 8.2),
+                  (41, 'PM', 6.6), (48, 'PM', 5.6), (54.5, 'S', 4.4), (60, 'S', 3.9)]
+        for k, (ax, s, h) in enumerate(ladder):
+            for sgn in ((1,) if ax == 0 else (-1, 1)):
+                x = sgn * ax
+                clover(L, s, x, h, 0 if s in STONE else (k % 2) * 45, center='pink' if k % 2 else 'mint')
+                L.put(capsule_chain([[x, 0.8, 0.5], [x + 0.6 * (sgn if ax else 1), h * 0.5, 0.5],
+                                     [x, h - EDGE[s] * 0.5, 0.5]], 0.5, 10))
     return tiara('s18-tiara', lay)

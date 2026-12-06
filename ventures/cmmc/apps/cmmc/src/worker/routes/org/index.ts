@@ -47,6 +47,7 @@ import {
   scoreLevel1,
   scoreLevel2,
 } from "@shared/controls";
+import { customerAnswersCsv, customerAnswersMarkdown } from "@shared/customer-answers";
 import {
   DOC_KIND_LABEL,
   DOC_KINDS,
@@ -246,6 +247,7 @@ import {
   updateControl,
 } from "../../services/controls";
 import { applyImport, previewImport } from "../../services/controls/import";
+import { customerAnswersFor } from "../../services/customer-answers";
 import {
   controlledCopyFiles,
   createDocument,
@@ -436,6 +438,10 @@ import {
   suspectList,
   updateSuspect,
 } from "../../services/suspect-parts";
+import {
+  saveSuspectReminderSettings,
+  suspectReminderSettings,
+} from "../../services/suspect-parts/reminders";
 import type { AppEnv } from "../../types";
 
 const text = (max: number) => z.string().max(max);
@@ -1302,6 +1308,21 @@ const suspectBody = z.object({
   notes: text(SUSPECT_TEXT_MAX).optional(),
 });
 routes.get("/suspect-parts", async (c) => c.json(await suspectList(c.var.ctx, c.var.tenant.orgId)));
+// The report-date email 14 and 3 days before, and once after (services/suspect-parts/reminders.ts):
+// each member's own switch, readable on every plan like the register.
+routes.get("/suspect-parts/reminders", async (c) => {
+  const t = c.var.tenant;
+  return c.json(await suspectReminderSettings(c.var.ctx, t.orgId, t.userId, t.role));
+});
+routes.put(
+  "/suspect-parts/reminders",
+  validate("json", z.object({ on: z.boolean() })),
+  async (c) => {
+    const t = c.var.tenant;
+    const { on } = c.req.valid("json");
+    return c.json(await saveSuspectReminderSettings(c.var.ctx, t.orgId, t.userId, t.role, on));
+  },
+);
 routes.get("/suspect-parts/export.csv", async (c) => {
   const csv = await suspectCsvFor(c.var.ctx, c.var.tenant.orgId);
   return new Response(csv, {
@@ -1861,6 +1882,35 @@ routes.get("/ssp/download.docx", validate("query", levelQuery), async (c) => {
 });
 
 // ---- SPRS affirmations (32 CFR 170.22): a record of what the affirming official entered ----
+// Answers to a prime's CMMC supplier questionnaire, from the workspace's own records
+// (services/customer-answers). Every member may read them, like the tabs they come from.
+routes.get("/customer-answers", async (c) =>
+  c.json(await customerAnswersFor(c.var.ctx, c.var.tenant.orgId)),
+);
+routes.get("/customer-answers.csv", async (c) => {
+  const csv = customerAnswersCsv(await customerAnswersFor(c.var.ctx, c.var.tenant.orgId));
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="cmmc-supplier-answers.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.get("/customer-answers.docx", async (c) => {
+  const a = await customerAnswersFor(c.var.ctx, c.var.tenant.orgId);
+  const docx = markdownToDocx(customerAnswersMarkdown(a, a.orgName), {
+    title: "CMMC supplier information",
+    footerNote: `As of ${a.today}`,
+  });
+  return new Response(docx as BodyInit, {
+    headers: {
+      "Content-Type": DOCX_MIME,
+      "Content-Disposition": 'attachment; filename="cmmc-supplier-answers.docx"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
 routes.get("/affirmations", async (c) =>
   c.json(await listAffirmations(c.var.ctx, c.var.tenant.orgId)),
 );

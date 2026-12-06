@@ -14,6 +14,7 @@ import type {
 import { COST_CATEGORIES, COST_CATEGORY_LABELS, type CostCategory } from "@shared/job-cost";
 import { linkLabel } from "@shared/job-cost-qbo";
 import { formatCents } from "@shared/money";
+import { savedAsNote } from "@shared/qbo-vendor";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
@@ -414,6 +415,7 @@ function QboLineRow({
       </td>
       <td className="td">
         {[l.vendor, l.account, l.description].filter(Boolean).join(" · ")}
+        {savedAsNote(l) && <span className="block text-xs">{savedAsNote(l)}</span>}
         {note && <span className="block text-xs">{note}</span>}
         {l.fromPurchaseOrder && !l.imported && (
           <span className="block text-xs">

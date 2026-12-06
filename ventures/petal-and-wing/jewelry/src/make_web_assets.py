@@ -73,9 +73,11 @@ def flatlay(sid, out):
 
 COLLECTIONS = {
     'Petal & Wing': ['s01', 's02', 's04', 's05', 's06', 's07', 's08', 's11', 's15', 's16', 's17', 's18', 's19'],
-    'Sweetheart': ['s00', 's03', 's10'],
-    'Princess': ['s09', 's12'],
-    'Stardust': ['s13', 's14'],
+    'Sweetheart': ['s00', 's03', 's10', 's37', 's38', 's40', 's41', 's43'],
+    'Princess': ['s09', 's12', 's34', 's35'],
+    'Stardust': ['s13', 's14', 's29', 's33', 's39', 's45'],
+    # 2026-12-02: the sets recovered from unmerged branches (docs/reports/2026-12-02-petal-and-wing-jewelry-recovery.md).
+    'Garden': ['s20', 's21', 's22', 's23', 's24', 's25', 's26', 's27', 's28', 's30', 's31', 's32', 's36', 's42', 's44'],
 }
 
 
@@ -114,7 +116,7 @@ def main():
                          description=s['description'], piece_count=s['piece_count'],
                          image=f'img/jewelry/sets/{sid}-flatlay.webp' if os.path.exists(flat) else None,
                          complete=s['piece_count'] >= 15, set_price=s['set_price'], pieces=pieces))
-    out = dict(schema=1, brand='Für Leya', currency='USD', markup_pct=cat['markup_pct'], metals=cat['metals'],
+    out = dict(schema=1, brand='Petal & Wing', currency='USD', markup_pct=cat['markup_pct'], metals=cat['metals'],
                cost_basis=cat['cost_basis'], sizes=cat['sizes'],
                collections=[dict(name=c, sets=[x for x in ss if any(y['id'] == x for y in sets)])
                             for c, ss in COLLECTIONS.items()],

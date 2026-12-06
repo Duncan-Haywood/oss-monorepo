@@ -20,6 +20,7 @@ import { AUDIT_SCHEDULE_FILE, buildAuditScheduleWorkbook } from "./audit-schedul
 import { AUTH_FILE, buildAuthWorkbook } from "./authentication.mjs";
 import { BOUNDARY_FILE, buildBoundaryWorkbook } from "./boundary-register.mjs";
 import { buildConfigWorkbook, CM_FILE } from "./config-management.mjs";
+import { buildContractReviewWorkbook, CONTRACT_REVIEW_FILE } from "./contract-review.mjs";
 import { buildCounterfeitWorkbook, COUNTERFEIT_FILE } from "./counterfeit-parts.mjs";
 import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
 import { buildDocumentListWorkbook, DOC_LIST_FILE } from "./document-master-list.mjs";
@@ -41,6 +42,7 @@ import { buildPhysicalAccessWorkbook, PHYSICAL_FILE } from "./physical-access.mj
 import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
 import { POLICY_FILE, policyCsv } from "./policy-templates.mjs";
+import { buildQualityObjectivesWorkbook, QO_FILE } from "./quality-objectives.mjs";
 import { buildRemoteAccessWorkbook, REMOTE_FILE } from "./remote-access.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
 import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
@@ -425,9 +427,11 @@ export function build({
   files[SSP_FILE] = buildSspDocx();
   files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
   files[NCR_LOG_FILE] = buildNcrLogWorkbook();
+  files[CONTRACT_REVIEW_FILE] = buildContractReviewWorkbook();
   files[AUDIT_SCHEDULE_FILE] = buildAuditScheduleWorkbook();
   files[COUNTERFEIT_FILE] = buildCounterfeitWorkbook();
   files[MR_FILE] = buildManagementReviewWorkbook();
+  files[QO_FILE] = buildQualityObjectivesWorkbook();
   files[DOC_LIST_FILE] = buildDocumentListWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();

@@ -14,6 +14,7 @@ import { loadCatalog } from '../lib/catalog.mjs';
 import { cost, price, cents, ROUTES, DEFAULT_MARKUP } from '../lib/pricing.mjs';
 import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
+import { setDisplay } from '../lib/money.mjs';
 
 export const ESTIMATE_NOTE = 'Planning estimates until a maker quotes in writing.';
 export const DEFAULT_MARKUPS = [0.4, 0.5, 0.6];
@@ -357,6 +358,7 @@ export async function init(doc = document) {
   const $ = (sel) => doc.querySelector(sel);
   const status = $('#pp-status');
   const [raw, config] = await Promise.all([getJSON('data/catalog.json', null), getJSON('config.json', {})]);
+  setDisplay(config);
   const cat = raw ? loadCatalog(raw) : null;
   const env = cat && cat.env;
   const markups = markupChoices(config || {}, env);

@@ -5,17 +5,35 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import router, { APP_DIRS, SHARD_DIRS, SITE_ORIGIN, WORKERS_DEV_HOST, appBinding, inShard } from './router.mjs';
+import router, { APP_DIRS, MOVED_DIRS, SHARD_DIRS, SITE_ORIGIN, WORKERS_DEV_HOST, appBinding, inShard, movedPath } from './router.mjs';
 import { split, workersDevHeaders, securityHeaders, assetCacheHeaders, LONG_CACHE_CONTROL, SECURITY_HEADERS } from './split.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
-test('wrangler.toml runs the router for exactly the shard and app directories', async () => {
+test('wrangler.toml runs the router for exactly the shard, app and moved directories', async () => {
   const toml = await fs.readFile(path.join(HERE, 'wrangler.toml'), 'utf8');
   const line = toml.split('\n').find((l) => l.startsWith('run_worker_first'));
   const patterns = JSON.parse(line.slice(line.indexOf('=') + 1));
-  assert.deepEqual(patterns, [...SHARD_DIRS, ...Object.keys(APP_DIRS)].flatMap((d) => [`/${d}`, `/${d}/*`]));
+  assert.deepEqual(patterns, [...SHARD_DIRS, ...Object.keys(APP_DIRS), ...Object.keys(MOVED_DIRS)].flatMap((d) => [`/${d}`, `/${d}/*`]));
   for (const binding of Object.values(APP_DIRS)) assert.match(toml, new RegExp(`binding = "${binding}"`));
+});
+
+test('a moved directory maps to the same path under its new name', async () => {
+  // MOVED_DIRS is empty today; the mapping is checked against a sample rename.
+  const dirs = { 'old-shop': 'new-shop' };
+  assert.equal(movedPath('/old-shop/', dirs), '/new-shop/');
+  assert.equal(movedPath('/old-shop', dirs), '/new-shop/');
+  assert.equal(movedPath('/old-shop/jewel.html', dirs), '/new-shop/jewel.html');
+  assert.equal(movedPath('/old-shopx/', dirs), null);
+  // With nothing moved, the router serves every path from its own assets.
+  const env = { ASSETS: { fetch: async () => new Response('site') }, SHARD: { fetch: async () => new Response('shard') } };
+  const go = async (p) => router.fetch(new Request(`https://marisstella.app${p}`), env);
+  assert.equal(await (await go('/petal-and-wing/')).text(), 'site');
+  // A moved name must not still be served: it would shadow its own redirect.
+  for (const [from, to] of Object.entries(MOVED_DIRS)) {
+    assert.ok(!SHARD_DIRS.includes(from) && !(from in APP_DIRS), from);
+    assert.notEqual(from, to);
+  }
 });
 
 test('the router hands app paths to their Worker unchanged', async () => {

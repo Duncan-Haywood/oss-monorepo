@@ -5,17 +5,17 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadCatalog } from '../lib/catalog.mjs';
 import {
-  jewelryRange, choices, mediaFor, cardHTML, collectionHTML,
+  jewelryRange, choices, mediaFor, cardHTML, collectionHTML, renderSrc,
   usToDiameter, sizeRow, sizeChart, parseMM, sizeFrom, resultText, chartRowsHTML,
 } from './jewelry.js';
 
-const html = readFileSync(fileURLToPath(new URL('../jewelry.html', import.meta.url)), 'utf8');
+const html = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8');
 
 test('empty catalogue renders no products and the page has the atelier note', () => {
   assert.equal(collectionHTML(loadCatalog({ apparel: [], jewelry: [] })), '');
   assert.equal(collectionHTML(loadCatalog(null)), '');
   assert.match(html, /collection is in the atelier/);
-  for (const w of ['Size', 'Metal', 'Stone', 'CAD preview', 'Casting']) assert.ok(html.includes(`<h3>${w}`), w);
+  for (const w of ['Size', 'Metal', 'Stones', 'See it in 3D', 'Casting']) assert.ok(html.includes(`<h3>${w}`), w);
   assert.doesNotMatch(html, /\$\d/); // no invented prices in the copy
   assert.match(html, /assets\/layout\.js/);
   assert.match(html, /name="viewport"/);
@@ -79,4 +79,61 @@ test('parseMM accepts mm and cm', () => {
   assert.equal(parseMM('5.4cm'), 54);
   assert.ok(Number.isNaN(parseMM('abc')));
   assert.ok(Number.isNaN(parseMM('')));
+});
+
+test('a catalogue v2 piece shows its CAD render, a from-price, its set and an anchor', () => {
+  const piece = {
+    id: 's01-ring-trio', name: 'Trio Ring', category: 'ring', image: 'img/jewelry/pieces/s01-ring-trio.webp',
+    set: { id: 's01', theme: 'Butterfly Garden' },
+    variants: [{ id: 'silver', price: 96 }, { id: 'gold_18k', price: 1200 }], priceRange: [96, 1200],
+  };
+  const html = cardHTML(piece, null);
+  assert.match(html, /<img src="img\/jewelry\/pieces\/s01-ring-trio\.webp" alt="Render of Trio Ring from its CAD model"/);
+  assert.match(html, /CAD render/);
+  assert.doesNotMatch(html, /AI visualisation|CAD preview coming/);
+  assert.match(html, /From \$96/);
+  assert.match(html, /Butterfly Garden set/);
+  assert.match(html, /id="s01-ring-trio"/);
+});
+
+test('renderSrc only accepts same-site jewelry image paths', () => {
+  assert.equal(renderSrc({ image: 'img/jewelry/pieces/a-b.webp' }), 'img/jewelry/pieces/a-b.webp');
+  for (const bad of ['https://evil.example/x.webp', '//evil.example/x.webp', 'img/jewelry/../../x.webp', 'javascript:alert(1)', 'img/other/x.webp']) {
+    assert.equal(renderSrc({ image: bad }), '', bad);
+  }
+});
+
+test('rings lead the collection', () => {
+  const cat = loadCatalog({ apparel: [], jewelry: [
+    { id: 'a1', name: 'A', category: 'anklet' }, { id: 'r1', name: 'R', category: 'ring' },
+  ] });
+  const html = collectionHTML(cat, null);
+  assert.ok(html.indexOf('Ring') < html.indexOf('Anklet'));
+});
+
+test('filterSort: type filter and sorts', async () => {
+  const { filterSort, gridHTML, setsHTML } = await import('./jewelry.js');
+  const list = [
+    { id: 'a', name: 'Anklet', category: 'anklet', variants: [{ price: 50 }], set: { id: 's01' } },
+    { id: 'r', name: 'Ring', category: 'ring', variants: [{ price: 90 }, { price: 900 }], set: { id: 's02' } },
+    { id: 't', name: 'Tiara', category: 'tiara', variants: [{ price: 300 }], set: { id: 's01' } },
+  ];
+  assert.deepEqual(filterSort(list).map((p) => p.id), ['r', 'a', 't']);
+  assert.deepEqual(filterSort(list, { type: 'tiara' }).map((p) => p.id), ['t']);
+  assert.deepEqual(filterSort(list, { sort: 'price-asc' }).map((p) => p.id), ['a', 'r', 't']);
+  assert.deepEqual(filterSort(list, { sort: 'price-desc' }).map((p) => p.id), ['t', 'r', 'a']);
+  assert.deepEqual(filterSort(list, { sort: 'set' }).map((p) => p.id), ['a', 't', 'r']);
+  assert.match(gridHTML([]), /Nothing here yet/);
+  const tiles = setsHTML({ sets: [
+    { id: 's00', title: 'Sweetheart <Garden>', image: 'img/jewelry/sets/s00-flatlay.webp', piece_count: 15 },
+    { id: 'x', title: 'bad', image: 'https://evil.example/x.webp' },
+  ] });
+  assert.match(tiles, /Sweetheart &lt;Garden&gt;/);
+  assert.doesNotMatch(tiles, /evil/);
+});
+
+test('cards link to the piece page and flag 3D and try-on', () => {
+  const html = cardHTML({ id: 's01-ring-trio', name: 'Trio Ring', category: 'ring', model: 'web3d/s01-ring-trio.glb', tryOn: 'ring', variants: [{ id: 'silver', price: 96 }] }, null);
+  assert.match(html, /href="jewel\.html\?id=s01-ring-trio"/);
+  assert.match(html, /Turn in 3D · Try on/);
 });

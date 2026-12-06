@@ -16,7 +16,7 @@ In a cloud session of your own: commit ONLY your `sets/<id>_<theme>.py` and push
 (and once midway); do not open a pull request; the coordinating session merges your file.
 
 ## What the client wants
-The brand is **Für Leya** (working name; the first collection was "Petal & Wing"). It sells girly,
+The brand is **Petal & Wing**. It sells girly,
 princessy jewellery that is cast one-off in sterling silver, gold vermeil or solid gold and set with CZ stones.
 Each product is a themed **matching set**, all pieces designed together so they read as one family when
 worn together. Your set has these pieces:

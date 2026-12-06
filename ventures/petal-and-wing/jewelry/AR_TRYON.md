@@ -4,14 +4,14 @@
 
 | File | What it is |
 |---|---|
-| `web3d/<slug>.glb` | A light web model, about 20,000 triangles and at most about 400 KB. It has the meshes `metal` and `stones`. |
+| `web3d/<slug>.glb` | A light web model: at most 24,000 triangles and 400 KB (the triangle budget shrinks until the file fits). It has the meshes `metal` and `stones`. |
 | `web3d/<slug>.anchors.json` | The try-on anchors and frame. The same object is also inside the GLB as scene extras, so three.js puts it in `gltf.scene.userData`. |
 
 ```
 cd src
 python3 build.py <slug>                 # or: jtool.py check <slug>
 pip install fast-simplification         # the quadric decimator (offline once installed)
-python3 export_web3d.py <slug> ...      # or --all; options --tris 20000 --max-kb 400 --no-gems
+python3 export_web3d.py <slug> ...      # or --all; options --tris 24000 --max-kb 400 --no-gems
 ```
 
 `web3d/` is git-ignored, like `out/` and `render/`. Ship the files as release or store assets.
@@ -28,7 +28,8 @@ python3 export_web3d.py <slug> ...      # or --all; options --tris 20000 --max-k
   - Node `metal` holds mesh `metal` (one primitive, material `metal`).
   - Node `stones` holds mesh `stones`, with one primitive per stone colour and materials `stone_<colour>`. three.js loads this mesh as a `Group` named `stones` with one child `Mesh` per colour.
 - **Compression:** positions are int16 on a 10 µm grid and normals are int8, using **`KHR_mesh_quantization`**, a required extension. three.js `GLTFLoader` and `<model-viewer>` read it with no extra decoder. Other viewers may not support it (**unverified**). The 1e-5 scale that turns grid units into metres is on the `metal` and `stones` nodes, so measure in world space (`Box3.setFromObject`), not raw geometry.
-- **Shading:** the metal has smooth normals, with hard edges where faces meet at more than 40°. The stones are faceted.
+- **Shading:** the metal has per-corner smooth normals with hard edges where faces meet at more than 40° (auto-smooth, weighted by area and corner angle). The stones are faceted.
+- **Checked:** every test GLB passes the Khronos glTF validator (`gltf-validator` 2.0.0-dev.3.10) with 0 errors, 0 warnings and 0 infos, and loads in three.js r170 at true size (see "Test results").
 - **Decimation:** the exporter welds vertices on a 0.04 mm grid, then runs quadric edge collapse. The silhouette holds at catalogue zoom; see "Limits" for close-up quality.
 
 ```js
@@ -192,18 +193,38 @@ sees is not flipped. Smooth every pose with a one-euro or exponential filter ove
 ## 5. What the store has to do
 
 1. Run `export_web3d.py` after each build, upload `web3d/*.glb` and `*.anchors.json`, and link them from the product (for example `model: "web3d/<slug>.glb"`).
-2. Load the model with three.js `GLTFLoader` (r122 or later, for `KHR_mesh_quantization`), give it an environment map, and swap the metal colour with the table above.
+2. Load the model with three.js `GLTFLoader` (tested with r170; `KHR_mesh_quantization` support dates from late 2019, about r111, **unverified exact release**), give it an environment map, and swap the metal colour with the table above.
 3. Draw chains for necklaces, anklets and chain bracelets, and ear wires or posts if wanted. They are stock findings, not in the GLB.
 4. For try-on, run MediaPipe on the device and place each type by its anchors as above. Calibrate the heuristics marked **unverified** or **tune** on real photos before launch.
 5. Ask for camera permission only when the shopper taps "Try on", and say that frames stay on the device. Label sizes as approximate.
 6. For "view in your room" AR (`<model-viewer ar>`), Android Scene Viewer and iOS Quick Look are separate paths. Quick Look needs USDZ, which this exporter does not write. Whether `<model-viewer>`'s on-the-fly USDZ conversion and Scene Viewer handle the quantised GLB is **unverified**: test on devices, or export a float copy (not implemented).
 
+## Test results (2026-12-01)
+
+Built with `build.py`, exported with the defaults, then loaded back in three.js r170 (headless Chromium) and
+rendered from the front, side and top with the anchors drawn as dots. `Box3.setFromObject` matched `bounds_m`
+in every case.
+
+| Design | Type | Triangles (metal + stones, from source metal) | GLB | Size in scene (mm) | Key anchor | Visual check |
+|---|---|---|---|---|---|---|
+| s00-ring-statement | ring | 23,904 + 96 (118,190) | 339 KB | 19.7 × 22.9 × 9.4 | inner Ø 16.51 mm (spec 16.51) | clean; head at +Y, hole along Z; yellow swap correct |
+| s00-studs | stud | 14,518 + 96 (57,206) | 214 KB | 5.8 × 6.0 × 2.8 | post point at the back-most metal (the stone seat), 1.15 mm behind the base plane | petal creases visible when filling the screen; the source shows the same texture |
+| s00-pendant | pendant | 23,904 + 96 (75,872) | 347 KB | 9.6 × 16.0 × 5.1 | bail hole 2.1 mm, fit 1.0 | clean; bail at top, hole along X |
+| s00-cuff-garland | cuff | 20,148 + 672 (513,424) | 390 KB | 65.2 × 54.7 × 12.3 | inner perimeter 177.0 mm (6.5 in wrist + 12), gap 29.9 mm at −Y | clean at catalogue zoom; florets soften close up |
+| s00-tiara | tiara | 18,966 + 1,440 (824,082) | 376 KB | 117.6 × 21.9 × 29.2 | arc radius 78 mm, centre (0, 0, −0.078) | arc and anchors right; at 4–5× zoom the 6 mm florets look crumpled: use the hi level for close-ups |
+| s00-drops | drop | 23,904 + 96 (64,556) | 349 KB | | hang point, fit 1.0 | not rendered |
+| s00-anklet | station | 17,800 + 192 (39,822) | 278 KB | | two loop points, hole 1.3 mm, fit 0.96 | not rendered |
+
+The cuff and tiara stop near 20,000 triangles because of the 400 KB cap, not the triangle budget.
+
 ## Limits
 
-- **Close-up detail:** about 20,000 triangles keeps silhouettes and stones well at catalogue zoom. Tiaras and big cuffs
+- **Close-up detail:** 20,000 to 24,000 triangles keeps silhouettes and stones well at catalogue zoom. Tiaras and big cuffs
   (300,000 to 800,000 source triangles) lose fine petal relief when zoomed in. For a close-up viewer, export a second level with
   `--tris 60000 --max-kb 1200 --out web3d/hi`.
-- **Size cap:** when a piece's crease splits push it over `--max-kb`, the exporter lowers the triangle budget, down to a floor of 6,000.
+- **Size cap:** when a piece's crease splits push it over `--max-kb`, the exporter lowers the triangle budget, down to a floor of 6,000 (a piece still over the cap at the floor is written anyway).
+- **Decimation is the bottleneck, not the shading:** quadric collapse with gentler settings stalls far above the target (the tiara stopped at 53,000 to 210,000 triangles), so close-up quality needs a bigger budget, not a different setting.
+- **Studs and other small pieces:** the 0.04 mm weld alone brings them under budget, so they are not decimated further.
 - **Stone colours:** these come from `render/jobs/<slug>_st_<colour>.stl`, which `build.py` writes. If those files are missing, all stones take the first colour in `spec.json`.
 - **Loop and bail anchors:** these use the default sizes of the `pieces.py` builders (read through `inspect`), checked against the mesh with `fit`.
   No current design overrides them. A design that passes a non-default `bail_r` or `loop_r`, or builds its own loops, would show a low `fit` and a warning.

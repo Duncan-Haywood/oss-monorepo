@@ -76,3 +76,19 @@ test('built catalog loads (if store/build.mjs has run)', async () => {
   }
   assert.ok(c.env.environments && c.measure.items);
 });
+
+test('compact jewelry variants expand with labels from jewelryMetals', async () => {
+  const { loadCatalog: load, expandVariant } = await import('./catalog.mjs');
+  const cat = load({ jewelryMetals: { silver: 'Sterling silver 925' }, jewelry: [{ id: 'r', name: 'R', variants: [
+    { m: 'silver', g: 3.8, c: 139, p: 208 }, { m: 'silver', n: 1, g: 3.9, c: 120, p: 190 }, { m: 'mystery', g: 1, c: 2, p: 3 },
+    { id: 'full', label: 'Full', metal: 'x', price: 5 },
+  ] }] });
+  const [a, b, c, d] = cat.get('r').variants;
+  assert.deepEqual(a, { id: 'silver', label: 'Sterling silver 925', metal: 'silver', stones: true, grams925: 3.8, cost: 139, price: 208 });
+  assert.equal(b.id, 'silver-no-stones');
+  assert.equal(b.label, 'Sterling silver 925, no stones');
+  assert.equal(b.stones, false);
+  assert.equal(c.label, 'mystery');
+  assert.equal(d.label, 'Full');
+  assert.equal(expandVariant(null), null);
+});

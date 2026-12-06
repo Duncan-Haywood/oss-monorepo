@@ -15,6 +15,7 @@ import { DEFAULT_ROUTE } from '../lib/cart.mjs';
 import { imageFor, AI_LABEL } from '../lib/images.mjs';
 import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
+import { money, setDisplay } from '../lib/money.mjs';
 
 export const SORTS = [
   { id: 'featured', label: 'Featured' },
@@ -110,7 +111,7 @@ export function priceCeilings(lows, steps = CEILING_STEPS) {
 }
 
 export function formatMoney(x) {
-  return `$${Math.round(x).toLocaleString('en-US')}`;
+  return money(x);
 }
 
 export function formatRange(r) {
@@ -206,6 +207,7 @@ export async function init(doc = document) {
     getJSON('data/images.json', null),
     getJSON('config.json', {}),
   ]);
+  setDisplay(config);
   if (!raw) {
     setHTML(grid, '');
     status.textContent = 'The catalogue could not be loaded. Please refresh the page.';

@@ -146,7 +146,26 @@ def build_s17_ring_bypass(size=6.0):
 
     def end_b():
         L = Layout(); ivy(L, 'M', -1.0, -0.6, 205, z=-0.1); bloom(L, 'M', color='white'); return union(L.parts), L.seats
-    return bypass('s17-ring-bypass', size, end_a, end_b, wire_r=0.8, leaves=False, color='white')
+    wire_r, ov, y_sep = 0.8, 40, 2.8
+    p = bypass('s17-ring-bypass', size, end_a, end_b, wire_r=wire_r, overlap_deg=ov, y_sep=y_sep, leaves=False,
+               color='white')
+    # ivy leaves lying along both shoulders of the open wire, so the shank reads as a vine like the others
+    rc = p.Ri + wire_r
+    R = rc + wire_r - 0.4
+    th0, th1 = np.pi / 2 - math.radians(ov) - 2 * np.pi, np.pi / 2 + math.radians(ov)
+    L = Layout()
+    for i, x in enumerate([8.0, 11.2, 14.4, -8.0, -11.2, -14.4]):
+        th = np.pi / 2 - x / R
+        if th > th1:
+            th -= 2 * np.pi
+        u = (th - th0) / (th1 - th0)
+        y = y_sep * (u - 0.5) * (0.35 + 0.65 * (abs(u - 0.5) * 2) ** 2)
+        sgn = 1 if x > 0 else -1
+        side = 1 if i % 2 else -1
+        a = side * 24
+        ivy(L, 'M', x, y + side * 0.5, a if sgn > 0 else 180 - a, z=-0.2)
+    L.apply(p, Wrap(R))
+    return p
 
 
 @set_piece('s17-ring-toi-et-moi', 'Ivy Toi et Moi Ring', 'ring', SET,
@@ -172,13 +191,15 @@ def build_s17_ring_toi_et_moi(size=6.0):
            'Slim cuff with a woven vine across the top, leaves trailing both ways from a spray of blossoms.')
 def build_s17_cuff_vine(size=None):
     def lay(L):
-        flat_vine(L, -38, 38, 0, amp=0.9, pitch=5.0, wr=0.62, z0=0.3)
-        vine_leaves(L, [-35, -31, -27, -23, -19, -15, -11.5, 11.5, 15, 19, 23, 27, 31, 35], 'L', ang=18)
-        for x, s, c in [(-7.6, 'M', 'white'), (0, 'XL', 'mint'), (7.6, 'M', 'white')]:
+        flat_vine(L, -40, 40, 0, amp=1.0, pitch=5.4, wr=0.66, z0=0.3)
+        vine_leaves(L, [-37, -32, -27, -22, -17.5, 17.5, 22, 27, 32, 37], 'L', ang=20)
+        for x, s, c in [(-13.2, 'M', 'mint'), (-7.4, 'L', 'white'), (0, 'XL', 'mint'), (7.4, 'L', 'white'),
+                        (13.2, 'M', 'mint')]:
             bloom(L, s, x, 0, x * 11, c)
         for sg_ in (-1, 1):
-            ivy(L, 'M', sg_ * 3.8, -sg_ * 1.4, (0 if sg_ > 0 else 180) - 30 * sg_)
-    return cuff('s17-cuff-vine', lay, w=3.0, t=1.8)
+            ivy(L, 'M', sg_ * 3.9, -sg_ * 1.9, (0 if sg_ > 0 else 180) - 32 * sg_)
+            ivy(L, 'M', sg_ * 10.3, sg_ * 1.7, (0 if sg_ > 0 else 180) + 28 * sg_)
+    return cuff('s17-cuff-vine', lay, w=4.0, t=1.8)
 
 
 @set_piece('s17-bangle-vine', 'Ivy Vine Bangle', 'bracelet', SET,
@@ -198,13 +219,13 @@ def build_s17_bangle_vine(size=None):
         th = np.pi / 2 + (i + 0.25) * 2 * np.pi / n
         x = (np.pi / 2 - th) * R
         x = (x + circ / 2) % circ - circ / 2
-        if min(abs(x - f) for f in fl_x) < 4.0:
+        if min(abs(x - f) for f in fl_x) < 4.6:
             continue
         y = amp * np.sin(waves * th)
         side = 1 if y >= 0 else -1
-        ivy(L, 'M', x, y * 0.6, side * 14, z=0.0)
+        ivy(L, 'M', x, y * 0.6, side * 18, z=0.3)
     for j, x in enumerate(fl_x):
-        bloom(L, 'M', x, 0, j * 40, 'mint' if j % 2 == 0 else 'white', z=0.25)
+        bloom(L, 'L', x, 0, j * 40, 'mint' if j % 2 == 0 else 'white', z=0.3)
     L.apply(p, Wrap(R - 0.5))
     return p
 
@@ -244,7 +265,7 @@ def build_s17_pendant(size=None):
 def build_s17_station_necklace(size=None):
     def lay(L):
         flat_vine(L, -13.0, 13.0, 0, amp=0.55, pitch=4.0, wr=0.48)
-        vine_leaves(L, [-11.4, -8.8, 8.8, 11.4], 'S', ang=24)
+        vine_leaves(L, [-11.6, -8.6, 8.6, 11.6], 'M', ang=22)
         bloom(L, 'M', -5.0, 0, 0, 'white'); bloom(L, 'L', 0, 0, 10); bloom(L, 'M', 5.0, 0, 30, 'white')
     return station('s17-station-necklace', 'necklace', lay)
 
@@ -255,7 +276,8 @@ def build_s17_station_necklace(size=None):
            'Mint floret studs (pair), each with two little leaves tucked along one side.', bom=BOM['stud'], qty=2)
 def build_s17_studs(size=None):
     def lay(L):
-        ivy(L, 'S', 1.4, -1.6, -40); ivy(L, 'S', 0.2, -2.2, -78)
+        for x, y, r in ((1.5, -1.5, -45), (-0.3, -2.1, -100)):
+            L.put(leaf(3.5, 2.0, 0.0, 0), x=x, y=y, rot=r)
         bloom(L, 'M')
     return earring('s17-studs', lay, 'stud')
 
@@ -292,16 +314,20 @@ def build_s17_anklet(size=None):
            'at the peak, for a stock tiara band.', bom=BOM['tiara'])
 def build_s17_tiara(size=None):
     def lay(L):
-        h = lambda x: 4.5 + 10.0 * math.cos(math.pi * x / 130.0) ** 4
+        h = lambda x: 5.0 + 13.0 * math.cos(math.pi * x / 130.0) ** 4
         flat_vine(L, -62, 62, 0, amp=0.9, pitch=5.6, wr=0.6, curve=h)
         xs = [x for x in np.arange(-58, 59, 4.6) if abs(x) > 6.5 and min(abs(abs(x) - b) for b in (16, 30, 44)) > 3.2]
         vine_leaves(L, xs, 'L', curve=h, ang=26)
         for x in range(-60, 61, 10):
-            L.put(capsule_chain([[x, 1.6, 0.5], [x, h(x) - 0.4, 0.5]], 0.5, 10))
+            L.put(capsule_chain([[x, 1.6, 0.5], [x, h(x) - 0.4, 0.5]], 0.55, 10))
+            if x and h(x) > 9.0:  # a leaf on each taller stem, pointing up and out like a climbing shoot
+                sg_ = 1 if x > 0 else -1
+                ivy(L, 'M', x + sg_ * 0.5, 2.4 + 0.45 * (h(x) - 4.0), 90 - sg_ * 40)
         for ax, s, c in [(16, 'L', 'white'), (30, 'M', 'mint'), (44, 'M', 'white')]:
             for sg_ in (-1, 1):
                 bloom(L, s, sg_ * ax, h(ax), ax * 7 * sg_, c)
         ivy(L, 'XL', 3.0, h(0) + 3.2, 50); ivy(L, 'XL', -3.0, h(0) + 3.2, 130)
+        ivy(L, 'L', 5.4, h(0) + 0.4, 18); ivy(L, 'L', -5.4, h(0) + 0.4, 162)
         L.put(capsule_chain([[0, h(0), 0.5], [0, h(0) + 3.0, 0.5]], 0.55, 10))
         bloom(L, 'XL', 0, h(0) + 3.6, 0)
     return tiara('s17-tiara', lay)

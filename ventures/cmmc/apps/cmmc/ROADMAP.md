@@ -13,6 +13,32 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Suspect parts reminders (2026-12-06, suspect-parts-reminder, readable on every plan like the register): the
+  register's "Not done: a reminder email before the 60 days end". Why: a suspect lot's notice and GIDEP report are
+  due 60 days from the day aware (FAR 52.246-26 (b)(2) and (b)(4), where flowed down), and the register showed the
+  date but nobody was told; a spreadsheet cannot remind anyone, which is the reason to keep the register in the app.
+  The daily cron emails admins and owners 14 and 3 days before an open item's report date, and once (up to 30 days)
+  after it passes, while the notice or the GIDEP report is unrecorded; closed rows and rows shown authentic get
+  nothing. One message per member per org per day; each (item, report date, stage) claimed in
+  `suspect_reminder_sent` first (migration 0037, which also adds `member_notifications.suspect_reminders`). Own
+  switch on the Suspect and counterfeit parts card and its own signed one-click unsubscribe list. The marketing
+  page's "In the workspace" paragraph says so. `src/shared/suspect-reminders.ts`,
+  `services/suspect-parts/reminders.ts`; tests `src/shared/suspect-reminders.test.ts`,
+  `test/worker/suspect-reminders.test.ts` (stages, missed days, once only, recipients, opt-out, the cross-list
+  signature, a deleted row). docs/EMAIL.md, "Suspect parts reminders". Not done: an .ics alarm for the report date,
+  and reminders for the receiving inspection or NCR raised from the same lot.
+- Contract review checklist (2026-12-02, contract-review, marketing site, bet #4 front door): a free
+  `contract-review-log.xlsx` at `/contract-review-checklist` (`apps/cmmc-site/src/contract-review.mjs`), for the
+  search "contract review checklist" / "ISO 9001 order review form" job shops make. Why: ISO 9001 8.2.3 and
+  8.2.4 are on the workspace's clause checklist with no free template behind them, and order review is where a
+  shop first meets a CUI or ITAR drawing, so the page ties the quality buyer to the CMMC product. One row per
+  PO or PO revision: seven checks (quote, drawing, material, capability, outside processes, quality clauses,
+  date) answered Yes/No/N/A/Asked customer, CUI or FCI, ITAR/EAR, questions, decision with who and when, and
+  for a revised PO the date the job paperwork was updated. A worked-out status (awaiting review, waiting on
+  customer, decision not signed, changes not written down, accepted with checks open, change not passed to the
+  floor, accepted, declined, on hold), days to review, and a Summary; `test/contract-review.test.mjs`
+  recalculates eleven orders in LibreOffice. Not done: the workspace does not import the log or keep order
+  reviews itself (the page says so); no AS9100 8.2.x additions (SAE text not in the repository).
 - Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
   on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
   there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-
@@ -27,7 +53,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   numbering, rules, tenants, plan, roles) and `SuspectParts.test.tsx`. Not done: an import of the template's Suspect
   items sheet (the next slice: the headers are fixed, so it is a narrow reader), the Sources and Screening sheets in the
   app, a suspect item raised straight from a receiving-log row or into an NCR, the 8.1.4 row's readiness reading the
-  register, a reminder email before the 60 days end, and the management review counting the period's suspect items.
+  register (the reminder email before the 60 days end is done, 2026-12-06), and the management review counting the period's suspect items.
 - Supplier review: pass marks and periodic review (2026-12-01, as9100-additions-supplier-review, Level 2 +
   Quality to record, readable on every plan): the receiving log's "Not done: a shop-set pass mark that flags a
   supplier for review", and the AS9100 additions topic's supplier part. Why: AS9100D 8.4.1.1 c asks for a
@@ -45,6 +71,25 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   and `Receipts.test.tsx`. Not done: review dates in the calendar file, a review history (only the latest
   review is kept; the audit log has each one), a per-supplier page, an approved-supplier status that follows
   the decision.
+- Answers for a prime's supplier questionnaire (2026-12-01, supplier-questionnaire-answers, every plan; Level 2
+  rows once the workspace or its latest affirmation is Level 2): every year a prime, or its supply-chain portal,
+  asks each sub the same questions, and the answers were spread over five tabs. A card on the Affirmations tab
+  answers them from the records alone (`customerAnswers`, `src/shared/customer-answers.ts`): legal name and CAGE;
+  level, status and CMMC Status Date (flagged when the latest affirmation is another level than the workspace's, or
+  Conditional); the latest affirmation and official; the SPRS score beside the workspace's score today (flagged
+  when they differ or the workspace cannot score); due dates from `affirmationSchedule` (flagged when overdue);
+  open POA&M items, late ones and the 180-day closeout date; 3.12.4; cloud services holding CUI and their FedRAMP
+  basis; the incident plan's DIBNet filer and certificate state; and flow-down from `checkSuppliers`. Each answer
+  names the tab it came from, and an empty record says "not recorded" with what to add, never a guess. Downloads:
+  Word for the prime (question and answer, escaped so a shop's text cannot forge a cell) and CSV with basis,
+  source, state and to-do (formula-guarded). `GET /customer-answers`, `.csv`, `.docx`; reads only, every member,
+  404 across orgs. No migration. Tests: `src/shared/customer-answers.test.ts` (complete Level 2, empty workspace,
+  score mismatch, Conditional with late POA&M items, overdue affirmation, CUI cloud with no basis and expired
+  certificate, supplier gap, Level 1), `test/worker/customer-answers.test.ts` (records from five tabs, both
+  downloads, viewer, cross-tenant), `src/client/views/CustomerAnswers.test.tsx`. Why: a prime's questionnaire is
+  where a sub's CMMC work meets the customer who pays it; answering it in minutes from records that are already
+  kept is the visible payoff of keeping them. Not done: the prime's own spreadsheet layout (each portal differs),
+  and a shareable read-only link for the prime.
 
 - Objective gaps on the dashboard (2026-12-01, objective-evidence-gaps-dashboard, every plan): the
   evidence-per-objective entry's "Not done: objective-level gaps on the dashboard (it still checks per requirement)".
@@ -63,6 +108,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `Dashboard.test.tsx`. Not done: a provider's CRM still does not clear the requirement page's per-objective
   warning (the page has no CRM flag per provider), and the SSP does not mention objective gaps (it goes to the
   assessor).
+- Quality objectives template (2026-12-01, quality-objectives-template, marketing site):
+  `/iso-9001-quality-objectives-template` and a free `iso-9001-quality-objectives-template.xlsx`, the front door
+  for the Objectives register: an Objectives sheet (up to 50, `MAX_OBJECTIVES_PER_ORG`) and a Results sheet whose
+  first eight headers are `objectivesCsv`'s, counting months as `objectiveStanding` and `missedRun` do (met,
+  missing for ended months with no result, the current month only once recorded, retired objectives expected to
+  their retired month, two consecutive misses flagged for a corrective action), a Summary and a Read me with six
+  example objectives (four are `FEED_DEFAULTS` measures word for word; targets labelled examples). Linked from
+  home, what it does and the management review template. Test: `apps/cmmc-site/test/quality-objectives.test.mjs`
+  (reads the app's source for limits, headers, messages and measures; LibreOffice recalculation). Not done: an
+  import of the Results sheet into the register (the app has no objectives import; build it if shops ask).
 - On-time delivery from a shipments export (2026-12-01, objective-from-shipments, Level 2 + Quality to record,
   preview on every plan): the customer half of the "supplier on-time delivery" gap objective-from-gauges-suppliers
   left, and the objective most small shops track first and primes score them on. The app holds no shipments, so

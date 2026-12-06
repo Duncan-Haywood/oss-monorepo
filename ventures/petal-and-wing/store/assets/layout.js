@@ -1,4 +1,4 @@
-// Für Leya: shared header, nav and footer for every store page.
+// Petal & Wing: shared header, nav and footer for every store page.
 //
 // Load as an ES module: <script type="module" src="assets/layout.js"></script>.
 // On DOMContentLoaded it injects the header (wordmark, nav, cart count) at the
@@ -16,7 +16,7 @@
 import { STORAGE_KEY as CART_KEY, loadLines, countUnits } from '../lib/cart.mjs';
 import * as usage from './usage.js';
 
-export const WORDMARK = 'Für Leya';
+export const WORDMARK = 'Petal & Wing';
 
 export const DISCLAIMER =
   'Not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until confirmed in writing.';
@@ -25,8 +25,8 @@ export const PRIVACY_LINE =
   'This store is local-first: your cart, measurements and profile stay in this browser (localStorage) until you send an order.';
 
 export const NAV = [
-  { key: 'shop', label: 'Shop', href: 'index.html', also: ['', 'shop.html', 'product.html'] },
-  { key: 'jewelry', label: 'Jewelry', href: 'jewelry.html' },
+  { key: 'jewelry', label: 'Jewelry', href: 'index.html', also: ['', 'jewelry.html', 'jewel.html'] },
+  { key: 'shop', label: 'Clothing', href: 'clothing.html', also: ['shop.html', 'product.html'] },
   { key: 'wardrobe', label: 'Plan a wardrobe', href: 'plan.html', also: ['wardrobe.html'] },
   { key: 'measure', label: 'Measure', href: 'measure.html' },
   { key: 'how', label: 'How it works', href: 'how-it-works.html' },

@@ -215,6 +215,15 @@ function allowanceCharges(parent, name) {
     }
     const reason = textOf(child, "Reason");
     if (reason) row.reason = reason;
+    // BT-98 / BT-105 (a code such as 95, Discount, stands in for the text under BR-33), and the
+    // percentage and base (BT-94/93, BT-101/100), so INV-051 can check amount = base x percent as
+    // it does for UBL. Direct children only: CategoryTradeTax has no such fields, but be exact.
+    const code = firstChild(child, "ReasonCode")?.text.trim();
+    if (code) row.reason_code = code;
+    const base = firstChild(child, "BasisAmount")?.text.trim();
+    if (base) row.base = parseDecimal(base) ?? base;
+    const percent = firstChild(child, "CalculationPercent")?.text.trim();
+    if (percent) row.percent = parseDecimal(percent) ?? percent;
     rows.push(row);
   }
   return rows;
@@ -343,6 +352,10 @@ function paymentFrom(settlement) {
   );
   const payment = {};
   if (account) payment.iban = account;
+  // BT-86, the payment service provider (BIC), read as ubl.mjs reads it so INV-026/027 see CII
+  // files too: a 9-character BIC passed CII silently (bankverbindung-bench.mjs, 2026-12-05).
+  const bic = nestedText(means, "PayeeSpecifiedCreditorFinancialInstitution", "BICID");
+  if (bic) payment.bic = bic;
   const meansCode = textOf(means, "TypeCode");
   if (meansCode) payment.means = meansCode;
   const remittance = textOf(settlement, "PaymentReference");
@@ -497,8 +510,11 @@ export function parseCiiInvoice(source) {
   if (attachments.length) invoice.attachments = attachments;
   const businessProcess = nestedText(firstChild(root, "ExchangedDocumentContext"), "BusinessProcessSpecifiedDocumentContextParameter", "ID");
   if (businessProcess) invoice.profile_id = businessProcess;
+  // A present but empty BT-13 is kept as "" so INV-048 flags it, as the UBL reader does.
+  const orderDoc = firstChild(agreement, "BuyerOrderReferencedDocument");
   const orderRef = nestedText(agreement, "BuyerOrderReferencedDocument", "IssuerAssignedID");
   if (orderRef) invoice.order_reference = orderRef;
+  else if (orderDoc && firstChild(orderDoc, "IssuerAssignedID")) invoice.order_reference = "";
   if (headerReason) invoice.tax_exemption_reason = headerReason;
   if (headerReasonCode) invoice.tax_exemption_reason_code = headerReasonCode;
   if (totals.prepaid !== "") invoice.totals.prepaid = totals.prepaid;
