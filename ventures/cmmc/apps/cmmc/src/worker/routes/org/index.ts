@@ -436,6 +436,7 @@ import {
   deleteSuspect,
   suspectCsvFor,
   suspectList,
+  suspectReportDatesFor,
   updateSuspect,
 } from "../../services/suspect-parts";
 import {
@@ -1930,6 +1931,7 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     calibrationDue,
     reviewDue,
     irDue,
+    suspectDue,
   ] = await Promise.all([
     getOrg(c.var.ctx, t.orgId),
     listAffirmations(c.var.ctx, t.orgId),
@@ -1942,6 +1944,7 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     calibrationDueDatesFor(c.var.ctx, t.orgId),
     reviewDueDatesFor(c.var.ctx, t.orgId),
     irDueDatesFor(c.var.ctx, t.orgId),
+    suspectReportDatesFor(c.var.ctx, t.orgId),
   ]);
   const ics = renderAffirmationCalendar({
     orgId: t.orgId,
@@ -1956,6 +1959,7 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     calibrationDue,
     reviewDue,
     irDue,
+    suspectDue,
     now: c.var.ctx.now(),
   });
   return new Response(ics, {

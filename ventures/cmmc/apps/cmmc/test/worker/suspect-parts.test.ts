@@ -139,3 +139,23 @@ describe("suspect and counterfeit parts register", () => {
     expect((await list(t)).summary.total).toBe(1);
   });
 });
+
+describe("suspect parts report dates in the due-dates calendar", () => {
+  it("adds one count-only event per open item's report date", async () => {
+    const t = await setupTenant();
+    const a = await json<Item>(add(t, item({ supplier: "Broker Co", lot: "H12345" })), 201);
+    await json(
+      add(t, item({ awareOn: daysAgo(10), notifiedOn: daysAgo(9), gidepOn: daysAgo(9) })),
+      201,
+    );
+    const res = await api(path(t, "/affirmations/calendar.ics"), { as: t.userId });
+    expect(res.status).toBe(200);
+    const ics = (await res.text()).replace(/\r\n /g, "");
+    const reportBy = (await list(t)).items.find((i) => i.id === a.id)?.reportBy ?? "missing";
+    expect(ics).toContain(`DTSTART;VALUE=DATE:${reportBy.replace(/-/g, "")}`);
+    expect(ics).toContain("SUMMARY:Suspect parts report due: 1 item");
+    expect(ics.match(/SUMMARY:Suspect parts report due/g)).toHaveLength(1);
+    for (const secret of ["Broker Co", "H12345", "17-4 PH", "CF-001"])
+      expect(ics).not.toContain(secret);
+  });
+});
