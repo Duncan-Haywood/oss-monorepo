@@ -14,7 +14,7 @@ fix-and-explain service is linked as in development (early access) at
 `/industries/eu-e-invoicing/`.
 
 Covered: every BR-DE rule in the KoSIT XRechnung Schematron, every EN 16931 BR-nn and
-BR-CO rule (since 2026-12-04) and every BR-DEC rule (since 2026-12-05), and 197 EN 16931 and Peppol BIS rules in all. The first were the rules that guard the fields
+BR-CO rule (since 2026-12-04) and every BR-DEC rule (since 2026-12-05), and 203 EN 16931 and Peppol BIS rules in all. The first were the rules that guard the fields
 and sums invoices most often get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
 category or breakdown, the seller's VAT number, rates on S and AE lines, the
 reverse-charge and intra-community identifiers, delivery date and country, one E
@@ -87,6 +87,21 @@ zero (12.500) fails, and UBL adds UBL-DT-01 on the same amount; but BR-DEC-13 an
 totals) never fire in UBL, because their test compares `@currencyID` with a `cbc:DocumentCurrencyCode`
 child that `cbc:TaxAmount` does not have (UBL-DT-01 catches the decimals instead), and in CII those two
 compare values, so 48.500 passes and only a real third decimal fails.
+
+Code lists, part 2 (added 2026-12-05, `data/en16931-cl.json`, all four languages): BR-CL-07 (the
+invoiced object's scheme, UNTDID 1153), BR-CL-08 (a note's subject code, UNTDID 4451), BR-CL-13 (an
+item classification's list, UNTDID 7143), BR-CL-15 (an item's country of origin), BR-CL-21 (an item's standard identifier
+scheme) and BR-CL-26 (the delivery location's scheme); with BR-CL-19 and -20 (allowance and charge
+reason codes, added with the BR-CO allowance pages), 20 code-list rules in all. The code names on
+the pages were read from OpenPeppol's code list pages, whose lists match the rules' own exactly. The
+code-list test in `rules.test.mjs` changes the two example invoices and checks each page's claim under
+the official rules. What it found that the messages leave out: in UBL, BR-CL-08 reads the first two `#`
+signs anywhere in a note, so a batch written `#A1B#` in the middle of the text fails, and a
+four-letter code between them is not checked at all; ZZZ is a valid charge reason but not an
+allowance reason; Kosovo's widely used XK fails BR-CL-15, while 1A (and XI for Northern Ireland)
+passes, as UK and EL fail; BR-CL-21 and -26 check only that the scheme is on the ISO 6523 list,
+so 0088 (a GLN) passes as an item's scheme; and a missing scheme passes BR-CL-07 and -26 (BR-64 still
+requires one for an item's standard identifier).
 
 Peppol Netherlands (added 2026-12-01, `data/peppol-nl.json`, all four languages): NL-R-001 to
 NL-R-009, the rules OpenPeppol runs for a seller with a Dutch address (credit note's invoice
