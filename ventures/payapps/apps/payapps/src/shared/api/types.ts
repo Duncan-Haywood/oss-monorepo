@@ -918,6 +918,12 @@ export interface FlClaimOfLienDto {
     recording: string | null;
     servedOn: string | null;
     serveBy: string;
+    /** § 713.22(1): one year after recording, the last day to begin an action to enforce the lien. */
+    enforceBy: string;
+    /** § 713.22(2): the day the owner's notice of contest was served on you, or null. */
+    contestServedOn: string | null;
+    /** Sixty days after that service, the last day to sue before the lien is extinguished; or null. */
+    contestSuitBy: string | null;
   } | null;
 }
 

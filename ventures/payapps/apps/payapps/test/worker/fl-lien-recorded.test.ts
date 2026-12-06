@@ -23,6 +23,13 @@ const day = (offset: number) => {
     .slice(0, 10);
 };
 
+// One year on, the same month and day (29 February to 28 February), as § 713.22(1) is counted.
+const yearAfter = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
+  const last = new Date(Date.UTC(y + 1, m, 0)).getUTCDate();
+  return `${y + 1}-${String(m).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+};
+
 async function floridaJob() {
   const t = await setupTenant("owner");
   const created = await call<ProjectDto>(`/api/orgs/${t.orgId}/projects`, {
@@ -110,7 +117,12 @@ describe("Florida claim of lien as recorded", () => {
       recording: "OR Book 1234, Page 567",
       servedOn: null,
       serveBy: day(12),
+      enforceBy: yearAfter(day(-3)),
+      contestServedOn: null,
+      contestSuitBy: null,
     });
+    // A year to sue is far off: no § 713.22 line yet.
+    expect(await j.cashActions()).not.toMatch(/713\.22/);
     let a = await j.cashActions();
     expect(a).toContain(
       `Florida claim of lien recorded ${day(-3)}: serve it on the owner in 12 days, by ${day(12)}`,
@@ -144,6 +156,59 @@ describe("Florida claim of lien as recorded", () => {
       `Florida claim of lien recorded ${day(-3)} (OR Book 1234, Page 567), not yet served on the owner`,
     );
     expect(texts).toContain("Florida claim of lien: recording cleared");
+  });
+
+  it("§ 713.22: the lien's last year and an owner's notice of contest reach the cash page", async () => {
+    const j = await floridaJob();
+    await grantPlan(j.orgId, "crew", "active");
+    await call(j.base, {
+      method: "PATCH",
+      as: j.userId,
+      json: { lienState: "FL", lastFurnishedOn: day(-400) },
+    });
+    // Recorded 340 days ago and served: the year ends in the reminder's 60-day window.
+    const recordedOn = day(-340);
+    const enforceBy = yearAfter(recordedOn);
+    await j.save({ recordedOn, servedOn: day(-338) });
+    let o = await j.draft();
+    expect(o.recorded?.enforceBy).toBe(enforceBy);
+    let a = await j.cashActions();
+    expect(a).toContain(
+      `Florida claim of lien recorded ${recordedOn} ($5,000.00 owed): the lien lasts until ${enforceBy}`,
+    );
+    expect(a).toContain("1 year after recording, Fla. Stat. § 713.22(1)");
+
+    // The owner's notice of contest served on you ten days ago: 50 days left to sue.
+    expect(
+      (await j.save({ recordedOn, servedOn: day(-338), contestServedOn: day(-10) })).status,
+    ).toBe(200);
+    o = await j.draft();
+    expect(o.recorded?.contestServedOn).toBe(day(-10));
+    expect(o.recorded?.contestSuitBy).toBe(day(50));
+    a = await j.cashActions();
+    expect(a).toContain(
+      `the owner's notice of contest was served on you ${day(-10)}, so a suit to enforce the lien must be brought by ${day(50)}, in 50 days (60 days after service, Fla. Stat. § 713.22(2)), or the lien is extinguished automatically`,
+    );
+    expect(a).not.toContain("the lien lasts until");
+
+    // A save without the field keeps it; 70 days on, the late wording.
+    await j.save({ recordedOn, servedOn: day(-338) });
+    expect((await j.draft()).recorded?.contestServedOn).toBe(day(-10));
+    await j.save({ recordedOn, servedOn: day(-338), contestServedOn: day(-70) });
+    a = await j.cashActions();
+    expect(a).toContain(
+      `ended ${day(-10)}. Unless a suit to enforce the lien was brought by then, the lien was extinguished automatically`,
+    );
+
+    // A contest before the recording is refused; clearing the recording clears the contest.
+    expect((await j.save({ recordedOn, contestServedOn: day(-341) })).status).toBe(400);
+    expect((await j.save({ recordedOn: null, contestServedOn: day(-1) })).status).toBe(400);
+    await j.save({ recordedOn: null });
+    expect((await j.draft()).recorded).toBeNull();
+    const texts = await j.history();
+    expect(texts).toContain(
+      `Florida claim of lien recorded ${recordedOn}, served on the owner ${day(-338)}; owner's notice of contest served on you ${day(-10)}`,
+    );
   });
 
   it("refuses bad input; viewers cannot save; another org sees 404", async () => {

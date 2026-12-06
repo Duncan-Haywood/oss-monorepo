@@ -24,8 +24,14 @@ import { checkClaimAmount, isIsoDate } from "./validate.ts";
  *
  * Not encoded: the termination rule of § 713.08(5) (90 days after a terminated original contract,
  * when earlier), a property in two or more counties (one recording per county, named in the notes),
- * specially fabricated materials stated apart (§ 713.08(1)(c), in the notes), and the one-year life
- * of the lien and its shortening (§ 713.21, § 713.22), which the warning states.
+ * specially fabricated materials stated apart (§ 713.08(1)(c), in the notes), and a court's
+ * order to show cause (§ 713.21(4)).
+ *
+ * The lien's life (§ 713.22, snapshot in sources/fl-713-22.txt, fetched 2026-12-06): it "does not
+ * continue for a longer period than 1 year after the claim of lien has been recorded" (or after an
+ * amended claim showing a later last day is recorded) unless an action to enforce it is begun
+ * (`flLienEnforceBy`), and an owner's recorded notice of contest cuts that to "60 days after service
+ * of such notice" (`flContestSuitBy`), after which the lien "is extinguished automatically".
  */
 
 export const FL_CLAIM_OF_LIEN_ID = "FL/claim-of-lien/statutory";
@@ -56,6 +62,31 @@ export function flLienRecordBy(lastFurnishedOn: string): string {
 export function flLienServeBy(recordedOn: string): string {
   assertDate(recordedOn, "Recording date");
   return addDays(recordedOn, FL_LIEN_SERVE_DAYS);
+}
+
+/** § 713.22(1): "not ... longer ... than 1 year after the claim of lien has been recorded". */
+export const FL_LIEN_LIFE_YEARS = 1;
+/** § 713.22(2): suit "within 60 days after service of such notice" of contest. */
+export const FL_CONTEST_SUIT_DAYS = 60;
+export const FL_LIEN_DURATION_URL = "https://www.flsenate.gov/Laws/Statutes/2026/713.22";
+
+/**
+ * The last day to begin an action to enforce the lien: one year after the claim (or an amended
+ * claim showing a later last day furnished) was recorded, the same month and day a year on. A claim
+ * recorded on 29 February runs to 28 February, the earlier reading, so the date is never late.
+ */
+export function flLienEnforceBy(recordedOn: string): string {
+  assertDate(recordedOn, "Recording date");
+  const [y, m, d] = recordedOn.split("-").map(Number) as [number, number, number];
+  const year = y + FL_LIEN_LIFE_YEARS;
+  const last = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  return `${year}-${String(m).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+
+/** The last day to sue after the owner's notice of contest is served: 60 calendar days after service. */
+export function flContestSuitBy(contestServedOn: string): string {
+  assertDate(contestServedOn, "Contest service date");
+  return addDays(contestServedOn, FL_CONTEST_SUIT_DAYS);
 }
 
 const f = (

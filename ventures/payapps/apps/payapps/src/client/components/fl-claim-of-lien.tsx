@@ -4,7 +4,9 @@
 // last days furnished, and the Notice to Owner and copies recorded in the log are filled in; the
 // legal description and the notary's county are typed. Printing saves nothing. Crew plan and up,
 // like the notices. Once recorded, the day, the clerk's book and page and the day served on the
-// owner are saved here (§ 713.08(4)(c)'s 15 days), and the cash page reminds until it is served.
+// owner are saved here (§ 713.08(4)(c)'s 15 days), and the cash page reminds until it is served;
+// the day an owner's notice of contest is served on you too, and the panel, cash page and weekly
+// email give the lien's end: one year after recording or 60 days after the contest (§ 713.22).
 import type { FlClaimOfLienDto } from "@shared/api/types";
 import { formatCents } from "@shared/money";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -146,16 +148,19 @@ function FlLienRecorded(props: { base: string; recorded: FlClaimOfLienDto["recor
   const [recordedOn, setRecordedOn] = useState(recorded?.recordedOn ?? "");
   const [recording, setRecording] = useState(recorded?.recording ?? "");
   const [servedOn, setServedOn] = useState(recorded?.servedOn ?? "");
+  const [contestOn, setContestOn] = useState(recorded?.contestServedOn ?? "");
   useEffect(() => {
     setRecordedOn(recorded?.recordedOn ?? "");
     setRecording(recorded?.recording ?? "");
     setServedOn(recorded?.servedOn ?? "");
-  }, [recorded?.recordedOn, recorded?.recording, recorded?.servedOn]);
+    setContestOn(recorded?.contestServedOn ?? "");
+  }, [recorded?.recordedOn, recorded?.recording, recorded?.servedOn, recorded?.contestServedOn]);
   const save = useMutation({
     mutationFn: (body: {
       recordedOn: string | null;
       recording?: string;
       servedOn?: string | null;
+      contestServedOn?: string | null;
     }) => api(`${base}/notices/fl/claim-of-lien/recorded`, { method: "PUT", body }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notices"] }),
   });
@@ -164,12 +169,23 @@ function FlLienRecorded(props: { base: string; recorded: FlClaimOfLienDto["recor
     : recorded.servedOn
       ? `Recorded ${recorded.recordedOn}${recorded.recording ? ` (${recorded.recording})` : ""}, served on the owner ${recorded.servedOn}.`
       : `Recorded ${recorded.recordedOn}${recorded.recording ? ` (${recorded.recording})` : ""}. Serve it on the owner by ${recorded.serveBy} (15 days after recording, § 713.08(4)(c)); the cash page reminds you until the day served is saved.`;
+  // § 713.22: the lien's life, cut to 60 days by an owner's notice of contest.
+  const life = !recorded
+    ? null
+    : recorded.contestServedOn && recorded.contestSuitBy
+      ? `The owner's notice of contest was served on you ${recorded.contestServedOn}: a suit to enforce the lien must be brought by ${recorded.contestSuitBy} (60 days after service, § 713.22(2)) or the lien is extinguished automatically.`
+      : `Unless an action to enforce it is begun, the lien ends ${recorded.enforceBy} (1 year after recording, § 713.22(1)); the cash page and weekly email remind you in the last 60 days while money is owed. If the owner serves a notice of contest of lien, save the day served: it cuts the time to sue to 60 days.`;
   return (
     <div className="grid gap-2">
       <p className="text-slate-600" data-testid="fl-lien-recorded-status">
         {status}
       </p>
-      <div className="grid gap-2 sm:grid-cols-3">
+      {life && (
+        <p className="text-slate-600" data-testid="fl-lien-life">
+          {life}
+        </p>
+      )}
+      <div className="grid gap-2 sm:grid-cols-4">
         <div>
           <label htmlFor="fl-lien-recorded-on" className="text-slate-600">
             Day recorded by the clerk
@@ -207,13 +223,32 @@ function FlLienRecorded(props: { base: string; recorded: FlClaimOfLienDto["recor
             onChange={(e) => setServedOn(e.target.value)}
           />
         </div>
+        <div>
+          <label htmlFor="fl-lien-contest-on" className="text-slate-600">
+            Owner's notice of contest served on you
+          </label>
+          <input
+            id="fl-lien-contest-on"
+            className="input"
+            type="date"
+            value={contestOn}
+            onChange={(e) => setContestOn(e.target.value)}
+          />
+        </div>
       </div>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           className="btn w-auto"
           disabled={save.isPending || !recordedOn}
-          onClick={() => save.mutate({ recordedOn, recording, servedOn: servedOn || null })}
+          onClick={() =>
+            save.mutate({
+              recordedOn,
+              recording,
+              servedOn: servedOn || null,
+              contestServedOn: contestOn || null,
+            })
+          }
         >
           Save the recording
         </button>

@@ -49,6 +49,7 @@
 //   checklist reads it (closeoutReadiness in src/shared/closeout.ts, computed by the Worker). Its
 //   retainage is counted again under retainageWaitingOnCloseoutCents until nothing does.
 
+import { flContestSuitBy, flLienEnforceBy } from "@lien-waivers";
 import { billingCutoff, billingCutoffText } from "./billing-cutoff";
 import type { CloseoutReadiness } from "./closeout";
 import { dayWord } from "./day-word";
@@ -228,7 +229,12 @@ export interface CashReportProjectInput {
    * day served on the owner. Recorded and not served puts § 713.08(4)(c)'s 15-day reminder on the
    * page, and a recorded claim ends the lien deadline's "record by" line. Absent when not entered.
    */
-  flLien?: { recordedOn: string; servedOn: string | null } | null;
+  flLien?: {
+    recordedOn: string;
+    servedOn: string | null;
+    /** § 713.22(2): the day the owner's notice of contest was served on the company. */
+    contestServedOn?: string | null;
+  } | null;
   /**
    * The last day to record a lien on the job (src/shared/lien-deadline.ts), from its saved state and
    * dates or its billing. Absent when the job has no state set or PayApps does not carry the state.
@@ -659,6 +665,49 @@ export function flLienServeText(
   return `Florida claim of lien recorded ${l.recordedOn} and no service on the owner is saved; it was due by ${serveBy}. Serve it now: a claim not served within 15 days after recording is voidable to the extent the delay is shown to have prejudiced someone entitled to rely on the service (Fla. Stat. § 713.08(4)(c)).`;
 }
 
+/** Remind this many days before a recorded Florida lien's one-year life ends (§ 713.22(1)). */
+export const FL_LIEN_LIFE_REMINDER_DAYS = 60;
+/** Keep saying a contested lien was extinguished for this many days after its 60 days end. */
+const FL_CONTEST_PAST_DAYS = 30;
+
+/**
+ * The cash page's (and the weekly email's) reminder that a recorded Florida claim of lien has a
+ * limited life while money is still owed on the job (Fla. Stat. § 713.22). Once the owner's notice of
+ * contest is served on the company, the lien "is extinguished automatically" unless suit is brought
+ * "within 60 days after service of such notice" (§ 713.22(2)): said from the day served, and for 30
+ * days after the end. Otherwise the lien does not continue "longer ... than 1 year after the claim of
+ * lien has been recorded" unless an action to enforce it is begun (§ 713.22(1)): said in the last 60
+ * days. Nothing when nothing is owed (`owedCents` is the unpaid balance plus retainage held).
+ * Calendar days, never moved past a weekend or holiday.
+ */
+export function flLienLifeText(
+  l: { recordedOn: string; contestServedOn?: string | null } | null | undefined,
+  owedCents: number,
+  asOf: string,
+): string | null {
+  if (!l || owedCents <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(l.recordedOn)) return null;
+  const owed = formatCents(owedCents);
+  // Signed: daysBetween stops at 0, and the late wording needs a negative count.
+  const signed = (from: string, to: string) =>
+    Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+  const when = (days: number) =>
+    days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+  const contest =
+    l.contestServedOn && /^\d{4}-\d{2}-\d{2}$/.test(l.contestServedOn) ? l.contestServedOn : null;
+  if (contest) {
+    const suitBy = flContestSuitBy(contest);
+    const left = signed(asOf, suitBy);
+    if (asOf < contest || left < -FL_CONTEST_PAST_DAYS) return null;
+    return left >= 0
+      ? `Florida claim of lien recorded ${l.recordedOn} (${owed} owed): the owner's notice of contest was served on you ${contest}, so a suit to enforce the lien must be brought by ${suitBy}, ${when(left)} (60 days after service, Fla. Stat. § 713.22(2)), or the lien is extinguished automatically. Talk to a construction lawyer now.`
+      : `Florida claim of lien recorded ${l.recordedOn}: the 60 days after the owner's notice of contest (served ${contest}) ended ${suitBy}. Unless a suit to enforce the lien was brought by then, the lien was extinguished automatically (Fla. Stat. § 713.22(2)); ${owed} is still owed, so ask a construction lawyer what is left, such as a claim on the contract or a payment bond.`;
+  }
+  const enforceBy = flLienEnforceBy(l.recordedOn);
+  const left = signed(asOf, enforceBy);
+  if (left < 0 || left > FL_LIEN_LIFE_REMINDER_DAYS) return null;
+  return `Florida claim of lien recorded ${l.recordedOn} (${owed} owed): the lien lasts until ${enforceBy}, ${when(left)} (1 year after recording, Fla. Stat. § 713.22(1)), unless an action to enforce it is begun by then (an amended claim showing a later last day furnished starts the year again from its recording: save that day instead). Talk to a construction lawyer.`;
+}
+
 /**
  * The cash page's (and the weekly email's) reminder to serve Florida's Notice to Owner: 45 calendar
  * days after first furnishing (Fla. Stat. § 713.06(2)(a)), or mailed by registered, Global Express
@@ -904,6 +953,8 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
   if (flText) actions.push(flText);
   const flLienText = flLienServeText(p.flLien, asOf);
   if (flLienText) actions.push(flLienText);
+  const flLifeText = flLienLifeText(p.flLien, outstandingCents + retainageHeldCents, asOf);
+  if (flLifeText) actions.push(flLifeText);
   // A filed Texas lien affidavit for unpaid work (§ 53.052(b)-(c)) ends the "file by" line; its
   // copies and suit date follow from txWorkAffidavitTexts below.
   const txWork = p.txNotice?.workAffidavit;

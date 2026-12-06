@@ -1161,6 +1161,7 @@ routes.put(
             date: r.recorded?.recordedOn ?? null,
             tracking: r.recorded?.recording ?? null,
             deliveredOn: r.recorded?.servedOn ?? null,
+            contestServedOn: r.recorded?.contestServedOn ?? null,
           },
         },
       ]);

@@ -31,11 +31,16 @@ export {
 export { fieldsFor } from "./fields.ts";
 export {
   FL_CLAIM_OF_LIEN_ID,
+  FL_CONTEST_SUIT_DAYS,
+  FL_LIEN_DURATION_URL,
+  FL_LIEN_LIFE_YEARS,
   FL_LIEN_RECORD_DAYS,
   FL_LIEN_SERVE_DAYS,
   FL_LIEN_SOURCE_URL,
   FL_LIEN_WARNING,
   flClaimOfLien,
+  flContestSuitBy,
+  flLienEnforceBy,
   flLienRecordBy,
   flLienServeBy,
 } from "./fl-lien.ts";
