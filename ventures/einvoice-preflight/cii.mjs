@@ -352,6 +352,10 @@ function paymentFrom(settlement) {
   );
   const payment = {};
   if (account) payment.iban = account;
+  // BT-86, the payment service provider (BIC), read as ubl.mjs reads it so INV-026/027 see CII
+  // files too: a 9-character BIC passed CII silently (bankverbindung-bench.mjs, 2026-12-05).
+  const bic = nestedText(means, "PayeeSpecifiedCreditorFinancialInstitution", "BICID");
+  if (bic) payment.bic = bic;
   const meansCode = textOf(means, "TypeCode");
   if (meansCode) payment.means = meansCode;
   const remittance = textOf(settlement, "PaymentReference");
