@@ -272,9 +272,20 @@ export async function purchaseProofForYear(ctx: AppContext, orgId: string, year:
   );
   const missing = new Set(proof.missingIds);
   const { missingIds: _ids, ...totals } = proof;
+  // Which years hold any stock, so an empty year (the panel opens on the current one, and in tax season
+  // the purchases are last year's) can offer the year that has them.
+  const stockYears = await ctx.db
+    .selectDistinct({ y: sql<string>`substr(${inventoryItem.acquiredDate}, 1, 4)` })
+    .from(inventoryItem)
+    .where(and(eq(inventoryItem.orgId, orgId), isNull(inventoryItem.returnSaleId)));
   return {
     year,
     ...totals,
+    /** Calendar years with at least one item bought (not returned to the store), ascending. */
+    yearsWithStock: stockYears
+      .map((r) => Number(r.y))
+      .filter((y) => Number.isInteger(y) && y > 0)
+      .sort((a, b) => a - b),
     /** The first items with no receipt, largest cost first, so the ones that matter most are named. */
     missingItems: items
       .filter((i) => missing.has(i.id))
