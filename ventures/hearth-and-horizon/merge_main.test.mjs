@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conflictsInsideStoryList, hasConflicts, parseConflicts, resolveFile, takeOurs, unionAdditions } from './merge_main.mjs';
+import { conflictsInsideStoryList, duplicateEntries, hasConflicts, parseConflicts, resolveFile, takeOurs, unionAdditions } from './merge_main.mjs';
 import { README_END, README_START } from './stories.mjs';
 
 const hunk = (ours, base, theirs) => [
@@ -56,4 +56,10 @@ test('resolveFile: generated files take a side, hand-kept ones union or stop', (
   assert.equal(resolveFile('BIBLE.md', edit, generated).text, null);
   assert.match(resolveFile('BIBLE.md', edit, generated).why, /same lines/);
   assert.equal(resolveFile('DONE.md', hunk(['- a'], [], ['- b']), generated).text, '- a\n- b');
+});
+
+test('duplicateEntries finds a bullet entry kept twice, wrapped lines included', () => {
+  const text = '## A\n- one\n  tail\n- two\n\n## B\n- one\n  tail\n- one\n  other tail\n';
+  assert.deepEqual(duplicateEntries(text), ['- one']);
+  assert.deepEqual(duplicateEntries('- a\n- b\n'), []);
 });

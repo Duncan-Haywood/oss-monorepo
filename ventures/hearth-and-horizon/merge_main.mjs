@@ -109,6 +109,24 @@ export function unionAdditions(text) {
   });
 }
 
+/**
+ * Entries (see entries()) that appear more than once in a hand-kept list.
+ * git merges two copies of the same entry cleanly when they sit in
+ * different places, as when a story landed on main by its own PR and again
+ * from a re-land branch (2026-12-06, DONE.md).
+ */
+export function duplicateEntries(text) {
+  const seen = new Set();
+  const dups = [];
+  for (const e of entries(text.split('\n'))) {
+    const key = e.join('\n');
+    if (!key.startsWith('- ')) continue;
+    if (seen.has(key)) dups.push(e[0].slice(0, 80));
+    seen.add(key);
+  }
+  return dups;
+}
+
 /** True when every conflict lies between README_START and README_END. */
 export function conflictsInsideStoryList(text) {
   let inside = false;
@@ -184,6 +202,11 @@ async function main(ref) {
   }
   if (left.length) {
     console.error(`merge_main: left for a person (finish by hand, or git merge --abort):\n  ${left.join('\n  ')}`);
+    return 1;
+  }
+  const dups = duplicateEntries(readFileSync(path.join(HERE, 'DONE.md'), 'utf8'));
+  if (dups.length) {
+    console.error(`merge_main: DONE.md holds these entries twice; delete one copy of each, then rerun:\n  ${dups.join('\n  ')}`);
     return 1;
   }
   run('node', ['generate.mjs']);
