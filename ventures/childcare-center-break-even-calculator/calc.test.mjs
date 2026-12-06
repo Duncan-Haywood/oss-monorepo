@@ -76,3 +76,42 @@ test("ladder rises with occupancy overall and summary text states break-even", (
   assert.ok(r.ladder[5].profit > r.ladder[0].profit);
   assert.match(summaryText(r), /Break-even/);
 });
+
+// Quality audit round 157 (portfolio/quality/audits/2026-12-05-childcare-center-break-even-calculator.json):
+// the first zero crossing was reported as "the" break-even even when a ratio cliff above it loses money again.
+const sawtooth = { ...base, fixedMonthly: 4000, groups: [{ name: "Pre-K", ratio: 10, capacity: 20, enrolled: 10, weeklyTuition: 200 }] };
+
+test("a ratio cliff above the first crossing gives a separate sustained break-even", () => {
+  // Hand check: teacher = 16*8*5*(52/12)*1.12 = 3,106.13/mo; a child = 200*52/12 = 866.67/mo.
+  // 9 children, 1 teacher: 7,800 - 3,106.13 - 4,000 = +693.87; 11 children, 2 teachers: 9,533.33 - 6,212.27 - 4,000 = -678.93;
+  // 12 children: 10,400 - 6,212.27 - 4,000 = +187.73, and every fill above 12 is higher.
+  const r = calculateCenter(sawtooth);
+  assert.equal(r.breakEvenPct, 43);
+  assert.equal(r.breakEvenChildren, 9);
+  assert.equal(r.sustainedBreakEvenPct, 58);
+  assert.equal(r.sustainedBreakEvenChildren, 12);
+  assert.ok(r.findings.some((f) => /Break-even is not one number: 9 children first, 12 to stay there/.test(f.title)));
+  assert.match(summaryText(r), /every fill level from about 12 children/);
+});
+
+test("with no cliff above the crossing the two break-evens agree and no extra finding appears", () => {
+  const r = calculateCenter(base);
+  assert.equal(r.sustainedBreakEvenPct, r.breakEvenPct);
+  assert.ok(!r.findings.some((f) => /not one number/.test(f.title)));
+});
+
+test("break-even is the exact first level where profit is zero or better", () => {
+  // base: 1 teacher covers 1-6 children (3,106.13/mo), 1,300/mo per child; fixed 6,000.
+  // 7 children (58%) need 2 teachers: 9,100 - 6,212.27 - 6,000 < 0; 12 children: 15,600 - 6,212.27 - 6,000 = +3,387.73;
+  // 11: 14,300 - 12,212.27 = +2,087.73; 10: 13,000 - 12,212.27 = +787.73; 9: 11,700 - 12,212.27 < 0. So 10 children, first reached at 80% (round(12 * 0.80) = 10).
+  const r = calculateCenter(base);
+  assert.equal(r.breakEvenChildren, 10);
+  assert.equal(r.breakEvenPct, 80);
+});
+
+test("absence cover, per-child costs and director pay all reach profit", () => {
+  const a = calculateCenter(base);
+  assert.ok(Math.abs(calculateCenter({ ...base, absencePct: 10 }).staff / a.staff - 1.1) < 1e-9);
+  assert.ok(Math.abs(a.profit - calculateCenter({ ...base, variablePerChildMonth: 100 }).profit - 600) < 1e-6);
+  assert.ok(Math.abs(a.profit - calculateCenter({ ...base, directorMonthly: 5000 }).profit - 5000) < 1e-6);
+});

@@ -211,3 +211,15 @@ test('index links one hop to the basement-finishing-bid-calculator sibling', () 
     'index must link ../basement-finishing-bid-calculator/ so crawlers reach the basement finishing calculator in one hop',
   );
 });
+
+// Quality audit 2026-12-05: pages said a cathedral ceiling "changes the spring
+// angle". It does not; the crown keeps its spring angle and the extra work is
+// the compound transition where the level run meets the rake.
+test('no page claims a cathedral or tray ceiling changes the spring angle', async () => {
+  const { readdirSync } = await import('node:fs');
+  const files = readdirSync(new URL('.', import.meta.url)).filter((f) => /\.(html|md|mjs)$/.test(f) && !f.endsWith('.test.mjs'));
+  for (const f of files) {
+    const text = readFileSync(new URL(`./${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /(changes?|change) (the )?spring angle|spring angle changes|cathedral spring angle/i, f);
+  }
+});
