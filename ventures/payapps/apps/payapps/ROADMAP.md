@@ -4681,7 +4681,9 @@ nothing to copy. No customers yet. Paid plans are dark
   cost type as bid are done, 2026-11-26): a sub quote on the estimate carried to the job as a
   subcontract commitment is done 2026-11-28 (estimate-sub-quote-commitments); a material supplier's
   quote carried as a purchase order is done 2026-12-01 (estimate-supplier-quote-purchase-orders); "last emailed" on an estimate (as change orders
-  keep it), if people ask
+  keep it) is done 2026-12-06 (estimate-last-emailed: copying or opening the GC email draft records the day,
+  shown on the estimate and under the status in the list; won and lost estimates refuse it). Next, if
+  people ask: a row per draft in an estimate history, as change orders keep one
 - Lien waivers: Mississippi part 4, if asked: a county's own holiday (§ 3-3-7(2), Mardi Gras on the
   coast) chosen per job, so the moved 60th day can count it (part 3, § 1-3-67, done 2026-11-28). California
   preliminary notice part 4: Code Civ. Proc. § 2015.5's perjury sentence on the § 8118 declaration
