@@ -147,3 +147,15 @@ test("every kind has a label and the specialized kinds match the rule's list", (
   for (const word of ["Operational Technology", "Test Equipment", "IoT", "Government Furnished Equipment"]) assert.match(QUOTES.specialized, new RegExp(word));
   assert.match(sp, /Operational Technology/);
 });
+
+test("a hand-edited kind that names an Object.prototype member is read as other, and saves as other", () => {
+  for (const kind of ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]) {
+    const s = normaliseScope({ assets: [{ name: "PC", kind, cui: "yes" }] });
+    assert.equal(s.assets[0].kind, "other", kind);
+    assert.equal(s.assets[0].unsecurable, false, kind);
+    assert.equal(emptyAsset(kind).kind, "other", kind);
+    assert.equal(classify({ ...s.assets[0], kind }).cat, "cui", kind);
+    // The saved file is what the paid CMMC workspace imports; it must not carry the odd kind on.
+    assert.equal(JSON.parse(scopeToJson(s)).assets[0].kind, "other", kind);
+  }
+});

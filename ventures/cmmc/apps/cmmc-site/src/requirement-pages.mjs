@@ -19,7 +19,12 @@ import { CUI_EMAIL_PATH, EMAIL_IDS } from "./cui-email.mjs";
 import { NIST_IDS as IR_IDS, IR_PLAN_PATH } from "./incident-plan.mjs";
 import { NIST_IDS as LP_IDS, LP_PATH } from "./least-privilege.mjs";
 import { level1Requirements } from "./level1-requirements.mjs";
-import { FAMILY_SHOWS, LEVEL2_PATH, level2Requirements } from "./level2-requirements.mjs";
+import {
+  FAMILY_SHOWS,
+  familyPath,
+  LEVEL2_PATH,
+  level2Requirements,
+} from "./level2-requirements.mjs";
 import { BANNER_ID, BANNER_PATH } from "./login-banner.mjs";
 import { NIST_IDS as MA_IDS, MAINTENANCE_PATH } from "./maintenance-log.mjs";
 import { MEDIA_LOG_PATH, NIST_IDS as MP_IDS } from "./media-protection.mjs";
@@ -148,7 +153,7 @@ export function requirementPages({ cite, statusBox, sourcesList, cta }) {
       changefreq: "monthly",
       priority: 0.6,
       faq,
-      body: `<p class="muted"><a href="${LEVEL2_PATH}">CMMC Level 2 requirements</a> › <a href="${LEVEL2_PATH}#family-${r.family.toLowerCase()}">${r.familyName} (${r.family})</a></p>
+      body: `<p class="muted"><a href="${LEVEL2_PATH}">CMMC Level 2 requirements</a> › <a href="${familyPath(r.familyName)}">${r.familyName} (${r.family})</a></p>
 <h1>${r.code}: NIST SP 800-171 requirement ${r.nistId}</h1>
 <blockquote class="lead"><p>${esc(r.text)}</p></blockquote>
 <p class="muted">Word for word from ${cite("nist-800-171r2", "NIST SP 800-171 Rev. 2")}, the text CMMC Level 2 assesses.</p>
@@ -180,7 +185,7 @@ status needs at least ${CONDITIONAL_MIN_SCORE} with only POA&amp;M-eligible requ
 Work out your own with the free <a href="/sprs-score-calculator">SPRS score calculator</a> or the
 <a href="/cmmc-self-assessment-spreadsheet">self-assessment spreadsheet</a>.</p>
 ${statusBox()}
-<h2>Other ${r.familyName} requirements</h2>
+<h2>Other <a href="${familyPath(r.familyName)}">${r.familyName}</a> requirements</h2>
 <ul>${siblings.map((s) => `<li><a href="${s.path}">${s.code}</a> ${esc(s.text)}</li>`).join("")}</ul>
 <p>${prev ? `← <a href="${prev.path}">${prev.code}</a>` : ""}${prev && next ? " · " : ""}${next ? `<a href="${next.path}">${next.code}</a> →` : ""}</p>
 <h2>Common questions</h2>
