@@ -41,7 +41,7 @@ export function parseCents(text) {
   let neg = false;
   if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
   s = s.replace(/[$,\s]/g, "");
-  if (s.startsWith("-")) { neg = !neg; s = s.slice(1); }
+  if (s.startsWith("-")) { if (neg) return null; neg = true; s = s.slice(1); } // "(-5)" is malformed, not +5
   else if (s.startsWith("+")) s = s.slice(1);
   if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
   const [w, f = ""] = s.split(".");
