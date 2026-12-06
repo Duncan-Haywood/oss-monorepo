@@ -90,7 +90,7 @@ test("the example's fee, margin, break-even and cohort match a hand calculation"
   assert.ok(Math.abs(a.breakEvenUse - 1.33374) < 1e-5);
   assert.ok(Math.abs(a.cohort.annualMargin - 20518.0488) < 1e-3);
   assert.ok(Math.abs(a.base.patientSavings - (950 * 0.85 - a.fee * 12)) < 1e-9);
-  assert.ok(Math.abs(a.base.alaCarteMargin - (950 * 0.85 - 314.5)) < 1e-9);
+  assert.ok(Math.abs(a.base.alaCarteMargin - (950 * 0.85 * (1 - 0.035) - 314.5)) < 1e-9);
 });
 
 test("a fee far from the entered plan discount is flagged with the fee that would match it", () => {
@@ -106,4 +106,23 @@ test("a fee far from the entered plan discount is flagged with the fee that woul
 test("zero use is flagged instead of a silent $0 fee", () => {
   const a = analyze({ ...EXAMPLE_SHARED, usePct: "0" });
   assert.ok(a.warnings.some((w) => /\$0/.test(w)));
+});
+
+// Quality audit 2026-11-12, defects 5 and 6: a la carte margin ignored card fees; cost above list and "1,200" gave no hint.
+test("a la carte margin is after the same card fees as the plan margin", () => {
+  const y = memberYear(S, P, 50);
+  assert.equal(y.alaCarteMargin, 600 * 0.96 - 260); // 316, not 340
+  const a = analyze(EXAMPLE_SHARED);
+  assert.ok(Math.abs(a.base.alaCarteMargin - 464.7375) < 1e-6);
+});
+
+test("cost above list price warns; a thousands comma says why the line was skipped", () => {
+  const w = [];
+  const r = parseServices("Surgery, 1, 200, 350\nDental, 1, 1,200, 400", w);
+  assert.equal(r.length, 1);
+  assert.ok(w.some((x) => /above the list price/.test(x)), w.join(" | "));
+  assert.ok(w.some((x) => /without thousands commas/.test(x)), w.join(" | "));
+  const ok = [];
+  parseServices("Exam, 2, 70, 28", ok);
+  assert.equal(ok.length, 0);
 });
