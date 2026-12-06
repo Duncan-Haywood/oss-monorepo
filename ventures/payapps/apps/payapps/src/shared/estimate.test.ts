@@ -41,6 +41,20 @@ const line = (
 });
 
 describe("computeEstimate", () => {
+  it("treats a category missing from the markup rates as 0% markup", () => {
+    // A client can send rates saved before a category existed; the missing one must not mark up.
+    const partial = {
+      markupBps: { labor: 1500 },
+      materialTaxBps: 0,
+    } as unknown as EstimateRates;
+    const r = computeEstimate(
+      [line("Gear", "equipment", 1, 1000), line("Gear", "labor", 1, 100)],
+      partial,
+    );
+    expect(r.bidItems[0]?.markupCents).toBe(1_500);
+    expect(r.bidItems[0]?.priceCents).toBe(111_500);
+  });
+
   it("rolls cost lines into bid items with tax and markup by category", () => {
     const r = computeEstimate(
       [
