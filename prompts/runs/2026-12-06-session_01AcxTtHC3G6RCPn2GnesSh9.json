@@ -30,7 +30,7 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 3,
+  "tests_added": 4,
   "outcome": "success",
   "errors": [],
   "integrity_issues": [],
@@ -56,7 +56,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Campaign 8/8 caught (100% before and after). Guard added: case in platform/ci/einvoice-edition-parity.test.mjs; verified it fails when only one edition's tax.mjs carries the fix.",
+  "notes": "Campaign 8/8 caught (100% before and after). Guard added: case in platform/ci/einvoice-edition-parity.test.mjs; verified it fails when only one edition's tax.mjs carries the fix. CI then showed changed-ventures red from a test already failing on main (test_inherited_keys: cmmc fod-log.ts prototype lookups); fixed in the same PR.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -188,6 +188,12 @@
       {
         "file": "ventures/einvoice-preflight/tax.mjs",
         "issue": "INV-070 ignored a VAT breakdown row's exemption_reason_code: a JSON invoice with category E and exemption_reason_code VATEX-EU-AE got no warning (UBL/CII unaffected: their parsers map it to tax_reason_code). Same bug in ventures/einvoice-pro/apps/einvoice-preflight/tax.mjs.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21840"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/fod-log.ts",
+        "issue": "Red test on main (platform/ci/test_inherited_keys.py, from PR #21782): fodCsv looked up FOD_KIND_LABEL[r.kind] and FOD_RESULT_LABEL[r.result] unguarded, so a stored kind 'constructor' exported 'function Object() { [native code] }' into the CSV. Guarded with Object.hasOwn, test added.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21840"
       }
