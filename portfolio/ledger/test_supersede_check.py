@@ -127,6 +127,39 @@ class TestNotSuperseded(RepoFixture):
         self.assertTrue(any(f.path == "share.mjs" for f in verdict.files))
         self.assertFalse(any(f.path == "mirror.gz" for f in verdict.files))
 
+    def test_latin1_text_does_not_crash_the_scan(self):
+        """The PR 21442 shape (2026-12-06): `git grep -I` treats a Latin-1
+        file as text, and a strict UTF-8 decode of its output (byte 0xf3)
+        crashed the check before it reached a verdict."""
+        write_bytes(self.repo, "notes/old.txt", "Informaci\u00f3n antigua\n".encode("latin-1"))
+        commit(self.repo, "latin-1 neighbour on the base")
+        git(self.repo, "checkout", "-q", "-b", "feature")
+        write_bytes(self.repo, "notes/new.txt", "Configuraci\u00f3n nueva del cliente\n".encode("latin-1"))
+        commit(self.repo, "latin-1 work on the branch")
+        git(self.repo, "checkout", "-q", "main")
+        write(self.repo, "unrelated.md", "Some other work landed meanwhile.\n")
+        commit(self.repo, "unrelated main work")
+
+        verdict = evaluate("feature", "main", fetch=False)
+        self.assertFalse(verdict.superseded)
+        self.assertEqual(
+            supersede_check.main(["feature", "--base", "main", "--no-fetch"]), 1
+        )
+
+    def test_lines_differing_only_in_an_invalid_byte_stay_distinct(self):
+        """Decoding with errors="replace" would fold both bytes into U+FFFD
+        and call the branch's line already on main: a wrongful close."""
+        write_bytes(self.repo, "notes/a.txt", b"Precio final del servicio \xf3 incluido\n")
+        commit(self.repo, "base line")
+        git(self.repo, "checkout", "-q", "-b", "feature")
+        write_bytes(self.repo, "notes/a.txt", b"Precio final del servicio \xe9 incluido\n")
+        commit(self.repo, "a different byte")
+        git(self.repo, "checkout", "-q", "main")
+        write(self.repo, "unrelated.md", "Some other work landed meanwhile.\n")
+        commit(self.repo, "unrelated main work")
+
+        self.assertFalse(evaluate("feature", "main", fetch=False).superseded)
+
     def test_a_renamed_binary_file_does_not_crash_the_scan(self):
         """The `agent/claude/issue-3821` shape: a mirror shard renamed from
         one venture's LICENSE.gz to another's in the same directory.
