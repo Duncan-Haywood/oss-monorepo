@@ -141,3 +141,60 @@ test("parseCosts reads title,cost lines with commas in the title and reports bad
   assert.equal(costs["Lot, 100ct"], 3.5);
   assert.deepEqual(bad, [3, 4]);
 });
+
+// Quality audit 2026-12-05 (portfolio/quality/audits/2026-12-05-ebay-transaction-report-analyzer.json):
+// a 12-row report built by hand, every total worked out by hand from eBay's columns (13.25% + $0.40 per order).
+const AUDIT_REPORT = `Transaction report
+Seller ID,auditstore
+Transaction creation date,Type,Order number,Legacy order ID,Net amount,Item ID,Item title,Custom label,Quantity,Item subtotal,Shipping and handling,Seller collected tax,eBay collected tax,Final Value Fee - fixed,Final Value Fee - variable,"Very high ""not as described"" fee",Below standard performance fee,International fee,Deposit processing fee,Gross transaction amount,Description
+"Oct 2, 2026",Order,O1,--,50.66,111,Widget A,SKU-A,2,50.00,10.00,--,--,-0.40,-7.95,--,--,-0.99,--,60.00,--
+"Oct 3, 2026",Order,O2,--,25.62,111,Widget A,SKU-A,1,25.00,5.00,--,--,-0.40,-3.98,--,--,--,--,30.00,--
+"Oct 3, 2026",Order,O2,--,60.72,222,Gadget B,SKU-B,1,70.00,0.00,--,--,0.00,-9.28,--,--,--,--,70.00,--
+"Oct 4, 2026",Shipping label,O1,--,-8.50,--,--,--,--,--,--,--,--,--,--,--,--,--,--,--,Shipping label
+"Oct 4, 2026",Shipping label,O2,--,-12.00,--,--,--,--,--,--,--,--,--,--,--,--,--,--,--,Shipping label
+"Oct 5, 2026",Other fee,O2,--,-5.00,222,--,--,--,--,--,--,--,--,--,--,--,--,--,--,Promoted Listings - General fee
+"Oct 6, 2026",Order,O3,--,60.32,222,Gadget B,SKU-B,1,70.00,0.00,--,--,-0.40,-9.28,--,--,--,--,70.00,--
+"Oct 9, 2026",Refund,O3,--,-60.72,222,Gadget B,SKU-B,--,-70.00,--,--,--,--,9.28,--,--,--,--,-70.00,Refund
+"Oct 15, 2026",Other fee,--,--,-0.35,--,--,--,--,--,--,--,--,--,--,--,--,--,--,--,Insertion fee
+"Oct 20, 2026",Other fee,--,--,-27.95,--,--,--,--,--,--,--,--,--,--,--,--,--,--,--,eBay Store subscription fee
+"Oct 21, 2026",Order,O4,--,27.71,111,Widget A,SKU-A,1,25.00,5.00,2.40,--,-0.40,-4.29,--,--,--,--,32.40,--
+"Oct 28, 2026",Payout,--,--,-100.00,--,--,--,--,--,--,--,--,--,--,--,--,--,--,--,Payout
+`;
+const auditRun = (extra = "", costs = { "Widget A": 10, "SKU-B": 30 }) =>
+  analyze(normalizeReport(parseCsv(AUDIT_REPORT.trimEnd() + (extra ? "\n" + extra : ""))).rows, { costs });
+const near = (a, b) => assert.ok(Math.abs(a - b) < 0.006, `${a} != ${b}`);
+
+test("hand-worked report: totals, take rate and per-item allocation across a two-item order", () => {
+  const r = auditRun(), s = r.summary;
+  near(s.sales, 260); near(s.feeBuckets.fvf, -36.38); near(s.feeBuckets.labels, -20.5);
+  near(s.adjustments, 2.4); near(s.operating, 110.51); near(s.platformFees, -70.67);
+  near(s.takeRate, 70.67 / 260);
+  near(s.profit, 40.51);
+  // Order O2 holds Widget A ($30 paid) and Gadget B ($70 paid): its $12 label and $5 ad fee split 30/70.
+  const w = r.items.find((i) => i.title === "Widget A");
+  near(w.net, 42.16 + (25.62 - 0.3 * 17) + 27.71); // 90.39
+  near(w.profit, 50.39);
+});
+
+test("a dispute is a cost but stays out of the take rate", () => {
+  const r = auditRun('"Oct 22, 2026",Claim,O4,--,-27.71,111,Widget A,SKU-A,--,--,--,--,--,--,--,--,--,--,--,--,Claim');
+  near(r.summary.feeBuckets.disputes, -27.71);
+  near(r.summary.platformFees, -70.67);
+});
+
+test("a partial refund ($20 of a $27.71 payout) does not count the unit as returned", () => {
+  const r = auditRun('"Oct 23, 2026",Refund,O4,--,-20.00,111,Widget A,SKU-A,--,-20.00,--,--,--,--,--,--,--,--,--,-20.00,Partial refund');
+  assert.equal(r.items.find((i) => i.title === "Widget A").unitsRefunded, 0);
+});
+
+test("variations of one listing are costed by their own custom label", () => {
+  const H = "Transaction creation date,Type,Order number,Net amount,Item ID,Item title,Custom label,Quantity,Item subtotal,Shipping and handling,Final Value Fee - fixed,Final Value Fee - variable,Description";
+  const csv = [H, '"Oct 1, 2026",Order,V1,86.30,333,Tee,TEE-S,1,100.00,0,-0.40,-13.30,--', '"Oct 1, 2026",Order,V2,86.30,333,Tee,TEE-XL,1,100.00,0,-0.40,-13.30,--'].join("\n");
+  const r = analyze(normalizeReport(parseCsv(csv)).rows, { costs: { "TEE-S": 10, "TEE-XL": 40 } });
+  assert.equal(r.items.length, 2);
+  assert.equal(r.items.reduce((a, i) => a + i.cogs, 0), 50);
+  assert.deepEqual(r.items.map((i) => i.unitCost).sort((a, b) => a - b), [10, 40]);
+  // a cost typed against the listing title still applies to every variation
+  const t = analyze(normalizeReport(parseCsv(csv)).rows, { costs: { Tee: 12 } });
+  assert.equal(t.summary.cogsTotal, 24);
+});
