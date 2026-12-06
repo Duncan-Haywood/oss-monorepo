@@ -9,13 +9,21 @@ name: Workflow self-audit
 # and fails on any high-severity finding. On 2026-11-03 it reported 0 high,
 # 11 medium, 3 low, so it starts green and holds the line. Reads tracked files
 # only; publishes nothing, pushes nothing, calls no paid API.
+#
+# Red team 2026-12-03 added five more of our own single-file, stdlib-only
+# Actions checkers (artifact poisoning, cache poisoning, transformed or
+# exported secrets, `secrets: inherit` to another owner, self-hosted runners a
+# fork can reach). Each found nothing on our 153 workflows and exits 2 on a
+# seeded bad workflow, so each starts green and fails the next copy of its
+# pattern. actions-checkout-credentials-check is left out: it flags the two
+# priv-* workflows that push with the checkout's token by design.
 
 on:
   pull_request:
-    paths: [".github/workflows/**", ".github/actions/**", "ventures/workflow-audit/**"]
+    paths: [".github/workflows/**", ".github/actions/**", "ventures/workflow-audit/**", "ventures/actions-artifact-poisoning-check/check.py", "ventures/actions-cache-poisoning-check/check.py", "ventures/actions-secret-leak-check/check.py", "ventures/actions-secrets-inherit-check/check.py", "ventures/actions-self-hosted-exposure-check/check.py"]
   push:
     branches: [main]
-    paths: [".github/workflows/**", ".github/actions/**", "ventures/workflow-audit/**"]
+    paths: [".github/workflows/**", ".github/actions/**", "ventures/workflow-audit/**", "ventures/actions-artifact-poisoning-check/check.py", "ventures/actions-cache-poisoning-check/check.py", "ventures/actions-secret-leak-check/check.py", "ventures/actions-secrets-inherit-check/check.py", "ventures/actions-self-hosted-exposure-check/check.py"]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +46,11 @@ jobs:
           sparse-checkout: |
             /.github/
             /ventures/workflow-audit/
+            /ventures/actions-artifact-poisoning-check/check.py
+            /ventures/actions-cache-poisoning-check/check.py
+            /ventures/actions-secret-leak-check/check.py
+            /ventures/actions-secrets-inherit-check/check.py
+            /ventures/actions-self-hosted-exposure-check/check.py
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
@@ -49,3 +62,14 @@ jobs:
       - name: Same findings in the log
         if: always()
         run: python3 ventures/workflow-audit/audit.py . --fail-on none
+
+      - name: Our single-pattern Actions checkers (fail on any finding)
+        if: always()
+        run: |
+          rc=0
+          for c in artifact-poisoning cache-poisoning secret-leak secrets-inherit self-hosted-exposure; do
+            echo "::group::actions-$c-check"
+            python3 "ventures/actions-$c-check/check.py" . --fail-on-risk || rc=1
+            echo "::endgroup::"
+          done
+          exit "$rc"
