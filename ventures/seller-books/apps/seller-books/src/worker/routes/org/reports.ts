@@ -23,6 +23,11 @@ import { validate } from "../../lib/validate";
 import { zip } from "../../lib/zip";
 import { requireRole } from "../../middleware/tenant";
 import {
+  deleteCaEstimateSettings,
+  getCaEstimateSettings,
+  putCaEstimateSettings,
+} from "../../services/books/ca-estimate-settings";
+import {
   calendarFeedStatus,
   deleteCalendarFeed,
   resetCalendarFeed,
@@ -534,6 +539,62 @@ routes.delete(
     const { year } = c.req.valid("param");
     if (!(await deleteEstimateSettings(c.var.ctx, c.var.tenant.orgId, year))) {
       throw notFound("Estimated-tax figures");
+    }
+    return c.json({ ok: true });
+  },
+);
+
+// The California 540-ES figures on the same page (services/books/ca-estimate-settings.ts), saved per tax
+// year for the same owner and admins: last year's California tax and state withholding are the taxpayer's
+// own. The calendar feed reads them to list the 540-ES dates with their amounts.
+const caEstimateSettingsBody = z.object({
+  resident: z.boolean(),
+  caAgi: dollarsIn.nullable(),
+  itemized: dollarsIn.min(0).nullable(),
+  dependents: z.number().int().min(0).max(20),
+  extraPersonal: z.number().int().min(0).max(4),
+  priorYearTax: dollarsIn.min(0).nullable(),
+  priorYearAgi: dollarsIn.nullable(),
+  withholding: dollarsIn.min(0),
+  paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
+});
+
+routes.get(
+  "/estimated-tax/california/:year",
+  requireRole("admin"),
+  validate("param", yearParam),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    return c.json({
+      year,
+      settings: await getCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year),
+    });
+  },
+);
+
+routes.put(
+  "/estimated-tax/california/:year",
+  requireRole("admin"),
+  validate("param", yearParam),
+  validate("json", caEstimateSettingsBody),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    await putCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year, c.req.valid("json"));
+    return c.json({
+      year,
+      settings: await getCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year),
+    });
+  },
+);
+
+routes.delete(
+  "/estimated-tax/california/:year",
+  requireRole("admin"),
+  validate("param", yearParam),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    if (!(await deleteCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year))) {
+      throw notFound("California estimated-tax figures");
     }
     return c.json({ ok: true });
   },

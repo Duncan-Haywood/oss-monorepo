@@ -582,6 +582,7 @@ export function EstimatedTaxPage() {
             filing={inputs.filing}
             federalAgi={e.projected?.agi ?? null}
             asOf={e.asOf}
+            savesToShop={savesToShop}
           />
         </>
       )}
@@ -774,7 +775,8 @@ function CalendarFeedCard({ orgId }: { orgId: string }) {
       <p className="text-sm text-stone-600">
         A private link for Google Calendar, Apple Calendar or Outlook: each due date shows what is
         still to pay by then, worked out again from your books whenever the calendar refreshes
-        (Google can take up to a day). Anyone with the link can see this shop's name, the dates and
+        (Google can take up to a day). With "I live in California all year" ticked below, it lists
+        California's 540-ES dates too. Anyone with the link can see this shop's name, the dates and
         the amounts, so keep it to yourself; make a new link if it gets out.
       </p>
       {url && (
