@@ -792,6 +792,15 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   figure that changed (the example roofs type `spacing: 16`).
 - The PDF wall finder has been measured on one commercial sheet, never on a residential permit set,
   and opening heights and headers are still typed. That is the bet's wedge; measure it first.
+  **Measured 2026-12-05** (residential-plan-wall-bench, `docs/plan-pdf-adu-sheet.md`,
+  `planpdf-adu-bench.mjs`): Escondido's public-domain pre-approved ADU Plan 1, sheet A1-101, 12 walls
+  (140.2 ft) traced by hand and scored wall by wall. Recall 99.3%, but 409.6 ft found: every exterior
+  wall came in three times (159.5 ft of second copies), since it is drawn with four or more parallel
+  lines. `mergeTwins` now folds centre lines under 3 in apart (`TWIN_MAX`) into one: 241.1 ft found,
+  recall 99.6%, 0 ft doubled, 100.8 ft on no wall (a dimension line, a keynote leader, the laundry's
+  bifold lines, casework). Merging up to a whole wall thickness was tried and dropped: it folded the
+  VA sheet's plumbing chases (two walls 4 in apart). Tests: `planpdf-twins.test.mjs`. Not done: doors
+  on this sheet come in as whole wall with no opening (one of six joined); one drafter's linework only.
 - The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51
   diverged), and `index.html` is a 267 KB single page: every shared fix is made twice.
 - Re-audit 2026-12-01 (`portfolio/quality/audits/2026-12-01-residential-takeoff-reaudit.json`): rake
@@ -851,8 +860,12 @@ mutant each fail it).
    joined there with no curve read as a window, 21 of 21 really doors, and added the leaf check that
    reads them as doors, `docs/plan-pdf-real-sheet.md`). Slab edges merged onto exterior walls, done
    2026-11-30 on made-up sheets (slab-edge-face-stop, `capOverhang`, `planpdf-slab.test.mjs`; the VA
-   sheet's host refused the session, so the real-sheet count waits for a re-bench). Next: that re-bench,
-   and a residential permit set counted wall by wall against a hand-traced ground truth;
+   sheet's host refused the session, so the real-sheet count waits for a re-bench; it answered again
+   2026-12-05, 145 and 147 walls on main, not yet judged by eye). A residential permit set counted wall by
+   wall against a hand-traced ground truth, done 2026-12-05 (residential-plan-wall-bench,
+   `docs/plan-pdf-adu-sheet.md`: recall 99.6%, each exterior wall's three copies merged into one by
+   `mergeTwins`). Next: a door read from a swing arc against a whole wall (one of six doors joined on
+   that sheet), a second drafter's sheet, and dimension and leader lines (the largest false finds);
    walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
    (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
    one wall with a door, done 2026-11-29 (door-gap-bridge, `bridgeDoorGaps`, `planpdf-doors.test.mjs`:
