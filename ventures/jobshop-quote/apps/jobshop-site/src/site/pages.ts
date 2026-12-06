@@ -13702,7 +13702,6 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/e2-shop-system-alternative": e2AlternativePage,
   "/global-shop-solutions-alternative": globalShopAlternativePage,
   "/mrpeasy-alternative": mrpeasyAlternativePage,
-  "/global-shop-solutions-alternative": globalShopAlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
   "/how-to-quote-cnc-machining": quoteGuidePage,

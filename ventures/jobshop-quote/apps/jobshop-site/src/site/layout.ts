@@ -125,7 +125,6 @@ ${body}
             <li><a href="${href(ctx, "/e2-shop-system-alternative")}">E2 Shop System alternative</a></li>
             <li><a href="${href(ctx, "/global-shop-solutions-alternative")}">Global Shop Solutions alternative</a></li>
             <li><a href="${href(ctx, "/mrpeasy-alternative")}">MRPeasy alternative</a></li>
-            <li><a href="${href(ctx, "/global-shop-solutions-alternative")}">Global Shop Solutions alternative</a></li>
             <li><a href="${href(ctx, "/machine-shop-hourly-rate")}">Machine shop hourly rate</a></li>
             <li><a href="${href(ctx, "/machine-shop-markup")}">Markup and margin</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-machining")}">How to quote a machining job</a></li>
