@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKmsN5J78w86Nhj5fKG",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T05:22:51Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "re-land stalled bet #1 PR #21674 (Mississippi bond claim steps) on today's main [reland-21674]",
+  "projects": [
+    "payapps",
+    "pay-app-guides"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    "land_pr.py open hit the shared token's hourly REST budget (0 left); waited ~45 min for the reset"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' lists stalled bet PRs but not why they are red; #21674's only failure was check_site_fresh (site stale from the deploy outage), which took a log read to learn"
+    },
+    {
+      "file": "ventures/pay-app-guides/bond-states.mjs",
+      "issue": "the state count ('41 states', 'forty-one states') is hand-written in ~10 files across pay-app-guides, payapps-site, its catalogue export and a post; two parallel state additions conflict on every one, and nothing derives it from STATE_BOND_RULES"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no new post: this re-lands an existing page and extends the existing bond-claims post with the Mississippi paragraph rather than writing a new one (CLAUDE.md: consolidated posts)",
+      "did": "extended docs/posts/2026-11-27-state-payment-bond-claims-little-miller-acts.md",
+      "result": "post covers both CT and MS"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-27-state-payment-bond-claims-little-miller-acts.md (extended: Mississippi)"
+  ],
+  "goal": "bet #1 payapps front door: a search page for Mississippi public-job bond claims, plus the in-app rule",
+  "notes": "Security queue: 0 workable (89 claimed). Ideas inbox empty. Merged PR #21674's branch into main, resolved 8 conflicts against the parallel Connecticut addition (union), moved the count to 42 states + D.C., regenerated pages via bond-states.mjs and nav.mjs, and fixed a pre-existing duplicate header link on finish-carpentry-contractor-billing.html that failed the header link-count test on main. Tests: pay-app-guides node --test 643/643; payapps unit src/shared 1940 pass; worker digest+ga-affidavit 22 pass.",
+  "corrections": [],
+  "redteam": null
+}
