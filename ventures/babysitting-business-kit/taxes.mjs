@@ -57,7 +57,7 @@ export function bracketTax(taxable, brackets) {
 export function taxInputs(desk, year) {
   const t = (desk.profile && desk.profile.taxes) || {};
   const y = (t.years && t.years[String(year)]) || {};
-  return { filing: FILING[t.filing] ? t.filing : "single", ...y, payments: (Array.isArray(t.payments) ? t.payments : []).filter((p) => Number(p.year) === Number(year) && num(p.amount) > 0) };
+  return { filing: Object.hasOwn(FILING, t.filing) ? t.filing : "single", ...y, payments: (Array.isArray(t.payments) ? t.payments : []).filter((p) => Number(p.year) === Number(year) && num(p.amount) > 0) };
 }
 
 // Fraction of the year that has passed on `today`, for projecting the year so far to a
@@ -90,7 +90,7 @@ export function federalEstimate(desk, year, opts = {}) {
   const today = opts.today;
   const saved = taxInputs(desk, year);
   const o = { ...saved, ...opts };
-  const filing = FILING[o.filing] ? o.filing : "single";
+  const filing = Object.hasOwn(FILING, o.filing) ? o.filing : "single";
   const warnings = [];
   const table = (BRACKETS[year] || BRACKETS[2026])[filing];
   if (!BRACKETS[year]) warnings.push(`No ${year} brackets on file; the 2026 brackets (Rev. Proc. 2025-32) are used, so treat the result as approximate.`);

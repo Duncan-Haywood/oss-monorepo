@@ -27,6 +27,7 @@ import {
   WORKSHEET_KINDS,
   WORKSHEET_MAX_ASSETS,
   type WorksheetCategory,
+  worksheetKind,
 } from "./scope-worksheet";
 import { UNCALCULATED } from "./xlsx";
 
@@ -437,7 +438,7 @@ export function planWorksheetJson(text: string): AssetImportPlan {
       });
       return;
     }
-    const kind = WORKSHEET_KINDS[a.kind] ?? WORKSHEET_KINDS.other;
+    const kind = worksheetKind(a.kind) ?? WORKSHEET_KINDS.other;
     let specializedType: SpecializedType | null = null;
     if (cat === "specialized") {
       const k = kind?.specialized;

@@ -1,7 +1,7 @@
 {
   "id": "P136",
   "title": "trivy-image files every Alpine/Debian OS-package fix as a new alert, though the Dockerfiles upgrade packages right after FROM",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 2,
   "cost": 2,
@@ -17,10 +17,15 @@
     ".github/workflows/priv-security-scan-repo.yml"
   ],
   "metric": "trivy-image OS-package alerts opened per week on Dockerfiles that upgrade after FROM, and the baseline entries added for them",
-  "baseline": "at least 4 sessions and 8 baseline entries for this pattern 2026-11-30 to 2026-12-02",
+  "baseline": "at least 4 sessions and 8 baseline entries for this pattern 2026-11-30 to 2026-12-02; 87 of 132 alerts on security-alerts QUEUE.md (scan 5c5840a7395c, 2026-12-06) are trivy-image findings on Dockerfiles",
   "opened": "2026-12-02",
   "source": "security run, alerts #1882/#1883",
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21792",
   "result": null,
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-06",
+      "note": "Shipped the second option: scan.py upgraded_stage_refs marks an image whose every Dockerfile stage runs a full apk upgrade --no-cache / apt-get update + upgrade; parse_trivy_image then drops os-pkgs results for it (lang-pkgs kept), and an image any other file ships without the upgrade keeps its findings, filed under that file. On security-alerts QUEUE.md at scan 5c5840a7395c, 87 of 132 listed alerts are trivy-image findings on six Dockerfiles; five of them (counter Caddy, the nginx statics, ig-media-pipeline, photo-nutrition-agent, ubuntu-agent-server) upgrade after FROM, so their OS-package alerts should close on the next repo scan; trial-converter's node:22-alpine is shared with ~35 Dockerfiles that do not upgrade, so its findings move to one of those."
+    }
+  ]
 }

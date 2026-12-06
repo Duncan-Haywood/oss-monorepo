@@ -103,7 +103,26 @@ export function form8995Figures(input: {
   source: "typed" | "books";
   savedFigures: boolean;
   carryNote?: string | null;
+  /** The self-employed health insurance and retirement deductions already taken off `qbiCents` (cents). */
+  adjustments?: { health: number; retirement: number };
 }): Form8995Figures {
+  const health = input.adjustments?.health ?? 0;
+  const retirement = input.adjustments?.retirement ?? 0;
+  const dollars = (c: number) =>
+    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const line2Note =
+    health + retirement > 0
+      ? `Less ${[
+          health > 0 ? `${dollars(health)} self-employed health insurance` : "",
+          retirement > 0 ? `${dollars(retirement)} retirement contributions` : "",
+        ]
+          .filter(Boolean)
+          .join(
+            " and ",
+          )}, as saved with ${input.year}'s estimated-tax figures (held to what the profit supports).`
+      : input.savedFigures
+        ? `Before self-employed health insurance and retirement contributions, which also reduce it: none is saved with ${input.year}'s estimated-tax figures.`
+        : "Before self-employed health insurance and retirement contributions, which also reduce it. Those saved on the estimated-tax page are seen only by owners and admins.";
   const carry = qbiCarry(input.qbiCents, input.carryInCents);
   const carryIn = Math.max(0, Math.round(input.carryInCents));
   const line3Note =
@@ -116,9 +135,12 @@ export function form8995Figures(input: {
   const lines: Form8995Line[] = [
     {
       line: "2",
-      label: "Qualified business income: line 31 less the deductible half of self-employment tax",
+      label:
+        health + retirement > 0
+          ? "Qualified business income: line 31 less the deductible half of self-employment tax, self-employed health insurance and retirement contributions"
+          : "Qualified business income: line 31 less the deductible half of self-employment tax",
       amountCents: input.qbiCents,
-      note: "Before self-employed health insurance and retirement contributions, which also reduce it and are not in these books.",
+      note: line2Note,
     },
     {
       line: "3",

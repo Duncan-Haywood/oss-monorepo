@@ -4,9 +4,18 @@
 // exported file: edit the plan, keep the new one, re-run. The server stores the text and never runs it.
 import type { EstimateTakeoffPlanDto } from "@shared/api/types";
 import type { EstimateImportOptions, EstimateImportResult } from "@shared/estimate-import";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { api, errorMessage } from "../lib/api";
 import { linesFromTakeoffPlan, planProblem } from "../lib/takeoff-plan";
+
+/** "lot-12.json" -> "lot-12 (edited).json"; an already edited name keeps one "(edited)". */
+export function editedFileName(name: string): string {
+  const base = name.replace(/\.json$/i, "").replace(/ \(edited\)$/, "");
+  return `${base} (edited).json`.slice(0, 200);
+}
+
+// the editor brings the takeoff's length reader with it, so it loads only when opened
+const TakeoffPlanEditor = lazy(() => import("./takeoff-plan-editor"));
 
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
@@ -15,13 +24,15 @@ export function KeptTakeoffPlan(props: {
   /** orgPath(orgId, `/estimates/${id}/takeoff-plan`) */
   path: string;
   options: EstimateImportOptions;
-  /** The re-run's lines (or why it failed) and the takeoff's own notes on the list. */
-  onRead: (r: EstimateImportResult, notes: string[]) => void;
+  /** The re-run's lines (or why it failed), the takeoff's own notes on the list, and the plan's
+   * edits in words when it was edited here (for the change order's description). */
+  onRead: (r: EstimateImportResult, notes: string[], planChanges?: string[]) => void;
 }) {
   const { path, options, onRead } = props;
   const [kept, setKept] = useState<EstimateTakeoffPlanDto | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -56,6 +67,16 @@ export function KeptTakeoffPlan(props: {
     } finally {
       setBusy(false);
     }
+  };
+  // the edited plan is kept under the same file name marked "(edited)"; the editor re-runs it itself
+  const saveEdited = async (plan: string) => {
+    if (!kept) return;
+    setKept(
+      await api<EstimateTakeoffPlanDto>(path, {
+        method: "PUT",
+        body: { fileName: editedFileName(kept.fileName), plan },
+      }),
+    );
   };
   const drop = async () => {
     setError(null);
@@ -106,6 +127,14 @@ export function KeptTakeoffPlan(props: {
             </label>
             <button
               type="button"
+              className="btn-secondary"
+              disabled={busy || editing}
+              onClick={() => setEditing(true)}
+            >
+              Edit the plan here
+            </button>
+            <button
+              type="button"
               className="text-xs text-slate-500 underline"
               disabled={busy}
               onClick={() => void drop()}
@@ -113,6 +142,17 @@ export function KeptTakeoffPlan(props: {
               Remove the kept plan
             </button>
           </div>
+          {editing && (
+            <Suspense fallback={<p className="text-xs text-slate-500">Loading the plan editor…</p>}>
+              <TakeoffPlanEditor
+                plan={kept.plan}
+                options={options}
+                save={saveEdited}
+                onRead={onRead}
+                onClose={() => setEditing(false)}
+              />
+            </Suspense>
+          )}
         </>
       ) : (
         <label className="block text-xs">
