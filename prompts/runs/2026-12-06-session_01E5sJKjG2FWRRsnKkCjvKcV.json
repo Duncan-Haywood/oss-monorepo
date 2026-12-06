@@ -29,7 +29,12 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "changed-ventures red on PR #21837: test_inherited_keys flags two unguarded label lookups in cmmc fod-log.ts that PR #21782 put on main",
+      "fix": "applied the same Object.hasOwn hunk open PR #21827 carries, so either landing first keeps main green; inherited_keys OK, cmmc unit 1096 pass, biome clean"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
