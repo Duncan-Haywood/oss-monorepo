@@ -4700,7 +4700,12 @@ nothing to copy. No customers yet. Paid plans are dark
 - Job schedule, part 2 (part 1, activities, the sequence check, the shift and the lookahead PDF,
   done 2026-11-27; the crew lookahead across every job and the company's holidays left out of
   workdays, done 2026-11-27; the daily reports' missing days skipping the company's holidays, done
-  2026-11-27): a GC's schedule read from its PDF export into activities (the P6/XER import is done
+  2026-11-27): a GC's schedule read from its PDF export into activities, done 2026-12-06
+  (schedule-pdf-import, `src/shared/schedule-pdf.ts`: the table P6 or Microsoft Project prints, WBS bands
+  by indent, "A" actual marks, wrapped names, percent and predecessors when printed; checked on made-up
+  sheets and one Chromium-printed P6-style layout, `test/fixtures/schedule-p6-chrome.pdf`, not yet on a
+  real GC's PDF; next, if contractors send them: a real P6 and Project print re-benched, and OCR for a
+  scanned schedule) (the P6/XER import is done
   2026-11-27; delays against an activity from the daily reports' lost hours, with the delay log as
   change order backup, done 2026-11-27, job-schedule-part-2-delays; the delay log's days as
   calendar days on the change order's time, done 2026-11-29, delay-days-co-time); next, if

@@ -2193,7 +2193,7 @@ Built · in testing
 
 # Your schedule on each job, and the three-week lookahead
 
-List the activities you plan on each job with the crew, the start and finish and the activity each waits for. Move them together when the GC's schedule slips, and print the three-week lookahead for the coordination meeting.
+List the activities you plan on each job with the crew, the start and finish and the activity each waits for, or tick yours from the GC's schedule: its Primavera P6 export (.xer) or the PDF it prints from P6 or Microsoft Project, read in your browser. Move them together when the GC's schedule slips, and print the three-week lookahead for the coordination meeting.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fjob-schedule)
 
