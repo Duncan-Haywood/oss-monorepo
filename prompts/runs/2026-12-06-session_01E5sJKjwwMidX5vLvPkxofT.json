@@ -17,7 +17,7 @@
   "tokens_out": 31111,
   "cost_usd": 3.3366,
   "tool_calls": 86,
-  "task": "seller-books (bet #5): Profit & loss monthly statement CSV download [pnl-csv]",
+  "task": "seller-books (bet #5): P&L statement (CSV+PDF) in the year-end ZIP [pnl-csv]",
   "projects": [
     "ventures/seller-books"
   ],
@@ -29,12 +29,13 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 3,
-  "outcome": "success",
+  "tests_added": 0,
+  "outcome": "partial",
   "errors": [
     "roadmap_claim.py --bets ran past the 120 s foreground timeout the first time (killed); rerun in the background took several minutes",
     "GitHub REST budget for the shared token was 0 for ~45 min mid-run; stalled_prs.py and PR opening had to wait for the reset",
-    "my own first site test call passed a directory to node --test (MODULE_NOT_FOUND); rerun with test/*.test.mjs passed"
+    "my own first site test call passed a directory to node --test (MODULE_NOT_FOUND); rerun with test/*.test.mjs passed",
+    "duplicate work: while this run waited ~45 min for the GitHub REST budget, PR #21762 (claim pnl-statement-download) merged the same monthly P&L statement as CSV and PDF; slug_dupe.py and roadmap_claim did not catch it because the slugs differ (pnl-csv vs pnl-statement-download). This run dropped its own pnl.csv module and tests and kept only the year-end ZIP inclusion, #21762's first 'Not done'"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -49,6 +50,10 @@
     {
       "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
       "issue": "the reseller-profit-and-loss entry's 'Not done: a monthly view of the same shop' is ambiguous: the app's P&L page already has a By month table; it means the site page"
+    },
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "checks slug text only; two runs claimed the same feature (seller-books P&L statement download) under pnl-csv and pnl-statement-download within the same hour and neither was warned. A per-app check of other live claims' notes (or listing all live claims for the app at claim time) would have caught it"
     }
   ],
   "deviations": [
@@ -60,17 +65,16 @@
     },
     {
       "file": "prompt.md",
-      "why": "no separate blog post: the change is one download on an existing page; the site's P&L page now names it instead (goals.md prefers consolidated posts to one per PR)",
-      "did": "one sentence on /reseller-profit-and-loss",
-      "result": "site tests pass"
+      "why": "no post: a ZIP inclusion of an already-announced download is too small for one; the ROADMAP entry records it",
+      "did": "ROADMAP + README only",
+      "result": "n/a"
     }
   ],
   "writeups": [
-    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)",
-    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/reseller-profit-and-loss)"
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Security queue: 89 alerts, all claimed (exit 3). IDEAS.md empty. Routed ventures/1. Not done: the statement in the year-end ZIP, a PDF of it, and the app->site link (app has no site links yet).",
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). IDEAS.md empty. Routed ventures/1. Not done: the statement in the year-end ZIP, a PDF of it, and the app->site link (app has no site links yet). Rescoped after merge conflict: main gained pnl-statement.csv|pdf via PR #21762; this PR now adds those two files to the year-end ZIP with README lines and a byte-for-byte test.",
   "corrections": [],
   "redteam": null,
   "usage": {

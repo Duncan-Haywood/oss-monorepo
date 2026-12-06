@@ -266,6 +266,7 @@ export function yearEndPackageFiles(year: number) {
     worksheetPdf: `schedule-c-worksheet-${year}.pdf`,
     ledger: `sales-ledger-${year}-01-01-to-${year}-12-31.csv`,
     pnl: `profit-and-loss-${year}-01-01-to-${year}-12-31.csv`,
+    pnlPdf: `profit-and-loss-${year}-01-01-to-${year}-12-31.pdf`,
     inventory: `closing-inventory-${year}.csv`,
     mileage: `mileage-log-${year}.csv`,
     expenses: `expenses-${year}.csv`,
@@ -408,8 +409,9 @@ export function yearEndReadme(r: YearEndReadmeInput): string {
       ? []
       : [
           `  ${f.pnl}`,
-          `    The Profit & loss page as a monthly statement, by month and by platform: net profit ${usd(c.pnlNetProfitCents)}.`,
-          "    It is bookkeeping by the date of each sale and charge; the worksheet's lines are the ones for the return.",
+          `  ${f.pnlPdf}`,
+          `    The Profit & loss page as a statement by month (CSV and PDF): net profit ${usd(c.pnlNetProfitCents)}.`,
+          "    Bookkeeping by the date of each sale and charge; the worksheet's lines are the ones for the return.",
         ]),
     `  ${f.inventory}`,
     `    Every item on hand on December 31 at cost: ${c.inventoryItems} item(s), ${usd(c.inventoryCents)}, which is line 41.`,

@@ -23,7 +23,10 @@ reminder email a week before each due date, carrying what is still to pay by the
 sends nothing, and each email has a one-click stop link. The same dates and amounts come as a private calendar link
 (`/api/calendar/<token>.ics`, per owner or admin, shown once, reset or turned off on the page) that Google Calendar,
 Apple Calendar or Outlook subscribes to; each refresh works the amounts out again (`src/shared/estimate-ics.ts`,
-`services/books/estimate-calendar.ts`). Once a due date has passed short, the page also shows the underpayment
+`services/books/estimate-calendar.ts`). A full-year California resident's Form 540-ES figures (last year's California tax
+and AGI, withholding, exemptions, 540-ES payments sent) are saved beside them (`/reports/estimated-tax/california/:year`,
+`services/books/ca-estimate-settings.ts`), and the calendar link then lists California's April, June and January
+dates with their amounts too (September asks for nothing). Once a due date has passed short, the page also shows the underpayment
 penalty so far (Form 2210, Part III: each shortfall at the IRS underpayment rate for each quarter, for the days
 it stays unpaid, later payments applied to the earliest date first, by the regular or the annualized installments,
 whichever is lower) and what 30 more days unpaid would add (`src/shared/penalty-2210.ts`, ported from
@@ -92,9 +95,7 @@ rows, direct refunds), and downloads it as `GET .../reports/sales-tax.csv?from&t
 from. Shopify's orders export has one Taxes column, so tax on Shop-channel orders (which Shopify collects)
 is in it and the report says to take those out. Nothing decides what a state taxes.
 A sales ledger CSV lists every sale, refund and fee behind those figures, one row each, for the seller's records or
-their accountant. The P&L itself downloads as a monthly statement (`GET .../reports/pnl.csv?from&to`): one column
-per month of the range and a Total, revenue down to net profit with costs negative so each column adds up, orders,
-sales tax by who collected it, fees by kind, and the range by platform, every figure the page's own.
+their accountant.
 The same rows also download as QuickBooks Online journal entries: one balanced summary entry per platform
 per month, income and fees on their own accounts and the net on a clearing account per platform, ready for
 QuickBooks' journal-entry import.
@@ -103,7 +104,7 @@ and fees, charges, inventory, mileage, the vehicle's Part IV details, expenses, 
 and deleting the shop (the owner, by typing its name; refused while a paid plan is still set to renew, so a
 deleted shop is never billed again).
 The worksheet also downloads as a PDF, laid out by Schedule C part with the shop's name on it, to print or hand over.
-One download, "Everything for your preparer", puts the worksheet, the year's sales ledger, the P&L statement, the three year-end
+One download, "Everything for your preparer", puts the worksheet, the year's sales ledger, the P&L statement by month (CSV and PDF), the three year-end
 lists below, the QuickBooks journal and the year's receipt files in a single ZIP, with a README that says what each file is and which line it
 totals to. Three year-end lists sit beside the worksheet, each totalling to its own figure: the closing inventory on
 December 31 at cost (Part III line 41), the mileage log with each trip's date, purpose and miles (the business
