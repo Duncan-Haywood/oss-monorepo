@@ -8,6 +8,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Every EN 16931 decimal rule explained without a model (2026-12-05, br-dec-rule-pages): the 20 BR-DEC rules
+  that had no text (document allowance and charge amounts and bases, the totals, the VAT breakdown, line
+  allowance and charge amounts and bases) gained free rule pages in EN/DE/FR/NL
+  (`ventures/einvoice-preflight/rules/data/en16931-f.json`), and `pro/explain-catalog-official.mjs` now holds
+  242 official rules (was 222). Of the 223 EN 16931 rule ids, 148 now have a template (was 128); 75 still fall
+  back to the checker's English message without a model key. Each claim is checked under the official rules in
+  UBL and CII (free edition `rules/rules.test.mjs`, "decimal (BR-DEC) pages"), which found that BR-DEC-13 and
+  BR-DEC-15 can never fire in UBL (their XPath looks for `cbc:DocumentCurrencyCode` under `cbc:TaxAmount`), so
+  UBL-DT-01 is what reports those decimals, and that in CII they compare values (48.500 passes). Next by the
+  same measure: the VAT-category allowance and charge rules (BR-AE/E/G/IC/IG/IP/O/S/Z-03, -04, -06, -07,
+  about 36) and BR-CO-25 (BR-CO-20 to -24 are done, entry below), which together would bring EN 16931 to about 185 of 223.
+
 - Allowance and charge reason codes and line periods explained without a model (2026-12-02,
   br-co-allowance-reason-pages): BR-CL-19 (allowance reason, UNCL 5189), BR-CL-20 (charge reason, UNCL 7161)
   and BR-CO-20 (line period with no date) gained free rule pages in EN/DE/FR/NL
@@ -43,6 +55,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   both editions) names both readings of the net. Linked from the German checker and the Rabatt page, error-code page,
   sitemap, llms.txt/llms-answers.txt. INV-081 is explained in EN/DE/FR/NL in the paid catalogue (`pro/explain-catalog*.mjs`) and on both
   editions' error-code pages. Not done: the gross price (BT-148) with its own base quantity is not measured; the Python CLI is silent on it.
+- Lieferadresse in der E-Rechnung and XR-017/XR-018 (2026-12-05, e-rechnung-lieferadresse): a German
+  front-door page in the free edition, `e-rechnung-lieferadresse.html`, for a deliver-to address (BG-13,
+  BG-15) such as a building site. `lieferadresse-bench.mjs` writes the creator's example invoice twelve
+  ways in UBL and CII: four correct forms pass; the official rules refuse no post code, no city, post code
+  and city in one field (BR-DE-11, BR-DE-10), no country (BR-57), "Deutschland" for DE (BR-CL-14) and a
+  GLN with scheme "GLN" (BR-CL-26); the address only in a note, and the site as the buyer's address, pass
+  everything. The checker's own rules flagged none of the six: the UBL and CII readers did not read BG-15.
+  Both editions now read it (`delivery_address`: city, post code, country) and the XRechnung profile adds
+  `XR-017` (city or post code missing) and `XR-018` (country missing or not two capital letters), with
+  explanations in en/de/fr/nl in the paid catalog. Tests: `e-rechnung-lieferadresse.test.mjs` (page rows
+  bound to the bench), `profile.test.mjs` in both editions. Not done: BR-CL-26 (delivery location id
+  scheme) as a built-in rule; BR-57/BR-CL-14 for profiles other than XRechnung (the rule ids live in the
+  XRechnung profile to avoid clashing with open PRs' INV numbers); a fix that splits "21335 Lüneburg".
 - VAT category codes outside EN 16931 and INV-079 (2026-12-05, vat-category-code-list): closes the "code AA
   caught only by the official rules" gap the mixed-rates entry below left. `tax.mjs` `inspectVatCategoryCodes`
   (same file in both editions, wired into both `checks.mjs`) reports an error on a line, VAT breakdown row or

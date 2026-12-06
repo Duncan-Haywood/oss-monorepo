@@ -4,6 +4,7 @@
 import { asc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import {
+  caEstimateSettings,
   estimateSettings,
   expense,
   expenseReceipt,
@@ -51,6 +52,7 @@ export const TABLE_KEYS = [
   "filedInventory",
   "startupCosts",
   "estimateSettings",
+  "caEstimateSettings",
 ] as const;
 
 type TableKey = (typeof TABLE_KEYS)[number];
@@ -145,6 +147,11 @@ export async function exportShop(ctx: AppContext, orgId: string): Promise<ShopEx
       .select()
       .from(estimateSettings)
       .where(eq(estimateSettings.orgId, orgId))
+      .all(),
+    caEstimateSettings: await db
+      .select()
+      .from(caEstimateSettings)
+      .where(eq(caEstimateSettings.orgId, orgId))
       .all(),
   };
   const records = {} as ShopExport["records"];

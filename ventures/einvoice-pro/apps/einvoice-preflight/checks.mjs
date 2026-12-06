@@ -13,7 +13,7 @@ import { inspectPaymentMeans } from "./means.mjs";
 import { inspectInvoicePeriod, inspectSupplyDates, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
-import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption, inspectVatCategoryCodes } from "./tax.mjs";
+import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectOutOfScopeMix, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption, inspectVatCategoryCodes } from "./tax.mjs";
 import { inspectBaseQuantity, inspectUnitCodes } from "./units.mjs";
 import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
 import { inspectAttachments } from "./attachments.mjs";
@@ -195,6 +195,9 @@ export function checkInvoice(invoice) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectReverseChargeParties(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectOutOfScopeMix(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectReverseChargeCategory(invoice)) {
@@ -403,6 +406,21 @@ export function checkInvoice(invoice) {
         }
       }
     }
+  }
+
+  // INV-082: an amount still due with neither a due date (BT-9) nor payment terms (BT-20).
+  // EN 16931-1 states this as BR-CO-25, and validation 1.3.8 checked it, but the current CEN
+  // artefacts (plain/en16931-*.json) and XRechnung no longer do, so such a file passes every
+  // official check (zahlungsbedingungen-bench.mjs, 2026-12-05). Parsed files only; a warning,
+  // since German VAT law does not ask for a due date. Credit notes are left out.
+  const CREDIT_CODES = new Set(["81", "83", "261", "262", "296", "308", "381", "396", "420", "458", "532"]);
+  const termsText = invoice.payment && typeof invoice.payment === "object" ? String(invoice.payment.terms_note || "").trim() : "";
+  const hasDueDate = typeof invoice.due_date === "string" && invoice.due_date.trim() !== "";
+  if (typeof invoice.source_format === "string" && typeof due === "number" && due > 0
+    && !hasDueDate && !termsText && invoice.document_type !== "credit_note" && !CREDIT_CODES.has(String(invoice.document_code || "").trim())) {
+    fail("INV-082", "An amount is due, but the invoice gives neither a payment due date (BT-9) nor payment terms (BT-20).",
+      "Add the due date, or payment terms such as \"Zahlbar innerhalb von 30 Tagen ohne Abzug\" (EN 16931 BR-CO-25; the current official rules no longer check it).",
+      "/due_date", "warning");
   }
 
   return errors;

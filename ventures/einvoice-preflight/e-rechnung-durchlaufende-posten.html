@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durchlaufende Posten in der E-Rechnung: so besteht die XRechnung</title>
+<meta name="description" content="Gerichtskosten, Gebühren, Auslagen im Namen des Kunden: wie durchlaufende Posten in XRechnung und ZUGFeRD kommen. 10 Varianten gemessen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-durchlaufende-posten.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Durchlaufende Posten in der E-Rechnung: so besteht die XRechnung">
+<meta property="og:description" content="Gerichtskosten, Gebühren, Auslagen im Namen des Kunden: wie durchlaufende Posten in XRechnung und ZUGFeRD kommen. 10 Varianten gemessen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-durchlaufende-posten.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie schreibe ich einen durchlaufenden Posten in eine XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Als eigene Position mit der Kategorie E (steuerbefreit) und 0 Prozent, dazu ein Hinweis als Text, etwa „Durchlaufender Posten (§ 10 Abs. 1 UStG)“, und auf Wunsch der Code VATEX-EU-79-C. In unserer Messung bestand diese Datei die EN-16931- und die XRechnung-Regeln, ebenso ein Zuschlag auf Belegebene mit denselben Angaben. EN 16931 hat keine eigene Kategorie für durchlaufende Posten; E mit Hinweis ist der Weg, den die Regeln neben steuerpflichtigen Positionen zulassen."}}, {"@type": "Question", "name": "Warum wird die Kategorie O (nicht steuerbar) abgewiesen?", "acceptedAnswer": {"@type": "Answer", "text": "Die Kategorie O darf in EN 16931 nur allein stehen: Eine Rechnung mit einer O-Zeile in der Steueraufschlüsselung darf keine anderen Kategorien enthalten (BR-O-11, BR-O-12) und keine USt-IdNr. von Verkäufer oder Käufer (BR-O-02). Neben dem steuerpflichtigen Honorar wurde die O-Position deshalb mit vier Regelverstößen abgewiesen. Auf einer eigenen Rechnung nur für den Posten, ohne USt-IdNrn., bestand O."}}, {"@type": "Question", "name": "Was bedeutet VATEX-EU-79-C?", "acceptedAnswer": {"@type": "Answer", "text": "Ein Code der VATEX-Liste für den Befreiungsgrund (BT-121). Er verweist auf Artikel 79 Buchstabe c der Mehrwertsteuer-Systemrichtlinie 2006/112/EG: Beträge, die der Unternehmer vom Kunden als Erstattung der in dessen Namen und für dessen Rechnung verauslagten Beträge erhält, gehören nicht zur Steuerbemessungsgrundlage. Das ist das europäische Gegenstück zum durchlaufenden Posten. Der Code ist freiwillig: Der Text allein bestand alle Regeln."}}, {"@type": "Question", "name": "Darf ich den durchlaufenden Posten einfach mit 19 Prozent abrechnen?", "acceptedAnswer": {"@type": "Answer", "text": "Die Datei besteht dann jede Prüfung, denn keine Regel weiß, dass der Betrag kein Entgelt ist. Weisen Sie aber Umsatzsteuer aus, schulden Sie den ausgewiesenen Betrag (§ 14c Abs. 1 UStG), im Beispiel 83,22 Euro auf 438 Euro Gerichtskosten. Ob ein Betrag wirklich ein durchlaufender Posten ist, klären Sie mit Ihrer Steuerberatung."}}, {"@type": "Question", "name": "Kann ich den Betrag nur im Bemerkungsfeld nennen und zum Zahlbetrag addieren?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Der Zahlbetrag (BT-115) muss sich aus den Summen der Rechnung ergeben (BR-CO-16); ein Betrag, der nur im Text steht, lässt die Datei scheitern. In unserer Messung wurde sie von den offiziellen Regeln und von diesem Werkzeug abgewiesen."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-steuerfrei.html">Steuerfreie Umsätze</a> · <a href="e-rechnung-steuerberater.html">E-Rechnung für Steuerberater</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a></p>
+<header>
+<h1>Durchlaufende Posten in der E-Rechnung: Gerichtskosten, Gebühren und Auslagen richtig in die XRechnung</h1>
+<p class="lede">Kanzleien zahlen Gerichtskosten im Namen ihrer Mandanten, Autohäuser die Zulassungsgebühr im Namen des Käufers, Planungsbüros Gebühren an Ämter. Solche Beträge gehören nicht zum Entgelt (§ 10 Abs. 1 UStG) und tragen keine Umsatzsteuer. EN 16931, die Norm hinter XRechnung und ZUGFeRD, kennt dafür aber keine eigene Steuerkategorie. Wir haben zehn Arten, den Posten neben das steuerpflichtige Honorar zu schreiben, gegen die offiziellen Regeln laufen lassen: vier werden abgewiesen, zwei bestehen mit der falschen Steuer.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung mit durchlaufenden Posten prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Was ein durchlaufender Posten ist</h2>
+<p>Nach § 10 Abs. 1 UStG gehören Beträge, die der Unternehmer im Namen und für Rechnung eines anderen vereinnahmt und verausgabt, nicht zum Entgelt; die Einzelheiten stehen in Abschnitt 10.4 UStAE. Die EU-Richtlinie sagt dasselbe in Artikel 79 Buchstabe c: Erstattungen von Ausgaben, die im Namen und für Rechnung des Kunden getätigt wurden, gehören nicht zur Bemessungsgrundlage. Typisch sind Gerichtskosten, die eine Kanzlei für den Mandanten vorschießt, oder Gebühren, die eine Behörde vom Kunden schuldet und die der Unternehmer nur weiterreicht.</p>
+<p>Nicht jede Auslage ist ein durchlaufender Posten. Reisekosten, Porto oder eine Auslagenpauschale, die Sie für die eigene Leistung aufwenden, gehören zum Entgelt und tragen den Steuersatz der Leistung. Ob ein Betrag im Namen des Kunden gezahlt wurde, steht in keiner XML-Datei; das klären Sie mit Ihrer Steuerberatung.</p>
+<p class="fine">Quellen: § 10 Abs. 1 UStG und Abschnitt 10.4 UStAE; Artikel 79 Buchstabe c der Richtlinie 2006/112/EG; die VATEX-Codeliste in der Fassung der offiziellen EN-16931-Regeln, die dieser Prüfer mitliefert (Regel BR-CL-22). Ohne Gewähr; maßgeblich sind die aktuellen Fassungen.</p>
+</section>
+<section>
+<h2>So steht der Posten in der XRechnung</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Angabe</th><th scope="col">Feld</th><th scope="col">was hineingehört</th></tr></thead>
+<tbody>
+<tr><td>Position</td><td>BG-25</td><td>eine eigene Position, etwa „Gerichtskostenvorschuss LG Köln, Az. …“, getrennt vom Honorar; ein Zuschlag auf Belegebene (BG-21) mit denselben Angaben besteht ebenfalls</td></tr>
+<tr><td>Steuerkategorie</td><td>BT-151, BT-118</td><td><code>E</code> mit 0 %; nicht <code>O</code> neben steuerpflichtigen Positionen (<a href="rules/de/br-o-11.html">BR-O-11</a>) und nicht <code>S</code> mit 0 % (<a href="rules/de/br-s-05.html">BR-S-05</a>)</td></tr>
+<tr><td>Hinweis</td><td>BT-120 (Text), BT-121 (Code)</td><td>Text wie „Durchlaufender Posten (§ 10 Abs. 1 UStG)“ und, wenn Sie wollen, <code>VATEX-EU-79-C</code>; einer von beiden ist Pflicht (<a href="rules/de/br-e-10.html">BR-E-10</a>)</td></tr>
+<tr><td>Summen</td><td>BT-109, BT-112, BT-115</td><td>der Posten zählt zur Nettosumme und zum Zahlbetrag; die Umsatzsteuer kommt nur aus der Honorarzeile</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section>
+<h2>Gemessen: zehn Varianten einer Kanzleirechnung</h2>
+<p>Ausgangspunkt ist eine Rechnung, die der Ersteller dieses Werkzeugs als XRechnung in UBL schreibt: eine Kanzlei aus Köln an ein Bauunternehmen, 1.200 Euro Honorar mit 19 % und 438 Euro Gerichtskostenvorschuss als durchlaufender Posten, zusammen 1.638 Euro netto, 228 Euro Umsatzsteuer und 1.866 Euro Zahlbetrag. Kanzlei, Verfahren und Beträge sind erfunden. In jeder Variante steht der Posten auf eine andere Art in der Datei. Verweigert der Ersteller einen Entwurf, wurde die Datei aus einer, die er schreibt, durch eine gezielte Änderung im XML gemacht: Sie steht für eine Datei aus anderer Software. Geprüft wurde zweimal: mit den offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und mit den zusätzlichen Prüfungen dieses Werkzeugs.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">Ersteller</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>eigene Position, E 0 %, Hinweis als Text und Code VATEX-EU-79-C</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>eigene Position, E 0 %, Hinweis nur als Text</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>eigene Position, E 0 %, ganz ohne Hinweis</td><td>verweigert (Hinweis fehlt)</td><td>abgewiesen: <a href="rules/de/br-e-10.html">BR-E-10</a></td><td>Fehler INV-035 (Befreiungsgrund fehlt)</td></tr>
+<tr><td>Zuschlag auf Belegebene (BG-21), E 0 %, mit Hinweis und Code</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>eigene Position, nicht steuerbar (O), neben der 19-%-Position</td><td>verweigert (O neben anderen Kategorien)</td><td>abgewiesen: <a href="rules/de/br-o-02.html">BR-O-02</a>, <a href="rules/de/br-o-05.html">BR-O-05</a>, <a href="rules/de/br-o-11.html">BR-O-11</a>, <a href="rules/de/br-o-12.html">BR-O-12</a></td><td>Fehler INV-084 (O neben anderen Kategorien)</td></tr>
+<tr><td>eigene Rechnung nur für den Posten, O, ohne USt-IdNrn.</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>eigene Position, Nullsatz (Z)</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>eigene Position, Normalsatz (S) mit 0 %</td><td>verweigert (Normalsatz mit 0 %)</td><td>abgewiesen: <a href="rules/de/br-s-05.html">BR-S-05</a></td><td>Fehler INV-035 (Befreiungsgrund fehlt)</td></tr>
+<tr><td>eigene Position mit 19 % (S) abgerechnet</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Betrag nur im Bemerkungsfeld, zum Zahlbetrag addiert</td><td>erstellt, Zahlbetrag danach geändert</td><td>abgewiesen: <a href="rules/de/br-co-16.html">BR-CO-16</a></td><td>Fehler INV-029 (Zahlbetrag passt nicht zu den Summen)</td></tr>
+
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 5. Dezember 2026 mit <code>durchlaufende-posten-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie umsatzsteuerlich richtig ist.</p>
+<p><strong>Was abgewiesen wird:</strong> die Kategorie O neben dem Honorar (<a href="rules/de/br-o-11.html">BR-O-11</a>, <a href="rules/de/br-o-12.html">BR-O-12</a>, dazu <a href="rules/de/br-o-02.html">BR-O-02</a> wegen der USt-IdNrn.), eine E-Position ohne jeden Hinweis (<a href="rules/de/br-e-10.html">BR-E-10</a>), der Normalsatz mit 0 % (<a href="rules/de/br-s-05.html">BR-S-05</a>) und ein Betrag, der nur im Bemerkungsfeld steht, aber zum Zahlbetrag addiert wurde (<a href="rules/de/br-co-16.html">BR-CO-16</a>).</p>
+<p><strong>Was durchrutscht:</strong> der Posten mit 19 % Umsatzsteuer und der Posten als Nullsatz (Z). Beide Dateien bestehen jede Regel. Mit 19 % schulden Sie die ausgewiesenen 83,22 Euro (§ 14c Abs. 1 UStG); der Nullsatz behauptet eine steuerpflichtige Leistung mit Satz 0, die es hier nicht gibt.</p>
+<p><strong>Was die Messung am Werkzeug geändert hat:</strong> Die O-Position neben dem Honorar meldeten die eigenen Prüfungen bis dahin nicht; seit 5. Dezember 2026 tun sie es (INV-084). Und die eigene Rechnung nur für den Posten, die der Ersteller in der Kategorie O schrieb, scheiterte an der XRechnung-Regel <a href="rules/de/br-de-14.html">BR-DE-14</a>, weil die Zeile der Steueraufschlüsselung keinen Steuersatz trug; jetzt schreibt er dort 0 und die Datei besteht.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Eigene Position, Kategorie E, Hinweis als Text:</strong> „Durchlaufender Posten (§ 10 Abs. 1 UStG)“, auf Wunsch mit <code>VATEX-EU-79-C</code>.</li>
+<li><strong>Nicht O auf der gemischten Rechnung:</strong> Die Kategorie O lässt keine anderen Kategorien und keine USt-IdNr. neben sich zu. Wer O will, stellt den Posten auf eine eigene Aufstellung ohne USt-IdNrn.</li>
+<li><strong>Nicht nur im Text:</strong> Jeder Betrag, den der Kunde zahlen soll, muss als Position oder Zuschlag in den Summen stehen.</li>
+<li><strong>Belege mitschicken:</strong> Die Kostenrechnung des Gerichts oder den Gebührenbescheid können Sie als Anlage in die Datei legen, siehe <a href="e-rechnung-anhang.html">Anhänge in der E-Rechnung</a>.</li>
+<li><strong>Andere Fälle:</strong> Für ganz oder teilweise steuerfreie Leistungen siehe <a href="e-rechnung-steuerfrei.html">E-Rechnung bei steuerfreien Umsätzen</a>, für zwei Steuersätze auf einer Rechnung <a href="e-rechnung-mehrere-steuersaetze.html">E-Rechnung mit 7 % und 19 %</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Für Kanzleien, Autohäuser, Planungsbüros und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Rechnungen vieler Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wie schreibe ich einen durchlaufenden Posten in eine XRechnung?</h3>
+<p>Als eigene Position mit der Kategorie E (steuerbefreit) und 0 Prozent, dazu ein Hinweis als Text, etwa „Durchlaufender Posten (§ 10 Abs. 1 UStG)“, und auf Wunsch der Code VATEX-EU-79-C. In unserer Messung bestand diese Datei die EN-16931- und die XRechnung-Regeln, ebenso ein Zuschlag auf Belegebene mit denselben Angaben. EN 16931 hat keine eigene Kategorie für durchlaufende Posten; E mit Hinweis ist der Weg, den die Regeln neben steuerpflichtigen Positionen zulassen.</p>
+<h3>Warum wird die Kategorie O (nicht steuerbar) abgewiesen?</h3>
+<p>Die Kategorie O darf in EN 16931 nur allein stehen: Eine Rechnung mit einer O-Zeile in der Steueraufschlüsselung darf keine anderen Kategorien enthalten (BR-O-11, BR-O-12) und keine USt-IdNr. von Verkäufer oder Käufer (BR-O-02). Neben dem steuerpflichtigen Honorar wurde die O-Position deshalb mit vier Regelverstößen abgewiesen. Auf einer eigenen Rechnung nur für den Posten, ohne USt-IdNrn., bestand O.</p>
+<h3>Was bedeutet VATEX-EU-79-C?</h3>
+<p>Ein Code der VATEX-Liste für den Befreiungsgrund (BT-121). Er verweist auf Artikel 79 Buchstabe c der Mehrwertsteuer-Systemrichtlinie 2006/112/EG: Beträge, die der Unternehmer vom Kunden als Erstattung der in dessen Namen und für dessen Rechnung verauslagten Beträge erhält, gehören nicht zur Steuerbemessungsgrundlage. Das ist das europäische Gegenstück zum durchlaufenden Posten. Der Code ist freiwillig: Der Text allein bestand alle Regeln.</p>
+<h3>Darf ich den durchlaufenden Posten einfach mit 19 Prozent abrechnen?</h3>
+<p>Die Datei besteht dann jede Prüfung, denn keine Regel weiß, dass der Betrag kein Entgelt ist. Weisen Sie aber Umsatzsteuer aus, schulden Sie den ausgewiesenen Betrag (§ 14c Abs. 1 UStG), im Beispiel 83,22 Euro auf 438 Euro Gerichtskosten. Ob ein Betrag wirklich ein durchlaufender Posten ist, klären Sie mit Ihrer Steuerberatung.</p>
+<h3>Kann ich den Betrag nur im Bemerkungsfeld nennen und zum Zahlbetrag addieren?</h3>
+<p>Nein. Der Zahlbetrag (BT-115) muss sich aus den Summen der Rechnung ergeben (BR-CO-16); ein Betrag, der nur im Text steht, lässt die Datei scheitern. In unserer Messung wurde sie von den offiziellen Regeln und von diesem Werkzeug abgewiesen.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
