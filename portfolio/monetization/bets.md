@@ -235,7 +235,8 @@ marked "(built: <where>)", which the run that finds a topic shipped adds.
 - **Size:** [128,187 residential remodeler establishments (2022)](https://eyeonhousing.org/2025/07/residential-remodelers-outnumber-single-family-builders-in-the-u-s/).
 - **Wedge:** a roofing/siding or framing material list from a PDF plan set.
   Crowded and well funded; becomes the estimating module of #1.
-- **Growth path:** waste factors, supplier price lists, siding lists,
+- **Growth path:** waste factors, supplier price lists (built: `pricelist.mjs`,
+  `yards.mjs`, the page's price-list import and yard comparison, 2026-11-28 to 12-01), siding lists,
   hand-off to estimating in #1.
 
 ### 7. Grant Autopilot
