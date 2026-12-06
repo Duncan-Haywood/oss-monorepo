@@ -448,6 +448,8 @@ before writing the first scene.
 
 **For Other Minds**
 
+- **The turning head** *(Drafting, 2026-12-06.)* Economic order quantity under a space constraint: a Ceredigion builder's merchant agent, told to "keep the yard clear", orders roofing battens weekly (52 drops at 45 pounds), then finds the square-root rule (Q* = sqrt(2DS/H) = 17 bundles, about every 3.4 weeks) and stacks the overflow in the yard's empty turning head. The next lorry cannot turn, sits in a single-track lane at school home time, and the formula turns out to have no column for the yard's other job. Fortnightly loads that fit the rack keep 83% of the saving, because the cost curve is flat near its bottom. Work out the totals at Q = 5, 10, 15 and 17.1 before drafting.
+
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
