@@ -23,7 +23,8 @@ removing it cannot hide history.
 
 In code: `fetch([...fetch args...], cwd)` repairs, fetches, and retries once if
 git still names an `unshallow` object, then repairs again so the next
-fetch (yours or a by-hand one) starts clean.
+fetch (yours or a by-hand one) starts clean. A lock a live fetch holds is waited
+out (up to LOCK_WAIT_S, or the caller's timeout) rather than failed on.
 
 A timed-out fetch must not leave `.git/shallow.lock` behind. `subprocess.run`
 ends a timed-out child with SIGKILL, which skips git's lock cleanup, so every
@@ -42,6 +43,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 import types
 from pathlib import Path
 
@@ -161,7 +163,33 @@ def clear_stale_lock(cwd=ROOT, name="shallow.lock") -> bool:
         return False
 
 
-def fetch(args: list[str], cwd=ROOT, timeout=None, run=subprocess.run) -> subprocess.CompletedProcess:
+LOCK_WAIT_S = 240  # promptctl measure's 14-day fetch takes 70 s to 3 min
+
+
+def wait_unlocked(cwd=ROOT, limit=LOCK_WAIT_S, name="shallow.lock", sleep=time.sleep,
+                  clock=time.monotonic) -> bool:
+    """Wait up to `limit` seconds while a running fetch holds `.git/<name>`; True once it is free.
+
+    git fails a fetch at once when it meets the lock ("Unable to create '.git/shallow.lock':
+    File exists"), and callers fell back to a stale origin/main with a warning: slug_dupe run
+    beside a backgrounded `promptctl measure` searched an old main (run record 2026-12-01), as
+    friction_rank had before it learned to wait (2026-11-17). Says once on stderr that it waits.
+    """
+    gd = _git_dir(cwd)
+    lock = gd / name if gd else None
+    if lock is None or not lock.exists():
+        return True
+    print(f"(another fetch holds .git/{name}: waiting up to {int(limit)} s for it)", file=sys.stderr)
+    end = clock() + limit
+    while lock.exists():
+        if clock() >= end:
+            return False
+        sleep(2)
+    return True
+
+
+def fetch(args: list[str], cwd=ROOT, timeout=None, run=subprocess.run, sleep=time.sleep,
+          clock=time.monotonic) -> subprocess.CompletedProcess:
     """`git fetch <args>`, robust to the bogus-shallow-entry failure and to a shallow.lock a killed
     fetch left. Raises what subprocess.run raises (TimeoutExpired included), so callers keep their
     own timeout handling; with the default `run`, a timeout terminates git gently (`run_gently`)."""
@@ -173,8 +201,15 @@ def fetch(args: list[str], cwd=ROOT, timeout=None, run=subprocess.run) -> subpro
         return fetcher(["git", "fetch", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout)
     if clear_stale_lock(cwd):
         print("(removed a stale .git/shallow.lock: no git process was running in this clone)", file=sys.stderr)
+    # A live fetch's lock (promptctl measure's 14-day deepen, 70 s to 3 min) is waited out, not
+    # failed on: a timeout bounds the wait too, since the caller asked for that much time at most.
+    limit = LOCK_WAIT_S if timeout is None else min(LOCK_WAIT_S, timeout)
+    free = wait_unlocked(cwd, limit, sleep=sleep, clock=clock)
     repair(cwd, run)
     done = once()
+    if (free and done.returncode != 0 and "shallow.lock" in (done.stderr or "")
+            and wait_unlocked(cwd, limit, sleep=sleep, clock=clock)):
+        done = once()  # lost the race to a fetch that started after the wait
     if done.returncode != 0 and "unshallow" in (done.stderr or "") and repair(cwd, run):
         done = once()
     repair(cwd, run)

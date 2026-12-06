@@ -5,7 +5,7 @@ DNG specification's model (`src/shootflow/dng_colour.py`, README "Colour for the
 photo was taken in"). The earlier method, one matrix nearest D65 and white balance in camera
 space (dcraw, LibRaw), stays as `--colour dcraw`.
 
-## 1. Synthetic scenes with a known answer (`tests/test_dng_colour.py`, 15 tests)
+## 1. Synthetic scenes with a known answer (`tests/test_dng_colour.py`, 14 tests)
 
 The test writes DNGs from a camera whose true response under Standard Illuminant A differs
 from its response under D65 (two different 3x3 matrices), photographing six patches lit by

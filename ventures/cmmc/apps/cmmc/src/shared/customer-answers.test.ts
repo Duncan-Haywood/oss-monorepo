@@ -185,6 +185,33 @@ describe("customerAnswers", () => {
     expect(a.incident?.state).toBe("attention");
   });
 
+  it("gives a to-do for each gap in the incident plan, not only when every part is missing", () => {
+    const plan = full().incidentPlan;
+    if (!plan) throw new Error("fixture has a plan");
+    // Each case misses exactly one thing; the others are in place.
+    for (const over of [
+      { dibnetReporter: " " },
+      { certificateHolder: "" },
+      { certificateExpires: "2026-06-01" },
+      { approvedOn: null },
+    ]) {
+      const a = byKey(full({ incidentPlan: { ...plan, ...over } }));
+      expect(a.incident?.state, JSON.stringify(over)).toBe("attention");
+      expect(a.incident?.fix, JSON.stringify(over)).toContain("Name who files the report");
+    }
+    expect(byKey(full()).incident?.fix).toBeUndefined();
+  });
+
+  it("falls back to the other level's affirmation when none is recorded at the workspace's level", () => {
+    const r = customerAnswers(full({ targetLevel: 2, affirmations: [aff({ level: 1 })] }));
+    const a = Object.fromEntries(r.answers.map((x) => [x.key, x]));
+    expect(r.level).toBe(1);
+    expect(a.status?.answer).toContain("Final Level 1 (Self)");
+    expect(a.status?.state).toBe("attention");
+    expect(a.status?.fix).toContain("set up for Level 2 but the latest affirmation is Level 1");
+    expect(a.affirmation?.answer).toContain("2026-03-05");
+  });
+
   it("counts a supplier with a gap as not ready", () => {
     const a = byKey(
       full({
