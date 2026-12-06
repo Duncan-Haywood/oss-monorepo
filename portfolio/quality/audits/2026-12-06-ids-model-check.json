@@ -1,0 +1,244 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/ids-model-check",
+  "stratum": "flagship",
+  "seed": "2026-12-06-e-0173",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a BIM / information manager who runs ISO 19650 deliveries: writes the EIR's IDS files, gates every model drop with an automated check (CI or a CDE hook), raises BCF issues to the authoring teams and hands COBie over at practical completion. First things checked: does an xs:pattern, a material and an empty attribute behave as IDS 1.0 says; does a failing specification actually fail the gate; is the BCF openable and the IFC GUID right; can the firm legally reuse the tool as the page says.",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Ran buildingSMART's own IDS 1.0 test corpus (fetched by ci-fetch.sh into a scratch copy of the subject, suite commit 870f9c4): `node eval/run-testcases.mjs eval/IDS/.../TestCases` -> total 334 / 334; strict 333/334, the one invalid-* file not flagged being the documented BUNNARY predefined-type case. Hand-built probe (tiny-house.ifc with Description 'External' on W-01 and '' on P-01, plus an 11-spec IDS) checked against W3C XSD 1.0 Part 2 Appendix F and the IDS 1.0 test-case rules: pattern 'W' fails all three walls (implicit anchoring), 'W-0\\d' and '[A-Z-[P]]-\\d{2}' (character-class subtraction) fail only P-01, '\\p{Lu}-\\d+' passes all; '\\bW-0\\d', '(?:W)-0\\d', 'W-.+?' are reported INVALID with an explanation, '^W-0\\d' fails with a warning that ^ is literal in XSD. Material value 'Lining' (an IfcMaterialLayer.Name), 'Timber external wall' (LayerSetName), 'wood' (Category) pass W-01/W-02 and fail the unmaterialled P-01; required Description fails W-02 (null) and P-01 (empty string) and passes W-01. newGlobalId for bytes 0f3c5e2a1b4d6f8091a2b3c4d5e6f708 gives 0FF5ug6qrlW96YiyJLvlS8, identical to buildingSMART's reference byte-grouped IfcGloballyUniqueId compression recomputed in Python; all-zero and all-FF give 0000000000000000000000 and 3$$$$$$$$$$$$$$$$$$$$$. Not 4: the CI runner and the --junit report call a failing optional specification a pass (ci-cli prints 'PASS th.ifc vs opt.ids: 0 of 1 specifications pass', exit 0; JUnit failures=\"0\"), while the engine and cli.mjs say FAIL, exit 1.",
+    "completeness": "Features exercised end to end: check (text, --json, exit codes), --bcf (4 topics, bcf.version 2.1, viewpoint selects the element by IfcGuid; BCF 2.1 XSD test passes with schemas fetched), --junit, ci-cli.mjs with --root, --cobie (Facility/Floor/Space/Component written, built-in QC lists blank required cells), --to-sheet/--from-sheet round trip of the probe IDS (identical verdict lines, md5 d42d02a2...), fill's GUID generator, error paths for empty/junk/missing/non-IDS input. All worked; gaps are the CI optional-severity mapping and ci-cli rejecting an absolute --models path.",
+    "verification": "`node --test` in the subject: 629 tests, 627 pass, 2 skipped (corpora absent). In a scratch copy with ci-fetch.sh run and ../ifc-quantity-takeoff linked: 629/629 pass, 0 skipped. Seeded mutants with platform/ci/quality_mutate.py: dropping IfcMaterialLayer.Name from material matching (ids.mjs:955) SURVIVED the local suite; dropping the empty-string-is-missing rule (ids.mjs:473) SURVIVED the local suite; removing XSD pattern anchoring (xsdregex.mjs:263) was CAUGHT. The two survivors were re-run by hand in the scratch copy with corpora: both are caught by the 334-pair test (material 28/29 'pass-any_layer_name_in_a_layer_set_will_pass_a_value_check'; 332/334 'fail-attributes_with_empty_strings_always_fail', 'fail-an_empty_string_is_considered_false_and_will_not_pass'). CI runs ci-fetch.sh (platform/ci/run_venture_tests.py:766), so the gate holds in CI, but two core IDS rules have no offline unit test: a developer running `node --test` without network sees green on both mutants.",
+    "craft": "Read ids.mjs (xsdRegex/jsRegex 337-344, isEmpty 473, material walk 945-960, optionality 1040-1080), xsdregex.mjs header, model-fill.mjs newGlobalId/stepString 30-65, ci.mjs severity 15-27 and JUnit 340-356, cobie.mjs column tables 34-57, bcf.mjs. Code is dependency-free, careful (XSD regex parser with portability notes, STEP string escaping per ISO 10303-21, BigInt GUID packing). Error handling on bad input is clean (exit 2 with a message). Defects: modules of 1,000-1,800 lines; README is 161,791 bytes of dated changelog and llms.txt 57,522 bytes with 5 lines over 2,000 characters; swapping MODEL and IDS gives 'error: no root element' (xml.mjs:115) rather than naming the mistake; the ci.mjs:21 comment states a wrong reading of IDS optionality that the code then implements.",
+    "claims": "Backed: '334 of 334' (re-run, above); 'nothing uploaded' (index.html fetches only samples/ and ./schema/, worker.mjs only ./schema/); no-warranty / not-professional-advice disclaimer present (index.html:156); served copy clean (`node platform/pages/served-copy.mjs ids-model-check`: no placeholder or retired origin; the live host gave a proxy 403). Not backed / contradicted: the LICENSE is 'All rights reserved ... LicenseRef-AllRightsReserved', but README.md:442 lists the tool as 'free, MIT' in the comparison table, VENTURE.yaml:7 says 'MIT, no dependencies, nothing uploaded', and index.html:121 tells visitors the suite cannot be mixed 'into MIT code'. A firm reading the page or README would believe it may copy and redistribute the code under MIT. That is a licence misstatement, so claims cannot be 3.",
+    "fitness": "Walked the information manager's gate: write/receive an IDS (sheet round trip works, invalid JS-style patterns are caught with a fix suggestion), check a model drop (text, JSON, BCF that opens selection by GUID), gate it in CI (JUnit / ci-cli), hand over COBie (workbook with QC). The job can be done. The one place a delivery gate would leak: with default settings an optional specification that fails every applicable element passes the CI job (exit 0), so a non-compliant model drop is accepted unless the team knows to set fail-on: warning.",
+    "domain": "Compared against the IDS 1.0 developer guide (Optionality table, ImplementersDocumentation/developer-guide.md:57-68) and the test corpus, W3C XSD 1.0 Part 2 Appendix F, BCF 2.1 schema, COBie 2.4 (NBIMS-US V3 4.2) sheet columns, and buildingSMART's IfcGloballyUniqueId encoding. Engine semantics match; COBie Facility/Floor/Space/Component/System/Zone/Attribute column lists match COBie 2.4 in order (cobie.mjs:34-41). Departure: ci.mjs:21-26 treats a failing optional specification as 'advice' and downgrades it to a warning. In IDS 1.0 'optional' (minOccurs 0) only relaxes the need for an applicable element to exist (corpus: 'pass-optional_specifications_may_still_pass_if_nothing_is_applicable'); applicable elements must still meet the requirements, and the engine itself reports such a spec FAIL. It is documented (README.md:1713, 'fail-on: warning') but the stated rationale is wrong."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "buildingSMART IDS 1.0 test corpus, all nine facet folders",
+      "method": "buildingSMART/IDS TestCases at 870f9c4 (expected result is in each file name; the author did not write them)",
+      "command": "cd <scratch>/sub && sh ci-fetch.sh && node eval/run-testcases.mjs eval/IDS/Documentation/ImplementersDocumentation/TestCases",
+      "expected": "334 / 334",
+      "observed": "total 334 / 334; strict 333 / 334; invalid-* not flagged: 1; valid IDS flagged invalid: 0",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "xs:pattern semantics on wall Names W-01, W-02, P-01: 'W', 'W-0\\d', '[A-Z-[P]]-\\d{2}', '\\p{Lu}-\\d+', '.-0.'",
+      "method": "W3C XML Schema 1.0 Part 2, Appendix F (implicit anchoring, \\d, character-class subtraction, \\p{Lu})",
+      "command": "node cli.mjs <scratch>/w/probe.ifc <scratch>/w/probe.ids --json",
+      "expected": "'W' fails all 3; 'W-0\\d' fails P-01 only; subtraction fails P-01 only; \\p{Lu} and '.-0.' pass all",
+      "observed": "pat-anchored-W failed W-01,W-02,P-01; pat-digit failed P-01; pat-subtract failed P-01; pat-unicode-Lu pass; pat-dot-anchored pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Non-XSD patterns: '\\bW-0\\d', '(?:W)-0\\d', 'W-.+?' and '^W-0\\d'",
+      "method": "W3C XSD 1.0 Part 2 Appendix F grammar: no \\b, no (?, no lazy quantifiers; ^ is an ordinary character",
+      "command": "node cli.mjs <scratch>/w/probe.ifc <scratch>/w/bad.ids",
+      "expected": "first three not valid XSD; '^W-0\\d' valid but matches only names starting with a literal ^",
+      "observed": "[INVALID] js-wordboundary, [INVALID] js-noncapture, [INVALID] js-lazy, each with the reason; [FAIL] caret-literal with an IDS warning that ^ is ordinary in XSD",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Material facet matches layer Name, LayerSetName and material Category",
+      "method": "IDS 1.0 test case material/pass-any_layer_name_in_a_layer_set_will_pass_a_value_check and material facet rules",
+      "command": "node cli.mjs <scratch>/w/probe.ifc <scratch>/w/probe.ids --json",
+      "expected": "'Lining', 'Timber external wall', 'wood' each pass W-01 and W-02, fail P-01 (no material)",
+      "observed": "mat-layer-name-Lining, mat-set-name, mat-category-wood: each failed P-01 only",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Required attribute Description: 'External', null, and empty string ''",
+      "method": "IDS 1.0 test case attribute/fail-attributes_with_empty_strings_always_fail",
+      "command": "node cli.mjs <scratch>/w/probe.ifc <scratch>/w/probe.ids --json",
+      "expected": "W-01 passes; W-02 (null) and P-01 ('') fail",
+      "observed": "attr-desc-required failed W-02, P-01",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "IfcGloballyUniqueId compression of 16 bytes 0f3c5e2a1b4d6f8091a2b3c4d5e6f708, all-zero, all-FF",
+      "method": "buildingSMART reference IfcGloballyUniqueId algorithm (first byte -> 2 chars, then five 3-byte groups -> 4 chars, alphabet 0-9A-Za-z_$), recomputed in an independent Python script",
+      "command": "node -e 'import(\"./model-fill.mjs\").then(m=>console.log(m.newGlobalId(()=>Uint8Array.from(Buffer.from(\"0f3c5e2a1b4d6f8091a2b3c4d5e6f708\",\"hex\")))))'",
+      "expected": "0FF5ug6qrlW96YiyJLvlS8 (Python reference); 0000000000000000000000; 3$$$$$$$$$$$$$$$$$$$$$",
+      "observed": "0FF5ug6qrlW96YiyJLvlS8; 0000000000000000000000; 3$$$$$$$$$$$$$$$$$$$$$",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "COBie sheet column lists and order (Facility, Floor, Space, Zone, Type, Component, System, Attribute)",
+      "method": "COBie 2.4 (NBIMS-US V3 section 4.2) worksheet columns",
+      "command": "node cli.mjs --cobie samples/tiny-house.ifc -o <scratch>/w/c.xlsx --created-on 2026-12-06T00:00:00, header rows read with python zipfile",
+      "expected": "e.g. Component: Name, CreatedBy, CreatedOn, TypeName, Space, Description, ExtSystem, ExtObject, ExtIdentifier, SerialNumber, InstallationDate, WarrantyStartDate, TagNumber, BarCode, AssetIdentifier; Floor ends Elevation, Height; Facility ends Phase",
+      "observed": "identical column lists in that order; Facility LinearUnits 'millimeters' for a MILLI METRE project; door and window as Components, walls not",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "A failing optional specification (Spaces have a name and a long name; 1 of 1 space has no LongName) in each output",
+      "method": "IDS 1.0 developer guide Optionality table + corpus ids/pass-optional_specifications_may_still_pass_if_nothing_is_applicable: optional relaxes existence only; the engine itself reports FAIL",
+      "command": "node cli.mjs samples/tiny-house.ifc <scratch>/w/opt.ids --junit <scratch>/w/j2.xml; node ci-cli.mjs --root <scratch>/w --models th.ifc --ids opt.ids",
+      "expected": "FAIL in every output; non-zero exit for a gate",
+      "observed": "cli.mjs: 'FAIL: 0 of 1 specifications pass', exit 1; same run's JUnit failures=\"0\" (system-out only); ci-cli: 'PASS  th.ifc vs opt.ids: 0 of 1 specifications pass ... 1 optional warning(s)', exit 0",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "BCF 2.1 export of the starter IDS on the tiny house",
+      "method": "BCF 2.1 file layout (bcf.version, project.bcfp, <guid>/markup.bcf + viewpoint.bcfv) and the subject's own XSD test with buildingSMART's BCF schemas fetched",
+      "command": "node cli.mjs samples/tiny-house.ifc samples/coordination-basics.ids.xml --bcf <scratch>/w/o.bcfzip; unzip; node --test (with eval/bcf-xsd present)",
+      "expected": "one topic per failing element, VersionId 2.1, selection by IfcGuid",
+      "observed": "4 topics (P-01, W-02, 001, Kitchen unit), VersionId=\"2.1\", Component IfcGuid=\"2F4Ue2JmrBXRpQhAQ0pL2v\" for the proxy; no camera in the viewpoint (allowed, but viewers cannot fly to it); schema test passes",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "IDS -> CSV sheet -> IDS round trip keeps every verdict",
+      "method": "compare verdict lines of the original and round-tripped IDS on the probe model",
+      "command": "node cli.mjs --to-sheet probe.ids -o p.csv; node cli.mjs --from-sheet p.csv -o p2.ids; node cli.mjs probe.ifc {probe,p2}.ids | grep '^\\[' | md5sum",
+      "expected": "identical",
+      "observed": "d42d02a2f614dab4e3e61b9de784af9c for both (character-class subtraction and \\p{Lu} survive)",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "CLI edge input: empty file, junk text, missing file, non-IDS XML, IFC given as IDS, arguments swapped, bad --max-failures, unknown flag",
+      "method": "expected CLI behaviour: non-zero exit with a message naming the problem",
+      "command": "node cli.mjs <case> ...",
+      "expected": "exit 2 with a specific message for each",
+      "observed": "empty/junk: 'not a STEP file: no DATA section' exit 2; missing: ENOENT exit 2; <foo/>: 'not an IDS file: root element is <foo>' exit 2; swapped args or IFC as IDS: 'error: no root element' exit 2 (does not say the order is wrong); --max-failures abc / -3 and --bogus silently ignored",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "Licence stated on README, VENTURE.yaml and page vs LICENSE",
+      "method": "LICENSE file in the subject",
+      "command": "head -3 LICENSE; sed -n 442p README.md; sed -n 7p VENTURE.yaml; grep -o '.\\{40\\}MIT code' index.html",
+      "expected": "one consistent licence",
+      "observed": "LICENSE: 'All rights reserved ... LicenseRef-AllRightsReserved'; README.md:442 '| **IDS Model Check** | free, MIT |'; VENTURE.yaml:7 'MIT, no dependencies, nothing uploaded'; index.html:121 'does not allow mixing it into MIT code'",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "'nothing uploaded' and the disclaimer",
+      "method": "every fetch() in index.html and worker.mjs",
+      "command": "grep -n -o '.\\{0,60\\}fetch([^)]*)' index.html worker.mjs; grep -n 'No warranty' index.html",
+      "expected": "only same-origin static files; disclaimer present",
+      "observed": "fetches only samples/*.ifc|ids and ./schema/*.json; 'No warranty ... not ... professional advice' at index.html:156",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Served llms.txt, sitemap, robots, canonicals",
+      "method": "deploy rewrite as served",
+      "command": "node platform/pages/served-copy.mjs ids-model-check",
+      "expected": "no placeholder or retired origin",
+      "observed": "no placeholder or retired origin left (live host refused by the session proxy, 403)",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Full unit suite, offline and with buildingSMART corpora",
+      "method": "node test runner",
+      "command": "cd ventures/ids-model-check && node --test; and in <scratch>/sub after sh ci-fetch.sh with ../ifc-quantity-takeoff linked",
+      "expected": "all pass",
+      "observed": "offline: 629 tests, 627 pass, 2 skipped; with corpora: 629 pass, 0 skipped, 0 fail",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "ventures/ids-model-check/ids.mjs:955",
+      "change": "drop add(model.attr(m, \"Name\")) for IFCMATERIALLAYER (layer names no longer match a material value)",
+      "caught": false,
+      "test_cmd": "node --test (quality_mutate.py, corpora absent)"
+    },
+    {
+      "where": "ventures/ids-model-check/ids.mjs:955",
+      "change": "same mutant, re-run by hand in a scratch copy with ci-fetch.sh corpora present",
+      "caught": true,
+      "test_cmd": "node --test; node eval/run-testcases.mjs ... -> material 28/29, WRONG material/pass-any_layer_name_in_a_layer_set_will_pass_a_value_check"
+    },
+    {
+      "where": "ventures/ids-model-check/ids.mjs:473",
+      "change": "isEmpty: drop v === \"\" (empty strings count as present)",
+      "caught": false,
+      "test_cmd": "node --test (quality_mutate.py, corpora absent)"
+    },
+    {
+      "where": "ventures/ids-model-check/ids.mjs:473",
+      "change": "same mutant, scratch copy with corpora",
+      "caught": true,
+      "test_cmd": "node eval/run-testcases.mjs ... -> 332/334, WRONG attribute/fail-attributes_with_empty_strings_always_fail and property/fail-an_empty_string_is_considered_false_and_will_not_pass"
+    },
+    {
+      "where": "ventures/ids-model-check/xsdregex.mjs:263",
+      "change": "source: \"^(?:\" + body + \")$\" -> \"(?:\" + body + \")\" (XSD patterns no longer anchored)",
+      "caught": true,
+      "test_cmd": "node --test (quality_mutate.py)"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Licence misstated: LICENSE is all rights reserved, but the README comparison table lists the tool as 'free, MIT', VENTURE.yaml's description says 'MIT', and the public page says the test suite cannot be mixed 'into MIT code'. A firm would act on that and copy or redistribute the code.",
+      "where": "ventures/ids-model-check/README.md:442",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21804"
+    },
+    {
+      "severity": "medium",
+      "what": "A failing optional specification passes CI: ci-cli.mjs prints 'PASS ... 0 of 1 specifications pass' and exits 0, and cli.mjs --junit writes failures=\"0\", while the engine and cli.mjs report FAIL (exit 1). The ci.mjs comment says an optional failure is 'advice' in IDS terms; IDS 1.0 optional (minOccurs 0) only lifts the need for an applicable element, so a model drop that breaks an optional spec gets through a default gate.",
+      "where": "ventures/ids-model-check/ci.mjs:21",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Two core IDS rules (IfcMaterialLayer.Name matches a material value; an empty string counts as a missing attribute/value) have no offline unit test: seeded mutants survive `node --test` and are caught only by the 334-pair test, which needs network access to fetch buildingSMART's corpus.",
+      "where": "ventures/ids-model-check/ids.mjs:955",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Arguments in the wrong order (IDS first, or the IFC passed as the IDS) give 'error: no root element' instead of saying the model/IDS order is wrong; --max-failures with a non-number or negative value and unknown flags are silently ignored.",
+      "where": "ventures/ids-model-check/xml.mjs:115",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "ci-cli.mjs --models with an absolute path outside --root reports 'no model matched ... under .' instead of accepting the file or saying paths are root-relative.",
+      "where": "ventures/ids-model-check/ci-cli.mjs:86",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "README is still 161,791 bytes of dated changelog and llms.txt 57,522 bytes with 5 lines over 2,000 characters; the usage an information manager needs is buried.",
+      "where": "ventures/ids-model-check/README.md:1",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21804"],
+  "verdict": "The IDS engine is expert-grade: it scores 334/334 on buildingSMART's corpus (re-run here at 870f9c4), applies XSD regex semantics exactly (anchoring, class subtraction, \\p{Lu}, and it rejects JS-isms like \\b, (?: and lazy quantifiers with a reason), matches materials through layer names, set names and categories, treats empty strings as missing, writes IFC GUIDs identical to buildingSMART's reference compression, and writes COBie 2.4 columns in the standard order. It does not meet the bar this round for two reasons a reader can check. First, the licence claims: LICENSE is all rights reserved, but README.md:442, VENTURE.yaml:7 and index.html:121 say MIT (claims 2). Second, the CI path, the one an ISO 19650 information manager uses to gate model drops, reports a failing optional specification as PASS with exit 0 (and JUnit failures=0), on a wrong reading of IDS optionality. Verification holds in CI only because the corpus is fetched there: two core-rule mutants survive the offline suite. Finished (completeness 3); bar not met because claims is 2."
+}
