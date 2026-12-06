@@ -557,7 +557,7 @@ export function buildBooks(files, { costs = "", feeMode = "auto", openingInvento
 export function soldUnits(details) {
   const out = [];
   const add = (channel, name, keys, units) => { if (units > 0) out.push({ channel: CHANNELS[channel], name: name || keys.find(Boolean) || "", keys: keys.filter(Boolean).map(String), units }); };
-  for (const it of details.ebay?.items || []) add("ebay", it.name, [it.label, it.name, it.itemId], Math.max(0, it.netUnits));
+  for (const it of details.ebay?.items || []) add("ebay", it.name, [it.label, it.name, it.title, it.itemId], Math.max(0, it.netUnits));
   for (const l of details.etsy?.listings || []) add("etsy", l.name, [l.name], Math.max(0, l.netUnits));
   for (const p of details.shopify?.products || []) add("shopify", p.name, [p.sku, p.name], Math.max(0, p.netUnits));
   for (const ch of ["poshmark", "whatnot"]) for (const x of details[ch]?.items || []) add(ch, x.title, [x.sku, x.id, x.title], 1);

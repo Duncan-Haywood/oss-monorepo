@@ -8,6 +8,7 @@ import { statusLine } from "@site/layout";
 import { AI_OFF, AI_OFF_SHORT, ALTERNATIVES, SHOTS } from "@site/pages";
 import { PP_ERPS, PP_READ, PP_ROWS, PP_SOURCES } from "@site/paperless-alternative";
 import { PS_INTEGRATIONS, PS_READ, PS_ROWS, PS_SOURCES } from "@site/proshop-alternative";
+import { CSV_FILE } from "@site/quote-template";
 import {
   QP_INTEGRATIONS,
   QP_PRICE,
@@ -15,7 +16,6 @@ import {
   QP_ROWS,
   QP_SOURCES,
 } from "@site/quotedpart-alternative";
-import { CSV_FILE } from "@site/quote-template";
 import { RFQ_CSV_FILE } from "@site/rfq-checklist";
 import { PUBLIC_ROUTES, publicRoutes } from "@site/routes";
 import { describe, expect, it } from "vitest";
