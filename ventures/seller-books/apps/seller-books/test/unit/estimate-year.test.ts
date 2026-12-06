@@ -27,16 +27,31 @@ describe("estimateYearOn", () => {
 
 describe("estimatedDueDates", () => {
   it("lists April, June, September and the next January", () => {
-    expect(estimatedDueDates(2026)).toEqual(["2026-04-15", "2026-06-15", "2026-09-15", "2027-01-15"]);
+    expect(estimatedDueDates(2026)).toEqual([
+      "2026-04-15",
+      "2026-06-15",
+      "2026-09-15",
+      "2027-01-15",
+    ]);
   });
 
   it("moves April past Emancipation Day observed on Friday (April 16 on a Saturday)", () => {
     // 2022: April 15 is the observed holiday, so the first payment was due Monday, April 18 (IRS).
-    expect(estimatedDueDates(2022)).toEqual(["2022-04-18", "2022-06-15", "2022-09-15", "2023-01-17"]);
+    expect(estimatedDueDates(2022)).toEqual([
+      "2022-04-18",
+      "2022-06-15",
+      "2022-09-15",
+      "2023-01-17",
+    ]);
   });
 
   it("moves April past Emancipation Day observed on Monday (April 16 on a Sunday)", () => {
     // 2023: April 15 is a Saturday and Monday the 17th is the observed holiday: due Tuesday, April 18.
-    expect(estimatedDueDates(2023)).toEqual(["2023-04-18", "2023-06-15", "2023-09-15", "2024-01-16"]);
+    expect(estimatedDueDates(2023)).toEqual([
+      "2023-04-18",
+      "2023-06-15",
+      "2023-09-15",
+      "2024-01-16",
+    ]);
   });
 });

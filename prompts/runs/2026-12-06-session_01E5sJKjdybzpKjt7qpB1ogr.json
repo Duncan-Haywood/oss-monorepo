@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First push failed the seller-books lint job: biome wanted the long toEqual arrays in estimate-year.test.ts wrapped; fixed with `biome format --write`."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
