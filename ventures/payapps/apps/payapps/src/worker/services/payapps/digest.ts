@@ -12,7 +12,8 @@
 // the punch list items past their due date and not fixed (services/payapps/punch-list.ts), and
 // the close-out documents past their due date and not sent (services/payapps/closeout.ts), and the
 // lower-tier subs whose insurance certificates are missing, expired or expiring
-// (services/sub-certificates.ts).
+// (services/sub-certificates.ts), and the subs with no W-9 on file or a license expired or expiring
+// (services/sub-documents.ts).
 import {
   addDays,
   type CashDigest,
@@ -37,6 +38,7 @@ import { LOWER_TIER_ANCHOR, lowerTierToChaseText } from "@shared/lower-tier-waiv
 import { PUNCH_LIST_ANCHOR, punchOverdueText } from "@shared/punch-list";
 import { overdueRfiText, RFI_LOG_ANCHOR } from "@shared/rfi";
 import { subToChaseText } from "@shared/sub-certificates";
+import { subDocumentsToChaseText } from "@shared/sub-documents";
 import { submittalToChaseText } from "@shared/submittals";
 import { tmToBillText } from "@shared/tm-tickets";
 import { and, asc, eq, isNull, lte, or } from "drizzle-orm";
@@ -47,6 +49,7 @@ import { escapeHtml, type RenderedEmail } from "../auth/emails";
 import { companyDocumentInputs } from "../company-documents";
 import { certificateInputs } from "../insurance";
 import { companySubInsuranceInputs } from "../sub-certificates";
+import { companySubDocumentInputs } from "../sub-documents";
 import { isoDay, orgCashReport } from "./cash";
 import { companyCloseoutInputs } from "./closeout";
 import { companyDailyReportJobs } from "./daily-reports";
@@ -203,6 +206,7 @@ export async function previewDigest(ctx: AppContext, orgId: string): Promise<Cas
     punch,
     closeout,
     subInsurance,
+    subDocuments,
   ] = await Promise.all([
     orgCashReport(ctx, orgId, { excludeSample: true }),
     certificateInputs(ctx, orgId),
@@ -216,6 +220,7 @@ export async function previewDigest(ctx: AppContext, orgId: string): Promise<Cas
     companyPunchInputs(ctx, orgId, { excludeSample: true }),
     companyCloseoutInputs(ctx, orgId, { excludeSample: true }),
     companySubInsuranceInputs(ctx, orgId, { excludeSample: true }),
+    companySubDocumentInputs(ctx, orgId),
   ]);
   return cashDigest(
     report,
@@ -230,7 +235,7 @@ export async function previewDigest(ctx: AppContext, orgId: string): Promise<Cas
     holidays,
     punch,
     closeout,
-    subInsurance,
+    { ...subInsurance, documents: subDocuments },
   );
 }
 
@@ -264,6 +269,7 @@ export function digestEmail(
     ...(d.punchJobs.length > 0 ? ["your punch lists"] : []),
     ...(d.closeoutJobs.length > 0 ? ["your close-out checklists"] : []),
     ...(d.subs.length > 0 ? ["your subs' insurance certificates"] : []),
+    ...(d.subDocuments.length > 0 ? ["your subs' W-9s and licenses"] : []),
     ...(d.dailyGaps.length > 0 ? ["your daily reports"] : []),
   ];
   const sourceText =
@@ -353,6 +359,15 @@ export function digestEmail(
   const moreSubIns =
     d.moreSubs > 0
       ? `${d.moreSubs} more sub${d.moreSubs === 1 ? "" : "s"} to chase on the sub insurance page.`
+      : null;
+  const subDocHeading = "Subs' W-9s and licenses to chase";
+  const subDocUrl = `${subInsUrl}#sub-documents`;
+  const subDocLines = d.subDocuments.map(subDocumentsToChaseText);
+  const subDocNote =
+    "Checked against the subcontracts on your open jobs' cost pages: a W-9 from each sub, and the licenses you recorded for them. PayApps never keeps a TIN, so ask for the signed W-9 by secure upload or mail. The sub insurance page drafts each request: send it from your own email.";
+  const moreSubDocs =
+    d.moreSubDocuments > 0
+      ? `${d.moreSubDocuments} more sub${d.moreSubDocuments === 1 ? "" : "s"} to chase for W-9s and licenses on the sub insurance page.`
       : null;
   const gapHeading = "Weekdays without a daily report";
   const gapUrl = (g: CashDigest["dailyGaps"][number]) =>
@@ -473,6 +488,16 @@ export function digestEmail(
           "",
         ]
       : []),
+    ...(subDocLines.length
+      ? [
+          subDocHeading,
+          ...subDocLines.map((l) => `  - ${l}`),
+          ...(moreSubDocs ? [`  ${moreSubDocs}`] : []),
+          `  ${subDocNote}`,
+          `  W-9s and licenses: ${subDocUrl}`,
+          "",
+        ]
+      : []),
     ...(gapLines.length
       ? [
           gapHeading,
@@ -580,6 +605,9 @@ export function digestEmail(
       : "",
     subInsLines.length
       ? `${p(subInsHeading, "margin:0 0 6px;font-weight:600")}${list([...subInsLines, ...(moreSubIns ? [moreSubIns] : [])])}${p(subInsNote)}<p style="margin:0 0 16px"><a href="${escapeHtml(subInsUrl)}">Open the sub insurance page</a></p>`
+      : "",
+    subDocLines.length
+      ? `${p(subDocHeading, "margin:0 0 6px;font-weight:600")}${list([...subDocLines, ...(moreSubDocs ? [moreSubDocs] : [])])}${p(subDocNote)}<p style="margin:0 0 16px"><a href="${escapeHtml(subDocUrl)}">Open the W-9s and licenses</a></p>`
       : "",
     gapLines.length
       ? `${p(gapHeading, "margin:0 0 6px;font-weight:600")}<ul style="margin:0 0 16px;padding-left:20px">${[

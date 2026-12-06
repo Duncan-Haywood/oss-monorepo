@@ -67,8 +67,9 @@ export function suggestCostCategory(
   itemName: string | null | undefined,
 ): CostCategory {
   const t = `${itemName ?? ""} ${accountName ?? ""}`.toLowerCase();
-  if (/\b(sub-?contract(or|ors|s)?|subs)\b/.test(t)) return "subcontract";
-  if (/\b(labou?r|payroll|wages?|salar(y|ies))\b/.test(t)) return "labor";
+  // "Subcontractors", "Subcontracted services", "Subcontracting", "Sub-contracts", "Subs".
+  if (/\b(sub-?contract(ors?|s|ed|ing)?|subs)\b/.test(t)) return "subcontract";
+  if (/\b(labou?r(ers?)?|payroll|wages?|salar(y|ies))\b/.test(t)) return "labor";
   if (/\b(equipment|rentals?|equip|tools?|machinery|fuel)\b/.test(t)) return "equipment";
   if (/\b(materials?|supplies|supply|lumber|wire|pipe|fixtures?)\b/.test(t)) return "material";
   return "other";

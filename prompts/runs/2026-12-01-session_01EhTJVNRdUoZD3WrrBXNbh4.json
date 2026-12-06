@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVNRdUoZD3WrrBXNbh4",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T22:56:35Z",
+  "ended": "2026-12-01T23:03:15Z",
+  "wall_minutes": 7.18,
+  "tokens_in": 5284614,
+  "tokens_out": 26684,
+  "cost_usd": 2.4315,
+  "tool_calls": 55,
+  "task": "jobshop-quote (bet #2): clocked cycle times averaged over several won jobs of the part [clocked-cycle-average]",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21204",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed at bet #5 (seller-books) front-door pages, but its two open Not-done product gaps (expense-receipt-rebuilt, se-health-insurance-retirement) were already claimed by open PRs; slug_dupe found that only after reading the ROADMAP. --bets could mark Not-done gaps that a live claim already names."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The 'Start here' default sent this run to front-door pages for the least-worked bet (#5). Seller Books already has ~70 site pages, the session could reach no outside hosts (so a new sourced page couldn't be written), and its product gaps were taken. I took an unclaimed product gap on bet #2 instead, which needs no outside source.",
+      "did": "Built the averaged-clocked-cycle-time feature from the use-clocked-cycle-time entry's 'Not done'",
+      "result": "Feature, tests and site copy landed in one PR"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: a quoting-app feature with a module-page update; the repeat-parts module page and llms-full.txt carry the change, and a blog post on one button would be thin.",
+      "did": "Updated the module page and catalogue export instead",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/module-data.ts (repeat-part-quoting page)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry)"
+  ],
+  "goal": "Move bet #2 toward paying job shops: estimates that learn from the shop's own clocked jobs (bets.md wedge 'learning each shop's rates')",
+  "notes": "Security queue: 13 alerts, all claimed (exit 3). Ideas inbox empty. Route: ventures/1 by weighted draw. Checks: jobshop-quote `pnpm test` 133 unit files / 1326 tests and 71 worker files / 444 tests passed; tsc --noEmit clean; biome clean on changed files; jobshop-site unit 31 files / 299 tests passed; catalogue re-exported. risk_review.py: nothing blocked, no check triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "6c5f82fb-216f-54b3-9029-5802701bba20",
+    "transcripts": 1,
+    "first": "2026-12-01T22:56:35Z",
+    "last": "2026-12-01T23:03:45Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 100,
+        "output": 26684,
+        "thinking": 4393,
+        "cache_read": 5176750,
+        "cache_write_5m": 0,
+        "cache_write_1h": 107764,
+        "api_equivalent_usd": 2.4315,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 100,
+      "output": 26684,
+      "thinking": 4393,
+      "cache_read": 5176750,
+      "cache_write_5m": 0,
+      "cache_write_1h": 107764,
+      "api_equivalent_usd": 2.4315,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 55,
+    "tools": {
+      "Bash": 54,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.18,
+      "active_minutes": 7.18,
+      "model_minutes": 4.97,
+      "tool_minutes": 2.2,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "pure function + worker query + UI button + 7 tests for a senior TS engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 205.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

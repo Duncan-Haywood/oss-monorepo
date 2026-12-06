@@ -98,6 +98,24 @@ It is served on the owner before recording or within 15 days after (§ 713.08(4)
 "the date and method of service of the notice to owner" (§ 713.08(1)(h)), which is one more reason
 to keep the mail log with the job.
 
+## The other side: the contractor's final payment affidavit
+
+If your company is the contractor, with its contract straight with the owner (a small GC, or a
+trade working directly for an owner), the Notices to Owner your own subs and suppliers serve come
+back to you at the end of the job. When final payment comes due, "The contractor shall give to the
+owner a final payment affidavit" swearing that every lienor who served a notice has been paid in full,
+or "showing the name of each such lienor who has not been paid in full and the amount due or to
+become due each" ([§ 713.06(3)(d)1](https://www.flsenate.gov/Laws/Statutes/2026/713.06)). The owner
+holds the final payment until it has the affidavit (§ 713.06(3)(d)5), and without it "The contractor
+shall have no lien or right of action against the owner". It also has to reach the owner "at least
+5 days before instituting an action" to enforce your lien.
+
+PayApps prints the statute's form word for word next to the claim of lien. It fills in your company,
+the owner, the final payment (what your sent pay apps leave unpaid plus the retainage held), and a
+line for each vendor on the job's subcontracts and purchase orders. PayApps does not know what you
+have paid each vendor, so it leaves every amount blank for you to type. Delete the line of anyone
+paid in full, or type None.
+
 ## Texas is different: a notice for every month you are not paid
 
 Florida asks for one notice at the start of the job. Texas asks for one per month of unpaid work,

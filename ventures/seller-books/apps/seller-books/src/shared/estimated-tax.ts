@@ -24,6 +24,10 @@
 //  - QBI loss carryforward: Form 8995 (2025) lines 2, 3, 4 and 16 (irs.gov/pub/irs-pdf/f8995.pdf, read
 //    2026-12-01): line 4 is lines 2 and 3 combined, zero if less; line 16 is lines 2 and 3 combined when
 //    below zero, the loss carried to next year.
+//  - Self-employed health insurance and retirement deductions: Schedule 1 lines 16 and 17; both reduce QBI
+//    (Form 8995 instructions, "Qualified business income"); the health insurance limit is Form 7206 lines 4
+//    to 6 (net profit less half SE tax and retirement contributions). Written 2026-12-06 from the
+//    agent's knowledge of the 2025 forms, not re-read (no outside hosts reachable that session): re-check.
 //  - Due dates: April 15, June 15, September 15 and January 15, moved past a weekend or a Washington,
 //    DC legal holiday (IRC 7503).
 // Not modelled (each result says so): credits (child, earned income), itemized deductions, the
@@ -301,6 +305,16 @@ export interface TaxContext {
    * number of cents; last year's line 16). Left out = none.
    */
   qbiLossCarryforward?: number;
+  /**
+   * Self-employed health insurance premiums for the year (Schedule 1 line 17, Form 7206), cents. Left out =
+   * none. Held to the business's net profit less half SE tax and the retirement contribution below.
+   */
+  seHealthInsurance?: number;
+  /**
+   * The seller's own SEP, SIMPLE or solo 401(k) contributions for the year (Schedule 1 line 16), cents.
+   * Left out = none. Held to the business's net profit less half SE tax; the plan's own limit is not checked.
+   */
+  seRetirement?: number;
 }
 
 export interface YearTax {
@@ -315,6 +329,10 @@ export interface YearTax {
   qbiLossUsed: number;
   /** Qualified business loss carried to next year (Form 8995 line 16, as a positive number; 0 = none). */
   qbiLossCarriedOut: number;
+  /** The self-employed health insurance deduction taken (Schedule 1 line 17), after its limit. */
+  seHealthInsurance: number;
+  /** The self-employed retirement deduction taken (Schedule 1 line 16), after its limit. */
+  seRetirement: number;
   taxable: number;
   incomeTax: number;
   addlMedicare: number;
@@ -331,9 +349,10 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
   const table = BRACKETS[c.year]?.[c.filing];
   if (!table) return null;
   const se = seIn ?? selfEmploymentTax(profit, SS_WAGE_BASE[c.year], c.wages);
-  const agi = profit - se.deduction + c.wages + c.otherIncome;
+  const adj = selfEmployedAdjustments(profit, se, c.seHealthInsurance, c.seRetirement);
+  const agi = profit - se.deduction - adj.health - adj.retirement + c.wages + c.otherIncome;
   const beforeQbi = Math.max(0, agi - table.std);
-  const q = qbiOf(profit, se);
+  const q = qbiOf(profit, se, adj);
   const carried = qbiCarry(q, c.qbiLossCarryforward ?? 0);
   const qbiIncome = carried.net;
   const threshold = qbiThreshold(c.year, c.filing);
@@ -363,6 +382,8 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
     qbi: q,
     qbiLossUsed: carried.used,
     qbiLossCarriedOut: carried.out,
+    seHealthInsurance: adj.health,
+    seRetirement: adj.retirement,
     taxable,
     incomeTax,
     addlMedicare,
@@ -371,12 +392,36 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
 }
 
 /**
- * Qualified business income from a Schedule C profit (cents): the profit less the deductible half of
- * self-employment tax (Form 8995 instructions, "Qualified business income"; the self-employed health
- * insurance and retirement deductions that also come off are not modelled). Negative for a loss.
+ * The self-employed retirement and health insurance deductions this business supports (cents), from the
+ * amounts the seller typed. Retirement contributions are held to the profit less half SE tax; health
+ * insurance to the profit less half SE tax and those contributions (Form 7206 lines 4 to 6, one business,
+ * no other earned income). A loss year supports neither. Negative or missing amounts count as none.
  */
-export function qbiOf(profit: number, se: SeTax): number {
-  return profit - se.deduction;
+export function selfEmployedAdjustments(
+  profit: number,
+  se: SeTax,
+  healthIn = 0,
+  retirementIn = 0,
+): { health: number; retirement: number } {
+  const clean = (v: number) => (Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0);
+  const earned = Math.max(0, profit - se.deduction);
+  const retirement = Math.min(clean(retirementIn), earned);
+  const health = Math.min(clean(healthIn), earned - retirement);
+  return { health, retirement };
+}
+
+/**
+ * Qualified business income from a Schedule C profit (cents): the profit less the deductible half of
+ * self-employment tax and, when given, the self-employed health insurance and retirement deductions the
+ * business supports (Form 8995 instructions, "Qualified business income": deductions attributable to the
+ * trade or business, which include these three). Negative for a loss.
+ */
+export function qbiOf(
+  profit: number,
+  se: SeTax,
+  adj: { health: number; retirement: number } = { health: 0, retirement: 0 },
+): number {
+  return profit - se.deduction - adj.health - adj.retirement;
 }
 
 /**
@@ -405,7 +450,7 @@ export interface EstimateInput extends TaxContext {
   homeOffice?: boolean;
   /** Federal income tax withheld from wages for the year (spread evenly over the four dates, as Form 2210 does). */
   withholding: number;
-  /** Last year's total tax (Form 1040 line 24), or null when not given. */
+  /** Last year's total tax for IRC 6654: Form 1040 line 24 less the refundable earned income, additional child tax and American opportunity credits (6654(f); Form 2210 line 8), or null when not given. */
   priorYearTax: number | null;
   /** The checkbox: last year's AGI was over the 110% line. Used only when `priorYearAgi` is not given. */
   priorAgiOver150k: boolean;
@@ -519,6 +564,8 @@ export function estimate(input: EstimateInput): Estimate {
     wages: nonNeg(input.wages),
     otherIncome: Number.isFinite(input.otherIncome) ? Math.round(input.otherIncome) : 0,
     qbiLossCarryforward: nonNeg(input.qbiLossCarryforward ?? 0),
+    seHealthInsurance: nonNeg(input.seHealthInsurance ?? 0),
+    seRetirement: nonNeg(input.seRetirement ?? 0),
   };
   const withholding = nonNeg(input.withholding);
   const paid = [0, 1, 2, 3].map((i) => nonNeg(input.paid[i] ?? 0));
@@ -559,7 +606,7 @@ export function estimate(input: EstimateInput): Estimate {
       : Math.round((Math.max(0, input.priorYearTax) * pct.percent) / 100);
   if (prior == null)
     warnings.push(
-      "Enter last year's total tax (Form 1040, line 24) to use the 100% / 110% prior-year safe harbour, which is often the smaller and the more certain.",
+      "Enter last year's total tax (Form 1040, line 24, less the refundable earned income, additional child tax and American opportunity credits) to use the 100% / 110% prior-year safe harbour, which is often the smaller and the more certain.",
     );
   const candidates = [current90, prior].filter((v): v is number => v != null);
   const required = candidates.length ? Math.min(...candidates) : null;
@@ -645,6 +692,13 @@ export function estimate(input: EstimateInput): Estimate {
       projected.qbiLossCarriedOut > 0
         ? "The qualified business loss carried in is larger than this year's projected QBI, so the QBI deduction is zero and the rest carries to next year (Form 8995 line 16)."
         : "The qualified business loss carried in (Form 8995 line 3) comes off this year's QBI before the 20% deduction, in each annualized period as well. The $400 minimum is tested on QBI after it.",
+    );
+  if ((ctx.seHealthInsurance || ctx.seRetirement) && projected)
+    warnings.push(
+      projected.seHealthInsurance + projected.seRetirement <
+        (ctx.seHealthInsurance ?? 0) + (ctx.seRetirement ?? 0)
+        ? "The self-employed health insurance and retirement amounts are held to the projected profit less half of self-employment tax, so only part of what you typed is deducted. Whatever is left may belong elsewhere on your return (Form 7206, Schedule A); ask your tax preparer."
+        : "Self-employed health insurance (Schedule 1 line 17) and retirement contributions (line 16) come off AGI and off qualified business income before the 20%. In each annualized period the whole year's amounts are used, as if paid evenly through the year.",
     );
   if (input.homeOffice)
     warnings.push(

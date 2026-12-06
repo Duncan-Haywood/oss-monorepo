@@ -159,6 +159,7 @@ ${stackTables(page.body)}
       <a href="${href("/stockx-taxes")}">StockX taxes</a>
       <a href="${href("/reverb-taxes")}">Reverb taxes</a>
       <a href="${href("/discogs-taxes")}">Discogs taxes</a>
+      <a href="${href("/tcgplayer-taxes")}">TCGplayer taxes</a>
       <a href="${href("/grailed-taxes")}">Grailed taxes</a>
       <a href="${href("/offerup-taxes")}">OfferUp taxes</a>
       <a href="${href("/vinted-taxes")}">Vinted taxes</a>
@@ -183,7 +184,9 @@ ${stackTables(page.body)}
       <a href="${href("/thrift-flipping-taxes")}">Thrift flipping taxes</a>
       <a href="${href("/estate-sale-flipping-taxes")}">Estate sale flipping taxes</a>
       <a href="${href("/book-flipping-taxes")}">Book flipping taxes</a>
+      <a href="${href("/consignment-taxes")}">Consignment taxes</a>
       <a href="${href("/furniture-flipping-taxes")}">Furniture flipping taxes</a>
+      <a href="${href("/vintage-clothing-reseller-taxes")}">Vintage clothing taxes</a>
       <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a>
       <a href="${href("/sneaker-reselling-taxes")}">Sneaker reselling taxes</a>
       <a href="${href("/crosslisting-taxes")}">Crosslisting taxes</a>
@@ -202,6 +205,8 @@ ${stackTables(page.body)}
       <a href="${href("/self-employment-tax")}">Self-employment tax</a>
       <a href="${href("/qbi-deduction")}">QBI deduction</a>
       <a href="${href("/reseller-llc")}">Do I need an LLC?</a>
+      <a href="${href("/reseller-startup-costs")}">Startup costs</a>
+      <a href="${href("/reseller-business-loss")}">A loss year</a>
       <a href="${href("/quickbooks-for-resellers")}">QuickBooks for resellers</a>
       <a href="${href("/compare")}">Compare</a>
       <a href="${href("/pricing")}">Pricing</a>
