@@ -71,6 +71,7 @@ interface Proof {
   missing: number;
   missingCents: number;
   missingItems: { title: string; costCents: number }[];
+  yearsWithStock: number[];
 }
 const proof = async (orgId: string, as: string, year = 2026) =>
   json<Proof>(await api(`/api/orgs/${orgId}/inventory/receipts/proof?year=${year}`, { as }));
@@ -145,6 +146,19 @@ describe("purchase receipts", () => {
       .first<{ n: number }>();
     expect(left?.n).toBe(0);
     expect((await proof(orgId, userId)).covered).toBe(1);
+  });
+
+  it("says which years hold stock, so an empty year can offer one that does", async () => {
+    const a = await setupTenant();
+    const b = await setupTenant();
+    expect((await proof(a.orgId, a.userId)).yearsWithStock).toEqual([]);
+    await addItem(a.orgId, a.userId, "Denim jacket", 800, "2025-11-02");
+    await addItem(a.orgId, a.userId, "Boots", 1500, "2023-02-14");
+    await addItem(b.orgId, b.userId, "Lamp", 900, "2024-07-01");
+    const p = await proof(a.orgId, a.userId);
+    expect(p).toMatchObject({ items: 0, yearsWithStock: [2023, 2025] });
+    // Another shop's stock is not this shop's year.
+    expect((await proof(b.orgId, b.userId)).yearsWithStock).toEqual([2024]);
   });
 
   it("refuses a file that is not what its name says, and caps receipts per lot", async () => {

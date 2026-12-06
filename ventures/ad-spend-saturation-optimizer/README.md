@@ -50,6 +50,18 @@ and overstated), incrementality, and any channel with under 8 weeks or nearly co
 The resample range covers noise in the fit, not a wrong curve shape. Unverified against a published marketing
 dataset.
 
+## Known gaps
+
+From [quality audit round 159](../../portfolio/quality/audits/2026-12-06-ad-spend-saturation-optimizer.json) (2026-12-06; the DD/MM date and decimal-comma bugs it found are fixed):
+
+- The profit optimum ("weekly total where contribution peaks") and the 90th-percentile
+  rule behind "the next dollar loses money" have no value tests; seeded bugs in both survived.
+- The lower spend limit is floored to the search grid, so a recommendation can sit just
+  under the stated 0.25x limit.
+- An out-of-range margin on the page silently falls back to 60%.
+- The marginal-vs-average article still says the tool models no carry-over or promotions;
+  it fits one carry-over rate and lets you leave promotion weeks out.
+
 ## Run
 
 Open `index.html` through any static server. Tests: `node --test`.

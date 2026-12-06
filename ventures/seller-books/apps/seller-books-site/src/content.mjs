@@ -34,7 +34,7 @@ import { launch } from "./launch.mjs";
 export const TAGLINE = "True profit and Schedule C books for resellers";
 
 const SUMMARY_BASE =
-  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App and Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
+  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App and Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp, TCGplayer or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
 
 /**
  * The Free plan, as apps/seller-books/src/shared/plans.ts sets it (test/site.test.mjs reads that file
@@ -383,6 +383,25 @@ export const PLATFORMS = [
     report:
       "the orders export from your Discogs seller dashboard, saved as CSV, with its columns matched once",
   },
+  // TCGplayer's help centre says its Order List exports to CSV but lists no columns, so it imports through
+  // the column-mapped CSV (apps/seller-books/docs/IMPORTERS.md, "TCGplayer").
+  {
+    slug: "tcgplayer",
+    name: "TCGplayer",
+    what: "trading card singles and sealed product: Pokémon, Magic: The Gathering, Yu-Gi-Oh!, One Piece and more",
+    fees: [
+      "TCGplayer's commission, charged on the cards and the shipping the buyer paid, from the commission column of your Order List export",
+      "The transaction fee, a percentage of the order total plus $0.30 per order, from its own column, filed with the commission on Schedule C line 10",
+      "The net payout, when your file has that column, to check the books against what TCGplayer sent your bank",
+    ],
+    quirks: [
+      "TCGplayer does not publish the column names of its Order List export, so Seller Books does not guess them. You match the columns once and the choice is saved for your next file.",
+      "TCGplayer collects and sends the sales tax itself on marketplace orders, in every state with a sales tax, so that tax is kept out of your income and off the tax you collected yourself.",
+      "The $0.30 transaction fee is per order, so a one-card order can lose a quarter of its price to fees. The profit report shows it per order and per month.",
+    ],
+    report:
+      "the Order List from the Orders tab of your TCGplayer seller portal, exported as CSV, with its columns matched once",
+  },
   // OfferUp documents no sales export, so it imports through the column-mapped CSV too
   // (apps/seller-books/docs/IMPORTERS.md, "OfferUp"). Its in-person sales are typed in as direct sales.
   {
@@ -414,7 +433,7 @@ export const FEATURES = [
       "Each sale's price, platform fees, postage and item cost in one ledger, from eBay to Square to any marketplace's CSV.",
     guide: "/platforms",
     title: "True profit per sale, across every platform",
-    body: "One ledger for eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App. Grailed, StockX, Vinted, Reverb, Discogs, OfferUp and any other marketplace come in from their own CSV: you say once which column is which, and Seller Books keeps the choice. Each sale shows what the buyer paid, every fee the platform took, shipping you paid, and what the item cost you, so the number at the bottom is profit, not payout. Sales with no marketplace report (cash at a market, a local pickup paid by Zelle) are typed in and counted the same way.",
+    body: "One ledger for eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App. Grailed, StockX, Vinted, Reverb, Discogs, OfferUp, TCGplayer and any other marketplace come in from their own CSV: you say once which column is which, and Seller Books keeps the choice. Each sale shows what the buyer paid, every fee the platform took, shipping you paid, and what the item cost you, so the number at the bottom is profit, not payout. Sales with no marketplace report (cash at a market, a local pickup paid by Zelle) are typed in and counted the same way.",
   },
   {
     key: "fees",
@@ -462,7 +481,7 @@ export const FEATURES = [
       "What to have paid by each federal due date, figured two ways from the profit in your books.",
     guide: "/quarterly-estimated-tax",
     title: "Quarterly estimated tax from your own books",
-    body: "For each of the four federal due dates (April, June, September and January), what to have paid so far, figured two ways: a quarter of the year's required payment (the smaller of 90% of this year's tax or 100% of last year's, 110% above $150,000 of AGI, $75,000 married filing separately), on any of the five filing statuses, and the annualized method on Form 2210 Schedule AI, which asks less early in the year when your sales come in the fourth quarter. It uses the profit in your books to each period's end. Once a date has passed short, it shows the underpayment penalty so far and what another month unpaid would add. An estimate to check with your tax preparer, not tax advice.",
+    body: "For each of the four federal due dates (April, June, September and January), what to have paid so far, figured two ways: a quarter of the year's required payment (the smaller of 90% of this year's tax or 100% of last year's, 110% above $150,000 of AGI, $75,000 married filing separately), on any of the five filing statuses, with your self-employed health insurance and SEP or solo 401(k) contributions taken off, and the annualized method on Form 2210 Schedule AI, which asks less early in the year when your sales come in the fourth quarter. It uses the profit in your books to each period's end. Once a date has passed short, it shows the underpayment penalty so far and what another month unpaid would add. A full-year California resident also gets the Form 540-ES installments (30%, 40%, nothing in September, 30%), saved with the shop. The dates and amounts come by reminder email or as a private calendar link, California's included. An estimate to check with your tax preparer, not tax advice.",
   },
   {
     key: "1099k-check",
@@ -566,7 +585,7 @@ export const TIERS = [
     platforms: "Every platform",
     for: "Reselling is your main work and you crosslist",
     includes: [
-      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace by matching its columns",
+      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp, TCGplayer or any other marketplace by matching its columns",
       "About 600 orders a month (going over never locks anything)",
       "Monthly profit by platform",
       "Year-end inventory at cost",

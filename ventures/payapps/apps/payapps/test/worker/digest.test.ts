@@ -5,9 +5,9 @@ import { env } from "cloudflare:workers";
 import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
 import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
-import { sendWeeklyDigests } from "@worker/services/payapps/digest";
+import { previewDigest, sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
 
 /** A job with application #1 sent on 2026-01-31 under 30-day terms: past due by any later date. */
@@ -515,6 +515,99 @@ describe("weekly digest", () => {
     expect(mailTo(b, owner.email)).toHaveLength(1);
   });
 
+  it("mails a company whose sub has no W-9 or a lapsed license, escaped, never another company's", async () => {
+    const { orgId, userId: as, user: owner } = await setupTenant("owner");
+    await grantPlan(orgId, "crew", "active");
+    await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
+    const p = await call<ProjectDto>(`/api/orgs/${orgId}/projects`, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { name: "Mesa <Clinic>", gcName: "Copper State", originalContractSumCents: 10_000_000 },
+    });
+    for (const vendor of ["Ace <Drywall>, Inc.", "Bay Paint"]) {
+      await call(`/api/orgs/${orgId}/projects/${p.id}/job-cost/commitments`, {
+        method: "POST",
+        as,
+        expect: 201,
+        json: {
+          sovLineId: null,
+          kind: "subcontract",
+          category: "subcontract",
+          vendor,
+          committedOn: "2026-10-01",
+          amountCents: 1_000_000,
+        },
+      });
+    }
+    const add = (json: Record<string, unknown>) =>
+      call(`/api/orgs/${orgId}/sub-documents`, { method: "POST", as, expect: 201, json });
+    await add({ vendor: "Ace <Drywall>", kind: "w9", effectiveOn: "2026-01-05" });
+    await add({
+      vendor: "Ace <Drywall>",
+      kind: "contractor_license",
+      jurisdiction: "CA",
+      label: "C-9",
+      expiresOn: "2026-11-20",
+    });
+
+    const before = testFakes.email.sent.length;
+    await sendWeeklyDigests(at("2026-11-23"));
+    const mine = mailTo(before, owner.email);
+    expect(mine).toHaveLength(1);
+    const m = mine[0];
+    expect(m?.text).toContain("from your subs' W-9s and licenses as of 2026-11-23");
+    expect(m?.text).toContain(
+      "- Lower-tier subs' W-9s and licenses to chase: 2 subs, 1 with no W-9 on file and 1 with a license expired.",
+    );
+    expect(m?.text).toContain("Subs' W-9s and licenses to chase");
+    expect(m?.text).toContain("  - Bay Paint: no W-9 on file (Mesa <Clinic>).");
+    expect(m?.text).toContain(
+      "  - Ace <Drywall>, Inc.: CA contractor's license (C-9) expired 2026-11-20 (Mesa <Clinic>).",
+    );
+    expect(m?.text).toContain(
+      `  W-9s and licenses: http://localhost:5173/orgs/${orgId}/sub-insurance#sub-documents`,
+    );
+    expect(m?.html).toContain("Ace &lt;Drywall&gt;, Inc.");
+    expect(m?.html).not.toContain("<Drywall>");
+    expect(m?.html).not.toContain("<Clinic>");
+    expect(m?.html).toContain(
+      `/orgs/${orgId}/sub-insurance#sub-documents">Open the W-9s and licenses</a>`,
+    );
+
+    // Another company with subcontracts but no sub documents gets no email about them.
+    const other = await setupTenant("owner");
+    await grantPlan(other.orgId, "crew", "active");
+    await call(`/api/orgs/${other.orgId}/digest`, {
+      method: "PUT",
+      as: other.userId,
+      json: { enabled: true },
+    });
+    const q = await call<ProjectDto>(`/api/orgs/${other.orgId}/projects`, {
+      method: "POST",
+      as: other.userId,
+      expect: 201,
+      json: { name: "Other job", gcName: "GC", originalContractSumCents: 1_000_000 },
+    });
+    await call(`/api/orgs/${other.orgId}/projects/${q.id}/job-cost/commitments`, {
+      method: "POST",
+      as: other.userId,
+      expect: 201,
+      json: {
+        sovLineId: null,
+        kind: "subcontract",
+        category: "subcontract",
+        vendor: "Ace <Drywall>, Inc.",
+        committedOn: "2026-10-01",
+        amountCents: 1_000_000,
+      },
+    });
+    const b = testFakes.email.sent.length;
+    await sendWeeklyDigests(at("2026-11-30"));
+    expect(mailTo(b, other.user.email)).toHaveLength(0);
+    expect(mailTo(b, owner.email)).toHaveLength(1);
+  });
+
   it("mails overdue RFIs across active jobs, linked to each job's log, escaped", async () => {
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await grantPlan(orgId);
@@ -678,6 +771,13 @@ describe("weekly digest", () => {
   });
 
   it("lists last week's weekdays without a daily report on active jobs, never alone", async () => {
+    // The preview reads the real clock; the fixture's reports are dated the week before 2026-11-23,
+    // so pin Date there (the test went red once those dates were more than two weeks old).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-23T13:00:00Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await grantPlan(orgId);
     await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
@@ -711,15 +811,14 @@ describe("weekly digest", () => {
 
     // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
     // every weekday.
-    const quiet = await call<{ preview: unknown }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(quiet.preview).toBeNull();
+    // The preview is pinned to the week the test's report dates sit in; through the route it
+    // would read the real clock, and "last week" stopped containing 2026-11-18 on 2026-11-30.
+    expect(await previewDigest(at("2026-11-23"), orgId)).toBeNull();
 
     // With money to chase, the email goes out and lists the missing days.
     await lateJob(orgId, as, "Clinic TI");
-    const preview = await call<{
-      preview: { dailyGaps: { projectId: string; days: string[] }[] };
-    }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
+    const preview = await previewDigest(at("2026-11-23"), orgId);
+    expect(preview?.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
     let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);

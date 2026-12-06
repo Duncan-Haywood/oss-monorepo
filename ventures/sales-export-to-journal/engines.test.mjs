@@ -16,3 +16,22 @@ test("every engine file and every platform has a source listed", () => {
   assert.deepEqual(Object.keys(SOURCES).sort(), files);
   assert.deepEqual(PLATFORMS.map((p) => p.id).sort(), files);
 });
+
+// Red-team run of 2026-12-04: when a file carried its own payout row, nine readers dropped the
+// "Deposit in your bank" figure without a word, so a deposit that disagreed read as agreeing.
+// Every engine whose sample states one deposit must flag a typed figure one cent off.
+test("a typed deposit one cent off the file's own payout is never accepted silently", async () => {
+  const checked = [];
+  for (const id of Object.keys(SOURCES)) {
+    const m = await import(`./engines/${id}.mjs`);
+    const sample = m.sampleReport();
+    const base = m.validate(sample);
+    const stated = (base.payouts || []).filter((p) => p.stated !== null);
+    if (stated.length !== 1) continue;
+    const flagged = (r) => r.findings.filter((f) => f.severity !== "info").length;
+    const off = m.validate(sample, { expected: stated[0].stated + 1 });
+    assert.ok(flagged(off) > flagged(base), `${id}: a deposit 1 cent off ${stated[0].stated} raised nothing`);
+    checked.push(id);
+  }
+  assert.ok(checked.length >= 10, `only ${checked.join(", ")} were checked`);
+});

@@ -59,7 +59,7 @@ class DueTest(unittest.TestCase):
     def test_main_prints_due_then_and_audio(self):
         out = io.StringIO()
         with redirect_stdout(out):
-            due.main(["--root", str(self.root), "--today", "2026-11-15", "--seed", "s"])
+            due.main(["--root", str(self.root), "--today", "2026-11-15", "--seed", "s", "--no-open-prs"])
         text = out.getvalue()
         first = due.draw(due.rank(due.shelf_dates(self.root), dt.date(2026, 11, 15)), 0, "s")[0][0]
         self.assertIn(f"due: {first} ", text)
@@ -104,6 +104,53 @@ class DueTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "abc"}):
             self.assertEqual(due.session_seed(None), "abc")
             self.assertEqual(due.session_seed("given"), "given")
+
+
+class OpenPrTest(unittest.TestCase):
+    # Titles from main's git log and the open list, 2026-12-06.
+    TITLES = [
+        "hearth-and-horizon (Little Lamps): Aidan and the Horse He Gave Away [aidan-and-the-horse-he-gave-away]",
+        "hearth-and-horizon (Little Lamps): Damasus and the Letters in the Stone [damasus]",
+        "hearth-and-horizon (For Other Minds): Five and a Half Metres a Second [x]",
+        "hearth-and-horizon: Six Small Rinses, perchlorate washing on Mars, 2141 [six-small-rinses]",
+        "saints-by-candlelight: episode 194, Lucy and the Lamp on the Road to Catania (re-land of #21464) [reland-21464]",
+        "hearth-and-horizon: revision pass, 42 slips in the first eight science fiction stories [hh-revision]",
+        "hearth-and-horizon: land the story queue, 17 PRs via merge_main.mjs [reland-21668]",
+        "hearth-and-horizon: re-land eight stalled creative PRs (7 For Other Minds stories + revision pass) [reland-21302]",
+        "cmmc (bet #4): keep every supplier performance review [supplier-review-history]",
+        "process: stalled_prs lists cancelled-only heads [stalled-cancelled]",
+    ]
+
+    def test_titles_map_to_shelves(self):
+        self.assertEqual(due.pending_by_shelf(self.TITLES),
+                         {"little-lamps": 2, "for-other-minds": 2, "hearth-and-horizon": 1, "saints-by-candlelight": 1})
+
+    def test_open_piece_counts_as_published_today(self):
+        today = dt.date(2026, 12, 6)
+        dates = {"little-lamps": [dt.date(2026, 12, 1)], "for-other-minds": [dt.date(2026, 12, 1)]}
+        rows = due.rank(dates, today, {"little-lamps": 3})
+        lamps = next(r for r in rows if r["shelf"] == "little-lamps")
+        self.assertEqual((lamps["days_since"], lamps["last_7_days"], lamps["open_prs"]), (0, 4, 3))
+        self.assertEqual(rows[0]["shelf"], "for-other-minds")
+        self.assertLess(due.weight(lamps), due.weight(rows[0]) / 10)
+
+    def test_api_failure_is_none_and_forks_are_skipped(self):
+        def boom(*a, **k):
+            raise OSError("refused")
+        self.assertIsNone(due.open_pr_titles(opener=boom))
+
+        class R(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+        import json
+        page = [{"title": "hearth-and-horizon: A", "head": {"repo": {"full_name": "Duncan-Haywood/oss-monorepo"}}},
+                {"title": "hearth-and-horizon: B", "head": {"repo": {"full_name": "someone/fork"}}},
+                {"title": "hearth-and-horizon: C", "head": {"repo": None}}]
+        self.assertEqual(due.open_pr_titles(opener=lambda *a, **k: R(json.dumps(page).encode())),
+                         ["hearth-and-horizon: A"])
 
 
 if __name__ == "__main__":

@@ -281,6 +281,38 @@ def image_refs(path: str, text: str) -> list[str]:
     return sorted(refs)
 
 
+# A stage that runs one of these fetches the distro's current index and
+# upgrades every OS package, so a vulnerability trivy marks fixed (it runs
+# with --ignore-unfixed) is not in the image that stage builds (P136).
+# `apt-get upgrade` without an `apt-get update` in the stage upgrades from an
+# empty index, and `apk upgrade` without --no-cache/-U/`apk update` likewise,
+# so those do not count, nor does an upgrade that names packages (it upgrades
+# only those): only option flags may follow the verb.
+_ONLY_FLAGS = r"(?:\s+-\S+)*\s*(?:$|[;&|)])"
+_APK_UPGRADE = re.compile(r"\bapk\b[^\n;&|]*\supgrade" + _ONLY_FLAGS, re.M)
+_APK_FRESH = re.compile(r"\bapk\b[^\n;&|]*(--no-cache|--update-cache|\s-U\b|\supdate\b)")
+_APT_UPGRADE = re.compile(r"\bapt(-get)?\b[^\n;&|]*\s(?:dist-|full-)?upgrade" + _ONLY_FLAGS, re.M)
+_APT_UPDATE = re.compile(r"\bapt(-get)?\b[^\n;&|]*\supdate\b")
+
+
+def upgraded_stage_refs(path: str, text: str) -> set[str]:
+    """Image refs in a Dockerfile whose every stage built FROM them upgrades
+    all OS packages from a fresh index. Compose files pull images as is: none."""
+    if is_compose(path):
+        return set()
+    text = re.sub(r"\\\n", " ", text)  # join continuation lines
+    starts = list(FROM_RE.finditer(text))
+    verdict: dict[str, bool] = {}
+    for i, m in enumerate(starts):
+        body = text[m.end():starts[i + 1].start() if i + 1 < len(starts) else len(text)]
+        runs = "\n".join(r for r in re.findall(r"^\s*RUN\s+(.*)$", body, re.I | re.M))
+        ok = bool((_APK_UPGRADE.search(runs) and _APK_FRESH.search(runs))
+                  or (_APT_UPGRADE.search(runs) and _APT_UPDATE.search(runs)))
+        ref = m.group(1)
+        verdict[ref] = verdict.get(ref, True) and ok
+    return {r for r, ok in verdict.items() if ok}
+
+
 def _h(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
@@ -291,11 +323,16 @@ def unpinned_images(path: str, refs: list[str]) -> list[Finding]:
             for r in refs if "@sha256:" not in r]
 
 
-def parse_trivy_image(data, image: str, source: str) -> list[Finding]:
+def parse_trivy_image(data, image: str, source: str, os_upgraded: bool = False) -> list[Finding]:
     """`trivy image --format json` for one image; findings are filed under the
-    Dockerfile or Compose file that names it."""
+    Dockerfile or Compose file that names it. With os_upgraded (every stage
+    built on the image upgrades OS packages, upgraded_stage_refs), OS-package
+    findings are left out: the built image already has the fixed version.
+    Language packages (npm, pip, Go binaries in the image) are always kept."""
     out = []
     for res in (data or {}).get("Results") or []:
+        if os_upgraded and res.get("Class") == "os-pkgs":
+            continue
         for v in res.get("Vulnerabilities") or []:
             vid, pkg = str(v.get("VulnerabilityID", "?")), f"{v.get('PkgName', '')}@{v.get('InstalledVersion', '')}"
             fixed = v.get("FixedVersion") or ""
@@ -314,14 +351,19 @@ def scan_images(exe: Path, target: Path, files: list[str] | None, patterns: list
         files = selected([p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()], patterns)
     found: list[Finding] = []
     first_source: dict[str, str] = {}
+    not_upgraded: dict[str, str] = {}  # image -> first file that ships it without an OS upgrade
     for rel in files:
         try:
-            refs = image_refs(rel, (target / rel).read_text(encoding="utf-8", errors="replace"))
+            text = (target / rel).read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
+        refs = image_refs(rel, text)
+        upgraded = upgraded_stage_refs(rel, text)
         found += unpinned_images(rel, refs)
         for r in refs:
             first_source.setdefault(r, rel)
+            if r not in upgraded:
+                not_upgraded.setdefault(r, rel)
     for image, source in sorted(first_source.items()):
         report = work / f"image-{_h(image)}.json"
         proc = run([str(exe), "image", "--format", "json", "--quiet", "--scanners", "vuln", "--severity", "HIGH,CRITICAL",
@@ -332,7 +374,8 @@ def scan_images(exe: Path, target: Path, files: list[str] | None, patterns: list
             found.append(Finding("trivy-image", "image-not-scanned", "medium", source, None,
                                  f"{image}: trivy could not fetch or scan it ({why[-1][:200] if why else proc.returncode})", _h(image)))
             continue
-        found += parse_trivy_image(json.loads(report.read_text() or "{}"), image, source)
+        found += parse_trivy_image(json.loads(report.read_text() or "{}"), image,
+                                   not_upgraded.get(image, source), os_upgraded=image not in not_upgraded)
     return found
 
 

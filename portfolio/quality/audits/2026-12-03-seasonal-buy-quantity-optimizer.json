@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-03",
+  "subject": "ventures/seasonal-buy-quantity-optimizer",
+  "stratum": "venture",
+  "seed": "2026-12-03-m-06af",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 140, see run record",
+  "status": "audited",
+  "professional": "a senior inventory planner / operations-research analyst who sets seasonal buy quantities (newsvendor) for a retailer",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 2,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Engine recomputed against an independent closed-form lognormal newsvendor and a direct censored-normal MLE (Python, no shared code): range mode low 100/likely 200/high 400, price 20, cost 8, salvage 2 -> closed-form q* 252.5, E[profit] 1900.80; tool best 253, 1900.81, textbook 252. Price break 100:5 / 600:4.4, price 10: closed-form best below the break q=500 at 1750.95, at 600 2036.47; tool 600 at 2036.50 and tier table 500/1750.97. Censored EM on 400, 500*, 450, 480*, 420: MLE m 6.1396 s 0.1271, tool identical. Basket split of two products under $1,500: tool 1849.9 vs brute-force optimum 1851.4 (0.08% short), bound 1852.7 honest. Capped at 2 by a high input defect: a year-first line '2022, 520' is read as 2,022 units with no warning (node -e parseSeasons), so the common 'year, units' paste gives a wrong order quantity.",
+    "completeness": "Checked end to end in node: history mode with sold-out seasons, range mode, price breaks and MOQ, cautious (CVaR) order, sensitivity table, leave-one-out back-test, cash-limited basket, CSV export, sample data. All present and wired in index.html (allocateBudget line 281, reportCsv line 292). Gap: holding, lost-sale, fixed-cost and growth inputs were never validated, so '$40', '1,200' or '10%' produced a report of 'n/a' with best order 1 instead of an error.",
+    "verification": "node --test: 34 pass, 0 fail. Three hand-seeded mutants in core logic all SURVIVED (quality_mutate.py): EM conditional-variance term zeroed (calc.mjs:124), CVaR tail off by one (calc.mjs:190), back-test no longer skipping sold-out seasons (calc.mjs:283). The tests pin the newsvendor quantile and a hand profit but not the censored fit's spread, the cautious order or the back-test.",
+    "craft": "Read calc.mjs (359 lines) and index.html script. Pure functions, seeded stratified draws, all candidate quantities on common random numbers: sound design. Defects: page val() is Number(t) so currency signs and thousands separators become NaN; analyze() did not validate holding/goodwill/fixed/growth so NaN flowed silently into every result; many 200+ character one-line functions (money, mills, perfect-information loop) that a reviewer would ask to split. EM uses an n divisor while the uncensored start uses n-1 (inconsistent, small).",
+    "claims": "README, llms.txt, page FAQ checked. 'Verified against the closed-form newsvendor answer' backed by calc.test.mjs and by this audit's recompute. 'Nothing uploaded' backed: usage.mjs has no fetch/sendBeacon; events in localStorage only. Disclaimer on page (line 67) and README. 'Value of knowing demand is an upper bound' is not strictly true: the perfect-information profit orders exactly round(d) and scores 0 when demand is below the MOQ, ignoring salvage and price breaks, so it can understate (MOQ 200, demand ~30, salvage 5: evpi shown $0.00). llms.txt links github.io host: source-only, rewritten at deploy.",
+    "fitness": "Walked the job of a shop owner buying holiday stock: paste 7 seasons with one sold out, enter supplier breaks, get best and cautious orders, a cash-at-risk view, back-test and CSV for the buyer. Works on the example. A user who pastes 'year, units' from a spreadsheet got a wrong answer before this round's fix.",
+    "domain": "Compared against the textbook newsvendor (Porteus, Silver-Pyke-Peterson): critical ratio cu/(cu+co) with co = c - salvage + holding, all-units discount evaluated by search, censored demand by EM (Tobit), parameter uncertainty by a normal/scaled-inverse-chi-squared predictive, CVaR for risk aversion. A senior planner would sign off on the method with the stated limits (no trend, no markdowns); they would ask for a trend term since the growth input is a single manual factor."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "range-mode optimum, no breaks",
+      "method": "closed-form lognormal newsvendor quantile and expected profit",
+      "command": "scratchpad ref.py (Python statistics.NormalDist, no shared code; reproduced in the run record); node analyze(range 100/200/400, widen 1, cost 8, price 20, salvage 2)",
+      "expected": "q* 252.5, E 1900.80",
+      "observed": "best 253, E 1900.81, textbook 252",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "price break 600 at 4.40 vs 5.00",
+      "method": "closed-form expected profit by quantity, max below the break vs at the break",
+      "command": "scratchpad ref.py (Python statistics.NormalDist, no shared code; reproduced in the run record); node analyze(range 300/500/800, tiers 100:5,600:4.4, price 10)",
+      "expected": "order 600, 2036.47; best <600 is 500 at 1750.95",
+      "observed": "best 600 at 2036.50; tier table 500 at 1750.97",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "censored EM fit (2 of 5 seasons sold out)",
+      "method": "direct maximisation of the censored-normal log-likelihood by coordinate search",
+      "command": "scratchpad ref.py (Python statistics.NormalDist, no shared code; reproduced in the run record); node fitSeasons(400,500*,450,480*,420)",
+      "expected": "m 6.1396, s 0.1271",
+      "observed": "m 6.1396, s 0.1271",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "cash-limited basket heuristic",
+      "method": "brute force over every pair of candidate quantities under $1,500",
+      "command": "node allocateBudget(two analysed products, 1500)",
+      "expected": "1851.4 (q 153, 55)",
+      "observed": "1849.9 (q 149, 61), bound 1852.7",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "year-first season lines",
+      "method": "the README's 'optional label first' format",
+      "command": "node parseSeasons('2022, 520\\n2023, 455\\n2024, 610*')",
+      "expected": "units 520, 455, 610",
+      "observed": "units 2022, 2023, 2024, no warning",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "unreadable holding / fixed / growth inputs",
+      "method": "README 'Refuses: ... bad ranges'",
+      "command": "node analyze({... holding: NaN, fixed: NaN}) and growth: NaN",
+      "expected": "an error",
+      "observed": "no error; best q 1, expected profit NaN (page shows n/a)",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "value of knowing demand is an upper bound",
+      "method": "definition of EVPI: E[max_q profit | D] - max_q E[profit]",
+      "command": "node analyze(range 20/30/50, MOQ 200 at 2, price 10, salvage 5)",
+      "expected": "perfect-information value >= best (767.08)",
+      "observed": "evpi 0.00: perfect profit scored 0 below the MOQ",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "nothing is uploaded",
+      "method": "read usage.mjs and index.html for network calls",
+      "command": "grep -n 'fetch\\|sendBeacon' usage.mjs",
+      "expected": "no network call",
+      "observed": "none",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "34 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "not-advice disclaimer on page and README",
+      "method": "read",
+      "command": "grep -n 'Not legal' index.html",
+      "expected": "present",
+      "observed": "index.html:67 and README 'No warranty'",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:124",
+      "change": "V.push(Math.max(1e-12, s * s * (1 + a * l - l * l))); -> V.push(0);",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:190",
+      "change": "tail += profits[i] -> tail += profits[i+1]",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:283",
+      "change": "if (s.censored) return; -> if (false) return;",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "A line that starts with a number followed by the units ('2022, 520', the usual year,units paste) takes the year as units: three seasons of 520/455/610 become 2,022/2,023/2,024 and the order quantity is about four times too large, with no warning.",
+      "where": "ventures/seasonal-buy-quantity-optimizer/calc.mjs:72",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21516"
+    },
+    {
+      "severity": "medium",
+      "what": "Holding, lost-sale, fixed-cost and growth inputs are not validated and the page parses them with Number(): '$40', '1,200' or '10%' give a report of n/a with best order 1 instead of an error.",
+      "where": "ventures/seasonal-buy-quantity-optimizer/calc.mjs:220",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21516"
+    },
+    {
+      "severity": "medium",
+      "what": "Three seeded mutants in core logic survive: the censored-EM variance term, the CVaR tail sum and the back-test's sold-out skip are untested.",
+      "where": "ventures/seasonal-buy-quantity-optimizer/calc.test.mjs:1",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21516"
+    },
+    {
+      "severity": "low",
+      "what": "'Value of knowing demand' is labelled an upper bound but the perfect-information profit ignores salvage, price breaks and orders at the MOQ when demand is below it, so it can understate (shows $0.00 when MOQ exceeds demand).",
+      "where": "ventures/seasonal-buy-quantity-optimizer/calc.mjs:255",
+      "category": "overclaim",
+      "origin": "claims"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21516"],
+  "verdict": "The newsvendor engine is right: three outputs match an independent closed-form and MLE recompute to the cent or the fourth decimal, and the price-break search finds the true optimum. It does not meet the bar this round because a common paste format ('2022, 520') silently reads the year as the units, cost inputs with a $ or comma turned into an n/a report, and three seeded mutants in the core survived. This round's PR fixes the parser and the validation and adds tests that catch two of the three mutants; the EVPI wording and the back-test test remain open."
+}
