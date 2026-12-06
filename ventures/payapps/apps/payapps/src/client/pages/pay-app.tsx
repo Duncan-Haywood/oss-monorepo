@@ -22,6 +22,7 @@ import { RetainageReleasePanel } from "../components/retainage-release";
 import { TexturaBillingPanel } from "../components/textura-billing";
 import { WaiversPanel } from "../components/waivers";
 import { api, projectPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { DocumentsBackupOffer, PayAppDocumentsNote } from "./documents";
 import { InsuranceBackupOffer, PayAppInsuranceNote } from "./insurance";
 
@@ -84,7 +85,7 @@ export function PayAppPage() {
         // The date and check turn the balance into a recorded payment (QuickBooks, waivers).
         const date = window.prompt(
           "Date the payment was received (YYYY-MM-DD). Leave blank if you don't know it.",
-          new Date().toISOString().slice(0, 10),
+          localToday(),
         );
         if (date === null) return null;
         if (date.trim()) {

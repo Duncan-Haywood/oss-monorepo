@@ -146,3 +146,39 @@ describe("change order last emailed", () => {
     expect(decided.status).toBe(409);
   });
 });
+
+describe("change order date sent (redteam 2026-12-06)", () => {
+  const plus = (days: number) => {
+    const d = new Date();
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+
+  it("takes the user's own today east of UTC (a day's grace), refuses two days ahead", async () => {
+    const created = await call<ProjectDetailDto>(`${base}/change-orders`, {
+      method: "POST",
+      as,
+      expect: 201,
+      // Sydney at 8 am is still yesterday in UTC: "today" there is UTC's tomorrow.
+      json: {
+        number: "CO-TZ",
+        description: "Relocate one floor box",
+        submittedOn: plus(1),
+        items: [{ sovLineId: project.sovLines[0]?.id, amountCents: 10_000 }],
+      },
+    });
+    const co = created.changeOrders.find((c) => c.number === "CO-TZ");
+    expect(co?.submittedOn).toBe(plus(1));
+    await call(`${base}/change-orders/${co?.id}/sent`, {
+      method: "PUT",
+      as,
+      json: { submittedOn: plus(1) },
+    });
+    await call(`${base}/change-orders/${co?.id}/sent`, {
+      method: "PUT",
+      as,
+      expect: 400,
+      json: { submittedOn: plus(2) },
+    });
+  });
+});

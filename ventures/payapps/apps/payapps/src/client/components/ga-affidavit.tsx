@@ -23,6 +23,7 @@ import { formatCents, parseDollarsToCents } from "@shared/money";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api, downloadPost } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { ErrorText } from "./error";
 
 const toText = (type: string, v: string | number | undefined) =>
@@ -163,7 +164,7 @@ const COPY_METHOD_LABEL: Record<GaCopyMethod, string> = {
   "statutory-overnight": "Statutory overnight delivery",
 };
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const todayIso = localToday;
 
 /**
  * Record the affidavit as filed (day, county, the clerk's book/page or instrument number), then the

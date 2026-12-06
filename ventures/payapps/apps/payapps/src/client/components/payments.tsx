@@ -20,9 +20,10 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApiError, api, projectPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { ErrorText } from "./error";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 
 export function PaymentsPanel(props: {
   base: string;

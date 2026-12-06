@@ -23,7 +23,8 @@ import { ErrorText } from "./error";
 import { PurchaseOrdersFromQuickBooks } from "./job-cost-qbo-po";
 import { SubInsuranceWarning } from "./sub-insurance-warning";
 
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+// The browser's own day, not UTC's: "to today" ends at the user's midnight.
+const isoDay = (d: Date) => d.toLocaleDateString("en-CA");
 
 type LinkInput = { customerId: string | null } | { classId: string };
 

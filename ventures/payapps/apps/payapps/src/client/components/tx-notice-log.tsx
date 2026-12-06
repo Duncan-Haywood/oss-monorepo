@@ -21,11 +21,12 @@ import { txMonthName } from "@shared/tx-notices";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 import { TxLienAffidavitDraft } from "./tx-lien-affidavit";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 
 export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
   const { base, log } = props;

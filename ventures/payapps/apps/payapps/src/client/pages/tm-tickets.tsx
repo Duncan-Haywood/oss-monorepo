@@ -35,6 +35,7 @@ import { KeptDraftNote, QueuedNote, useDeviceDraft } from "../components/device-
 import { ErrorText } from "../components/error";
 import { SignaturePad } from "../components/signature-pad";
 import { api, projectPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { nextTicketNumber, useOutbox } from "../lib/outbox";
 import { RateSheetPanel } from "./tm-rate-sheet";
 
@@ -1058,7 +1059,7 @@ export function TmTicketsPage() {
     null,
   );
   const refresh = () => qc.invalidateQueries({ queryKey: key });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
   const draft = useDeviceDraft("tm-ticket", orgId, projectId, form, isTmForm);
   const outbox = useOutbox();
   const newForm = (d: TmTicketLogDto) =>

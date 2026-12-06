@@ -15,12 +15,13 @@ import type { FlNoticeLogDto } from "@shared/api/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 import { FlClaimOfLienDraft } from "./fl-claim-of-lien";
 import { FlFinalAffidavitDraft } from "./fl-final-affidavit";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 const MAIL_ON_MAILING = new Set(["certified-mail", "registered-mail", "global-express-guaranteed"]);
 
 export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {

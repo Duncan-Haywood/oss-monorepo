@@ -42,6 +42,7 @@ import { DelayBackup } from "../components/schedule-delays";
 import { SovImport } from "../components/sov-import";
 import { TrimblePaySov } from "../components/trimble-pay-sov";
 import { api, projectPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 
 // The lien deadline panel carries every state's lien, bond and retainage rules
 // (shared/public-jobs.ts and shared/lien-deadline.ts, about 29 kB gz), near the
@@ -59,7 +60,7 @@ const LienNoticesPanel = lazy(() =>
   import("../components/lien-notices").then((m) => ({ default: m.LienNoticesPanel })),
 );
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 
 function addDays(iso: string, days: number) {
   const d = new Date(`${iso}T00:00:00Z`);

@@ -10,10 +10,11 @@ import { formatCents, parseDollarsToCents } from "@shared/money";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 
 export function MillerNoticeLog(props: {
   path: string;

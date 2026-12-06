@@ -154,3 +154,24 @@ describe("last chased", () => {
     expect(lastEmailedText("2026-11-15", TODAY)).toBe("last emailed 2026-11-15 (10 days ago)");
   });
 });
+
+describe("change order email boundaries (redteam 2026-12-06)", () => {
+  it("a one-cent change order is an add, not a deduct", () => {
+    const e = changeOrderEmail(job(), co({ totalCents: 1 }), [], from, TODAY);
+    expect(e?.body).toContain("Price: an add of $0.01.");
+  });
+
+  it("keeps a first line of exactly 60 characters whole in the subject", () => {
+    const sixty = "Relocate panel LP-2 to the east wall of the mechanical room1";
+    expect(sixty).toHaveLength(60);
+    const e = changeOrderEmail(job(), co({ description: sixty }), [], from, TODAY);
+    expect(e?.subject).toBe(`Change order request 2: ${sixty} (Riverside Clinic (job RC-12))`);
+  });
+
+  it("says '1 day ago' and '2 days ago' in a follow-up", () => {
+    const one = changeOrderEmail(job(), co({ submittedOn: "2026-11-24" }), [], from, TODAY);
+    expect(one?.body).toContain("sent on 2026-11-24 (1 day ago)");
+    const two = changeOrderEmail(job(), co({ submittedOn: "2026-11-23" }), [], from, TODAY);
+    expect(two?.body).toContain("sent on 2026-11-23 (2 days ago)");
+  });
+});

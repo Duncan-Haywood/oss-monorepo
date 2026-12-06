@@ -34,11 +34,12 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { ErrorText } from "./error";
 import { MillerNoticeDraft } from "./miller-notice";
 import { StateSelect } from "./state-select";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 
 function whenText(dueOn: string): string {
   const left = daysUntil(today(), dueOn);

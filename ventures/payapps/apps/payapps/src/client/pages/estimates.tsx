@@ -58,6 +58,7 @@ import { EstimateImport } from "../components/estimate-import";
 import { meQuery } from "../components/layout";
 import { type RevisionChangeOrder, TakeoffRevisionPanel } from "../components/takeoff-revision";
 import { api, orgPath, projectPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 import { mergeMessage } from "./price-list";
 
 const STATUS_CLASS: Record<EstimateSummaryDto["status"], string> = {
@@ -345,7 +346,7 @@ export function EstimatesPage() {
                           className="block text-xs font-normal text-slate-500"
                           data-testid="estimate-row-last-emailed"
                         >
-                          {lastEmailedText(e.lastEmailedOn, new Date().toISOString().slice(0, 10))}
+                          {lastEmailedText(e.lastEmailedOn, localToday())}
                         </span>
                       )}
                     </td>
@@ -674,7 +675,7 @@ export function EstimatePage() {
           {e.sentOn && ` · sent ${e.sentOn}`}
           {(e.status === "draft" || e.status === "sent") &&
             e.lastEmailedOn &&
-            ` · ${lastEmailedText(e.lastEmailedOn, new Date().toISOString().slice(0, 10))}`}
+            ` · ${lastEmailedText(e.lastEmailedOn, localToday())}`}
           {e.decidedOn && ` · decided ${e.decidedOn}`} ·{" "}
           <a className="underline" href={`${path}/proposal.pdf`}>
             Proposal PDF
@@ -1258,7 +1259,7 @@ export function EstimatePage() {
                 ].join("|")}
                 estimate={e}
                 from={from}
-                today={new Date().toISOString().slice(0, 10)}
+                today={localToday()}
                 onMarkSent={() => saveHeader.mutate({ status: "sent" })}
                 onUsed={() => emailed.mutate()}
               />

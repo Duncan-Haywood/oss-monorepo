@@ -18,6 +18,7 @@ import { Link, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ErrorText } from "../components/error";
 import { api, orgPath } from "../lib/api";
+import { localToday } from "../lib/local-today";
 
 export interface RowForm {
   projectId: string;
@@ -50,7 +51,7 @@ export function readRows(
   return { rows: out };
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = localToday;
 const dayLabel = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`);
   return `${WEEK_DAY_NAMES[d.getUTCDay()]?.slice(0, 3)} ${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
