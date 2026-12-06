@@ -74,7 +74,7 @@ yet.
   `/petal-and-wing/` back as its own pages the same night (#21258), so the
   stack's default is now empty; the live distribution kept the redirect
   (applied with `-var`) until the first `deploy-aws` publish carried those pages
-  (removed 2026-12-06 07:0x UTC). Lesson for the
+  (removed 2026-12-06 about 07:03 UTC). Lesson for the
   paid apps' moves: diff the old router's behaviour, not just the sitemap.
 
 ## What is left
