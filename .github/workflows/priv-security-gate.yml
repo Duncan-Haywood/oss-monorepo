@@ -242,7 +242,9 @@ jobs:
       # holds the PyYAML hash lock the next step installs from; without it
       # the job failed on every PR from #21211 on. A full checkout here was
       # about a minute on the last job of every PR's critical path
-      # (docs/history/ci-at-scale-2026-12-01.md).
+      # (docs/history/ci-at-scale-2026-12-01.md). platform/security/locks holds
+      # the hash-locked PyYAML pin the next step installs: without it every PR
+      # based on main after #21211 failed here with "No such file" (PR #21255).
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
