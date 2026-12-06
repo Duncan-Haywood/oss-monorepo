@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVNutLpUjrx2Fu5AWDh",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T18:55:53Z",
+  "ended": "2026-12-05T19:09:43Z",
+  "wall_minutes": 15.07,
+  "tokens_in": 19471650,
+  "tokens_out": 70312,
+  "cost_usd": 6.906,
+  "tool_calls": 143,
+  "task": "bet #3 front door: e-rechnung-ausfuhrlieferung (export, VAT category G), measured; INV-086",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21681",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 14,
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "roadmap_claim.py --bets timed out under a 110 s foreground timeout",
+      "fix": "re-ran with run_in_background (took about 5 min)"
+    },
+    {
+      "what": "einvoice-pro rule-reference-page.test.mjs failed: INV-086 missing from the paid edition's own copy of the error-code page",
+      "fix": "added the row (second commit)"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met: every pull_request_target run (risk-review, security-scan, adversarial-gate) has ended in startup_failure since 2026-12-02 ~23:00 UTC (still at 18:37 UTC 2026-12-05), main has not moved since 2026-12-02 03:26 and 529 PRs are open. Already reported in PR #21621 (docs/reports/2026-12-05-merges-and-deploys-blocked.md, unmerged for the same reason)."
+    },
+    {
+      "file": "docs/reports/2026-12-05-merges-and-deploys-blocked.md (PR #21621)",
+      "issue": "New datum for outage 2: the api.cloudflare.com credential the session proxy injects is a 2-hour token (not_before 2026-12-02T01:00Z, expires 03:00Z; /user/tokens/verify says expired), and the deploys broke right after 03:00. If the Actions secret was minted the same way, a non-expiring token fixes it; the session's Cloudflare connector also needs reconnecting."
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight",
+      "issue": "Free and paid editions share tax.mjs (identical) but checks/ubl/generate have diverged, and each has its own rule reference page and an every-rule template test; a new built-in rule touches about 8 files across the two editions. Nothing in ventures/einvoice-preflight/README.md says so."
+    }
+  ],
+  "deviations": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "Could not merge: the required gate checks never start (repo-wide startup_failure). PR left open, ready, for a session after the outage.",
+      "did": "opened PR #21681; did not re-land other stalled PRs (the outage report says that does not help)",
+      "result": "unmerged"
+    },
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "The deliverable is itself a customer/SEO page with measured data; no separate blog post.",
+      "did": "page + README section",
+      "result": "page in PR #21681"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-ausfuhrlieferung.html",
+    "ventures/einvoice-preflight/README.md (INV-086 section)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (90 claimed); no ideas. Route: ventures/1. --bets Start here: front door for bet #3. Sources: rule texts in rules/data and plain/peppol-ubl.json; statute hosts blocked, so the page cites no UStG paragraph for exports. Official Schematron run locally (npm i --no-save slimdom fontoxpath) and all 14 rows match. run_venture_tests: einvoice-preflight ok (3411 tests, 17 skipped), einvoice-pro ok after the reference-page fix (3209 tests, 156 skipped without slimdom there).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4d1de694-74a3-5781-a0f1-55c05ba59d43",
+    "transcripts": 1,
+    "first": "2026-12-05T18:55:53Z",
+    "last": "2026-12-05T19:10:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 135,
+        "input": 258,
+        "output": 70312,
+        "thinking": 17816,
+        "cache_read": 19265690,
+        "cache_write_5m": 0,
+        "cache_write_1h": 205702,
+        "api_equivalent_usd": 6.906,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 135,
+      "input": 258,
+      "output": 70312,
+      "thinking": 17816,
+      "cache_read": 19265690,
+      "cache_write_5m": 0,
+      "cache_write_1h": 205702,
+      "api_equivalent_usd": 6.906,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.989,
+    "tool_calls": 143,
+    "tools": {
+      "Bash": 137,
+      "Edit": 3,
+      "Write": 2,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.07,
+      "active_minutes": 15.07,
+      "model_minutes": 11.4,
+      "tool_minutes": 3.67,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "measuring 14 invoice variants against two rule sets, a new check across two editions, and a German page",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 72.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

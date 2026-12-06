@@ -471,6 +471,8 @@ function taxBreakdown(root) {
     if (rowReason) row.tax_reason = rowReason;
     const rowReasonCode = category ? textOf(category, "TaxExemptionReasonCode", false).trim() : "";
     if (rowReasonCode) row.tax_reason_code = rowReasonCode;
+    // INV-086 reads the code under this name too, as cii.mjs fills it.
+    if (rowReasonCode) row.exemption_reason_code = rowReasonCode;
     // A tax other than VAT/GST (Malaysia's tourism tax, scheme AAL) can be a flat amount
     // with no percentage; the scheme is kept only then, so EU rows read as before.
     const scheme = category ? descendants(category, "TaxScheme")[0] : null;
