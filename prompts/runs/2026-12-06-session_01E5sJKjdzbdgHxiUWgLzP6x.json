@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "roadmap_claim.py --bets exceeded the 120 s foreground timeout under `timeout 110`; re-ran in the background (about 3 min)"
+    "roadmap_claim.py --bets exceeded the 120 s foreground timeout under `timeout 110`; re-ran in the background (about 3 min)",
+    "Shared GitHub token rate-limited 00:36-01:08 UTC"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -55,7 +56,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 101 alerts, all claimed (exit 3). Ideas inbox empty. payapps deploy red is owned by PR #21700 (checks still pending adversarial-llm at 00:30 UTC), left to it. Local test: 1 worker failure (ga-affidavit real-clock) also on main, fixed by #21700.",
+  "notes": "Security queue: 101 alerts, all claimed (exit 3). Ideas inbox empty. payapps deploy red is owned by PR #21700 (checks still pending adversarial-llm at 00:30 UTC), left to it. Local test: 1 worker failure (ga-affidavit real-clock) also on main, fixed by #21700. Main moved during CI; second merge resolved ROADMAP and digest.test conflicts; full payapps suite green locally afterwards. GitHub REST budget was spent 00:36-01:08 UTC, which held up the checks wait.",
   "corrections": [],
   "redteam": null,
   "usage": {
