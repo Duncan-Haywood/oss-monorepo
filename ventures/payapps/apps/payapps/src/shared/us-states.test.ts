@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LIEN_DEADLINE_STATES } from "./lien-deadline";
+import * as states from "./lien-deadline-states";
 import { stateName, stateOptionGroups, stateOptionGroupsLedBy, US_STATES } from "./us-states";
 
 describe("the property-state picker's list", () => {
@@ -48,5 +51,26 @@ describe("a panel's own lead states (the waiver and notice pickers)", () => {
       name: "PR (as saved)",
     });
     expect(stateOptionGroupsLedBy([], "TX").saved).toBeNull();
+  });
+});
+
+// The pickers ride on the pay-app, org and new-job pages. Importing lien-deadline.ts here put every
+// state's lien, bond and retainage rules (about 28 kB gz) into those pages' first download for one
+// membership test (docs/history/payapps-us-states-lien-split-perf-2026-12-06.md).
+describe("the picker's imports", () => {
+  const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+  const imports = (src: string) => [...src.matchAll(/from\s+"([^"]+)"/g)].map((m) => m[1]);
+
+  it("take the counted states from the small list module, not the rules", () => {
+    expect(imports(read("./us-states.ts"))).toEqual(["./lien-deadline-states"]);
+    expect(imports(read("./lien-deadline-states.ts"))).toEqual([]);
+  });
+
+  it("see the same list the rules use", () => {
+    expect(states.LIEN_DEADLINE_STATES).toBe(LIEN_DEADLINE_STATES);
+    expect(states.isLienDeadlineState("TX")).toBe(true);
+    expect(states.isLienDeadlineState("MO")).toBe(false);
+    expect(states.isLienDeadlineState("tx")).toBe(false);
+    expect(states.isLienDeadlineState(null)).toBe(false);
   });
 });
