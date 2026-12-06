@@ -456,6 +456,20 @@
       "when": 1796520267579,
       "tag": "0064_follow_up_later_template",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "6",
+      "when": 1796523057300,
+      "tag": "0065_customer_merges",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "6",
+      "when": 1796537814695,
+      "tag": "0066_customer_terms",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVLY96MeU4RyJGuB2Qw",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T11:56:11Z",
+  "ended": "2026-12-03T12:10:48Z",
+  "wall_minutes": 18.16,
+  "tokens_in": 8806667,
+  "tokens_out": 38445,
+  "cost_usd": 3.5537,
+  "tool_calls": 82,
+  "task": "bet #6 front door: how many tubes of subfloor adhesive, plus a floor.mjs adhesive over-count fix",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff",
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21469",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "partial",
+  "errors": [
+    "Merge blocked: required pull_request_target gates (risk-review, security-scan, adversarial-gate) end startup_failure on every PR since 2026-12-02T22:34Z (PR #21421: GitHub blocks pull_request_target by default; owner ask allow-pull-request-target). Nothing has merged on main since 2026-12-02 03:26 UTC."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "Step 2/3 assume the run can merge; with the required gates down fleet-wide (PR #21421) every run ends with an open PR. A one-line 'gates down: open the PR, record, stop' in prompt.md would save the ~5 min this run spent re-diagnosing the outage before finding PR #21421."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets printed 'DEPLOY RED' and 'Finish first: 67 stalled PRs' but not GATES DOWN (PR #21419, unmerged for the same reason), sending the run toward re-landing PR #21447 that cannot merge."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': merging is impossible while the required pull_request_target gates fail to start; the owner was already asked (PR #21421) so this run did not re-notify.",
+      "did": "Opened PR #21469 ready for review, verified locally (run_venture_tests for wall-framing-takeoff, residential-takeoff, payapps all ok), left it to land when the gates return.",
+      "result": "PR open, unmerged."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The bench is limited to geometry from typed defaults: no maker's coverage figure could be cited (no outside hosts reachable), so the page compares tube, bead and spacing choices rather than a published rule of thumb.",
+      "did": "Stated on the page that figures are geometry, not a maker's claim.",
+      "result": "Page claims all pinned by subfloor-adhesive-bench.test.mjs."
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-tubes-of-subfloor-adhesive.html (customer search page, both editions)",
+    "docs/posts/2026-11-29-floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor.md (corrected to 27 tubes after the fix)"
+  ],
+  "goal": null,
+  "notes": "Engine bug found while benching: floor.mjs adhesive summed every joist piece, gluing both plies of doubled trimmers, doubleUnder joists and stair headers despite its own 'doubled joists get one bead' comment; a stairwell added 1-2 tubes (floor-guide full floor 30 -> 27 tubes). Fixed in both editions and the payapps vendor copy.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "116a7f77-68e5-5014-b055-f92ed48a1602",
+    "transcripts": 1,
+    "first": "2026-12-03T11:56:11Z",
+    "last": "2026-12-03T12:14:21Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 81,
+        "input": 154,
+        "output": 38445,
+        "thinking": 8459,
+        "cache_read": 8675371,
+        "cache_write_5m": 0,
+        "cache_write_1h": 131142,
+        "api_equivalent_usd": 3.5537,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 81,
+      "input": 154,
+      "output": 38445,
+      "thinking": 8459,
+      "cache_read": 8675371,
+      "cache_write_5m": 0,
+      "cache_write_1h": 131142,
+      "api_equivalent_usd": 3.5537,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 82,
+    "tools": {
+      "Bash": 82
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 18.16,
+      "active_minutes": 18.16,
+      "model_minutes": 5.81,
+      "tool_minutes": 12.35,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "bench, engine fix with tests across three copies, page and post update by a mid-level dev",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 112.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

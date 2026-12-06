@@ -67,6 +67,9 @@
     <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-leistungsdatum.html</loc>
   </url>
   <url>
+    <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-zahlungsbedingungen.html</loc>
+  </url>
+  <url>
     <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-pflicht-2027.html</loc>
   </url>
   <url>
@@ -79,7 +82,13 @@
     <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-steuerfrei.html</loc>
   </url>
   <url>
+    <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-durchlaufende-posten.html</loc>
+  </url>
+  <url>
     <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-differenzbesteuerung.html</loc>
   </url>
   <url>
     <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-handwerker.html</loc>
@@ -88,10 +97,19 @@
     <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/skonto-e-rechnung.html</loc>
   </url>
   <url>
+    <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-bankverbindung.html</loc>
+  </url>
+  <url>
     <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-rabatt.html</loc>
   </url>
   <url>
     <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-preiseinheit.html</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-lieferadresse.html</loc>
+  </url>
+  <url>
+    <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-bestellnummer.html</loc>
   </url>
   <url>
     <loc>https://github.com/Duncan-Haywood/monorepo-projects/blob/main/ventures/einvoice-preflight/e-rechnung-rundungsdifferenz.html</loc>

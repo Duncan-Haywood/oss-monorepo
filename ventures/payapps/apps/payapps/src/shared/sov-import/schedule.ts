@@ -282,7 +282,8 @@ export function readMoney(
   const t = clean(s);
   if (t === "" || t === "-" || t === "–" || t === "$ -" || t === "$-") return { cents: 0 };
   let neg = false;
-  let x = t;
+  // Excel's Accounting format puts the sign outside the parentheses: "$ (1,234.50)".
+  let x = t.replace(/^\$\s*(?=\()/, "");
   if (/^\(.*\)$/.test(x)) {
     neg = true;
     x = x.slice(1, -1);
