@@ -77,7 +77,7 @@ const KINDS: { kind: SheetKind; label: string }[] = [
   {
     kind: "settings",
     label:
-      "Shop settings (markups, line minimum, quantities, fallout, lead time, terms, work order series)",
+      "Shop settings (markups, line minimum, quantities, fallout, lead time, terms, work order series, email signature, follow-up template)",
   },
   { kind: "machines", label: "Machines and work centers" },
   { kind: "materials", label: "Materials" },
