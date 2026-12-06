@@ -70,7 +70,10 @@ yet.
   sitemap URLs only, and `/grants/` is not in the static sitemap. Fixed:
   CloudFront sends `/grants/*` to the Worker on a new origin-only custom
   domain, `grants-app.marisstella.app` (`app_origins`), and the viewer-request
-  function does the `MOVED_DIRS` redirect (`moved_dirs`). Lesson for the
+  function does the `MOVED_DIRS` redirect (`moved_dirs`). Main brought
+  `/petal-and-wing/` back as its own pages the same night (#21258), so the
+  stack's default is now empty; the live distribution keeps the redirect
+  (applied with `-var`) until the first `deploy-aws` publish carries those pages. Lesson for the
   paid apps' moves: diff the old router's behaviour, not just the sitemap.
 
 ## What is left

@@ -113,7 +113,7 @@ variable "github_repository_id_form" {
 }
 
 variable "moved_dirs" {
-  description = "Mirrors router.mjs MOVED_DIRS (the Cloudflare router's 301s for renamed directories)."
+  description = "Top-level directories renamed after launch, old name to new (301 to the same path under the new name; was router.mjs MOVED_DIRS). Empty since /petal-and-wing/ came back (#21258)."
   type        = map(string)
-  default     = { "petal-and-wing" = "for-leya" }
+  default     = {}
 }
