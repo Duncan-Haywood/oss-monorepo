@@ -232,9 +232,10 @@ class ToolTimeTest(unittest.TestCase):
         self.assertEqual(runcost.categorize("mcp__memory__memory_read", {}), "tools_other")
 
     def test_helper_key_never_carries_command_text(self) -> None:
-        secret = "sk-live-abc123"
-        key = runcost.helper_key("Bash", {"command": f"curl -H 'Authorization: {secret}' https://x"})
+        # Any text after the program name must stay out of the key; a stand-in, not a credential.
+        key = runcost.helper_key("Bash", {"command": "curl -H 'X-Note: PLACEHOLDER_VALUE' https://x"})
         self.assertEqual(key, "curl")
+        self.assertNotIn("PLACEHOLDER", key)
         self.assertEqual(runcost.helper_key("Bash", {"command": "python3 platform/ci/land_pr.py merge --x"}),
                          "land_pr.py merge")
         self.assertEqual(runcost.helper_key("Bash", {"command": "sed -i 's/a/b/' f.py"}), "sed")
