@@ -300,6 +300,11 @@
         "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
         "issue": "A change-order item with a $0 budget total but a split that moves cost between types (budgetCents 0, {material:-500000, subcontract:+500000}; produced by changeOrderItemsFromRevision when a revised takeoff swaps material for subcontract at the same cost, and accepted by changeOrderSchema since the split sums to 0) was dropped by planBudgetMoves and by the service's early return in change-orders.ts, so approval left the line's cost-type budgets as bid and the job-cost report showed a material underrun and a subcontract overrun.",
         "patched": true
+      },
+      {
+        "file": "ventures/pay-app-guides/finish-carpentry-contractor-billing.html",
+        "issue": "main was red: page.test.mjs failed twice. PR #21741 and PR #21748 landed the same door-hardware page twice, leaving a duplicate header link (7 links, the limit is 6), and the door-hardware and Florida claim-of-lien pages' all-guides block was stale (node nav.mjs not run). Found through this PR's changed-ventures check.",
+        "patched": true
       }
     ]
   },
