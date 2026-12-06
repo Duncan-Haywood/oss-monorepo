@@ -2,7 +2,7 @@
 title: "What does a bespoke wardrobe actually cost?"
 seo_title: "Bespoke wardrobe cost: per piece and for 100 pieces"
 date: 2026-12-01
-tags: [for-customers, for-leya, made-to-measure, bespoke, pricing, wardrobe]
+tags: [for-customers, petal-and-wing, made-to-measure, bespoke, pricing, wardrobe]
 description: "Planning ranges from a 189-piece made-to-measure catalogue: a median piece at $199 to $634, 100 pieces from about $8,700, and one fitting for all."
 ---
 
@@ -16,7 +16,7 @@ below include them.*
 
 "Bespoke" usually arrives with no number attached. This post puts numbers on
 it, using the same code that prices the
-[Petal & Wing store](../../ventures/for-leya/store/index.html): the
+[Petal & Wing store](../../ventures/petal-and-wing/store/index.html): the
 cost model in `apparel/tools/wardrobe.py` and its JavaScript port,
 `store/lib/pricing.mjs`. The catalogue had 189 made-to-measure piece specs
 on 1 December 2026: dresses, tops, trousers, knits, skirts, suits,
@@ -179,7 +179,7 @@ tech pack, coordinating the maker, quality checks and the business. The
 markup is chosen per piece within 40-60% and stated on your quote, and it
 applies to the maker's real cost: if the quote comes in lower or higher than
 the estimate, your price moves with it. The [pricing
-page](../../ventures/for-leya/store/pricing.html) shows the same
+page](../../ventures/petal-and-wing/store/pricing.html) shows the same
 calculation for every piece.
 
 You get a written quote before paying anything. A deposit of 30% of the
@@ -189,7 +189,7 @@ due.
 ## Budgeting 100 pieces: five scenarios
 
 These scenarios were built with the store's [wardrobe
-planner](../../ventures/for-leya/store/plan.html) using its default
+planner](../../ventures/petal-and-wing/store/plan.html) using its default
 answers (a mix of work, day, evening, travel and resort wear for a temperate
 climate), then priced line by line with each piece in its default tailoring
 options. Every total includes the one-time fit block and one factory batch
@@ -247,27 +247,27 @@ pieces $5,427 to $16,356, each including the same one-time charges.
   quotes arrive.
 
 To try it on your own wardrobe, [browse the
-shop](../../ventures/for-leya/store/shop.html), [plan a
-wardrobe](../../ventures/for-leya/store/plan.html) with a budget, or
-read [how an order works](../../ventures/for-leya/store/how-it-works.html),
+shop](../../ventures/petal-and-wing/store/shop.html), [plan a
+wardrobe](../../ventures/petal-and-wing/store/plan.html) with a budget, or
+read [how an order works](../../ventures/petal-and-wing/store/how-it-works.html),
 from measurements to the fit block. Made-to-order pieces are not returnable
 for change of mind, but alterations for fit are included; the [terms
-page](../../ventures/for-leya/store/terms.html) is a draft for review
+page](../../ventures/petal-and-wing/store/terms.html) is a draft for review
 and says so.
 
 ## Where the numbers come from
 
-- **Catalogue:** 189 piece specs in `ventures/for-leya/apparel/pieces/`,
+- **Catalogue:** 189 piece specs in `ventures/petal-and-wing/apparel/pieces/`,
   each with its own fabric consumption, trims, labour minutes and tailoring
   options, as of 1 December 2026. The catalogue grows, so these ranges will
   move.
-- **Cost assumptions:** `ventures/for-leya/apparel/environments.json`
+- **Cost assumptions:** `ventures/petal-and-wing/apparel/environments.json`
   holds each route's labour rates, efficiency, overhead, pattern charge and
   freight, the one-time fit block and batch setup, and the embellishment
   methods. They are planning assumptions, not quotes from named makers;
   they will be replaced with real quotes as makers are signed up.
 - **Calculation:** `cost()`, `price()` and `order_level()` in
-  `ventures/for-leya/apparel/tools/wardrobe.py`; the store uses the
+  `ventures/petal-and-wing/apparel/tools/wardrobe.py`; the store uses the
   JavaScript port in `store/lib/pricing.mjs`. Plans came from `buildPlan()`
   and `fitBudget()` in `store/js/plan.js`, and the store's own totals for
   scenarios A and D and the 50- and 30-piece plans matched the Python
