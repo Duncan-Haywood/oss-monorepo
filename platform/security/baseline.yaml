@@ -890,6 +890,18 @@ accepted:
     reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the second cross-spawn advisory (argument injection on Windows via backslashes before a double quote), same package and version as the CVE-2026-137199 entry above. Windows-only; this is a Linux image. trivy-image scans only the FROM ref, and the Dockerfile deletes npm, npx and corepack after installing the agent CLIs, so the image that runs does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). The fingerprint ties the entry to this package version. Code-scanning alert #2013."
     added: 2026-12-04
   - tool: trivy-image
+    rule: CVE-2026-137197
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: 90ff2c4edea4ee31
+    reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm, npm 10.9.9; checked in the amd64 image's node layer on 2026-12-06); the third cross-spawn advisory (command injection on Windows when the command is not a plain program path), same package and version as the CVE-2026-137199 and CVE-2026-137198 entries above. Windows-only; this is a Linux image. trivy-image scans only the FROM ref, and the Dockerfile deletes npm, npx and corepack after installing the agent CLIs, so the image that runs does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). The fingerprint ties the entry to this package version. Code-scanning alert #2032."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140229
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "tar (node-tar) 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm/node_modules/tar, npm 10.9.9; it is the only copy in the image's node layer, checked 2026-12-06). npm is used only at build time to install the agent CLIs from the registry, then the Dockerfile deletes npm, npx and corepack, so the image that runs does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). The fix is node-tar 8, which npm 10 does not bundle, so no in-image upgrade exists. The fingerprint ties the entry to this package version. Code-scanning alert #2033."
+    added: 2026-12-06
+  - tool: trivy-image
     rule: CVE-2026-33671
     path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
     reason: "picomatch 4.0.3 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
