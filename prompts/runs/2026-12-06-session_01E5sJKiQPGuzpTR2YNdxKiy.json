@@ -30,7 +30,9 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "tsc caught a test fixture typed as possibly undefined (response.items[0]); fixed with a cast"
+    "tsc caught a test fixture typed as possibly undefined (response.items[0]); fixed with a cast",
+    "main's title-length test was red (jobshop quotedpart-alternative title 76 chars); shortened in this PR so 'test' goes green",
+    "GitHub REST rate limit spent mid-wait (reset 07:08 UTC); waited with wait_for.py"
   ],
   "integrity_issues": [],
   "doc_friction": [
