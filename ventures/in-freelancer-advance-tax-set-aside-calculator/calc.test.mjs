@@ -53,7 +53,7 @@ test("small tax needs no advance tax; GST and surcharge findings", () => {
   assert.ok(run({ revenue: "500000", expenses: "0" }).findings.some((f) => /no advance tax/.test(f.title)));
   assert.ok(run({}).findings.some((f) => /register for GST/.test(f.title)));
   assert.ok(!run({ revenue: "1500000", expenses: "0" }).findings.some((f) => /register for GST/.test(f.title)));
-  assert.ok(run({ revenue: "9000000", expenses: "1000000" }).findings.some((f) => /surcharge/.test(f.title)));
+  assert.ok(run({ revenue: "9000000", expenses: "1000000" }).findings.some((f) => /attracts a surcharge/.test(f.title)));
 });
 test("expenses above receipts give nothing to set aside", () => {
   assert.equal(run({ revenue: "1000", expenses: "5000" }).total, 0);
@@ -65,4 +65,22 @@ test("validation", () => {
 });
 test("summary tells the reader to verify", () => {
   assert.match(summaryText(run({})), /Verify figures on incometax\.gov\.in/);
+});
+
+test("audit 2026-12-05: s.208 threshold, 44ADA single instalment, s.44ADA(4) wording", () => {
+  const ten = run({ revenue: "1209615.38", expenses: "0" });
+  assert.equal(ten.total, 10000);
+  assert.ok(ten.findings.some((f) => /Advance tax is due/.test(f.title)));
+  assert.ok(!ten.findings.some((f) => /no advance tax/.test(f.title)));
+  const p = run({ scheme: "44ADA", revenue: "3000000" });
+  assert.deepEqual(p.advanceTax, [{ due: "15 March", cumulative: 1, amount: 109200 }]);
+  const q = run({ revenue: "2400000", expenses: "400000" }).advanceTax;
+  assert.deepEqual(q.map((a) => a.cumulative), [0.15, 0.45, 0.75, 1]);
+  const eq = run({ scheme: "44ADA", revenue: "2000000", expenses: "1200000" });
+  assert.ok(eq.findings.some((f) => /the same as the ₹0 here/.test(f.title)));
+  assert.ok(!eq.findings.some((f) => /five years/.test(f.title)));
+  assert.ok(eq.findings.some((f) => /44ADA\(4\)/.test(f.title)));
+  assert.ok(!run({ revenue: "4000000", expenses: "0" }).findings.some((f) => /attracts a surcharge/.test(f.title)));
+  assert.ok(run({ revenue: "5100000", expenses: "0" }).findings.some((f) => /attracts a surcharge/.test(f.title)));
+  assert.ok(compute({ ...SAMPLE, revenue: "0x10" }).errors.length);
 });

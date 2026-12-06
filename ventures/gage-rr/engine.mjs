@@ -106,6 +106,7 @@ export function num(v, delim = ",") {
 const PART_NAMES = ["part", "parts", "sample", "item", "unit", "specimen", "batch", "wafer"];
 const OP_NAMES = ["operator", "operators", "appraiser", "inspector", "technician", "gauge", "gage", "rater", "harness"];
 const Y_NAMES = ["measurement", "measure", "value", "response", "reading", "result", "y"];
+const TRIAL_NAMES = ["trial", "trials", "rep", "reps", "replicate", "replication", "repeat", "repetition", "run", "order", "sequence", "seq"];
 
 function findCol(header, wanted, names, what) {
   const low = header.map((h) => h.toLowerCase());
@@ -132,7 +133,11 @@ export function readStudy(text, { part = "", operator = "", measurement = "" } =
     if (ip < 0) ip = [0, 1, 2].find((i) => i !== io && i !== iy);
     if (io < 0) io = [0, 1, 2].find((i) => i !== ip && i !== iy);
   }
-  if (iy < 0) iy = [...header.keys()].find((i) => i !== ip && i !== io && rows.every((r) => Number.isFinite(num(r[i], delim))));
+  if (iy < 0) {
+    const cand = [...header.keys()].filter((i) => i !== ip && i !== io && !TRIAL_NAMES.includes(header[i].trim().toLowerCase()) && rows.every((r) => Number.isFinite(num(r[i], delim))));
+    if (cand.length > 1) throw new Error(`Several numeric columns could be the measurement (${cand.map((i) => header[i]).join(", ")}): name it with the measurement option.`);
+    iy = cand[0];
+  }
   if (iy == null || iy < 0) throw new Error("Could not find a numeric measurement column; name it with the measurement option.");
   if (new Set([ip, io, iy]).size < 3) throw new Error("Part, operator and measurement must be three different columns.");
   const obs = [];
