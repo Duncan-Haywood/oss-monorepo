@@ -52,6 +52,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   both editions) names both readings of the net. Linked from the German checker and the Rabatt page, error-code page,
   sitemap, llms.txt/llms-answers.txt. INV-081 is explained in EN/DE/FR/NL in the paid catalogue (`pro/explain-catalog*.mjs`) and on both
   editions' error-code pages. Not done: the gross price (BT-148) with its own base quantity is not measured; the Python CLI is silent on it.
+- Lieferadresse in der E-Rechnung and XR-017/XR-018 (2026-12-05, e-rechnung-lieferadresse): a German
+  front-door page in the free edition, `e-rechnung-lieferadresse.html`, for a deliver-to address (BG-13,
+  BG-15) such as a building site. `lieferadresse-bench.mjs` writes the creator's example invoice twelve
+  ways in UBL and CII: four correct forms pass; the official rules refuse no post code, no city, post code
+  and city in one field (BR-DE-11, BR-DE-10), no country (BR-57), "Deutschland" for DE (BR-CL-14) and a
+  GLN with scheme "GLN" (BR-CL-26); the address only in a note, and the site as the buyer's address, pass
+  everything. The checker's own rules flagged none of the six: the UBL and CII readers did not read BG-15.
+  Both editions now read it (`delivery_address`: city, post code, country) and the XRechnung profile adds
+  `XR-017` (city or post code missing) and `XR-018` (country missing or not two capital letters), with
+  explanations in en/de/fr/nl in the paid catalog. Tests: `e-rechnung-lieferadresse.test.mjs` (page rows
+  bound to the bench), `profile.test.mjs` in both editions. Not done: BR-CL-26 (delivery location id
+  scheme) as a built-in rule; BR-57/BR-CL-14 for profiles other than XRechnung (the rule ids live in the
+  XRechnung profile to avoid clashing with open PRs' INV numbers); a fix that splits "21335 Lüneburg".
 - VAT category codes outside EN 16931 and INV-079 (2026-12-05, vat-category-code-list): closes the "code AA
   caught only by the official rules" gap the mixed-rates entry below left. `tax.mjs` `inspectVatCategoryCodes`
   (same file in both editions, wired into both `checks.mjs`) reports an error on a line, VAT breakdown row or

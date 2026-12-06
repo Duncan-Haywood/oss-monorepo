@@ -124,7 +124,7 @@ button for PDFs" item was already done: the page runs these on any dropped PDF.
 
 **XRechnung profile (Germany).** Tick "Also apply the German XRechnung rules"
 on the page, or call the API with `POST /v1/validate?profile=xrechnung`, to add
-fourteen rules, `XR-001`..`XR-009` and `XR-012`..`XR-016`, that mirror the BR-DE business rules a German
+sixteen rules, `XR-001`..`XR-009` and `XR-012`..`XR-018`, that mirror the BR-DE business rules a German
 public buyer's portal enforces: buyer reference (BT-10), Leitweg-ID check
 digits (ISO 7064 MOD 97-10, verified against published samples), payment
 instructions, seller contact, seller and buyer city and postcode, invoice type
@@ -136,7 +136,10 @@ quantity, per-rate net and rate, but pass a file with no delivery date (BR-DE-TM
 "information" note) and one with no street for the seller or the buyer (BT-35/BT-50 are optional
 in EN 16931). `XR-014` (warning) reports no BT-72, no BG-14 and no BG-26 on every line, unless a note
 names the Leistungsdatum or the file is a 386 prepayment invoice; `XR-016` (warning) reports a
-party with a city or post code and no street or PO box line. `XR-015` (error) mirrors BR-CO-26 for a
+party with a city or post code and no street or PO box line. `XR-017` and `XR-018` (errors, 2026-12-05)
+report a deliver-to address (BG-15) with no city or post code (BR-DE-10, -11) or with no country or
+a country that is not a 2-letter code (BR-57, BR-CL-14); before, only the official Schematron saw them
+(`lieferadresse-bench.mjs`, quoted on `e-rechnung-lieferadresse.html`). `XR-015` (error) mirrors BR-CO-26 for a
 seller with only a Steuernummer (BT-32) and no VAT ID, BT-29 or BT-30, which the built-in rules had
 let through. The UBL and CII readers now carry `delivery_date`, `period` (CII BG-14; UBL already
 had it), `line_periods` (every line has BG-26) and `has_party_id` (BT-29). Not measured: real
