@@ -36,7 +36,7 @@
   "doc_friction": [
     {
       "file": ".github/prompts/land-your-work.md",
-      "issue": "Two unrelated reds on main (pay-app-guides nav, a jobshop-site title) turned up only through this PR's checks, one per CI round. That cost two extra rounds of about 30 min each. A quick main-health check before marking ready would have shown both at once."
+      "issue": "Three unrelated reds on main (pay-app-guides nav, a jobshop-site title, jobshop-site biome lint) turned up only through this PR's checks, one per CI round. That cost three extra rounds of about 30 min each. A quick main-health check before marking ready would have shown both at once."
     }
   ],
   "deviations": [
@@ -313,7 +313,7 @@
       },
       {
         "file": "ventures/jobshop-quote/apps/jobshop-site/src/site/routes.ts",
-        "issue": "main was red: PR #21477's QuotedPart alternative title was 75 characters, failing platform/pages/title-length.test.mjs (Portfolio Pages 'test'). Shortened it to 67 and regenerated catalogue-export.",
+        "issue": "main was red: PR #21477's QuotedPart alternative title was 75 characters, failing platform/pages/title-length.test.mjs (Portfolio Pages 'test'). Shortened it to 67 and regenerated catalogue-export. The same PR also left biome ci red in jobshop-site (import order and formatting in src/site/pages.ts and test/unit/site.test.ts), fixed with biome --write.",
         "patched": true
       }
     ]
