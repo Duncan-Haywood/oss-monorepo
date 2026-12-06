@@ -1,0 +1,231 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVNcutekRYqUir9nNU9",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T11:55:52Z",
+  "ended": "2026-12-06T12:04:00Z",
+  "wall_minutes": 8.41,
+  "tokens_in": 5926392,
+  "tokens_out": 38540,
+  "cost_usd": 2.9788,
+  "tool_calls": 58,
+  "task": "jobshop-quote (bet #2) front door: /how-to-quote-plastic-machining guide, engine-checked",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21847",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": true,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets said 'Start here: wall-framing-takeoff item #2' as free, but every open sub-part of that item (door swing arc, second drafter sheet, dimension leader lines) was already claimed as a sub-slug by another run. A claim on the parent succeeded even so, and I only found the overlap by reading the claim list. --bets could subtract claimed sub-parts before calling an item free."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets offered PRs #21674 and #21559 under 'Finish first'. Both re-land claims came back 'already merged' (exit 4), so the list was stale."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Every run should carry a post (goals.md, 'Write about the work'), but CLAUDE.md asks for consolidated posts and customer/SEO pages, not a short post per PR.",
+      "did": "Shipped the customer-facing SEO guide page itself and wrote no separate blog post.",
+      "result": "The page is the write-up. It carries engine-checked figures and is linked from four pages."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The bets walk named wall-framing-takeoff #2, but all of its open sub-parts were held by other live runs.",
+      "did": "Released that claim and took an unclaimed growth-path topic on bet #2 (jobshop-quote) instead: a search page for plastic parts in the same engine-checked pattern as the titanium guide.",
+      "result": "Merged without overlapping any other run."
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/pages.ts (plasticGuidePage, /how-to-quote-plastic-machining)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 72 alerts, all claimed (exit 3). Ideas inbox empty. Route drew ventures/1. New module plastic-example.ts plus page, route, footer, CNC module and material-cost/titanium cross-links, README row and catalogue re-export. The real computeCost matches every route (acetal, PEEK with anneal as an in-house finishing op and 5% fallout, and the material swap) to the cent.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "9d0e76da-ff1b-5264-bf8b-4d015c152e07",
+    "transcripts": 1,
+    "first": "2026-12-06T11:55:52Z",
+    "last": "2026-12-06T12:04:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 102,
+        "output": 38540,
+        "thinking": 5623,
+        "cache_read": 5795225,
+        "cache_write_5m": 0,
+        "cache_write_1h": 131065,
+        "api_equivalent_usd": 2.9788,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 102,
+      "output": 38540,
+      "thinking": 5623,
+      "cache_read": 5795225,
+      "cache_write_5m": 0,
+      "cache_write_1h": 131065,
+      "api_equivalent_usd": 2.9788,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 58,
+    "tools": {
+      "Bash": 56,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.41,
+      "active_minutes": 8.41,
+      "model_minutes": 6.22,
+      "tool_minutes": 2.18,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 1.3,
+        "calls": 12
+      },
+      "reading": {
+        "minutes": 0.36,
+        "calls": 27
+      },
+      "testing": {
+        "minutes": 0.32,
+        "calls": 6
+      },
+      "shell_other": {
+        "minutes": 0.1,
+        "calls": 6
+      },
+      "building": {
+        "minutes": 0.08,
+        "calls": 1
+      },
+      "editing": {
+        "minutes": 0.08,
+        "calls": 5
+      }
+    },
+    "slow_helpers": {
+      "roadmap_claim.py": {
+        "minutes": 0.57,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py wall-framing-takeoff": {
+        "minutes": 0.3,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.26,
+        "calls": 8,
+        "category": "reading"
+      },
+      "pnpm": {
+        "minutes": 0.2,
+        "calls": 2,
+        "category": "building"
+      },
+      "roadmap_claim.py jobshop-quote": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "npx": {
+        "minutes": 0.11,
+        "calls": 2,
+        "category": "testing"
+      },
+      "git add": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.07,
+        "calls": 5,
+        "category": "shell_other"
+      },
+      "slug_dupe.py how-to-quote-plastic-machining": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "tail": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "testing"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an estimator-writer drafting a worked costing guide with checked arithmetic",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 100.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
