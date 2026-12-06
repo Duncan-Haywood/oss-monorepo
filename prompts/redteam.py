@@ -405,13 +405,14 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
 ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s*["']\./([\w./-]+)["']""")
 # A module specifier: any string literal that starts with ./, ../ or @ (an import, a
 # re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
-SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
+SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+|\.{1,2})["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
 
 
-def _app_guard_index(app: Path) -> list[tuple[Path, frozenset[str]]]:
+def _app_guard_index(app: Path) -> tuple[list[tuple[Path, frozenset[str]]], list[tuple[str, frozenset[str]]]]:
     """Each unit test file of `app` in scan order, with every path its specifiers
-    resolve to (as resolved, and with the script extension dropped)."""
+    resolve to (as resolved, with the script extension dropped, and as a directory's
+    index), and the same for each barrel (src/**/index.ts), keyed by its own path."""
     if _SCAN_CACHE is not None and ("vitest", app) in _SCAN_CACHE:
         return _SCAN_CACHE[("vitest", app)]
     aliases: dict[str, Path] = {}
@@ -439,11 +440,25 @@ def _app_guard_index(app: Path) -> list[tuple[Path, frozenset[str]]]:
             keys: set[str] = set()
             for spec in set(SPECIFIER.findall(body)):
                 if (got := resolved(t, spec)) is not None:
-                    keys.update((got, TS_EXT.sub("", got)))
+                    # `from "."` or `from "./sov-import"` is the directory's index.ts.
+                    keys.update((got, TS_EXT.sub("", got), f"{got}/index"))
             index.append((t, frozenset(keys)))
+    # Barrels (src/**/index.ts) with the same keys, so a test that imports one
+    # guards whatever it re-exports.
+    barrels: list[tuple[str, frozenset[str]]] = []
+    src_root = app / "src"
+    for b in sorted(src_root.rglob("index.ts")) if src_root.is_dir() else []:
+        if "node_modules" in b.parts:
+            continue
+        keys = set()
+        for spec in set(SPECIFIER.findall(b.read_text(encoding="utf-8", errors="replace"))):
+            if (got := resolved(b, spec)) is not None:
+                keys.update((got, TS_EXT.sub("", got), f"{got}/index"))
+        barrels.append((TS_EXT.sub("", b.resolve().as_posix()), frozenset(keys)))
+    out = (index, barrels)
     if _SCAN_CACHE is not None:
-        _SCAN_CACHE[("vitest", app)] = index
-    return index
+        _SCAN_CACHE[("vitest", app)] = out
+    return out
 
 
 def vitest_guards(path: Path, app: Path) -> list[Path]:
@@ -456,9 +471,23 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
     tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
     config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
     runs, whatever directory it sits in."""
-    want = TS_EXT.sub("", path.resolve().as_posix())
+    # A test that imports a barrel (`from "."`, an index.ts that re-exports the
+    # file) guards the file too: payapps' sov-import tests all import from ".",
+    # so a campaign on schedule.ts ran 3 of its 8 suites and scored 38% when the
+    # rest catch most of what escaped (red team 2026-12-02). Barrels count to
+    # any depth: an index.ts that re-exports an index.ts that re-exports the file.
+    index, barrels = _app_guard_index(app)
+    me = TS_EXT.sub("", path.resolve().as_posix())
+    wants = {me}
+    grew = True
+    while grew:
+        grew = False
+        for key, keys in barrels:
+            if key not in wants and key != me and keys & wants:
+                wants.add(key)
+                grew = True
     sibling = path.with_name(path.stem + ".test.ts")
-    found = [t for t, keys in _app_guard_index(app) if t != sibling and want in keys]
+    found = [t for t, keys in index if t != sibling and keys & wants]
     return ([sibling] if sibling.is_file() else []) + found
 
 
