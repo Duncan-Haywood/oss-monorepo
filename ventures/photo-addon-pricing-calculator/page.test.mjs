@@ -251,3 +251,25 @@ test('the comparison page names no other studio or product by name', () => {
   // not-affiliated clause in clauses.mjs, and must stay that way.
   assert.doesNotMatch(comparisonHtml, /Not affiliated with/);
 });
+
+// Quality round 151 (portfolio/quality/audits/2026-12-05-photo-addon-pricing-calculator.json):
+// effectiveHourlyRate is profit per hour ABOVE the target rate (calc.mjs), so no page may
+// label it as what the add-on pays per hour, and every recorded event must be disclosed.
+test('pages label the per-hour figure as above the target rate, not what the add-on pays', () => {
+  const guide = readFileSync(new URL('./is-a-second-shooter-worth-it.html', import.meta.url), 'utf8');
+  const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+  for (const [name, text] of [['index.html', html], ['guide', guide], ['README', readme]]) {
+    assert.doesNotMatch(text, /<t[hd]>Effective hourly rate|actually pa(y|id)\b/i, `${name} mislabels the above-target figure`);
+  }
+  assert.match(html, /<th>Above your target rate \(\$\/hr\)<\/th>/);
+});
+
+test('every recorded usage event is disclosed on the page and in the README', () => {
+  const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+  const events = [...html.matchAll(/recordEvent\('([a-z_-]+)'\)/g)].map((m) => m[1]);
+  assert.ok(events.length >= 5);
+  for (const e of new Set(events)) {
+    assert.ok(html.includes(`<code>${e}</code>`), `page does not disclose ${e}`);
+    assert.ok(readme.includes(`\`${e}\``), `README does not disclose ${e}`);
+  }
+});
