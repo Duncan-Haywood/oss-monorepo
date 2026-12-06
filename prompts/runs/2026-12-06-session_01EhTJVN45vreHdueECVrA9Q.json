@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVN45vreHdueECVrA9Q",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T04:26:37Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "Critique: stalled_prs.py hid owned-path PRs (friction cluster 1)",
+  "projects": [],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST hourly budget spent (0 left) mid-run; stalled_prs.py live check and PR open waited for the 05:08 UTC reset",
+      "fix": "wait_for.py on rate_limit in background"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/owner_held_prs.py",
+      "issue": "Docstring said CODEOWNERS PRs wait for the owner's approval; the ruleset has require_code_owner_review: false, so stalled_prs.py and orphan_prs.py hid landable green PRs. Fixed in this PR."
+    },
+    {
+      "file": "prompts/process/backlog/P132-pull-request-target-startup-failure.json",
+      "issue": "Says main frozen since 2026-12-02; merges resumed 2026-12-06 04:09 (15+ merges). Owner row, left for the owner/verify run to close."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post: a two-tool filter fix does not merit a standalone post (CLAUDE.md asks for consolidated posts); the docstring in stalled_prs.py carries the why.",
+      "did": "docstring + tests only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 89 claimed, 0 workable. Ideas/requests empty. Route process/1 (draw). Backlog: no workable agent row (P130/P129/P132 in open PRs). main_health 370/371 (1 skip). Shipped: stalled_prs.py + orphan_prs.py list owned-path PRs marked [owned N]; 59 tests OK. Verdicts recorded for stalled_prs owned-path friction and prompt.md main-frozen friction (fixed by #21419). No backlog ids touched (P132 duplicate id renumber is in PR #21757).",
+  "corrections": [],
+  "redteam": null
+}
