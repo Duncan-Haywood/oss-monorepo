@@ -103,3 +103,13 @@ test("the sample text analyses cleanly and is stable", () => {
   assert.equal(sampleText(), sampleText());
   assert.equal(money(1.005 + 1), "2.01");
 });
+
+// 2026-12-06 quality audit: "$1,200" was split on its comma and read as 1.
+test("a thousands separator is part of the number, not a cell break", () => {
+  const p = parseResponses("max\n$1,200\n1,500\n900\n\"1,200\",yes\n$1,234.50\n1500");
+  assert.deepEqual(p.values, [1200, 1500, 900, 1200, 1234.5, 1500]);
+  assert.equal(p.unparseable, 0);
+  const a = analyze("$1,200\n$1,500\n900\n1,200\nnone\n1,500\n1500\nfoo");
+  assert.equal(a.revenue.price, 1200);
+  assert.equal(a.unparseable, 1);
+});
