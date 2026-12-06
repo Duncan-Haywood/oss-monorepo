@@ -7,6 +7,11 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sales page empty card for viewers (2026-12-03, empty-year-hint-sales-inventory; salvaged onto main on
+  2026-12-06): the rest of this branch (the Quarterly estimates hint and the Sales empty card) landed first as
+  empty-range-pages below. What remained: a viewer, who cannot import, was told to "import a report"; the card
+  now says an owner, admin or editor imports, and keeps main's wording and link for editors. Built without a
+  seller asking.
 - P&L statement in the year-end ZIP (2026-12-06, every plan, claim `pnl-csv`): the first "Not done" of the
   pnl-statement-download entry below. "Everything for your preparer" now carries the year's profit and loss
   statement by month as CSV and PDF, byte for byte the single `pnl-statement.csv|pdf` downloads for January 1 to
@@ -184,7 +189,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/worker/getting-started.test.ts` (empty, after an import and a 2019 trip, another shop's span,
   non-member 404), `test/e2e/25-empty-range.spec.ts`. Built without a seller asking (every Next item waits
   on demand). Not done: the Sales, Inventory and Estimated tax pages still open on the current year with no
-  such hint.
+  such hint (Sales and Quarterly estimates since empty-year-hint-sales-inventory, above).
 
 - The QBI loss on the Schedule C worksheet, and kept from viewers (2026-12-01, qbi-loss-on-worksheet), closing
   the entry below's "Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF". The
