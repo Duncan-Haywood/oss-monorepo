@@ -242,6 +242,52 @@ describe("Washington L&I certified payroll XML", () => {
     ).toBe(true);
   });
 
+  // Red-team 2026-12-06: four mutants on these lines escaped the tests above.
+  it("accepts Intent ID 1 and rejects 0 and anything past L&I's maximum", () => {
+    const intentErr = (intentId: string) =>
+      buildWaCpr(payroll(), { ...job, intentId }, workers, ids).issues.some((i) =>
+        i.message.includes("Intent ID"),
+      );
+    expect(intentErr("1")).toBe(false);
+    expect(intentErr("4294967295")).toBe(false);
+    expect(intentErr("0")).toBe(true);
+    expect(intentErr("4294967296")).toBe(true);
+  });
+
+  it("reports zero for a fringe type the worker has no plan of", () => {
+    const r = buildWaCpr(payroll(), job, workers, ids);
+    const t = r.employees[0]?.trades[0];
+    expect([t?.vacationCents, t?.holidayCents, t?.trainingCents]).toEqual([0, 0, 0]);
+    expect(r.xml).toContain("<hourlyVacationAmt>0.00</hourlyVacationAmt>");
+    expect(r.xml).not.toMatch(/<hourlyVacationAmt>0\.01/);
+  });
+
+  it("a double-time rate of exactly twice straight time draws no warning", () => {
+    // Ana's second row: 130.24 is exactly 2 x 65.12 and is marked double time.
+    const r = buildWaCpr(payroll(), job, workers, ids);
+    expect(r.issues.filter((i) => i.message.includes("under twice"))).toEqual([]);
+    const half = payroll();
+    const row = half.workers[0]?.rows[1];
+    if (row) row.otRateCents = 13_023;
+    const w = buildWaCpr(half, job, workers, ids);
+    expect(w.issues.some((i) => i.message.includes("under twice"))).toBe(true);
+  });
+
+  it("puts overtime hours under double time only on a double-time row with overtime", () => {
+    const r = buildWaCpr(payroll(), job, workers, ids);
+    const [ot, dt] = r.employees[0]?.trades ?? [];
+    expect(ot?.doubletime).toBeNull();
+    expect(ot?.overtime).not.toBeNull();
+    expect(dt?.overtime).toBeNull();
+    expect(dt?.doubletime).not.toBeNull();
+    // A double-time row with no overtime hours has neither.
+    const noOt = payroll();
+    const row = noOt.workers[0]?.rows[1];
+    if (row) row.ot = [0, 0, 0, 0, 0, 0, 0];
+    const q = buildWaCpr(noOt, job, workers, ids).employees[0]?.trades[1];
+    expect([q?.overtime, q?.doubletime, q?.doubletimeRateCents]).toEqual([null, null, null]);
+  });
+
   it("codes, counties and helpers", () => {
     expect(WA_TRADES).toHaveLength(99);
     expect(WA_COUNTIES).toHaveLength(39);

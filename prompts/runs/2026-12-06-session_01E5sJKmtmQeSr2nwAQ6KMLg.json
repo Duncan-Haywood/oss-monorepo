@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKmtmQeSr2nwAQ6KMLg",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T03:17:53Z",
+  "ended": "2026-12-06T03:23:36Z",
+  "wall_minutes": 5.9,
+  "tokens_in": 2182090,
+  "tokens_out": 7624,
+  "cost_usd": 1.0853,
+  "tool_calls": 31,
+  "task": "Re-land PR #21626 (einvoice-preflight, bet #3: email a client its upload link, shipped dark), blocked because its required gates never ran during the startup_failure outage",
+  "projects": [
+    "einvoice-preflight"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21749",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets took over 120 s (the foreground timeout); the prompt says about 30 s, so it had to be backgrounded and waited on"
+    },
+    {
+      "file": "platform/ci/stalled_prs.py",
+      "issue": "#21626 (green checks, mergeable_state blocked because the required gates never ran) is not in the 'ready' list and is easy to miss; only --bets' Finish-first list named it"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: the work is a re-land of an already-written feature PR whose user-facing docs (README 'Emailing the link', ROADMAP) ship with it; a post per PR is discouraged (CLAUDE.md, Writing)",
+      "did": "shipped finished work instead of new writing",
+      "result": "feature lands; no writeup"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 89 alerts all claimed (exit 3). Ideas inbox empty. Route: ventures/1. --bets: no free ungated item, 23 stalled bet PRs under Finish first. Picked #21626 (bet #3, all checks green, blocked only by gates that never ran). Claimed reland-21626, merged its branch into main cleanly, reviewed server/email diff (409 guard relies on account.email, set only by a verified token), 16 targeted tests pass, risk review nothing blocked. The original run's record (2026-12-05-session_01E5sJKjyrCL89nTtxLiu7Hp.json) lands with it. run_venture_tests.py --changed: einvoice-preflight 3,429 tests ok, einvoice-pro 3,269 ok, site page checks, ts-check and unwired checks ok (exit 0).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "b6e17624-ef8f-56ec-9307-14495f553f4f",
+    "transcripts": 1,
+    "first": "2026-12-06T03:17:53Z",
+    "last": "2026-12-06T03:23:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 30,
+        "input": 59,
+        "output": 7624,
+        "thinking": 934,
+        "cache_read": 2118420,
+        "cache_write_5m": 0,
+        "cache_write_1h": 63611,
+        "api_equivalent_usd": 1.0853,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 30,
+      "input": 59,
+      "output": 7624,
+      "thinking": 934,
+      "cache_read": 2118420,
+      "cache_write_5m": 0,
+      "cache_write_1h": 63611,
+      "api_equivalent_usd": 1.0853,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.971,
+    "tool_calls": 31,
+    "tools": {
+      "Bash": 30,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.9,
+      "active_minutes": 5.9,
+      "model_minutes": 1.22,
+      "tool_minutes": 4.67,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 2.39,
+        "calls": 11
+      },
+      "reading": {
+        "minutes": 1.67,
+        "calls": 11
+      },
+      "ci_wait": {
+        "minutes": 0.6,
+        "calls": 4
+      },
+      "testing": {
+        "minutes": 0.02,
+        "calls": 2
+      },
+      "shell_other": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "tools_other": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "roadmap_claim.py": {
+        "minutes": 2.0,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "stalled_prs.py": {
+        "minutes": 1.48,
+        "calls": 2,
+        "category": "reading"
+      },
+      "until": {
+        "minutes": 0.5,
+        "calls": 2,
+        "category": "ci_wait"
+      },
+      "slug_dupe.py reland-21626": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.12,
+        "calls": 3,
+        "category": "reading"
+      },
+      "sleep": {
+        "minutes": 0.1,
+        "calls": 2,
+        "category": "ci_wait"
+      },
+      "git log": {
+        "minutes": 0.09,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git merge": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 2
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "review, merge and verify an existing feature PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 92.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

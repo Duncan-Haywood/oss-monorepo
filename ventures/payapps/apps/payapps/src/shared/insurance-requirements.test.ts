@@ -149,6 +149,11 @@ describe("checkRequirements", () => {
         message: "Workers' compensation: no certificate on file, and the job asks for it.",
       },
     ]);
+    // No certificate in force: nothing was made up by an umbrella, even with one on file.
+    const umb = cert({ id: "u1", kind: "umbrella", eachOccurrenceCents: 5 * M });
+    const missing = checkRequirements([{ ...wc, umbrellaCounts: true }], [umb], "2026-06-01")[0];
+    expect(missing?.met).toBe(false);
+    expect(missing?.usedUmbrella).toBe(false);
     const old = cert({ id: "w1", kind: "workers_comp", expiresOn: "2026-03-01" });
     expect(checkRequirements([wc], [old], "2026-06-01")[0]?.gaps[0]).toEqual({
       kind: "lapsed",

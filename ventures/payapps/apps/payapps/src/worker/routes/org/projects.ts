@@ -12,6 +12,7 @@ import {
   delayBackupSchema,
   flClaimOfLienPdfSchema,
   flFirstFurnishedSchema,
+  flLienRecordedSchema,
   flNoticeDeliveredSchema,
   flNoticeSendSchema,
   flTierSchema,
@@ -97,7 +98,11 @@ import {
 } from "../../services/payapps/change-orders";
 import { loadDailyReportDocument } from "../../services/payapps/daily-reports";
 import { loadChangeOrderRequest } from "../../services/payapps/documents";
-import { flClaimOfLienDraft, renderFlClaimOfLien } from "../../services/payapps/fl-claim-of-lien";
+import {
+  flClaimOfLienDraft,
+  renderFlClaimOfLien,
+  setFlLienRecorded,
+} from "../../services/payapps/fl-claim-of-lien";
 import {
   addFlNoticeFile,
   deleteFlNoticeFile,
@@ -1129,6 +1134,35 @@ routes.post(
 // Florida's Claim of Lien (§ 713.08) drafted from the job (Crew and up to print; nothing is saved).
 routes.get("/:projectId/notices/fl/claim-of-lien", async (c) =>
   c.json(await flClaimOfLienDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"))),
+);
+
+// The claim as the clerk recorded it and the day it was served on the owner (editors, Crew and up).
+routes.put(
+  "/:projectId/notices/fl/claim-of-lien/recorded",
+  editor,
+  validate("json", flLienRecordedSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const r = await setFlLienRecorded(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.req.valid("json"),
+    );
+    if (r.changed) {
+      await log(c, { id: projectId, isSample: r.isSample }, [
+        {
+          action: "fl_lien_recorded_set",
+          data: {
+            date: r.recorded?.recordedOn ?? null,
+            tracking: r.recorded?.recording ?? null,
+            deliveredOn: r.recorded?.servedOn ?? null,
+          },
+        },
+      ]);
+    }
+    return c.json({ recorded: r.recorded });
+  },
 );
 
 routes.post(
