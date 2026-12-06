@@ -127,6 +127,11 @@ stem, and the total rises to 1,131 lb (+32 lb). Chairs and tie wire are not coun
 - **Anchor bolts and sill plate,** if you turn them on: 30 half-inch bolts with a 7 in embed, for
   10 pieces of treated sill plate (132 ft) and 3 rolls of sill seal. Each plate piece gets a bolt
   within 12 in of each end and the rest at no more than 72 in, never fewer than two per piece. The
+  plate runs each side at its centreline length plus the stem thickness (2 x 468 in + 2 x 324 in =
+  1,584 in, 132 ft), cut into equal pieces no longer than 16 ft stock: 10 treated boards. Sill seal
+  is rolls: at 50 ft a roll (a typed input; check your product) plus 5% for laps and cuts, 138.6 ft
+  needs 3. Both budget lines, `sillPlatePiece` and `sillSealRoll`, stay unpriced until you type a
+  price. The
   [framing nails, hangers and ties guide](2026-11-27-framing-nails-hangers-and-ties-for-a-house.md)
   covers them with the rest of the hardware.
 
