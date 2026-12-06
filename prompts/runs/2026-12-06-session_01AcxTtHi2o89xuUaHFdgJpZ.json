@@ -417,6 +417,12 @@
         "file": "ventures/reseller-books/books.mjs",
         "issue": "summaryText printed a channel with no sales (refunds only) as 'kept -$26.75 (0.0%)': keepRate is null there and null*100 formats as 0.0. Now prints '\u2013', as the page table already did.",
         "patched": true
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/fod-log.ts",
+        "issue": "Red on main since PR #21782: FOD_KIND_LABEL[r.kind] / FOD_RESULT_LABEL[r.result] are unguarded lookups that platform/ci/test_inherited_keys.py rejects (a 'constructor' kind would print Object's constructor into the CSV). Guarded with Object.hasOwn and a raw-value fallback.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21839"
       }
     ]
   },
