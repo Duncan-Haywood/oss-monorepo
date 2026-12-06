@@ -104,6 +104,13 @@ in order:
    "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
    labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
    gable-end truss clips (both left to the engineer, listed beside the count).
+   Roof pitch multiplier: **front door 2026-12-06** (roof-pitch-multiplier). `roof-pitch-multiplier.html` (both
+   editions): the pitch multiplier, angle and hip/valley factor for 15 pitches (1:12 to 18:12), and a 28 x 40 ft
+   house with a 12 in overhang worked at nine pitches in squares, bundles (+10%), common rafter and hip length;
+   the test lays each out as a gable and a hip in `layoutRoof` and matches squares (equal for both shapes),
+   bundles, `slope` and `hipFeet` / 4. Leaving the overhang out drops 11.1% of the roof and orders 4 to 6 bundles
+   short (`roof-pitch-bench.mjs`, pinned by its test). Not done: valleys and cross wings at a second pitch, and a
+   live pitch-to-squares box on the page (the roof calculator does it).
    Subfloor adhesive tubes: **front door 2026-12-03** (how-many-tubes-of-subfloor-adhesive).
    `how-many-tubes-of-subfloor-adhesive.html` (both editions): the floor engine's `adhesive` count on the eight
    subfloor-sheets floors at 16 and 24 in, 28 and 10 oz tubes, 3/8 and 1/4 in beads: 22 to 46 tubes of 28 oz at

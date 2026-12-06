@@ -49,6 +49,8 @@ When three unrelated canary hosts are all blocked too, a NO OUTSIDE HOSTS line s
 session reaches no outside source at all, which an item that names no host cannot show.
 A bet whose production deploy on main is red (deploy_health.py, the Actions API) is printed
 first as DEPLOY RED, since nothing merged behind a red deploy is live (--no-probe skips it).
+When the required PR gates fail to start on every recent PR (deploy_health.gates_down), a
+GATES DOWN line follows and "Finish first" is left out, since no re-land could merge.
 """
 from __future__ import annotations
 
@@ -1714,21 +1716,42 @@ def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]
     2026-12-01: two runs re-landed #21000 at once (one merged main into its branch, the other
     re-landed it on its own branch as #21087, which then sat three hours in a starved CI queue
     and landed nothing). A re-land is a claim like any other item: `--slug reland-<N>`.
+
+    One fetch and one log for all of them: a fetch per claim branch (129 of them on
+    2026-12-06, about 1 s each) made `--bets` run past the 120 s foreground timeout, the top
+    live friction report in the 2026-12-06 review.
     """
     ls = git(str(repo), "ls-remote", "origin", f"refs/heads/{PREFIX}*")
     if ls.returncode != 0:
         return set()
-    out: set[int] = set()
+    wanted: dict[str, tuple[str, int]] = {}  # sha -> (ref, PR number)
     for line in ls.stdout.splitlines():
         sha, _, ref = line.partition("\t")
         m = RELAND_SLUG.match(ref.rsplit("/", 1)[-1])
-        if not m or int(m.group(1)) in out:
-            continue
-        git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", f"+{ref}:{CACHE}reland/{m.group(0)}")
-        r = git(str(repo), "log", "-1", "--format=%ct%x09%s", sha)
-        ts, _, msg = r.stdout.strip().partition("\t")
-        if ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
-            out.add(int(m.group(1)))
+        if m:
+            wanted[sha] = (ref, int(m.group(1)))
+    if not wanted:
+        return set()
+    have = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch-check"], capture_output=True,
+                          text=True, input="".join(f"{s}^{{commit}}\n" for s in wanted))
+    missing = [s for s, row in zip(wanted, have.stdout.splitlines()) if row.endswith(" missing")]
+    if have.returncode != 0:
+        missing = list(wanted)
+    specs = [f"+{wanted[s][0]}:{CACHE}reland/{wanted[s][0].split('/', 3)[-1]}" for s in missing]
+    if specs and git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", *specs).returncode:
+        for spec in specs:  # one branch deleted since ls-remote fails the whole batch
+            git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", spec)
+    # --no-walk prints each named commit once; a sha that is still missing (its branch deleted
+    # since ls-remote) makes git stop, so it is retried one by one only then.
+    r = git(str(repo), "log", "--no-walk=unsorted", "--format=%H%x09%ct%x09%s", *wanted)
+    rows = r.stdout.splitlines() if r.returncode == 0 else [
+        git(str(repo), "log", "-1", "--format=%H%x09%ct%x09%s", s).stdout.strip() for s in wanted]
+    out: set[int] = set()
+    for row in rows:
+        sha, _, rest = row.partition("\t")
+        ts, _, msg = rest.partition("\t")
+        if sha in wanted and ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
+            out.add(wanted[sha][1])
     return out
 
 
@@ -1970,6 +1993,33 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
     return ranks
 
 
+def print_gates_down(down=None) -> bool:
+    """Lead with the required PR gates failing to start; True when they are (best effort).
+
+    2026-12-02 22:35 to 2026-12-03 04:00+ UTC: every `pull_request_target` run of Risk review
+    and Security gate ended `startup_failure`, so no PR could merge, while "Finish first"
+    sent each run to re-land a stalled PR (one deploy fix was re-landed four times, PR #21341
+    to #21397, none mergeable). With the gates down a re-land cannot merge any more than the
+    original, so the caller drops "Finish first" and this line says what still helps.
+    """
+    if down is None:
+        try:
+            import deploy_health
+            down = deploy_health.gates_down()
+        except Exception:
+            return False
+    if not down:
+        return False
+    n, since = down
+    print(f"GATES DOWN: Risk review and Security gate ended startup_failure on their last {n}+ PR "
+          f"run(s), since {since}. Their required checks never report, so no PR can merge until "
+          f"the owner fixes it (an Actions setting: main's workflow files did not change). Do not "
+          f"re-land, rerun or push again to retry: \"Finish first\" is left out while this lasts. "
+          f"Build one item below, open its PR ready, record the run, and leave it to merge after "
+          f"the fix (docs/reports/2026-12-03-merge-gates-down.md).")
+    return True
+
+
 def print_edition_drift(bets: list[tuple[int, str, str]], growth: dict | None = None,
                         now: float = 0.0, stale_s: float = 0.0, tag: str | None = None) -> None:
     """Name the bets whose paid edition lacks changes its frozen free edition got.
@@ -2059,7 +2109,8 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         if frozen:
             print(frozen)
         print_red_deploys(bets, repo, tag=tag)
-        print_stalled_bet_prs(PUBLIC_ROOT, now, tag=tag)
+        if not print_gates_down():
+            print_stalled_bet_prs(PUBLIC_ROOT, now, tag=tag)
     start = None
     launch_start = None
     landed: set[str] | None = None
