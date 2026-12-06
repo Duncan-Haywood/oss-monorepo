@@ -285,9 +285,11 @@ describe("weekly digest", () => {
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
     // Nothing to chase: no email, and the week counts as done.
+    // The week before, so this quiet run does not count as the 2026-11-23 digest.
     let before = testFakes.email.sent.length;
-    await sendWeeklyDigests(at("2026-11-23"));
+    const quiet = await sendWeeklyDigests(at("2026-11-16"));
     expect(mailTo(before, owner.email)).toHaveLength(0);
+    expect(quiet.nothingToChase).toBeGreaterThanOrEqual(1);
 
     await grantPlan(orgId);
     await lateJob(orgId, as, "Clinic TI");
@@ -709,18 +711,18 @@ describe("weekly digest", () => {
       json: { status: "closed" },
     });
 
-    // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
-    // every weekday.
-    const quiet = await call<{ preview: unknown }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(quiet.preview).toBeNull();
+    // Gaps alone send nothing: a sub is often not on site every weekday. (Checked through the
+    // cron at a fixed date, not the preview, which reads the real clock: the report dates above
+    // fall out of "last week" as the calendar moves on, red on 2026-12-06.)
+    // The week before, so this quiet run does not count as the 2026-11-23 digest.
+    let before = testFakes.email.sent.length;
+    const quiet = await sendWeeklyDigests(at("2026-11-16"));
+    expect(mailTo(before, owner.email)).toHaveLength(0);
+    expect(quiet.nothingToChase).toBeGreaterThanOrEqual(1);
 
     // With money to chase, the email goes out and lists the missing days.
     await lateJob(orgId, as, "Clinic TI");
-    const preview = await call<{
-      preview: { dailyGaps: { projectId: string; days: string[] }[] };
-    }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
-    let before = testFakes.email.sent.length;
+    before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);
     expect(mine).toHaveLength(1);

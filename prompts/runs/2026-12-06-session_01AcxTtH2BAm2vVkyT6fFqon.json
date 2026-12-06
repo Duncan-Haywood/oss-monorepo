@@ -47,7 +47,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets: payapps wa-cpr.ts (WA L&I certified payroll XML) and waiver-pdf.ts (lien waiver/notice PDF). Guard added: waiver-pdf now prints signature lines with the same SIG_STEP its keep reserve uses, plus geometry tests (signature step, footer rule, page number band), so layout reserve and print can no longer drift. No new CI check: these suites already run in ventures-tests.",
+  "notes": "Targets: payapps wa-cpr.ts (WA L&I certified payroll XML) and waiver-pdf.ts (lien waiver/notice PDF). Guard added: waiver-pdf now prints signature lines with the same SIG_STEP its keep reserve uses, plus geometry tests (signature step, footer rule, page number band), so layout reserve and print can no longer drift. No new CI check: these suites already run in ventures-tests. CI on this PR found payapps' worker suite red on main (two date-dependent tests, failing for every PR that touches payapps); fixed both here.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -298,7 +298,20 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "red on main from 2026-12-06: the daily-report gap test asserted the /digest preview, which reads the real clock, against report dates hard-coded in November, so the job dropped out of 'last week'. Now checked through sendWeeklyDigests at fixed dates.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21712"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "red on main whenever the filing's seventh day is a Sunday or holiday (2026-12-06): the test expected the literal 'in 7 days' while the product correctly gives the business day before. Now matches the copySendBy date the API returns.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21712"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",
