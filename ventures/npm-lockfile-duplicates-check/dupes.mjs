@@ -15,7 +15,12 @@ function parentOf(path) {
   return nameOf(up) || '(root)';
 }
 
-const cmp = (a, b) => {
+// Semver precedence (semver.org, section 11): numeric core first, then a prerelease sorts
+// below its release (2.0.0-rc.1 < 2.0.0), prerelease identifiers compared field by field
+// (numeric below alphanumeric), build metadata ignored. Anything that is not semver falls
+// back to a field-wise compare so odd versions still sort deterministically.
+const SEMVER = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+const looseCmp = (a, b) => {
   const pa = String(a).split(/[.\-+]/), pb = String(b).split(/[.\-+]/);
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
     const x = pa[i] ?? '0', y = pb[i] ?? '0';
@@ -25,7 +30,34 @@ const cmp = (a, b) => {
   }
   return 0;
 };
-const major = (v) => String(v).split('.')[0].replace(/^v/, '');
+const cmp = (a, b) => {
+  const ma = SEMVER.exec(String(a)), mb = SEMVER.exec(String(b));
+  if (!ma || !mb) return looseCmp(a, b);
+  for (let i = 1; i <= 3; i++) { const d = Number(ma[i]) - Number(mb[i]); if (d) return d; }
+  const pa = ma[4], pb = mb[4];
+  if (pa === pb) return 0;
+  if (pa === undefined) return 1;
+  if (pb === undefined) return -1;
+  const xa = pa.split('.'), xb = pb.split('.');
+  for (let i = 0; i < Math.max(xa.length, xb.length); i++) {
+    if (xa[i] === undefined) return -1;
+    if (xb[i] === undefined) return 1;
+    const na = /^\d+$/.test(xa[i]), nb = /^\d+$/.test(xb[i]);
+    if (na && nb) { const d = Number(xa[i]) - Number(xb[i]); if (d) return d; continue; }
+    if (na !== nb) return na ? -1 : 1;
+    if (xa[i] !== xb[i]) return xa[i] < xb[i] ? -1 : 1;
+  }
+  return 0;
+};
+// The range a caret (^) dependency accepts: the major for 1.x and up, but 0.y for 0.y.z
+// and the exact version for 0.0.z, because ^0.1.0 does not match 0.2.0. Two copies that
+// share this key could be satisfied by one version; copies that do not, cannot.
+const major = (v) => {
+  const m = SEMVER.exec(String(v));
+  if (!m) return String(v).split('.')[0].replace(/^v/, '');
+  if (m[1] !== '0') return m[1];
+  return m[2] !== '0' ? `0.${m[2]}` : `0.0.${m[3]}`;
+};
 
 // v1 lockfiles nest `dependencies`; flatten them to the v2/v3 path form.
 function flattenV1(deps, prefix, out) {
@@ -84,6 +116,6 @@ export function summaryLine(r) {
 }
 
 export function overridesHint(d) {
-  const keep = d.versions[d.versions.length - 1];
+  const keep = d.versions[d.versions.length - 1]; // highest by semver precedence
   return `"overrides": { "${d.name}": "${keep}" }`;
 }

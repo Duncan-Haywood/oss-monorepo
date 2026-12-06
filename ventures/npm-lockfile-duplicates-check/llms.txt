@@ -1,8 +1,8 @@
 # Why is node_modules installing the same package five times?
 
-> Paste your package-lock.json and see every package installed at more than one version, who pulls each copy in, and which ones npm dedupe can remove. Free duplicate dependency finder, runs in your browser, nothing uploaded.
+> Paste your package-lock.json and see every package installed at more than one version, where each copy sits in the tree, and which ones npm dedupe can remove. Free duplicate dependency finder, runs in your browser, nothing uploaded.
 
-Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
+Free to use and source available (FSL-1.1-MIT). Results are read from the lockfile you paste; review them and test any dependency change. Not professional advice.
 
 ## Pages
 

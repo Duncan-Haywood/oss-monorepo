@@ -64,3 +64,14 @@ test('FAQPage JSON-LD answers match the visible prose exactly', () => {
     assert.ok(visible.includes(qa.acceptedAnswer.text), `visible prose is missing the exact FAQ answer for "${qa.name}"`);
   }
 });
+
+// Quality audit 2026-12-03: the lightest tenant books 15 of 80 hours, not "roughly a third".
+test('the guide states the lightest tenant\'s share of hours and storage as the defaults give it', () => {
+  const hours = DEFAULTS.tenants.map((t) => t.hoursBooked);
+  const units = DEFAULTS.tenants.map((t) => t.dryStorageUnits + t.refrigeratedUnits + t.freezerUnits);
+  const total = hours.reduce((a, b) => a + b, 0), totalUnits = units.reduce((a, b) => a + b, 0);
+  const light = hours.indexOf(Math.min(...hours));
+  assert.ok(hours[light] / total < 0.2, 'the lightest tenant books under a fifth of the hours');
+  assert.equal((html.match(new RegExp(`booking ${hours[light]} of the kitchen's ${total} hours \\(under a fifth\\) and ${units[light]} of its ${totalUnits} storage units`, 'g')) || []).length, 2);
+  assert.doesNotMatch(html, /roughly a third/);
+});

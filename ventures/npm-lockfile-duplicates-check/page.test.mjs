@@ -86,3 +86,22 @@ test('index links one hop to the dupehound sibling', () => {
 test('index links one hop to the semver-range-explainer sibling', () => {
   assert.match(index, /href="\.\.\/semver-range-explainer\/"/, 'index must link ../semver-range-explainer/');
 });
+
+// Quality audit 2026-12-03: a CI gate given a bad threshold must fail loudly, not pass.
+test('the CLI rejects a missing or non-numeric threshold with exit 2, and applies a valid one', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { writeFileSync, mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'dupes-'));
+  const file = join(dir, 'package-lock.json');
+  writeFileSync(file, JSON.stringify({ lockfileVersion: 3, packages: { '': {}, 'node_modules/a': { version: '1.0.0' }, 'node_modules/x/node_modules/a': { version: '1.1.0' }, 'node_modules/x': { version: '1.0.0' } } }));
+  const cli = new URL('./dupes-check.mjs', import.meta.url).pathname;
+  const run = (...a) => spawnSync(process.execPath, [cli, file, ...a], { encoding: 'utf8' }).status;
+  assert.equal(run('--max'), 2);
+  assert.equal(run('--max', 'abc'), 2);
+  assert.equal(run('--max-same-major', '-1'), 2);
+  assert.equal(run('--max', '1'), 0);
+  assert.equal(run('--max', '0'), 1);
+  assert.equal(run('--max-same-major', '0'), 1);
+});

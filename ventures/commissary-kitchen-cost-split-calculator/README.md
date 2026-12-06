@@ -35,6 +35,20 @@ internally (see `calc.mjs`'s largest-remainder allocation), so the per-tenant
 totals always sum exactly to the pool total — no fraction of a cent is ever
 left unaccounted for.
 
+## Known gaps
+
+From the [2026-12-03 quality audit](../../portfolio/quality/audits/2026-12-03-commissary-kitchen-cost-split-calculator.json):
+
+- **Base fees above the pool credit the heaviest user most.** When the tenants' base fees
+  add up to more than the month's costs, the surplus is handed back by the same usage
+  weights, so the tenant who booked the most hours gets the biggest credit and can end up
+  paying less than a light tenant (a $100 pool with three $75 fees bills $12.50, $35.94 and
+  $51.56 on the default hours). Keep base fees below the pool, or treat the surplus yourself.
+- **Cost pass-through only.** There is no markup, margin or hourly-rate schedule, so an
+  operator who prices at a fixed hourly rate plus storage fees (the common commissary
+  model) cannot model that here; it suits a co-op or a lead tenant sharing actual costs.
+- **Every storage unit weighs the same.** A freezer slot counts as much as a dry shelf.
+
 ## Privacy and usage
 
 Everything runs in your browser. Your costs, tenant names, hours, storage
