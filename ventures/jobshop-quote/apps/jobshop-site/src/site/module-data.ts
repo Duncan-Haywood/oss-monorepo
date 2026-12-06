@@ -161,6 +161,7 @@ export const MODULES: readonly ModuleData[] = [
       '"Cut from DXF" and "Bend from DXF" operations pre-filled at the machine\'s cut speed, pierce seconds and seconds per bend',
       "Cut speeds per material and thickness from your own cut chart, typed in or imported from a CSV, so a 0.5 in A36 part is timed at that gauge's speed",
       "The blank from the flat size and the material row's sheet thickness, and parts per sheet from a rectangular nest on the row's sheet width, length and gap",
+      "The nest drawn to scale under the line's parts per sheet, so you can check the count against your nesting program before the quote goes out, with one click to put the nest's count back after you change it",
       "The same rate card, quantity breaks, finishing and quote PDF as machined parts",
     ],
     limits: [

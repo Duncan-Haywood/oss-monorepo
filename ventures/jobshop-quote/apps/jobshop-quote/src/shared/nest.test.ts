@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { costInputsSchema, MAX_PARTS_PER_STOCK } from "./costing";
-import { nestYield, partsPerSheetFromNest, sheetStockOf } from "./nest";
+import {
+  nestLayout,
+  nestLayoutForPart,
+  nestSummary,
+  nestYield,
+  partsPerSheetFromNest,
+  sheetStockOf,
+} from "./nest";
 
 const sheet = (widthIn: number, lengthIn: number, gapIn = 0) => ({ widthIn, lengthIn, gapIn });
 
@@ -172,5 +179,110 @@ describe("sheetStockOf", () => {
     );
     expect(sheetStockOf({ sheetWidthIn: 48, sheetLengthIn: 96, nestGapIn: null })).toBeNull();
     expect(sheetStockOf({ sheetWidthIn: null, sheetLengthIn: 96, nestGapIn: 0.1 })).toBeNull();
+  });
+});
+
+describe("nestLayout", () => {
+  const overlaps = (
+    a: { xIn: number; yIn: number; acrossIn: number; alongIn: number },
+    b: typeof a,
+    gap: number,
+  ) =>
+    a.xIn < b.xIn + b.acrossIn + gap - 1e-9 &&
+    b.xIn < a.xIn + a.acrossIn + gap - 1e-9 &&
+    a.yIn < b.yIn + b.alongIn + gap - 1e-9 &&
+    b.yIn < a.yIn + a.alongIn + gap - 1e-9;
+
+  const check = (w: number, l: number, s: ReturnType<typeof sheet>) => {
+    const r = nestLayout(w, l, s);
+    if (!r) throw new Error("no layout");
+    expect(r.parts).toHaveLength(r.partsPerSheet);
+    for (const p of r.parts) {
+      // Inside the sheet with the edge gap on every side.
+      expect(p.xIn).toBeGreaterThanOrEqual(s.gapIn - 1e-9);
+      expect(p.yIn).toBeGreaterThanOrEqual(s.gapIn - 1e-9);
+      expect(p.xIn + p.acrossIn + s.gapIn).toBeLessThanOrEqual(s.widthIn + 1e-9);
+      expect(p.yIn + p.alongIn + s.gapIn).toBeLessThanOrEqual(s.lengthIn + 1e-9);
+      // The flat rectangle itself, in one of its two orientations.
+      expect([p.acrossIn, p.alongIn].sort((a, b) => a - b)).toEqual(
+        [w, l].sort((a, b) => a - b).map((v) => expect.closeTo(v, 6)),
+      );
+    }
+    // No two parts closer than the gap.
+    for (let i = 0; i < r.parts.length; i++)
+      for (let j = i + 1; j < r.parts.length; j++)
+        expect(overlaps(must(r.parts[i]), must(r.parts[j]), s.gapIn)).toBe(false);
+    return r;
+  };
+
+  it("places every counted part on the sheet, gap kept, none overlapping", () => {
+    check(12, 24, sheet(48, 96));
+    check(11.75, 23.75, sheet(48, 96, 0.25));
+    check(2, 3, sheet(7, 5));
+    check(2, 3, sheet(5, 6));
+    check(5.3, 7.9, sheet(48, 120, 0.375));
+    check(10, 30, sheet(40, 20));
+  });
+
+  it("puts a mixed layout's turned block beside the plain one", () => {
+    const r = check(2, 3, sheet(7, 5));
+    expect(r.parts.filter((p) => p.turned).length).toBeGreaterThan(0);
+    expect(r.parts.filter((p) => !p.turned).length).toBeGreaterThan(0);
+    for (const p of r.parts.filter((q) => q.turned)) expect(p.acrossIn).toBe(3);
+  });
+
+  it("starts one gap in from the corner", () => {
+    const r = check(11.5, 23.5, sheet(48, 96, 0.25));
+    expect(Math.min(...r.parts.map((p) => p.xIn))).toBe(0.25);
+    expect(Math.min(...r.parts.map((p) => p.yIn))).toBe(0.25);
+  });
+
+  it("agrees with nestYield's count and blocks", () => {
+    for (const [w, l, s] of [
+      [11.75, 23.75, sheet(48, 96, 0.25)],
+      [2, 3, sheet(7, 5)],
+      [3.1, 4.7, sheet(36, 48, 0.1)],
+    ] as const) {
+      const { parts, ...rest } = must(nestLayout(w, l, s));
+      expect(rest).toEqual(nestYield(w, l, s));
+      expect(parts).toHaveLength(rest.partsPerSheet);
+    }
+  });
+
+  it("draws nothing a quote line would not count from", () => {
+    const stock = sheet(48, 96, 0.25);
+    const flat = { widthIn: 10, heightIn: 20, confidence: "high" as const };
+    expect(nestLayoutForPart(flat, stock)?.partsPerSheet).toBe(partsPerSheetFromNest(flat, stock));
+    expect(nestLayoutForPart({ ...flat, confidence: "low" }, stock)).toBeNull();
+    expect(nestLayoutForPart(flat, null)).toBeNull();
+    expect(nestLayoutForPart(null, stock)).toBeNull();
+  });
+});
+
+const must = <T>(v: T | null | undefined): T => {
+  if (v === null || v === undefined) throw new Error("expected a value");
+  return v;
+};
+
+describe("nestSummary", () => {
+  it("says the count, the sheet and the share of it used", () => {
+    const s = sheet(48, 96);
+    expect(nestSummary(must(nestYield(12, 24, s)), s)).toBe(
+      "16 parts per 48 × 96 in sheet, no gap; 100% of the sheet is parts. No rectangular layout fits more.",
+    );
+  });
+
+  it("names the area bound when the layout falls short of it", () => {
+    const s = sheet(48, 96, 0.25);
+    const r = must(nestYield(11.75, 23.75, s));
+    expect(r.upperBound).toBeGreaterThan(r.partsPerSheet);
+    expect(nestSummary(r, s)).toContain(`By area at most ${r.upperBound} could fit`);
+    expect(nestSummary(r, s)).toContain("0.25 in gap");
+  });
+
+  it("says one part, not one parts", () => {
+    const s = sheet(40, 20);
+    expect(nestSummary(must(nestYield(10, 30, s)), s)).toMatch(/^2 parts/);
+    expect(nestSummary(must(nestYield(30, 18, s)), s)).toMatch(/^1 part per/);
   });
 });
