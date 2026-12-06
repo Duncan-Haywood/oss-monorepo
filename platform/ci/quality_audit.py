@@ -52,6 +52,8 @@ SKIP_DAYS = 90
 # A flagship audited this recently is not drawn again: on 2026-11-10, 22 of 183 audit files re-audited a flagship
 # within two days with no fix between, and 138 of their 154 scores came back identical (quality_metrics agreement).
 FLAGSHIP_REAUDIT_DAYS = 7
+# How far back `sample` deepens a shallow clone to tell whether a due flagship changed since its audit.
+FLAGSHIP_HISTORY_DAYS = 60
 # Audits dated on or after this carry the detailed fields (checks, mutations, defect category and origin):
 # the owner, 2026-11-10: "more detail in it ... detailed metrics on quality and correctness".
 DETAIL_FROM = "2026-11-11"
@@ -301,7 +303,7 @@ def diff_paths(base: str = "origin/main", root: Path = ROOT) -> list[str] | None
     return sorted({p for p in out if p})
 
 
-def fetch_main(timeout: int = 60) -> bool:
+def fetch_main(timeout: int = 60, days: float = 1.0) -> bool:
     """Refresh origin/main, fail-soft. `sample` read a stale
     origin/main and drew a seed round 58 had already used (doc_friction,
     2026-11-13); the README's "fetch first" step was the fix, so do it here.
@@ -312,7 +314,7 @@ def fetch_main(timeout: int = 60) -> bool:
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import fetch_ref  # via shallow_repair: SIGTERM on timeout, no .git/shallow.lock left behind
-        return fetch_ref.fetch_ref("main", cwd=ROOT, out=io.StringIO(), timeout=timeout) != 1
+        return fetch_ref.fetch_ref("main", days=days, cwd=ROOT, out=io.StringIO(), timeout=timeout) != 1
     except Exception:
         return False
 
@@ -545,11 +547,76 @@ def render_md(s: dict) -> str:
 
 # --- sampling ----------------------------------------------------------------
 
-def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None = None, pop: dict[str, list[str]] | None = None, today: dt.date | None = None, exclude: set[str] | frozenset = frozenset(), k_research: int | None = None) -> list[dict]:
+def subject_changed(subject: str, since: str, audit_file: str | None = None, ref: str = "origin/main",
+                    cwd: Path = ROOT) -> bool | None:
+    """Whether `ref` has a commit touching `subject` on or after the day `since`, other than
+    the commit that landed `audit_file` (portfolio/quality/audits/<name>): an audit PR often
+    carries its own fixes, which that audit already checked (league-schedule-generator,
+    2026-11-28, PR #20088).
+
+    None when history cannot say: git failed, or the clone is shallow past `since`
+    (its boundary commit shows every file as added, so it would read as a change anyway)."""
+    def log(path: str) -> set[str] | None:
+        r = subprocess.run(["git", "log", "--format=%H", f"--since={since}T00:00:00", ref, "--", path],
+                           cwd=cwd, capture_output=True, text=True, timeout=30)
+        return None if r.returncode else set(r.stdout.split())
+    try:
+        roots = subprocess.run(["git", "log", "--max-parents=0", "--format=%cs", ref], cwd=cwd,
+                               capture_output=True, text=True, timeout=30)
+        if roots.returncode or not roots.stdout.strip() or min(roots.stdout.split()) >= since:
+            return None
+        hits = log(subject)
+        if hits is None:
+            return None
+        if audit_file and hits:
+            hits -= log(str(AUDITS.relative_to(ROOT) / audit_file)) or set()
+        return bool(hits)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def git_changed(ref: str = "origin/main", cwd: Path = ROOT):
+    """A cached subject_changed for draw(): held_subjects replays several rounds with the same questions."""
+    memo: dict[tuple, bool | None] = {}
+
+    def changed(subject: str, since: str, audit_file: str | None = None) -> bool | None:
+        key = (subject, since, audit_file)
+        if key not in memo:
+            memo[key] = subject_changed(subject, since, audit_file, ref, cwd)
+        return memo[key]
+    return changed
+
+
+def latest_audit_file(audits: list[dict]) -> dict[str, str]:
+    """subject -> file name of its latest non-topical audit (the one last_audited dates)."""
+    out: dict[str, tuple[str, str]] = {}
+    for a in audits:
+        s, d = a.get("subject"), a.get("date", "")
+        if s and a.get("stratum") != "topical" and a.get("_file") and (d, a["_file"]) > out.get(s, ("", "")):
+            out[s] = (d, a["_file"])
+    return {s: f for s, (_, f) in out.items()}
+
+
+def unchanged_flagships(pop: dict[str, list[str]], audits: list[dict], today: dt.date, changed) -> list[str]:
+    """Flagships past the 7-day window with no commit since their last audit.
+
+    On 2026-12-06 round 161 drew ventures/league-schedule-generator, untouched since its
+    2026-11-28 audit, and spent ~29 minutes re-confirming the same code ("Don't re-audit
+    what nobody changed", README; doc_friction on portfolio/quality/README.md). Only a
+    definite False skips one: an unknown (None) keeps the old rotation."""
+    if changed is None:
+        return []
+    last, files = last_audited(audits), latest_audit_file(audits)
+    cutoff = (today - dt.timedelta(days=FLAGSHIP_REAUDIT_DAYS)).isoformat()
+    return [s for s in pop["flagship"] if last.get(s) and last[s] < cutoff and changed(s, last[s], files.get(s)) is False]
+
+
+def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None = None, pop: dict[str, list[str]] | None = None, today: dt.date | None = None, exclude: set[str] | frozenset = frozenset(), k_research: int | None = None, changed=None) -> list[dict]:
     """Today's subjects: the least recently audited flagship, then uniform draws per stratum
     (`k_research` research projects, default `k`; the CLI passes 0 while research is paused).
 
-    `exclude` holds subjects another round in flight already drew (held_subjects)."""
+    `exclude` holds subjects another round in flight already drew (held_subjects).
+    `changed(subject, since, audit_file)` (git_changed) skips flagships nobody touched since their audit."""
     audits = load_audits() if audits is None else audits
     pop = population() if pop is None else pop
     today = today or dt.date.today()
@@ -559,7 +626,8 @@ def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None =
     picked: list[dict] = []
     taken: set[str] = set(exclude)
     flag_cutoff = (today - dt.timedelta(days=FLAGSHIP_REAUDIT_DAYS)).isoformat()
-    due = [s for s in pop["flagship"] if last.get(s, "") < flag_cutoff and s not in taken]
+    still = set(unchanged_flagships(pop, audits, today, changed))
+    due = [s for s in pop["flagship"] if last.get(s, "") < flag_cutoff and s not in taken and s not in still]
     if due:
         order = sorted(due, key=lambda s: (last.get(s, ""), pop["flagship"].index(s)))
         picked.append({"stratum": "flagship", "subject": order[0], "last_audited": last.get(order[0])})
@@ -577,7 +645,7 @@ SEED_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 
 
 def held_subjects(prs: list[tuple[int, str | None]], audits: list[dict], pop: dict[str, list[str]] | None = None,
-                  today: dt.date | None = None, max_age_days: int = 1) -> set[str]:
+                  today: dt.date | None = None, max_age_days: int = 1, changed=None) -> set[str]:
     """Subjects the open round PRs drew, replayed from the seeds in their titles.
 
     The flagship pick is deterministic (least recently audited), so two rounds
@@ -600,7 +668,7 @@ def held_subjects(prs: list[tuple[int, str | None]], audits: list[dict], pop: di
             continue
         if not 0 <= (today - day).days <= max_age_days:
             continue
-        held |= {p["subject"] for p in draw(sd, audits=audits, pop=pop, today=day, exclude=held)}
+        held |= {p["subject"] for p in draw(sd, audits=audits, pop=pop, today=day, exclude=held, changed=changed)}
     return held
 
 
@@ -784,10 +852,20 @@ def main(argv: list[str] | None = None) -> int:
         held = [{"seed": sd} for _, sd in prs if sd]  # seeds open round PRs hold
         seed = args.seed or claim_seed(free_seed(dt.date.today().isoformat(), every + held))
         pop = population()
+        changed, unchanged = None, []
+        if not args.offline:
+            last = last_audited(every)
+            oldest = min((last[s] for s in pop["flagship"] if last.get(s)), default=None)
+            if oldest:
+                # deepen a shallow clone just far enough to see each due flagship's history (a few seconds)
+                back = (dt.date.today() - dt.date.fromisoformat(oldest)).days + 2
+                fetch_main(timeout=90, days=min(back, FLAGSHIP_HISTORY_DAYS))
+            changed = git_changed()
+            unchanged = unchanged_flagships(pop, every, dt.date.today(), changed)
         # --seed reproduces a round, so its own claim PR is not another round in flight
-        in_flight = held_subjects([(r, sd) for r, sd in prs if sd != args.seed], every, pop)
+        in_flight = held_subjects([(r, sd) for r, sd in prs if sd != args.seed], every, pop, changed=changed)
         picks = draw(seed, args.k, args.k_platform, audits=every, pop=pop, exclude=in_flight,
-                     k_research=None if args.research else 0)
+                     k_research=None if args.research else 0, changed=changed)
         rnd = next_round(in_flight=tuple(r for r, _ in prs))
         if args.json:
             print(json.dumps({"seed": seed, "round": rnd, "subjects": picks}, indent=1))
@@ -815,7 +893,11 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  {st:<9} none drawn: standalone research is paused since 2026-11-25 (--research draws it)")
                 elif st not in drawn:
                     days = FLAGSHIP_REAUDIT_DAYS if st == "flagship" else SKIP_DAYS
-                    print(f"  {st:<9} none drawn: every subject was audited in the last {days} days (or none exist)")
+                    print(f"  {st:<9} none drawn: every subject was audited in the last {days} days"
+                          + (", is unchanged since its audit" if st == "flagship" and unchanged else "")
+                          + " (or none exist)")
+            if unchanged:
+                print(f"  flagships skipped, no commit since their last audit: {', '.join(unchanged)}")
         return 0
     if args.cmd == "mark-fixed":
         if not args.defects and not args.all:

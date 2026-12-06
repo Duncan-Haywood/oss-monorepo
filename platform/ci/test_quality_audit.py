@@ -110,6 +110,49 @@ class QualityAuditTest(unittest.TestCase):
         assert len([p for p in later if p["stratum"] == "research"]) == 2
 
 
+    def test_draw_skips_flagships_unchanged_since_their_audit(self):
+        done = [audit(subject=f, stratum="flagship", date="2026-11-01") for f in POP["flagship"]]
+        today = dt.date(2026, 11, 20)
+        # a (the older tie-break) is untouched since its audit, so b is drawn instead
+        changed = lambda s, since, f=None: s != "ventures/a"
+        assert q.draw("x", audits=done, pop=POP, today=today, changed=changed)[0]["subject"] == "ventures/b"
+        assert q.unchanged_flagships(POP, done, today, changed) == ["ventures/a"]
+        # nothing changed: no flagship; unknown history (None) keeps the old rotation
+        assert all(p["stratum"] != "flagship" for p in q.draw("x", audits=done, pop=POP, today=today, changed=lambda s, d, f=None: False))
+        assert q.draw("x", audits=done, pop=POP, today=today, changed=lambda s, d, f=None: None)[0]["subject"] == "ventures/a"
+        # never audited flagships are always due
+        assert q.draw("x", audits=[], pop=POP, today=today, changed=lambda s, d, f=None: False)[0]["subject"] == "ventures/a"
+
+    def test_subject_changed_reads_git(self):
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
+                   "GIT_COMMITTER_EMAIL": "t@example.invalid", "PATH": "/usr/bin:/bin"}
+            def commit(path, day):
+                Path(d, path).parent.mkdir(parents=True, exist_ok=True)
+                Path(d, path).write_text(day)
+                e = dict(env, GIT_AUTHOR_DATE=f"{day}T12:00:00Z", GIT_COMMITTER_DATE=f"{day}T12:00:00Z")
+                subprocess.run(["git", "add", "-A"], cwd=d, env=e, check=True)
+                subprocess.run(["git", "commit", "-qm", day], cwd=d, env=e, check=True)
+            subprocess.run(["git", "init", "-q", "-b", "main"], cwd=d, check=True)
+            ch = lambda s, since, f=None, ref="main": q.subject_changed(s, since, f, ref=ref, cwd=Path(d))
+            commit("ventures/a/x", "2026-11-01")
+            commit("ventures/b/x", "2026-11-10")
+            assert ch("ventures/a", "2026-11-05") is False
+            assert ch("ventures/b", "2026-11-05") is True
+            assert ch("ventures/b", "2026-11-10") is True  # same day counts
+            # the audit's own PR carried a fix: not a change since that audit
+            Path(d, "ventures/c").mkdir()
+            Path(d, "ventures/c/x").write_text("fixed")
+            commit("portfolio/quality/audits/2026-11-12-c.json", "2026-11-12")
+            assert ch("ventures/c", "2026-11-12", "2026-11-12-c.json") is False
+            assert ch("ventures/c", "2026-11-12") is True
+            commit("ventures/c/x", "2026-11-14")
+            assert ch("ventures/c", "2026-11-12", "2026-11-12-c.json") is True
+            # history that starts after the audit cannot say
+            assert ch("ventures/a", "2026-10-01") is None
+            assert ch("ventures/a", "2026-11-05", ref="nope") is None
+
     def test_draw_skips_subjects_rounds_in_flight_hold(self):
         today = dt.date(2026, 11, 19)
         first = q.draw("2026-11-19-d-0001", audits=[], pop=POP, today=today)
