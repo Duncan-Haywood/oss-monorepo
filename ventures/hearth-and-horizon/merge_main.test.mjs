@@ -31,6 +31,15 @@ test('unionAdditions keeps both appended entries, refuses an edit both sides mad
   assert.equal(unionAdditions(`${hunk(['a'], [''], ['b'])}`), 'a\nb', 'a blank base line still counts as an addition');
 });
 
+test('unionAdditions keeps an entry both sides added only once, wrapped lines included', () => {
+  const ours = ['- *(Done: A.)* first line', '  wrapped tail', '- *(Done: B.)* b'];
+  const theirs = ['- *(Done: A.)* first line', '  wrapped tail', '- *(Done: C.)* c'];
+  assert.equal(unionAdditions(hunk(ours, [], theirs)),
+    '- *(Done: A.)* first line\n  wrapped tail\n- *(Done: B.)* b\n- *(Done: C.)* c');
+  const differentTail = ['- *(Done: A.)* first line', '  another tail'];
+  assert.match(unionAdditions(hunk(ours, [], differentTail)), /another tail/, 'an entry that differs is kept');
+});
+
 test('README conflicts resolve only inside the generated story list', () => {
   const inside = `# H\n${README_START}\n${hunk(['- s1'], [], ['- s2'])}\n${README_END}\n## How\n`;
   const outside = `# H\n${hunk(['x'], ['o'], ['y'])}\n${README_START}\n${README_END}\n`;

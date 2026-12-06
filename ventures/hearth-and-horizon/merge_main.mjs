@@ -76,8 +76,25 @@ export function takeOurs(text) {
 }
 
 /**
+ * Splits lines into entries: a line that does not start with whitespace opens
+ * an entry, and indented continuation lines belong to it (a wrapped DONE.md
+ * bullet is one entry).
+ */
+function entries(lines) {
+  const out = [];
+  for (const l of lines) {
+    if (out.length && /^\s+\S/.test(l)) out[out.length - 1].push(l);
+    else out.push([l]);
+  }
+  return out;
+}
+
+/**
  * Keeps both sides (ours, then theirs) when every hunk is two additions at
  * the same place; returns null when a hunk has a non-empty or missing base.
+ * An entry theirs adds that ours already has, word for word, is kept once:
+ * a re-land branch carries entries that main already merged (2026-12-06: two
+ * DONE.md entries came in twice when PR #21689 was merged after them).
  */
 export function unionAdditions(text) {
   const parts = parseConflicts(text);
@@ -85,7 +102,11 @@ export function unionAdditions(text) {
     if (!isHunk(p)) continue;
     if (p.base === null || p.base.some((l) => l.trim() !== '')) return null;
   }
-  return join(parts, (h) => [...h.ours, ...h.theirs]);
+  return join(parts, (h) => {
+    const have = new Set(entries(h.ours).map((e) => e.join('\n')).filter((e) => e.trim() !== ''));
+    const extra = entries(h.theirs).filter((e) => !have.has(e.join('\n'))).flat();
+    return [...h.ours, ...extra];
+  });
 }
 
 /** True when every conflict lies between README_START and README_END. */
