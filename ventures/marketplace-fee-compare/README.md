@@ -117,6 +117,21 @@ also sends you no buyers. When it wins, the page names the best channel that
 *does* bring demand and the gap between them, and calls that gap the
 advertising budget.
 
+## Known gaps
+
+From [quality audit round 159](../../portfolio/quality/audits/2026-12-06-marketplace-fee-compare.json) (2026-12-06):
+
+- **Amazon and Walmart price tiers.** Each category uses one referral rate, but both
+  platforms tier some categories by price: Beauty and Grocery drop to 8% at $10 or $15
+  and under, Clothing to 5% or 10% under $15 or $20, and Jewelry falls to 5% on the part
+  above $250. Low-priced beauty, grocery and clothing items, and jewelry over $250, are
+  ranked on the wrong rate. The page says so next to the category field. The fix is
+  dated tier tables, shared with `amazon-fba-calculator` and
+  `walmart-marketplace-calculator`, which carry the same presets.
+- **eBay Jewelry & Watches** is 15% (up to $5,000); the tool uses 13.6% for every category.
+- **Amazon's $0.30 minimum referral fee** is not modelled.
+- Most rate constants carry no source URL or checked-on date.
+
 ## Bulk catalogue mode
 
 `bulk.html` takes a header row plus up to 500 items (`price` and `cost`
