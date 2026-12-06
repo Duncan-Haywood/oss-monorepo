@@ -13,13 +13,13 @@ const round2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
 export function categoryFor(lb) {
   if (!(lb >= MIN_TAXABLE_LB)) return null;
   if (lb > CAP_LB) return "V";
-  return String.fromCharCode(65 + Math.floor((lb - MIN_TAXABLE_LB) / 1000));
+  return String.fromCharCode(65 + Math.ceil((lb - MIN_TAXABLE_LB) / 1000));
 }
 
 // Full-year tax for one vehicle at a taxable gross weight, in dollars.
 export function annualTax(lb, logging = false) {
   if (!(lb >= MIN_TAXABLE_LB)) return 0;
-  const standard = lb > CAP_LB ? 550 : 100 + 22 * Math.floor((lb - MIN_TAXABLE_LB) / 1000);
+  const standard = lb > CAP_LB ? 550 : 100 + 22 * Math.ceil((lb - MIN_TAXABLE_LB) / 1000);
   return logging ? round2(standard * 0.75) : standard;
 }
 
@@ -78,12 +78,12 @@ export function plan(input) {
     const left = monthsLeft(v.idx);
     const due = round2((annual * left) / 12);
     const owed = suspended ? 0 : due;
-    const nextWeight = taxable && v.lb <= CAP_LB ? Math.floor((v.lb - MIN_TAXABLE_LB) / 1000) * 1000 + MIN_TAXABLE_LB + 1000 : null;
+    const nextWeight = taxable && v.lb <= CAP_LB ? Math.ceil((v.lb - MIN_TAXABLE_LB) / 1000) * 1000 + MIN_TAXABLE_LB + 1 : null;
     return {
       name: v.name, lb: v.lb, kind: v.kind, month: MONTHS[v.idx], monthsLeft: left,
       category: suspended && taxable ? "W" : categoryFor(v.lb), taxable, suspended, annual, owed,
       due: dueDate(v.idx, periodStartYear),
-      toNext: nextWeight && nextWeight <= CAP_LB ? { lb: nextWeight, extra: round2(annualTax(nextWeight, v.kind === "logging") - annual) } : null,
+      toNext: nextWeight && nextWeight <= CAP_LB + 1 ? { lb: nextWeight, extra: round2(annualTax(nextWeight, v.kind === "logging") - annual) } : null,
     };
   });
 
