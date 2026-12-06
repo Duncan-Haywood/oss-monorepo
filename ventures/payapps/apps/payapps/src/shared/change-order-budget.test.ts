@@ -161,7 +161,7 @@ describe("planBudgetMoves", () => {
   });
 });
 
-describe("the change order a budget split comes in on", () => {
+describe("the change order a budget split comes in on (schema)", () => {
   const co = (budgetCents: number | null, budgetSplit: Record<string, number> | null) => ({
     number: "7",
     description: "Swap fixtures",
@@ -175,20 +175,6 @@ describe("the change order a budget split comes in on", () => {
     expect(ok(-10_000, { labor: -10_000 })).toBe(true);
     expect(ok(50_000, { labor: 20_000 })).toBe(false);
     expect(ok(null, { labor: 0 })).toBe(false);
-  });
-
-  it("refuses a move between types with no net change, which approval would silently drop", () => {
-    // planBudgetMoves skips a $0 item, so labor +$500 / material -$500 would be stored on the
-    // change order and never reach the line's budget.
-    expect(
-      planBudgetMoves(
-        [{ sovLineId: "a", budgetCents: 0, budgetSplit: { labor: 500, material: -500 } }],
-        [],
-      ).moves,
-    ).toEqual([]);
-    expect(ok(0, { labor: 500, material: -500 })).toBe(false);
-    expect(ok(0, { labor: 0 })).toBe(true);
-    expect(ok(0, {})).toBe(true);
   });
 });
 

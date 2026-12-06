@@ -33,7 +33,8 @@
     "changed-ventures was red on main: PR #21739 (fireproofing page) and PR #21772 (Mississippi bond page) merged three minutes apart and each left the other's generated output stale (nav.mjs block on the fireproofing page, bond-states.mjs link list on the Mississippi page); regenerated both in this PR, pay-app-guides 643/643.",
     "GitHub REST budget ran out mid-run (15000/15000); the check wait was killed at its limit and rerun after the reset.",
     "changed-ventures red again on main: PR #21782 (cmmc FOD log) added two unguarded label lookups (FOD_KIND_LABEL[r.kind], FOD_RESULT_LABEL[r.result]) that platform/ci/test_inherited_keys.py rejects; guarded with Object.hasOwn in this PR.",
-    "Both red-on-main fixes (pay-app-guides regen, cmmc hasOwn) landed on main from other runs while this PR waited out two GitHub rate-limit windows; after merging main they drop out of this diff. Another run also added a MAX_PRICE_NOTE_LENGTH boundary test in parallel; kept both (mine adds code/description and the importer limit)."
+    "Both red-on-main fixes (pay-app-guides regen, cmmc hasOwn) landed on main from other runs while this PR waited out two GitHub rate-limit windows; after merging main they drop out of this diff. Another run also added a MAX_PRICE_NOTE_LENGTH boundary test in parallel; kept both (mine adds code/description and the importer limit).",
+    "After merging main, payapps CI went red: this PR refused $0 moves between types while PR #21767 had just made them apply; reverted the schema change to main's."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -437,8 +438,9 @@
     "real_defects": [
       {
         "file": "ventures/payapps/apps/payapps/src/shared/api/schemas.ts",
-        "issue": "changeOrderSchema accepted an item with budgetCents 0 and a non-zero split by cost type (labor +$500, material -$500); planBudgetMoves skips $0 items, so the move between types was stored on the change order and silently never applied on approval, with no note. Now refused with a message to re-budget the types by hand; test in change-order-budget.test.ts.",
-        "patched": true
+        "issue": "changeOrderSchema accepted an item with budgetCents 0 and a non-zero split by cost type (labor +$500, material -$500), and planBudgetMoves skipped $0 items, so the move was stored and silently never applied. Found independently; PR #21767 (another red-team run the same day) fixed it on main first by applying such moves, so this PR's schema rejection was dropped on merge and only a schema test of split sums remains.",
+        "patched": true,
+        "patched_in": "already fixed on main: PR #21767 applies $0 moves between types (test/worker/change-order-budget.test.ts '$0 total' case went red against this PR's rejection)"
       }
     ]
   },
