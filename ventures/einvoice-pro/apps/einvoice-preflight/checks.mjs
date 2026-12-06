@@ -13,7 +13,7 @@ import { inspectPaymentMeans } from "./means.mjs";
 import { inspectInvoicePeriod, inspectSupplyDates, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
-import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption } from "./tax.mjs";
+import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectOutOfScopeMix, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption, inspectVatCategoryCodes } from "./tax.mjs";
 import { inspectBaseQuantity, inspectUnitCodes } from "./units.mjs";
 import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
 import { inspectAttachments } from "./attachments.mjs";
@@ -197,6 +197,9 @@ export function checkInvoice(invoice) {
   for (const finding of inspectReverseChargeParties(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
+  for (const finding of inspectOutOfScopeMix(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
   for (const finding of inspectReverseChargeCategory(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
@@ -214,6 +217,9 @@ export function checkInvoice(invoice) {
   }
   for (const finding of inspectGermanVatRates(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
+  for (const finding of inspectVatCategoryCodes(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectAccountingCurrencyTax(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);

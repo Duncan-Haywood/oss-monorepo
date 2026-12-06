@@ -13,6 +13,47 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Suspect parts report dates in the due-dates calendar (2026-12-06, suspect-parts-ics): the suspect parts
+  reminders' "Not done: an .ics alarm for the report date". Why: the email goes to admins and owners only, while
+  whoever sends the notice may work from a calendar instead, and the workspace's .ics file and
+  subscribable link already carry every other due date. Each date with open items still to report (the rows the
+  email reminds about: open, not shown authentic, notice or GIDEP report outstanding) is one all-day event with a
+  count, alarms 14 and 3 days ahead (the email's stages; the 60-day alarm the other dates use would fire on the day
+  aware), never the part, lot, supplier or reference. `suspectReportDates` in `src/shared/suspect-reminders.ts`;
+  unit tests for the grouping and the event, a worker test that the file carries the date and none of the row's
+  text. Not done: reminders for the receiving inspection or NCR raised from the same lot.
+
+- Suspect parts reminders (2026-12-06, suspect-parts-reminder, readable on every plan like the register): the
+  register's "Not done: a reminder email before the 60 days end". Why: a suspect lot's notice and GIDEP report are
+  due 60 days from the day aware (FAR 52.246-26 (b)(2) and (b)(4), where flowed down), and the register showed the
+  date but nobody was told; a spreadsheet cannot remind anyone, which is the reason to keep the register in the app.
+  The daily cron emails admins and owners 14 and 3 days before an open item's report date, and once (up to 30 days)
+  after it passes, while the notice or the GIDEP report is unrecorded; closed rows and rows shown authentic get
+  nothing. One message per member per org per day; each (item, report date, stage) claimed in
+  `suspect_reminder_sent` first (migration 0037, which also adds `member_notifications.suspect_reminders`). Own
+  switch on the Suspect and counterfeit parts card and its own signed one-click unsubscribe list. The marketing
+  page's "In the workspace" paragraph says so. `src/shared/suspect-reminders.ts`,
+  `services/suspect-parts/reminders.ts`; tests `src/shared/suspect-reminders.test.ts`,
+  `test/worker/suspect-reminders.test.ts` (stages, missed days, once only, recipients, opt-out, the cross-list
+  signature, a deleted row). docs/EMAIL.md, "Suspect parts reminders". Not done: an .ics alarm for the report date (done: entry above, 2026-12-06),
+  and reminders for the receiving inspection or NCR raised from the same lot.
+- Suspect parts register import (2026-12-05, suspect-parts-import, preview on every plan, adding on Level 2 + Quality):
+  the register's "Not done: an import of the template's Suspect items sheet". Why: the free counterfeit parts register
+  on the marketing site is the front door to this register, and a shop that started there had to retype every row,
+  open 60-day clocks included, to move in. "Import a register" on the Suspect and counterfeit parts card reads the
+  template's workbook (the Suspect items sheet picked in the browser, only that sheet sent), the register's own CSV, or
+  a shop's own sheet with other headers ("Date found", "Part number", "Vendor", "Heat", "Reason"; day-first dates
+  detected or picked). Nothing is guessed that an auditor or contracting officer reads as a record: a row needs the
+  date aware (not in the future), the item and why it is suspect; report numbers are kept and new ones numbered after
+  them; a number already in the register is left alone, so the register's own export reads back as no change; a
+  notice, GIDEP or closing date comes in only between the date aware and today; "Used" only when shown authentic and a
+  closing only with a disposition other than Held, otherwise the row comes in open with the file's words in its
+  notes; Report by and Check are never read. The preview shows each row's number, Report by and the check it will
+  get. `src/shared/suspect-import.ts`, `services/suspect-parts/import.ts`, `POST /suspect-parts/import`,
+  `client/views/SuspectImport.tsx`; tests in `src/shared/suspect-import.test.ts`, `test/unit/counterfeit-template-
+  import.test.ts` (the site's real workbook, blank and filled, with and without cached formula results, every list
+  phrase), `test/worker/suspect-import.test.ts` (preview, apply, re-import, own export, plan, roles, tenants) and
+  `SuspectImport.test.tsx`. Not done: the Sources and Screening sheets into the app (no register for them yet).
 - Contract review checklist (2026-12-02, contract-review, marketing site, bet #4 front door): a free
   `contract-review-log.xlsx` at `/contract-review-checklist` (`apps/cmmc-site/src/contract-review.mjs`), for the
   search "contract review checklist" / "ISO 9001 order review form" job shops make. Why: ISO 9001 8.2.3 and
@@ -37,9 +78,9 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   0036), `src/shared/suspect-parts.ts`, `services/suspect-parts/index.ts`, `client/views/SuspectParts.tsx`; tests in
   `src/shared/suspect-parts.test.ts` (hand-worked dates and checks), `test/worker/suspect-parts.test.ts` (D1 round trip,
   numbering, rules, tenants, plan, roles) and `SuspectParts.test.tsx`. Not done: an import of the template's Suspect
-  items sheet (the next slice: the headers are fixed, so it is a narrow reader), the Sources and Screening sheets in the
+  items sheet (done 2026-12-05, suspect-parts-import, entry above), the Sources and Screening sheets in the
   app, a suspect item raised straight from a receiving-log row or into an NCR, the 8.1.4 row's readiness reading the
-  register, a reminder email before the 60 days end, and the management review counting the period's suspect items.
+  register (the reminder email before the 60 days end is done, 2026-12-06), and the management review counting the period's suspect items.
 - Supplier review: pass marks and periodic review (2026-12-01, as9100-additions-supplier-review, Level 2 +
   Quality to record, readable on every plan): the receiving log's "Not done: a shop-set pass mark that flags a
   supplier for review", and the AS9100 additions topic's supplier part. Why: AS9100D 8.4.1.1 c asks for a

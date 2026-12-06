@@ -412,6 +412,19 @@ export interface EquipmentSummary {
 
 const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
+// A loss on line 31 (Instructions for Schedule C (2025), "Line 31" and "Line 32", read 2026-12-02): the form
+// asks line 32 before the loss goes on Schedule 1 line 3 and Schedule SE line 2. A reseller who buys stock with
+// their own money has "all investment at risk" (32a); 32b is for nonrecourse loans, guaranteed money or loans
+// from someone with an interest in the business, and needs Form 6198. The worksheet cannot know which applies,
+// so it names the question instead of ticking a box. The hobby rule (26 U.S.C. 183(d)) is why a loss year is
+// worth a note: profit in 3 of 5 consecutive years is presumed for profit, and the books are themselves a factor.
+export const LOSS_LINE_32_NOTE =
+  "Not ticked here. 32a if all the money in the business is at risk (stock and costs paid with your own money, or loans you are personally responsible to repay); 32b, with Form 6198, if some is not (a nonrecourse loan not secured by your own property, money protected against loss by a guarantee, or a loan from someone with an interest in the business).";
+
+export function lossWarning(line31Cents: number): string {
+  return `Line 31 is a loss of ${usd(-line31Cents)}. Before it goes on Schedule 1 (Form 1040) line 3 and Schedule SE line 2, the form asks line 32 (whether all your investment is at risk) and line G (whether you materially participated); the Schedule C instructions also point a loss to Form 461 for the excess business loss limit. A loss is deductible only from an activity carried on to make a profit: one that makes a profit in 3 or more of 5 consecutive years is presumed to be (26 U.S.C. 183(d)), and businesslike books are one of the factors otherwise. Ask your preparer before claiming it.`;
+}
+
 export function buildScheduleC(input: ScInput): ScWorksheet {
   const y = String(input.year);
   const start = `${y}-01-01`;
@@ -610,6 +623,13 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     warnings.push(
       `Line 36 is below zero (minus ${usd(-line36)}): the store gave back ${usd(storeReturns)} in ${y} for stock bought before ${y}, more than the ${usd(purchases - personalUse)} of purchases it comes off. Cost of goods sold (line 42) is still right, since the returned items' cost leaves inventory and the refund comes off it. Tax software may refuse a negative purchases line; ask your preparer where to put the ${usd(-line36)} the refunds exceed purchases by before you file.`,
     );
+  } else if (line36 < 0) {
+    // Stock bought in an earlier year taken for personal use in a year with fewer purchases (red team
+    // 2026-12-05): the same negative line 36, which the warning above did not name because no store refund
+    // caused it.
+    warnings.push(
+      `Line 36 is below zero (minus ${usd(-line36)}): ${usd(personalUse)} of stock was taken for personal use in ${y}, more than the ${usd(purchases)} of purchases it comes off, because some of it was bought before ${y}. Cost of goods sold (line 42) is still right, since that stock leaves inventory without being sold. Tax software may refuse a negative purchases line; ask your preparer where to put the ${usd(-line36)} the personal-use withdrawals exceed purchases by before you file.`,
+    );
   }
   const line40 = opening + line36 + materials + otherCosts;
   const cogs = line40 - closing;
@@ -730,6 +750,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     };
   }
   const home = f8829 ? { cents: f8829.line36Cents } : simple;
+  const line31 = line29 - (home?.cents ?? 0);
   if (f8829) warnings.push(...f8829.warnings);
   else if (simple) warnings.push(...simple.warnings);
   const lines: ScLine[] = [
@@ -827,9 +848,21 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     {
       line: "31",
       label: "Net profit or (loss)",
-      amountCents: line29 - (home?.cents ?? 0),
+      amountCents: line31,
     },
+    ...(line31 < 0
+      ? [
+          {
+            line: "32",
+            label:
+              "If you have a loss, check the box that describes your investment in this activity",
+            amountCents: null,
+            note: LOSS_LINE_32_NOTE,
+          },
+        ]
+      : []),
   ];
+  if (line31 < 0) warnings.push(lossWarning(line31));
   const partIII: ScLine[] = [
     {
       line: "35",
