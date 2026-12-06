@@ -513,8 +513,11 @@ export function parseCiiInvoice(source) {
   if (attachments.length) invoice.attachments = attachments;
   const businessProcess = nestedText(firstChild(root, "ExchangedDocumentContext"), "BusinessProcessSpecifiedDocumentContextParameter", "ID");
   if (businessProcess) invoice.profile_id = businessProcess;
+  // A present but empty BT-13 is kept as "" so INV-048 flags it, as the UBL reader does.
+  const orderDoc = firstChild(agreement, "BuyerOrderReferencedDocument");
   const orderRef = nestedText(agreement, "BuyerOrderReferencedDocument", "IssuerAssignedID");
   if (orderRef) invoice.order_reference = orderRef;
+  else if (orderDoc && firstChild(orderDoc, "IssuerAssignedID")) invoice.order_reference = "";
   if (headerReason) invoice.tax_exemption_reason = headerReason;
   if (headerReasonCode) invoice.tax_exemption_reason_code = headerReasonCode;
   if (totals.prepaid !== "") invoice.totals.prepaid = totals.prepaid;
