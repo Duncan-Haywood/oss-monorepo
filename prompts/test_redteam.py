@@ -288,6 +288,46 @@ class CampaignTest(unittest.TestCase):
                                            "src/shared/outer.test.ts"])
         self.assertIsNone(redteam.suite_for(mod / "lonely.ts", self.repo))
 
+    def test_worker_file_is_guarded_by_its_worker_suites_not_a_file_read_path(self):
+        # payapps' attachments.test.ts reads src/worker/ through `new URL("../worker/")`;
+        # that path resolved to the Worker entry (src/worker/index.ts, which imports
+        # digest.ts), so a campaign on digest.ts ran that unrelated unit suite alone and
+        # read 0 of 10 caught, while test/worker/digest.test.ts never ran (2026-12-06).
+        app = self.repo / "ventures" / "bet" / "apps" / "web"
+        svc = app / "src" / "worker" / "services"
+        svc.mkdir(parents=True)
+        (app / "package.json").write_text(json.dumps({"scripts": {"test": "vitest run"}}))
+        (app / "vitest.unit.config.ts").write_text("export default {};\n")
+        vitest = app / "node_modules" / ".bin" / "vitest"
+        vitest.parent.mkdir(parents=True)
+        vitest.write_text("#!/bin/sh\n")
+        (app / "aliases.ts").write_text(
+            'export const alias = {\n  "@worker": fileURLToPath(new URL("./src/worker", import.meta.url)),\n};\n')
+        (svc / "digest.ts").write_text("export const d = 1 > 0;\n")
+        (svc / "lonely.ts").write_text("export const l = 1 > 0;\n")
+        (app / "src" / "worker" / "index.ts").write_text('import { d } from "./services/digest";\n')
+        shared = app / "src" / "shared"
+        shared.mkdir()
+        (shared / "attachments.test.ts").write_text(
+            'const dir = fileURLToPath(new URL("../worker/", import.meta.url));\n')
+        # No worker config: nothing guards digest.ts (the file read is not an import).
+        self.assertIsNone(redteam.suite_for(svc / "digest.ts", self.repo))
+        (app / "vitest.worker.config.ts").write_text("export default {};\n")
+        worker = app / "test" / "worker"
+        worker.mkdir(parents=True)
+        (worker / "digest.test.ts").write_text('import { d } from "@worker/services/digest";\n')
+        (worker / "other.test.ts").write_text('import { x } from "@worker/services/other";\n')
+        (svc / "digest.worker.test.ts").write_text('import { d } from "./digest";\n')
+        self.assertEqual(redteam.suite_for(svc / "digest.ts", self.repo),
+                         ([str(vitest), "run", "--config", "vitest.worker.config.ts",
+                           "src/worker/services/digest.worker.test.ts",
+                           "test/worker/digest.test.ts"], app))
+        self.assertIsNone(redteam.suite_for(svc / "lonely.ts", self.repo))
+        # A unit importer still wins: the faster unit config runs, worker suites do not.
+        (svc / "digest.test.ts").write_text('import { d } from "./digest";\n')
+        self.assertEqual(redteam.suite_for(svc / "digest.ts", self.repo)[0][2:],
+                         ["--config", "vitest.unit.config.ts", "src/worker/services/digest.test.ts"])
+
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
         self.assertEqual({s.line for s in redteam.sites(ts, "js")}, {3})

@@ -34,9 +34,11 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   creator writes them (BT-11 in a UBL credit note as an AdditionalDocumentReference typed 50) and the new INV-090
   flags one that is empty, a placeholder or over 70 characters; `lieferschein-bench.mjs` measured an empty BT-16
   passing every official rule. The § 13b creator example now carries its Bauvorhaben in BT-11, not BT-13. INV-090 is
-  in `pro/explain-catalog.mjs` and `-nl.mjs`; not yet ported: this copy's readers (`ubl.mjs`, `cii.mjs`) and
-  `reference.mjs`, so the paid layer never raises INV-090 until they are (its error-code page leaves the row out
-  until then); the Python CLI's readers likewise.
+  in `pro/explain-catalog.mjs` and `-nl.mjs`. Ported to this copy the same day (port-generate): `ubl.mjs` and
+  `cii.mjs` read the four references, `generate.mjs` writes them, `reference.mjs` raises INV-090, `create.html`
+  has Contract (BT-12) and Project (BT-11) fields beside the delivery note, and the error-code page has the INV-090
+  row (`document-references.test.mjs`). The BT-6 ISO 4217 list check (INV-071, BR-CL-05) came over with it. Not
+  ported: the free viewer (this copy has none) and the Python CLI's readers.
 
 - Allowance and charge reason codes and line periods explained without a model (2026-12-02,
   br-co-allowance-reason-pages): BR-CL-19 (allowance reason, UNCL 5189), BR-CL-20 (charge reason, UNCL 7161)
@@ -737,8 +739,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   "The OpenAPI document"). Field-by-field response schemas done 2026-12-01
   (openapi-response-schemas): plans, account, usage statement, keys, clients, runs, dashboard, the
   PDF converter's draft and the build result, checked against real answers by a strict validator
-  in `pro/openapi-schemas.test.mjs`; the site's API paragraph says so in EN/DE/FR/NL. Not done:
-  the batch's `jobs` and `/v1/legal` schemas; native reads of the DE/FR/NL paragraph.
+  in `pro/openapi-schemas.test.mjs`; the site's API paragraph says so in EN/DE/FR/NL. The batch's
+  `jobs` (`Job`, `JobInvoice`, `JobFinding`: amounts in cents, PRO-JOB rules, never blocking) and
+  `/v1/legal` (`Legal`, `LegalDoc`, the Impressum's `complete`/`missing`) done 2026-12-03
+  (openapi-jobs-legal-schemas), checked against real batches with a missing deduction, a matched
+  one and a BT-25 outside the batch; the test's validator now also checks `additionalProperties`
+  maps (the legal translations). Not done: native reads of the DE/FR/NL paragraph.
 - Metered validation API, part 2a (2026-11-27, metered-validation-api-part-2-explain-off): `explain=0`
   on checks, batches and converter builds: the same verdict and findings with the checker's own
   English text, no fixes, `explained: false`, billed as a validation unit even when the file fails;

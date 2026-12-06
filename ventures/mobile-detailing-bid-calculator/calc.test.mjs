@@ -116,3 +116,10 @@ test('claimed share is the sum of the two final-price slices', () => {
   assert.match(claimNote(conflict), /already claim 101\.0%/);
   assert.match(claimNote(conflict), /No quote can hit that target/);
 });
+
+test('hourly figures on the defaults match a hand recomputation', () => {
+  // contribution = 180 - (18 + 12 + 24 x 0.67) - 3% x 180 = 128.52; 3 hands-on hours, 4.25 whole-stop hours.
+  const r = calculateBid();
+  assert.equal(Math.round(r.effectiveHourly * 100) / 100, 42.84);
+  assert.equal(Math.round(r.effectiveRate * 100) / 100, 30.24);
+});

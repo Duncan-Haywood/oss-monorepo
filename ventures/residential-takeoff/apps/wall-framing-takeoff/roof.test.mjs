@@ -678,3 +678,13 @@ test("hip roof: no gable overhang, and hipStarts: false lays no hip starts", () 
   assert.equal(off.sheets.hipStarts, 0);
   assert.equal(off.sheets.count, off.sheets.withoutReuse);
 });
+
+test("truss spacing accepts both ends of its 4 to 48 in range (red team 2026-12-03)", () => {
+  // the message says "from 4 to 48 inches", so 4 and 48 are both accepted and just outside is not
+  for (const spacing of [4, 48]) assert.equal(layoutRoof({ ...sampleRoof(), trusses: { spacing } }, plan()).ok, true, `spacing ${spacing}`);
+  for (const spacing of [3.99, 48.01, "24"]) {
+    const l = layoutRoof({ ...sampleRoof(), trusses: { spacing } }, plan());
+    assert.equal(l.ok, false, `spacing ${spacing}`);
+    assert.ok(l.errors.some((e) => /Truss spacing/.test(e)), `spacing ${spacing}: ${l.errors}`);
+  }
+});

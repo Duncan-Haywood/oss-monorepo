@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtK7s2xNQBm1VXWedwm",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T00:07:00Z",
+  "ended": "2026-12-04T00:23:07Z",
+  "wall_minutes": 16.3,
+  "tokens_in": 6117979,
+  "tokens_out": 28103,
+  "cost_usd": 2.5386,
+  "tool_calls": 68,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21521",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Required gates (risk-review, security-gate) end startup_failure on every pull_request_target run since ~22:35 UTC 2026-12-02 (still at 00:07 UTC 2026-12-04); PR cannot merge. Known: PR #21491, PR #21421."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says 'DEPLOY RED ... land PR #21447 if ready or stalled' and 'Finish first: 83 open PRs' without noticing that no PR can merge (gates down 25 h); cost ~10 min to rediscover the outage. PR #21419 would add a GATES DOWN banner but cannot land."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.mjs",
+      "issue": "Its header says to run it from ventures/wall-framing-takeoff, but a new page must be added in both editions' GROUPS and the page copied to both; only the cross-edition tests (jchannel-bench, yard-quotes-bench) reveal it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': merging is impossible while the required pull_request_target gates fail to start.",
+      "did": "Opened PR #21521 and left it open behind the outage; did not notify the owner again since earlier runs already sent the outage and fix order (PR #21491).",
+      "result": "Work banked, not landed."
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/togal-alternative.html (customer/SEO page; no separate post: a competitor page is itself the customer-facing write-up)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Took bet #6 (fewest front-door PRs) with a Togal-alternative page, claim togal-alternative.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f57472bf-022b-5958-8e3f-77e255373784",
+    "transcripts": 1,
+    "first": "2026-12-04T00:07:00Z",
+    "last": "2026-12-04T00:23:18Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 67,
+        "input": 131,
+        "output": 28103,
+        "thinking": 7325,
+        "cache_read": 6021384,
+        "cache_write_5m": 0,
+        "cache_write_1h": 96464,
+        "api_equivalent_usd": 2.5386,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 67,
+      "input": 131,
+      "output": 28103,
+      "thinking": 7325,
+      "cache_read": 6021384,
+      "cache_write_5m": 0,
+      "cache_write_1h": 96464,
+      "api_equivalent_usd": 2.5386,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 68,
+    "tools": {
+      "Bash": 64,
+      "WebFetch": 3,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 16.3,
+      "active_minutes": 16.3,
+      "model_minutes": 6.03,
+      "tool_minutes": 10.27,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "researching a competitor's pricing and writing one sourced comparison page with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 78.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -77,6 +77,166 @@ accepted:
     path: ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile*
     reason: "sigstore 3.1.0 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm); the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, so the shipped image does not contain it (that step is added to both Dockerfiles by PR #19635). The same base is already on main in ventures/einvoice-preflight/Dockerfile."
     added: 2026-11-26
+  - tool: trivy-image
+    rule: CVE-2026-9496
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "pacote 19.0.2 and 20.0.1 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-13149
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-14257
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-33671
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "picomatch 4.0.3 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-48815
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "sigstore 3.1.0 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-69152
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-69192
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "ip-address 10.1.0 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-102276
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-102278
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-137197
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-137198
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-137199
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140229
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140230
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140231
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140234
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140235
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140236
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140238
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140239
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140240
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140241
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140242
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140244
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140245
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140246
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140247
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140248
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140249
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140250
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140251
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140252
+    path: ventures/einvoice-preflight/Dockerfile*
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, as its twin ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile does (the step reaches this Dockerfile with PR #21319), so the shipped image does not contain it; the server runs saxon-js, fontoxpath and Node built-ins and never spawns npm or extracts tar archives. Flagged when PR #21319 changed the Dockerfile (security-scan, 2026-12-06)."
+    added: 2026-12-06
   - tool: semgrep
     rule: js-child-process-dynamic
     path: ventures/einvoice-pro/apps/einvoice-preflight/plain/fontoxpath.esm.js

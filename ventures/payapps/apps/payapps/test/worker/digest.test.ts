@@ -3,9 +3,10 @@
 
 import { env } from "cloudflare:workers";
 import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
+import type { CashDigest } from "@shared/cash-digest";
 import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
-import { previewDigest, sendWeeklyDigests } from "@worker/services/payapps/digest";
+import { digestEmail, previewDigest, sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
@@ -884,14 +885,107 @@ describe("weekly digest", () => {
     });
     const run = await sendWeeklyDigests(failing);
     expect(run.failed).toBeGreaterThanOrEqual(1);
+    expect(run.sent).toBe(0);
     const [row] = await testDb()
       .select()
       .from(cashDigestSubscriptions)
       .where(and(eq(cashDigestSubscriptions.orgId, orgId), eq(cashDigestSubscriptions.userId, as)));
     expect(row?.lastSentOn).toBeNull();
     const before = testFakes.email.sent.length;
-    await sendWeeklyDigests(at("2026-11-23"));
+    const retry = await sendWeeklyDigests(at("2026-11-23"));
     expect(mailTo(before, owner.email)).toHaveLength(1);
+    expect(retry.sent).toBeGreaterThanOrEqual(1);
+    expect(retry.failed).toBe(0);
+  });
+
+  it("takes at most companiesPerRun companies a run, counting each one it takes", async () => {
+    const owners = [];
+    for (let i = 0; i < 2; i++) {
+      const t = await setupTenant("owner");
+      await grantPlan(t.orgId);
+      await lateJob(t.orgId, t.userId, `Capped job ${i}`);
+      await call(`/api/orgs/${t.orgId}/digest`, {
+        method: "PUT",
+        as: t.userId,
+        json: { enabled: true },
+      });
+      owners.push(t.user.email);
+    }
+    // Every earlier test's company is due too on a fresh Monday: take one company only.
+    const before = testFakes.email.sent.length;
+    const run = await sendWeeklyDigests(at("2027-03-01"), { companiesPerRun: 1 });
+    expect(run.companies).toBe(1);
+    expect(testFakes.email.sent.length - before).toBe(run.sent);
+    expect(run.sent + run.nothingToChase + run.failed).toBeGreaterThanOrEqual(1);
+  });
+
+  it("says how many more certificates and T&M jobs the cap left out, and nothing at none", () => {
+    const d: CashDigest = {
+      asOf: "2026-11-23",
+      summary: [],
+      jobs: [],
+      moreJobs: 0,
+      followUps: 0,
+      certificates: [
+        {
+          id: "c1",
+          name: "General liability",
+          expiresOn: "2026-11-20",
+          status: "expired",
+          daysLeft: -3,
+        },
+      ],
+      moreCertificates: 0,
+      documents: [],
+      moreDocuments: 0,
+      rfis: [],
+      moreRfis: 0,
+      submittals: [],
+      moreSubmittals: 0,
+      tmJobs: [
+        {
+          projectId: "p1",
+          projectName: "Clinic TI",
+          projectNumber: null,
+          gcName: "Harbor Builders",
+          tickets: [3],
+          pricedCents: 120_000,
+          unpriced: 0,
+          oldestWorkDate: "2026-11-10",
+          daysOld: 13,
+        },
+      ],
+      moreTmJobs: 0,
+      lowerTier: [],
+      moreLowerTier: 0,
+      dailyGaps: [],
+      moreDailyGaps: 0,
+      punchJobs: [],
+      morePunchJobs: 0,
+      closeoutJobs: [],
+      moreCloseoutJobs: 0,
+      subs: [],
+      moreSubs: 0,
+      subDocuments: [],
+      moreSubDocuments: 0,
+    };
+    const mail = (over: Partial<CashDigest>) =>
+      digestEmail(
+        { ...d, ...over },
+        { orgId: "o1", orgName: "Volt Electric", userName: "Sam" },
+        { APP_URL: "https://app.example" },
+      );
+    const none = mail({});
+    expect(none.text).toContain("General liability");
+    expect(none.text).toContain("Clinic TI");
+    expect(none.text).not.toMatch(/more certificates? to renew|more jobs? ha(s|ve) signed/);
+    expect(none.html).not.toMatch(/more certificates? to renew|more jobs? ha(s|ve) signed/);
+    const one = mail({ moreCertificates: 1, moreTmJobs: 1 });
+    expect(one.text).toContain("1 more certificate to renew on the insurance page.");
+    expect(one.text).toContain("1 more job has signed T&M tickets to bill on the projects page.");
+    const two = mail({ moreCertificates: 2, moreTmJobs: 2 });
+    expect(two.text).toContain("2 more certificates to renew");
+    expect(two.text).toContain("2 more jobs have signed T&M tickets");
   });
 
   it("carries a signed one-click unsubscribe link that stops only that member's email", async () => {

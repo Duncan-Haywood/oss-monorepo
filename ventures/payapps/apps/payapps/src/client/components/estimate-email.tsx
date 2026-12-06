@@ -2,7 +2,9 @@
 // from the saved estimate (src/shared/estimate-email.ts). Nothing is sent from PayApps: the contractor
 // edits the draft, attaches the proposal PDF, then copies it or opens it in their mail program. After
 // the proposal draft is used on a draft estimate, it offers to mark the estimate sent today, so the
-// next draft is a follow-up and the PDF keeps the date it went out.
+// next draft is a follow-up and the PDF keeps the date it went out. Copying or opening a draft also
+// tells the page (`onUsed`), which records "last emailed" on the estimate: the contractor's own step,
+// never a claim that the GC received anything.
 
 import type { EstimateDetailDto } from "@shared/api/types";
 import { estimateEmail } from "@shared/estimate-email";
@@ -14,12 +16,15 @@ export function EstimateEmailDraft({
   from,
   today,
   onMarkSent,
+  onUsed,
 }: {
   estimate: EstimateDetailDto;
   from: { name: string; company: string };
   today: string;
   /** Mark the estimate sent today. */
   onMarkSent?: () => void;
+  /** The draft was copied or opened in the mail program (records "last emailed"). */
+  onUsed?: () => void;
 }) {
   const initial = estimateEmail(estimate, from, today);
   const [to, setTo] = useState(initial?.to ?? "");
@@ -35,6 +40,7 @@ export function EstimateEmailDraft({
       );
       setCopied(true);
       setUsed(true);
+      onUsed?.();
     } catch {
       setCopied(false);
     }
@@ -87,7 +93,10 @@ export function EstimateEmailDraft({
         <a
           className="underline"
           href={mailtoHref({ to, subject, body })}
-          onClick={() => setUsed(true)}
+          onClick={() => {
+            setUsed(true);
+            onUsed?.();
+          }}
         >
           Open in my email
         </a>

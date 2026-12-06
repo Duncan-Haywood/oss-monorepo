@@ -1,7 +1,7 @@
 // Cost lines from a bid sheet, a supplier quote, the takeoff's material list, and a paste: each
 // expected value worked by hand from the rows in the test.
 import { describe, expect, it } from "vitest";
-import { estimateLinesSchema } from "./api/schemas";
+import { estimateLinesSchema, mergePriceItemsSchema } from "./api/schemas";
 import { computeEstimate } from "./estimate";
 import {
   type EstimateImportOk,
@@ -13,6 +13,7 @@ import {
   readFixed,
 } from "./estimate-import";
 import { writeXlsx } from "./gc-export/xlsx-write";
+import { itemsFromLines } from "./price-list";
 import { MAX_UNIT_PRICE_MICROS } from "./unit-price";
 
 const ok = (r: EstimateImportResult): EstimateImportOk => {
@@ -566,6 +567,11 @@ describe("every imported line passes the save's schema", () => {
       const lines = r.lines.map(({ source: _s, flags: _f, ...l }) => l);
       const parsed = estimateLinesSchema.safeParse({ lines });
       expect(parsed.success ? null : parsed.error.issues).toBeNull();
+      // The same reader fills the price list from a supplier's sheet ("Import prices").
+      const items = itemsFromLines(lines);
+      if (items.length === 0) return;
+      const asPrices = mergePriceItemsSchema.safeParse({ items });
+      expect(asPrices.success ? null : asPrices.error.issues).toBeNull();
     });
   }
 });

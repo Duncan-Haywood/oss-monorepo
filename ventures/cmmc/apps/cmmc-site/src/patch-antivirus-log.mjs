@@ -4,9 +4,11 @@
 // SI.L1-b.1.xiii ((b)(1)(xiii): malicious code protection at appropriate locations), SI.L1-b.1.xiv
 // ((b)(1)(xiv): update it when new releases are available) and SI.L1-b.1.xv ((b)(1)(xv): periodic scans
 // and real-time scans of files from external sources). At Level 2 these are NIST SP 800-171 3.14.1,
-// 3.14.2, 3.14.4 and 3.14.5.
+// 3.14.2, 3.14.4 and 3.14.5. Since 2026-12-03 it also covers the one Level 2 System and Information
+// Integrity requirement about watching the outside world: 3.14.3 (monitor system security alerts and
+// advisories and take action in response), which has no Level 1 counterpart.
 //
-// Two record sheets and a Settings sheet:
+// Four record sheets and a Settings sheet:
 // - "Flaws": one row per flaw or missing update (a vendor patch, an advisory, a scan finding), with the
 //   date it was released, identified, reported and corrected, a worked-out Fix by (identified + the
 //   Settings window for its severity) and a Check (past its fix-by date, not reported, identified,
@@ -14,6 +16,13 @@
 // - "Protection": every device and location that has, or should have, malicious code protection
 //   (computers, servers, email, cloud file storage, the gateway), with real-time scanning, automatic
 //   updates, when the definitions last updated and the last full scan, and a Check.
+// - "Alerts" (3.14.3): one row per security alert or advisory received (a CISA advisory, a vendor's security
+//   bulletin, a note from the IT provider or the prime), whether it applies, the response chosen from a fixed
+//   list (the response actions 3.14.3[a] asks to be identified), a worked-out Act by (received + the Settings
+//   days) and a Check. An alert that needs a patch goes on to the Flaws sheet as well.
+// - "Sources" (3.14.3[b]): where alerts come from and how each is watched (a subscription, checked by hand,
+//   passed on by the IT provider), with the last check or alert, and a Check that flags one read by hand and
+//   not checked within the Settings days, or a subscription gone quiet.
 // - "Settings": the time frames SP 800-171A asks the shop to specify (3.14.1[a], [c], [e]) and the scan
 //   frequency it asks to be defined (3.14.5[a]). The numbers are our defaults, not a rule; the fix
 //   windows are the same defaults as the risk assessment template's (risk-assessment.mjs DEFAULTS).
@@ -25,6 +34,7 @@
 // test/patch-antivirus-log.test.mjs recalculates it in LibreOffice.
 import { cell, row, S, STYLES, sheetXml, xml, zip } from "./assessment-sheet.mjs";
 import { level1Requirements } from "./level1-requirements.mjs";
+import { level2Requirements } from "./level2-requirements.mjs";
 import { DEFAULTS as RISK_DEFAULTS, SEVERITIES } from "./risk-assessment.mjs";
 import { SHORT_NAME } from "./site.mjs";
 
@@ -32,16 +42,28 @@ export const PATCH_LOG_PATH = "/cmmc-patch-and-antivirus-log-template";
 export const PATCH_LOG_FILE = "cmmc-patch-and-antivirus-log-template.xlsx";
 export const FLAW_SHEET = "Flaws";
 export const PROTECTION_SHEET = "Protection";
+export const ALERT_SHEET = "Alerts";
+export const SOURCE_SHEET = "Sources";
 export const SETTINGS_SHEET = "Settings";
 export const FLAW_ROWS = 500;
 export const PROTECTION_ROWS = 200;
 export const FIRST = 2;
 export const LAST_FLAW = FIRST + FLAW_ROWS - 1;
 export const LAST_PROTECTION = FIRST + PROTECTION_ROWS - 1;
+export const ALERT_ROWS = 300;
+export const SOURCE_ROWS = 50;
+export const LAST_ALERT = FIRST + ALERT_ROWS - 1;
+export const LAST_SOURCE = FIRST + SOURCE_ROWS - 1;
 /** The Level 1 requirements this file is evidence for. */
 export const REQUIREMENTS = ["SI.L1-b.1.xii", "SI.L1-b.1.xiii", "SI.L1-b.1.xiv", "SI.L1-b.1.xv"];
 /** Their Level 2 counterparts. */
 export const NIST_IDS = ["3.14.1", "3.14.2", "3.14.4", "3.14.5"];
+/** Level 2 only (no FAR 52.204-21 counterpart): security alerts and advisories, the Alerts and Sources sheets. */
+export const ALERT_IDS = ["3.14.3"];
+/** Every Level 2 requirement this file is evidence for. */
+export const TEMPLATE_IDS = [...NIST_IDS, ...ALERT_IDS].sort((a, b) =>
+  a.localeCompare(b, "en", { numeric: true }),
+);
 
 /** The template's defaults (ours, not a rule): the user changes them on the Settings sheet. */
 export const DEFAULTS = {
@@ -50,6 +72,9 @@ export const DEFAULTS = {
   fixDays: RISK_DEFAULTS.fixDays,
   scanDays: 7,
   definitionDays: 3,
+  actDays: 7,
+  sourceCheckDays: 7,
+  quietDays: 60,
 };
 
 export { SEVERITIES };
@@ -81,6 +106,30 @@ export const LOCATION_TYPES = [
 ];
 /** Locations that scan what passes through them rather than a disk: no full-scan checks. */
 export const PASS_THROUGH = ["Email", "Cloud file storage", "Web or network gateway"];
+export const APPLIES = ["Yes", "No", "Not sure"];
+export const ALERT_SOURCES = [
+  "CISA advisory or KEV list",
+  "Vendor security bulletin",
+  "IT provider",
+  "Customer or prime",
+  "Industry group or news",
+  "Other",
+];
+/** The response actions 3.14.3[a] asks to be identified: the Response column offers only these. */
+export const RESPONSES = [
+  "Patch or update (also on Flaws)",
+  "Change a setting or block it",
+  "Watch for signs of it",
+  "Warn staff",
+  "Pass to the IT provider",
+  "Other (see Notes)",
+];
+export const SOURCE_HOW = [
+  "Subscribed (email or feed)",
+  "Checked by hand",
+  "Passed on by IT provider",
+];
+export const BY_HAND = "Checked by hand";
 /** What to type in Protection when a device cannot run any. */
 export const NONE = "None";
 
@@ -111,6 +160,21 @@ export const SETTINGS_ROWS = [
     "Malicious code definitions are out of date after (days)",
     DEFAULTS.definitionDays,
   ],
+  [
+    "actDays",
+    "Act on a security alert that applies within (days of receiving it)",
+    DEFAULTS.actDays,
+  ],
+  [
+    "sourceCheckDays",
+    "Check an alert source you read by hand at least every (days)",
+    DEFAULTS.sourceCheckDays,
+  ],
+  [
+    "quietDays",
+    "A subscribed alert source has gone quiet after (days with nothing received)",
+    DEFAULTS.quietDays,
+  ],
 ];
 export const SET = Object.fromEntries(
   SETTINGS_ROWS.map(([k], i) => [k, `'${SETTINGS_SHEET}'!$B$${i + 2}`]),
@@ -128,7 +192,7 @@ function settingsSheet() {
     row(n, [
       cell(
         `A${n}`,
-        "NIST SP 800-171A asks you to specify the time within which flaws are identified, reported and corrected, and to define how often you scan for malicious code; these cells are where you do, and every Check and the Summary follow them. The numbers filled in are our defaults, not a rule: FAR 52.204-21 says only 'in a timely manner', and SP 800-171 and 800-171A set no number of days. Put the same numbers in your patching and malicious code policy.",
+        "NIST SP 800-171A asks you to specify the time within which flaws are identified, reported and corrected, and to define how often you scan for malicious code; these cells are where you do, and every Check and the Summary follow them. The numbers filled in are our defaults, not a rule: FAR 52.204-21 says only 'in a timely manner', and SP 800-171 and 800-171A set no number of days. The three alert rows (3.14.3, Level 2) are our defaults too: 3.14.3 asks that alerts are monitored and acted on, with no number of days. Put the same numbers in your patching and malicious code policy.",
         S.note,
       ),
     ]),
@@ -324,9 +388,147 @@ export const PROTECTION_COLUMNS = [
   },
 ];
 
+/** Alerts columns (3.14.3). */
+export const ALERT_COLUMNS = [
+  {
+    key: "alert",
+    header: "Alert or advisory",
+    width: 30,
+    about:
+      "What it says, in a few words, with its number if it has one: the CISA advisory, the firewall maker's security bulletin, the IT provider's warning about a phishing wave.",
+  },
+  {
+    key: "source",
+    header: "From",
+    width: 18,
+    list: ALERT_SOURCES,
+    about:
+      "Where it came from: a CISA advisory or the Known Exploited Vulnerabilities list, a vendor's security bulletin, your IT provider, a customer or prime, an industry group or the news.",
+  },
+  {
+    key: "received",
+    header: "Received on",
+    width: 12,
+    date: true,
+    about: "The date it reached you or you read it.",
+  },
+  {
+    key: "applies",
+    header: "Applies to us",
+    width: 10,
+    list: APPLIES,
+    about:
+      "Yes, No or Not sure. No closes the row: say why in Notes if it is not obvious. Not sure is treated as Yes until you find out.",
+  },
+  {
+    key: "systems",
+    header: "Systems affected",
+    width: 20,
+    about: "Which of your computers, devices, programs or services it is about.",
+  },
+  {
+    key: "response",
+    header: "Response",
+    width: 22,
+    list: RESPONSES,
+    about: `What you decided to do, from your list of response actions: ${RESPONSES.join("; ")}. A patch or update also goes on the Flaws sheet, where its fix-by date is tracked.`,
+  },
+  {
+    key: "actBy",
+    header: "Act by",
+    width: 12,
+    date: true,
+    calc: true,
+    about: "Worked out: the date received plus the Settings days, unless it does not apply.",
+  },
+  {
+    key: "done",
+    header: "Action taken on",
+    width: 12,
+    date: true,
+    about:
+      "The date the response was carried out (for a patch, the date it went on the Flaws sheet).",
+  },
+  {
+    key: "by",
+    header: "Done by",
+    width: 14,
+    about: "Who did it: the owner, the office manager, the IT provider.",
+  },
+  {
+    key: "check",
+    header: "Check",
+    width: 34,
+    check: true,
+    about:
+      "Worked out: the first gap on the row, Acted on in time, Does not apply, or Open, within its time frame.",
+  },
+  {
+    key: "notes",
+    header: "Notes",
+    width: 28,
+    wrap: true,
+    about: "Anything else: why it does not apply, the ticket number, what was blocked.",
+  },
+];
+
+/** Sources columns (3.14.3[b]). */
+export const SOURCE_COLUMNS = [
+  {
+    key: "source",
+    header: "Alert source",
+    width: 28,
+    about:
+      "Where security alerts and advisories come from: CISA's advisories or its Known Exploited Vulnerabilities list, each vendor whose products you run (the firewall, Microsoft, the CAM and ERP software), your IT provider, your prime's supplier notices.",
+  },
+  {
+    key: "covers",
+    header: "Covers",
+    width: 24,
+    about: "Which of your systems or products it tells you about.",
+  },
+  {
+    key: "how",
+    header: "How it reaches you",
+    width: 18,
+    list: SOURCE_HOW,
+    about: `${SOURCE_HOW.join(", ")}. A source ${BY_HAND.toLowerCase()} has to be looked at on a schedule; the Check holds it to the Settings days.`,
+  },
+  {
+    key: "who",
+    header: "Watched by",
+    width: 16,
+    about: "Who reads it and logs what applies on the Alerts sheet.",
+  },
+  {
+    key: "last",
+    header: "Last checked or alert received",
+    width: 14,
+    date: true,
+    about:
+      "The date you last looked at it, or the date of the last alert from it. A subscription with nothing for a long time may have stopped arriving.",
+  },
+  {
+    key: "check",
+    header: "Check",
+    width: 34,
+    check: true,
+    about: "Worked out: the first gap on the row, or Being watched.",
+  },
+  {
+    key: "notes",
+    header: "Notes",
+    width: 28,
+    wrap: true,
+    about: "Anything else: the address the emails go to, the page you check.",
+  },
+];
+
 const colMap = (cols) => Object.fromEntries(cols.map((c, i) => [c.key, letter(i)]));
 export const FCOL = colMap(FLAW_COLUMNS);
 export const PCOL = colMap(PROTECTION_COLUMNS);
+export const ACOL = colMap(ALERT_COLUMNS);
+export const SCOL = colMap(SOURCE_COLUMNS);
 
 export const FLAW_TEXT = {
   noFlaw: "Name the flaw or update",
@@ -358,6 +560,28 @@ export const PROTECTION_TEXT = {
   scanDue: "Full scan overdue",
   unscheduled: "No scheduled full scan",
   inOrder: "In order",
+};
+
+export const ALERT_TEXT = {
+  noAlert: "Name the alert",
+  noSource: "Say where it came from",
+  noReceived: "Enter the date received",
+  noApplies: "Say if it applies to you",
+  notApplicable: "Does not apply",
+  noResponse: "Choose the response",
+  overdue: "Past its act-by date: act on it",
+  late: "Acted on late",
+  done: "Acted on in time",
+  open: "Open, within its time frame",
+};
+export const SOURCE_TEXT = {
+  noSource: "Name the source",
+  noHow: "Say how it reaches you",
+  noWho: "Say who watches it",
+  noLast: "Enter when last checked",
+  overdue: "Check overdue",
+  quiet: "Gone quiet: check it still arrives",
+  watched: "Being watched",
 };
 
 function fcell(ref, f, style, cached) {
@@ -435,6 +659,52 @@ export function protectionFormula(r) {
   return `IF(AND(${blank("location")},${blank("product")}),"",${body})`;
 }
 
+export function actByFormula(r) {
+  const c = (k) => `${ACOL[k]}${r}`;
+  return `IF(OR(NOT(ISNUMBER(${c("received")})),${c("applies")}="No"),"",${c("received")}+${SET.actDays})`;
+}
+
+export function alertFormula(r) {
+  const c = (k) => `${ACOL[k]}${r}`;
+  const blank = (k) => `TRIM(${c(k)})=""`;
+  const num = (k) => `ISNUMBER(${c(k)})`;
+  const body = chain(
+    [
+      [blank("alert"), ALERT_TEXT.noAlert],
+      [blank("source"), ALERT_TEXT.noSource],
+      [`NOT(${num("received")})`, ALERT_TEXT.noReceived],
+      [blank("applies"), ALERT_TEXT.noApplies],
+      [`${c("applies")}="No"`, ALERT_TEXT.notApplicable],
+      [blank("response"), ALERT_TEXT.noResponse],
+      [`AND(NOT(${num("done")}),TODAY()>${c("actBy")})`, ALERT_TEXT.overdue],
+      [`AND(${num("done")},${c("done")}>${c("actBy")})`, ALERT_TEXT.late],
+      [num("done"), ALERT_TEXT.done],
+    ],
+    ALERT_TEXT.open,
+  );
+  return `IF(AND(${blank("alert")},${blank("source")}),"",${body})`;
+}
+
+export function sourceFormula(r) {
+  const c = (k) => `${SCOL[k]}${r}`;
+  const blank = (k) => `TRIM(${c(k)})=""`;
+  const body = chain(
+    [
+      [blank("source"), SOURCE_TEXT.noSource],
+      [blank("how"), SOURCE_TEXT.noHow],
+      [blank("who"), SOURCE_TEXT.noWho],
+      [`NOT(ISNUMBER(${c("last")}))`, SOURCE_TEXT.noLast],
+      [
+        `AND(${c("how")}="${BY_HAND}",TODAY()-${c("last")}>${SET.sourceCheckDays})`,
+        SOURCE_TEXT.overdue,
+      ],
+      [`AND(${c("how")}<>"${BY_HAND}",TODAY()-${c("last")}>${SET.quietDays})`, SOURCE_TEXT.quiet],
+    ],
+    SOURCE_TEXT.watched,
+  );
+  return `IF(AND(${blank("source")},${blank("covers")}),"",${body})`;
+}
+
 function listValidation(list, sqref, title) {
   return `<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="${xml(title)}" error="${xml(`Pick from the list: ${list.join(", ")}.`)}" sqref="${sqref}"><formula1>"${xml(list.join(","))}"</formula1></dataValidation>`;
 }
@@ -491,11 +761,15 @@ function recordSheet(columns, count, rowsIn, formulas, cached) {
 
 const fr = (k) => `'${FLAW_SHEET}'!$${FCOL[k]}$${FIRST}:$${FCOL[k]}$${LAST_FLAW}`;
 const pr = (k) => `'${PROTECTION_SHEET}'!$${PCOL[k]}$${FIRST}:$${PCOL[k]}$${LAST_PROTECTION}`;
+const ar = (k) => `'${ALERT_SHEET}'!$${ACOL[k]}$${FIRST}:$${ACOL[k]}$${LAST_ALERT}`;
+const sr = (k) => `'${SOURCE_SHEET}'!$${SCOL[k]}$${FIRST}:$${SCOL[k]}$${LAST_SOURCE}`;
 
 /** Summary lines: [label, value or formula, style]. Row numbers are fixed (SUMMARY). */
 export function summaryLines() {
   const f = (t) => `COUNTIF(${fr("check")},"${t}")`;
   const p = (t) => `COUNTIF(${pr("check")},"${t}")`;
+  const a = (t) => `COUNTIF(${ar("check")},"${t}")`;
+  const so = (t) => `COUNTIF(${sr("check")},"${t}")`;
   return [
     ["Patch and antivirus log: summary", "", S.title],
     ["Today", { f: "TODAY()" }, S.date],
@@ -546,16 +820,41 @@ export function summaryLines() {
       },
       S.int,
     ],
+    ["Alert sources listed (3.14.3, Level 2)", { f: `COUNTIF(${sr("check")},"?*")` }, S.int],
+    [
+      "Alert sources overdue for a check, gone quiet or missing a detail",
+      {
+        f: `COUNTIF(${sr("check")},"?*")-${so(SOURCE_TEXT.watched)}`,
+      },
+      S.int,
+    ],
+    ["Alerts on the log", { f: `COUNTIF(${ar("check")},"?*")` }, S.int],
+    ["Alerts past their act-by date", { f: a(ALERT_TEXT.overdue) }, S.int],
+    [
+      "Alerts missing a detail (alert, from, date received, applies, response)",
+      {
+        f: [
+          ALERT_TEXT.noAlert,
+          ALERT_TEXT.noSource,
+          ALERT_TEXT.noReceived,
+          ALERT_TEXT.noApplies,
+          ALERT_TEXT.noResponse,
+        ]
+          .map(a)
+          .join("+"),
+      },
+      S.int,
+    ],
     [
       "What an assessor would ask about first",
       {
-        f: `IF(B10=0,"No devices listed: add every computer, server and the email and file services, with their protection",IF(B4>0,"Flaws past their fix-by date",IF(B5>0,"Flaws nobody has been told about",IF(B13>0,"Devices with real-time scanning off",IF(B14>0,"Malicious code definitions out of date",IF(B12>0,"Devices with no malicious code protection",IF(B15>0,"Full scans overdue or not scheduled",IF(B3=0,"No flaws logged: record each update and advisory as it comes in",IF(B8>0,"Past flaws handled later than your time frames","Nothing open today")))))))))`,
+        f: `IF(B10=0,"No devices listed: add every computer, server and the email and file services, with their protection",IF(B4>0,"Flaws past their fix-by date",IF(B5>0,"Flaws nobody has been told about",IF(B13>0,"Devices with real-time scanning off",IF(B14>0,"Malicious code definitions out of date",IF(B12>0,"Devices with no malicious code protection",IF(B15>0,"Full scans overdue or not scheduled",IF(B3=0,"No flaws logged: record each update and advisory as it comes in",IF(B8>0,"Past flaws handled later than your time frames",IF(B16=0,"Level 2: no security alert sources listed (3.14.3)",IF(B19>0,"Level 2: security alerts past their act-by date",IF(B17>0,"Level 2: alert sources not being checked","Nothing open today"))))))))))))`,
       },
       S.bold,
     ],
     ["", "", S.text],
     [
-      `Evidence for CMMC Level 1 requirements ${REQUIREMENTS.join(", ")} (FAR 52.204-21(b)(1)(xii) to (xv)) and NIST SP 800-171 ${NIST_IDS.join(", ")} at Level 2. The time frames and scan frequency are our defaults, set on the Settings sheet; FAR 52.204-21 says 'in a timely manner' and SP 800-171 sets no number of days. General information, not legal advice or a certification. Not affiliated with DoD or NIST.`,
+      `Evidence for CMMC Level 1 requirements ${REQUIREMENTS.join(", ")} (FAR 52.204-21(b)(1)(xii) to (xv)) and NIST SP 800-171 ${TEMPLATE_IDS.join(", ")} at Level 2 (${ALERT_IDS.join(", ")}, security alerts, is Level 2 only). The time frames and scan frequency are our defaults, set on the Settings sheet; FAR 52.204-21 says 'in a timely manner' and SP 800-171 sets no number of days. General information, not legal advice or a certification. Not affiliated with DoD or NIST.`,
       "",
       S.note,
     ],
@@ -576,7 +875,12 @@ export const SUMMARY = {
   realtimeOff: "B13",
   stale: "B14",
   scans: "B15",
-  verdict: "B16",
+  sources: "B16",
+  sourcesDue: "B17",
+  alerts: "B18",
+  alertsOverdue: "B19",
+  alertsMissing: "B20",
+  verdict: "B21",
 };
 
 function summarySheet() {
@@ -631,11 +935,26 @@ export const WHERE = [
   "Protection: Real-time scanning on, which scans files as they are downloaded, opened or run.",
 ];
 
+/** The Level 2 only requirement (3.14.3) with its official text and three objectives. */
+export function alertRequirement() {
+  const r = level2Requirements().find((x) => x.nistId === ALERT_IDS[0]);
+  if (!r) throw new Error(`level2Requirements() has no ${ALERT_IDS[0]}`);
+  return r;
+}
+
+/** Where each 3.14.3 objective shows, in official order ([a] response actions identified, [b] monitored, [c] taken). */
+export const WHERE_ALERTS = [
+  `Alerts: the Response column offers only your list of response actions (${RESPONSES.length}, listed in the Read me); edit the list in the drop-down if yours differ.`,
+  "Sources: every place alerts come from, how each reaches you, who watches it and when it was last checked; the Check flags a source not checked within the Settings days or gone quiet. Alerts: each one received, with its date.",
+  "Alerts: Response, Action taken on and Done by against the worked-out Act by; the Check flags an alert past it, or acted on late.",
+];
+
 export const READ_ME = [
   "Patch and antivirus log: how to use it",
   `Evidence for the four CMMC Level 1 System and Information Integrity requirements: ${REQUIREMENTS.join(", ")} (FAR 52.204-21(b)(1)(xii) to (xv)), which are NIST SP 800-171 ${NIST_IDS.join(", ")} at Level 2. Shaded cells are yours; the Fix by and Check columns are worked out as you type.`,
   "Settings: first set your own time frames for identifying, reporting and correcting flaws, and how often a full scan runs. SP 800-171A asks for these to be specified; the numbers filled in are our defaults, not a rule. FAR 52.204-21 says only 'in a timely manner'.",
   "Flaws: one row per update, advisory or scan finding that applies to your systems: the monthly Windows updates, a firewall firmware advisory, a new release of the CAM or ERP software that fixes a security hole. Fix by is the date identified plus the window for its severity. The Check names the first gap: past its fix-by date, nobody told, or identified, reported or corrected later than your time frames.",
+  `Alerts and Sources (Level 2, NIST SP 800-171 ${ALERT_IDS.join(", ")}): list where security alerts and advisories come from on Sources (CISA, each vendor whose products you run, the IT provider, your prime) and how each is watched. Log every alert on Alerts with whether it applies and the response from the list: ${RESPONSES.join("; ")}. Act by is the date received plus the Settings days. An alert that needs a patch goes on the Flaws sheet too, where its fix-by date takes over.`,
   `Protection: every device and location that has, or should have, malicious code protection, including the email service and cloud file storage. Record the product, whether real-time scanning is on, whether it updates by itself, when its definitions last updated and the last full scan. Type ${NONE} for a machine controller that cannot run any and say in Notes why and how it is kept apart.`,
   "A machine's antivirus built into the operating system counts if it is on, scanning in real time and updating; the rule names no product.",
   `Moving to ${SHORT_NAME}: attach this file as evidence on the four requirements (the free Level 1 plan includes evidence storage). Every file is hashed with SHA-256 as it arrives.`,
@@ -660,9 +979,20 @@ function readMeSheet() {
     at += 1;
     rows.push(row(at, [cell(`A${at}`, `${o.reqId}, ${o.id}: ${o.text} ${WHERE[i]}`, S.wrap)]));
   });
+  const ar = alertRequirement();
+  at += 1;
+  rows.push(
+    row(at, [cell(`A${at}`, `Level 2 only, ${ar.code} (${ar.nistId}): ${ar.text}`, S.bold)]),
+  );
+  ar.objectives.forEach((o, i) => {
+    at += 1;
+    rows.push(row(at, [cell(`A${at}`, `${o.id}: ${o.text} ${WHERE_ALERTS[i]}`, S.wrap)]));
+  });
   for (const [name, columns] of [
     [FLAW_SHEET, FLAW_COLUMNS],
     [PROTECTION_SHEET, PROTECTION_COLUMNS],
+    [ALERT_SHEET, ALERT_COLUMNS],
+    [SOURCE_SHEET, SOURCE_COLUMNS],
   ]) {
     at += 2;
     rows.push(row(at, [cell(`A${at}`, `Columns of the ${name} sheet`, S.bold)]));
@@ -674,7 +1004,15 @@ function readMeSheet() {
   return sheetXml(rows, `<col min="1" max="1" width="140" customWidth="1"/>`, "", {});
 }
 
-export const SHEETS = [FLAW_SHEET, PROTECTION_SHEET, SETTINGS_SHEET, "Summary", "Read me"];
+export const SHEETS = [
+  FLAW_SHEET,
+  PROTECTION_SHEET,
+  ALERT_SHEET,
+  SOURCE_SHEET,
+  SETTINGS_SHEET,
+  "Summary",
+  "Read me",
+];
 const filterName = (i, sheet, cols, last) =>
   `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">${xml(`'${sheet}'!$A$1:$${letter(cols.length - 1)}$${last}`)}</definedName>`;
 const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -682,19 +1020,27 @@ const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 const ROOT_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
 const WORKBOOK = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${SHEETS.map((n, i) => `<sheet name="${xml(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><definedNames>${filterName(0, FLAW_SHEET, FLAW_COLUMNS, LAST_FLAW)}${filterName(1, PROTECTION_SHEET, PROTECTION_COLUMNS, LAST_PROTECTION)}</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${SHEETS.map((n, i) => `<sheet name="${xml(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><definedNames>${filterName(0, FLAW_SHEET, FLAW_COLUMNS, LAST_FLAW)}${filterName(1, PROTECTION_SHEET, PROTECTION_COLUMNS, LAST_PROTECTION)}${filterName(2, ALERT_SHEET, ALERT_COLUMNS, LAST_ALERT)}${filterName(3, SOURCE_SHEET, SOURCE_COLUMNS, LAST_SOURCE)}</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
 const WORKBOOK_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${SHEETS.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${SHEETS.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
 
 /**
  * The workbook as bytes. `flaws` and `protection` (tests): rows keyed by column keys (dates as Excel day
  * numbers). `cached` (default true) writes an empty cached result in every formula cell; tests pass false
- * so LibreOffice calculates every cell. The published template is blank apart from the Settings defaults.
+ * so LibreOffice calculates every cell. `alerts` and `sources` likewise. The published template is blank apart from the Settings defaults.
  */
-export function buildPatchLogWorkbook({ flaws = [], protection = [], cached = true } = {}) {
+export function buildPatchLogWorkbook({
+  flaws = [],
+  protection = [],
+  alerts = [],
+  sources = [],
+  cached = true,
+} = {}) {
   if (flaws.length > FLAW_ROWS) throw new Error(`at most ${FLAW_ROWS} flaws`);
   if (protection.length > PROTECTION_ROWS)
     throw new Error(`at most ${PROTECTION_ROWS} protection rows`);
+  if (alerts.length > ALERT_ROWS) throw new Error(`at most ${ALERT_ROWS} alerts`);
+  if (sources.length > SOURCE_ROWS) throw new Error(`at most ${SOURCE_ROWS} sources`);
   return zip([
     ["[Content_Types].xml", CONTENT_TYPES],
     ["_rels/.rels", ROOT_RELS],
@@ -721,9 +1067,23 @@ export function buildPatchLogWorkbook({ flaws = [], protection = [], cached = tr
         cached,
       ),
     ],
-    ["xl/worksheets/sheet3.xml", settingsSheet()],
-    ["xl/worksheets/sheet4.xml", summarySheet()],
-    ["xl/worksheets/sheet5.xml", readMeSheet()],
+    [
+      "xl/worksheets/sheet3.xml",
+      recordSheet(
+        ALERT_COLUMNS,
+        ALERT_ROWS,
+        alerts,
+        { actBy: actByFormula, check: alertFormula },
+        cached,
+      ),
+    ],
+    [
+      "xl/worksheets/sheet4.xml",
+      recordSheet(SOURCE_COLUMNS, SOURCE_ROWS, sources, { check: sourceFormula }, cached),
+    ],
+    ["xl/worksheets/sheet5.xml", settingsSheet()],
+    ["xl/worksheets/sheet6.xml", summarySheet()],
+    ["xl/worksheets/sheet7.xml", readMeSheet()],
   ]);
 }
 
@@ -742,6 +1102,7 @@ const l2Path = (n) => `/si-l2-${n.replaceAll(".", "-")}`;
 export function patchLogPage({ cite, statusBox, sourcesList, cta }) {
   const reqs = requirements();
   const obj = objectives();
+  const al = alertRequirement();
   const fix = SEVERITIES.map((s) => `${s} ${DEFAULTS.fixDays[s]}`).join(", ");
   const faq = [
     {
@@ -761,6 +1122,14 @@ export function patchLogPage({ cite, statusBox, sourcesList, cta }) {
       a: `No. Vulnerability scanning is NIST SP 800-171 3.11.2, a Level 2 requirement (the free <a href="/cmmc-risk-assessment-template">risk assessment template</a> logs scans and findings). At Level 1, ${reqs[3].id}'s "periodic scans" are malicious code scans: the full scan your antivirus runs on a schedule. Flaws still have to be identified, which for a small shop usually means the vendors' update notices and your IT provider.`,
     },
     {
+      q: "What does NIST SP 800-171 3.14.3 (security alerts and advisories) ask for?",
+      a: `It is a Level 2 requirement with no Level 1 counterpart: "${xml(al.text)}" Its three SP 800-171A objectives ask that the response actions are identified, that alerts and advisories are monitored, and that actions are taken. The Sources sheet shows the monitoring (where alerts come from, how each reaches you, who watches it and when it was last checked), the Response list is your identified response actions, and the Alerts sheet records each alert and what was done. The ${DEFAULTS.actDays}-day act-by window and the ${DEFAULTS.sourceCheckDays}-day check of a source read by hand are our defaults, not a rule.`,
+    },
+    {
+      q: "Where do security alerts for a small shop come from?",
+      a: "Usually from a few places: CISA's advisories and its Known Exploited Vulnerabilities list, the security bulletins of the vendors whose products you run (the firewall, Microsoft, the CAM and ERP software), your IT provider, and notices a prime passes down. List each on the Sources sheet. Which ones you watch is your call; an assessor checks that you watch the ones that cover your systems and act on what applies.",
+    },
+    {
       q: "Do I have to log every Windows update?",
       a: "The rule asks you to show flaws are identified, reported and corrected within your time frames, not to keep a particular log. A row per monthly update cycle per kind of system is usually enough to show it, with the update console's own report (Windows Update for Business, your IT provider's patch report) attached as further evidence.",
     },
@@ -772,9 +1141,9 @@ export function patchLogPage({ cite, statusBox, sourcesList, cta }) {
   return {
     path: PATCH_LOG_PATH,
     kind: "faq",
-    title: `Free CMMC patch and antivirus log template (.xlsx) · ${SHORT_NAME}`,
+    title: `Free CMMC patch, antivirus and security alert log (.xlsx) · ${SHORT_NAME}`,
     description:
-      "Free CMMC Level 1 patch management and antivirus log in Excel for SI.L1-b.1.xii to xv: flaws with fix-by dates, protection, updates and scans, checked.",
+      "Free CMMC patch, antivirus and security alert log in Excel for SI.L1-b.1.xii to xv and 3.14.3: flaws with fix-by dates, protection, scans and alerts, checked.",
     changefreq: "monthly",
     priority: 0.8,
     faq,
@@ -783,7 +1152,8 @@ export function patchLogPage({ cite, statusBox, sourcesList, cta }) {
 with its malicious code protection, in Excel: the record the four CMMC Level 1 System and Information Integrity requirements
 ask for. They are ${reqs.map((r) => `<a href="${reqPath(r.id)}">${r.id}</a>`).join(", ")}
 (${cite("far-52-204-21", "FAR 52.204-21(b)(1)(xii) to (xv)")}), the same as NIST SP 800-171
-${NIST_IDS.map((n) => `<a href="${l2Path(n)}">${n}</a>`).join(", ")} at Level 2. No sign-up, no macros.</p>
+${NIST_IDS.map((n) => `<a href="${l2Path(n)}">${n}</a>`).join(", ")} at Level 2. For Level 2 it also keeps the security alerts
+and advisories you watch and what you did about each, for <a href="${l2Path(al.nistId)}">${al.nistId}</a>. No sign-up, no macros.</p>
 <p class="cta"><a class="button" href="/${PATCH_LOG_FILE}" download>Download the patch and antivirus log (.xlsx)</a>
 <span class="muted">Excel, Google Sheets, LibreOffice or Numbers.</span></p>
 ${statusBox()}
@@ -807,8 +1177,14 @@ ${reqs.map((r) => `<tr><td><a href="${reqPath(r.id)}">${r.id}</a></td><td>${r.fa
   email service, cloud file storage and gateway: the product, real-time scanning, automatic updates, when definitions last
   updated and the last full scan. Its <em>Check</em> flags real-time scanning off, stale definitions, overdue or
   unscheduled scans and devices with no protection.</li>
-  <li><strong>Summary:</strong> flaws past due, flaws not reported, devices out of date, and the first thing an assessor
-  would ask about.</li>
+  <li><strong>Alerts</strong> (Level 2, ${al.nistId}): ${ALERT_ROWS} rows, one per security alert or advisory received:
+  where it came from, whether it applies, the response from your list, a worked-out <em>Act by</em> date, when it was
+  done and by whom. Its <em>Check</em> flags an alert past its act-by date, acted on late, or missing a detail.</li>
+  <li><strong>Sources</strong> (Level 2, ${al.nistId}): where alerts come from (CISA, your vendors, the IT provider, your
+  prime), how each reaches you and who watches it, and a <em>Check</em> that flags a source read by hand and not checked
+  on time, or a subscription that has gone quiet.</li>
+  <li><strong>Summary:</strong> flaws past due, flaws not reported, devices out of date, alerts past due, and the first
+  thing an assessor would ask about.</li>
   <li><strong>Read me:</strong> each assessment objective and where the file shows it, then every column.</li>
 </ul>
 <h2>What a self-assessment checks</h2>
@@ -819,6 +1195,16 @@ for FCI at Level 1), and where this file answers each. Half of 3.14.1's six are 
 <thead><tr><th>Objective</th><th>Says</th><th>Where it shows</th></tr></thead>
 <tbody>
 ${obj.map((o, i) => `<tr><td>${o.id}</td><td>${xml(o.text.charAt(0).toUpperCase() + o.text.slice(1))}</td><td>${xml(WHERE[i])}</td></tr>`).join("\n")}
+</tbody>
+</table>
+<h2>Level 2: security alerts and advisories (${al.nistId})</h2>
+<p><a href="${l2Path(al.nistId)}">${al.code}</a> says: "${xml(al.text)}" It has no Level 1 counterpart, so a Level 1
+shop can leave the Alerts and Sources sheets empty. Its ${al.objectives.length} objectives and where this file answers
+each:</p>
+<table>
+<thead><tr><th>Objective</th><th>Says</th><th>Where it shows</th></tr></thead>
+<tbody>
+${al.objectives.map((o, i) => `<tr><td>${o.id}</td><td>${xml(o.text.charAt(0).toUpperCase() + o.text.slice(1))}</td><td>${xml(WHERE_ALERTS[i])}</td></tr>`).join("\n")}
 </tbody>
 </table>
 <h2>What a small shop usually misses</h2>

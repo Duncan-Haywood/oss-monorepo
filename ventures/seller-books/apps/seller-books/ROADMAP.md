@@ -7,6 +7,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- More than one vehicle (2026-12-06, every plan, claim `mileage-log-part-iv-part-2`): mileage trackers and
+  bookkeeping apps all keep more than one car, so a reseller with a car and a sourcing van could not file Part IV
+  from the books. Each trip (typed in, or a whole imported file) names its vehicle, up to five a year; each vehicle
+  has its own Part IV entry and name (`?vehicle=N` on `/reports/vehicle/:year`); the worksheet splits business
+  miles by vehicle, fills the form for the first and lists the rest as a statement with the same lines in the
+  page, CSV, PDF and warnings; the mileage log gains a Vehicle column and each vehicle's miles. One vehicle: no
+  change. Migration `0035_multi_vehicle`. Tests: `test/unit/vehicle-multi.test.ts`,
+  `test/worker/vehicle-multi.test.ts`. Not done: the statement's filing place, checked against the year's
+  instructions (Next).
+
 - Sales page empty card for viewers (2026-12-03, empty-year-hint-sales-inventory; salvaged onto main on
   2026-12-06): the rest of this branch (the Quarterly estimates hint and the Sales empty card) landed first as
   empty-range-pages below. What remained: a viewer, who cannot import, was told to "import a report"; the card
@@ -779,8 +789,9 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 - Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, if
   sellers ask ("Returned to the store" done 2026-11-30)
-- Mileage log, Part IV part 2: a second vehicle (the form takes one; the rest go on an attached statement or Form
-  4562), with each trip tagged to its vehicle, if sellers ask
+- Mileage log, Part IV part 2b: check the statement's wording and where it is filed against the year's Schedule C
+  and Form 4562 instructions (part 2, up to five vehicles a year with each trip tagged to one, done 2026-12-06,
+  mileage-log-part-iv-part-2: README, "Schedule C Part IV"; irs.gov was unreachable from that session)
 - Lot split by value, part 3: a per-lot note when its split changed after one of its items sold in a year
   the seller has marked filed (`filed-inventory`), if sellers ask
 - Purchase receipts, part 3b (part 2, a receipt photo read in the browser into the "Add a lot" form, done
