@@ -445,6 +445,13 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   angle error over baseline); a third across the bay, 5.8 km away, brings it
   to about 100 m. Subjects 'triangulat', 'cross bearing', 'resection' and
   'parallax' are unused in `overlap.mjs`.
+- *(Done: Leave the Old Ones Running, Shackleton Ridge Works, 2098.)* **Leave the Old Ones Running**  Shackleton Ridge
+  Works, 2090: the procedure says the storm shelter's four air blowers come
+  out at 20,000 hours, and all four new ones arrive from one lot. The
+  maintenance AI's fleet records show early failures (decreasing hazard,
+  Weibull shape below one), so the swap makes a failure likelier, not less;
+  an old fitter listens to bearings, a new unit seizes at 41 hours, and a
+  bench burn-in with mixed lots carries the shelter through a particle storm.
 
 ## For Other Minds
 
