@@ -28,6 +28,17 @@ test("expenses: meals 50%, business use scales, personal is excluded, lines sort
   assert.equal(s.count, 4 - 1);
 });
 
+test("expenses: other expenses, and categories the pack does not know, go on 27b (27a for 2024 and earlier)", () => {
+  const box = { entries: [
+    { date: "2026-02-01", cents: 3000, category: "other" },
+    { date: "2026-02-02", cents: 2000, category: "pet-grooming" },
+    { date: "2024-02-01", cents: 1000, category: "other" },
+  ] };
+  const now = expenseSummary(box, 2026);
+  assert.deepEqual(now.rows.map((r) => [r.line, r.deductible]), [["27b", 5000]]);
+  assert.deepEqual(expenseSummary(box, 2024).rows.map((r) => r.line), ["27a"]);
+});
+
 test("invoice income: paid share excludes sales tax, by client, unpaid tracked", () => {
   const box = { invoices: [
     inv({ clientName: "Acme", paid: "1080", taxRate: "8" }),

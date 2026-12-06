@@ -35,7 +35,7 @@ week, and your team opens **one link** to see their shifts, add them to their ca
 availability, which you merge into the staff list in one click. No accounts, no per-seat price, no third party:
 zero dependencies, one JSON file on a disk you own.
 
-- **Alternatives today:** When I Work, Deputy, Homebase and 7shifts charge per user per month and hold your staff
+- **Alternatives today:** When I Work, Deputy, Homebase and 7shifts charge per user or per location each month and hold your staff
   data. This is the same publish-and-notify loop for a single small team, on your own server, FSL-1.1-MIT-licensed. It does
   not do payroll, photo clock-ins or push notifications; if you need those, use one of them. Since
   2026-11-15 it has a simple time clock and timesheet (section "Time clock and timesheets" below).
