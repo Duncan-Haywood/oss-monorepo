@@ -1,7 +1,7 @@
 {
-  "id": "P132",
+  "id": "P133",
   "title": "Definition of done: a pinned-number test against an outside source and one seeded mutation before merge",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 3,
   "cost": 2,
@@ -21,7 +21,7 @@
   "baseline": "65% (103 of 158)",
   "opened": "2026-11-10",
   "source": "portfolio/quality/reflections/2026-11-10-where-quality-drops-off.md",
-  "pr": null,
+  "pr": "this",
   "result": null,
   "history": [
     {
@@ -31,6 +31,11 @@
     {
       "date": "2026-12-06",
       "note": "Renumbered from P128: P128 also went to the main-frozen banner item (PR #21708), which landed at the same time; this open item had no PR naming it."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "Renumbered from P132 (a third file also held P132; the done 2026-11-25 item keeps it). Closed: the change was already shipped, see change_shipped."
     }
-  ]
+  ],
+  "change_shipped": "Already in PRODUCT_PLAYBOOK.md §7 when this row landed (2026-12-05): 'The rules come from a named source, and one test pins it' and 'Seed one bug before you merge' with platform/ci/quality_mutate.py, a private-copy wrapper that does what the change asked of redteam.py --target. This PR adds the missing check for the pinned-test half: venture-preflight.mjs specSourcesProblem (see P130)."
 }

@@ -447,6 +447,40 @@ export function notListedNote(slug, root = ROOT, served = null) {
     + `Its own tests do: ${own}.`;
 }
 
+/**
+ * PRODUCT_PLAYBOOK.md §7 asks every venture's README for a "Spec sources"
+ * line: the professional who would sign the tool off, the standard or
+ * publication its rules follow, and a test pinning a worked example from it.
+ * Auditors name a departure from the practitioner's rule (`domain-rule`) more
+ * than any other venture defect, yet on 2026-12-06 only 18 of 1,455 venture
+ * READMEs carried the line and nothing checked it (process backlog P130).
+ * A venture this branch adds fails without it; an existing one gets a note,
+ * since failing 1,400 older ventures would block every edit to them.
+ * `isNew` is whether main lacks ventures/<slug>/README.md.
+ */
+export function specSourcesProblem(slug, readme, isNew) {
+  const where = `ventures/${slug}/README.md`;
+  const fix = 'add a "Spec sources" line or section naming who would sign the tool off, the standard or publication '
+    + 'its rules follow, and the test that pins a worked example from it (PRODUCT_PLAYBOOK.md §7; '
+    + '"Spec sources: none, no domain rules" for a tool with none)';
+  if (readme === null) return { failure: isNew ? `${where} is missing: ${fix}` : null, note: null };
+  const m = /spec sources/i.exec(readme);
+  if (!m) {
+    return isNew ? { failure: `${where} has no Spec sources: ${fix}`, note: null }
+      : { failure: null, note: `${where} has no Spec sources line; ${fix}` };
+  }
+  const section = readme.slice(m.index, m.index + 3000).split(/\n#{1,3} /)[0];
+  if (/none/i.test(section.slice(0, 200)) || /test/i.test(section)) return { failure: null, note: null };
+  return { failure: null, note: `${where}'s Spec sources names no test; PRODUCT_PLAYBOOK.md §7 asks for one that pins a worked example from the source` };
+}
+
+function readmeOnMain(slug) {
+  const r = spawnSync('git', ['cat-file', '-e', `origin/main:ventures/${slug}/README.md`], { cwd: ROOT });
+  // No origin/main in this clone: treat the venture as existing (a note, not a failure).
+  const main = spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'], { cwd: ROOT });
+  return main.status !== 0 || r.status === 0;
+}
+
 async function main(argv) {
   const slug = argv.find((a) => !a.startsWith('--'));
   if (!slug) {
@@ -470,6 +504,14 @@ async function main(argv) {
     failures.push(...(await launchedProblems(slug)));
   } else {
     console.log('1/3 launched.json skipped (not a catalogue entry)');
+  }
+
+  {
+    const file = path.join(ROOT, 'ventures', slug, 'README.md');
+    const readme = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    const spec = specSourcesProblem(slug, readme, !readmeOnMain(slug));
+    if (spec.failure) failures.push(spec.failure);
+    if (spec.note) console.log(`   note: ${spec.note}`);
   }
 
   // The count checks take seconds and the build takes minutes, so answer
