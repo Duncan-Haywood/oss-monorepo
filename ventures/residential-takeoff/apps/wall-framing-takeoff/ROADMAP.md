@@ -947,6 +947,11 @@ mutant each fail it).
    (second-drafter-sheet, `docs/plan-pdf-sdc-sheet.md`, `planpdf-sdc-bench.mjs`): San Diego County's free
    standard Plan C, AutoCAD LT at 3/8" = 1'-0", 17 walls traced; recall 94.8% to 99.1% after a closet's
    2 ft return beside a bypass door is kept as a return (`facesAcrossGap`, `planpdf-returns.test.mjs`);
-   Escondido unchanged, the VA sheet joins 16 more real doors. Next: furniture and casework (104.3 ft of
-   false line there, drawn grey on that sheet), read from stroke colour or the sheet's wall thicknesses.
+   Escondido unchanged, the VA sheet joins 16 more real doors. Grey furniture and casework left out, done
+   2026-12-06 (furniture-casework-grey, `faintAbove`, `planpdf-faint.test.mjs`): the PDF reader keeps each
+   line's lightness, colour and `gs` opacity both (that sheet plots its furniture at 40% and 30% opacity),
+   and strokes 64 lighter than the sheet's ink stay out of the pairing; that sheet goes from 104.3 to 23.4 ft
+   on no wall with recall unchanged, Escondido unchanged, VA loses an 82 ft paved-court edge
+   (`docs/plan-pdf-sdc-sheet.md`). Next: casework and closet doors drawn at full ink, read from the sheet's
+   wall thicknesses; a door sill paired as a 4 ft piece inside a found wall's band (VA vestibule).
 

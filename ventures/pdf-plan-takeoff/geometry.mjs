@@ -6,15 +6,15 @@
 //
 // It renders nothing and needs no library: the content stream is read with the
 // tokenizer in pdf-text.mjs (path operators m l c v y h re, painting S s f F f*
-// B B* b b* n, graphics state q Q cm, and Form XObjects through Do), and curves
-// are flattened to short chords. A scanned sheet (a picture) has no line work;
+// B B* b b* n, graphics state q Q cm w gs (opacity), colour G g RG rg K k CS cs SC sc SCN scn,
+// and Form XObjects through Do), and curves are flattened to short chords. A scanned sheet (a picture) has no line work;
 // the reader says so and the page falls back to calibrating by two clicks.
 
 import {
   bytesToBinaryString, scanObjects, findTrailer, expandObjectStreams, decodeStream,
   resolve, isDict, isName, PRef, PName, binaryStringToBytes,
 } from './pdf-parser.mjs';
-import { TokenList, runTokens, mul, pageList, inherited, loadFonts, loadForms, textRuns } from './pdf-text.mjs';
+import { TokenList, runTokens, mul, pageList, inherited, loadFonts, loadForms, textRuns, gsAlphas } from './pdf-text.mjs';
 
 const MAX_SEGMENTS = 600000; // per page; a dense site plan stays far below this
 
@@ -46,16 +46,47 @@ function formTokens(form) {
 }
 
 /**
+ * A colour's lightness, 0 (black) to 255 (white), from its components in a
+ * space of n components: 1 grey, 3 RGB, 4 CMYK. Anything else (a pattern, a
+ * named spot colour, an unknown space) reads as black, as before colour was
+ * read, so nothing is dropped on a guess.
+ */
+export function lightness(c, n) {
+  const k = (v) => Math.min(1, Math.max(0, typeof v === 'number' && Number.isFinite(v) ? v : 0));
+  let l;
+  if (n === 1 && c.length === 1) l = k(c[0]);
+  else if (n === 3 && c.length === 3) l = 0.299 * k(c[0]) + 0.587 * k(c[1]) + 0.114 * k(c[2]);
+  else if (n === 4 && c.length === 4) { const w = 1 - k(c[3]); l = 0.299 * (1 - k(c[0])) * w + 0.587 * (1 - k(c[1])) * w + 0.114 * (1 - k(c[2])) * w; }
+  else return 0;
+  return Math.round(l * 255);
+}
+
+/** Components of a colour space named by CS/cs: 1, 3, 4, or 0 when the name alone doesn't say. */
+const SPACE_N = { DeviceGray: 1, CalGray: 1, G: 1, DeviceRGB: 3, CalRGB: 3, RGB: 3, DeviceCMYK: 4, CMYK: 4 };
+
+/**
  * Segments of every painted path in a content stream (a string, or a
  * TokenList of one).
- * @returns {{segs: number[], paint: number[], widths: number[]}} segs is flat
+ * @returns {{segs: number[], paint: number[], widths: number[], light: number[]}} segs is flat
  *   [x1, y1, x2, y2, ...] in page space; paint[i] is 1 for a stroke, 2 for the
- *   edge of a fill only; widths[i] the stroke width in page units.
+ *   edge of a fill only; widths[i] the stroke width in page units; light[i]
+ *   the paint's lightness, 0 black to 255 white (the stroke colour for a
+ *   stroke, the fill colour for a fill), over a white sheet at the opacity a
+ *   `gs` set: AutoCAD screens a layer to grey by its "transparency".
+ *   `alphas` names the graphics states' opacities (`gsAlphas`).
  */
-export function pathSegments(content, forms = null, startCtm = null, depth = 0, acc = null, images = null) {
-  const out = acc || { segs: [], paint: [], widths: [], curve: [], truncated: false, images: [] };
+export function pathSegments(content, forms = null, startCtm = null, depth = 0, acc = null, images = null, startGs = null, alphas = null) {
+  const out = acc || { segs: [], paint: [], widths: [], light: [], curve: [], truncated: false, images: [] };
+  if (!out.light) out.light = [];
   let ctm = startCtm ? startCtm.slice() : [1, 0, 0, 1, 0, 0];
+  // Colours and opacity carry into a form placed with Do, as a CAD block
+  // drawn "by block" takes the colour it was placed with. (The line width
+  // starts again at 1 in a form, as it always has here; rooms.mjs keys on it.)
   let lw = 1;
+  let sl = startGs ? startGs.sl : 0, fl = startGs ? startGs.fl : 0; // stroke and fill lightness
+  let sn = startGs ? startGs.sn : 1, fn = startGs ? startGs.fn : 1; // components in the current spaces
+  let sa = startGs ? startGs.sa : 1, fa = startGs ? startGs.fa : 1; // stroke and fill opacity
+  const over = (l, a) => Math.round(255 - a * (255 - l)); // a paint's lightness laid over white paper
   const stack = [];
   let operands = [];
   // The path being built, flat: x1, y1, x2, y2 per segment, already through
@@ -80,15 +111,36 @@ export function pathSegments(content, forms = null, startCtm = null, depth = 0, 
       out.segs.push(ax, ay, bx, by);
       out.paint.push(kind);
       out.widths.push(w);
+      out.light.push(kind === 2 ? over(fl, fa) : over(sl, sa));
       out.curve.push(curved[i / 4] || 0);
     }
     path = []; curved = []; has = false;
   };
+  // The numeric operands just before an operator (a colour's components).
+  const nums = () => { const r = []; for (let i = operands.length - 1; i >= 0 && typeof operands[i] === 'number'; i--) r.unshift(operands[i]); return r.slice(-4); };
   const value = (v) => { operands.push(v); if (operands.length > 64) operands.shift(); };
   const step = (op) => {
     switch (op) {
-      case 'q': stack.push([ctm.slice(), lw]); break;
-      case 'Q': if (stack.length) [ctm, lw] = stack.pop(); break;
+      case 'q': stack.push([ctm.slice(), lw, sl, fl, sn, fn, sa, fa]); break;
+      case 'Q': if (stack.length) [ctm, lw, sl, fl, sn, fn, sa, fa] = stack.pop(); break;
+      case 'gs': {
+        const nm = operands.find((x) => x instanceof PName);
+        const g = nm && alphas ? alphas.get(nm.name) : null;
+        if (g && g.CA !== undefined) sa = g.CA;
+        if (g && g.ca !== undefined) fa = g.ca;
+        break;
+      }
+      case 'G': sn = 1; sl = lightness(nums(), 1); break;
+      case 'g': fn = 1; fl = lightness(nums(), 1); break;
+      case 'RG': sn = 3; sl = lightness(nums(), 3); break;
+      case 'rg': fn = 3; fl = lightness(nums(), 3); break;
+      case 'K': sn = 4; sl = lightness(nums(), 4); break;
+      case 'k': fn = 4; fl = lightness(nums(), 4); break;
+      // A new space starts at its initial colour, black in every device space.
+      case 'CS': { const nm = operands.find((x) => x instanceof PName); sn = nm ? SPACE_N[nm.name] || 0 : 0; sl = 0; break; }
+      case 'cs': { const nm = operands.find((x) => x instanceof PName); fn = nm ? SPACE_N[nm.name] || 0 : 0; fl = 0; break; }
+      case 'SC': case 'SCN': sl = lightness(nums(), sn); break;
+      case 'sc': case 'scn': fl = lightness(nums(), fn); break;
       case 'cm': if (operands.length >= 6) ctm = mul([arg(6, 0), arg(6, 1), arg(6, 2), arg(6, 3), arg(6, 4), arg(6, 5)], ctm); break;
       case 'w': if (operands.length) lw = arg(1, 0); break;
       case 'm': if (operands.length >= 2) { const x = arg(2, 0), y = arg(2, 1); cx = sx = X(x, y); cy = sy = Y(x, y); has = true; } break;
@@ -124,7 +176,7 @@ export function pathSegments(content, forms = null, startCtm = null, depth = 0, 
       case 'Do': {
         const nameOp = operands.find((x) => x instanceof PName);
         const form = forms && nameOp ? forms.get(nameOp.name) : null;
-        if (form && depth < 8) pathSegments(formTokens(form), form.forms, mul(form.matrix, ctm), depth + 1, out, form.images || null);
+        if (form && depth < 8) pathSegments(formTokens(form), form.forms, mul(form.matrix, ctm), depth + 1, out, form.images || null, { sl, fl, sn, fn, sa, fa }, form.alphas || null);
         else if (nameOp && images && images.has(nameOp.name)) out.images.push({ num: images.get(nameOp.name), ctm: ctm.slice() });
         break;
       }
@@ -175,11 +227,11 @@ export async function readSheets(bytes, inflate, opts = {}) {
     const rot = resolve(inherited(page, 'Rotate', objects), objects);
     // One tokenizing pass serves both readers (pdf-text.mjs, TokenList).
     const toks = new TokenList(content);
-    const g = pathSegments(toks, forms, null, 0, null, imageNames(res, objects));
+    const g = pathSegments(toks, forms, null, 0, null, imageNames(res, objects), null, gsAlphas(res, objects));
     const runs = textRuns(toks, fonts, forms).filter((r) => r.text && r.text.trim());
     pages.push({
       page: i + 1, box, rotate: (((typeof rot === 'number' ? rot : 0) % 360) + 360) % 360,
-      segs: Float64Array.from(g.segs), paint: Uint8Array.from(g.paint), widths: Float32Array.from(g.widths), curve: Uint8Array.from(g.curve),
+      segs: Float64Array.from(g.segs), paint: Uint8Array.from(g.paint), widths: Float32Array.from(g.widths), light: Uint8Array.from(g.light), curve: Uint8Array.from(g.curve),
       truncated: g.truncated, images: g.images,
       runs: runs.map((r) => ({ text: r.text, x: r.x, y: r.y, size: r.size, angle: r.angle || 0, width: r.width })),
     });

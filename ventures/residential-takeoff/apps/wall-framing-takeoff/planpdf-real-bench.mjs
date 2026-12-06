@@ -80,7 +80,7 @@ export async function measure(bytes) {
   return out;
 }
 
-const OPTS = { cap: "capOverhang", swings: "swings", cased: "cased" };
+const OPTS = { cap: "capOverhang", swings: "swings", cased: "cased", faint: "faint" };
 
 async function main() {
   const args = process.argv.slice(2);

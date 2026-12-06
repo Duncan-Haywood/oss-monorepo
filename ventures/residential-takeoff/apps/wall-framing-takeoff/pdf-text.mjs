@@ -651,9 +651,31 @@ async function loadForms(res, objects, binaryStr, inflate, fontCache, path, dept
     const matrix = Array.isArray(m) && m.length === 6 ? m.map((v) => (typeof v === 'number' ? v : 0)) : [1, 0, 0, 1, 0, 0];
     const fonts = await loadFonts(r, objects, binaryStr, inflate, fontCache);
     const next = new Set(path); next.add(num);
-    forms.set(name, { content: bytesToBinaryString(data), fonts, matrix, forms: await loadForms(r, objects, binaryStr, inflate, fontCache, next, depth + 1) });
+    forms.set(name, { content: bytesToBinaryString(data), fonts, matrix, alphas: gsAlphas(r, objects), forms: await loadForms(r, objects, binaryStr, inflate, fontCache, next, depth + 1) });
   }
   return forms;
+}
+
+/**
+ * The constant opacities (/CA for strokes, /ca for fills) of the graphics
+ * state dictionaries in a resource dictionary, by name, for the `gs`
+ * operator. AutoCAD prints a layer's "transparency" this way, which is how
+ * some drafters screen furniture back to grey (docs in
+ * ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-sdc-sheet.md).
+ * @returns {Map<string, { CA?: number, ca?: number }>}
+ */
+function gsAlphas(res, objects) {
+  const map = new Map();
+  const gdict = isDict(res) ? resolve(res.get('ExtGState'), objects) : null;
+  if (!isDict(gdict)) return map;
+  const unit = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : undefined);
+  for (const [name, ref] of gdict.map) {
+    const d = resolve(ref, objects);
+    if (!isDict(d)) continue;
+    const CA = unit(resolve(d.get('CA'), objects)), ca = unit(resolve(d.get('ca'), objects));
+    if (CA !== undefined || ca !== undefined) map.set(name, { CA, ca });
+  }
+  return map;
 }
 
 /**
@@ -715,4 +737,4 @@ export function extractPdfRuns(bytes, inflate) { return extractPdfLines(bytes, i
 
 // Added for pdf-plan-takeoff: the content-stream reader and page helpers its
 // geometry pass (geometry.mjs) shares with the text pass.
-export { tokens, mul, pageList, inherited, loadFonts, loadForms };
+export { tokens, mul, pageList, inherited, loadFonts, loadForms, gsAlphas };

@@ -114,6 +114,58 @@ door counts add up. This sheet joins 3 doors (the closet's, plus 2 read from swi
 walls). Escondido joins 5, VA page 43 joins 25 and page 47 joins 21. Walls, recall and false length
 are as in the table above.
 
+## Grey line work left out (2026-12-06, furniture-casework-grey)
+
+The PDF reader (`geometry.mjs`, shared with the free PDF Plan Takeoff) now keeps each painted
+segment's lightness, 0 for black to 255 for white: the stroke or fill colour (`G g RG rg K k`, and
+`SC sc SCN scn` after a device grey, RGB or CMYK `CS`), laid over white paper at the opacity the
+graphics state sets (`gs` with `/CA` or `/ca`). A colour space the reader can't name, a pattern or a
+spot colour reads as black, so nothing is left out on a guess.
+
+This sheet does not print its furniture in a grey colour. Every line on page 4 is drawn in black;
+the furniture layers are plotted at **40% and 30% opacity** (`/GS1 gs` with `/CA 0.4`, `/GS2` with
+`/CA 0.298`), which AutoCAD writes for a layer's transparency setting. Read that way, the box round the
+floor plan holds 1,124 ft of stroke at full ink, 374 ft at lightness 153 (40%) and 333 ft at 179 (30%),
+plus 517 ft of black fill edges (the wall hatching).
+
+`findWalls` now leaves out of the pairing any stroke more than 64 lighter (`FAINT_STEP`) than the
+sheet's line ink, where the ink is the darkest lightness that, with all darker strokes, carries 30% of
+the stroked length in the box (`faintAbove`). Fills are left alone, because many drafters print a wall's
+poché grey on purpose. The left-out strokes still count as something drawn in a door gap. A sheet drawn
+all in one grey or one colour loses nothing, because then the ink is that grey.
+`findWalls(..., { faint: false })` turns it off for an A/B run.
+
+| Sheet | Walls | Centre line | On no wall | Recall | Doors joined |
+|---|---|---|---|---|---|
+| San Diego County Plan C, before | 37 | 340.3 ft | 104.3 ft | 99.1% | 3 |
+| San Diego County Plan C, after | **22** | 259.4 ft | **23.4 ft** | 99.1% | 3 |
+| Escondido Plan 1 | 30, unchanged | 243.8 ft | 103.5 ft | 99.6% | 5 |
+| VA prototype p. 43 (`--compare faint`) | 146 to 145 | 2,009 to 1,891 ft | not traced | not traced | 25, unchanged |
+| VA prototype p. 47 | 149 to 148 | 1,875 to 1,835 ft | not traced | not traced | 21 to 23 |
+
+On this sheet the sofa, beds, nightstands, dining set, desk and kitchen casework are gone and every
+traced wall is still found, each in one piece. The 23.4 ft left is the 18'-0" dimension line paired
+with its neighbour and the closet doors and shelf, which are drawn at full ink.
+
+Escondido draws nothing screened back, so nothing changes there.
+
+The VA sheet draws a few strokes at lightness 141. On page 43 the largest change is an 82 ft "wall"
+along the bottom edge of the paved entry court, where the slab's grey edge paired with the last paving
+stripe. It is gone, and checked by eye on a 300 dpi crop it was not a wall. Two walls that each came in
+twice, once off a grey line between their faces, now come in once (the north range at y 631 and 637,
+and the vestibule's south wall). One new 50 in piece shows up across the vestibule's outer door
+opening, on top of the wall already found there: a false find of about 4 ft. Page 47's two extra doors
+were checked by eye on a 300 dpi crop. One is real: the swing door in the north range at grid (1021, 630),
+joined now that the wall it sits on comes in once rather than twice. The other is the vestibule door
+counted a second time, on that false 4 ft piece.
+
+Tests: `planpdf-faint.test.mjs` (a made-up sheet with black walls and grey furniture in two forms: a
+grey stroke colour, and black at `/CA 0.4`. Four walls are found and six lines left out. The same
+furniture in black, or with `faint: false`, pairs as seven walls, and a sheet drawn all in grey loses
+nothing. Plus `faintAbove` cases.) In `ventures/pdf-plan-takeoff/engine.test.mjs`: lightness from each
+colour operator, `gs` opacity, `q`/`Q`, unknown spaces and patterns read as black, and a form taking
+the colour it was placed with.
+
 ## Repeat it
 
 ```
@@ -121,12 +173,14 @@ curl -L -o pds675_24x36.pdf https://www.sandiegocounty.gov/content/dam/sdc/pds/b
 node planpdf-sdc-bench.mjs pds675_24x36.pdf        # add --json for the found walls
 node planpdf-adu-bench.mjs PAADU-Planset-1.pdf     # Escondido, unchanged
 node planpdf-real-bench.mjs prototype_res_small_house_model.pdf   # VA, door counts above
+node planpdf-real-bench.mjs --compare faint prototype_res_small_house_model.pdf   # VA, grey filter on vs off
 ```
 
 ## Next
 
-- Furniture and casework: read the stroke's grey level in the PDF reader and leave out pairs drawn
-  lighter than the sheet's walls (the largest false share on this sheet), or weigh the sheet's
-  common wall thicknesses. Either must be re-run on all three benches.
+- Furniture and casework drawn at full ink (the closet doors and shelf here, the casework on the VA
+  sheet): weigh the sheet's common wall thicknesses. The grey-stroke half is done (above).
+- The VA vestibule's door sill (two lines across the opening) pairs as a 4 ft wall and takes a copy of
+  the door: a piece lying wholly inside an already found wall's band could be dropped.
 - The County publishes seven more plans in the same set (A to H). They are the same drafter, so
   they add plan variety, not drafting variety; a third office's sheet is still worth more.

@@ -226,6 +226,27 @@ export function planUnderlay(page) {
 
 const RETURN_MIN = 12; // inches: the shortest wall piece kept, and only as a return bridged across a door gap
 const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as too dense to pair
+const FAINT_STEP = 64; // lightness (0-255) above the sheet's line ink at which a stroke counts as screened back
+const INK_SHARE = 0.3; // the sheet's line ink: the darkest lightness that, with all darker, carries this share of the stroked length
+
+/**
+ * The lightness (0 black to 255 white) above which a stroke in the box is
+ * screened back, or null when nothing is. Drafters print furniture,
+ * casework and fixtures grey (a lighter colour, or a layer's transparency)
+ * and walls in full ink; the ink is the darkest lightness that, with every
+ * darker stroke, carries 30% of the stroked length, so a sheet that draws
+ * everything grey or in one colour loses nothing.
+ * @param {{ light: number, len: number }[]} strokes
+ */
+export function faintAbove(strokes) {
+  const total = strokes.reduce((t, s) => t + s.len, 0);
+  if (!(total > 0)) return null;
+  const sorted = [...strokes].sort((p, q) => p.light - q.light);
+  let run = 0, ink = 255;
+  for (const s of sorted) { run += s.len; if (run >= INK_SHARE * total) { ink = s.light; break; } }
+  const cut = ink + FAINT_STEP;
+  return cut < 255 && sorted.some((s) => s.light > cut) ? cut : null;
+}
 
 /**
  * Wall centre lines found in a box on the plan PDF, without clicking them.
@@ -258,12 +279,16 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * less than 30% of its length on either side is turned down (`faceCover`)
  * while pairing, so its lines stay free to pair with the right partner, and
  * `thin` counts those turned down that were 2 ft or longer (one line may be
- * turned down with several partners).
+ * turned down with several partners). A stroke screened back from the
+ * sheet's line ink (`faintAbove`: furniture, casework and fixtures that the
+ * drafter printed grey) is left out of the pairing unless `opts.faint` is
+ * false, though it still counts as something drawn in a door gap; `faint`
+ * counts the lines left out.
  * @param {any} page a page from `readPlanPdf`
  * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
  * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
- * @param {{ cased?: boolean, swings?: boolean, capOverhang?: boolean }} [opts] `cased: false` leaves empty gaps as two walls; `swings: false` reads no door from a swing arc beside a whole wall; `capOverhang: false` lets a face run on past the other face's end (a slab edge in line with a wall), for A/B benches only
- * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
+ * @param {{ cased?: boolean, swings?: boolean, capOverhang?: boolean, faint?: boolean }} [opts] `cased: false` leaves empty gaps as two walls; `swings: false` reads no door from a swing arc beside a whole wall; `capOverhang: false` lets a face run on past the other face's end (a slab edge in line with a wall), for A/B benches only; `faint: false` pairs screened strokes too
+ * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[], lines: number, filled: number, thickness: number, thin: number, faint: number } | { ok: false, error: string }}
  */
 export function findWalls(page, trace, box, opts = {}) {
   if (!page || !trace) return { ok: false, error: "Open a plan PDF first." };
@@ -273,9 +298,9 @@ export function findWalls(page, trace, box, opts = {}) {
   const bx0 = Math.min(box.x0, box.x1), bx1 = Math.max(box.x0, box.x1), by0 = Math.min(box.y0, box.y1), by1 = Math.max(box.y0, box.y1);
   if (bx1 - bx0 < 24 || by1 - by0 < 24) return { ok: false, error: "That box is too small; drag it round the whole floor plan." };
   const inBox = (p) => p.x >= bx0 - 1 && p.x <= bx1 + 1 && p.y >= by0 - 1 && p.y <= by1 + 1;
-  const segs = page.segs || [], paint = page.paint || [], curve = page.curve || [];
-  /** @type {{ layer: string, a: Pt, b: Pt }[]} */
-  const lines = [];
+  const segs = page.segs || [], paint = page.paint || [], curve = page.curve || [], light = page.light || [];
+  /** @type {{ layer: string, a: Pt, b: Pt, light: number, fill: boolean }[]} */
+  let lines = [];
   /** @type {{ a: Pt, b: Pt, curve: boolean }[]} */
   const marks = []; // every piece in the box, curve chords and short ones too: what a door gap is checked against
   const masked = maskedFills(page);
@@ -288,11 +313,19 @@ export function findWalls(page, trace, box, opts = {}) {
     if (!inBox(a) || !inBox(b)) continue;
     if (marks.length <= MAX_BOX_SEGS * 4) marks.push({ a, b, curve: !!curve[i] });
     if (curve[i] || Math.hypot(b.x - a.x, b.y - a.y) < 6) continue;
-    lines.push({ layer: "walls", a, b });
-    if (paint[i] === 2) filled++;
+    lines.push({ layer: "walls", a, b, light: light[i] || 0, fill: paint[i] === 2 });
     if (lines.length > MAX_BOX_SEGS) return { ok: false, error: `More than ${MAX_BOX_SEGS} lines in that box; drag a tighter box round one floor plan.` };
   }
   if (!lines.length) return { ok: false, error: "No drawn lines in that box." };
+  // fills are left alone: a wall's poché is often printed grey on purpose
+  let faint = 0;
+  const cut = opts.faint === false ? null : faintAbove(lines.filter((l) => !l.fill).map((l) => ({ light: l.light, len: Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y) })));
+  if (cut !== null) {
+    const kept = lines.filter((l) => l.fill || l.light <= cut);
+    faint = lines.length - kept.length;
+    if (kept.length) lines = kept;
+  }
+  for (const l of lines) if (l.fill) filled++;
   // the face check runs inside the pairing, before a pair is taken, so a pair
   // whose faces are mostly undrawn (a switch symbol beside a wall face) leaves
   // that face free to pair with the wall's real other face
@@ -339,7 +372,7 @@ export function findWalls(page, trace, box, opts = {}) {
     for (const op of w.openings) openings.push({ wall: out.length, kind: op.kind, offset: q(op.offset), width: q(op.width), ...(op.cased ? { cased: /** @type {true} */ (true) } : {}), ...(/** @type {any} */ (op).swing ? { swing: /** @type {true} */ (true) } : {}) });
     out.push(o);
   }
-  return { ok: true, walls: out, openings, lines: lines.length, filled, thickness: r.thickness, thin };
+  return { ok: true, walls: out, openings, lines: lines.length, filled, thickness: r.thickness, thin, faint };
 }
 
 export const GAP_MIN = 18, GAP_MAX = 144; // inches: a closet door to a 12 ft slider or garage door
