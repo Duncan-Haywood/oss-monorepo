@@ -64,6 +64,13 @@ in order:
    siding-bench's 20 houses, packed into 12 ft 6 in pieces. The rakes are 34 to 45% of it on a gable house, and
    openings-only perimeter / 12.5 ft + 10% runs 5 to 9 pieces short there; all edges + 10% is within one piece of
    the laid count (`jchannel-bench.mjs`, pinned by its test). Not done: the lap at a rake splice, mitre tabs.
+   Roofing nails: **front door 2026-12-05** (how-many-roofing-nails). `how-many-roofing-nails.html` (both editions; the
+   bench runs here): every field shingle and cut piece of `shingle-bench.mjs`'s 16 houses nailed piece by piece (4 or 6 a
+   shingle, a cut piece 1 in from each end and the pattern spacing between), laminated and three-tab. Laminated took 267 to
+   289 nails a square at 4 (a flat square is 260), so roof.mjs's default 320 a square plus waste ordered 26.6 to 35.6% over,
+   never short; three-tab 5.1 to 10.7% over (`roofing-nails-bench.mjs`, pinned by its test, which checks the rule against
+   `layoutRoof`). Not done: roof.mjs still defaults to 320 a square whatever the shingle; a per-shingle default
+   (260 laminated) would change every saved roof's nail count, so it waits for a customer or a red-team call. Starter and cap nails are not benched.
    Roof vents: **front door 2026-12-01** (how-many-roof-vents). `how-many-roof-vents.html` (both editions; the
    bench runs here): `layoutVentilation` on 8 roofs (gable and hip, 36 x 24 to 60 x 36 ft, 6:12) at 1/150 and 1/300
    with placeholder vent NFAs. Hip ridges carried 17 to 22% at 1/150, so 50 to 60% more soffit vents than the
@@ -97,6 +104,24 @@ in order:
    "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
    labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
    gable-end truss clips (both left to the engineer, listed beside the count).
+   Subfloor adhesive tubes: **front door 2026-12-03** (how-many-tubes-of-subfloor-adhesive).
+   `how-many-tubes-of-subfloor-adhesive.html` (both editions): the floor engine's `adhesive` count on the eight
+   subfloor-sheets floors at 16 and 24 in, 28 and 10 oz tubes, 3/8 and 1/4 in beads: 22 to 46 tubes of 28 oz at
+   16 in (one per 38.6 to 41.7 sq ft, 1.3 sheets per tube), 0.68 to 0.71 times that at 24 in, a stairwell the
+   same or one fewer (`subfloor-adhesive-bench.mjs`, pinned by its test). Also fixed in `floor.mjs` (both
+   editions and the payapps vendor copy): the count glued both plies of every doubled trimmer, joist doubled under
+   a wall and stair header, against its own "doubled joists get one bead" rule, so a stairwell added 1 or 2 tubes.
+   Not done: an adhesive field in the floor calculator's form (it takes `"adhesive": true` in the JSON) and a
+   maker's coverage figure (no outside host reachable from the session).
+   Anchor bolts: **front door 2026-12-03** (how-many-anchor-bolts). `how-many-anchor-bolts.html` (both
+   editions): the foundation takeoff's `anchorBolts` count (each wall's sill cut into equal pieces no longer than
+   the board, a bolt within 12 in of each piece end, the rest at most 6 ft apart, two minimum) on four houses: 30,
+   30, 40 and 50 bolts on 16 ft plates; perimeter / 6 ft came up short on all 3,185 rectangular footprints swept
+   (16 to 40 ft by up to 60 ft, 6 in steps), by 20 to 54% (33% median); perimeter / 6 + pieces is exact on only
+   451; a per-piece table for 8 to 20 ft boards, each row checked against the engine; 12 ft plates took 42
+   against 30 on a 28 x 40 ft house but 48 against 50 on a 36 x 60 (`anchor-bolts-bench.mjs`, pinned by its
+   test). Not done: interior bearing sills and door breaks in the plate are not counted by the engine (the page
+   says to add their pieces from the table).
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
@@ -642,6 +667,7 @@ Ticked items are on `main`.
 - 2026-12-01: drywall sheets counted, front door (how-many-sheets-of-drywall). `how-many-sheets-of-drywall.html` (both editions, byte-identical) answers "how many sheets of drywall do I need" from `drywall-bench.mjs` (pinned by `drywall-bench.test.mjs`): the inside faces of the outside walls and a flat ceiling of the four siding-bench houses hung by `drywall.mjs` with 8 and 9 ft walls and 4 x 8 and 4 x 12 sheets (16 cases), packed and with joints on framing, against area / sheet, + 10% and + 15%. Hung counts ran 2 to 13% over the bare area count; + 10% covered the packed hang on 14 of 16 and was 2 sheets short on the 32 x 48 ft house with 12 ft sheets (each 32 ft ceiling course takes 12 + 12 + 8 ft and its 4 ft offcut fits nothing: 36 ceiling sheets for 32 of area); + 15% covered all 16. Linked from `drywall-calculator.html`, the more-tools block, sitemap and llms.txt. Not done: the packed hang never joins two offcuts within a course, so on that house the joist-snapped hang bought 2 fewer sheets than the default; partitions and closets are not in the bench. Invented houses only.
 - 2026-12-01: roof trusses counted, front door (how-many-trusses). `how-many-trusses.html` (both editions, byte-identical) answers "how many roof trusses do I need" from `how-many-trusses-bench.mjs` (pinned by `how-many-trusses-bench.test.mjs`): the length / spacing + 1 rule against `roof.mjs`'s truss layout on every length from 20 to 60 ft at 24, 19.2 and 16 in (at 24 in it matched on 381 of 481 lengths and was one over on 100, never under), and the four rafter-page houses at 6:12 framed with trusses at 24 in beside 2x8 rafters at 16 in: 96 trusses against 300 rafters and barge rafters, 192 uplift ties against 284 (`fasteners.mjs` rafterTies: two per truss, one per rafter), the same 238 sheathing sheets with 14,662 nails against 16,756 (56 a sheet at 24 in, 64 at 16 in). Linked from `roof-calculator.html`, `how-many-rafters.html`, the more-tools block, sitemap and llms.txt. Not done: hip truss sets (the calculator refuses trusses on a hip), truss prices, and the rake overhang on a truss roof (the truss maker's detail, not counted). Invented houses only.
 - 2026-12-02: a door or window dragged onto another wall in the sketch's Move tool (framing-posts-fold-dec2), closing the README's "Not yet: a drag to another wall in the page" (the engine's `moveOpeningToWall` had shipped 2026-11-08 with nothing calling it). Slide an opening until the pointer is within 10 in of a different wall, nearer than its own, and it moves there, centred on the pointer, width kept; refusals (wall too short, spot taken) leave it where it was, with the reason. `eval-sketch-click.mjs` drags a 48 in door from the top wall onto the right-hand wall and undoes it. Also fixed in both editions' `eval-sketch-click.mjs`: its "walls table has 5 rows" check counted the example house's 8 rows because it did not wait for the on-demand `sketchplan.mjs`; it now waits for "Sketch loaded" (it had failed on every run, page unaffected). Same PR: the customer post on drawing or tracing a plan (`docs/posts/2026-12-02-draw-or-trace-a-floor-plan-for-a-framing-takeoff.md`), 8 thin sketch posts folded into it, and 2 thin sheathing posts folded into the wall sheathing guide (its supplier-list section now mentions the sheet marks on the wall drawings).
+- 2026-12-03: hand-off to estimating, cut lengths (import-cut-lengths), closing the 2026-12-01 hand-off entry's "Not done". A dormer piece longer than every board in the plan's stock list (a `cut length:` row, no board counted) still came into a PayApps estimate as a bare $0 line, counted in the generic "price these" note. The suite's import (`ventures/payapps/apps/payapps/src/shared/estimate-import.ts`) now keeps it as a line, flags it "special order: ... price a longer board or an engineered member", and gives it a note of its own instead of the generic one; a priced cut-length row, or the same note in a sheet that is not the takeoff's list, is left alone (`estimate-import.test.ts`). `takeoff-handoff-parity.test.ts` runs it end to end on this app's own output: the worked 6 ft dormer with the 2x8 boards over 160 in taken out of the stock list, one special-order line per cut-length row. The hand-off page says so in both editions (byte-identical). Not done: no real dormer job has been through it.
 
 - Sale terms (2026-11-28, takeoff-sale-terms): Terms of Sale, Refund Policy and Privacy notice
   pages (`terms.html`, `refunds.html`, `privacy.html`) served beside the app for Paddle's website
@@ -784,6 +810,15 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   figure that changed (the example roofs type `spacing: 16`).
 - The PDF wall finder has been measured on one commercial sheet, never on a residential permit set,
   and opening heights and headers are still typed. That is the bet's wedge; measure it first.
+  **Measured 2026-12-05** (residential-plan-wall-bench, `docs/plan-pdf-adu-sheet.md`,
+  `planpdf-adu-bench.mjs`): Escondido's public-domain pre-approved ADU Plan 1, sheet A1-101, 12 walls
+  (140.2 ft) traced by hand and scored wall by wall. Recall 99.3%, but 409.6 ft found: every exterior
+  wall came in three times (159.5 ft of second copies), since it is drawn with four or more parallel
+  lines. `mergeTwins` now folds centre lines under 3 in apart (`TWIN_MAX`) into one: 241.1 ft found,
+  recall 99.6%, 0 ft doubled, 100.8 ft on no wall (a dimension line, a keynote leader, the laundry's
+  bifold lines, casework). Merging up to a whole wall thickness was tried and dropped: it folded the
+  VA sheet's plumbing chases (two walls 4 in apart). Tests: `planpdf-twins.test.mjs`. Not done: doors
+  on this sheet come in as whole wall with no opening (one of six joined); one drafter's linework only.
 - The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51
   diverged), and `index.html` is a 267 KB single page: every shared fix is made twice.
 - Re-audit 2026-12-01 (`portfolio/quality/audits/2026-12-01-residential-takeoff-reaudit.json`): rake
@@ -843,8 +878,12 @@ mutant each fail it).
    joined there with no curve read as a window, 21 of 21 really doors, and added the leaf check that
    reads them as doors, `docs/plan-pdf-real-sheet.md`). Slab edges merged onto exterior walls, done
    2026-11-30 on made-up sheets (slab-edge-face-stop, `capOverhang`, `planpdf-slab.test.mjs`; the VA
-   sheet's host refused the session, so the real-sheet count waits for a re-bench). Next: that re-bench,
-   and a residential permit set counted wall by wall against a hand-traced ground truth;
+   sheet's host refused the session, so the real-sheet count waits for a re-bench; it answered again
+   2026-12-05, 145 and 147 walls on main, not yet judged by eye). A residential permit set counted wall by
+   wall against a hand-traced ground truth, done 2026-12-05 (residential-plan-wall-bench,
+   `docs/plan-pdf-adu-sheet.md`: recall 99.6%, each exterior wall's three copies merged into one by
+   `mergeTwins`). Next: a door read from a swing arc against a whole wall (one of six doors joined on
+   that sheet), a second drafter's sheet, and dimension and leader lines (the largest false finds);
    walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
    (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
    one wall with a door, done 2026-11-29 (door-gap-bridge, `bridgeDoorGaps`, `planpdf-doors.test.mjs`:
