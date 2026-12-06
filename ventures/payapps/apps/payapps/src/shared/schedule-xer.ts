@@ -266,18 +266,26 @@ function linkWords(l: XerLink): string {
  * schedule does not hold (other link types, links to activities left out, a second predecessor).
  */
 export function xerNotes(
-  a: Pick<XerActivity, "code" | "wbs" | "predecessors" | "milestone">,
+  a: Pick<XerActivity, "code" | "wbs" | "predecessors" | "milestone"> & {
+    /** False for an activity read from a printed schedule with no percent column. */
+    percentPrinted?: boolean;
+  },
   kept: { code: string } | null,
+  /** Where it was read from: the .xer export, or the schedule's PDF (src/shared/schedule-pdf.ts). */
+  source: "p6" | "pdf" = "p6",
 ): string {
-  const parts = [
-    `From the GC's P6 schedule, activity ${a.code}${a.milestone ? " (milestone)" : ""}.`,
-  ];
+  const from = source === "pdf" ? "the GC's schedule PDF" : "the GC's P6 schedule";
+  const parts = [`From ${from}, activity ${a.code}${a.milestone ? " (milestone)" : ""}.`];
+  if (a.percentPrinted === false)
+    parts.push(
+      "The PDF prints no percent complete: set from its actual-date marks (100 when finished, 1 when only started).",
+    );
   if (a.wbs) parts.push(`WBS: ${a.wbs}.`);
   const others = a.predecessors.filter((l) => !(kept && l.type === "FS" && l.code === kept.code));
   if (others.length > 0) {
     const shown = others.slice(0, 10).map(linkWords).join(", ");
     const more = others.length > 10 ? ` and ${others.length - 10} more` : "";
-    parts.push(`Other P6 predecessors: ${shown}${more}.`);
+    parts.push(`Other ${source === "pdf" ? "" : "P6 "}predecessors: ${shown}${more}.`);
   }
   return parts.join(" ").slice(0, 2000);
 }

@@ -105,6 +105,8 @@ export interface MileageLogTrip {
   endPlace: string | null;
   milesTenths: number;
   roundTrip: boolean;
+  /** Which of the year's vehicles; left out or 1 for a shop with one. */
+  vehicle?: number;
 }
 
 /**
@@ -122,6 +124,11 @@ export function mileageLog(
   const totalTenths = sorted.reduce((s, t) => s + countedTenths(t), 0);
   const miles = totalTenths / 10;
   const rateOf = (date: string) => rateCents ?? irsBusinessRateOn(date)?.cents ?? null;
+  // A second vehicle adds a Vehicle column and its miles (Part IV line 44a for that vehicle); one vehicle
+  // keeps the file as it always was.
+  const vehicles = [...new Set(sorted.map((t) => t.vehicle ?? 1))].sort((a, b) => a - b);
+  const many = vehicles.length > 1 || (vehicles[0] ?? 1) !== 1;
+  const vehicleCell = (t: MileageLogTrip): string[] => (many ? [`Vehicle ${t.vehicle ?? 1}`] : []);
   const priced = priceMileage(
     sorted.map((t) => ({ date: t.date, miles: countedTenths(t) / 10 })),
     rateCents,
@@ -151,6 +158,7 @@ export function mileageLog(
       "Miles counted",
       "Rate (cents/mile)",
       "Amount (USD)",
+      ...(many ? ["Vehicle"] : []),
     ],
     ...sorted.map((t) => {
       const r = rateOf(t.date);
@@ -164,6 +172,7 @@ export function mileageLog(
         (countedTenths(t) / 10).toFixed(1),
         r ?? "",
         r == null ? "" : dollars(Math.round((countedTenths(t) / 10) * r)),
+        ...vehicleCell(t),
       ];
     }),
     [
@@ -178,7 +187,20 @@ export function mileageLog(
       priced.cents == null ? "" : dollars(priced.cents),
     ],
     [],
-    [`The miles total is the business miles on the ${year} worksheet (Part IV line 44a).`],
+    ...(many
+      ? [
+          [
+            `The miles total is every vehicle's business miles. Part IV line 44a takes each vehicle's own: ${vehicles
+              .map((v) => {
+                const tenths = sorted
+                  .filter((t) => (t.vehicle ?? 1) === v)
+                  .reduce((s, t) => s + countedTenths(t), 0);
+                return `Vehicle ${v} ${(tenths / 10).toFixed(1)}`;
+              })
+              .join(", ")}.`,
+          ],
+        ]
+      : [[`The miles total is the business miles on the ${year} worksheet (Part IV line 44a).`]]),
     [summary],
     [
       rateCents == null

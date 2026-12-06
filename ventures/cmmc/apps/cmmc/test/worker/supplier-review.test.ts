@@ -196,4 +196,31 @@ describe("supplier review", () => {
         .status,
     ).toBe(404);
   });
+
+  it("downloads every supplier's reviews as one CSV, this org's only", async () => {
+    const t = await setupTenant();
+    const acme = await addSupplier(t, "Acme Anodizing");
+    const heat = await addSupplier(t, "Hot Spot Heat Treat");
+    await json(review(t, heat.id, { reviewedOn: daysAgo(30), note: "Kept approved" }));
+    await json(review(t, acme.id, { reviewedOn: daysAgo(400), note: "First approval" }));
+    await json(review(t, acme.id, { reviewedOn: daysAgo(10), note: "=Probation, late" }));
+    const other = await setupTenant();
+    const theirs = await addSupplier(other, "Their Plating");
+    await json(review(other, theirs.id, { reviewedOn: daysAgo(5), note: "Theirs" }));
+
+    const viewer = await createTestUser("Viewer");
+    await addToOrg(t.orgId, viewer.id, "viewer");
+    const res = await api(path(t, "/suppliers/performance-reviews/export.csv"), { as: viewer.id });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/csv");
+    expect(res.headers.get("Content-Disposition")).toContain("supplier-reviews.csv");
+    const today = daysAgo(0);
+    expect((await res.text()).split("\r\n")).toEqual([
+      "Supplier,Reviewed,Decision,Recorded",
+      `Acme Anodizing,${daysAgo(10)},"'=Probation, late",${today}`,
+      `Acme Anodizing,${daysAgo(400)},First approval,${today}`,
+      `Hot Spot Heat Treat,${daysAgo(30)},Kept approved,${today}`,
+      "",
+    ]);
+  });
 });

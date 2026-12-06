@@ -1,0 +1,1 @@
+ALTER TABLE `estimates` ADD `last_emailed_on` text;

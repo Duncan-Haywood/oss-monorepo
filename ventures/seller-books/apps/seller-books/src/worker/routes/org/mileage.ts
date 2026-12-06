@@ -10,6 +10,7 @@ import { newId } from "../../lib/ids";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
 import { totalMiles } from "../../services/books/service";
+import { MAX_VEHICLES } from "../../services/books/vehicle";
 import { MAX_MILEAGE_ROWS, parseMileage } from "../../services/importers/mileage";
 import { ImportFormatError } from "../../services/importers/parse";
 import type { AppEnv } from "../../types";
@@ -17,6 +18,8 @@ import { MAX_IMPORT_BYTES } from "./imports";
 import { isoDate, page, pageQuery } from "./schemas";
 
 const routes = new Hono<AppEnv>();
+
+const tripVehicle = z.number().int().min(1).max(MAX_VEHICLES).default(1);
 
 routes.get(
   "/",
@@ -58,6 +61,8 @@ routes.post(
       endPlace: z.string().trim().max(200).nullish(),
       miles: z.number().positive().max(5000),
       roundTrip: z.boolean().default(false),
+      /** Which of the year's vehicles (Schedule C Part IV); 1 when the seller has one. */
+      vehicle: tripVehicle,
     }),
   ),
   async (c) => {
@@ -73,6 +78,7 @@ routes.post(
       endPlace: b.endPlace ?? null,
       milesTenths: Math.round(b.miles * 10),
       roundTrip: b.roundTrip,
+      vehicle: b.vehicle,
     });
     return c.json({ id }, 201);
   },
@@ -186,6 +192,8 @@ routes.post(
     "json",
     z.object({
       fileName: z.string().trim().min(1).max(200).nullish(),
+      /** A tracker's export is one vehicle's trips: every trip in the file is saved to this one. */
+      vehicle: tripVehicle,
       trips: z
         .array(
           z.object({
@@ -202,6 +210,7 @@ routes.post(
   ),
   async (c) => {
     const { orgId } = c.var.tenant;
+    const { vehicle } = c.req.valid("json");
     const trips = c.req.valid("json").trips.map((t) => ({
       ...t,
       startPlace: t.startPlace || null,
@@ -223,6 +232,7 @@ routes.post(
         endPlace: row.endPlace,
         milesTenths: row.milesTenths,
         roundTrip: false,
+        vehicle,
       }));
     const per = rowsPerInsert(mileageTrip);
     const db = c.var.ctx.db;

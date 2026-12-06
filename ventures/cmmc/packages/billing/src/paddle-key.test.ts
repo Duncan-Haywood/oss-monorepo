@@ -62,6 +62,12 @@ describe("classifyPaddleKey", () => {
     assert.equal(classifyPaddleKey("live_012345678").kind, "unrecognised");
   });
 
+  it("a client token names its environment: live_ is live, test_ is sandbox", () => {
+    assert.equal(classifyPaddleKey("live_0123456789abcdef").environment, "live");
+    assert.equal(classifyPaddleKey("test_0123456789abcdef").environment, "sandbox");
+    assert.equal(classifyPaddleKey("test_0123456789abcdef").usable, false);
+  });
+
   it("a truncated pdl_..._apikey_ paste is not called the right kind of key", () => {
     // Joined from parts, like the fixtures above, so secret scanners do not read them as keys.
     for (const k of [
@@ -222,5 +228,52 @@ describe("probePaddleKey", () => {
     const p = await probePaddleKey(LEGACY, { fetch: flaky });
     assert.equal(p.environment, "sandbox");
     assert.equal(keyProbeOk(p), true);
+  });
+
+  it("a legacy key live accepts stays on live and never calls the sandbox", async () => {
+    const f = fakePaddle({ key: LEGACY, env: "live", perms: ALL });
+    const p = await probePaddleKey(LEGACY, { fetch: f.fetchFn });
+    assert.equal(p.environment, "live");
+    assert.equal(p.baseUrl, "https://api.paddle.com");
+    assert.equal(keyProbeOk(p), true);
+    assert.ok(f.hosts.every((h) => h === "api.paddle.com"));
+    assert.equal(f.calls.length, 4);
+  });
+
+  it("a prefixed key its environment refuses still reports every call, under its own environment", async () => {
+    const f = fakePaddle({ key: "other", env: "sandbox", perms: ALL });
+    const p = await probePaddleKey(SDBX, { fetch: f.fetchFn });
+    assert.equal(p.environment, "sandbox");
+    assert.equal(p.results.length, 4);
+    assert.ok(p.results.every((r) => r.verdict === "unauthenticated"));
+  });
+
+  it("a 5xx or 429 from live is not acceptance: a legacy key goes on to the sandbox", async () => {
+    // Red team 2026-12-06: any HTTP answer but 401 counted as acceptance, so a live outage or rate limit
+    // pinned a sandbox legacy key to live and the deploy log said "Paddle accepted it on live".
+    for (const status of [500, 503, 429]) {
+      const f = fakePaddle({ key: LEGACY, env: "sandbox", perms: ALL });
+      const busy = (async (input: string | URL | Request, init?: RequestInit) => {
+        if (new URL(String(input)).host === "api.paddle.com")
+          return Response.json({ error: { code: "internal_error" } }, { status });
+        return f.fetchFn(input, init);
+      }) as typeof fetch;
+      const p = await probePaddleKey(LEGACY, { fetch: busy });
+      assert.equal(p.environment, "sandbox", `live answered ${status}`);
+      assert.equal(p.baseUrl, "https://sandbox-api.paddle.com");
+      assert.equal(keyProbeOk(p), true);
+    }
+  });
+
+  it("a legacy key that only ever gets 5xx is not called accepted anywhere", async () => {
+    const down = (async () =>
+      Response.json({ error: { code: "internal_error" } }, { status: 500 })) as typeof fetch;
+    const p = await probePaddleKey(LEGACY, { fetch: down });
+    assert.equal(p.environment, null);
+    assert.equal(p.baseUrl, null);
+    assert.equal(keyProbeOk(p), false);
+    const text = describeKeyProbe(p).join("\n");
+    assert.doesNotMatch(text, /accepted it on|revoked/);
+    assert.match(text, /answered only with errors/);
   });
 });

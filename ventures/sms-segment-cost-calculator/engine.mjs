@@ -6,7 +6,7 @@
 // whole message to UCS-2, which holds 70 and 67. So one smart apostrophe can
 // turn a 150-character reminder from 1 segment into 3.
 
-export const PRICES_AS_OF = "approximate US long-code list prices as best known in 2025; every figure is editable";
+export const PRICES_AS_OF = "approximate US long-code list prices as last checked in December 2026; every figure is editable";
 
 // GSM 03.38 basic character set. ESC (0x1B) is the escape to the extension table.
 const BASIC =
@@ -53,14 +53,27 @@ export function countSegments(text) {
   const units = gsm ? septets : chars.reduce((n, ch) => n + (ch.codePointAt(0) > 0xffff ? 2 : 1), 0);
   const single = gsm ? 160 : 70;
   const multi = gsm ? 153 : 67;
-  const segments = units <= single ? 1 : Math.ceil(units / multi);
-  const capacity = segments === 1 ? single : segments * multi;
+  // Split messages are packed part by part: an escape pair (GSM-7) or a
+  // surrogate pair (UCS-2) is never split across two parts, so one that would
+  // straddle the 153/67 boundary moves whole to the next part (3GPP TS 23.040
+  // practice, and how providers bill). Plain division undercounts that case.
+  let segments = 1;
+  let lastFill = units;
+  if (units > single) {
+    segments = 1;
+    lastFill = 0;
+    for (const ch of chars) {
+      const w = gsm ? (EXTENDED_SET.has(ch) ? 2 : 1) : (ch.codePointAt(0) > 0xffff ? 2 : 1);
+      if (lastFill + w > multi) { segments += 1; lastFill = 0; }
+      lastFill += w;
+    }
+  }
   return {
     encoding: gsm ? "GSM-7" : "UCS-2",
     units,
     segments,
     perSegment: segments === 1 ? single : multi,
-    remaining: capacity - units,
+    remaining: (segments === 1 ? single : multi) - lastFill,
     offenders: [...new Set(offenders)],
     extended,
     characters: chars.length,
@@ -88,7 +101,7 @@ export function toGsm7(text) {
 
 export const DEFAULT_PRICES = {
   perSegment: 0.0083,        // carrier-agnostic outbound US long-code segment
-  carrierSurcharge: 0.003,   // approximate average US carrier pass-through per segment
+  carrierSurcharge: 0.004,   // approximate average US carrier fee per segment (AT&T 0.0035, T-Mobile 0.0045, Verizon about 0.004-0.005 on Twilio's US price page, checked 2026-12)
   numberMonthly: 1.15,       // one local number
   campaignMonthly: 1.5,      // approximate 10DLC low-volume campaign fee
 };
@@ -121,7 +134,9 @@ export function savingsOptions(text, volume, prices = DEFAULT_PRICES) {
   const sc = now.segments;
   if (sc > 1) {
     const cap = (now.encoding === "GSM-7" ? 160 : 70);
-    const over = now.units - (sc - 1) * now.perSegment;
+    // Dropping to one segment means fitting the single-part cap (160/70),
+    // not the 153/67 of a split part.
+    const over = now.units - (sc - 1 === 1 ? cap : (sc - 1) * now.perSegment);
     const trimmed = now.units > cap && sc >= 2 && over > 0 && over <= Math.ceil(now.perSegment * 0.25);
     if (trimmed) {
       const c = monthlyCost({ ...volume, segmentsPerMessage: sc - 1 }, prices);

@@ -29,7 +29,7 @@ import {
   priceAcceptance,
 } from "@shared/customer-link";
 import { oneLine } from "@shared/quote-email";
-import { quoteLabel } from "@shared/quote-label";
+import { isPastValidity, quoteLabel } from "@shared/quote-label";
 import { shopDay } from "@shared/time-zone";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { type AppContext, usesFakeEmail } from "../../context";
@@ -206,9 +206,7 @@ function stateOf(
 ): CustomerQuoteState {
   if (response) return response.decision;
   if (q.status === "sent") {
-    return q.validUntil && /^\d{4}-\d{2}-\d{2}$/.test(q.validUntil) && q.validUntil < today
-      ? "expired"
-      : "open";
+    return isPastValidity(q.validUntil, today) ? "expired" : "open";
   }
   if (q.status === "won" || q.status === "lost" || q.status === "expired") return q.status;
   if (q.status === "superseded") return "superseded";

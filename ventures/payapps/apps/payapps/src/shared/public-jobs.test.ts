@@ -146,8 +146,8 @@ describe("lienDeadline on a public job", () => {
 });
 
 describe("retainage caps on public work", () => {
-  it("covers the guide's 31 states, each with a citation and an official link", () => {
-    expect(Object.keys(RETAINAGE_CAPS)).toHaveLength(31);
+  it("covers the guide's 33 states, each with a citation and an official link", () => {
+    expect(Object.keys(RETAINAGE_CAPS)).toHaveLength(33);
     for (const r of Object.values(RETAINAGE_CAPS)) {
       expect(r.url).toMatch(/^https:\/\//);
       expect(r.citation.length).toBeGreaterThan(3);
@@ -176,6 +176,26 @@ describe("retainage caps on public work", () => {
     );
     expect(retainageCapCheck("LA", [500, 500])).toMatchObject({ verdict: "within" });
     expect(retainageCapCheck("LA", [1500, 500])).toMatchObject({ verdict: "over" });
+  });
+
+  it("Montana: 5%, and the same limit flows down to subs", () => {
+    expect(retainageCapCheck("MT", [500, 500])).toMatchObject({ verdict: "within" });
+    const mt = retainageCapCheck("MT", [1000, 500]);
+    expect(mt).toMatchObject({ verdict: "over", jobBps: 1000 });
+    expect(mt?.kind === "checked" && mt.text).toContain(
+      "The statute applies the same limit to what the prime holds from its subcontractors.",
+    );
+  });
+
+  it("Nebraska: 10% until the work is 50% complete, then 5% of later payments", () => {
+    const ne = retainageCapCheck("NE", [1000, 1000]);
+    expect(ne).toMatchObject({ verdict: "lower", jobBps: 1000 });
+    expect(ne?.kind === "checked" && ne.text).toContain(
+      "but the rate drops to 5% once the scope of work is 50% complete",
+    );
+    expect(retainageCapCheck("NE", [500])).toMatchObject({ verdict: "within" });
+    expect(retainageCapCheck("NE", [1200])).toMatchObject({ verdict: "over" });
+    expect(RETAINAGE_CAPS.NE?.notes).toContain("not State of Nebraska contracts");
   });
 
   it("New Jersey: 2% on local contracts, 5% only in the school board cases", () => {
