@@ -48,8 +48,12 @@ skipped it), so no Vercel URL needs a redirect. `vercel.json` and `vercel.docs.j
 
 ```bash
 pnpm docs:build
-docker compose up docs   # http://localhost:8080
+docker compose up --build docs   # http://localhost:8080
 ```
+
+The `docs` service builds `docker/docs.Dockerfile`: the digest-pinned nginx
+alpine-slim base plus `apk upgrade`, so Alpine's security fixes released after
+the base was built are in the image. `--build` picks up a newer fix.
 
 Optional nginx basic auth: `docker/docs.htpasswd.example` → `docker/docs.htpasswd`, use `docker/docs.nginx-with-auth.conf`.
 

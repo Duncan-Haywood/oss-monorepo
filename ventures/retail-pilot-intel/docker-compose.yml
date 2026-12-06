@@ -2,9 +2,12 @@
 # Serve at http://localhost:8080 — see docs/README.md for passcode + optional nginx auth.
 services:
   docs:
-    # nginx alpine-slim (no libxml2), pinned by digest: the same base the static
-    # ventures use. Trivy-Image found 0 fixable high/critical CVEs (2026-11-30).
-    image: nginx:1.30-alpine-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
+    # Built from nginx alpine-slim pinned by digest, with Alpine's OS fixes
+    # applied (docker/docs.Dockerfile): the base as pulled carries fixable
+    # busybox and OpenSSL CVEs until upstream rebuilds it (alerts #2038-#2042).
+    build:
+      context: ./docker
+      dockerfile: docs.Dockerfile
     ports:
       - "8080:80"
     volumes:
