@@ -1403,6 +1403,33 @@ class ClaimRaceTest(unittest.TestCase):
             firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
         self.assertEqual(firsts, {"21092", "21093", "21094"})
 
+    def test_finish_first_flags_a_pr_main_may_already_hold(self):
+        # 2026-12-06: #21552 [seller-books-org-prefetch] was listed after #21544
+        # [seller-books-signed-in-prefetch] put the same feature on main.
+        t0 = rc.calendar.timegm((2026, 12, 5, 0, 0, 0, 0, 0, 0))
+        row = {"number": 21552, "updated": t0, "title":
+               "seller-books (bet #5): fetch the shop pages' code from the shop picker [seller-books-org-prefetch]"}
+        public = "ventures/seller-books/apps/seller-books/src/client/routes/public.tsx"
+        files = [public, "docs/history/x.md", "prompts/runs/r.json"]
+        busy = [(t0 + i, f"seller-books (bet #5): engine rule page {i} (#{100 + i})", {public}) for i in range(5)]
+        dup = (t0 + 99, "perf(seller-books): shop pages load before the click [seller-books-signed-in-prefetch] (#21544)",
+               {public})
+        self.assertIsNone(rc.main_overlap(row, files, busy))  # a busy file, common words only
+        self.assertEqual(rc.main_overlap(row, files, busy + [dup]), (dup[1], public))
+        self.assertIsNone(rc.main_overlap(row, files[1:], busy + [dup]))  # docs and records don't count
+        self.assertIsNone(rc.main_overlap(dict(row, updated=t0 + 100), files, busy + [dup]))  # merged before
+        log = mock.Mock(returncode=0, stdout=(
+            "\x00200\tabc\tperf: shop prefetch (#21544)\n\nventures/a/x.tsx\nREADME.md\n"
+            "\x00100\t\tshallow root (#1)\n\nventures/a/x.tsx\nventures/a/y.tsx\n"))
+        with mock.patch.object(rc, "git", lambda *a, **k: log):
+            self.assertEqual(rc.main_changes(Path("."), 0), [(200, "perf: shop prefetch (#21544)", {"ventures/a/x.tsx"})])
+        rows = rc.parse_pr_rows("21552\t2026-12-05T00:00:00Z\tfalse\t" + row["title"] + "\n")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc.print_stalled_bet_prs(Path("."), t0 + 10 * 3600, rows=rows, claimed=set(),
+                                     landed=(set(), set()), overlaps={21552: (dup[1], public)})
+        self.assertIn("same work? main has since changed public.tsx in: perf(seller-books)", buf.getvalue())
+
     def test_landed_on_main_reads_numbers_and_slugs(self):
         log = mock.Mock(returncode=0, stdout="cmmc: banner [login-banner] (#21002)\n"
                                               "jobshop: picker [qbo-customer-picker-reland] (#21087)\nno pr here\n")
