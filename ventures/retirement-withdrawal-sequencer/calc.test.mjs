@@ -40,7 +40,10 @@ test("people 65 and over get the larger deduction", () => {
 test("RMD divisors follow the uniform lifetime table", () => {
   assert.equal(rmdDivisor(75), 24.6);
   assert.equal(rmdDivisor(90), 12.2);
-  assert.equal(rmdDivisor(120), 6.4);
+  // IRS Pub 590-B Uniform Lifetime Table: 101 -> 6.0, 105 -> 4.6; the plan runs to 105 at most
+  assert.equal(rmdDivisor(101), 6.0);
+  assert.equal(rmdDivisor(105), 4.6);
+  assert.equal(rmdDivisor(120), 4.6);
 });
 
 test("normalise clamps nonsense and fills defaults", () => {
@@ -117,4 +120,14 @@ test("the schedule CSV has a header and one row per year", () => {
   const lines = scheduleCsv(sim).trim().split("\n");
   assert.equal(lines.length, sim.rows.length + 1);
   assert.match(lines[0], /^age,social_security/);
+});
+
+// Quality round 164 (portfolio/quality/audits/2026-12-06-retirement-withdrawal-sequencer.json): with taxable-account
+// dividends, "fill the 10% bracket" overshot to 38,878 of ordinary taxable income against a 24,800 ceiling.
+test("bracket fill counts dividends' effect on taxable Social Security", () => {
+  const inp = normalise({ status: "mfj", startAge: 70, endAge: 71, taxable: 1000000, yieldPct: 3, trad: 800000, ssAnnual: 40000, ssAge: 70, spending: 60000, realReturn: 0 });
+  const row = simulate(inp, POLICIES.find((p) => p.id === "fill-10")).rows[0];
+  const t = yearTax({ status: "mfj", age: 70, ordinary: row.tradWithdrawn, ltcg: 30000, ss: 40000 });
+  assert.ok(t.ordTaxable <= 24800 + 1, `ordinary taxable ${t.ordTaxable}`);
+  assert.ok(t.ordTaxable >= 24800 - 50, `ordinary taxable ${t.ordTaxable}`);
 });
