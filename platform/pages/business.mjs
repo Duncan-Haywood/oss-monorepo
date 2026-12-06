@@ -48,7 +48,7 @@ export const STATUS = Object.freeze({
   live: Object.freeze({ label: 'Live', note: 'Open it and use it today.' }),
   'open-free': Object.freeze({ label: 'Open · free plan', note: 'Sign up and use it today on the free plan. Nothing is sold yet.' }),
   'early-access': Object.freeze({ label: 'In development · early access', note: 'Being built now. The free tools beside it work today.' }),
-  'long-term': Object.freeze({ label: 'Long-term · open design', note: 'An open design. Nothing has been physically built yet.' }),
+  'long-term': Object.freeze({ label: 'Long-term · design', note: 'A design we own, to license or to make ourselves. Nothing has been physically built yet.' }),
 });
 
 /**
@@ -391,13 +391,13 @@ export const PRODUCT_LINES = Object.freeze([
   }),
   line({
     id: 'robot-mower',
-    name: 'Open Robot Mower',
+    name: 'Robot Mower',
     customer: 'Landscaping and grounds-care businesses',
     problems: [
       'Crew hours spent mowing the same large lawns every week',
       'Boundary wires that have to be buried and repaired',
     ],
-    product: 'An open design for a wire-free robot mower: CAD, firmware and parts list. A manufactured product is a long-term plan.',
+    product: 'Our design for a wire-free robot mower: CAD, firmware and parts list, all rights reserved. Licensing it to a manufacturer, or making it ourselves, is a long-term plan.',
     status: 'long-term',
     href: null,
     industry: null,
@@ -406,13 +406,13 @@ export const PRODUCT_LINES = Object.freeze([
   }),
   line({
     id: 'floor-robots',
-    name: 'Open Floor Robots',
+    name: 'Floor Robots',
     customer: 'Cleaning businesses and small facilities',
     problems: [
       'Crew hours spent on routine vacuuming and mopping',
       'Robots that cannot be repaired when a part fails',
     ],
-    product: 'An open design for a robot vacuum, mop and combo on one chassis. A manufactured product is a long-term plan.',
+    product: 'Our design for a robot vacuum, mop and combo on one chassis, all rights reserved. Licensing it to a manufacturer, or making it ourselves, is a long-term plan.',
     status: 'long-term',
     href: null,
     industry: null,
@@ -421,13 +421,13 @@ export const PRODUCT_LINES = Object.freeze([
   }),
   line({
     id: 'tennis-robots',
-    name: 'Open Tennis Robots',
+    name: 'Tennis Robots',
     customer: 'Tennis coaches and clubs',
     problems: [
       'Lesson time lost feeding and picking up balls',
       'Solo practice without a partner to hit back',
     ],
-    product: 'An open design for a ball machine with a moving catch net and a ball-collecting rover. A manufactured product is a long-term plan.',
+    product: 'Our design for a ball machine with a moving catch net and a ball-collecting rover, all rights reserved. Licensing it to a manufacturer, or making it ourselves, is a long-term plan.',
     status: 'long-term',
     href: null,
     industry: null,

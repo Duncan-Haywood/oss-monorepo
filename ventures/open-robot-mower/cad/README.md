@@ -1,6 +1,6 @@
 # Parametric CAD and manufacturing packages
 
-Code-CAD for the Open Robot Mower and its dock, built on
+Code-CAD for the Robot Mower and its dock, built on
 [build123d](https://github.com/gumyr/build123d) (OpenCascade). The package
 layout, the file normalisation that makes builds byte-reproducible and the
 deterministic zip follow Open Tennis Robots' generator

@@ -1,17 +1,26 @@
 name: open-tennis-robots
 description: >-
-  Open-source hardware and software for two tennis robots: a ball machine with a
-  two-wheel launcher that tracks the player's return with stereo cameras and
-  slides a catch net to catch it (caught balls are re-fed), and a ball-collecting
-  rover that picks up balls during practice while avoiding keep-out zones. Ships
-  a Python planning package (flight model, aiming, tracker, catch planner,
-  collector routing), ESP32 firmware, BOMs and design docs, a browser shot
-  planner, and an Amazon SP-API listing tool so anyone can build and sell one.
-  The collector ships a complete manufacturing package (DXF, STL, STEP, BOM,
-  drawings) generated from parametric code-CAD.
+  Tennis Robots: a proprietary design (all rights reserved; unbuilt,
+  simulation-tested) for two tennis robots: a ball machine with a two-wheel
+  launcher that tracks the player's return with stereo cameras and slides a
+  catch net to catch it (caught balls are re-fed), and a ball-collecting rover
+  that picks up balls during practice while avoiding keep-out zones. Includes
+  CAD, firmware, parts lists, a Python planning package (flight model, aiming,
+  tracker, catch planner, collector routing) and an Amazon SP-API listing tool
+  for the licence holder. The collector has a complete manufacturing package
+  (DXF, STL, STEP, BOM, drawings) generated from parametric code-CAD. The
+  browser shot planner, drill builder and route demo are free to try; the source
+  is visible, but using, building, copying or selling the design needs a written
+  licence. Routes: license the design and production setup to a manufacturer,
+  or make and sell it ourselves.
 stage: prototype
 owner: duncan
 
+# Closed on 2026-12-02 (owner: "i think we close these either sell designs and
+# product set up or try to get products going ourselves. i don't mean stop them
+# i mean close them"). From that commit the design is all rights reserved
+# (LICENSE); the open-source quotes and plans below are history, kept as written.
+#
 # Requested directly by the owner on 2026-10-19 ("an open source project for
 # tennis ... hardware + software designs"; follow-ups: "a long term one",
 # "I want people to pick this up and sell it ... set up on amazon with one
@@ -33,14 +42,16 @@ owner: duncan
 # are confirmed, and runs only on the seller's own SP-API credentials (never the
 # owner's accounts). Not affiliated with any ball machine maker or Amazon.
 #
-# Path to revenue (rails off): donations; third-party sellers building kits and
-# machines (the owner wants to be able to buy one); a hosted drill app later.
+# Path to revenue (rails off, from 2026-12-02): license the design plus
+# production setup to a manufacturer, or make and sell the product ourselves;
+# a hosted drill app later. (Before the close: donations and third-party
+# sellers building kits and machines.)
 
 hypotheses:
   - claim: >-
-      Makers and tennis players will star, fork or open build issues on an
-      open-source ball machine + collector design within 90 days of it being on
-      the published site.
+      Coaches, clubs or manufacturers will ask to hear when the product is made,
+      or to license the design and production setup, within 90 days of the
+      closed-design page being on the published site (2026-12-02).
     status: untested
     checked: null
     evidence: customer-contact
@@ -62,7 +73,7 @@ budget:
   protected: true
 
 kill_criteria:
-  - Fewer than three distinct GitHub users (issues, stars, forks or build reports) engage within 120 days of the page being reachable from the published site.
+  - Fewer than three distinct licence or early-access enquiries arrive within 120 days of the closed-design page (2026-12-02) being reachable from the published site.
   - A builder reports the flight model misses real landing spots by more than a metre after calibration, and the model cannot be fixed.
 
 links:

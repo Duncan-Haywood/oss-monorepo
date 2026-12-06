@@ -2,7 +2,7 @@
 
 These are battery-powered robots with spinning brushes and a fan that
 drive around a home, near children and pets, with lithium cells inside and
-a mains charger at the dock. Read this before you build or power one.
+a mains charger at the dock. Read this before you power one.
 
 **No warranty.** This design is provided free and as-is, without warranty
 of any kind, express or implied. It is not engineering, electrical or
@@ -17,8 +17,9 @@ expected to meet a household-appliance safety standard (for example
 IEC 60335-2-2, the part of IEC 60335 that covers vacuum cleaners and
 water-suction cleaning appliances), battery and charger standards, and
 radio and EMC rules where they are sold. This design has not been tested
-against any of them. A build made from it is not certified, and if you
-sell one you are the manufacturer and those duties are yours.
+against any of them. A build made from it is not certified. Making or
+selling the design needs a written licence from this project, and
+whoever makes and sells one is the manufacturer with those duties.
 
 ## Built into the design
 

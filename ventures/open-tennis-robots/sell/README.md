@@ -1,18 +1,14 @@
-# Build and sell Open Tennis Robots
+# Selling Tennis Robots: guide for the licence holder
 
-**Selling waits for MIT, or for permission.** Everything in this project
-(hardware designs, firmware, software, docs) is under the FSL-1.1-MIT licence
-([`LICENSE`](../LICENSE)). You may build the feeder or the collector, change it
-and use it yourself. Selling it as a kit or an assembled machine is a
-Competing Use under that licence until each version turns MIT, two years after
-its release; before then, ask the licensor for permission. Once a version is
-MIT, you may brand and sell it, keeping the copyright and licence notice with
-the software and designs (a page in the manual is fine). The rest of this
-guide, and the listing tool, are for that point. It comes with no warranty, and you
-are the manufacturer of whatever you ship.
-
-If you build and sell one, open an issue: we will link sellers from the
-project page so players can buy one instead of building it.
+**This is our own tooling, not an offer.** The Tennis Robots design
+(hardware, firmware, software, docs) is proprietary: all rights reserved
+([`LICENSE`](../LICENSE), from 2026-12-02). Making or selling it needs a
+written licence from the copyright holder. This guide and the listing tool
+are for the licence holder: us, if we make and sell the product ourselves,
+or a manufacturer we license the design and production setup to.
+Manufacturers and partners can ask about a licence at hello@marisstella.app.
+Nothing here has been built or tested yet. It comes with no warranty, and
+whoever ships the product is its manufacturer.
 
 ## What you get to manufacture from
 
@@ -20,8 +16,8 @@ The collector's complete fab package is
 [`../manufacturing/collector-package.zip`](../manufacturing/collector-package.zip).
 It contains laser-cut DXFs, printed-part STLs, STEP for every part and the
 assembly, a cut list, a full BOM with fasteners, and drawings. It is
-generated from parametric CAD ([`../cad/`](../cad/README.md)), so you can
-rebrand or resize it and regenerate. Quote the laser parts from the DXFs
+generated from parametric CAD ([`../cad/`](../cad/README.md)), so the
+licence holder can rebrand or resize it and regenerate. Quote the laser parts from the DXFs
 and the printed parts from the STLs. Everything else is on the BOM.
 
 ## What you are taking on as a seller

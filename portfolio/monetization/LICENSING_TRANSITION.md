@@ -10,6 +10,13 @@ want to do the change to a more restrictive license", picking a
 source-available licence for the public repository over a non-commercial one.
 That move is the section "The public repository: FSL-1.1-MIT" below.
 
+> **2026-12-02: the robot designs closed.** The owner: "i think we close
+> these either sell designs and product set up or try to get products going
+> ourselves. i don't mean stop them i mean close them". `open-tennis-robots`,
+> `open-floor-robots` and `open-robot-mower` left `mit-commons` for the
+> `proprietary` track and are all rights reserved, like the paid apps:
+> [`hardware-closed.md`](hardware-closed.md).
+
 > **Superseded, 2026-11-26: products live here, all rights reserved.** The
 > owner corrected where the products go: "they stay in open but with
 > restrcitve license", then on the licence: "i dont think convert to mit in 2

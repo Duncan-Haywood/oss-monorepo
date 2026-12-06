@@ -3,7 +3,7 @@
 A robotic mower is a spinning blade that drives itself around a garden
 where children and animals play. Read this before you build or power one.
 
-**No warranty.** This design is provided free and as-is, without warranty
+**No warranty.** This design is provided as-is, without warranty
 of any kind, express or implied. It is not engineering, electrical or
 safety advice, and it does not replace a qualified professional. **You are
 responsible for reviewing and verifying it before relying on it**, and for
@@ -60,9 +60,10 @@ choice with margin, not a figure taken from a standard.
 Robotic lawn mowers sold to the public are covered in many places by the
 IEC 60335-2-107 safety standard (and its regional versions), which sets
 requirements on blade access, stopping, lifting, tilting and markings. This
-design was not assessed against it and makes **no claim of compliance**. If
-you sell mowers built from it, you are the manufacturer: meeting the
-standards, radio and battery rules where you sell is your responsibility.
+design was not assessed against it and makes **no claim of compliance**.
+Whoever manufactures and sells mowers to this design (this project, or a
+licensee under a written licence) is the manufacturer: meeting the
+standards, radio and battery rules where they sell is theirs to do.
 
 ## What it does not protect against (v0.1)
 

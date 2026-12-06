@@ -181,8 +181,8 @@ def cmd_mop_dose(a) -> int:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="floorbots", description="Open Floor Robots: coverage planning, simulation "
-                                 "and sizing for an open-source robot vacuum, robot mop and vacuum-mop combo. "
+    ap = argparse.ArgumentParser(prog="floorbots", description="Floor Robots: coverage planning, simulation "
+                                 "and sizing for a proprietary robot vacuum, robot mop and vacuum-mop combo. "
                                  + DISCLAIMER)
     ap.add_argument("--version", action="version", version=f"floorbots {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)

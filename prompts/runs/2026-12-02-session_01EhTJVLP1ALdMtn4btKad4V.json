@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVLP1ALdMtn4btKad4V",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "Close the open hardware designs (robot mower, floor robots, tennis robots): either sell designs and product setup or make products ourselves; close, not stop.",
+  "input_sha256": "484ad68fbb465917391b9ede4a6136fe47a5d3f47291469ceb7a32ae35fab51a",
+  "follow_up_inputs": [],
+  "model": null,
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-02T02:13:04Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21251",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A WIP commit made to satisfy the uncommitted-changes stop hook dropped the tracked ventures/open-tennis-robots/manufacturing/feeder/ package (149 files) while a subagent had it deleted mid-run; restored byte-identical from origin/main before merge."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/monetization/relicense_arr.py",
+      "issue": "Its phrase swaps assume the product stays usable by customers; on a design whose old copy granted build/sell rights it produced false sentences ('the all-rights-reserved notice allows it with no royalty'), so every rewrite needed a hand pass."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Venture Python tests need PYTHONPATH=src; the pyenv.py pytest example omits it, so collection fails with ModuleNotFoundError."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/promptctl.py route",
+      "why": "Owner gave a direct task (close the hardware designs) rather than the routed top bet.",
+      "did": "Closed the three robot designs instead of working the top bet.",
+      "result": "Owner's request landed."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Robot designs relicensed all rights reserved; pages, README, llms.txt, tests rewritten in each venture; /hardware/ and /products/ updated; plan in portfolio/monetization/hardware-closed.md. Local: venture node tests 36/26/27 pass, mower pytest 44 pass, floor pytest 44 pass, tennis unittest 293 OK, platform pages tests 20 pass, monetization pytest 26 pass, risk_review blocked nothing. Follow-up: manufacturing package README templates still say 'Open ...' (needs build123d regen).",
+  "corrections": [],
+  "redteam": null
+}

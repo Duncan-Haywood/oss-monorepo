@@ -1,8 +1,12 @@
 name: open-floor-robots
 description: >-
-  Open-source hardware and software for a robot vacuum, a robot mop and a robot
-  vacuum-mop combo built on one 330 mm round chassis with swappable cleaning
-  modules. Parametric code-CAD generates a manufacturing package per robot (DXF,
+  Floor Robots: this project's proprietary design (source visible, all rights
+  reserved) for a robot vacuum, a robot mop and a robot vacuum-mop combo built
+  on one 330 mm round chassis with swappable cleaning modules. Unbuilt and
+  tested only in simulation and CAD. The browser cleaning simulator is free to
+  try; using, building, copying or selling the design needs a written licence.
+  Two routes: license the design and production setup to a manufacturer, or
+  make and sell the product ourselves. Parametric code-CAD generates a manufacturing package per robot (DXF,
   STL, STEP, BOM, drawings) and checks collisions (including the pad lift and
   bumper travel), insert-hole alignment, balance and cliff-stopping distance.
   Ships ESP32 firmware with cliff back-off, bumper, wheel-drop, battery,
@@ -12,6 +16,13 @@ description: >-
   simulator running the same planner.
 stage: prototype
 owner: duncan
+
+# 2026-12-02: the owner closed the open hardware designs ("i think we close
+# these either sell designs and product set up or try to get products going
+# ourselves. i don't mean stop them i mean close them"). From that commit the
+# directory is all rights reserved (LICENSE); earlier MIT / FSL-1.1-MIT
+# versions stay under those licences at their commits. The comments below are
+# history from when it was open.
 
 # Requested directly by the owner on 2026-10-20: "some projects to add on robo
 # vaccum cleaner robo mopper. robo vaaccum-mopper. robo lawn mower. fully
@@ -34,13 +45,17 @@ owner: duncan
 # certified chargers only, never a home-built mains supply. Sellers are the
 # manufacturer. Not affiliated with any robot vacuum maker.
 #
-# Path to revenue (rails off): donations; third-party kit sellers; a hosted map
-# and schedule app later.
+# Path to revenue (rails off; superseded 2026-12-02): donations; third-party kit
+# sellers; a hosted map and schedule app later.
+# Path to revenue (from 2026-12-02): license the design and production setup to
+# a manufacturer, or build and sell the product ourselves; a hosted map and
+# schedule app later. Enquiries via hello@marisstella.app.
 
 hypotheses:
   - claim: >-
-      Makers will star, fork or open build issues on an open-source robot
-      vacuum / mop design within 90 days of it being on the published site.
+      Manufacturers, partners or cleaning businesses will send a licensing or
+      "tell me when you make it" enquiry from the published page within 120
+      days of the closed-design page going live.
     status: untested
     checked: null
     evidence: customer-contact
@@ -63,7 +78,7 @@ budget:
   protected: true
 
 kill_criteria:
-  - Fewer than three distinct GitHub users (issues, stars, forks or build reports) engage within 120 days of the page being reachable from the published site.
+  - Fewer than three distinct licensing or product-interest enquiries arrive within 180 days of the closed-design page being reachable from the published site.
   - A builder reports that the cliff handling cannot be made to stop the robot before an edge at a useful speed, and no sensor layout in the CAD fixes it.
 
 links:

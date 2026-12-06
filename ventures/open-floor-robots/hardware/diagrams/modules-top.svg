@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 70 640 250" font-family="system-ui, sans-serif">
-<title>Open Floor Robots: one chassis, three cleaning modules (top view, front up)</title>
+<title>Floor Robots: one chassis, three cleaning modules (top view, front up)</title>
 <rect y="70" width="640" height="250" fill="#ffffff"/>
 <g><circle cx="110.0" cy="200.0" r="82.5" fill="#f4f7f3" stroke="#2f5d50" stroke-width="2"/>
 <circle cx="110.0" cy="200.0" r="75.0" fill="none" stroke="#9aa" stroke-dasharray="3 3"/>

@@ -1,6 +1,14 @@
 /**
- * The hardware page (`hardware/`): the portfolio's open hardware designs
- * presented as future products for the businesses that would use them.
+ * The hardware page (`hardware/`): the portfolio's hardware designs presented
+ * as future products for the businesses that would use them.
+ *
+ * Owner, 2026-12-02, on the three robot designs: "i think we close these
+ * either sell designs and product set up or try to get products going
+ * ourselves. i don't mean stop them i mean close them". So the robots are
+ * closed (all rights reserved, `closed: true`) and their cards offer two
+ * routes: a manufacturer licenses the design and production setup, or a
+ * business asks to hear when we make it. House plans and the research stay
+ * open. Plan: `portfolio/monetization/hardware-closed.md`.
  *
  * Owner, 2026-11-24: "the open hardware becomes long term goals for real
  * hardware companies run entirely in an automated way outsourcing what is
@@ -21,6 +29,7 @@
  * chrome script that carries the usage counter), so this module imports
  * nothing from `build.mjs` and the two never import each other.
  */
+import { CONTACT_EMAIL } from './business.mjs';
 import { renderSiteHeader, renderSiteFooterNav, siteStyleLink, siteTitle, REPO_URL, SITE_NAME } from './site-nav.mjs';
 
 /** Where the page is served, relative to the site root. */
@@ -57,7 +66,8 @@ export const HARDWARE = Object.freeze([
     repo: 'ventures/open-tennis-robots',
     page: 'open-tennis-robots/',
     tool: 'open-tennis-robots',
-    licence: 'FSL-1.1-MIT (MIT two years after each release)',
+    licence: 'All rights reserved. The source is visible, but building, copying or selling it needs a written licence from us (earlier versions keep the licence they were published under)',
+    closed: true,
   },
   {
     id: 'floor',
@@ -71,7 +81,8 @@ export const HARDWARE = Object.freeze([
     repo: 'ventures/open-floor-robots',
     page: 'open-floor-robots/',
     tool: 'open-floor-robots',
-    licence: 'FSL-1.1-MIT (MIT two years after each release)',
+    licence: 'All rights reserved. The source is visible, but building, copying or selling it needs a written licence from us (earlier versions keep the licence they were published under)',
+    closed: true,
   },
   {
     id: 'mower',
@@ -85,7 +96,8 @@ export const HARDWARE = Object.freeze([
     repo: 'ventures/open-robot-mower',
     page: 'open-robot-mower/',
     tool: 'open-robot-mower',
-    licence: 'FSL-1.1-MIT (MIT two years after each release)',
+    licence: 'All rights reserved. The source is visible, but building, copying or selling it needs a written licence from us (earlier versions keep the licence they were published under)',
+    closed: true,
   },
   {
     id: 'house',
@@ -120,6 +132,11 @@ export const HARDWARE = Object.freeze([
 /** The feedback link that records interest in one design, from a page `toRoot` deep. */
 export function interestHref(toRoot, item) {
   return `${toRoot}${FEEDBACK_PATH}?type=idea&tool=${encodeURIComponent(item.tool).replace(/%2F/g, '/')}`;
+}
+
+/** A manufacturer's enquiry about licensing a closed design (email, so it stays private). */
+export function licenceHref(item) {
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Licensing the design: ${item.name}`)}`;
 }
 
 const HARDWARE_STYLE = `
@@ -167,7 +184,8 @@ function renderCard(item, toRoot) {
   const links = [
     `<a class="interest" href="${esc(interestHref(toRoot, item))}">Tell us if your business would use this</a>`,
     item.page ? `<a href="${esc(`${toRoot}${item.page}`)}">Try the design tools</a>` : '',
-    `<a href="${esc(`${REPO_URL}/tree/main/${item.repo}`)}">Open design files</a>`,
+    item.closed ? `<a href="${esc(licenceHref(item))}">Manufacturers: ask about licensing the design</a>` : '',
+    `<a href="${esc(`${REPO_URL}/tree/main/${item.repo}`)}">${item.closed ? 'Read the design files' : 'Open design files'}</a>`,
   ].filter(Boolean).join('\n          ');
   return `
       <article class="hw-card" id="${esc(item.id)}">
@@ -180,7 +198,7 @@ function renderCard(item, toRoot) {
           <dt>Honest stage</dt>
           <dd class="stage">${esc(item.stage)}</dd>
           <dt>Licence</dt>
-          <dd>${esc(item.licence)}. Anyone may build and change it; selling it as a product waits until that version turns MIT.</dd>
+          <dd>${esc(item.licence)}.${item.closed ? '' : ' Anyone may build and change it; selling it as a product waits until that version turns MIT.'}</dd>
         </dl>
         <p class="links">
           ${links}
@@ -200,8 +218,8 @@ function renderCard(item, toRoot) {
 export function renderHardwarePage({ baseUrl, footerHtml = '', chromeScript = '', socialCard = '' }) {
   const toRoot = '../';
   const url = `${baseUrl}${HARDWARE_PATH}`;
-  const title = 'Open hardware designs for businesses';
-  const description = 'Source-available robot designs for tennis clubs, cleaners and grounds crews, plus house plans for builders. CAD and simulation only: nothing built or sold yet.';
+  const title = 'Hardware designs for businesses';
+  const description = 'Robot designs for tennis clubs, cleaners and grounds crews, to license or make ourselves, plus open house plans. CAD and simulation only: nothing built yet.';
   const generalInterest = `${toRoot}${FEEDBACK_PATH}?type=idea&tool=hardware`;
   return `<!doctype html>
 <html lang="en">
@@ -229,7 +247,7 @@ export function renderHardwarePage({ baseUrl, footerHtml = '', chromeScript = ''
     <header class="hw-hero">
       <p class="eyebrow">Hardware</p>
       <h1>${esc(title)}</h1>
-      <p class="lede">Machines for the repetitive physical work in a small business: collecting tennis balls, cleaning floors, mowing grounds, and the plans and robots behind building a house. Each is designed in the open, in code, and published under the MIT licence.</p>
+      <p class="lede">Machines for the repetitive physical work in a small business: collecting tennis balls, cleaning floors, mowing grounds, and the plans and robots behind building a house. Each is designed in code. The robot designs are our own (all rights reserved): a manufacturer can license one with its production setup, or we will make it ourselves. The house plans and the research stay open.</p>
     </header>
 
     <p class="hw-flag" role="note"><strong>Nothing here has been built yet.</strong>
@@ -242,14 +260,16 @@ export function renderHardwarePage({ baseUrl, footerHtml = '', chromeScript = ''
 
     <main class="prose">
       <h2>Where this is going</h2>
-      <p>The long-term aim is to turn these designs into real hardware products for the
-      businesses above, made by companies that run almost entirely in software: design,
-      testing, ordering and support done by agents, and the physical work (machining,
-      assembly, shipping, the supply chain) contracted out to manufacturers and logistics firms.
-      That is a goal, not something that exists today.</p>
+      <p>Each robot design goes one of two ways. A manufacturer licenses the design with its
+      production setup (CAD, fabrication files, bill of materials, firmware and test plan) and makes
+      it under its own name; or we make it ourselves, with design, testing, ordering and support run
+      in software and the physical work (machining, assembly, shipping, the supply chain) contracted
+      out. Neither has happened yet.</p>
       <p>Before any of it is sold, a design has to be built, tested on real courts, floors and
-      lawns, and meet the safety and compliance rules for where it is sold. Until then,
-      the designs stay free and open, and the stage on each card says exactly how far it has got.</p>
+      lawns, and meet the safety and compliance rules for where it is sold. The stage on each card
+      says exactly how far it has got.</p>
+      <p>Manufacturers and partners: write to <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>
+      about licensing a robot design. Email keeps the conversation private.</p>
 
       <h2>Tell us what you would use</h2>
       <p>The interest links on each card open this site's <a href="${esc(`${toRoot}${FEEDBACK_PATH}`)}">feedback form</a>
@@ -258,12 +278,13 @@ export function renderHardwarePage({ baseUrl, footerHtml = '', chromeScript = ''
       email addresses removed, so leave out anything private.</p>
       <ul>
         <li><a href="${esc(generalInterest)}">Suggest a machine for your business</a> that is not on this page.</li>
-        <li><a href="${esc(`${REPO_URL}/tree/main/ventures`)}">Browse every design's source</a>: CAD in code, firmware, simulations and tests.</li>
+        <li><a href="${esc(`${REPO_URL}/tree/main/ventures`)}">Read every design's source</a>: CAD in code, firmware, simulations and tests.</li>
       </ul>
-      <p>Anyone may build and change these designs under their licence (FSL-1.1-MIT), and sell
-      what they build once that version has turned MIT, two years after its release. Whoever builds
-      or sells one is its manufacturer and is responsible for its safety and compliance; the designs
-      come with no warranty.</p>
+      <p>The robot designs are all rights reserved from 2026-12-02: the source can be read, but
+      building, copying or selling one needs a written licence. Versions published before then keep
+      the licence they shipped under (MIT or FSL-1.1-MIT, which turns MIT two years after each
+      release). The house plans' software stays FSL-1.1-MIT. Whoever builds or sells a design is its
+      manufacturer and is responsible for its safety and compliance; the designs come with no warranty.</p>
     </main>
 
     <footer>${footerHtml}

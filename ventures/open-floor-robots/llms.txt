@@ -1,13 +1,13 @@
-# Build your own robot vacuum, robot mop, or vacuum-mop combo
+# Floor Robots: a robot vacuum, robot mop and vacuum-mop combo design
 
-> DIY robot vacuum, robot mop and robot vacuum-mop combo: source-available hardware (FSL-1.1-MIT) with laser-cut and 3D-printed parts, ESP32 firmware, a coverage path planner, and a cleaning simulator you can try in your browser on your own room.
+> A proprietary design by this project for a robot vacuum, robot mop and vacuum-mop combo on one 330 mm chassis (CAD, ESP32 firmware, coverage planner, parts list). Unbuilt and tested only in simulation. The browser cleaning simulator is free to try on your own room.
 
-Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
+The simulator is free to use. The design's source is visible in the repository, but all rights are reserved: using, building, copying or selling it needs a written licence. Manufacturers and partners can ask to license the design and production setup, and cleaning businesses and facilities can ask to hear when we make it, at hello@marisstella.app. Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 
 ## Pages
 
-- [The tool](https://duncan-haywood.github.io/oss-monorepo/open-floor-robots/)
+- [The free cleaning simulator](https://marisstella.app/open-floor-robots/)
 
 ## Source
 
-- [Source code and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/open-floor-robots): FSL-1.1-MIT licensed.
+- [Source code and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/open-floor-robots): visible to read; all rights reserved ([LICENSE](https://github.com/duncan-haywood/oss-monorepo/blob/main/ventures/open-floor-robots/LICENSE)).

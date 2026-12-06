@@ -15,8 +15,9 @@ Tracks:
   mit-lead-magnet  a small free tool whose job is to be found and send
                 visitors to the products. Stays public, under FSL-1.1-MIT since
                 2026-11-24 (the track keeps its old name).
-  mit-commons   open hardware, open data and devotional work whose point is
-                being open. Stays public, FSL-1.1-MIT.
+  mit-commons   open data and devotional work whose point is being open.
+                Stays public, FSL-1.1-MIT. (The open hardware designs left this
+                track on 2026-12-02: closed, see OVERRIDES.)
   mit-deployer-run  the deployer must be the operator (sender of record,
                 merchant): stays public (FSL-1.1-MIT) and self-hosted.
 
@@ -90,6 +91,16 @@ OVERRIDES: dict[str, dict[str, str]] = {
         "model": "subscription",
         "why": "the cull and pipeline run on the user's machine and stay free; the paid part is hosted proofing galleries, which have a per-user storage cost (models.yaml, 2026-11-25)",
     },
+    # Owner, 2026-12-02, on the hardware designs: "i think we close these
+    # either sell designs and product set up or try to get products going
+    # ourselves. i don't mean stop them i mean close them". Closed, not
+    # stopped: the designs go all rights reserved, to be licensed to a
+    # manufacturer or built by us (portfolio/monetization/hardware-closed.md).
+    **{slug: {
+        "track": "proprietary",
+        "model": "one-off",
+        "why": "a closed hardware design: sold as a design-and-production licence to a manufacturer, or as a product we make (owner, 2026-12-02)",
+    } for slug in ("open-robot-mower", "open-floor-robots", "open-tennis-robots")},
     "changepoint-detector": {
         "model": "one-off",
         "why": "statistics run on the user's own data in the browser or CLI; nothing to serve per user",
