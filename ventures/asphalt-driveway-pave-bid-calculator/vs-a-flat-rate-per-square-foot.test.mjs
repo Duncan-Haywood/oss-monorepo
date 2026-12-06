@@ -67,17 +67,21 @@ test('every FAQPage question and answer authored in JSON-LD is also visible on t
 test('the walk-away and flat-quote figures cited on the page match the calculator on the example job', () => {
   // Same job the venture's own README uses as its worked example: 1,000 sq ft
   // full-depth at 3 in, 80 sq ft apron, 200 sq ft failed base, 60 lf sawcut.
-  const base = {
-    hourlyWage: 38, burdenRate: 32, travelAndEquipment: 425, overheadRate: 16,
-    targetMargin: 28, hoursTrip: 1.5, siteHours: 0.75, permitFee: 125,
-  };
+  // The tool's own defaults, read from index.html, crew size included.
+  const indexHtml = page('index.html');
+  const base = Object.fromEntries(['crewSize', 'hourlyWage', 'burdenRate', 'travelAndEquipment',
+    'overheadRate', 'targetMargin', 'hoursTrip', 'siteHours', 'permitFee'].map((id) => {
+    const match = indexHtml.match(new RegExp(`<input id="${id}"[^>]*\\svalue="([^"]+)"`));
+    assert.ok(match, `index.html has no default for ${id}`);
+    return [id, Number(match[1])];
+  }));
   const fullDepth = calculateBid({
     ...base, ...suggestedMethodKit('full-depth'), method: 'full-depth',
     drivewaySqFt: 1000, thicknessIn: 3, apronSqFt: 80, apronThicknessIn: 4,
     failedBaseSqFt: 200, sawcutLf: 60, existingDepthIn: 2.5,
   });
   const flatQuote = 3.5 * fullDepth.pavedSqFt;
-  assert.ok(Math.abs(fullDepth.breakEvenPrice - 4700) < 50, `expected walk-away near $4,700, got ${fullDepth.breakEvenPrice.toFixed(0)}`);
+  assert.ok(Math.abs(fullDepth.breakEvenPrice - 7900) < 50, `expected walk-away near $7,900, got ${fullDepth.breakEvenPrice.toFixed(0)}`);
   assert.ok(Math.abs(flatQuote - 3780) < 50, `expected flat quote near $3,780, got ${flatQuote.toFixed(0)}`);
   assert.ok(flatQuote < fullDepth.breakEvenPrice, 'the flat quote should fall short of the walk-away cost on this job');
 });

@@ -290,3 +290,39 @@ test('a blank number field is rejected, not read as zero', () => {
     assert.throws(() => calculateBid({ ...job, [key]: '   ' }), /blank/);
   }
 });
+
+// Quality audit 2026-11-12 (high): labor was crew-clock hours x one hand's
+// wage, so a paving crew was priced as one person. Hand arithmetic for the
+// 800 sq ft overlay preset at the page defaults: hours = 1.5 trip + 0.75 site
+// + 800 x 0.0028 pave + 800 x 0.0005 tack + 20 lf x 0.035 sawcut = 5.59 h;
+// a $38 hand at 32% burden is $50.16; four hands: 5.59 x 4 x 50.16 = $1,121.58.
+test('labor pays every hand on the crew for every crew hour', () => {
+  const D = { hoursTrip: 1.5, siteHours: 0.75, permitFee: 125, hourlyWage: 38, burdenRate: 32, travelAndEquipment: 425, overheadRate: 16, targetMargin: 28 };
+  const job = { ...D, ...suggestedMethodKit('overlay'), ...JOB_PRESETS[0] };
+  const four = calculateBid({ ...job, crewSize: 4 });
+  assert.ok(Math.abs(four.totalHours - 5.59) < 1e-9);
+  assert.ok(Math.abs(four.laborCost - 1121.5776) < 1e-6, `labor ${four.laborCost}`);
+  assert.ok(Math.abs(four.manHours - 22.36) < 1e-9);
+  assert.equal(four.crewSize, 4);
+  // The method-specific extra-work share pays the crew too.
+  const fd = { ...D, ...suggestedMethodKit('full-depth'), ...JOB_PRESETS[2] };
+  const one = calculateBid({ ...fd, crewSize: 1 });
+  const three = calculateBid({ ...fd, crewSize: 3 });
+  const extraHours = one.hoursDemo + one.hoursBase + one.hoursSawcut + one.hoursApron;
+  assert.ok(Math.abs((three.extraCost - one.extraCost) - extraHours * 2 * one.loadedWage) < 1e-6);
+});
+
+test('an absent crew size is one hand, so older links and callers price as before', () => {
+  const D = { hoursTrip: 1.5, siteHours: 0.75, permitFee: 125, hourlyWage: 152, burdenRate: 32, travelAndEquipment: 425, overheadRate: 16, targetMargin: 28 };
+  const job = { ...D, ...suggestedMethodKit('overlay'), ...JOB_PRESETS[0] };
+  assert.equal(calculateBid(job).price, calculateBid({ ...job, crewSize: 1 }).price);
+  // A combined $152 crew wage at one hand equals four $38 hands.
+  assert.ok(Math.abs(calculateBid(job).price - calculateBid({ ...job, hourlyWage: 38, crewSize: 4 }).price) < 1e-6);
+});
+
+test('a crew of zero or a blank crew size is rejected', () => {
+  const job = { ...suggestedMethodKit('overlay'), ...JOB_PRESETS[0], hourlyWage: 38 };
+  assert.throws(() => calculateBid({ ...job, crewSize: 0 }), /Crew size must be greater than zero/);
+  assert.throws(() => calculateBid({ ...job, crewSize: '' }), /Crew size is blank/);
+  assert.throws(() => calculateBid({ ...job, crewSize: -2 }), /Crew size must be at least 0/);
+});

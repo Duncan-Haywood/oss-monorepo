@@ -49,7 +49,10 @@ prices *placing hot-mix asphalt* — overlay, mill-and-overlay, or full-depth.
    base with gravel, and paves a thicker lift.
 3. **Apron, failed base, sawcut.** Each is its own hours and tickets. A
    4-inch street apron is not a blended adder.
-4. **Loaded labor.** Hourly wage × (1 + payroll burden %).
+4. **Loaded labor.** Crew-clock hours × hands on the crew × hourly wage ×
+   (1 + payroll burden %). The page starts at four hands; a bid link made
+   before the crew-size field opens at one hand, since it carried the whole
+   crew's wage.
 5. **Price.** Cost ÷ (1 − target margin %), because margin is quoted as a
    share of price, not a markup on cost.
 
@@ -90,12 +93,11 @@ Events counted: `bid_calculated`, `preset_applied`, `method_changed`,
   recommendation.
 - Night work, traffic control, and utility conflicts are not modelled as
   their own rows yet — fold them into site hours or travel.
-- Labor is crew hours × one hourly wage; there is no crew-size input.
-  Enter the wage for the whole crew (a five-person crew at $38 is $190 an
-  hour), or labor is priced as if one person paved the job. The default $38
-  is one hand's wage, so the default examples under-price labor. Found by
-  the [2026-11-12 quality audit](../../portfolio/quality/audits/2026-11-12-asphalt-driveway-pave-bid-calculator.json);
-  a crew-size field is the planned fix.
+- Every hand is paid for every crew hour. A raker who leaves after the lift
+  is not modelled separately; average the crew size or fold the difference
+  into the wage. (Before 2026-12-04 there was no crew-size field and the
+  default examples priced one person; found by the
+  [2026-11-12 quality audit](../../portfolio/quality/audits/2026-11-12-asphalt-driveway-pave-bid-calculator.json).)
 
 ## Disclaimer
 

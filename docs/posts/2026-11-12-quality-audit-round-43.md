@@ -75,3 +75,29 @@ None of these raised a score this round; a later round re-audits.
 - **tangent-log.** The paper's saturation sentence is corrected, a prior-work section is added, and the 63× claim is scoped. The README's crossover sentence is corrected (Brier wins between the crossover and one minus it, not above it).
 
 The same pattern holds as in round 42: four correct engines, and in three of them a sentence written about the engine that the engine does not back. A page figure computed by a hand-copied set of defaults, a FAQ describing a step the code skips, a paper's summary of its own number. Tests check the code; nothing checks the words against the code.
+
+## 2026-12-04: the asphalt crew-size fix
+
+Round 43's high defect in the asphalt calculator was still open three weeks later. The fix in round 43 relabelled the wage field "every hand on the crew added together" but left the default at $38, and the hint underneath still called $38 one hand. So the examples on the page, and every price in the how-much guide, priced a driveway as if one person paved it.
+
+The calculator now has a crew-size field ("hands on the crew", default 4) and a per-hand wage. Labor is crew-clock hours × hands × loaded wage. The hours presets are unchanged, because they were already crew-clock hours (2.24 h to pave 800 sq ft is a crew's time, not one person's). Hand arithmetic for the 800 sq ft overlay preset: 1.5 trip + 0.75 site + 2.24 pave + 0.40 tack + 0.70 sawcut = 5.59 h. A $38 hand at 32% burden costs $50.16, so four hands cost 5.59 × 4 × 50.16 = $1,121.58. A test now pins that figure.
+
+What moved at the page defaults:
+
+| job | price before | price now | labor share of cost before → now |
+|---|---|---|---|
+| 800 sq ft overlay, 2 in | $3,076 | $4,431 | 13% → 35% |
+| 1,200 sq ft mill-and-overlay with apron | $5,073 | $7,791 | 15% → 40% |
+| 1,000 sq ft full-depth, failed base | $6,530 | $10,939 | 19% → 46% |
+| 2,000 sq ft mill-and-overlay with fabric | $10,801 | $15,135 | 12% → 33% |
+
+The fabric page's point is unchanged: fabric still adds $1,905.14 to the price for $1,182.50 of material, because the crew's hours do not depend on fabric. Its table of totals changed. The flat-rate page's walk-away figure went from about $4,700 to about $7,900 against the same $3,780 flat quote.
+
+Two process fixes came with it:
+
+- The three page tests used to carry their own typed copy of the page defaults, and that copy is how round 43's fabric defect happened. They now read every wage, burden, margin, trip and crew default from `index.html`'s own inputs.
+- The how-much guide quoted fourteen prices and no test checked any of them. A new test recomputes each one from the calculator at the page defaults.
+
+A bid link saved before this change carried the whole crew's wage in one number, so it opens at one hand and prices as it did. A test pins that, and a browser check confirmed it. Two seeded mutants were run: labor at one hand, and old links opened at four hands. Both fail a test now.
+
+Still open on this subject: the JobNimbus founders and headquarters are stated without a source in the repository (low), and full-depth prices base work only on the failed-base patch (low, scope). Round 43's other four defects were closed by PR #14975, and the audit file now records that.

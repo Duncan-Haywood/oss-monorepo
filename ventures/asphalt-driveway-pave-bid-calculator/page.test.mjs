@@ -239,3 +239,43 @@ test('index links one hop to the gravel-driveway-bid-calculator sibling', () => 
   );
   assert.match(html, /gravel driveway bid calculator/i);
 });
+
+// Quality audit 2026-11-12 (high): the page had no crew size, so labor was one
+// hand's wage. The field must exist, default to a real crew, be carried by bid
+// links, and an older link without it must open at one hand (it carried the
+// whole crew's wage in hourlyWage).
+test('the page asks for crew size and keeps older bid links pricing as they did', () => {
+  const crew = html.match(/<input id="crewSize"[^>]*\svalue="([^"]+)"/);
+  assert.ok(crew, 'index.html has no crewSize input');
+  assert.ok(Number(crew[1]) >= 3, 'a driveway paving crew default should be at least three hands');
+  assert.match(html, /Hourly wage per hand/);
+  assert.match(html, /'crewSize','hourlyWage'/, 'crewSize is not in FIELD_IDS, so readInput and bid links skip it');
+  assert.match(html, /restored\.values\.crewSize === undefined\) restored\.values\.crewSize = '1'/);
+});
+
+// Every price the how-much guide quotes is what the tool shows at its own
+// defaults (crew size included), recomputed here so the guide cannot drift.
+test('the how-much guide quotes the calculator at the page defaults', async () => {
+  const { calculateBid, compareMethods, suggestedMethodKit, JOB_PRESETS } = await import('./calc.mjs');
+  const defaults = Object.fromEntries(['crewSize', 'hourlyWage', 'burdenRate', 'overheadRate', 'targetMargin',
+    'travelAndEquipment', 'permitFee', 'hoursTrip', 'siteHours'].map((id) => {
+    const match = html.match(new RegExp(`<input id="${id}"[^>]*\\svalue="([^"]+)"`));
+    assert.ok(match, `index.html has no default for ${id}`);
+    return [id, Number(match[1])];
+  }));
+  const whole = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+  const cents = (n) => `$${n.toFixed(2)}`;
+  const bidFor = (job) => calculateBid({ ...defaults, ...job, ...suggestedMethodKit(job.method) });
+  const [overlay, mill, fullDepth, fabric] = JOB_PRESETS.map(bidFor);
+  const expected = [
+    whole(overlay.price), cents(overlay.pricePerSqFt), `walk-away ${whole(overlay.totalCost)}`,
+    whole(fullDepth.price), cents(fullDepth.pricePerSqFt),
+    whole(mill.price), cents(mill.pricePerSqFt),
+    whole(fabric.price), cents(fabric.pricePerSqFt),
+  ];
+  const onFull = Object.fromEntries(compareMethods({ ...defaults, ...JOB_PRESETS[2] }).map((r) => [r.method, r.price]));
+  const onOverlay = Object.fromEntries(compareMethods({ ...defaults, ...JOB_PRESETS[0] }).map((r) => [r.method, r.price]));
+  expected.push(whole(onFull.overlay), whole(onFull['full-depth'] - onFull.overlay), whole(onFull['mill-overlay']));
+  expected.push(whole(onOverlay['mill-overlay']), whole(onOverlay['full-depth']));
+  for (const figure of expected) assert.ok(seo.includes(figure), `how-much page is missing ${figure}`);
+});
