@@ -248,7 +248,8 @@ describe("cash report", () => {
     const a = await jobWithApps(orgId, as, "Clinic TI", 10_000_000);
     const detail = await call<ProjectDetailDto>(a.base, { as });
     const lineId = detail.sovLines[0]?.id ?? "";
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    // UTC's tomorrow is allowed (the user's own today east of UTC); the day after is the future.
+    const tomorrow = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
     const co = (number: string, amountCents: number, submittedOn?: string | null) => ({
       number,
       description: `Change ${number}`,
