@@ -20,7 +20,7 @@ import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
 import { inspectGermanEInvoiceProfile } from "./de-profile.mjs";
 import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption } from "./tax.mjs";
-import { inspectUnitCodes } from "./units.mjs";
+import { inspectBaseQuantity, inspectUnitCodes } from "./units.mjs";
 import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
 import { inspectAttachments } from "./attachments.mjs";
 import { inspectLineExtension } from "./lineext.mjs";
@@ -212,6 +212,9 @@ export function checkInvoice(invoice) {
   }
   for (const finding of inspectUnitCodes(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectBaseQuantity(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectTaxExemption(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
