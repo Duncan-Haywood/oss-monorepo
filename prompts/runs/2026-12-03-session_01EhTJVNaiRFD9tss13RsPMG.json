@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVNaiRFD9tss13RsPMG",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T09:56:05Z",
+  "ended": "2026-12-03T10:08:15Z",
+  "wall_minutes": 12.3,
+  "tokens_in": 8865305,
+  "tokens_out": 76351,
+  "cost_usd": 5.0104,
+  "tool_calls": 101,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21458",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused: 405 Required status check risk-review is expected. Every pull_request_target run (risk review, security gate) has ended startup_failure with 0 jobs since 2026-12-02T23:15Z, repo-wide; main has not moved since 2026-12-02T03:26Z. The owner was notified; see docs/reports/2026-12-03-pull-request-target-startup-failure.md."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "Step 4 says fix small defects with a test; the spatial island fix first broke reference.test.mjs, which pins esda parity for Gi* at islands. The useful fix was the label, not the number; auditors could note when a defect conflicts with a pinned reference."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait reported 'green: 29 check runs' while the required risk-review never existed on the head (its pull_request_target run hit startup_failure with 0 jobs); a missing required check should be reported as red."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-03-quality-audit-round-132.md",
+    "docs/reports/2026-12-03-pull-request-target-startup-failure.md"
+  ],
+  "goal": null,
+  "notes": "Mode sample; seed 2026-12-03-e-4d3f; round 132. Subjects: ventures/film-tax-credit-net-value-calculator (not at bar: correctness 2, verification 2; high defect: PV double-counted bridge financing, fixed) and ventures/spatial-autocorrelation (meets bar). Share meeting the bar: 1 of 2. Fix PR: #21458 (film PV + tests, FAQ grid claim; spatial island hot-spot label, FDR seed claim reproduced over seeds 1-50, README runtime). Spot-checks rerun by orchestrator: film netPv 521,459.25 after fix; spatial I=0.4287690 and FDR seed counts.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5a81897e-809c-50f6-9d48-9ce55a5ba9d9",
+    "transcripts": 3,
+    "first": "2026-12-03T09:56:05Z",
+    "last": "2026-12-03T10:08:23Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 98,
+        "input": 200,
+        "output": 76351,
+        "thinking": 18922,
+        "cache_read": 8559911,
+        "cache_write_5m": 223652,
+        "cache_write_1h": 81542,
+        "api_equivalent_usd": 5.0104,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 98,
+      "input": 200,
+      "output": 76351,
+      "thinking": 18922,
+      "cache_read": 8559911,
+      "cache_write_5m": 223652,
+      "cache_write_1h": 81542,
+      "api_equivalent_usd": 5.0104,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 101,
+    "tools": {
+      "Bash": 92,
+      "Read": 3,
+      "Agent": 2,
+      "Write": 2,
+      "SubagentHandback": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.3,
+      "active_minutes": 5.95,
+      "model_minutes": 2.92,
+      "tool_minutes": 3.02,
+      "waiting_on_human_minutes": 6.36,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 10.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two expert audits with independent recomputation (~2.5 h each) plus fixes and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 119.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

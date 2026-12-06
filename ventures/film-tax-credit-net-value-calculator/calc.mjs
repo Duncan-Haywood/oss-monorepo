@@ -62,7 +62,9 @@ export function credit(o) {
   const advance = granted * Math.min(nz(o.bridgeAdvancePct), 100) / 100;
   const bridgeCost = advance * nz(o.bridgeRatePct) / 100 * years;
   const received = cash - fees - bridgeCost;
-  const netPv = received / Math.pow(1 + nz(o.costOfCapitalPct) / 100, years);
+  // The bridge advance is cash in hand at wrap, so only what is left after repaying it waits for the
+  // credit; discounting the whole net would charge the wait twice on the advanced part (audit 2026-12-03).
+  const netPv = advance + (received - advance) / Math.pow(1 + nz(o.costOfCapitalPct) / 100, years);
   const headline = qualified * nz(o.baseRatePct) / 100;
   return { budget, qualified, belowMin, gross, granted, capped, cash, discountLost, fees, bridgeCost, received, netPv, years, headline,
     grantedPctBudget: budget ? granted / budget : NaN,
