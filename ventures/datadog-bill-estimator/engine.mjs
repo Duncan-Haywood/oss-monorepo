@@ -8,7 +8,7 @@
 // the contract, committed-use discounts, how it measures hosts (hourly
 // percentiles), and billing rules this file does not reproduce.
 
-export const PRICES_AS_OF = "approximate public list prices, early 2025, annual billing; verify at https://www.datadoghq.com/pricing/";
+export const PRICES_AS_OF = "public list prices (annual and month-to-month columns) checked against datadoghq.com/pricing/list on 2026-12-05; verify at https://www.datadoghq.com/pricing/";
 export const PRICING_URL = "https://www.datadoghq.com/pricing/";
 
 // Editable. Host-based products have an annual-billing price and a
@@ -17,20 +17,24 @@ export const DEFAULT_PRICES = {
   infraProHost: { label: "Infrastructure Pro (per host)", annual: 15, monthly: 18 },
   infraEnterpriseHost: { label: "Infrastructure Enterprise (per host)", annual: 23, monthly: 27 },
   apmHost: { label: "APM (per host)", annual: 31, monthly: 36 },
-  container: { label: "Containers (per container beyond the free ones)", annual: 1, monthly: 1.2 },
+  container: { label: "Containers (per container beyond the free ones)", annual: 1, monthly: 1 },
   customMetric: { label: "Custom metrics (per metric beyond the included ones)", annual: 0.05, monthly: 0.05 },
   logIngestGb: { label: "Log ingestion (per GB)", annual: 0.1, monthly: 0.1 },
   logIndexPerMillion: {
     label: "Log indexing (per million events, by retention days)",
-    byRetention: { 3: 1.06, 7: 1.27, 15: 1.7, 30: 2.5 },
+    byRetention: { 3: 1.06, 7: 1.27, 15: 1.7, 30: 2.5 }, // billed annually
+    byRetentionMonthly: { 3: 1.27, 7: 1.52, 15: 2.04, 30: 3 }, // month-to-month
   },
-  syntheticsApiPer10k: { label: "Synthetics API tests (per 10,000 runs)", annual: 5, monthly: 7.2 },
-  syntheticsBrowserPer1k: { label: "Synthetics browser tests (per 1,000 runs)", annual: 12, monthly: 18 },
+  syntheticsApiPer10k: { label: "Synthetics API tests (per 10,000 runs)", annual: 5, monthly: 6 },
+  syntheticsBrowserPer1k: { label: "Synthetics browser tests (per 1,000 runs)", annual: 12, monthly: 15 },
 };
 
-// Allowances that come with the host plans (also editable).
+// Allowances that come with the host plans (also editable). Containers:
+// docs.datadoghq.com/account_management/billing/containers/ ("5/host for Pro",
+// "10/host for Enterprise"), pooled across the account.
 export const DEFAULT_ALLOWANCES = {
-  containersPerHost: 10,
+  containersPerProHost: 5,
+  containersPerEnterpriseHost: 10,
   customMetricsPerProHost: 100,
   customMetricsPerEnterpriseHost: 200,
 };
@@ -105,15 +109,21 @@ export function parseUsageCsv(text) {
 /** Fills defaults so every key is present. */
 export function normalizeUsage(partial = {}) {
   const u = {};
-  for (const f of USAGE_FIELDS) u[f.key] = partial[f.key] !== undefined ? partial[f.key] : f.def;
+  for (const f of USAGE_FIELDS) {
+    const v = partial[f.key] !== undefined ? partial[f.key] : f.def;
+    if (f.key === "billing") { u[f.key] = v; continue; }
+    const n = Number(v);
+    u[f.key] = Number.isFinite(n) && n > 0 ? n : 0; // strings become numbers; negatives and junk become 0
+  }
   if (!RETENTION_DAYS.includes(u.logs_retention_days)) u.logs_retention_days = 15;
   if (u.billing !== "monthly") u.billing = "annual";
   return u;
 }
 
 function hostPrice(p, billing) { return billing === "monthly" ? p.monthly : p.annual; }
-function indexPrice(prices, days) {
-  const t = prices.logIndexPerMillion.byRetention;
+function indexPrice(prices, days, billing) {
+  const p = prices.logIndexPerMillion;
+  const t = billing === "monthly" && p.byRetentionMonthly ? p.byRetentionMonthly : p.byRetention;
   return t[days] ?? t[15];
 }
 
@@ -129,7 +139,7 @@ export function estimateBill(usageIn, prices = DEFAULT_PRICES, allowances = DEFA
   add("infra_enterprise", prices.infraEnterpriseHost.label, u.infra_enterprise_hosts, "hosts", u.infra_enterprise_hosts, hostPrice(prices.infraEnterpriseHost, b), u.infra_enterprise_hosts * hostPrice(prices.infraEnterpriseHost, b));
 
   const hosts = u.infra_pro_hosts + u.infra_enterprise_hosts;
-  const freeContainers = hosts * allowances.containersPerHost;
+  const freeContainers = u.infra_pro_hosts * allowances.containersPerProHost + u.infra_enterprise_hosts * allowances.containersPerEnterpriseHost;
   const billableContainers = Math.max(0, u.containers - freeContainers);
   add("containers", prices.container.label, u.containers, "containers", billableContainers, hostPrice(prices.container, b), billableContainers * hostPrice(prices.container, b), `${freeContainers} included with ${hosts} host(s)`);
 
@@ -138,7 +148,7 @@ export function estimateBill(usageIn, prices = DEFAULT_PRICES, allowances = DEFA
   add("custom_metrics", prices.customMetric.label, u.custom_metrics, "metrics", billableMetrics, hostPrice(prices.customMetric, b), billableMetrics * hostPrice(prices.customMetric, b), `${freeMetrics} included with your hosts`);
 
   add("log_ingest", prices.logIngestGb.label, u.logs_ingested_gb, "GB", u.logs_ingested_gb, prices.logIngestGb.annual, u.logs_ingested_gb * prices.logIngestGb.annual);
-  const ip = indexPrice(prices, u.logs_retention_days);
+  const ip = indexPrice(prices, u.logs_retention_days, b);
   add("log_index", `Log indexing, ${u.logs_retention_days}-day retention`, u.logs_indexed_million, "million events", u.logs_indexed_million, ip, u.logs_indexed_million * ip);
   add("apm", prices.apmHost.label, u.apm_hosts, "hosts", u.apm_hosts, hostPrice(prices.apmHost, b), u.apm_hosts * hostPrice(prices.apmHost, b));
   add("synthetics_api", prices.syntheticsApiPer10k.label, u.synthetics_api_runs, "runs", u.synthetics_api_runs, hostPrice(prices.syntheticsApiPer10k, b) / 10000, (u.synthetics_api_runs / 10000) * hostPrice(prices.syntheticsApiPer10k, b));

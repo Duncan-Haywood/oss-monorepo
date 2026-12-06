@@ -256,6 +256,7 @@ function SettingsCard({
     terms: settings.quoteTerms ?? "",
     signature: settings.emailSignature ?? "",
     followUp: settings.followUpTemplate ?? "",
+    followUpLater: settings.followUpLaterTemplate ?? "",
     timeZone: settings.timeZone ?? "",
     currency: settings.currency ?? "",
     priceAge:
@@ -265,6 +266,7 @@ function SettingsCard({
   });
   const [prefill, setPrefill] = useState(settings.prefillRepeatParts);
   const followUpError = followUpTemplateError(f.followUp);
+  const followUpLaterError = followUpTemplateError(f.followUpLater);
   const [zones] = useState(knownTimeZones);
   const [browserZone] = useState(() => {
     try {
@@ -300,6 +302,7 @@ function SettingsCard({
         quoteTerms: f.terms.trim() || null,
         emailSignature: f.signature.trim() || null,
         followUpTemplate: f.followUp.trim() || null,
+        followUpLaterTemplate: f.followUpLater.trim() || null,
         prefillRepeatParts: prefill,
         timeZone: f.timeZone.trim() || null,
         currency: f.currency || null,
@@ -418,7 +421,7 @@ function SettingsCard({
         </Field>
         <Field
           label="Follow-up email template"
-          hint={`Every follow-up email starts from this instead of the built-in draft; the estimator still edits it before sending. Blank keeps the draft. Placeholders: ${FOLLOW_UP_PLACEHOLDERS.map((p) => `{${p}} ${FOLLOW_UP_PLACEHOLDER_HELP[p]}`).join("; ")}.`}
+          hint={`The first follow-up email on a quote starts from this instead of the built-in draft (later ones too, unless the next box is filled); the estimator still edits it before sending. Blank keeps the draft. Placeholders: ${FOLLOW_UP_PLACEHOLDERS.map((p) => `{${p}} ${FOLLOW_UP_PLACEHOLDER_HELP[p]}`).join("; ")}.`}
         >
           <Textarea
             rows={5}
@@ -430,6 +433,21 @@ function SettingsCard({
             onChange={set("followUp")}
           />
           {followUpError && <p className="text-sm text-red-700">{followUpError}</p>}
+        </Field>
+        <Field
+          label="Later follow-up email template"
+          hint="The second and later follow-up emails on a quote start from this, so the second chase does not repeat the first word for word. Blank uses the template above, or the built-in “checking in again” draft. Same placeholders."
+        >
+          <Textarea
+            rows={4}
+            maxLength={MAX_FOLLOW_UP_TEMPLATE}
+            placeholder={
+              "Hello {contact},\n\nFollowing up again on quote {quote} from {sent}. If the job went elsewhere, a one-line reply helps us quote better next time.\n\nThanks,\n{sender}"
+            }
+            value={f.followUpLater}
+            onChange={set("followUpLater")}
+          />
+          {followUpLaterError && <p className="text-sm text-red-700">{followUpLaterError}</p>}
         </Field>
         <Field
           label="Time zone"

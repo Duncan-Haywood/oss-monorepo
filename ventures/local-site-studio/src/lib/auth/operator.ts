@@ -3,8 +3,10 @@
  * Used by proxy.ts (route gate) and dashboard server actions (defense in depth).
  *
  * When OPERATOR_DASHBOARD_PASSWORD is unset, auth is inactive (open dashboard)
- * so local demos work. Production must set the password before real lead data
- * or outbound sends — see /docs/launch-checklist.
+ * outside production so local demos work. Under NODE_ENV=production an unset
+ * password fails closed: the proxy answers 503 and server actions refuse
+ * (quality audit 2026-12-01-local-site-studio.json, defect 3) — see
+ * /docs/launch-checklist.
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -35,6 +37,18 @@ export const MAX_OPERATOR_PASSWORD_LENGTH = 256;
  * work per navigation. Mirror unsubscribe-token MAX=128 headroom.
  */
 export const MAX_OPERATOR_SESSION_TOKEN_LENGTH = 128;
+
+/**
+ * Open demo mode (no password, dashboard open) is allowed only outside
+ * production. A production build with no OPERATOR_DASHBOARD_PASSWORD must not
+ * expose lead data, outbound email or Stripe actions.
+ */
+export function isOpenDemoAllowed(): boolean {
+  return process.env.NODE_ENV !== "production";
+}
+
+export const OPERATOR_AUTH_UNCONFIGURED_ERROR =
+  "Operator auth is not configured: set OPERATOR_DASHBOARD_PASSWORD (production fails closed)";
 
 export function isOperatorAuthConfigured(): boolean {
   return getPassword() !== null;
@@ -150,13 +164,13 @@ export function sessionMaxAgeSeconds(): number {
 
 /**
  * True when the dashboard may be used:
- * - auth not configured (open demo mode), or
+ * - auth not configured and not production (open demo mode), or
  * - valid signed session cookie present.
  */
 export async function isOperatorAuthenticated(): Promise<boolean> {
   const password = getPassword();
   if (!password) {
-    return true;
+    return isOpenDemoAllowed();
   }
 
   const jar = await cookies();
@@ -172,7 +186,9 @@ export async function requireOperatorAuth(): Promise<
 > {
   const password = getPassword();
   if (!password) {
-    return { ok: true };
+    return isOpenDemoAllowed()
+      ? { ok: true }
+      : { ok: false, error: OPERATOR_AUTH_UNCONFIGURED_ERROR };
   }
 
   const jar = await cookies();
