@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "npx tsc was blocked by a hook (no local tsc before pnpm install in jobshop-quote); used pnpm exec tsc after installing"
+    "npx tsc was blocked by a hook (no local tsc before pnpm install in jobshop-quote); used pnpm exec tsc after installing",
+    "GitHub REST rate limit exhausted once while waiting on checks; waited for the reset"
   ],
   "integrity_issues": [],
   "doc_friction": [],
@@ -50,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Target chosen as bet #1's recently changed QuickBooks cost sync. Hunted the worker vendor lookup (job-cost-qbo.ts) for D1 bound-parameter overflow: already chunked by IN_CHUNK. No real defects.",
+  "notes": "Target chosen as bet #1's recently changed QuickBooks cost sync. Hunted the worker vendor lookup (job-cost-qbo.ts) for D1 bound-parameter overflow: already chunked by IN_CHUNK. No real defects. Payapps CI was red on this PR from two clock-dependent worker tests unrelated to the change (reproduced locally on 2026-12-06); both fixed here.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -259,7 +260,20 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "'lists last week's weekdays without a daily report' read the digest preview through the API on the wall clock, so its hard-coded November report dates fell out of 'last week' once the calendar moved on; payapps CI went red for every PR from 2026-12-05. Now reads previewDigest on the send date (at('2026-11-23')).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21706"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "'records the affidavit as filed' expected 'Send a copy ... in 7 days', but filed on a Saturday or Sunday the seventh day is a weekend and the app (correctly) gives the business day before, in 5 or 6 days: the test failed every weekend. Now expects the clock's own copySendBy.daysLeft.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21706"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",
