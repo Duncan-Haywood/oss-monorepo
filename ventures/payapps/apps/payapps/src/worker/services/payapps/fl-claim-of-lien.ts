@@ -13,17 +13,18 @@ import {
   type FlNoticeRecipient,
   flClaimOfLien,
   flLienRecordBy,
+  flLienServeBy,
   flNoticeService,
   renderNotice,
 } from "@lien-waivers";
-import type { FlClaimOfLienPdfBody } from "@shared/api/schemas";
+import type { FlClaimOfLienPdfBody, FlLienRecordedBody } from "@shared/api/schemas";
 import type { FlClaimOfLienDto } from "@shared/api/types";
 import { cleanAddress } from "@shared/company-contact";
 import { formatCents } from "@shared/money";
 import { and, asc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { flNoticeSends, projects } from "../../db/schema";
-import { notFound } from "../../lib/errors";
+import { badRequest, notFound } from "../../lib/errors";
 import { assertLienWaivers, orgPlan } from "../billing";
 import { txAppBalances } from "./tx-notices";
 import { fieldErrors, orgContact } from "./waivers";
@@ -62,6 +63,21 @@ function firstServed(rows: readonly SendRow[], recipient: FlNoticeRecipient, fir
   return null;
 }
 
+/** The claim as recorded, with its 15-day serve-by day (§ 713.08(4)(c)); null when not entered. */
+export function recordedOf(p: {
+  flLienRecordedOn: string | null;
+  flLienRecording: string | null;
+  flLienServedOn: string | null;
+}): FlClaimOfLienDto["recorded"] {
+  if (!p.flLienRecordedOn || !/^\d{4}-\d{2}-\d{2}$/.test(p.flLienRecordedOn)) return null;
+  return {
+    recordedOn: p.flLienRecordedOn,
+    recording: p.flLienRecording ?? null,
+    servedOn: p.flLienServedOn ?? null,
+    serveBy: flLienServeBy(p.flLienRecordedOn),
+  };
+}
+
 export async function flClaimOfLienDraft(
   ctx: AppContext,
   orgId: string,
@@ -76,6 +92,9 @@ export async function flClaimOfLienDraft(
         propertyCounty: projects.propertyCounty,
         flFirstFurnishedOn: projects.flFirstFurnishedOn,
         lastFurnishedOn: projects.lastFurnishedOn,
+        flLienRecordedOn: projects.flLienRecordedOn,
+        flLienRecording: projects.flLienRecording,
+        flLienServedOn: projects.flLienServedOn,
       })
       .from(projects)
       .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
@@ -149,6 +168,7 @@ export async function flClaimOfLienDraft(
         ? flLienRecordBy(p.lastFurnishedOn)
         : null,
     ownerNoticeServed: owner !== null,
+    recorded: recordedOf(p),
   };
 }
 
@@ -169,4 +189,52 @@ export async function renderFlClaimOfLien(
   const r = renderNotice(flClaimOfLien(), input.fields);
   if (!r.ok) throw fieldErrors(r.errors);
   return { document: r.document, sample: p.isSample };
+}
+
+/**
+ * Save or clear the claim as the clerk recorded it and the day it was served on the owner (editors,
+ * Crew and up). A served day needs a recorded day; serving before recording is allowed (§ 713.08(4)(c)
+ * says "before recording or within 15 days after").
+ */
+export async function setFlLienRecorded(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  input: FlLienRecordedBody,
+) {
+  await assertLienWaivers(ctx, orgId);
+  const p = await ctx.db
+    .select({
+      isSample: projects.isSample,
+      flLienRecordedOn: projects.flLienRecordedOn,
+      flLienRecording: projects.flLienRecording,
+      flLienServedOn: projects.flLienServedOn,
+    })
+    .from(projects)
+    .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
+    .get();
+  if (!p) throw notFound("Project");
+  const recordedOn = input.recordedOn;
+  const recording = recordedOn ? input.recording?.trim() || null : null;
+  const servedOn = recordedOn ? (input.servedOn ?? null) : null;
+  if (!recordedOn && input.servedOn) {
+    throw badRequest("Enter the day the claim was recorded before the day it was served");
+  }
+  await ctx.db
+    .update(projects)
+    .set({ flLienRecordedOn: recordedOn, flLienRecording: recording, flLienServedOn: servedOn })
+    .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)));
+  const next = {
+    flLienRecordedOn: recordedOn,
+    flLienRecording: recording,
+    flLienServedOn: servedOn,
+  };
+  return {
+    recorded: recordedOf(next),
+    changed:
+      (p.flLienRecordedOn ?? null) !== recordedOn ||
+      (p.flLienRecording ?? null) !== recording ||
+      (p.flLienServedOn ?? null) !== servedOn,
+    isSample: p.isSample,
+  };
 }
