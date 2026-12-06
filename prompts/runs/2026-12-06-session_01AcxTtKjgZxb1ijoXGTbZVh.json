@@ -1,0 +1,833 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtKjgZxb1ijoXGTbZVh",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T01:15:07Z",
+  "ended": "2026-12-06T01:15:57Z",
+  "wall_minutes": 6.35,
+  "tokens_in": 3341534,
+  "tokens_out": 12861,
+  "cost_usd": 1.4451,
+  "tool_calls": 45,
+  "task": "redteam campaign on payapps (top bet) src/shared",
+  "projects": [
+    "ventures/payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21725",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Listed three plain vitest test files under ventures/payapps as \"Sensitive files (review these hardest)\" with no reason given; a test-only diff got the same flag as a gate change."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post or agent doc: the PR adds tests only, with no real defect and no user-visible change, so a post would be thin (owner, 2026-11-24: no short post per PR). The PR body carries the numbers.",
+      "did": "Record and PR body only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 101 alerts, all claimed (exit 3). Ideas inbox and requests empty. redteam.py open: 0 open, 1 blocked. Five campaigns, 40 mutants, 4 escaped, all gaps, all caught after the new tests. Guard (4b): vendor-spellings test now pins MAX_VENDOR_NAME to estimate MAX_VENDOR_LENGTH, so the merge cap and the field cap cannot drift apart. pnpm install --frozen-lockfile in ventures/payapps was needed for app files to join targets (10 s).",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/form-1099.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/form-1099.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 549569739,
+        "commit": "5c5840a73",
+        "sites": 61,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/form-1099.ts",
+            "line": 36,
+            "col": 45,
+            "operator": "plus-to-minus",
+            "before": "if (dow === 6) d.setUTCDate(d.getUTCDate() + 2);",
+            "after": "if (dow === 6) d.setUTCDate(d.getUTCDate() - 2);",
+            "line_text": "  if (dow === 6) d.setUTCDate(d.getUTCDate() + 2);",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/form-1099.ts",
+            "line": 37,
+            "col": 50,
+            "operator": "plus-to-minus",
+            "before": "else if (dow === 0) d.setUTCDate(d.getUTCDate() + 1);",
+            "after": "else if (dow === 0) d.setUTCDate(d.getUTCDate() - 1);",
+            "line_text": "  else if (dow === 0) d.setUTCDate(d.getUTCDate() + 1);",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/form-1099.ts",
+            "line": 43,
+            "col": 36,
+            "operator": "const-plus-one",
+            "before": "const now = Number(today.slice(0, 4));",
+            "after": "const now = Number(today.slice(0, 5));",
+            "line_text": "  const now = Number(today.slice(0, 4));",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/form-1099.ts",
+            "line": 60,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "return month <= 2 ? year - 1 : year;",
+            "after": "return month <= 3 ? year - 1 : year;",
+            "line_text": "  return month <= 2 ? year - 1 : year;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/form-1099.ts",
+            "line": 60,
+            "col": 27,
+            "operator": "minus-to-plus",
+            "before": "return month <= 2 ? year - 1 : year;",
+            "after": "return month <= 2 ? year + 1 : year;",
+            "line_text": "  return month <= 2 ? year - 1 : year;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/form-1099.ts",
+            "line": 107,
+            "col": 28,
+            "operator": "const-plus-one",
+            "before": "unnamedSubcontractCents = 0,",
+            "after": "unnamedSubcontractCents = 1,",
+            "line_text": "  unnamedSubcontractCents = 0,",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "unnamedSubcontractCents drives the \"costs with no vendor\" warning on the 1099 page; no test read it. Added a form1099Sheet case for default 0, positive pass-through and negative clamp."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/form-1099.ts",
+            "line": 126,
+            "col": 55,
+            "operator": "const-plus-one",
+            "before": "const spellings = [...bySpelling].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], \"en\"));",
+            "after": "const spellings = [...bySpelling].sort((a, b) => b[2] - a[1] || a[0].localeCompare(b[0], \"en\"));",
+            "line_text": "    const spellings = [...bySpelling].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], \"en\"));",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/form-1099.ts",
+            "line": 148,
+            "col": 29,
+            "operator": "max-to-min",
+            "before": "unnamedSubcontractCents: Math.max(0, unnamedSubcontractCents),",
+            "after": "unnamedSubcontractCents: Math.min(0, unnamedSubcontractCents),",
+            "line_text": "    unnamedSubcontractCents: Math.max(0, unnamedSubcontractCents),",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "unnamedSubcontractCents drives the \"costs with no vendor\" warning on the 1099 page; no test read it. Added a form1099Sheet case for default 0, positive pass-through and negative clamp."
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/ma-notice-of-contract.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 915554374,
+        "commit": "5c5840a73",
+        "sites": 8,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 27,
+            "col": 12,
+            "operator": "neq-flip",
+            "before": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "after": "if (state === \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "line_text": "  if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 27,
+            "col": 21,
+            "operator": "or-to-and",
+            "before": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "after": "if (state !== \"MA\" && kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "line_text": "  if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 27,
+            "col": 29,
+            "operator": "neq-flip",
+            "before": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "after": "if (state !== \"MA\" || kind === \"conditional-progress\" || noticeOfContract === null) return null;",
+            "line_text": "  if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 27,
+            "col": 56,
+            "operator": "or-to-and",
+            "before": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "after": "if (state !== \"MA\" || kind !== \"conditional-progress\" && noticeOfContract === null) return null;",
+            "line_text": "  if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 27,
+            "col": 76,
+            "operator": "eq-flip",
+            "before": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "after": "if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract !== null) return null;",
+            "line_text": "  if (state !== \"MA\" || kind !== \"conditional-progress\" || noticeOfContract === null) return null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 51,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "return state === \"MA\" && kind === \"conditional-progress\";",
+            "after": "return state !== \"MA\" && kind === \"conditional-progress\";",
+            "line_text": "  return state === \"MA\" && kind === \"conditional-progress\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 51,
+            "col": 24,
+            "operator": "and-to-or",
+            "before": "return state === \"MA\" && kind === \"conditional-progress\";",
+            "after": "return state === \"MA\" || kind === \"conditional-progress\";",
+            "line_text": "  return state === \"MA\" && kind === \"conditional-progress\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/ma-notice-of-contract.ts",
+            "line": 51,
+            "col": 32,
+            "operator": "eq-flip",
+            "before": "return state === \"MA\" && kind === \"conditional-progress\";",
+            "after": "return state === \"MA\" && kind !== \"conditional-progress\";",
+            "line_text": "  return state === \"MA\" && kind === \"conditional-progress\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/timesheet-certified.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/timesheet-certified.test.ts test/unit/timesheet-fill.test.tsx  (in ventures/payapps/apps/payapps)",
+        "seed": 385861797,
+        "commit": "5c5840a73",
+        "sites": 50,
+        "baseline_seconds": 1.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheet-certified.ts",
+            "line": 32,
+            "col": 60,
+            "operator": "minus-to-plus",
+            "before": "Array.from({ length: 7 }, (_, i) => addDays(weekEnding, i - 6));",
+            "after": "Array.from({ length: 7 }, (_, i) => addDays(weekEnding, i + 6));",
+            "line_text": "  Array.from({ length: 7 }, (_, i) => addDays(weekEnding, i - 6));",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheet-certified.ts",
+            "line": 32,
+            "col": 62,
+            "operator": "const-plus-one",
+            "before": "Array.from({ length: 7 }, (_, i) => addDays(weekEnding, i - 6));",
+            "after": "Array.from({ length: 7 }, (_, i) => addDays(weekEnding, i - 7));",
+            "line_text": "  Array.from({ length: 7 }, (_, i) => addDays(weekEnding, i - 6));",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheet-certified.ts",
+            "line": 66,
+            "col": 24,
+            "operator": "neq-flip",
+            "before": "if (r.projectId !== projectId) {",
+            "after": "if (r.projectId === projectId) {",
+            "line_text": "        if (r.projectId !== projectId) {",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheet-certified.ts",
+            "line": 67,
+            "col": 76,
+            "operator": "const-plus-one",
+            "before": "elsewhere.set(worker.workerId, (elsewhere.get(worker.workerId) ?? 0) + h);",
+            "after": "elsewhere.set(worker.workerId, (elsewhere.get(worker.workerId) ?? 1) + h);",
+            "line_text": "          elsewhere.set(worker.workerId, (elsewhere.get(worker.workerId) ?? 0) + h);",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheet-certified.ts",
+            "line": 80,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "st: [0, 0, 0, 0, 0, 0, 0],",
+            "after": "st: [0, 1, 0, 0, 0, 0, 0],",
+            "line_text": "            st: [0, 0, 0, 0, 0, 0, 0],",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheet-certified.ts",
+            "line": 80,
+            "col": 29,
+            "operator": "const-plus-one",
+            "before": "st: [0, 0, 0, 0, 0, 0, 0],",
+            "after": "st: [0, 0, 0, 0, 1, 0, 0],",
+            "line_text": "            st: [0, 0, 0, 0, 0, 0, 0],",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheet-certified.ts",
+            "line": 80,
+            "col": 35,
+            "operator": "const-plus-one",
+            "before": "st: [0, 0, 0, 0, 0, 0, 0],",
+            "after": "st: [0, 0, 0, 0, 0, 0, 1],",
+            "line_text": "            st: [0, 0, 0, 0, 0, 0, 0],",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheet-certified.ts",
+            "line": 81,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "ot: [0, 0, 0, 0, 0, 0, 0],",
+            "after": "ot: [0, 0, 1, 0, 0, 0, 0],",
+            "line_text": "            ot: [0, 0, 0, 0, 0, 0, 0],",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/hours.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 524846616,
+        "commit": "5c5840a73",
+        "sites": 19,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 8,
+            "col": 40,
+            "operator": "div-to-times",
+            "before": "return Math.round((hundredths * rate) / 100);",
+            "after": "return Math.round((hundredths * rate) * 100);",
+            "line_text": "  return Math.round((hundredths * rate) / 100);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 8,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "return Math.round((hundredths * rate) / 100);",
+            "after": "return Math.round((hundredths * rate) / 101);",
+            "line_text": "  return Math.round((hundredths * rate) / 100);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 13,
+            "col": 39,
+            "operator": "const-plus-one",
+            "before": "const s = (hundredths / 100).toFixed(2);",
+            "after": "const s = (hundredths / 100).toFixed(3);",
+            "line_text": "  const s = (hundredths / 100).toFixed(2);",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "toFixed(3) only differs for a fractional hundredth; the forms promise two decimals. Added formatHours(833.4) -> \"8.33\"."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 14,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "return s.replace(/\\.?0+$/, \"\");",
+            "after": "return s.replace(/\\.?1+$/, \"\");",
+            "line_text": "  return s.replace(/\\.?0+$/, \"\");",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 21,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "after": "const m = /^(\\d{2,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "line_text": "  const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 21,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "after": "const m = /^(\\d{1,3})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "line_text": "  const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 21,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "after": "const m = /^(\\d{1,2})(?:\\.(\\d{0,3}))?$/.exec(s);",
+            "line_text": "  const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 23,
+            "col": 40,
+            "operator": "const-plus-one",
+            "before": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "after": "return Number(m[1]) * 100 + Number((m[3] ?? \"\").padEnd(2, \"0\"));",
+            "line_text": "  return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/vendor-spellings.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/vendor-spellings.test.ts test/unit/vendor-merge.test.tsx  (in ventures/payapps/apps/payapps)",
+        "seed": 712593198,
+        "commit": "5c5840a73",
+        "sites": 41,
+        "baseline_seconds": 1.1,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/vendor-spellings.ts",
+            "line": 13,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "export const MAX_VENDOR_NAME = 200;",
+            "after": "export const MAX_VENDOR_NAME = 201;",
+            "line_text": "export const MAX_VENDOR_NAME = 200;",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test pinned the 200 boundary; a 201-char merged name would exceed the 200 cap on the vendor fields it rewrites. Added 200 ok / 201 refused and MAX_VENDOR_NAME == estimate MAX_VENDOR_LENGTH."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/vendor-spellings.ts",
+            "line": 56,
+            "col": 18,
+            "operator": "minus-to-plus",
+            "before": "b.commitments - a.commitments ||",
+            "after": "b.commitments + a.commitments ||",
+            "line_text": "    b.commitments - a.commitments ||",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/vendor-spellings.ts",
+            "line": 57,
+            "col": 12,
+            "operator": "minus-to-plus",
+            "before": "uses(b) - uses(a) ||",
+            "after": "uses(b) + uses(a) ||",
+            "line_text": "    uses(b) - uses(a) ||",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/vendor-spellings.ts",
+            "line": 101,
+            "col": 44,
+            "operator": "plus-to-minus",
+            "before": "certificates: list.reduce((n, s) => n + s.certificates, 0),",
+            "after": "certificates: list.reduce((n, s) => n - s.certificates, 0),",
+            "line_text": "      certificates: list.reduce((n, s) => n + s.certificates, 0),",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/vendor-spellings.ts",
+            "line": 103,
+            "col": 46,
+            "operator": "plus-to-minus",
+            "before": "committedCents: list.reduce((n, s) => n + s.committedCents, 0),",
+            "after": "committedCents: list.reduce((n, s) => n - s.committedCents, 0),",
+            "line_text": "      committedCents: list.reduce((n, s) => n + s.committedCents, 0),",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/vendor-spellings.ts",
+            "line": 137,
+            "col": 68,
+            "operator": "neq-flip",
+            "before": "const names = [...new Set(from.map(tidyName).filter((n) => n && n !== target))];",
+            "after": "const names = [...new Set(from.map(tidyName).filter((n) => n && n === target))];",
+            "line_text": "  const names = [...new Set(from.map(tidyName).filter((n) => n && n !== target))];",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/vendor-spellings.ts",
+            "line": 138,
+            "col": 19,
+            "operator": "eq-flip",
+            "before": "if (names.length === 0) return { error: \"Pick at least one other spelling to merge\" };",
+            "after": "if (names.length !== 0) return { error: \"Pick at least one other spelling to merge\" };",
+            "line_text": "  if (names.length === 0) return { error: \"Pick at least one other spelling to merge\" };",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/vendor-spellings.ts",
+            "line": 143,
+            "col": 23,
+            "operator": "and-to-or",
+            "before": "if (crossesCompanies && !allowOtherCompany) {",
+            "after": "if (crossesCompanies || !allowOtherCompany) {",
+            "line_text": "  if (crossesCompanies && !allowOtherCompany) {",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": []
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "3b78989d-2dc2-5775-8a34-c57465bc3935",
+    "transcripts": 1,
+    "first": "2026-12-06T01:15:07Z",
+    "last": "2026-12-06T01:21:28Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 85,
+        "output": 12861,
+        "thinking": 2744,
+        "cache_read": 3274884,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66565,
+        "api_equivalent_usd": 1.4451,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 85,
+      "output": 12861,
+      "thinking": 2744,
+      "cache_read": 3274884,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66565,
+      "api_equivalent_usd": 1.4451,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 44,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.35,
+      "active_minutes": 6.35,
+      "model_minutes": 3.01,
+      "tool_minutes": 3.33,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 1.78,
+        "calls": 24
+      },
+      "git_pr": {
+        "minutes": 1.11,
+        "calls": 9
+      },
+      "building": {
+        "minutes": 0.18,
+        "calls": 1
+      },
+      "shell_other": {
+        "minutes": 0.16,
+        "calls": 4
+      },
+      "testing": {
+        "minutes": 0.07,
+        "calls": 4
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "redteam.py targets": {
+        "minutes": 1.64,
+        "calls": 5,
+        "category": "reading"
+      },
+      "wc": {
+        "minutes": 0.31,
+        "calls": 5,
+        "category": "reading"
+      },
+      "for": {
+        "minutes": 0.26,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git checkout": {
+        "minutes": 0.2,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "pnpm": {
+        "minutes": 0.18,
+        "calls": 1,
+        "category": "building"
+      },
+      "python3": {
+        "minutes": 0.16,
+        "calls": 4,
+        "category": "shell_other"
+      },
+      "sed": {
+        "minutes": 0.13,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "redteam.py campaign": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "redteam.py open": {
+        "minutes": 0.1,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "five mutation campaigns triaged and four boundary tests written by a mid-level engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 138.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Configure your piece | Petal & Wing</title>
+  <meta name="description" content="Configure a made-to-measure piece: tailoring options, colour, quantity and making route, with a live price estimate at cost plus 40-60%.">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    .pd-top { padding-block: var(--s-4, 16px) 0; }
+    .pd-media { display: grid; gap: var(--s-3, 12px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+    .pd-fig { margin: 0; }
+    .pd-fig .flat svg { width: 100%; height: auto; display: block; }
+    .pd-provenance { font-size: 0.9em; }
+    .pd-list { padding-left: 1.2em; }
+    .pd-list li, .pd-measure li { margin-bottom: 6px; }
+    .pd-measure { padding-left: 1.2em; }
+    .pd-config .options { margin-block: 0 var(--s-4, 16px); }
+    .pd-config .option__box small { display: block; }
+    .pd-routes .option { flex-basis: 100%; }
+    .pd-qty-row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3, 12px); margin-bottom: var(--s-4, 16px); }
+    .pd-qty-row .field { margin: 0; }
+    .pd-price-block p { margin: 6px 0; }
+    details.pd-more { margin-top: var(--s-3, 12px); }
+    details.pd-more summary { cursor: pointer; }
+    .pd-sticky-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  </style>
+  <script type="application/ld+json" id="pd-ld">{"@context":"https://schema.org","@type":"WebPage","name":"Piece details | Petal & Wing","description":"A made-to-measure piece: tailoring options, materials and an itemised price estimate. Replaced with the piece's own Product data when the page loads."}</script>
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+<script type="module" src="assets/layout.js"></script>
+  <script type="module" src="js/product.js"></script>
+</head>
+<body data-page="shop">
+  <main id="main">
+    <div class="container pd-top">
+      <p><a href="shop.html">&larr; Back to the collection</a></p>
+      <p id="pd-status" role="status" aria-live="polite">Loading this piece…</p>
+      <div class="empty" id="pd-missing" hidden>
+        <h2>We couldn't find that piece</h2>
+        <p>The link may be old or mistyped.</p>
+        <a class="btn btn--primary" href="shop.html">Browse the collection</a>
+      </div>
+    </div>
+
+    <div id="pd-body" hidden>
+      <div class="container split">
+        <div class="stack">
+          <header>
+            <p class="eyebrow" id="pd-eyebrow"></p>
+            <h1 id="pd-name"></h1>
+            <p class="lede" id="pd-desc"></p>
+          </header>
+
+          <section aria-label="Images" class="pd-media" id="pd-media"></section>
+          <p class="pd-provenance muted" id="pd-provenance" hidden></p>
+
+          <section aria-labelledby="pd-details-h">
+            <h2 id="pd-details-h">Details</h2>
+            <ul class="pd-list" id="pd-details"></ul>
+            <p class="muted" id="pd-sizes"></p>
+          </section>
+
+          <section aria-labelledby="pd-materials-h">
+            <h2 id="pd-materials-h">Materials</h2>
+            <ul class="pd-list" id="pd-materials"></ul>
+            <p class="muted">Fabric names describe the specification, not a particular mill or supplier. Your maker confirms the exact cloth before cutting.</p>
+          </section>
+
+          <section aria-labelledby="pd-measure-h">
+            <h2 id="pd-measure-h">What we need from you</h2>
+            <p>Measurements for this piece, taken once and saved in this browser for every order:</p>
+            <div id="pd-measure"></div>
+            <p><a class="btn btn--soft" href="measure.html">Take or update your measurements</a></p>
+          </section>
+        </div>
+
+        <aside class="sticky pd-config" aria-labelledby="pd-config-h">
+          <div class="card card--panel">
+            <h2 id="pd-config-h">Configure</h2>
+
+            <div class="pd-price-block" aria-live="polite">
+              <div class="price price--lg">
+                <span class="price__amount" id="pd-price"></span>
+                <span class="badge badge--estimate">Estimate</span>
+                <span class="price__note" id="pd-price-note"></span>
+              </div>
+              <p class="muted" id="pd-price-each"></p>
+              <p id="pd-deposit"></p>
+              <p id="pd-lead"></p>
+            </div>
+
+            <div id="pd-options"></div>
+            <div id="pd-colours"></div>
+
+            <div class="pd-qty-row">
+              <div class="field">
+                <label class="field__label" for="pd-qty">Quantity</label>
+                <div class="qty">
+                  <button type="button" id="pd-qty-minus" aria-label="Fewer">−</button>
+                  <input type="number" id="pd-qty" value="1" min="1" inputmode="numeric">
+                  <button type="button" id="pd-qty-plus" aria-label="More">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="pd-routes"></div>
+            <p class="notice" id="pd-bulk-note" hidden></p>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn--primary btn--block btn--lg" id="pd-add">Add to cart</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="pd-reset">Reset to defaults</button>
+            </div>
+
+            <details class="pd-more">
+              <summary>How this price is built</summary>
+              <div id="pd-breakdown"></div>
+              <p class="muted">Costs are planning assumptions, not supplier quotes. We add a stated
+                markup of 40–60% on cost instead of a luxury markup.</p>
+            </details>
+
+            <p class="notice notice--estimate">Prices and lead times are planning estimates until a maker
+              quotes in writing. Made-to-order pieces can't be returned for change of mind; alterations
+              for fit are included.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="sticky-bar sticky-bar--mobile" id="pd-sticky" hidden>
+      <div class="pd-sticky-inner">
+        <span class="price"><span class="price__amount" id="pd-sticky-price"></span>
+          <span class="badge badge--estimate">Estimate</span></span>
+        <button type="button" class="btn btn--primary" id="pd-sticky-add">Add to cart</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

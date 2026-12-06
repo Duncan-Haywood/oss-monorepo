@@ -1,0 +1,204 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKiYbstr6WDKjoc5i87",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T04:08:48Z",
+  "ended": "2026-12-06T04:16:36Z",
+  "wall_minutes": 7.92,
+  "tokens_in": 1693627,
+  "tokens_out": 6237,
+  "cost_usd": 0.8431,
+  "tool_calls": 28,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21756",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "roadmap_claim.py --bets ran past the 120 s foreground timeout (killed at 110 s); rerun in background took ~4 min"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "Says --bets takes 'about 30 s'; here it took several minutes and the foreground call timed out. Say to run it with run_in_background."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "wait_for.py --until with pgrep -f is blocked by the pkill hook; --gone NAME is the working form, worth naming next to wait_for.py."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "--bets 'Finish first' listed 20 stalled bet PRs; landing finished bet #5 work (least-worked bet) ships more than starting a new page.",
+      "did": "Re-landed PR #21648 from this branch: merged its branch, merged main, resolved one llms.txt list conflict, reran its suites.",
+      "result": "tcgplayer-fee-calculator 43, reseller-books 104, seller-books 1537 tests pass; risk review blocks nothing."
+    }
+  ],
+  "writeups": [
+    "No new post: the re-landed PR carries its own customer page (/tcgplayer-taxes); this run adds no new work to write about."
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Claimed seller-books reland-21648.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "06454249-3168-5189-8abe-e17213b52afe",
+    "transcripts": 1,
+    "first": "2026-12-06T04:08:48Z",
+    "last": "2026-12-06T04:16:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 26,
+        "input": 50,
+        "output": 6237,
+        "thinking": 819,
+        "cache_read": 1644929,
+        "cache_write_5m": 0,
+        "cache_write_1h": 48648,
+        "api_equivalent_usd": 0.8431,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 26,
+      "input": 50,
+      "output": 6237,
+      "thinking": 819,
+      "cache_read": 1644929,
+      "cache_write_5m": 0,
+      "cache_write_1h": 48648,
+      "api_equivalent_usd": 0.8431,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.971,
+    "tool_calls": 28,
+    "tools": {
+      "Bash": 28
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.92,
+      "active_minutes": 7.92,
+      "model_minutes": 1.01,
+      "tool_minutes": 6.91,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 3.38,
+        "calls": 4
+      },
+      "git_pr": {
+        "minutes": 2.34,
+        "calls": 11
+      },
+      "reading": {
+        "minutes": 1.18,
+        "calls": 8
+      },
+      "shell_other": {
+        "minutes": 0.02,
+        "calls": 2
+      },
+      "testing": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "building": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 3.38,
+        "calls": 4,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 1.84,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "stalled_prs.py": {
+        "minutes": 1.09,
+        "calls": 1,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py seller-books": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git checkout": {
+        "minutes": 0.1,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git push": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 1.84,
+        "calls": 2
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
