@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { sendProbe, buildProbeSet, runProbes } from './probe.mjs';
+import { sendProbe, buildProbeSet, runProbes, registrableDomain } from './probe.mjs';
 
 // A tiny local HTTP server standing in for "the internet" -- every request
 // in this file goes to 127.0.0.1 only, nothing external, so these tests are
@@ -35,7 +35,7 @@ test('buildProbeSet derives six probes with the expected labels and origins', ()
   assert.equal(byLabel.reflect, 'https://cors-probe-fixed.invalid');
   assert.equal(byLabel['null-origin'], 'null');
   assert.equal(byLabel['prefix-match'], 'https://api.example.com.attacker-controlled.invalid');
-  assert.equal(byLabel['suffix-match'], 'https://evil-api.example.com');
+  assert.equal(byLabel['suffix-match'], 'https://evilexample.com');
   assert.equal(byLabel['same-origin'], 'https://api.example.com');
 });
 
@@ -47,12 +47,21 @@ test('prefix-match origin genuinely starts with the target origin (the bypass th
   assert.notEqual(prefix, 'https://api.example.com', 'must be a different origin, not the real one');
 });
 
-test('suffix-match origin genuinely ends with the target hostname (the bypass this probe tests)', () => {
+test('suffix-match origin ends with the registrable domain but sits outside it (the bypass this probe tests)', () => {
   const set = buildProbeSet('https://api.example.com/v1/thing');
   const suffix = set.find((p) => p.label === 'suffix-match').requestOrigin;
-  const host = 'api.example.com';
-  assert.equal(suffix.slice(-host.length), host);
-  assert.notEqual(suffix, 'https://api.example.com');
+  const host = new URL(suffix).hostname;
+  assert.ok(host.endsWith('example.com'), 'passes a naive endsWith check');
+  assert.ok(!host.endsWith('.example.com') && host !== 'example.com',
+    'must not be a subdomain of the owner\'s domain, which a dot-anchored allow-list correctly trusts');
+});
+
+test('registrableDomain handles common two-level country suffixes, IPs and short hosts', () => {
+  assert.equal(registrableDomain('api.example.com'), 'example.com');
+  assert.equal(registrableDomain('a.b.shop.example.co.uk'), 'example.co.uk');
+  assert.equal(registrableDomain('example.com'), 'example.com');
+  assert.equal(registrableDomain('localhost'), 'localhost');
+  assert.equal(registrableDomain('127.0.0.1'), '127.0.0.1');
 });
 
 test('two calls without an injected randomOrigin produce different reflect origins', () => {
