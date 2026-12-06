@@ -66,6 +66,7 @@ What still holds:
   Duplicate ids and dangling `for`/`aria-*` targets are clean too (3,422 pages, 0; `platform/ci/check_dom_ids.py`, 2026-11-04).
   Links and buttons with no accessible name are clean too (3,422 pages, 0; the three empty buttons are filled by script; `platform/ci/check_empty_controls.py`, 2026-11-04).
   In-page `href="#frag"` links to a missing id or name are clean too (3,476 pages, 0; `platform/ci/check_fragment_links.py`, 2026-11-05).
+  Hreflang sets (missing targets, no return link, no self link, language or canonical mismatch) are clean too (801 sets on 5,705 pages after 5 fixes; `platform/ci/check_hreflang.py`, run on every PR, 2026-12-03).
   The live site after the 2026-12-05 AWS cutover is clean too: all 1,355 URLs in the six bets' sitemaps answer 200 and every canonical tag equals its served URL (2026-12-06; `curl` over each `<bet>/sitemap.xml`); `.html` URLs 307 to the extensionless one by design.
   Only sweeps of a kind not listed are open.
 - **Not more admin.** A free-choice run that only writes plans, ledger prose
