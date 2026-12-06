@@ -43,6 +43,13 @@ import {
 } from "../../services/books/journal";
 import { ledgerCsvRows } from "../../services/books/ledger";
 import {
+  buildPnlStatement,
+  MAX_STATEMENT_MONTHS,
+  monthsBetween,
+  pnlStatementCsv,
+  pnlStatementPdf,
+} from "../../services/books/pnl-statement";
+import {
   purchaseReceiptZipName,
   yearPurchaseReceipts,
 } from "../../services/books/purchase-receipts";
@@ -104,6 +111,53 @@ routes.get("/pnl", validate("query", z.object({ from: isoDate, to: isoDate })), 
   if (from > to) throw badRequest("from must be on or before to");
   return c.json(await pnlReport(c.var.ctx, c.var.tenant.orgId, from, to));
 });
+
+// The same figures as a profit and loss statement by month (services/books/pnl-statement.ts), for a lender, a
+// landlord or a preparer: CSV for a spreadsheet, PDF to send. At most five years of month columns.
+async function pnlStatementFor(c: { var: AppEnv["Variables"] }, from: string, to: string) {
+  if (from > to) throw badRequest("from must be on or before to");
+  if (monthsBetween(from, to).length > MAX_STATEMENT_MONTHS)
+    throw badRequest(
+      `pick a range of at most ${MAX_STATEMENT_MONTHS / 12} years for the statement`,
+    );
+  const [report, name] = await Promise.all([
+    pnlReport(c.var.ctx, c.var.tenant.orgId, from, to),
+    shopName(c),
+  ]);
+  return { statement: buildPnlStatement(report), name };
+}
+
+routes.get(
+  "/pnl-statement.csv",
+  validate("query", z.object({ from: isoDate, to: isoDate })),
+  async (c) => {
+    const { from, to } = c.req.valid("query");
+    const { statement, name } = await pnlStatementFor(c, from, to);
+    return new Response(pnlStatementCsv(statement, name), {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename=${csvCell(`profit-and-loss-${from}-to-${to}.csv`)}`,
+      },
+    });
+  },
+);
+
+routes.get(
+  "/pnl-statement.pdf",
+  validate("query", z.object({ from: isoDate, to: isoDate })),
+  async (c) => {
+    const { from, to } = c.req.valid("query");
+    const { statement, name } = await pnlStatementFor(c, from, to);
+    return new Response(pnlStatementPdf(statement, name), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename=${csvCell(`profit-and-loss-${from}-to-${to}.pdf`)}`,
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+      },
+    });
+  },
+);
 
 routes.get(
   "/stock",
