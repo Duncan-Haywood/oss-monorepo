@@ -1,5 +1,5 @@
 {
-  "id": "P128",
+  "id": "P139",
   "title": "Every shared fetch failed at once on a live fetch's shallow.lock, so tools read a stale main",
   "status": "done",
   "owner": "agent",
@@ -21,5 +21,10 @@
   "source": null,
   "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21374",
   "result": null,
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-06",
+      "note": "Renumbered from P128: P128 also went to the main-frozen banner item (PR #21708), merged earlier; this one landed as P128 in PR #21374. Run records that cite P128 for the shallow-lock fix mean this item."
+    }
+  ]
 }

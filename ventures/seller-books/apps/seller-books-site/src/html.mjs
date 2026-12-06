@@ -180,6 +180,7 @@ ${stackTables(page.body)}
       <a href="${href("/trading-card-taxes")}">Trading card taxes</a>
       <a href="${href("/unsold-inventory")}">Unsold inventory</a>
       <a href="${href("/reseller-no-receipts")}">No receipts</a>
+      <a href="${href("/irs-cp2000-letter")}">IRS CP2000 letter</a>
       <a href="${href("/ticket-resale-taxes")}">Ticket resale taxes</a>
       <a href="${href("/thrift-flipping-taxes")}">Thrift flipping taxes</a>
       <a href="${href("/estate-sale-flipping-taxes")}">Estate sale flipping taxes</a>

@@ -1,6 +1,6 @@
 # Turn a Shopify payout report into a Xero or QuickBooks journal
 
-> Free Shopify payout to journal converter: proves the transactions add up to the payout, splits gross sales, Shopify Payments fees, refunds, chargebacks and shipping labels by month, and downloads a balanced journal for Xero, QuickBooks Online or QuickBooks Desktop. Runs in your browser; nothing is uploaded.
+> Free Shopify payout to journal converter: proves the transactions add up to the payout, splits gross sales, Shopify Payments fees, refunds, chargebacks and shipping labels by month, splits sales tax (to a liability) and shipping income out of sales when you add Shopify's orders export, and downloads a balanced journal for Xero, QuickBooks Online or QuickBooks Desktop. Runs in your browser; nothing is uploaded.
 
 Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 

@@ -7,7 +7,6 @@ import {
   type ImportedSubmittal,
   type RegisterImportResult,
 } from "@shared/submittal-import";
-import { importRegisterFile } from "@shared/submittal-import-file";
 import { SUBMITTAL_TYPE_LABELS, SUBMITTAL_TYPES, type SubmittalType } from "@shared/submittals";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
@@ -61,6 +60,8 @@ export function SubmittalImport({
     setReading(true);
     setDone(null);
     try {
+      // The PDF, XLSX and CSV readers load when a file is picked, not with the submittal log.
+      const { importRegisterFile } = await import("@shared/submittal-import-file");
       const r = await importRegisterFile(file.name, new Uint8Array(await file.arrayBuffer()));
       setResult(r);
       if (r.ok) {
