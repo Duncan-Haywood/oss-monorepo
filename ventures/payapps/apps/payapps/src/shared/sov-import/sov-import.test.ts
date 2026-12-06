@@ -133,6 +133,11 @@ describe("xlsx reader", () => {
     xls.set([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
     expect(() => unzip(xls)).toThrow(/old .xls/);
   });
+  it("calls a 22-byte file that starts like a ZIP cut off, not a non-workbook", () => {
+    const cut = new Uint8Array(22);
+    cut.set([0x50, 0x4b, 0x03, 0x04]);
+    expect(() => unzip(cut)).toThrow(/cut off/);
+  });
   it("reads stored (uncompressed) entries and inline strings", async () => {
     const wb = await workbook(
       {

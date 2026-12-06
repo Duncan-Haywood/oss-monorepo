@@ -13,7 +13,13 @@ import type {
 } from "@shared/api";
 import { formatUnitPrice } from "@shared/currency";
 import { suggestedTermsName } from "@shared/qbd-iif";
-import { collapseSpaces, customerKey, matchBooksName } from "@shared/qbo-customer";
+import {
+  type BooksCustomer,
+  collapseSpaces,
+  countBooksMatches,
+  customerKey,
+  matchBooksName,
+} from "@shared/qbo-customer";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../components/ui";
@@ -201,46 +207,46 @@ function InvoiceItemPicker({ orgId }: { orgId: string }) {
 
 const DUE_DAY_CHOICES = [0, 7, 10, 15, 30, 45, 60, 90];
 
-/**
- * Under the send card's customer field: the connected company's customers as the field's
- * suggestions, and whether the name the send would use is already in the books, close to a name
- * that is (one click to use it), a job the books lack, or a new customer the send would add.
- */
-function BooksCustomerCheck({
-  orgId,
-  listId,
-  name,
-  onPick,
-}: {
-  orgId: string;
-  listId: string;
-  name: string;
-  onPick: (name: string) => void;
-}) {
-  const list = useQuery({
+/** The connected company's customers and jobs, read once and shared by the send and batch cards. */
+function useBooksCustomers(orgId: string, enabled: boolean) {
+  return useQuery({
     queryKey: ["quickbooks", orgId, "customers"],
     queryFn: () => api<QuickBooksCustomersDto>(orgApi(orgId, "/quickbooks/customers")),
     staleTime: 5 * 60_000,
+    enabled,
   });
-  const d = list.data;
-  if (list.error) {
-    return (
-      <p className="text-sm text-stone-600">
-        Could not read your QuickBooks customer list; the name is matched when you send.
-      </p>
-    );
-  }
-  if (!d) {
-    return <p className="text-sm text-stone-600">Reading your QuickBooks customers…</p>;
-  }
-  const match = matchBooksName(name, d.customers);
+}
+
+/** The books' customers as a field's suggestions (`<Input list={id}>`). */
+function BooksCustomerList({ id, customers }: { id: string; customers: BooksCustomer[] }) {
+  return (
+    <datalist id={id}>
+      {customers.map((c) => (
+        <option key={c.name} value={c.name} />
+      ))}
+    </datalist>
+  );
+}
+
+/**
+ * Whether `name` is already in the books, close to a name that is (one click to use it), a job
+ * the books lack, or a new customer. `adds` says what a new name does: the send adds it, and so
+ * does an import file.
+ */
+function BooksMatchNote({
+  name,
+  customers,
+  onPick,
+  adds,
+}: {
+  name: string;
+  customers: BooksCustomer[];
+  onPick: (name: string) => void;
+  adds: string;
+}) {
+  const match = matchBooksName(name, customers);
   return (
     <div className="text-sm" aria-live="polite">
-      <datalist id={listId}>
-        {d.customers.map((c) => (
-          <option key={c.name} value={c.name} />
-        ))}
-      </datalist>
       {match.kind === "exact" && (
         <p className="text-green-800">
           &ldquo;{name}&rdquo; is in your QuickBooks; the invoice goes to it.
@@ -267,16 +273,50 @@ function BooksCustomerCheck({
       )}
       {match.kind === "new" && (
         <p className="text-stone-600">
-          &ldquo;{name}&rdquo; is not in your QuickBooks yet: sending adds it as a new customer.
-          {d.customers.length > 0 ? " Start typing to pick one of yours instead." : ""}
+          &ldquo;{name}&rdquo; is not in your QuickBooks yet: {adds} it as a new customer.
+          {customers.length > 0 ? " Start typing to pick one of yours instead." : ""}
         </p>
       )}
-      {d.truncated && (
-        <p className="text-stone-600">
-          Only the first 10,000 of your QuickBooks customers are listed; a name past them is matched
-          when you send.
-        </p>
-      )}
+    </div>
+  );
+}
+
+const TRUNCATED_NOTE =
+  "Only the first 10,000 of your QuickBooks customers are listed; a name past them is matched when the invoice arrives.";
+
+/**
+ * Under the send card's customer field: the connected company's customers as the field's
+ * suggestions, and whether the name the send would use is already in the books, close to a name
+ * that is (one click to use it), a job the books lack, or a new customer the send would add.
+ */
+function BooksCustomerCheck({
+  orgId,
+  listId,
+  name,
+  onPick,
+}: {
+  orgId: string;
+  listId: string;
+  name: string;
+  onPick: (name: string) => void;
+}) {
+  const list = useBooksCustomers(orgId, true);
+  const d = list.data;
+  if (list.error) {
+    return (
+      <p className="text-sm text-stone-600">
+        Could not read your QuickBooks customer list; the name is matched when you send.
+      </p>
+    );
+  }
+  if (!d) {
+    return <p className="text-sm text-stone-600">Reading your QuickBooks customers…</p>;
+  }
+  return (
+    <div className="text-sm">
+      <BooksCustomerList id={listId} customers={d.customers} />
+      <BooksMatchNote name={name} customers={d.customers} onPick={onPick} adds="sending adds" />
+      {d.truncated && <p className="text-stone-600">{TRUNCATED_NOTE}</p>}
     </div>
   );
 }
@@ -629,16 +669,41 @@ export function QuoteQuickBooksCard({
  * quantities picked, or was already sent through the connection, is listed with the reason and
  * cannot be ticked.
  */
-export function InvoiceBatchCard({ orgId }: { orgId: string }) {
+export function InvoiceBatchCard({
+  orgId,
+  canCheckBooks,
+}: {
+  orgId: string;
+  /** Estimators and up: may read the connected company's customer list. */
+  canCheckBooks: boolean;
+}) {
   const list = useQuery({
     queryKey: ["quickbooks", orgId, "invoice-batch"],
     queryFn: () => api<InvoiceBatchDto>(orgApi(orgId, "/quotes/invoice-batch")),
   });
+  // With QuickBooks Online connected, each customer name is checked against the company's own
+  // list before the file is made, as the send card does: an import adds a customer for every name
+  // it lacks, so "Alpha Fixtures" beside "Alpha Fixtures, LLC" is caught here, not in the books.
+  const status = useQuery({
+    queryKey: statusKey(orgId),
+    queryFn: () => api<QuickBooksStatusDto>(orgApi(orgId, "/quickbooks")),
+    enabled: canCheckBooks && (list.data?.items.length ?? 0) > 0,
+  });
+  const booksOn =
+    canCheckBooks &&
+    (list.data?.items.length ?? 0) > 0 &&
+    !!status.data?.available &&
+    status.data.connection !== null;
+  const books = useBooksCustomers(orgId, booksOn);
+  const booksList = booksOn ? (books.data?.customers ?? null) : null;
   const [ticked, setTicked] = useState<Set<string> | null>(null);
   const [dueDays, setDueDays] = useState<number | null>(null);
   const [names, setNames] = useState({ itemName: "", incomeAccount: "", terms: "" });
   // Customer names typed on this card, by customer key; saved on the server with the download.
   const [typed, setTyped] = useState<Record<string, string>>({});
+  // The names section opens by itself when a name needs a look, and then stays as the user leaves
+  // it: fixing the last flagged name must not fold the section shut under the cursor.
+  const [namesOpen, setNamesOpen] = useState<boolean | null>(null);
   // The download is recorded on the server: reload the list (now marked) and reset the ticks to
   // the new default, so the next week's file starts without these quotes.
   const recorded = async () => {
@@ -686,8 +751,15 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
   ].map(([key, i]) => {
     const value = typed[key] ?? i.booksCustomer ?? "";
     const name = collapseSpaces(value) || collapseSpaces(i.customerCompany);
-    return { key, company: i.customerCompany, value, tooLong: name.length > 41 };
+    return { key, company: i.customerCompany, value, name, tooLong: name.length > 41 };
   });
+  const counts = booksList
+    ? countBooksMatches(
+        customers.map((c) => c.name),
+        booksList,
+      )
+    : null;
+  const unsure = counts ? counts.close + counts["missing-job"] : 0;
   const customerNames = customers
     .filter((c) => typed[c.key] !== undefined)
     .map((c) => ({ customer: c.company, name: c.value.trim() }));
@@ -776,9 +848,20 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
           </Select>
         </Field>
         {customers.length > 0 && (
-          <details open={longNames > 0}>
+          <details
+            open={namesOpen ?? (longNames > 0 || unsure > 0)}
+            onToggle={(e) => setNamesOpen(e.currentTarget.open)}
+          >
             <summary className="cursor-pointer">
               Customer names in your QuickBooks
+              {counts && (
+                <span className="ml-2 text-stone-600">
+                  {counts.exact} already there, {counts.new} new
+                </span>
+              )}
+              {unsure > 0 && (
+                <span className="ml-2 text-amber-800">{unsure} to check against your books</span>
+              )}
               {longNames > 0 && (
                 <span className="ml-2 text-red-700">
                   {longNames} too long for QuickBooks Desktop
@@ -790,27 +873,49 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
               for a name it lacks. Where your books spell a customer differently from the quote,
               type it once: it is remembered for later files. Blank is the quote&apos;s company.
             </p>
-            <div className="mt-2 flex flex-col gap-2">
+            {booksOn && books.error && (
+              <p className="mt-1 text-stone-600">
+                Could not read your QuickBooks customer list, so the names are not checked here.
+              </p>
+            )}
+            {booksOn && !books.data && !books.error && (
+              <p className="mt-1 text-stone-600">Reading your QuickBooks customers…</p>
+            )}
+            {booksList && <BooksCustomerList id={BATCH_LIST_ID} customers={booksList} />}
+            <div className="mt-2 flex flex-col gap-3">
               {customers.map((c) => (
-                <Field
-                  key={c.key}
-                  label={c.company}
-                  hint={
-                    c.tooLong
-                      ? "Over 41 characters: QuickBooks Desktop needs a shorter name."
-                      : undefined
-                  }
-                >
-                  <Input
-                    value={c.value}
-                    maxLength={41}
-                    placeholder={c.company.slice(0, 41)}
-                    aria-label={`QuickBooks name for ${c.company}`}
-                    onChange={(e) => setTyped({ ...typed, [c.key]: e.target.value })}
-                  />
-                </Field>
+                <div key={c.key} className="flex flex-col gap-1">
+                  <Field
+                    label={c.company}
+                    hint={
+                      c.tooLong
+                        ? "Over 41 characters: QuickBooks Desktop needs a shorter name."
+                        : undefined
+                    }
+                  >
+                    <Input
+                      value={c.value}
+                      maxLength={41}
+                      placeholder={c.company.slice(0, 41)}
+                      aria-label={`QuickBooks name for ${c.company}`}
+                      list={booksList ? BATCH_LIST_ID : undefined}
+                      onChange={(e) => setTyped({ ...typed, [c.key]: e.target.value })}
+                    />
+                  </Field>
+                  {booksList && (
+                    <BooksMatchNote
+                      name={c.name}
+                      customers={booksList}
+                      onPick={(n) => setTyped({ ...typed, [c.key]: n })}
+                      adds="the Online file adds"
+                    />
+                  )}
+                </div>
               ))}
             </div>
+            {books.data?.truncated && booksList && (
+              <p className="mt-1 text-stone-600">{TRUNCATED_NOTE}</p>
+            )}
           </details>
         )}
         <div className="flex flex-wrap gap-2">
@@ -891,6 +996,8 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
     </Card>
   );
 }
+
+const BATCH_LIST_ID = "qbo-batch-customers";
 
 const formatName = (f: "csv" | "iif") => (f === "iif" ? "QuickBooks Desktop" : "QuickBooks Online");
 
