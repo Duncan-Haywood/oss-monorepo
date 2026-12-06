@@ -112,20 +112,35 @@ jobs:
           token="$CF_SECRET"
           account="$CF_ACCOUNT"
           api=https://api.cloudflare.com/client/v4
-          ok() { jq -e '.success == true' >/dev/null 2>&1; }
+          # Only an "active" token passes. Cloudflare's verify answers success:true for an expired or
+          # disabled token and puts that in .result.status: the token expired 2026-12-02 03:00 UTC,
+          # this check passed it, and every deploy then failed on "Zone not reachable" and "No
+          # workers.dev subdomain", which runs read as missing scopes or a blip (found 2026-12-04).
+          # ok JSON records the token's status and expiry (not secret) in $state.
+          state=""
+          ok() {
+            local s
+            s="$(jq -r '.result | select(.status) | "\(.status) (expires_on \(.expires_on // "none"))"' <<<"$1" 2>/dev/null || true)"
+            [[ -n "$s" ]] && state="$s"
+            jq -e '.success == true and .result.status == "active"' >/dev/null 2>&1 <<<"$1"
+          }
           # Three tries, 10 s and 30 s apart: one failed verify call (a Cloudflare
           # blip) turned a merge's deploy red on 2026-11-30 (seller-books run
           # 46438547793) while the same token deployed payapps four minutes later.
           verified=""
           for wait in 0 10 30; do
             sleep "$wait"
-            if curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/user/tokens/verify" | ok ||
-               curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/accounts/$account/tokens/verify" | ok; then
+            if ok "$(curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/user/tokens/verify")" ||
+               ok "$(curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/accounts/$account/tokens/verify")"; then
               verified=1
               break
             fi
-            echo "::warning title=Cloudflare token check::verify failed after a ${wait}s wait"
+            echo "::warning title=Cloudflare token check::verify failed after a ${wait}s wait; token status: ${state:-unknown}"
           done
+          if [[ -z "$verified" && "$state" == expired* ]]; then
+            echo "::error title=Cloudflare token expired::CLOUDFLARE_API_TOKEN is $state. Create a token with the same permissions and no short expiry, store it as the CLOUDFLARE_API_TOKEN secret, then re-run. Nothing was deployed."
+            exit 1
+          fi
           if [[ -z "$verified" ]]; then
             echo "::error title=Cloudflare token rejected::CLOUDFLARE_API_TOKEN is not an active API token for account CLOUDFLARE_ACCOUNT_ID (checked three times over 40 s)."
             exit 1
