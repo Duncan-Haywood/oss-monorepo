@@ -51,6 +51,13 @@ const CASES = {
   "credit balance": (v) => { v.totals.prepaid = 300; v.totals.due = -62; },
   "credit balance rounding": (v) => { v.totals.prepaid = 300; v.totals.rounding = 0.01; v.totals.due = -61.99; },
   "due wrong": (v) => { v.totals.prepaid = 38; v.totals.due = 100; },
+  // Red team 2026-12-06: tax.mjs (INV-070) is shared too; a breakdown row's own
+  // exemption_reason_code saying VATEX-EU-AE under category E warns in both editions.
+  "reverse-charge code on an E breakdown row": (v) => {
+    Object.assign(v.lines[0], { tax_percent: 0, tax_category: "E", tax_reason: "Exempt" });
+    v.tax_breakdown = [{ tax_category: "E", tax_percent: 0, taxable: 200, tax: 0, exemption_reason_code: "VATEX-EU-AE" }];
+    v.totals = { net: 200, tax: 0, gross: 200 };
+  },
 };
 
 const rules = (check, invoice) => [...new Set(check(invoice).map((e) => e.rule))].sort();

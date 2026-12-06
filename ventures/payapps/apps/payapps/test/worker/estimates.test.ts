@@ -555,6 +555,31 @@ describe("estimates", () => {
     );
   });
 
+  it("records the day an email draft was used, for open estimates only", async () => {
+    const { base, as, orgId } = await tenant();
+    const e = await priced(base, as);
+    expect(e.lastEmailedOn).toBeNull();
+    const emailed = await call<EstimateDetailDto>(`${base}/${e.id}/emailed`, {
+      method: "POST",
+      as,
+    });
+    expect(emailed.lastEmailedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // Recording the email is not marking it sent: that stays the contractor's own choice.
+    expect(emailed.status).toBe("draft");
+    expect(emailed.sentOn).toBeNull();
+    const list = await call<EstimateListDto>(base, { as });
+    expect(list.items.find((i) => i.id === e.id)?.lastEmailedOn).toBe(emailed.lastEmailedOn);
+
+    const viewer = await createTestUser();
+    await addToOrg(orgId, viewer.id, "viewer");
+    await call(`${base}/${e.id}/emailed`, { method: "POST", as: viewer.id, expect: 403 });
+    const b = await tenant();
+    expect((await api(`${b.base}/${e.id}/emailed`, { method: "POST", as: b.as })).status).toBe(404);
+
+    await call(`${base}/${e.id}`, { method: "PATCH", as, json: { status: "lost" } });
+    await call(`${base}/${e.id}/emailed`, { method: "POST", as, expect: 409 });
+  });
+
   it("lets viewers read and not write, and keeps companies apart", async () => {
     const a = await tenant();
     const e = await priced(a.base, a.as);

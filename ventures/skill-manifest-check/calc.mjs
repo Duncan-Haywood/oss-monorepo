@@ -151,6 +151,11 @@ function isBlank(value) {
 /** Missing/malformed `name` and `description`. Only meaningful once
  * `parseSkillFile` reports `ok: true` -- an unparseable frontmatter block
  * has already been reported as its own finding. */
+export const NAME_MAX = 64;
+export const DESCRIPTION_MAX = 1024;
+const RESERVED_WORDS = ["anthropic", "claude"];
+const XML_TAG_RE = /<\/?[A-Za-z][^<>]*>/;
+
 export function checkRequiredFields(parsed) {
   const out = [];
   const { name, description } = parsed.data;
@@ -158,7 +163,7 @@ export function checkRequiredFields(parsed) {
   if (isBlank(name)) {
     out.push(finding(
       "name", "missing-field", "high",
-      'No "name" field in the frontmatter. Agent skill loaders use this to identify and reference the skill; without it the skill cannot be loaded.',
+      'No "name" field in the frontmatter. The Skills API and the Agent Skills spec require it; Claude Code falls back to the directory name, so the skill may load under a name you did not choose.',
     ));
   } else if (typeof name !== "string") {
     out.push(finding(
@@ -172,10 +177,37 @@ export function checkRequiredFields(parsed) {
     ));
   }
 
+  // Anthropic's published field requirements (Agent Skills overview, "Field
+  // requirements"): name <= 64 chars, no XML tags, no reserved words
+  // "anthropic" or "claude"; description <= 1024 chars, no XML tags.
+  if (typeof name === "string" && !isBlank(name)) {
+    if (name.length > NAME_MAX) {
+      out.push(finding("name", "spec-limit", "high",
+        `"name" is ${name.length} characters; Anthropic's Agent Skills field requirements allow at most ${NAME_MAX}.`));
+    }
+    const reserved = RESERVED_WORDS.find((w) => name.toLowerCase().includes(w));
+    if (reserved) {
+      out.push(finding("name", "spec-limit", "high",
+        `"name" contains the reserved word "${reserved}", which Anthropic's Agent Skills field requirements do not allow.`));
+    }
+    if (XML_TAG_RE.test(name)) {
+      out.push(finding("name", "spec-limit", "high", '"name" contains an XML tag, which the Agent Skills field requirements do not allow.'));
+    }
+  }
+  if (typeof description === "string" && !isBlank(description)) {
+    if (description.length > DESCRIPTION_MAX) {
+      out.push(finding("description", "spec-limit", "high",
+        `"description" is ${description.length} characters; Anthropic's Agent Skills field requirements allow at most ${DESCRIPTION_MAX}.`));
+    }
+    if (XML_TAG_RE.test(description)) {
+      out.push(finding("description", "spec-limit", "high", '"description" contains an XML tag, which the Agent Skills field requirements do not allow.'));
+    }
+  }
+
   if (isBlank(description)) {
     out.push(finding(
       "description", "missing-field", "high",
-      'No "description" field in the frontmatter. This is the one field an agent matches a request against to decide whether to load the skill -- without it, the skill can never trigger.',
+      'No "description" field in the frontmatter. This is the field an agent matches a request against to decide whether to load the skill. The Skills API and the Agent Skills spec require it; Claude Code falls back to the first paragraph of the body, which rarely says when to use the skill.',
     ));
   } else if (typeof description !== "string") {
     out.push(finding(

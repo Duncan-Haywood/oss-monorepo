@@ -83,6 +83,14 @@ the app serves to browsers). Regenerate with `sh pdf-sources/picture-scan-fixtur
   clockwise and drawn as it is (the page shows the sheet on its side, text running down); page 2's is turned a quarter
   anticlockwise (text running up the picture) and placed turned back upright (`picture-pdf.mjs`'s `@90`).
 
+## Schedule PDF fixtures
+
+- `schedule-p6-chrome.pdf`: a GC's lookahead laid out as Primavera P6 prints a layout (Activity ID, name,
+  two-line "Original Duration" and "Activity % Complete" headers, start, finish, predecessors, total float,
+  then Gantt bars with labels), WBS bands indented by level, "A" and "*" date marks and a wrapped name,
+  printed by Chromium in landscape, for `src/shared/schedule-pdf.test.ts`. The project and dates are made up.
+  Regenerate with `NODE_PATH=$(npm root -g) node pdf-sources/schedule-p6-chrome.cjs schedule-p6-chrome.pdf`.
+
 ## Encrypted PDF fixtures
 
 For `src/shared/pdf/crypt.test.ts` and the packet test in `pdf-merge.test.ts`. Each opens with an empty user password

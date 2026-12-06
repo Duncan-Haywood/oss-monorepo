@@ -39,7 +39,8 @@ interface Choice {
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
-export function MileageImport({ orgId }: { orgId: string }) {
+/** `vehicle`: which of the year's vehicles the file's trips are saved to (1 when the shop has one). */
+export function MileageImport({ orgId, vehicle = 1 }: { orgId: string; vehicle?: number }) {
   const qc = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [choices, setChoices] = useState<Record<number, Choice>>({});
@@ -77,6 +78,7 @@ export function MileageImport({ orgId }: { orgId: string }) {
         method: "POST",
         body: {
           fileName: file?.name ?? null,
+          vehicle,
           trips: ticked.map((r) => ({
             date: r.date,
             purpose: choices[r.line]?.purpose.trim() ?? "",

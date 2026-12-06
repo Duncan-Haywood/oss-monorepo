@@ -96,7 +96,8 @@ marker, and garage shelving on page 43. The sketch is still a draft to check aga
   pair (the switch symbol on page 47) cannot use up a real wall's face.~~ Done 2026-11-29
   (pairing-face-check, below).
 - ~~Slab edges carried on from an exterior wall: stop a merged face run where the other face ends.~~
-  Done on made-up sheets 2026-11-30 (slab-edge-face-stop, below); not re-benched.
+  Done on made-up sheets 2026-11-30 (slab-edge-face-stop, below); re-benched on this sheet and judged
+  by eye 2026-12-06 (slab-edge-real-rebench, below).
 - A residential permit set, ideally a CC-licensed or public-domain house, when one is reachable, to
   count recall wall by wall against a hand-traced ground truth.
 
@@ -251,3 +252,50 @@ The made-up stepped-wall tests pass unchanged, and three new ones cover the guar
 before; a step whose two partner faces overlap along the wall (a counter edge inside a thin wall's face)
 is decided by the greedy order, most overlap first.
 
+
+## Re-bench, 2026-12-06 (slab-edge-real-rebench): the slab-edge cap judged on this sheet
+
+The cap from 2026-11-30 (`capOverhang`) had only been measured on made-up sheets: wbdg.org refused
+that session, and the 2026-12-05 counts (145 and 147 walls) were never looked at. This run fetched the
+same copy (sha256 matches `SHA256` in the bench) and compared `findWalls` with the cap on and off on
+both pages. `findWalls` now takes `capOverhang: false` for exactly this, and the bench prints the
+difference: `node planpdf-real-bench.mjs --compare cap <pdf>` (`--compare swings` and
+`--compare cased` work the same way for the other two switches).
+
+| Page | Cap off | Cap on (main) | Walls only one side finds |
+|---|---|---|---|
+| 43 (with garage) | 145 walls, 2,016 ft | 146 walls, 1,968 ft | 32 off, 33 on |
+| 47 (no garage) | 149 walls, 2,009 ft | 149 walls, 1,824 ft | 21 off, 21 on |
+
+Most of the walls "only one side finds" are the same wall with one end moved. The cap mostly cuts
+line, not walls: 48 ft and 185 ft less centre line. Each find that changed by more than 2 ft was drawn
+over a 300 dpi render (`pdftoppm -r 300`, cap-off walls in red under cap-on walls in blue) and the
+ones that looked doubtful were cropped from the raw render with no overlay and judged by eye.
+
+**What the cap took away, and whether it should have:**
+
+| What | Page 43 | Page 47 | Right to drop? |
+|---|---|---|---|
+| Patio slab edges carried on from the top and left exterior walls (the "3 slab finds per page" in the first table) | -209 in, -212 in, and the patio's inner edge stub | -206 in, -209 in | yes: slab, not wall |
+| Entry slab edge carried on along the bottom exterior wall past the building's corner | (line kept, see below) | -479 in | yes |
+| A "wall" paired from the building's outer face and the entry slab's edge line just below it (staff lounge to soiled) | no | -444 in (506 to 62 in) | yes: the real wall above is found on its own |
+| Fill edges over the open dining room, top and bottom (no wall drawn; the counters stop the face) | -162 in, -156 in | the same, about -150 in each | yes |
+| Foyer's top edge, open to the corridor (only the fill edge is drawn from about x 1,380 in) | -164 in | -164 in | yes |
+| Receiving's right side, a single thin line with no second face (the delivery side) | no | -194 in | yes: not drawn as a wall |
+| The garden's thin double band along the entry (a thin double line drawn across the garden's edge) | -70 in | no | **no**: this is a drawn element and the cap cut it short |
+| Ends moved 2 to 36 in where a joint re-snapped (TLTs, kitchen, pantry, Resident 12) | about 15 walls | about 8 walls | mostly neutral |
+
+On page 43 the bottom exterior wall comes out as two walls meeting at x 1,304 in (where the entry slab
+starts) instead of one from x 920 in, and the garage's right wall as two walls meeting at y 1,449 in;
+the wall count goes up by one for that reason.
+
+**Verdict:** the cap does what it was built for on a real sheet. Every slab-edge find in the first
+table is gone, and the other line it removes is, with one exception, fill edges and single lines that
+were never walls. The one real loss is 70 in off the garden's thin band on page 43. Net, about 42 ft (page 43)
+and 185 ft (page 47) of false centre line are gone for under 6 ft of real line lost.
+
+**Not judged:** the 62 in that is left of the staff-lounge pairing on page 47 is a window's sill line
+paired with the slab edge, a false find the cap does not reach; the left 100 in or so of the foyer's
+top edge on page 43 (about x 1,280 to 1,380 in) was not cropped. This is one reader's visual audit, as
+before, not a hand-labelled ground truth, and recall is still not counted wall by wall on this sheet
+(the ADU sheet in `plan-pdf-adu-sheet.md` is where that count lives).

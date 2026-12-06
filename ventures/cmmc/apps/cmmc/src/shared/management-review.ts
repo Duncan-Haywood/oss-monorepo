@@ -17,6 +17,7 @@ import type { AsFound } from "./calibration";
 import type { CaSource, FindingKind } from "./internal-audits";
 import { type NcrLike, ncrFacts } from "./nonconforming";
 import { objectiveFacts, type QualityObjectiveLike } from "./quality-objectives";
+import { type RiskFields, riskReviewLines } from "./risk-register";
 import { type FeedReceipt, receiptFacts } from "./supplier-receipts";
 
 export const MANAGEMENT_REVIEW_CLAUSE_ID = "iso9001-9.3";
@@ -290,6 +291,8 @@ export interface FactsInput {
   receipts?: readonly FeedReceipt[];
   /** Today's supplier-review lines (pass marks, reviews due; @shared/supplier-receipts). Optional. */
   supplierReview?: readonly string[];
+  /** The risk and opportunity register (6.1; @shared/risk-register). Optional. */
+  risks?: readonly RiskFields[];
 }
 
 const inPeriod = (d: string | null, from: string, to: string) => !!d && d >= from && d <= to;
@@ -453,7 +456,9 @@ export function reviewFacts(d: FactsInput): ReviewFacts {
     );
   }
 
-  // e: cyber incidents are a realised risk the review should hear about.
+  // e: the risk and opportunity register, then cyber incidents, a realised risk.
+  if (d.risks?.length) facts.risks.push(...riskReviewLines(d.risks, from, to, today));
+
   const incidents = d.incidents.filter((i) => inPeriod(i.discoveredOn, from, to));
   if (incidents.length)
     facts.risks.push(

@@ -977,5 +977,23 @@ class JsSteps(unittest.TestCase):
         self.assertIn("FAIL ws", lines)
 
 
+class RedElsewhere(unittest.TestCase):
+    OUT = ("not ok 19 - no venture page outside the baseline has a title over 70 characters\n"
+           "+ 'ventures/jobshop/site/quote.html'\n")
+
+    def test_names_only_another_venture(self):
+        self.assertEqual(rvt.red_elsewhere(self.OUT, ["payapps"], []), ["jobshop"])
+
+    def test_names_a_named_venture(self):
+        self.assertEqual(rvt.red_elsewhere(self.OUT, ["jobshop", "payapps"], []), [])
+
+    def test_names_a_file_this_branch_changed(self):
+        changed = ["ventures/jobshop/site/quote.html", "platform/x.py"]
+        self.assertEqual(rvt.red_elsewhere(self.OUT, ["payapps"], changed), [])
+
+    def test_names_no_venture(self):
+        self.assertEqual(rvt.red_elsewhere("not ok 1 - css lint\n", ["payapps"], []), [])
+
+
 if __name__ == "__main__":
     unittest.main()
