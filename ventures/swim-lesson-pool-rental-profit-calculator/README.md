@@ -4,7 +4,7 @@ A free browser tool for independent swim instructors and small swim schools that
 
 **Live tool:** https://marisstella.app/swim-lesson-pool-rental-profit-calculator/
 
-After using this, you can now **choose which lesson format earns a rented pool hour best and what a swim lesson has to cost to clear your target margin once the pool and the empty hours are counted**, which used to take a spreadsheet and a guess.
+After using this, you can now **choose which lesson format earns a rented pool hour best and what a swim lesson has to cost to clear your target margin once the pool minutes it uses are counted**, and see what the empty rented hours and fixed costs take off the week, which used to take a spreadsheet and a guess. The target-margin price is per lesson: it covers the lesson's own pool minutes, instructor, supplies and card fee, not the empty hours or the monthly fixed cost, so with empty hours the week as a whole clears less than that margin (19.6% instead of 35% on the example).
 
 ## Use
 
