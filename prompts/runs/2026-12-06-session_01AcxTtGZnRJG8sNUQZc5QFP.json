@@ -30,7 +30,7 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "changed-ventures was red: ventures/pay-app-guides/mississippi-payment-bond-claims.html was stale on main (another merge added the fireproofing page link the generator lists); regenerated with node bond-states.mjs in this PR.",
+    "changed-ventures was red on main: PR #21739 (fireproofing page) and PR #21772 (Mississippi bond page) merged three minutes apart and each left the other's generated output stale (nav.mjs block on the fireproofing page, bond-states.mjs link list on the Mississippi page); regenerated both in this PR, pay-app-guides 643/643.",
     "GitHub REST budget ran out mid-run (15000/15000); the check wait was killed at its limit and rerun after the reset."
   ],
   "integrity_issues": [],
@@ -38,6 +38,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "`targets --under ventures/payapps --fresh` listed only 10 files until `pnpm install` in ventures/payapps; the hint said so, but the prompt's step 1 could put the install first for pnpm ventures since most bet code lives there."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Two parallel pay-app-guides PRs each passed CI against an older main and merged within minutes, leaving main red on generated pages; a 'merge main and rerun generators right before merge' step for ventures with generated pages would have caught it."
     }
   ],
   "deviations": [
