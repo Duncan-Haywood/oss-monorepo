@@ -275,7 +275,20 @@ decisions:
   exposure: credential
   opened: "2026-11-27"
   action: >-
-    Two settings that agents cannot supply. (1) Add Account -> Workers R2
+    First, and blocking every Cloudflare deploy: (0) replace the repository's
+    `CLOUDFLARE_API_TOKEN`. Since 2026-12-02 03:13 UTC every site deploy
+    (`priv-portfolio-pages.yml`, first run 46797790978, latest 47576895472)
+    fails with "Authentication error [code: 10000]" on the Workers services
+    API, so nothing merged since 2026-12-02 02:13 is on marisstella.app. On
+    2026-12-02 and 12-04 the cmmc and seller-books deploys passed the token
+    check but failed "No workers.dev subdomain" (the token no longer reads
+    the account's Workers settings), and on 2026-12-05 the jobshop-quote
+    deploy (run 47576908724) found the token rejected outright by both
+    `/user/tokens/verify` and `/accounts/<id>/tokens/verify`. Create a new
+    token (Workers Scripts, D1, R2 Storage and Workers AI edit; Zone Read,
+    DNS and Workers Routes edit) and save it
+    as `CLOUDFLARE_API_TOKEN`; that also covers (1). Then two settings that
+    agents cannot supply. (1) Add Account -> Workers R2
     Storage -> Edit to the repository's `CLOUDFLARE_API_TOKEN`. PayApps' first
     deploy (run 45947552522) was refused on R2, so it is live without
     attachments, and Job Shop Quote (bet #2) cannot deploy at all without R2,
@@ -296,7 +309,9 @@ decisions:
       (backup packets, RFI files, daily-report photos).
   blocked_by: []
   note: >-
-    Added 2026-11-27 by the jobshop-quote deploy-workflow-port run. Remove (1)
+    (0) added 2026-12-05 by the jobshop-quote-deploy-red-2026120522 run; remove
+    it once `deploy_health.py` shows a green site deploy. Added 2026-11-27 by
+    the jobshop-quote deploy-workflow-port run. Remove (1)
     once a deploy summary reports R2 on, and (2) once the secret is set or
     declined.
 

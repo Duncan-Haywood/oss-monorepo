@@ -17,6 +17,12 @@ venture is the `ventures/<name>/**` its push paths name (None for platform deplo
 come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else anonymous,
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
 Exit codes: 0 all green, 1 at least one red, 3 unreadable.
+
+A red deploy whose newest failure carries an owner-only annotation (`OWNER_CAUSES`: the
+Cloudflare token rejected or missing, or no workers.dev subdomain readable) is printed as an owner step, not a fix to claim: on
+2026-12-05 three runs in 25 minutes claimed jobshop-quote's red deploy, read the log, found
+the repository's Cloudflare token rejected and released the claim, while the site had not
+deployed since 2026-12-02 (`portfolio/ledger/asks.yaml`, paid-app-deploy-settings (0)).
 """
 from __future__ import annotations
 
@@ -33,6 +39,8 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
+# Error annotation titles the deploy workflows emit for a cause only the owner can fix.
+OWNER_CAUSES = ("Cloudflare token rejected", "Missing Cloudflare secrets", "No workers.dev subdomain")
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
@@ -65,15 +73,40 @@ def streak(runs: list[dict]) -> tuple[str, int, str]:
     return runs[0]["conclusion"], reds, since
 
 
-def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
-               opener=urllib.request.urlopen) -> list[dict]:
-    req = urllib.request.Request(API.format(repo=repo, wf=wf, n=n),
-                                 headers={"Accept": "application/vnd.github+json"})
+def get_json(url: str, timeout: float = 8, opener=urllib.request.urlopen):
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     with opener(req, timeout=timeout) as resp:
-        return json.load(resp).get("workflow_runs", [])
+        return json.load(resp)
+
+
+def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
+               opener=urllib.request.urlopen) -> list[dict]:
+    return get_json(API.format(repo=repo, wf=wf, n=n), timeout, opener).get("workflow_runs", [])
+
+
+def owner_cause(wf: str, repo: str = REPO, fetch=fetch_runs, get=get_json) -> str | None:
+    """The owner-only cause (an `OWNER_CAUSES` annotation title) of wf's newest red run, or None.
+
+    Best effort: three Actions API reads (runs, the run's jobs, a failed job's annotations);
+    any error returns None, so the red deploy is printed as a fix to claim, as before."""
+    try:
+        reds = [r for r in fetch(wf) if r.get("conclusion") in RED]
+        if not reds or not reds[0].get("id"):
+            return None
+        base = f"https://api.github.com/repos/{repo}"
+        jobs = get(f"{base}/actions/runs/{reds[0]['id']}/jobs").get("jobs", [])
+        for job in jobs:
+            if job.get("conclusion") not in RED:
+                continue
+            for a in get(f"{base}/check-runs/{job['id']}/annotations"):
+                if a.get("annotation_level") == "failure" and a.get("title") in OWNER_CAUSES:
+                    return a["title"]
+    except Exception:
+        return None
+    return None
 
 
 def health(root: Path = ROOT, fetch=fetch_runs) -> tuple[list[tuple[str, str | None, str, int, str]], list[str]]:
@@ -113,6 +146,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.red and not n:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
+        cause = owner_cause(wf) if n else None
+        if cause:
+            state += f" (owner step: {cause}; asks.yaml paid-app-deploy-settings)"
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
     if red:
         print("A red deploy means nothing merged since it went red is live: fix it before adding "
