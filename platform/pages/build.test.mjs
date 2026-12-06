@@ -1619,9 +1619,12 @@ test('the hub ships one stemmer, not a second copy that can drift', async () => 
   const html = await read('index.html');
   // The browser gets searchVariants by source injection. If that ever becomes
   // a hand-written duplicate, this catches it: the shipped text must be the
-  // function the tests above actually exercised.
+  // function the tests above actually exercised. The hub's comment lines are
+  // stripped at build time (stripInlineScriptComments), so compare the source
+  // with its whole-line comments removed and every code line as written.
+  const shipped = searchVariants.toString().split('\n').filter((line) => !/^\s*\/\//.test(line)).join('\n');
   assert.ok(
-    html.includes(searchVariants.toString()),
+    html.includes(shipped),
     'hub page does not carry the exact searchVariants source that build.mjs exports',
   );
 });
@@ -5457,7 +5460,9 @@ test('the About page lede states the device-privacy claim honestly, with any doc
       // the lede is a sentence, and a title carrying its own em-dash tagline
       // makes a two-tool exception list unreadable as two tools.
       const name = toolProseName(x.title);
-      assert.ok(lede.includes(name), `lede has an exception but does not name ${name}: "${lede}"`);
+      // The page is HTML, so a name with an ampersand (Petal & Wing) appears escaped.
+      const escaped = name.replace(/&/g, '&amp;');
+      assert.ok(lede.includes(name) || lede.includes(escaped), `lede has an exception but does not name ${name}: "${lede}"`);
     }
   } else {
     assert.match(lede, /never leave their device/);
@@ -6172,6 +6177,14 @@ test('renderGuidesPage links every guide, disclaims, and counts itself honestly'
   assert.ok(!/href="https?:\/\/fonts\./.test(html));
   // The index says only what the pages it links already say.
   assert.ok(html.includes('adds no'), 'the index must say it adds nothing of its own');
+});
+
+test('renderGuidesPage groups a tool count over a thousand (einvoice-preflight passed 1,000 guide pages, 2026-12-05)', () => {
+  const items = Array.from({ length: 1013 }, (_, i) => ({ slug: 'ebay-fee-calculator', file: `p${i}.html`, label: `Q${i}`, title: `Q${i}`, description: 'Short.' }));
+  const groups = [{ slug: 'ebay-fee-calculator', title: 'eBay Fee Calculator', description: 'Fees.', category: categoryFor('ebay-fee-calculator'), items }];
+  const html = renderGuidesPage({ groups, surfaces: [{ slug: 'ebay-fee-calculator', title: 'eBay Fee Calculator' }], categoryGroups: [], baseUrl: 'https://example.test/' });
+  assert.match(html, /1,013 pages beside the tool/);
+  assert.doesNotMatch(html, /\b1013 page|\(1013\)/);
 });
 
 test('guides page sizes each off-screen tool block from its own text, never short', () => {
