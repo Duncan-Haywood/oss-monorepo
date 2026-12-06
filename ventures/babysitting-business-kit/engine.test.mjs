@@ -121,8 +121,19 @@ test("SE tax caps the Social Security part at the wage base and is zero under $4
   assert.equal(E.taxSummary(desk, 2026).seTax, 0);
 });
 
-test("quarterly due dates move off weekends", () => {
-  assert.deepEqual(E.quarterlyDueDates(2028), ["2028-04-17", "2028-06-15", "2028-09-15", "2029-01-15"]);
+test("quarterly due dates move off weekends and DC legal holidays (IRC 7503)", () => {
+  // 2028-04-15 is a Saturday; Emancipation Day (Sun 04-16) is observed Mon 04-17, so the due date is Tue 04-18.
+  // 2029-01-15 is a Monday and MLK Day (third Monday of January 2029), so Tue 01-16.
+  assert.deepEqual(E.quarterlyDueDates(2028), ["2028-04-18", "2028-06-15", "2028-09-15", "2029-01-16"]);
+  // Tax-year 2027 Q4: 2028-01-15 is a Saturday and Mon 01-17 is MLK Day, so Tue 01-18.
+  assert.equal(E.quarterlyDueDates(2027)[3], "2028-01-18");
+  // 2022: Emancipation Day (Sat 04-16) was observed Fri 04-15, the IRS deadline was Mon 04-18.
+  assert.equal(E.quarterlyDueDates(2022)[0], "2022-04-18");
+  // 2023: 04-15 a Saturday and Emancipation Day (Sun 04-16) observed Mon 04-17, so Tue 04-18, the IRS deadline that year.
+  assert.equal(E.quarterlyDueDates(2023)[0], "2023-04-18");
+  // 2026: all four dates already fall on ordinary weekdays.
+  assert.deepEqual(E.quarterlyDueDates(2026), ["2026-04-15", "2026-06-15", "2026-09-15", "2027-01-15"]);
+  assert.deepEqual([...E.dcDueDateHolidays(2028)].sort(), ["2028-01-17", "2028-04-17"]);
 });
 
 test("unpaid applies payments to the oldest occurrence of a weekly booking", () => {
