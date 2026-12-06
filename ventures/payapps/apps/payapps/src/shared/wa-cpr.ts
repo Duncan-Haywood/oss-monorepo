@@ -35,6 +35,7 @@ import {
   weekDays,
 } from "./certified-payroll";
 import { WA_COUNTIES, WA_TRADES } from "./wa-codes";
+import { xmlText } from "./xml-text";
 
 export const WA_MAX_NAME = 50;
 export const WA_MAX_DEDUCTION_NAME = 50;
@@ -173,15 +174,6 @@ export function ssnProblem(ssn: string): string | null {
   if (ssn.slice(3, 5) === "00") return "An SSN never has 00 as its 4th and 5th digits";
   if (ssn.slice(5) === "0000") return "An SSN never ends in 0000";
   return null;
-}
-
-function xmlEscape(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
 }
 
 /** Cents, or hundredths of an hour, as the file's two-decimal number: 850 -> "8.50". */
@@ -520,7 +512,7 @@ export function waCprXml(f: {
   let depth = 0;
   const pad = () => "  ".repeat(depth);
   const leaf = (tag: string, value: string) =>
-    out.push(`${pad()}<${tag}>${xmlEscape(value)}</${tag}>`);
+    out.push(`${pad()}<${tag}>${xmlText(value)}</${tag}>`);
   const opt = (tag: string, value: string) => {
     if (value) leaf(tag, value);
   };
