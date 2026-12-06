@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "GitHub REST budget ran out mid-wait (reset 07:08 UTC); first checks wait was killed at the 30-min background limit"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -326,7 +328,14 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/src/site/routes.ts",
+        "issue": "main red: /quotedpart-alternative title was 72 characters (#21477), failing platform/pages/title-length.test.mjs in Portfolio Pages. Shortened to 66 in routes.ts and the catalogue export.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21780"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v2",
