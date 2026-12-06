@@ -1,4 +1,5 @@
 // Inventory: lots (bulk buys, cost spread over items) and single items.
+import { nearestYearWithRows } from "@shared/books-span";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import { parseLotLines, receiptDifference, receiptLines } from "@shared/lot-lines";
 import { centsToField } from "@shared/receipt-read";
@@ -69,6 +70,8 @@ interface Proof {
   zeroCost: number;
   missing: number;
   missingCents: number;
+  /** Years with any stock bought; absent from an older server. */
+  yearsWithStock?: number[];
   missingItems: {
     id: string;
     title: string;
@@ -89,6 +92,12 @@ function PurchaseProof({ orgId }: { orgId: string }) {
     queryFn: () => api<Proof>(orgPath(orgId, `/inventory/receipts/proof?year=${year}`)),
   });
   const p = proof.data;
+  const suggest = p && p.items === 0 ? nearestYearWithRows(p.yearsWithStock ?? [], p.year) : null;
+  // The last three years, plus the one on screen if a "Show 2021" click went outside them.
+  const thisYear = new Date().getFullYear();
+  const options = [thisYear, thisYear - 1, thisYear - 2];
+  if (!options.includes(year)) options.push(year);
+  options.sort((a, b) => b - a);
   return (
     <section className="card space-y-2" aria-labelledby="proof-h">
       <div className="flex flex-wrap items-center gap-2">
@@ -101,14 +110,11 @@ function PurchaseProof({ orgId }: { orgId: string }) {
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
         >
-          {[0, 1, 2].map((n) => {
-            const y = new Date().getFullYear() - n;
-            return (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            );
-          })}
+          {options.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
         </select>
       </div>
       <p className="text-sm text-stone-600">
@@ -118,7 +124,17 @@ function PurchaseProof({ orgId }: { orgId: string }) {
         covers every item in it, or to an item bought on its own.
       </p>
       {p && p.items === 0 && (
-        <p className="text-sm text-stone-600">No stock bought in {p.year} is in the books.</p>
+        <p className="text-sm text-stone-600" data-testid="proof-empty">
+          No stock bought in {p.year} is in the books.
+          {suggest != null && (
+            <>
+              {" "}
+              <button type="button" className="underline" onClick={() => setYear(suggest)}>
+                Show {suggest}
+              </button>
+            </>
+          )}
+        </p>
       )}
       {p && p.items > 0 && (
         <>

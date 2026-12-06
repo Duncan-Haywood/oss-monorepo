@@ -132,7 +132,7 @@ node cli.mjs estimate plan.json --region eu-west-1 --json</pre>
 
   <section class="card">
     <h2>What it prices, and what it does not</h2>
-    <p>Priced: EC2 instances (with root and extra EBS volumes), EBS volumes, RDS and Aurora instances, NAT gateways, ALB/NLB/classic load balancers, Elastic IPs, EKS control planes and node groups, ElastiCache, provisioned DynamoDB, and CloudWatch alarms and dashboards. Named as usage-based and not estimated: S3, Lambda, on-demand DynamoDB, log groups and a few more. Everything else is listed as unpriced. Comparing it with the paid, multi-cloud tool? <a href="vs-infracost.html">This tool vs. Infracost</a> says where each is the right answer. Want to know what the same plan destroys rather than costs? <a href="../terraform-plan-blast-radius-check/">Terraform Plan Blast Radius Check</a> reads the same file.</p>
+    <p>Priced: EC2 instances (with root and extra EBS volumes), EBS volumes, RDS and Aurora instances, NAT gateways, ALB/NLB/classic load balancers, Elastic IPs, EKS control planes and node groups, ElastiCache, provisioned DynamoDB, and CloudWatch alarms and dashboards. Named as usage-based and not estimated: S3, Lambda, on-demand DynamoDB, log groups and a few more. Everything else is listed as unpriced. Comparing it with Infracost, the open-source, multi-cloud CLI? <a href="vs-infracost.html">This tool vs. Infracost</a> says where each is the right answer. Want to know what the same plan destroys rather than costs? <a href="../terraform-plan-blast-radius-check/">Terraform Plan Blast Radius Check</a> reads the same file.</p>
     <div class="scroll">
       <table>
         <thead><tr><th>Resource type</th><th>Status</th></tr></thead>
