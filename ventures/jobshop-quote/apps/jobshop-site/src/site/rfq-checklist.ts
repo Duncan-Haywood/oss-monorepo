@@ -229,6 +229,8 @@ export const RFQ_CSV_FILE = "rfq-review-checklist.csv";
  * the answer and notes left blank. Plain values only, no formulas (csvCell refuses a cell that would
  * read as one).
  */
+// csv-safe: fixed text, no user input, and csvCell (quote-template.ts) throws on a cell that starts
+// like a formula, so a later edit cannot ship one.
 export function rfqChecklistCsv(): string {
   const rows: string[][] = [
     ["RFQ / customer", "", "Reviewed by", "", "Date", ""],

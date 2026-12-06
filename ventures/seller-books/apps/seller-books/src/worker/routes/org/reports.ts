@@ -23,6 +23,11 @@ import { validate } from "../../lib/validate";
 import { zip } from "../../lib/zip";
 import { requireRole } from "../../middleware/tenant";
 import {
+  deleteCaEstimateSettings,
+  getCaEstimateSettings,
+  putCaEstimateSettings,
+} from "../../services/books/ca-estimate-settings";
+import {
   calendarFeedStatus,
   deleteCalendarFeed,
   resetCalendarFeed,
@@ -52,15 +57,18 @@ import type { ScWorksheet } from "../../services/books/schedule-c";
 import {
   deleteFiledInventory,
   deleteHomeOffice,
+  deleteStartupCosts,
   deleteVehicle,
   getFiledInventory,
   getHomeOffice,
+  getStartupCosts,
   getVehicle,
   pnlReport,
   pricingReport,
   profitToDateByPeriod,
   putFiledInventory,
   putHomeOffice,
+  putStartupCosts,
   putVehicle,
   qbiCarryIn,
   salesLedger,
@@ -374,6 +382,38 @@ routes.delete(
   },
 );
 
+// Business startup costs (section 195): one total paid before the business began, and the day it began. The
+// worksheet deducts up to $5,000 that year and amortizes the rest over 180 months. Dollars in, cents stored.
+const startupCostsBody = z.object({
+  total: z.number().min(0).max(100_000_000),
+  // isoDate, like every other date field: the old regex let 2026-02-31 through.
+  began: isoDate,
+});
+
+routes.get("/startup-costs", async (c) => {
+  const s = await getStartupCosts(c.var.ctx, c.var.tenant.orgId);
+  return c.json(s ? { total: s.totalCents / 100, began: s.began } : { total: null, began: null });
+});
+
+routes.put(
+  "/startup-costs",
+  requireRole("editor"),
+  validate("json", startupCostsBody),
+  async (c) => {
+    const { total, began } = c.req.valid("json");
+    const cents = Math.round(total * 100);
+    await putStartupCosts(c.var.ctx, c.var.tenant.orgId, cents, began);
+    return c.json({ total: cents / 100, began });
+  },
+);
+
+routes.delete("/startup-costs", requireRole("editor"), async (c) => {
+  if (!(await deleteStartupCosts(c.var.ctx, c.var.tenant.orgId))) {
+    throw notFound("Startup costs");
+  }
+  return c.json({ ok: true });
+});
+
 routes.get("/schedule-c", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
   return c.json(
@@ -499,6 +539,62 @@ routes.delete(
     const { year } = c.req.valid("param");
     if (!(await deleteEstimateSettings(c.var.ctx, c.var.tenant.orgId, year))) {
       throw notFound("Estimated-tax figures");
+    }
+    return c.json({ ok: true });
+  },
+);
+
+// The California 540-ES figures on the same page (services/books/ca-estimate-settings.ts), saved per tax
+// year for the same owner and admins: last year's California tax and state withholding are the taxpayer's
+// own. The calendar feed reads them to list the 540-ES dates with their amounts.
+const caEstimateSettingsBody = z.object({
+  resident: z.boolean(),
+  caAgi: dollarsIn.nullable(),
+  itemized: dollarsIn.min(0).nullable(),
+  dependents: z.number().int().min(0).max(20),
+  extraPersonal: z.number().int().min(0).max(4),
+  priorYearTax: dollarsIn.min(0).nullable(),
+  priorYearAgi: dollarsIn.nullable(),
+  withholding: dollarsIn.min(0),
+  paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
+});
+
+routes.get(
+  "/estimated-tax/california/:year",
+  requireRole("admin"),
+  validate("param", yearParam),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    return c.json({
+      year,
+      settings: await getCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year),
+    });
+  },
+);
+
+routes.put(
+  "/estimated-tax/california/:year",
+  requireRole("admin"),
+  validate("param", yearParam),
+  validate("json", caEstimateSettingsBody),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    await putCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year, c.req.valid("json"));
+    return c.json({
+      year,
+      settings: await getCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year),
+    });
+  },
+);
+
+routes.delete(
+  "/estimated-tax/california/:year",
+  requireRole("admin"),
+  validate("param", yearParam),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    if (!(await deleteCaEstimateSettings(c.var.ctx, c.var.tenant.orgId, year))) {
+      throw notFound("California estimated-tax figures");
     }
     return c.json({ ok: true });
   },

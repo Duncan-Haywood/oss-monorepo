@@ -16,6 +16,17 @@ const num = (s) => {
   return Number(t);
 };
 
+// A whole line like "$1,200" or a quoted first cell like "1,200",yes is one
+// number with a thousands separator, not two cells (2026-12-06 quality audit:
+// "$1,200" was read as 1 and moved the best price).
+const THOUSANDS = /^[$€£]?\s*\d{1,3}(,\d{3})+(\.\d+)?$/;
+function firstCell(line) {
+  const quoted = /^"([^"]*)"/.exec(line);
+  if (quoted) return quoted[1].trim();
+  if (THOUSANDS.test(line)) return line;
+  return line.split(/[,;\t]/)[0].trim();
+}
+
 // One respondent per line; the first cell is the highest accepted price.
 // 0, none, no, never all mean "would not buy at any tested price".
 export function parseResponses(text) {
@@ -24,7 +35,7 @@ export function parseResponses(text) {
   let skippedHeader = false;
   let unparseable = 0;
   lines.forEach((line, i) => {
-    const cell = line.split(/[,;\t]/)[0].trim();
+    const cell = firstCell(line);
     if (NONE.test(cell)) { values.push(0); return; }
     const v = num(cell);
     if (Number.isNaN(v)) {

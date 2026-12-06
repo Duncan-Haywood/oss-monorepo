@@ -1,0 +1,6 @@
+{
+  "_about": "The Petal & Wing reinvestment ledger, shown on story.html. One entry per sale (kind 'sale', amount = our margin on it, after making cost and fees) and one per amount spent on a new design (kind 'design'). Real entries only: never add examples. Amounts in currency below. Labels are public: no client names, no addresses. Validated by lib/reinvest.mjs (node --test js/story.test.mjs).",
+  "currency": "USD",
+  "updated": "2026-12-05",
+  "entries": []
+}
