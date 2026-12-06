@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkInvoice } from "./checks.mjs";
-import { inspectTaxExemption, looksLikeExemptionCategory, normalizeTaxCategory } from "./tax.mjs";
+import { inspectGermanVatRates, inspectOutOfScopeMix, inspectTaxExemption, looksLikeExemptionCategory, normalizeTaxCategory } from "./tax.mjs";
 import { parseUblInvoice } from "./ubl.mjs";
 
 function invoice(overrides = {}) {
@@ -206,4 +206,21 @@ test("INV-070 trusts an explicit non-AE VATEX code over loose reverse-charge wor
   assert.equal(inspectReverseChargeCategory(k("Reverse charge", "VATEX-EU-AE"))[0]?.rule, "INV-070");
   // The document-level reason follows the same rule.
   assert.deepEqual(inspectReverseChargeCategory({ lines: [{ tax_category: "K" }], tax_exemption_reason: "Intra-EU supply, reverse charge", tax_exemption_reason_code: "VATEX-EU-IC" }), []);
+});
+
+// Red team 2026-12-06: two escaped mutants in tax.mjs.
+test("INV-084: one O line next to exactly one other category is flagged (BR-O-11)", () => {
+  const two = { lines: [{ tax_category: "O" }, { tax_category: "S" }] };
+  assert.deepEqual(inspectOutOfScopeMix(two).map((f) => f.rule), ["INV-084"]);
+  assert.deepEqual(inspectOutOfScopeMix({ lines: [{ tax_category: "O" }, { tax_category: "O" }] }), []);
+});
+
+test("INV-078: 16 % is a German rate only for supplies from July to December 2020", () => {
+  const at = (date) => inspectGermanVatRates({
+    supplier: { country: "DE" }, issue_date: date,
+    lines: [{ tax_category: "S", tax_percent: 16 }],
+  }).map((f) => f.rule);
+  assert.deepEqual(at("2020-09-15"), []);
+  assert.deepEqual(at("2021-03-01"), ["INV-078"]);
+  assert.deepEqual(at("2020-06-30"), ["INV-078"]);
 });

@@ -76,6 +76,16 @@ describe("summariseCount", () => {
     });
     expect(s.missingItems.map((i) => i.id)).toEqual(["b", "c"]);
   });
+  it("orders missing items by date first, then by title on the same day", () => {
+    const items = [
+      item("late", { title: "Apron", acquiredDate: "2026-06-01" }),
+      item("early", { title: "Zither", acquiredDate: "2026-02-01" }),
+      item("same-z", { title: "Vase", acquiredDate: "2026-04-01" }),
+      item("same-a", { title: "Bowl", acquiredDate: "2026-04-01" }),
+    ];
+    const s = summariseCount(items, new Set());
+    expect(s.missingItems.map((i) => i.id)).toEqual(["early", "same-a", "same-z", "late"]);
+  });
 });
 
 describe("count sheet", () => {

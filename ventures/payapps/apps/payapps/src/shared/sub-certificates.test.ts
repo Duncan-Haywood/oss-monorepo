@@ -6,6 +6,7 @@ import type { InsuranceRequirement } from "./insurance-requirements";
 import {
   certificateRequestEmail,
   gapsForVendor,
+  importGapText,
   jobSubCertificateGaps,
   payWarningText,
   type SubCertificateGap,
@@ -14,6 +15,7 @@ import {
   subsToChase,
   subToChaseText,
   vendorKey,
+  vendorsWithGaps,
 } from "./sub-certificates";
 
 const TODAY = "2026-11-30";
@@ -39,6 +41,11 @@ describe("vendorKey", () => {
     expect(vendorKey("Ace Drywall L.L.C.")).toBe("ace drywall");
     expect(vendorKey("  ace   drywall ")).toBe("ace drywall");
     expect(vendorKey("Smith & Sons Co")).toBe("smith and sons");
+    // Red team 2026-12-02: "Smith & Co." keyed as "smith and", so a certificate from "Smith" read
+    // as a different vendor and the sub showed a false missing-certificate gap.
+    expect(vendorKey("Smith & Co.")).toBe(vendorKey("Smith"));
+    expect(vendorKey("Smith and Company, Inc.")).toBe("smith");
+    expect(vendorKey("Smith & Sons")).not.toBe(vendorKey("Smith"));
   });
   it("strips dotted suffixes and stacked ones, whatever their order", () => {
     // A sub's certificate often carries its full legal name: "Co., L.L.C." or "P.C." must not
@@ -430,6 +437,19 @@ describe("subCertificateGaps with flowed-down requirements", () => {
     ).toEqual([]);
   });
 
+  // Red team 2026-12-02: reading an untyped endorsement as shown ("?? true") escaped for primary
+  // and non-contributory; a certificate that never says so must not meet a job that asks for it.
+  it("reads endorsements the certificate does not mention as not shown", () => {
+    const [g] = subCertificateGaps([job("Ace Drywall")], [fullGl, wc], TODAY, {
+      p1: [{ ...GL, waiverOfSubrogation: true, primaryNoncontributory: true }],
+    }) as [SubCertificateGap];
+    expect(g.problem).toBe("short");
+    expect(g.shortfalls).toEqual([
+      "Waiver of subrogation is not shown on the certificate on file; the job's requirements ask for it.",
+      "Primary and non-contributory is not shown on the certificate on file; the job's requirements ask for it.",
+    ]);
+  });
+
   it("adds a flowed-down coverage beyond GL and workers' comp as required", () => {
     const auto: InsuranceRequirement = {
       ...GL,
@@ -622,5 +642,45 @@ describe("jobSubCertificateGaps, gapsForVendor and payWarningText (the job-cost 
     expect(payWarningText(gaps)).toBe(
       "Ace Drywall: general liability expires 2026-12-01, in 1 day. Ask for the renewal before the next payment.",
     );
+  });
+});
+
+describe("vendorsWithGaps and importGapText (QuickBooks bill import)", () => {
+  const gaps = jobSubCertificateGaps(
+    [job("Ace Drywall"), job("Bolt Electric")],
+    [
+      cert({ expiresOn: "2026-11-20" }),
+      cert({ id: "c2", vendor: "Bolt Electric", kind: "workers_comp", expiresOn: "2026-11-01" }),
+    ],
+    "p1",
+    TODAY,
+  );
+
+  it("names each sub with a gap once, as first written, skipping credits and blank vendors", () => {
+    expect(
+      vendorsWithGaps(
+        [
+          { vendor: "Graybar Electric", amountCents: 100 },
+          { vendor: "Ace Drywall, Inc. ", amountCents: 100 },
+          { vendor: "ACE DRYWALL LLC", amountCents: 100 },
+          { vendor: "Bolt Electric", amountCents: -100 },
+          { vendor: null, amountCents: 100 },
+          { vendor: "  ", amountCents: 100 },
+        ],
+        gaps,
+      ),
+    ).toEqual(["Ace Drywall, Inc."]);
+    expect(vendorsWithGaps([{ vendor: "Ace Drywall", amountCents: 100 }], [])).toEqual([]);
+  });
+
+  it("words one, two and three subs, and says nothing for none", () => {
+    expect(importGapText([])).toBeNull();
+    expect(importGapText(["Ace Drywall"])).toBe(
+      "Ace Drywall has an insurance gap on this job (see the lines above). Importing records the cost; check their certificates before the bill is paid.",
+    );
+    expect(importGapText(["Ace Drywall", "Bolt Electric"])).toMatch(
+      /^Ace Drywall and Bolt Electric have an/,
+    );
+    expect(importGapText(["A", "B", "C"])).toMatch(/^A, B and C have an/);
   });
 });

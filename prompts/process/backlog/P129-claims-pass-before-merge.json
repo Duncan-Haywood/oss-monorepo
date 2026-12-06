@@ -1,0 +1,35 @@
+{
+  "id": "P129",
+  "title": "Definition of done: every claim on the page and README points at the file that backs it; no hand-written test counts or runtimes",
+  "status": "done",
+  "owner": "agent",
+  "effect": 3,
+  "cost": 2,
+  "problem": "Claims is the most-failed gate: 89 of 130 below-bar subjects, 46 of 64 sampled ventures. Overclaim (116) and stale-docs (30) are the second-largest defect group; hand-written counts and runtimes go stale on the next change.",
+  "evidence": [
+    "claims gate failures among below-bar subjects: 89 of 130 (python3 platform/ci/quality_audit.py metrics --md, 2026-11-10)",
+    "overclaim defects 116, stale-docs 30 (keyword taxonomy, 75% agreement with hand labels)"
+  ],
+  "change": "A claims pass in the definition of done: each number or comparative claim links its backing test, result or source, or is cut or labelled an estimate. A check that flags README sentences of the form 'N tests' or 'about N minutes'.",
+  "touches": [
+    "PRODUCT_PLAYBOOK.md",
+    "ventures/CLAUDE.md",
+    "platform/ci/"
+  ],
+  "metric": "claims-gate failures among below-bar subjects",
+  "baseline": "68% (89 of 130)",
+  "opened": "2026-11-10",
+  "source": "portfolio/quality/reflections/2026-11-10-where-quality-drops-off.md",
+  "pr": 21737,
+  "result": null,
+  "history": [
+    {
+      "date": "2026-12-05",
+      "note": "Opened as P067 in PR #14434 (2026-11-10), which stalled in the CI outage; renumbered on landing because P067 has since gone to another item. Evidence is as of 2026-11-10."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "platform/ci/check_test_counts.py (run on PRs by unwired_checks.py) fails a doc under ventures/ or research/ that says a named test file holds more tests than it does, or cites one that is gone. First run: 25 hits, 18 of them from loop- or parametrize-generated suites and 2 from totals over a list (both now skipped), 7 real, fixed in the same PR. The runtime half ('about N minutes') was left out: there is no file to check it against. The prose half (link every number to its backing) is already the 'Every claim on them is one a file backs' line in PRODUCT_PLAYBOOK.md §7."
+    }
+  ]
+}

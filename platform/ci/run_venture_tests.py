@@ -23,7 +23,9 @@ hand, ranked by test bytes, a poor proxy (doc friction 2026-11-14 21:53 and
 whole file; with slugs it updates just those rows.
 
 --changed and --since also run each venture whose code reaches into a changed
-one as `../<slug>/` (with_dependents), since a change there can break it.
+one as `../<slug>/` (with_dependents), since a change there can break it:
+only the dependent's test files that can reach the change, found by file
+name (dependent_tests; its whole suite when that cannot be told).
 
 Each suite runs as `node --test` from the venture's own directory, which is
 what the 418 per-venture `<slug>-ci.yml` workflows this replaced ran: Node's
@@ -317,10 +319,15 @@ def js_commands(slug):
     return out, installs
 
 
-def run_js(slug, timeout):
+def run_js(slug, timeout, first=1, total=None, found=None, t0=None):
     """(ok, output, ran, why) for the steps js_commands finds: `ran` is the (workflow, command)
-    pairs that ran, `why` the reason the rest did not (no pnpm here, the registry unreachable)."""
-    steps, installs = js_commands(slug)
+    pairs that ran, `why` the reason the rest did not (no pnpm here, the registry unreachable).
+    `first`/`total` number its progress lines after the venture's own steps, so the count `run`
+    prints covers them too (2026-11-30: cmmc's "step 1/1: node --test in ." read as the whole
+    suite while vitest and typecheck were still to come). `found` is js_commands' result, `t0`
+    the suite's start, so "started at" counts from the same moment as run's lines."""
+    steps, installs = found if found is not None else js_commands(slug)
+    total = total or (first - 1 + len(steps))
     if not steps:
         return True, "", set(), ""
     start, outs = time.monotonic(), []
@@ -335,9 +342,10 @@ def run_js(slug, timeout):
             outs[-1] = outs[-1].replace("\n", f"{STEP_FAILED}\n", 1)
             return False, "\n".join(outs), set(), "the install failed"
     ok, ran = True, set()
-    for argv, cwd, env, wf, pair in steps:
+    for i, (argv, cwd, env, wf, pair) in enumerate(steps, first):
         if PROGRESS:
-            print(f"...  {slug}: {step_label(argv, cwd, slug, wf)} started", flush=True)
+            print(f"...  {slug}: step {i}/{total} started at {time.monotonic() - (t0 or start):.0f}s: "
+                  f"{step_label(argv, cwd, slug, wf)}", flush=True)
         left = max(1, timeout - (time.monotonic() - start))
         one_ok, out = run_one(argv, cwd, left, env)
         head = f"$ {argv[-1]} (in {Path(cwd).relative_to(ROOT)}, from .github/workflows/{wf})"
@@ -515,6 +523,86 @@ def with_dependents(slugs, root=None):
     return sorted(out)
 
 
+# Node's default test discovery, for .mjs (node --test with no file names).
+NODE_TEST_NAME = re.compile(r"(?:^|/)(?:[^/]*[.\-_]test|test-[^/]*|test)\.mjs$|(?:^|/)test/.+\.mjs$")
+# A closure file of these kinds can be reached by a name without its
+# extension (`import check`, `require("./x")`), which the name search below
+# cannot see, so the dependent's whole suite runs.
+UNSURE_SUFFIXES = (".py", ".js", ".cjs", ".ts", ".mts", ".cts", ".tsx", ".jsx")
+# A file that lists a directory can load or read files it never names.
+LISTS_FILES = r"readdir|\bglobSync\b|\bglob\(|opendir|\bwalk\(|\brglob\(|scandir|os\.walk|listdir"
+# Set by since_slugs/changed_slugs: {dependent slug: [its test files that
+# reach a changed venture]}; command() runs only those (dependent_tests).
+NARROWED = {}
+
+
+def _grep_files(root, slug, needles, regex=False):
+    """Tracked text files of ventures/<slug> whose text holds any of `needles`."""
+    if not needles:
+        return set()
+    args = ["git", "grep", "-l", "-I", "-E" if regex else "-F"]
+    for n in sorted(needles):
+        args += ["-e", n]
+    proc = subprocess.run([*args, "--", f"ventures/{slug}/"], cwd=root,
+                          capture_output=True, text=True)
+    if proc.returncode not in (0, 1):
+        raise RuntimeError(proc.stderr.strip() or f"git grep exited {proc.returncode}")
+    return set(proc.stdout.splitlines())
+
+
+def dependent_tests(dep, changed, root=None):
+    """The node test files of `dep` that can reach a changed venture, or None for all.
+
+    with_dependents runs a venture whose code names `../<changed>/`. Before
+    2026-12-06 it ran that venture's whole suite: a README edit in
+    residential-takeoff ran wall-framing-takeoff's 1,591 tests (78 s), of
+    which a handful of files read ../residential-takeoff/. Here only the
+    files that can see the change run.
+
+    The closure starts from every file that names `../<changed>/` and every
+    file that lists a directory (LISTS_FILES: it may load anything), and
+    grows by file name: a file that names (anywhere in its text) the file
+    name of one already in it joins. That over-approximates a static import
+    graph: a spawned `cli.mjs`, a read `index.html` and an `import "./x.mjs"`
+    all count. Its test files run. The whole suite runs (None) instead when
+    the closure holds a file that can be reached by a name without its
+    extension (`import check`, `require("./x")`: UNSURE_SUFFIXES), or when
+    git cannot answer. [] means no test can see the change.
+    """
+    root = Path(root or ROOT)
+    prefix = f"ventures/{dep}/"
+    try:
+        closure = (_grep_files(root, dep, {f"../{s}/" for s in changed})
+                   | _grep_files(root, dep, {LISTS_FILES}, regex=True))
+        frontier = set(closure)
+        while frontier:
+            names = {Path(f).name for f in frontier}
+            found = _grep_files(root, dep, names) - closure
+            closure |= found
+            frontier = found
+    except (OSError, RuntimeError):
+        return None
+    if any(f.endswith(UNSURE_SUFFIXES) for f in closure):
+        return None
+    rels = [f[len(prefix):] for f in closure]
+    rels = [r for r in rels if not SKIP_DIRS.intersection(Path(r).parts)]
+    if dep in own_workflow_slugs():
+        return sorted(r for r in rels if r.endswith(".test.mjs"))
+    return sorted(r for r in rels if NODE_TEST_NAME.search(r))
+
+
+def narrow_dependents(changed, slugs, root=None):
+    """Fill NARROWED for each venture in `slugs` that runs only as a dependent."""
+    NARROWED.clear()
+    for dep in slugs:
+        if dep in changed:
+            continue
+        only = dependent_tests(dep, [s for s in changed if s != dep], root)
+        if only is not None:
+            NARROWED[dep] = only
+    return NARROWED
+
+
 def since_slugs(base):
     """Ventures changed since `base`, for CI's `--since` mode.
 
@@ -528,7 +616,10 @@ def since_slugs(base):
     paths = git("diff", "--name-only", base, "--", "ventures").splitlines()
     if not ON_ACTIONS:
         paths += git("ls-files", "--others", "--exclude-standard", "--", "ventures").splitlines()
-    return with_dependents(slugs_in(paths))
+    changed = slugs_in(paths)
+    out = with_dependents(changed)
+    narrow_dependents(changed, out)
+    return out
 
 
 def since_paths(base):
@@ -621,7 +712,10 @@ def changed_slugs(base_ref="origin/main"):
     base = found.stdout.strip()
     paths = git("diff", "--name-only", base, "--", "ventures").splitlines()
     paths += git("ls-files", "--others", "--exclude-standard", "--", "ventures").splitlines()
-    return with_dependents(slugs_in(paths))
+    changed = slugs_in(paths)
+    out = with_dependents(changed)
+    narrow_dependents(changed, out)
+    return out
 
 
 def own_workflow_slugs():
@@ -660,6 +754,8 @@ NODE_TEST = ["node", "--test"]
 
 
 def command(slug):
+    if slug in NARROWED:
+        return [*NODE_TEST, *NARROWED[slug]]
     if slug not in own_workflow_slugs():
         return list(NODE_TEST)
     venture = VENTURES / slug
@@ -669,6 +765,10 @@ def command(slug):
 
 def commands(slug):
     """[(argv, cwd)] for every suite this runner owns for the venture."""
+    if slug in NARROWED:
+        # Only the dependent's tests that can see the change (dependent_tests);
+        # its Python tests cannot, or the whole suite would have run.
+        return [(command(slug), VENTURES / slug)] if NARROWED[slug] else []
     cmds = [(command(slug), VENTURES / slug)] if node_tests(slug) else []
     # -t keeps the directory on sys.path, so `import check` next to
     # test_check.py works as it does when run by hand.
@@ -778,11 +878,13 @@ def run(slug, elsewhere=False, js=False):
         cmds += elsewhere_commands(slug)
     if cmds:
         cmds = fetch_command(slug) + cmds
+    found = js_commands(slug) if js and js_run_elsewhere(slug) else None
+    total = len(cmds) + (len(found[0]) if found else 0)
     ok, outs = True, []
     for i, (argv, cwd, env, wf) in enumerate(cmds, 1):
         left = max(1, SUITE_TIMEOUT - (time.monotonic() - start))
         if PROGRESS:
-            print(f"...  {slug}: step {i}/{len(cmds)} started at {time.monotonic() - start:.0f}s: "
+            print(f"...  {slug}: step {i}/{total} started at {time.monotonic() - start:.0f}s: "
                   f"{step_label(argv, cwd, slug, wf)}", flush=True)
         if wf:
             one_ok, out = run_elsewhere_step(argv, cwd, env, left)
@@ -800,8 +902,9 @@ def run(slug, elsewhere=False, js=False):
             out = f"{head}{STEP_FAILED}\n{rest}"
         ok = ok and one_ok
         outs.append(out)
-    if js and js_run_elsewhere(slug):
-        one_ok, out, ran, why = run_js(slug, max(1, SUITE_TIMEOUT - (time.monotonic() - start)))
+    if found is not None:
+        one_ok, out, ran, why = run_js(slug, max(1, SUITE_TIMEOUT - (time.monotonic() - start)),
+                                       first=len(cmds) + 1, total=total, found=found, t0=start)
         JS_RESULT[slug] = (ran, why)
         ok = ok and one_ok
         if out:
@@ -1144,12 +1247,19 @@ def main(argv):
         elsewhere = False
     js = elsewhere and not args.no_js
     JS_RESULT.clear()
-    runs_here = {s for s in slugs if has_tests(s)
+    if not (args.since is not None and args.since.strip("0 ")) and not args.changed:
+        NARROWED.clear()  # only --since and --changed add dependents
+    for dep, only in sorted(NARROWED.items()):
+        print(f"note {dep} runs only as a dependent of a changed venture: "
+              + (f"{len(only)} of {len(node_tests(dep))} test files can reach it"
+                 if only else "none of its tests can reach it, so it is skipped")
+              + " (dependent_tests)", flush=True)
+    runs_here = {s for s in slugs if (has_tests(s) and NARROWED.get(s) != [])
                  or (elsewhere and (VENTURES / s).is_dir() and elsewhere_commands(s))
                  or (js and (VENTURES / s).is_dir() and js_run_elsewhere(s))}
     if named:
         for slug in slugs:
-            if slug not in runs_here:
+            if slug not in runs_here and slug not in NARROWED:
                 print(skip_note(slug), flush=True)
     lint_slugs_named = list(slugs)
     lint_slugs = [s for s in slugs if (VENTURES / s).is_dir()]
@@ -1199,7 +1309,9 @@ def main(argv):
     if args.slowest:
         print(slowest_table(times, args.slowest))
     if args.write_times:
-        out = write_times(times, failed, args.jobs, full=not named)
+        # A dependent that ran only some files has no suite time to save.
+        out = write_times({s: t for s, t in times.items() if s not in NARROWED},
+                          failed, args.jobs, full=not named)
         print(f"suite times written to {out}")
     print(f"{len(slugs)} suites run, {len(failed)} failed"
           + (f": {' '.join(sorted(failed))}" if failed else "")

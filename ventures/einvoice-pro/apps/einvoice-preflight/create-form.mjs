@@ -46,7 +46,7 @@ export const EN_EXAMPLES = {
     seller: { name: "Muster Software GmbH", street: "Hauptstrasse 1", postal_code: "10115", city: "Berlin", country: "DE", vat_id: "DE136695976", endpoint_scheme: "EM", endpoint_id: "billing@muster.example", contact_name: "Erika Muster", contact_phone: "+49 30 123456", contact_email: "billing@muster.example" },
     buyer: { name: "Kunde AG", street: "Marktplatz 2", postal_code: "20095", city: "Hamburg", country: "DE", endpoint_scheme: "EM", endpoint_id: "ap@kunde.example" },
     payment: { iban: "DE02120300000000202051", bic: "BYLADEM1001", account_name: "Muster Software GmbH" },
-    fields: { buyer_reference: "04011000-12345-03" },
+    fields: { buyer_reference: "04011000-12345-03", terms: "Payable within 30 days without deduction" },
     sameDeliveryDate: true,
     lines: [
       { description: "Consulting", quantity: 2, unit: "HUR", unit_price: 100, tax_percent: 19 },
@@ -163,7 +163,7 @@ export function initCreator(t = {}, examples = EN_EXAMPLES) {
     const g = (id) => ($(id) ? $(id).value.trim() : "");
     const d = {
       document_type: g("document_type"), number: g("number"), issue_date: g("issue_date"), due_date: g("due_date"), currency: g("currency"),
-      buyer_reference: g("buyer_reference"), order_reference: g("order_reference"), original_invoice: g("original_invoice"),
+      buyer_reference: g("buyer_reference"), order_reference: g("order_reference"), despatch_reference: g("despatch_reference"), original_invoice: g("original_invoice"),
       prepaid: g("prepaid") || 0, terms: g("terms"), seller: party("seller"), buyer: party("buyer"), lines: lines(),
       delivery_date: g("delivery_date"), period: { start: g("period_start"), end: g("period_end") },
       original_invoice_date: g("original_invoice_date"), delivery_country: g("delivery_country"),

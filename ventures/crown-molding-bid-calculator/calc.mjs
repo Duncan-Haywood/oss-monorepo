@@ -36,7 +36,7 @@ export const PROFILE_PRESETS = Object.freeze([
 
 export const CEILING_PRESETS = Object.freeze([
   { id: 'flat', label: 'Flat — the cheap-special assumption' },
-  { id: 'cathedral', label: 'Cathedral / vaulted — spring angle changes' },
+  { id: 'cathedral', label: 'Cathedral / vaulted — rake transitions' },
   { id: 'tray', label: 'Tray / coffer — extra returns and steps' },
 ]);
 
@@ -211,7 +211,7 @@ export function suggestedGradeKit(grade) {
 }
 
 /**
- * Ceiling shape changes spring angle and returns. Flat is the
+ * Ceiling shape adds rake transitions and returns (the crown's spring angle itself does not change). Flat is the
  * cheap-special assumption.
  */
 export function suggestedCeilingKit(ceiling) {

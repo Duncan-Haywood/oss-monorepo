@@ -120,7 +120,7 @@
     <h2>The model, and what it leaves out</h2>
     <ul>
       <li><strong>Rows:</strong> each row is a dated line with a description and an amount. A description about tax withheld is a withholding row; payment, paid or issued is a payment row; reversal or adjustment is an adjustment; anything else is uncategorised and listed. Amounts are read to cents; European <code>1.234,56</code>, US <code>1,234.56</code> and bracketed negatives all work.</li>
-      <li><strong>Withholding:</strong> a payment row is taken as the amount that reached the bank, after withholding, and a withholding row as tax Google kept on top. Revenue is the two added together; the withheld part is held as a receivable in its own account (sign of the row does not matter).</li>
+      <li><strong>Withholding:</strong> a payment row is taken as the amount that reached the bank, after withholding, and a withholding row as tax Google kept on top. Revenue is the two added together; the withheld part is held as a receivable in its own account (sign of the row does not matter). An adjustment row (invalid traffic, a reversal) was also taken out before payment: it is added back to revenue and shown as a debit in the adjustments account, and the bank is not touched.</li>
       <li><strong>FX:</strong> a row in a currency other than your books' currency is valued at a rate you type. By default revenue is booked at the previous month's rate (AdSense pays last month's earnings) and the bank and receivable at the payment-date rate, and the difference is the realised FX line. Rates are looked up on the exact day, else the latest earlier day, else the month. A row with no rate is an error and is left out.</li>
       <li><strong>Bank check:</strong> type what actually reached your bank for these rows, in your books' currency; if it does not agree with the rows at your rates, the page says by how much, and you should not post the journal. A different bank rate is the usual cause.</li>
       <li><strong>Month split:</strong> one journal per calendar month of payment, each balanced on its own, dated the month end (the last payment date for the final month).</li>
@@ -161,7 +161,7 @@
   </footer>
 
   <script type="module">
-    import { validate, sampleReport, sampleBrokenReport, sampleRatesText, sampleBankTotal, SAMPLE_BASE, parseRates, parseMapping, mappingText, defaultMapping, money, decodeBuffer, toXeroJournalCsv, toQboJournalCsv, toIif, journalsCsv, workingsCsv, findingsCsv } from "./calc.mjs";
+    import { validate, parseAmount, sampleReport, sampleBrokenReport, sampleRatesText, sampleBankTotal, SAMPLE_BASE, parseRates, parseMapping, mappingText, defaultMapping, money, decodeBuffer, toXeroJournalCsv, toQboJournalCsv, toIif, journalsCsv, workingsCsv, findingsCsv } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -181,8 +181,8 @@
       const mp = parseMapping($("#mapping").value);
       const rt = parseRates($("#rates").value);
       $("#mapping-note").textContent = [...mp.errors, ...rt.errors].join(" ");
-      const bank = parseFloat($("#bank-total").value.replace(",", "."));
-      const r = validate(text, { mapping: mp.mapping, rates: rt, base: $("#base").value.trim() || "USD", currency: $("#file-currency").value.trim() || undefined, revenueRate: $("#rate-mode").value, split: $("#split").value, dateOrder: $("#date-order").value, bankTotal: Number.isFinite(bank) ? Math.round(bank * 100) : undefined });
+      const bank = parseAmount($("#bank-total").value);
+      const r = validate(text, { mapping: mp.mapping, rates: rt, base: $("#base").value.trim() || "USD", currency: $("#file-currency").value.trim() || undefined, revenueRate: $("#rate-mode").value, split: $("#split").value, dateOrder: $("#date-order").value, bankTotal: Number.isFinite(bank) ? bank : undefined });
       last = r;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${r.summary.rows} rows, ${r.journals.length} journal${r.journals.length === 1 ? "" : "s"}, realised FX ${esc(money(r.fx.realised, r.reconciliation.currency))}`;
