@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/hoarding-cleanout-bid-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-06-f-631c",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "an owner-operator of a junk-removal / hoarding cleanout company who bids these jobs (checks first: cubic yards and truck/container loads, crew-hours including dump trips, disposal by ton or yard, biohazard/PPE and OSHA 29 CFR 1910.1030 bloodborne-pathogen costs, burdened labour)",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Recomputed by hand from the practitioner formulas (volume = sqft x ceiling x fill x (1-keep) / 27; person-hours / crew / productive hours, ceiling; containers = yards / (size x load), ceiling; cost-plus price = cost / (1 - margin)) on the sample inputs: 88 yd, 6 days, 4 containers, cost $8,927.60, price $12,753.71; command `cd ventures/hoarding-cleanout-bid-calculator && node -e \"import('./calc.mjs').then(c=>{const v=c.readInput(c.sampleInput()).v;const j=c.jobCost(v);console.log(j.yards,j.days,j.containers,j.cost,j.price,c.changeOrderPerYd(v),c.breakEvenMultiple(v,j.price))})\"` printed `88 6 4 8927.6 12753.71 172.29 1.44`. Change-order rate hand-derived from the 125% case (cost $11,580.80 - $8,927.60 = $2,653.20 over 22 yd = $120.60/yd / 0.7 = $172.29): matches. Break-even hand-derived: within 9 days and 5 containers cost = 1.1 x (9,644 + 15y) <= $12,753.71 up to the 5-container cap at 127.5 yd (x1.4489); tool floors to 1.44 and reports 126.7 yd, conservative by 0.8 yd. Page in Playwright shows the same $12,753.71 and sensitivity rows (150%: cost $13,391.40, -$637.69). Not 4: clearing the labour field silently prices the job with $0 labour ($6,417.71) instead of refusing (calc.mjs:11,15).",
+    "completeness": "Every README/page feature exercised in Playwright (chromium, files served via page.route, 390px viewport): Price this job renders advice and the 5-row volume table; crew 2.5 refused with a plain message and the report hidden; Copy a share link writes floorSqft=2000 into the hash and a fresh page reloads it and re-prices ($23,062.29); Download as CSV yields header + rows; usage counted in localStorage only (job_priced, link_shared); no console errors; scrollWidth 390 (no horizontal scroll). Bid Price Engine link target exists (trades.mjs:104, 121 trades). No stubs or TODOs found.",
+    "verification": "`cd ventures/hoarding-cleanout-bid-calculator && node --test`: 26 pass, 0 fail. Tests pin the sample's yards/days/containers/cost/price exactly, but 2 of 4 seeded mutations survived via platform/ci/quality_mutate.py: dropping the margin loading from the change-order rate (calc.mjs:87) and cutting sanitising time tenfold (calc.mjs:44; the sample's day count absorbs it). Container load and minimum-charge mutations were caught. The change-order test (calc.test.mjs:56) only asserts co > half the average price per yard.",
+    "craft": "Read calc.mjs (143 lines), index.html, usage.mjs, all three test files. Pure, small, validated input with plain error messages, share link limited to known keys, output escaped. Defects: blank cost fields default silently to 0 (calc.mjs:11); usd() duplicated in the page (index.html:149) and calc.mjs:112; dead row-class CSS copied from an hours-of-service tool (index.html:33-35, tr.break/dwell/restart).",
+    "claims": "Checked: 'nothing is uploaded' (page.test asserts no fetch/XHR/sendBeacon; Playwright saw no network beyond the page files); usage counted only in localStorage and DNT/GPC honoured (usage.mjs:33-36); no-warranty and not-legal/tax/financial disclaimer in footer (index.html:133); 'Not modelled' list on page and README matches calc.mjs (no tax, permits, hazmat disposal); 'one calculator for 121 trades' (bid-price-engine trades.mjs = 121); llms.txt's github.io links are rewritten at deploy (`node platform/pages/served-copy.mjs hoarding-cleanout-bid-calculator`: no retired origin left). Example rates (0.2 t/yd, 1.2 person-h/yd, $75/t) are uncited but the page labels the example made up (index.html:47). The biohazard FAQ (index.html:123) correctly limits itself to arithmetic.",
+    "fitness": "Walked an owner-operator's bid: the 1,100 sq ft 30%-full house comes out at $12,754, 6 crew-days, 4 containers, $172/yd change order, 44% overrun headroom: usable for a roll-off-based job. First-hour gaps: operators hauling their own 15-20 yd trucks need dump trips (drive and unload time, per-load or per-yard gate fees) as crew time, which the tool cannot express (only containers x flat haul cost + tons x fee); items the client keeps still have to be sorted with the family but cost no labour (calc.mjs:37,43); labour is a bare wage with no burden line (payroll tax, workers' comp is high in this trade).",
+    "domain": "Compared with how cleanout contractors price (volume in truckloads/cubic yards, crew-hours including dump runs, disposal by ton or by load/yard, biohazard premium and regulated-waste disposal, OSHA 29 CFR 1910.1030 exposure-control costs: training, hepatitis B vaccination offer, sharps containers, regulated waste). The volume-to-labour-to-disposal chain and whole-unit rounding are sound and the margin-on-price arithmetic is right. Departures: kept contents excluded from sorting labour; disposal only per ton; no trip/dump-run time; no regulated-waste or BBP line beyond a % risk allowance (the page defers to regulators, which is honest but leaves the biohazard part of the bid to a guess); default weight and labour rates uncited."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Sample job: debris yards, crew days, containers, cost and price",
+      "method": "hand arithmetic: 1100x8x0.30x0.90/27=88 yd; (88x1.2+4x1.5)/3/(8-105/60)=5.95 -> 6 days; 88/(30x0.85)=3.45 -> 4; labour 144h x $28 + PPE 324 + mob 240 + hauls 2200 + dump 17.6t x 75 = 8116, x1.10 = 8927.60, /0.70 = 12753.71",
+      "command": "cd ventures/hoarding-cleanout-bid-calculator && node -e \"import('./calc.mjs').then(c=>{const v=c.readInput(c.sampleInput()).v;const j=c.jobCost(v);console.log(j.yards,j.days,j.containers,j.cost,j.price,c.changeOrderPerYd(v),c.breakEvenMultiple(v,j.price))})\"",
+      "expected": "88, 6, 4, 8927.60, 12753.71",
+      "observed": "88 6 4 8927.6 12753.71",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Change-order rate per extra cubic yard",
+      "method": "hand: 125% case 110 yd -> 8 days, 5 containers, cost 11580.80; (11580.80-8927.60)/22 = 120.60, /0.70 = 172.29",
+      "command": "cd ventures/hoarding-cleanout-bid-calculator && node -e \"import('./calc.mjs').then(c=>{const v=c.readInput(c.sampleInput()).v;const j=c.jobCost(v);console.log(j.yards,j.days,j.containers,j.cost,j.price,c.changeOrderPerYd(v),c.breakEvenMultiple(v,j.price))})\"",
+      "expected": "172.29",
+      "observed": "172.29",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Break-even volume multiple for the $12,753.71 quote",
+      "method": "hand: at 9 days/5 containers cost = 1.1x(9644+15y), <= 12753.71 up to the 5-container limit 127.5 yd; 6th container adds $605 -> loss; 127.5/88 = 1.4489",
+      "command": "cd ventures/hoarding-cleanout-bid-calculator && node -e \"import('./calc.mjs').then(c=>{const v=c.readInput(c.sampleInput()).v;const j=c.jobCost(v);console.log(j.yards,j.days,j.containers,j.cost,j.price,c.changeOrderPerYd(v),c.breakEvenMultiple(v,j.price))})\"",
+      "expected": "1.449 (127.5 yd)",
+      "observed": "1.44 (advice: 126.7 yd, 44% over)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Blank labour rate field",
+      "method": "a practitioner expects a refusal, not a labour-free quote",
+      "command": "cd ventures/hoarding-cleanout-bid-calculator && node -e \"import('./calc.mjs').then(c=>{const r=c.plan({...c.sampleInput(),laborRate:''});console.log(r.error,r.job&&r.job.price)})\"",
+      "expected": "an error asking for the labour rate",
+      "observed": "null 6417.71 (labour $0); same in Playwright: 'Quote $6,417.71.'",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "cd ventures/hoarding-cleanout-bid-calculator && node --test",
+      "expected": "pass",
+      "observed": "26 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Page end to end in Playwright: price, validation, share link round trip, CSV, mobile width",
+      "method": "chromium via require('playwright'), files served with page.route, 390x800",
+      "command": "NODE_PATH=$(npm root -g) node pw.cjs (scratchpad script)",
+      "expected": "each control works, no console errors, no horizontal scroll",
+      "observed": "Quote $12,753.71; crew 2.5 refused; share hash reload re-priced $23,062.29; CSV downloaded; scrollWidth 390; errors []",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and not-modelled list on page",
+      "method": "read index.html:108,133 and page.test.mjs",
+      "command": "grep -n 'No warranty\\|Not modelled' ventures/hoarding-cleanout-bid-calculator/index.html",
+      "expected": "present",
+      "observed": "present (lines 108, 125, 133)",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "llms.txt hosts as served",
+      "method": "deploy rewrite",
+      "command": "node platform/pages/served-copy.mjs hoarding-cleanout-bid-calculator",
+      "expected": "no retired origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'one calculator for 121 trades' and hoarding-cleanout trade link",
+      "method": "count trades in bid-price-engine",
+      "command": "grep -n hoarding-cleanout ventures/bid-price-engine/trades.mjs",
+      "expected": "trade exists, 121 trades",
+      "observed": "trades.mjs:104, 121 entries",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Cited rates: default tons/yd, person-hours/yd, sanitising minutes",
+      "method": "look for a source in README, page, code comments",
+      "command": "grep -n 'tonsPerYd\\|personHrPerYd' ventures/hoarding-cleanout-bid-calculator/*.mjs ventures/hoarding-cleanout-bid-calculator/README.md",
+      "expected": "a source or an explicit 'made up' label",
+      "observed": "no source; page says 'The example is made up' (index.html:47)",
+      "result": "partial"
+    },
+    {
+      "dimension": "domain",
+      "what": "Kept contents carry sorting labour",
+      "method": "hoarding practice: everything is handled and sorted with the client, kept or not",
+      "command": "cd ventures/hoarding-cleanout-bid-calculator && node -e \"import('./calc.mjs').then(c=>console.log(c.plan({...c.sampleInput(),keepPct:'60'}).job.carryHours))\"",
+      "expected": "sorting hours on all 97.8 yd of contents (or a separate sort rate)",
+      "observed": "46.9 h, labour only on the 39.1 yd removed",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "Own-truck operator: dump runs and per-load gate fees",
+      "method": "junk-removal practice with 15-20 cu yd trucks",
+      "command": "grep -n 'haulCost\\|dumpFeePerTon' ventures/hoarding-cleanout-bid-calculator/calc.mjs",
+      "expected": "trip time and per-load/per-yard disposal expressible",
+      "observed": "only a flat per-container cost and a per-ton fee; trip time not modelled",
+      "result": "partial"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:87",
+      "change": "return round2((b.cost - a.cost) / extra / (1 - v.marginPct / 100)); -> return round2((b.cost - a.cost) / extra);",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:44",
+      "change": "const sanitizeHours = (v.sanitizeSqft / 100) * (v.sanitizeMinPer100 / 60); -> const sanitizeHours = (v.sanitizeSqft / 100) * (v.sanitizeMinPer100 / 600);",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:52",
+      "change": "const containers = Math.max(1, Math.ceil(yards / (v.dumpsterYd * (v.loadPct / 100)) - 1e-9)); -> const containers = Math.max(1, Math.ceil(yards / v.dumpsterYd - 1e-9));",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:61",
+      "change": "const price = Math.max(wanted, v.minCharge); -> const price = wanted;",
+      "caught": true,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "A cleared labour, haul, dump-fee, mobilisation or minimum field silently becomes 0 and the tool still quotes: blank labour on the sample gives $6,417.71 with no labour instead of refusing",
+      "where": "ventures/hoarding-cleanout-bid-calculator/calc.mjs:11",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "Change-order margin loading and the sanitising rate are untested: removing the margin division (calc.mjs:87) or cutting sanitising time tenfold (calc.mjs:44) leaves all 26 tests green; the change-order test only asserts co > half the average price per yard",
+      "where": "ventures/hoarding-cleanout-bid-calculator/calc.test.mjs:56",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "Contents the client keeps get no sorting labour: person-hours apply only to removed yards, though in a hoarding job everything is handled and sorted with the client (keep 60% halves the labour)",
+      "where": "ventures/hoarding-cleanout-bid-calculator/calc.mjs:43",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "No dump-run model for operators hauling their own 15-20 cu yd trucks: trip/unload time is not crew time and disposal is only per ton, while many transfer stations charge per load or per cubic yard",
+      "where": "ventures/hoarding-cleanout-bid-calculator/calc.mjs:55",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "No labour burden or regulated-waste/bloodborne-pathogen (OSHA 29 CFR 1910.1030) cost line; labour label 'Labour ($/hour per person)' does not say whether it is wage or burdened cost, and biohazard is left to a % risk allowance",
+      "where": "ventures/hoarding-cleanout-bid-calculator/index.html:71",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Default work and weight rates (1.2 person-h/yd, 90 min/100 sq ft, 0.2 t/yd, $75/t) are uncited; mitigated by the page calling the example made up",
+      "where": "ventures/hoarding-cleanout-bid-calculator/calc.mjs:118",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Dead CSS row classes copied from an hours-of-service tool (tr.break, dwell, off, restart) and usd() duplicated between page and calc.mjs",
+      "where": "ventures/hoarding-cleanout-bid-calculator/index.html:33",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "The arithmetic is right: the sample's 88 yd, 6 days, 4 containers, $8,927.60 cost, $12,753.71 price and $172.29 change-order rate all match a hand recomputation, the break-even is conservative by under a cubic yard, and the page works end to end in Playwright with honest disclaimers and a not-modelled list. It misses the bar on verification (2 of 4 seeded mutations survived, including dropping the margin from the change-order rate it tells users to put in a contract) and is below a senior cleanout operator's sign-off on fitness and domain: kept contents carry no sorting labour, own-truck dump runs and per-load disposal cannot be expressed, labour is unburdened and biohazard/BBP costs are a percentage guess. A cleared cost field silently prices as $0."
+}
