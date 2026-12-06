@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtJyAeo4YrigHXJ8EW8",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T09:25:48Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "re-land PR #21437 (cmmc-site, bet #4 front door): security alerts and advisories (3.14.3) in the free patch log, on today's main [reland-21437]",
+  "projects": [
+    "ventures/cmmc/apps/cmmc-site"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit (5,000/h, shared across the fleet) hit at 09:21 UTC, reset 10:08: PR open, checks and merge waited ~45 min.",
+    "docs.legis.wisconsin.gov and ilga.gov reset through the agent proxy (ws_closed_mid_exchange); iga.in.gov is a JS app whose text did not render headless here: no primary source for the 10 states still missing a bond-claim page."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed #21442 for re-land, but its rules.test.mjs split collides with the actively updated #21750 (same file, +148 lines, updated a minute earlier); it could say when another listed open PR touches the same files and moved recently."
+    },
+    {
+      "file": "ventures/pay-app-guides/bond-states.mjs",
+      "issue": "The 10 states without a bond page (AR, GA, IL, IN, KY's bond side, MS, NH, TN, VT, WI) are not listed anywhere as a queue; worth a note that WI and IL statute hosts are unreachable from cloud sessions and IN needs a rendered browser."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Released the reland-21442 claim instead of re-landing it: re-splitting rules.test.mjs now would conflict with #21750, which another session was moving at that minute.",
+      "did": "took reland-21437 (green, gates never reported for 3 days) instead",
+      "result": "clean cherry-pick onto main, 381/381 cmmc-site tests pass"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: this is a re-land of finished front-door work whose page (the 3.14.3 requirement page and the patch log template page) is itself the customer-facing write-up."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 72 queued, all claimed (exit 3). IDEAS.md and requests empty. Route: ventures/1. Claimed and released reland-21442 (conflict with live #21750); tried state bond pages (blocked on sources); claimed reland-21437, cherry-picked a341aef7b onto origin/main cleanly, node src/build.mjs wrote 254 files, node --test test/*.test.mjs 381 pass 0 fail (LibreOffice recalculation included). risk_review: nothing blocked; flagged words are template column labels (alert source 'email'), no personal data collected.",
+  "corrections": [],
+  "redteam": null
+}
