@@ -207,7 +207,7 @@ describe("exportSettingsCsv", () => {
     expect(csv.startsWith("\uFEFFSetting,Value\r\n")).toBe(true);
     const s = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
     expect(s.errors).toEqual([]);
-    expect(s.rows).toHaveLength(11);
+    expect(s.rows).toHaveLength(13);
     const plan = planSettingsImport(s.rows, odd);
     expect(plan.patch).toEqual({});
     expect(plan.rows.every((r) => r.changes.length === 0)).toBe(true);
@@ -306,7 +306,7 @@ describe("lead time and terms", () => {
       const csv = exportSettingsCsv(odd);
       const s = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
       expect(s.errors).toEqual([]);
-      expect(s.rows).toHaveLength(11);
+      expect(s.rows).toHaveLength(13);
       expect(planSettingsImport(s.rows, odd).patch).toEqual({});
     }
     expect(exportSettingsCsv(current)).toContain("Quote terms,(none)");
@@ -450,6 +450,82 @@ describe("work order series", () => {
     expect(planSettingsImport(back.rows, set).patch).toEqual({});
     expect(exportSettingsCsv(current)).toContain(
       "Work order prefix,(none)\r\nCount work orders from,(none)",
+    );
+  });
+});
+
+describe("email signature and follow-up template", () => {
+  it.each([
+    ["Email signature", "emailSignature"],
+    ["Quote email signature:", "emailSignature"],
+    ["Signature", "emailSignature"],
+    ["Follow-up email template", "followUpTemplate"],
+    ["Follow up message", "followUpTemplate"],
+    ["Followup template", "followUpTemplate"],
+  ])("%s -> %s", (label, field) => {
+    expect(matchSettingLabel(label)).toEqual({ field });
+  });
+
+  it("refuses the reminder days, which are set on the quote log", () => {
+    const m = matchSettingLabel("Follow-up days");
+    expect(m && "refuse" in m && m.refuse).toContain('"Follow-up email template"');
+  });
+
+  it("plans both, cleans the template as the editor does, and (none) clears them", () => {
+    const s = readSettingsSheet([
+      ["Email signature", "Dana Reyes\nAcme Machine | 555-0100"],
+      ["Follow-up email template", "Hi {contact},\n\n  Any word on {quote}?   \n\n"],
+    ]);
+    expect(s.errors).toEqual([]);
+    const plan = planSettingsImport(s.rows, current);
+    expect(plan.errors).toEqual([]);
+    expect(plan.patch).toEqual({
+      emailSignature: "Dana Reyes\nAcme Machine | 555-0100",
+      followUpTemplate: "Hi {contact},\n\n  Any word on {quote}?",
+    });
+    const set = {
+      ...current,
+      emailSignature: "Dana",
+      followUpTemplate: "Hi {contact}",
+    };
+    const cleared = readSettingsSheet([
+      ["Email signature", "(none)"],
+      ["Follow-up email template", "(none)"],
+    ]);
+    expect(planSettingsImport(cleared.rows, set).patch).toEqual({
+      emailSignature: null,
+      followUpTemplate: null,
+    });
+  });
+
+  it("refuses a template with a placeholder the form cannot fill, naming it", () => {
+    const s = readSettingsSheet([["Follow-up email template", "Hi {name}, about {quote}"]]);
+    expect(s.errors).toEqual([]);
+    const plan = planSettingsImport(s.rows, current);
+    expect(plan.patch).toEqual({});
+    expect(plan.errors[0]?.message).toContain("{name}");
+  });
+
+  it("refuses a signature over 1,000 characters", () => {
+    const s = readSettingsSheet([["Email signature", "x".repeat(1001)]]);
+    expect(s.errors[0]?.message).toContain("up to 1000");
+  });
+
+  it("exports both so they read back unchanged, a '-- ' signature and commas included", () => {
+    const set = {
+      ...current,
+      emailSignature: "-- \nDana Reyes, estimator\nAcme Machine",
+      followUpTemplate: "Hi {contact},\n\n  Checking on {quote}, sent {sent}.\n\n{sender}\n{shop}",
+    };
+    const csv = exportSettingsCsv(set);
+    expect(csv).toContain('Email signature,"\'-- \nDana Reyes, estimator\nAcme Machine"');
+    const back = readSettingsSheet(parseCsv(csv.replace(/^﻿/, "")));
+    expect(back.errors).toEqual([]);
+    const plan = planSettingsImport(back.rows, set);
+    expect(plan.errors).toEqual([]);
+    expect(plan.patch).toEqual({});
+    expect(exportSettingsCsv(current)).toContain(
+      "Email signature,(none)\r\nFollow-up email template,(none)",
     );
   });
 });
