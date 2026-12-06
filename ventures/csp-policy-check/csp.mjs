@@ -319,6 +319,9 @@ export function checkFetch(policies, type, url, options = {}) {
           : { allowed: true, directive: from, why: `'strict-dynamic' trusts scripts that an already-trusted script creates (not parser-inserted)` };
       }
     }
+    // CSP3 style-src-elem pre-request check ("nonce-match"): a matching
+    // nonce allows the <link rel=stylesheet> before any URL matching.
+    if (effective === "style-src-elem" && options.nonce && nonces(list).includes(options.nonce)) return { allowed: true, directive: from, why: `the element's nonce matches 'nonce-${options.nonce}'` };
     const hit = urlMatchesList(target, list, origin, options.redirected);
     return hit
       ? { allowed: true, directive: from, why: `${target.href} matches ${hit} in ${from}` }
@@ -458,7 +461,12 @@ export function lint(policies, { delivery = "header", reportOnly = false } = {})
     }
 
     const attr = effectiveList(policy, "script-src-attr");
-    if (attr && attr.from === "script-src-attr" && allowsAllInline(attr.list, "script attribute")) P("high", "unsafe-inline-attr", "script-src-attr", "script-src-attr has 'unsafe-inline', so injected onclick= style handlers run.", "Move handlers to addEventListener and set script-src-attr 'none'.");
+    // Handlers follow script-src-attr, else script-src, else default-src
+    // (CSP3 section 6.8). Report them here whenever that list differs from the
+    // one governing <script> elements, which the "unsafe-inline" check covers:
+    // script-src 'unsafe-inline' with a nonced script-src-elem still runs
+    // every injected onclick=.
+    if (attr && attr.from !== (script && script.from) && allowsAllInline(attr.list, "script attribute")) P("high", "unsafe-inline-attr", attr.from, `${attr.from} has 'unsafe-inline' and governs inline event handlers${attr.from === "script-src-attr" ? "" : " (no script-src-attr)"}, so injected onclick= style handlers run.`, "Move handlers to addEventListener and set script-src-attr 'none'.");
 
     const obj = effectiveList(policy, "object-src");
     if (!obj) P("medium", "no-object-src", "object-src", "No object-src or default-src: <object> and <embed> can load plugin content from anywhere.", "Add object-src 'none'.");

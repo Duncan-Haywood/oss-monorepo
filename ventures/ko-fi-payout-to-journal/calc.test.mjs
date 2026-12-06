@@ -151,3 +151,28 @@ test("generic journals CSV carries category and both columns", () => {
 test("parsePayouts on an empty string reports an error and does not throw", () => {
   assert.equal(parsePayouts("").findings[0].severity, "error");
 });
+
+test("quality round 144: a supporter message with a line break inside quotes keeps the sale", () => {
+  const csv = 'DateTime (UTC),From,Message,Item,Received,Given,Currency,TransactionType,TransactionId\n' +
+    '2026-11-02 10:00,Ann,"Thanks for\nthe stream!",,4.34,5.00,USD,Donation,t1\n' +
+    '2026-11-03 10:00,Bo,"plain",,8.66,10.00,USD,Monthly Subscription,t2\n';
+  const r = parsePayouts(csv);
+  const rows = r.payouts.flatMap((p) => p.rows);
+  assert.equal(rows.length, 2);
+  assert.equal(rows.reduce((a, x) => a + x.gross, 0), 1500);
+  assert.ok(!r.findings.some((f) => /no net total/i.test(f.title)));
+  assert.equal(rows[1].line, 4); // the second record starts on physical line 4
+});
+
+test("quality round 144: the page reads the deposit box with parseAmount, not parseFloat", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(html, /parseAmount\(\$\("#expected"\)\.value\)/);
+  assert.doesNotMatch(html, /parseFloat\(\$\("#expected"\)/);
+});
+
+test("quality round 144: a payout mixing currencies is an error, not a warning", () => {
+  const csv = 'DateTime (UTC),Received,Given,Currency,TransactionType,TransactionId\n' +
+    '2026-11-02 10:00,4.34,5.00,USD,Donation,t1\n2026-11-03 10:00,4.34,5.00,EUR,Donation,t2\n';
+  assert.ok(parsePayouts(csv).findings.some((f) => f.severity === "error" && /Mixed currencies/.test(f.title)));
+});

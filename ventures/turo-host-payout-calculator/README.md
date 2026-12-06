@@ -97,11 +97,14 @@ node --test '*.test.mjs'
 
 ## Status
 
-Known gaps (quality audit `portfolio/quality/audits/2026-11-13-turo-host-payout-calculator.json`):
-delivery and Extras income, which Turo also splits at the host share for US
-hosts, cannot be entered yet. The audit's main finding (the booking-window
-matrix applied to every US host, though Turo uses it only in nine markets)
-is fixed by the market setting.
+Quality audit `portfolio/quality/audits/2026-11-13-turo-host-payout-calculator.json`:
+its main finding (the booking-window matrix applied to every US host, though
+Turo uses it only in nine markets) is fixed by the market setting, and its
+last open gap is closed: the delivery fee and Extras income can be entered
+and are split at the host share, as Turo does for US trips booked on or after
+2026-10-08. Known gap: trips booked before that date paid a flat 90% of
+delivery and Extras, which the tool does not model (the page says to add it by
+hand).
 
 `stage: prototype` in [`VENTURE.yaml`](VENTURE.yaml). The payout, plan, and
 booking-window logic and its test suite are done; no external user contact

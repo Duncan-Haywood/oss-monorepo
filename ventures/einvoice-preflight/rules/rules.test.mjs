@@ -509,7 +509,7 @@ test("allowance, charge, period, payee and item pages' claims hold under the off
   const hits = async (xml) => new Set((await runPlain(xml)).findings.map((f) => f.rule));
   const expect = async (xml, ids, label) => assert.deepEqual([...(await hits(xml))].sort(), [...ids].sort(), label);
   const batchD = rules.filter((r) => r.file === "en16931-d.json").map((r) => r.id).sort();
-  assert.deepEqual(batchD, ["BR-17", "BR-29", "BR-30", "BR-31", "BR-32", "BR-33", "BR-36", "BR-37", "BR-38", "BR-41", "BR-42", "BR-43", "BR-44", "BR-48", "BR-55", "BR-64", "BR-65", "BR-CO-11", "BR-CO-12"]);
+  assert.deepEqual(batchD, ["BR-17", "BR-29", "BR-30", "BR-31", "BR-32", "BR-33", "BR-36", "BR-37", "BR-38", "BR-41", "BR-42", "BR-43", "BR-44", "BR-48", "BR-55", "BR-64", "BR-65", "BR-CO-11", "BR-CO-12", "BR-CO-20"]);
   // The UBL base with one document-level allowance or charge on the 19% rate, and its totals redone.
   const totals = (x, t) => x
     .replace('<cbc:TaxAmount currencyID="EUR">48.50</cbc:TaxAmount>', `<cbc:TaxAmount currencyID="EUR">${t.tax}</cbc:TaxAmount>`)
@@ -759,7 +759,7 @@ test("code-list pages' claims hold under the official EN 16931 rules", { skip: e
   const cii = fs.readFileSync(new URL("../examples/cii-invoice.xml", import.meta.url), "utf8");
   const hits = async (xml) => [...new Set((await runPlain(xml)).findings.map((f) => f.rule))].sort();
   const expect = async (xml, ids, label) => assert.deepEqual(await hits(xml), [...ids].sort(), label);
-  assert.deepEqual(rules.filter((r) => r.file === "en16931-cl.json").map((r) => r.id).sort(), ["BR-CL-03", "BR-CL-04", "BR-CL-05", "BR-CL-06", "BR-CL-10", "BR-CL-11", "BR-CL-16", "BR-CL-17", "BR-CL-18", "BR-CL-22", "BR-CL-24", "BR-CL-25"]);
+  assert.deepEqual(rules.filter((r) => r.file === "en16931-cl.json").map((r) => r.id).sort(), ["BR-CL-03", "BR-CL-04", "BR-CL-05", "BR-CL-06", "BR-CL-10", "BR-CL-11", "BR-CL-16", "BR-CL-17", "BR-CL-18", "BR-CL-19", "BR-CL-20", "BR-CL-22", "BR-CL-24", "BR-CL-25"]);
   const top = (x) => ubl.replace("<cac:AccountingSupplierParty>", `${x}\n  <cac:AccountingSupplierParty>`);
   const after = (anchor) => (x) => ubl.replace(anchor, `${anchor}${x}`);
   const buyer = after('<cbc:EndpointID schemeID="0088">4098765000003</cbc:EndpointID>');
@@ -807,6 +807,60 @@ test("code-list pages' claims hold under the official EN 16931 rules", { skip: e
   await expect(ep("EM", "ap@example.com"), [], "BR-CL-25 EM");
   await expect(ep("0204", "04011000-12345-34"), [], "BR-CL-25 0204");
   for (const [s, v] of [["em", "ap@example.com"], ["DE:VAT", "DE123456789"]]) await expect(ep(s, v), ["BR-CL-25"], `BR-CL-25 ${s}`);
+});
+
+// BR-CL-19/20 (allowance and charge reason codes) and BR-CO-20 (line period): each claim on their pages.
+test("allowance and charge reason-code pages and the line-period page hold under the official EN 16931 rules", { skip: engine }, async () => {
+  const XR = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
+  const ubl = example.replace(XR, "urn:cen.eu:en16931:2017");
+  const cii = fs.readFileSync(new URL("../examples/cii-invoice.xml", import.meta.url), "utf8");
+  const hits = async (xml) => [...new Set((await runPlain(xml)).findings.map((f) => f.rule))].sort();
+  const expect = async (xml, ids, label) => assert.deepEqual(await hits(xml), [...ids].sort(), label);
+  // Zero amounts keep every total as it was, so only the reason rules can fire.
+  const tax = '<cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>';
+  const ac = (charge, inner, withTax = true) => `<cac:AllowanceCharge><cbc:ChargeIndicator>${charge}</cbc:ChargeIndicator>${inner}<cbc:Amount currencyID="EUR">0.00</cbc:Amount>${withTax ? tax : ""}</cac:AllowanceCharge>`;
+  const code = (c) => `<cbc:AllowanceChargeReasonCode>${c}</cbc:AllowanceChargeReasonCode>`;
+  const doc = (x) => ubl.replace("  <cac:TaxTotal>", `  ${x}\n  <cac:TaxTotal>`);
+  const lineAnchor = '<cbc:LineExtensionAmount currencyID="EUR">200.00</cbc:LineExtensionAmount>';
+  const line = (x) => ubl.replace(lineAnchor, `${lineAnchor}${x}`);
+  // BR-CL-19: the list's codes pass (95, 64, 100, padded with spaces); a charge code, a word, a leading zero fail.
+  for (const c of ["95", "64", "100", "105", " 95 "]) await expect(doc(ac("false", code(c))), [], `BR-CL-19 ${c}`);
+  for (const c of ["FC", "Discount", "SKONTO", "095"]) await expect(doc(ac("false", code(c))), ["BR-CL-19"], `BR-CL-19 ${c}`);
+  await expect(line(ac("false", code("FC"), false)), ["BR-CL-19"], "BR-CL-19 on a line");
+  const price = '<cac:Price><cbc:PriceAmount currencyID="EUR">100.00</cbc:PriceAmount></cac:Price>';
+  const priceFc = ubl.replace(price, '<cac:Price><cbc:PriceAmount currencyID="EUR">100.00</cbc:PriceAmount><cac:AllowanceCharge><cbc:ChargeIndicator>false</cbc:ChargeIndicator><cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode><cbc:Amount currencyID="EUR">0.00</cbc:Amount><cbc:BaseAmount currencyID="EUR">100.00</cbc:BaseAmount></cac:AllowanceCharge></cac:Price>');
+  assert.ok((await hits(priceFc)).includes("BR-CL-19"), "BR-CL-19 reads a price allowance in UBL");
+  // BR-CL-20: FC, PC, SAA, ABL, ABK, ZZZ pass; lower case, an allowance code and a word fail.
+  for (const c of ["FC", "PC", "SAA", "ABL", "ABK", "ZZZ"]) await expect(doc(ac("true", code(c))), [], `BR-CL-20 ${c}`);
+  for (const c of ["fc", "95", "Freight"]) await expect(doc(ac("true", code(c))), ["BR-CL-20"], `BR-CL-20 ${c}`);
+  await expect(line(ac("true", code("95"), false)), ["BR-CL-20"], "BR-CL-20 on a line");
+  // Text alone is enough (the code is optional), and a mismatched code and text are not checked (BR-CO-05).
+  await expect(doc(ac("false", "<cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>")), [], "allowance text only");
+  await expect(doc(ac("true", "<cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>")), [], "charge text only");
+  await expect(doc(ac("false", `${code("95")}<cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>`)), [], "BR-CO-05 is not tested");
+  // The twins: no reason at all fires the BR-33/38/42/44 page rule and its BR-CO twin together.
+  await expect(doc(ac("false", "")), ["BR-33", "BR-CO-21"], "BR-33 + BR-CO-21");
+  await expect(doc(ac("true", "")), ["BR-38", "BR-CO-22"], "BR-38 + BR-CO-22");
+  await expect(line(ac("false", "", false)), ["BR-42", "BR-CO-23"], "BR-42 + BR-CO-23");
+  await expect(line(ac("true", "", false)), ["BR-44", "BR-CO-24"], "BR-44 + BR-CO-24");
+  // The pages' snippets carry real amounts (the totals then differ), but no code-list finding.
+  for (const id of ["BR-CL-19", "BR-CL-20"]) assert.deepEqual((await hits(doc(byId.get(id).ubl))).filter((r) => r.startsWith("BR-CL") || r.startsWith("BR-3") || r.startsWith("BR-CO-2")), [], `${id} snippet`);
+  // CII: the same lists.
+  const cAc = (charge, c) => `<ram:SpecifiedTradeAllowanceCharge><ram:ChargeIndicator><udt:Indicator>${charge}</udt:Indicator></ram:ChargeIndicator><ram:ActualAmount>0.00</ram:ActualAmount><ram:ReasonCode>${c}</ram:ReasonCode><ram:CategoryTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>AE</ram:CategoryCode><ram:RateApplicablePercent>0</ram:RateApplicablePercent></ram:CategoryTradeTax></ram:SpecifiedTradeAllowanceCharge>`;
+  const cDoc = (x) => cii.replace("      <ram:SpecifiedTradePaymentTerms>", `      ${x}\n      <ram:SpecifiedTradePaymentTerms>`);
+  await expect(cDoc(cAc("false", "95")), [], "CII allowance 95");
+  await expect(cDoc(cAc("false", "FC")), ["BR-CL-19"], "CII allowance FC");
+  await expect(cDoc(cAc("true", "FC")), [], "CII charge FC");
+  await expect(cDoc(cAc("true", "95")), ["BR-CL-20"], "CII charge 95");
+  // BR-CO-20: an empty period or one with only a description code fails; a start, an end, or both pass.
+  await expect(line("<cac:InvoicePeriod></cac:InvoicePeriod>"), ["BR-CO-20"], "BR-CO-20 empty");
+  await expect(line("<cac:InvoicePeriod><cbc:DescriptionCode>35</cbc:DescriptionCode></cac:InvoicePeriod>"), ["BR-CO-20", "UBL-CR-523"], "BR-CO-20 code only");
+  await expect(line("<cac:InvoicePeriod><cbc:StartDate>2026-08-01</cbc:StartDate></cac:InvoicePeriod>"), [], "BR-CO-20 start");
+  await expect(line("<cac:InvoicePeriod><cbc:EndDate>2026-08-31</cbc:EndDate></cac:InvoicePeriod>"), [], "BR-CO-20 end");
+  await expect(line(byId.get("BR-CO-20").ubl), [], "BR-CO-20 snippet");
+  const cPeriod = (x) => cii.replace("        </ram:ApplicableTradeTax>\n        <ram:SpecifiedTradeSettlementLineMonetarySummation>", `        </ram:ApplicableTradeTax>\n        ${x}\n        <ram:SpecifiedTradeSettlementLineMonetarySummation>`);
+  await expect(cPeriod("<ram:BillingSpecifiedPeriod></ram:BillingSpecifiedPeriod>"), ["BR-CO-20"], "BR-CO-20 CII empty");
+  await expect(cPeriod(byId.get("BR-CO-20").cii), [], "BR-CO-20 CII snippet");
 });
 
 test("Peppol Netherlands (NL-R) pages' claims hold under the official Peppol rules", { skip: engine }, async () => {
@@ -901,4 +955,64 @@ test("Peppol Netherlands (NL-R) pages' claims hold under the official Peppol rul
   const olr = nl.replace('<cbc:LineExtensionAmount currencyID="EUR">200.00</cbc:LineExtensionAmount>\n    <cac:Item>', `<cbc:LineExtensionAmount currencyID="EUR">200.00</cbc:LineExtensionAmount>\n    ${part(byId.get("NL-R-009").ubl, "cac:OrderLineReference")}\n    <cac:Item>`);
   assert.ok(await has(olr, "NL-R-009"));
   assert.deepEqual([...(await hits(olr.replace("<cac:AccountingSupplierParty>", `${part(byId.get("NL-R-009").ubl, "cac:OrderReference")}\n  <cac:AccountingSupplierParty>`)))], [], "UBL snippet");
+});
+
+test("decimal (BR-DEC) pages' claims hold under the official EN 16931 rules", { skip: engine }, async () => {
+  const XR = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
+  const ubl = example.replace(XR, "urn:cen.eu:en16931:2017");
+  const cii = fs.readFileSync(new URL("../examples/cii-invoice.xml", import.meta.url), "utf8");
+  const hits = async (xml) => [...new Set((await runPlain(xml)).findings.map((f) => f.rule))].sort();
+  const expect = async (xml, ids, label) => assert.deepEqual(await hits(xml), [...ids].sort(), label);
+  const R = (s, a, b) => { assert.ok(s.includes(a), `anchor missing: ${a}`); return s.replace(a, b); };
+  const decF = rules.filter((r) => r.file === "en16931-f.json").map((r) => r.id);
+  // Every BR-DEC rule in the official set has a page (BR-DEC-23 is in en16931.json).
+  const all = new Set();
+  for (const set of SOURCES.en16931.sets) for (const id of officialChecks(set).keys()) if (id.startsWith("BR-DEC-")) all.add(id);
+  assert.deepEqual([...all].filter((id) => !byId.has(id)).sort(), []);
+  assert.equal(decF.length, 20);
+  // Totals: a trailing zero (same value, so no sum rule breaks) fires the rule and UBL-DT-01.
+  const tot = { "BR-DEC-09": ["LineExtensionAmount", "350.00"], "BR-DEC-10": ["AllowanceTotalAmount", "0.00"], "BR-DEC-11": ["ChargeTotalAmount", "0.00"],
+    "BR-DEC-12": ["TaxExclusiveAmount", "350.00"], "BR-DEC-14": ["TaxInclusiveAmount", "398.50"], "BR-DEC-16": ["PrepaidAmount", "98.50"],
+    "BR-DEC-17": ["PayableRoundingAmount", "0.00"], "BR-DEC-18": ["PayableAmount", "300.00"],
+    "BR-DEC-19": ["TaxableAmount", "200.00"], "BR-DEC-20": ["TaxAmount", "38.00"] };
+  for (const [id, [el, v]] of Object.entries(tot)) await expect(R(ubl, `<cbc:${el} currencyID="EUR">${v}<`, `<cbc:${el} currencyID="EUR">${v}0<`), [id, "UBL-DT-01"], `${id} trailing zero`);
+  await expect(R(cii, "<ram:LineTotalAmount>250.00</ram:LineTotalAmount>\n        <ram:AllowanceTotalAmount>", "<ram:LineTotalAmount>250.000</ram:LineTotalAmount>\n        <ram:AllowanceTotalAmount>"), ["BR-DEC-09"], "CII BR-DEC-09 counts characters");
+  await expect(R(cii, "<ram:BasisAmount>250.00</ram:BasisAmount>", "<ram:BasisAmount>250.000</ram:BasisAmount>"), ["BR-DEC-19"], "CII BR-DEC-19");
+  await expect(R(cii, "<ram:CalculatedAmount>0.00</ram:CalculatedAmount>", "<ram:CalculatedAmount>0.000</ram:CalculatedAmount>"), ["BR-DEC-20"], "CII BR-DEC-20");
+  // BR-DEC-13: never fires in UBL (UBL-DT-01 does); in CII it compares values, so 0.000 passes and 0.005 fails.
+  await expect(R(ubl, '<cbc:TaxAmount currencyID="EUR">48.50<', '<cbc:TaxAmount currencyID="EUR">48.500<'), ["UBL-DT-01"], "UBL BR-DEC-13 silent, trailing zero");
+  await expect(R(ubl, '<cbc:TaxAmount currencyID="EUR">48.50<', '<cbc:TaxAmount currencyID="EUR">48.505<'), ["BR-CO-14", "BR-CO-15", "UBL-DT-01"], "UBL BR-DEC-13 silent, real third decimal");
+  const ciiTax = (v) => R(cii, '<ram:TaxTotalAmount currencyID="EUR">0.00<', `<ram:TaxTotalAmount currencyID="EUR">${v}<`);
+  await expect(ciiTax("0.000"), [], "CII BR-DEC-13 passes 0.000");
+  await expect(ciiTax("0.005"), ["BR-CO-14", "BR-DEC-13"], "CII BR-DEC-13 fails 0.005");
+  // BR-DEC-15: the same, for the VAT total in the accounting currency.
+  const ubl15 = (v) => R(R(ubl, "<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>", "<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode><cbc:TaxCurrencyCode>CHF</cbc:TaxCurrencyCode>"), "</cac:TaxTotal>", `</cac:TaxTotal>\n  <cac:TaxTotal><cbc:TaxAmount currencyID="CHF">${v}</cbc:TaxAmount></cac:TaxTotal>`);
+  await expect(ubl15("45.65"), [], "UBL BT-111 snippet values");
+  await expect(ubl15("45.6482"), ["UBL-DT-01"], "UBL BR-DEC-15 silent");
+  const cii15 = (v) => R(R(cii, "<ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>", "<ram:TaxCurrencyCode>CHF</ram:TaxCurrencyCode><ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>"), '<ram:TaxTotalAmount currencyID="EUR">0.00</ram:TaxTotalAmount>', `<ram:TaxTotalAmount currencyID="EUR">0.00</ram:TaxTotalAmount><ram:TaxTotalAmount currencyID="CHF">${v}</ram:TaxTotalAmount>`);
+  await expect(cii15("45.640"), [], "CII BR-DEC-15 passes a trailing zero");
+  await expect(cii15("45.6482"), ["BR-DEC-15"], "CII BR-DEC-15 fails a real third decimal");
+  await expect(R(cii, "<ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>", "<ram:TaxCurrencyCode>CHF</ram:TaxCurrencyCode><ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>"), ["BR-53", "BR-DEC-15"], "CII BR-DEC-15 also fires with BT-6 and no BT-111");
+  // Allowances and charges: the snippets pass the decimal rules; a third decimal in amount or base fires its rule.
+  const docAc = (x) => R(ubl, "<cac:TaxTotal>", `${x}\n  <cac:TaxTotal>`);
+  const lineAc = (x) => R(ubl, "<cac:Item>", `${x}\n    <cac:Item>`);
+  const dec = (ids) => ids.filter((id) => id.startsWith("BR-DEC") || id === "UBL-DT-01");
+  const cases = [["BR-DEC-01", "BR-DEC-02", docAc], ["BR-DEC-05", "BR-DEC-06", docAc], ["BR-DEC-24", "BR-DEC-25", lineAc], ["BR-DEC-27", "BR-DEC-28", lineAc]];
+  for (const [amt, base, put] of cases) {
+    for (const id of [amt, base]) assert.deepEqual(dec(await hits(put(byId.get(id).ubl))), [], `${id} snippet`);
+    const s = byId.get(amt).ubl;
+    const am = s.match(/<cbc:Amount currencyID="EUR">([\d.]+)</)[1];
+    const bm = s.match(/<cbc:BaseAmount currencyID="EUR">([\d.]+)</)[1];
+    assert.deepEqual(dec(await hits(put(s.replace(`>${am}<`, `>${am}0<`)))), [amt, "UBL-DT-01"], `${amt} fires`);
+    assert.deepEqual(dec(await hits(put(s.replace(`>${bm}<`, `>${bm}0<`)))), [base, "UBL-DT-01"], `${base} fires`);
+  }
+  // The totals and VAT-breakdown snippets put back make the file clean.
+  await expect(R(ubl, ubl.match(/<cac:LegalMonetaryTotal>[\s\S]*?<\/cac:LegalMonetaryTotal>/)[0], byId.get("BR-DEC-09").ubl), [], "totals snippet");
+  await expect(R(cii, cii.match(/<ram:SpecifiedTradeSettlementHeaderMonetarySummation>[\s\S]*?<\/ram:SpecifiedTradeSettlementHeaderMonetarySummation>/)[0], byId.get("BR-DEC-09").cii.replace(/350\.00/g, "250.00").replace(/48\.50/g, "0.00").replace(/398\.50/g, "250.00").replace(/98\.50/g, "0.00").replace(/300\.00/g, "250.00")), [], "CII totals snippet, the base invoice's figures");
+  // The worked examples in the text are right: 3 % of 1234.56, 10 % of 28.88, 2.5 % of 123.45, 19 % of 255.29, a third of 398.50.
+  const r2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
+  assert.equal(r2(1234.56 * 0.03), "37.04"); assert.equal(r2(7 * 4.125 + 1e-9), "28.88"); assert.equal(r2(28.88 * 0.1), "2.89");
+  assert.equal(r2(123.45 * 0.025), "3.09"); assert.equal(r2(123.45 - 3.09), "120.36"); assert.equal(r2(123.45 + 3.09), "126.54");
+  assert.equal(r2(255.29 * 0.19), "48.51"); assert.equal((255.29 * 0.19).toFixed(4), "48.5051"); assert.equal(r2(398.5 / 3), "132.83");
+  assert.equal((48.5 * 0.9412).toFixed(4), "45.6482"); assert.equal((1234.56 * 0.03).toFixed(4), "37.0368"); assert.equal((123.45 * 0.025).toFixed(5), "3.08625");
 });
