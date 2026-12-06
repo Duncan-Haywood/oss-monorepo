@@ -380,7 +380,7 @@ export function clusterCovariance(sets, beta, Hinv) {
 /**
  * From a coefficient vector: zero-centred part-worths per attribute,
  * importance (range share), and willingness to pay against a numeric
- * price attribute. Linear maps of beta, so the same function serves the
+ * price attribute. Functions of beta, so the same function serves the
  * point estimate and every bootstrap replicate.
  */
 export function derive(attributes, hasNone, beta, priceAttr = "") {
@@ -428,7 +428,6 @@ export function derive(attributes, hasNone, beta, priceAttr = "") {
 
 /** Utility of a product given as {attribute: level or number}; numeric attributes may take values between the tested ones. */
 export function utility(attributes, hasNone, beta, product) {
-  const params = parameters(attributes, hasNone);
   let k = 0, u = 0;
   for (const a of attributes) {
     const v = product[a.name];
@@ -446,7 +445,6 @@ export function utility(attributes, hasNone, beta, product) {
       k += a.levels.length - 1;
     }
   }
-  void params;
   return u;
 }
 
@@ -572,7 +570,7 @@ export function analyze(input = {}) {
   point.importance.forEach((x, i) => { [x.lower, x.upper] = band(boot.importance[i]); });
   point.wtp.forEach((x, i) => { [x.lower, x.upper] = band(boot.wtp[i]); });
   const simulator = products.length
-    ? { products: [...products.map((pr, i) => ({ name: pr.name ?? `Product ${i + 1}`, ...pr })), ...(data.hasNone && includeNone ? [{ name: "None" }] : [])].map((pr, i) => {
+    ? { products: [...products.map((pr, i) => ({ ...pr, name: pr.name ?? `Product ${i + 1}` })), ...(data.hasNone && includeNone ? [{ name: "None" }] : [])].map((pr, i) => {
         const [l, u] = band(boot.shares[i]);
         return { name: pr.name, share: pointShares[i], lower: l, upper: u };
       }) }
@@ -580,7 +578,7 @@ export function analyze(input = {}) {
 
   const perResp = sets.length / respondents.length;
   const conceptsPer = sets.reduce((t, s) => t + s.X.length, 0) / sets.length;
-  const maxLevels = Math.max(...data.attributes.map((a) => (a.numeric ? 2 : a.levels.length)));
+  const maxLevels = Math.max(...data.attributes.map((a) => a.levels.length));
   const orme = (respondents.length * perResp * (conceptsPer - (data.hasNone ? 1 : 0))) / maxLevels;
   if (orme < 500) warnings.push(`Rule-of-thumb sample size (respondents × tasks × concepts ÷ most levels ≥ 500, Johnson and Orme): this study reaches ${Math.round(orme)}. Intervals will be wide; treat small differences as noise.`);
 

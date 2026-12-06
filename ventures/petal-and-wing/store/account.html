@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Your profile | Petal & Wing</title>
+  <meta name="description" content="Your details, measurements, wardrobe plans and order files, kept in this browser. Export, import or delete them at any time.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    [hidden] { display: none !important; }
+    .ac-wrap { max-width: 860px; }
+    .ac-local { border-left: 4px solid var(--accent); }
+    .ac-section { margin-top: var(--s-5); }
+    .ac-section h2 { margin-top: 0; font-size: var(--fs-xl); }
+    .ac-measure { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 640px) { .ac-measure { grid-template-columns: 200px minmax(0, 1fr); align-items: start; } }
+    .ac-figure { margin: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-3); text-align: center; }
+    .ac-figure figcaption { font-size: var(--fs-xs); color: var(--muted); margin-top: var(--s-2); }
+    .fig { width: 100%; max-width: 180px; max-height: 40vh; height: auto; display: block; margin: 0 auto; }
+    .fig-body { fill: var(--bg-tint); stroke: var(--line-strong); stroke-width: 1.2; }
+    .fig-limb { fill: none; stroke: var(--bg-tint); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+    .fig-limb-edge { fill: none; stroke: var(--line-strong); stroke-width: 12.4; stroke-linecap: round; stroke-linejoin: round; }
+    .fig-guide { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 2 3; }
+    .fig-cap { stroke: var(--accent); stroke-width: 2; }
+    .ac-meter { height: 8px; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; margin: var(--s-2) 0 var(--s-3); }
+    .ac-meter span { display: block; height: 100%; background: var(--accent); }
+    .ac-details summary { cursor: pointer; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
+    .ac-kv { list-style: none; padding: 0; margin: 0 0 var(--s-3); border-top: 1px solid var(--line); }
+    .ac-kv li { display: flex; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+    .ac-kv__k { min-width: 0; overflow-wrap: anywhere; }
+    .ac-kv__v { font-weight: 600; white-space: nowrap; }
+    .ac-list { list-style: none; padding: 0; margin: var(--s-3) 0 0; display: grid; gap: var(--s-3); }
+    .ac-item { display: flex; flex-wrap: wrap; gap: var(--s-3); justify-content: space-between; align-items: center; border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3); background: var(--surface); }
+    .ac-item__main { flex: 1 1 220px; min-width: 0; }
+    .ac-item__title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .ac-item__meta { margin: var(--s-1) 0 0; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+    .ac-file { position: relative; overflow: hidden; }
+    .ac-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .ac-form .field { margin-bottom: var(--s-3); }
+    .ac-danger { border-color: var(--danger); }
+  </style>
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+<script type="module" src="assets/layout.js"></script>
+  <script type="module" src="js/account.js"></script>
+</head>
+<body data-page="account">
+  <main id="main">
+    <header class="hero container ac-wrap">
+      <p class="eyebrow">Your profile</p>
+      <h1>Your details, kept with you</h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <p class="lede">Your details, measurements, wardrobe plans and order files, all in one place.
+        <strong>Your data stays in this browser.</strong> There is no account on our side.</p>
+    </header>
+
+    <section class="container ac-wrap">
+      <div class="card card--panel ac-local">
+        <h2 class="visually-hidden">Where your data is kept</h2>
+        <p id="ac-local-note">Everything on this page is stored in this browser only (localStorage). Nothing here is sent anywhere until you send an order file yourself.</p>
+        <p class="notice notice--warning" id="ac-storage-warning" hidden>This browser is not saving data (a private window or blocked site data), so nothing on this page will be kept after you close the tab.</p>
+      </div>
+      <p id="ac-status" role="status" aria-live="polite"></p>
+      <noscript><p class="notice">This page needs JavaScript to read the data saved in your browser.</p></noscript>
+
+      <section class="card card--panel ac-section" aria-labelledby="ac-h-details">
+        <h2 id="ac-h-details">Your details</h2>
+        <p class="field__hint">The same details the cart uses when you request a quote.</p>
+        <form class="ac-form" id="ac-client" novalidate>
+          <div class="field">
+            <label class="field__label" for="ac-name">Name</label>
+            <input class="input" id="ac-name" name="name" autocomplete="name" maxlength="120">
+          </div>
+          <div class="field">
+            <label class="field__label" for="ac-email">Email</label>
+            <input class="input" id="ac-email" name="email" type="email" autocomplete="email" maxlength="200" aria-describedby="ac-email-error">
+            <span class="field__error" id="ac-email-error" hidden></span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="ac-phone">Phone <span class="muted">(optional)</span></label>
+            <input class="input" id="ac-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+          </div>
+          <div class="field">
+            <label class="field__label" for="ac-notes">Notes for the maker <span class="muted">(optional)</span></label>
+            <textarea class="textarea" id="ac-notes" name="notes" rows="3" maxlength="2000"></textarea>
+          </div>
+          <button class="btn btn--primary" type="submit">Save details</button>
+        </form>
+      </section>
+
+      <section class="card card--panel ac-section" aria-labelledby="ac-h-measure">
+        <h2 id="ac-h-measure">Your measurements</h2>
+        <div id="ac-measure"><p>Loading…</p></div>
+      </section>
+
+      <section class="card card--panel ac-section" aria-labelledby="ac-h-plans">
+        <h2 id="ac-h-plans">Wardrobe plans</h2>
+        <div id="ac-plan"><p>Loading…</p></div>
+        <h3>Saved copies</h3>
+        <div id="ac-plans"></div>
+      </section>
+
+      <section class="card card--panel ac-section" aria-labelledby="ac-h-orders">
+        <h2 id="ac-h-orders">Past orders</h2>
+        <p class="field__hint"><span id="ac-estimate-note">Prices are planning estimates until a maker quotes in writing.</span>
+          The status shown is the one in the file; your maker's emails are the up-to-date record.</p>
+        <div id="ac-orders"></div>
+        <div class="btn-row" style="margin-top: var(--s-3)">
+          <label class="btn ac-file">Add an order file
+            <input type="file" id="ac-order-file" accept="application/json,.json" multiple>
+          </label>
+        </div>
+        <p id="ac-cart" class="muted"></p>
+      </section>
+
+      <section class="card card--panel ac-section" aria-labelledby="ac-h-data">
+        <h2 id="ac-h-data">Your data</h2>
+        <p>Download everything as one JSON file to keep a copy or move it to another browser.
+          The file holds your measurements and contact details, so keep it private.</p>
+        <div class="btn-row">
+          <button class="btn btn--primary" type="button" id="ac-export">Export all data</button>
+          <label class="btn ac-file">Import from a file
+            <input type="file" id="ac-import-file" accept="application/json,.json">
+          </label>
+        </div>
+        <label class="check" style="margin-top: var(--s-3)"><input type="checkbox" id="ac-import-merge">
+          Merge with what is here (otherwise the import replaces it)</label>
+      </section>
+
+      <section class="card card--panel ac-section ac-danger" aria-labelledby="ac-h-delete">
+        <h2 id="ac-h-delete">Delete all data</h2>
+        <p>Removes your cart, measurements, details, plans and kept order files from this browser.
+          It cannot be undone. Order files you already sent to Petal & Wing are not affected.</p>
+        <button class="btn btn--danger" type="button" id="ac-delete">Delete all my data from this browser</button>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
