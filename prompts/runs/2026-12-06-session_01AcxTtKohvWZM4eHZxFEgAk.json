@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First conflict-resolution pass dropped an `import {` line between the small-hole EDM and stainless imports in pages.ts; caught by typecheck and fixed."
+    "First conflict-resolution pass dropped an `import {` line between the small-hole EDM and stainless imports in pages.ts; caught by typecheck and fixed.",
+    "A PreToolUse hook blocked a compound command for its `npx biome` part, which also skipped the edit earlier in the same command; caught when the test still failed."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "platform/ci/stalled_prs.py",
       "issue": "33 PRs listed as 'gates missing' while the pull_request_target gates were only queued (runner starvation), not down; the tool can't tell 'queued' from 'never fired'."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "The shared token's REST budget ran out twice during `checks --wait` (about 1 h each). With roughly 69 queued gate runs, landing took about 4 h of wall time."
     }
   ],
   "deviations": [
@@ -55,7 +60,7 @@
     "docs/posts/2026-11-24-one-page-for-machine-shops.md (the stainless update from PR #21678, kept beside main's titanium update)"
   ],
   "goal": null,
-  "notes": "Security queue empty (89 claimed). No ideas or requests. Route: ventures/1.",
+  "notes": "Security queue empty (89 claimed). No ideas or requests. Route: ventures/1. Also fixed forward two failures already on main that blocked this PR: the QuotedPart page title was over 70 characters (platform/pages title-length test, caught by venture-preflight), and an unguarded label lookup in cmmc fod-log.ts (platform/ci test_inherited_keys). Main moved twice during runner starvation, so main was merged in three times. Venture-preflight is clean.",
   "corrections": [],
   "redteam": null,
   "usage": {
