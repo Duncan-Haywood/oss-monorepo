@@ -12,6 +12,33 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Florida's claim of lien: its one-year life and the owner's notice of contest (2026-12-06, Crew and
+  up, editors save, fl-lien-duration; closes "the claim's one-year life (§ 713.22(1)) and the owner's
+  shortening of it" from the entry below). A recorded claim had a serve-by day and then nothing: no
+  date said when the lien ends, and a sub served with an owner's notice of contest had no record and no
+  countdown, though § 713.22(2) says the lien of a lienor who "fails to institute a suit to enforce his
+  or her lien within 60 days after service of such notice is extinguished automatically". Now the
+  claim of lien panel shows the day the lien ends, one year after recording (§ 713.22(1),
+  `flLienEnforceBy` in `packages/lien-waivers/src/fl-lien.ts`; a 29 February recording runs to 28
+  February, never later), and saves the day an owner's notice of contest was served on you
+  (`projects.fl_lien_contest_served_on`, migration 0132; the same `PUT .../notices/fl/claim-of-lien/recorded`,
+  `contestServedOn` omitted keeps the saved day, refused before the recording day or with no
+  recording, cleared with the recording), showing the 60-day suit-by day (`flContestSuitBy`). While
+  money is owed (unpaid plus retainage), the cash page and weekly email say so (`flLienLifeText`,
+  `src/shared/cash-report.ts`): the year's end in its last 60 days, with the note that an amended claim
+  showing a later last day furnished starts the year again; after a contest, the suit-by day from the
+  day served, and for 30 days after it that the lien was extinguished unless suit was brought. Calendar
+  days, never moved past a weekend or holiday. Job history logs the contest day. Statute snapshot:
+  `packages/lien-waivers/sources/fl-713-22.txt` (Florida Senate, 2026 Florida Statutes, fetched
+  2026-12-06), every phrase the code quotes checked against it in `test/fl-lien.test.ts`. A date, no
+  personal data, so no privacy change. Tests: `packages/lien-waivers/test/fl-lien.test.ts`,
+  `src/shared/cash-report.test.ts` (window edges, nothing owed, the contest's 60 days and after),
+  `test/worker/fl-lien-recorded.test.ts` (saved and returned, the cash page's wording before and after
+  the contest, kept when omitted, refused before recording, history), `test/unit/fl-claim-of-lien.test.tsx`.
+  The marketing site and llms.txt say so. Not done: the lis pendens § 713.22(1) wants for a lien
+  continued by suit against later purchasers; the court's 20-day order to show cause (§ 713.21(4));
+  a bond posted to transfer the lien (§ 713.24); the termination rule of § 713.08(5); weekends and
+  holidays.
 - Florida's Contractor's Final Payment Affidavit drafted from the job (2026-12-02, Crew and up to print,
   fl-final-payment-affidavit; closes "Florida's contractor's final payment affidavit (§ 713.06(3)(d))"
   from the claim of lien entry's "Not done"). A Florida contractor (the company with the direct
@@ -56,6 +83,9 @@ nothing to copy. No customers yet. Paid plans are dark
   the in-window and late wording, the record-by line gone, served stops it, history once per change,
   input, viewer and tenant gates), `test/unit/fl-claim-of-lien.test.tsx`. The marketing site, llms.txt
   and the Florida Notice to Owner guide say so. Not done: the claim's one-year life (§ 713.22(1)) and
+  the owner's shortening of it (done 2026-12-06, fl-lien-duration, entry above; the shortening is the
+  § 713.22(2) notice of contest); the termination rule of § 713.08(5); Florida's contractor's final
+  payment affidavit (§ 713.06(3)(d)); public jobs (§ 255.05 bond claims).
   the owner's shortening of it (§ 713.21(4)) from the recorded day, once those sections' text is in
   `packages/lien-waivers/sources/`; the termination rule of § 713.08(5); Florida's contractor's final
   payment affidavit (§ 713.06(3)(d), done 2026-12-02, fl-final-payment-affidavit); public jobs (§ 255.05 bond claims).

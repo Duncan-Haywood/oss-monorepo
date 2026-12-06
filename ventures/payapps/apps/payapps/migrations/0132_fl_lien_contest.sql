@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `fl_lien_contest_served_on` text;

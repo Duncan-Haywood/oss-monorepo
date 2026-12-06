@@ -168,6 +168,8 @@ export interface JobEventData {
   deliveredOn?: string | null;
   /** Tracking or receipt number of a mailed notice. */
   tracking?: string | null;
+  /** Florida: the day the owner's notice of contest of lien was served on the company (§ 713.22(2)). */
+  contestServedOn?: string | null;
   /** RFI number on the job (printed "RFI 003"). */
   rfiNumber?: number;
   /** The date before the change (an RFI answered on another day before). */
@@ -468,7 +470,7 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
         : "Hired by (Florida Notice to Owner) cleared";
     case "fl_lien_recorded_set":
       if (!d.date) return "Florida claim of lien: recording cleared";
-      return `Florida claim of lien recorded ${d.date}${d.tracking ? ` (${d.tracking})` : ""}${d.deliveredOn ? `, served on the owner ${d.deliveredOn}` : ", not yet served on the owner"}`;
+      return `Florida claim of lien recorded ${d.date}${d.tracking ? ` (${d.tracking})` : ""}${d.deliveredOn ? `, served on the owner ${d.deliveredOn}` : ", not yet served on the owner"}${d.contestServedOn ? `; owner's notice of contest served on you ${d.contestServedOn}` : ""}`;
     case "fl_notice_recorded":
       return `${flNotice(d)} recorded as served${flManner(d)}`;
     case "fl_notice_delivered_set":

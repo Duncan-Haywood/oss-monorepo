@@ -133,6 +133,9 @@ it("saves the claim as recorded and shows the 15-day serve-by day until it is se
       recording: "OR Book 1234, Page 567",
       servedOn: null,
       serveBy: "2026-12-25",
+      enforceBy: "2027-12-10",
+      contestServedOn: null,
+      contestSuitBy: null,
     },
   });
   expect(await screen.findByTestId("fl-lien-recorded-status")).toHaveTextContent(
@@ -155,7 +158,42 @@ it("saves the claim as recorded and shows the 15-day serve-by day until it is se
     recordedOn: "2026-12-10",
     recording: "OR Book 1234, Page 567",
     servedOn: "2026-12-12",
+    contestServedOn: null,
   });
+  expect(screen.getByTestId("fl-lien-life")).toHaveTextContent(
+    /the lien ends 2027-12-10 \(1 year after recording, § 713\.22\(1\)\)/,
+  );
+});
+
+it("saves the owner's notice of contest and shows the 60-day suit-by day (§ 713.22(2))", async () => {
+  const fetchMock = setup({
+    ...draft,
+    recorded: {
+      recordedOn: "2026-12-10",
+      recording: null,
+      servedOn: "2026-12-12",
+      serveBy: "2026-12-25",
+      enforceBy: "2027-12-10",
+      contestServedOn: "2027-01-04",
+      contestSuitBy: "2027-03-05",
+    },
+  });
+  expect(await screen.findByTestId("fl-lien-life")).toHaveTextContent(
+    /notice of contest was served on you 2027-01-04: a suit to enforce the lien must be brought by 2027-03-05 \(60 days after service, § 713\.22\(2\)\)/,
+  );
+  expect(screen.getByLabelText(/notice of contest served on you/)).toHaveValue("2027-01-04");
+  fireEvent.change(screen.getByLabelText(/notice of contest served on you/), {
+    target: { value: "" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /save the recording/i }));
+  await waitFor(() =>
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/recorded"))).toBe(true),
+  );
+  const call = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/recorded")) as unknown as [
+    string,
+    RequestInit,
+  ];
+  expect(JSON.parse(String(call[1].body))).toMatchObject({ contestServedOn: null });
 });
 
 it("before recording, says so and keeps Save off until a day is entered", async () => {

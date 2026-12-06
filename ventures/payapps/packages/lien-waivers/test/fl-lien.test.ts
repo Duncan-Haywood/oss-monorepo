@@ -3,8 +3,12 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   FL_CLAIM_OF_LIEN_ID,
+  FL_CONTEST_SUIT_DAYS,
+  FL_LIEN_LIFE_YEARS,
   FL_LIEN_WARNING,
   flClaimOfLien,
+  flContestSuitBy,
+  flLienEnforceBy,
   flLienRecordBy,
   flLienServeBy,
   noticeForms,
@@ -189,4 +193,40 @@ test("FL claim of lien dates: 90 days to record, 15 days after recording to serv
   assert.equal(flLienServeBy("2026-12-17"), "2027-01-01");
   assert.throws(() => flLienRecordBy("2026-9-18"), RangeError);
   assert.throws(() => flLienServeBy(""), RangeError);
+});
+
+// § 713.22 from the Florida Senate's 2026 Florida Statutes, fetched 2026-12-06.
+const S22 = readFileSync(new URL("../sources/fl-713-22.txt", import.meta.url), "utf8");
+
+test("§ 713.22: the lien's one-year life and the 60 days after a notice of contest", () => {
+  assert.ok(
+    S22.includes(
+      "does not continue for a longer period than 1 year after the claim of lien has been recorded",
+    ),
+  );
+  assert.ok(
+    S22.includes(
+      "1 year after the recording of an amended claim of lien that shows a later date of final furnishing",
+    ),
+  );
+  assert.ok(
+    S22.includes(
+      "fails to institute a suit to enforce his or her lien within 60 days after service of such notice is extinguished automatically",
+    ),
+  );
+  assert.ok(
+    S22.includes(
+      "not enforceable against creditors or subsequent purchasers for a valuable consideration and without notice, unless a notice of lis pendens is recorded",
+    ),
+  );
+  assert.equal(FL_LIEN_LIFE_YEARS, 1);
+  assert.equal(FL_CONTEST_SUIT_DAYS, 60);
+  assert.equal(flLienEnforceBy("2026-12-06"), "2027-12-06");
+  assert.equal(flLienEnforceBy("2027-01-31"), "2028-01-31");
+  // A 29 February recording runs to 28 February, never later.
+  assert.equal(flLienEnforceBy("2028-02-29"), "2029-02-28");
+  assert.equal(flContestSuitBy("2027-03-01"), "2027-04-30");
+  assert.equal(flContestSuitBy("2026-11-02"), "2027-01-01");
+  assert.throws(() => flLienEnforceBy("2026-2-1"), RangeError);
+  assert.throws(() => flContestSuitBy(""), RangeError);
 });

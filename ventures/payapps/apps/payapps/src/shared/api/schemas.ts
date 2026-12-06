@@ -1119,6 +1119,8 @@ export const flLienRecordedSchema = z.object({
   recordedOn: isoDate.nullable(),
   recording: z.string().trim().max(120).nullish(),
   servedOn: isoDate.nullish(),
+  /** § 713.22(2): the day the owner's notice of contest was served on you; omitted keeps the saved day. */
+  contestServedOn: isoDate.nullish(),
 });
 export type FlLienRecordedBody = z.infer<typeof flLienRecordedSchema>;
 /** POST /projects/:id/notices/tx/sends: a Texas notice of claim recorded as sent to one recipient. */

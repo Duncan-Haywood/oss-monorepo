@@ -101,7 +101,11 @@ export function toCashInput(
           }
         : null,
     flLien: p.flLienRecordedOn
-      ? { recordedOn: p.flLienRecordedOn, servedOn: p.flLienServedOn ?? null }
+      ? {
+          recordedOn: p.flLienRecordedOn,
+          servedOn: p.flLienServedOn ?? null,
+          contestServedOn: p.flLienContestServedOn ?? null,
+        }
       : null,
     lienDeadline: lienOf(projectLienDeadline(b)),
     stateBond:

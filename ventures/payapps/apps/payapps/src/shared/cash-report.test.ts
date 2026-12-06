@@ -7,6 +7,7 @@ import {
   type CashReportProjectInput,
   cashReport,
   daysBetween,
+  flLienLifeText,
   outerLimitOn,
   PAID_LATE_WINDOW_DAYS,
   PENDING_CHANGE_FOLLOW_UP_DAYS,
@@ -1196,5 +1197,29 @@ describe("interest earned on applications paid late", () => {
       "2 applications were paid late (#2, 18 days; #3, 10 days): at the job's late-payment rate of 1.5% a month, $15.00 of interest accrued until the payment came in. If the subcontract or statute lets you collect it, bill it to Harbor Builders on the next application or a separate invoice; the draft email below states the figures.",
     );
     expect(paidLateText([], tx, "Harbor Builders")).toBeNull();
+  });
+});
+
+describe("flLienLifeText (Fla. Stat. § 713.22)", () => {
+  const rec = { recordedOn: "2026-03-10", contestServedOn: null };
+  it("says nothing with nothing owed, or more than 60 days before the year ends", () => {
+    expect(flLienLifeText(rec, 0, "2027-03-01")).toBeNull();
+    expect(flLienLifeText(rec, 100_00, "2027-01-08")).toBeNull();
+    expect(flLienLifeText(null, 100_00, "2027-03-01")).toBeNull();
+  });
+  it("counts down the last 60 days of the year and stops after it", () => {
+    expect(flLienLifeText(rec, 100_00, "2027-01-09")).toContain(
+      "lasts until 2027-03-10, in 60 days",
+    );
+    expect(flLienLifeText(rec, 100_00, "2027-03-10")).toContain("lasts until 2027-03-10, today");
+    expect(flLienLifeText(rec, 100_00, "2027-03-11")).toBeNull();
+  });
+  it("a notice of contest cuts it to 60 days after service, then says the lien was extinguished", () => {
+    const c = { recordedOn: "2026-03-10", contestServedOn: "2026-05-01" };
+    expect(flLienLifeText(c, 100_00, "2026-04-30")).toBeNull();
+    expect(flLienLifeText(c, 100_00, "2026-05-01")).toContain("brought by 2026-06-30, in 60 days");
+    expect(flLienLifeText(c, 100_00, "2026-07-01")).toContain("ended 2026-06-30");
+    expect(flLienLifeText(c, 100_00, "2026-07-30")).toContain("extinguished automatically");
+    expect(flLienLifeText(c, 100_00, "2026-07-31")).toBeNull();
   });
 });

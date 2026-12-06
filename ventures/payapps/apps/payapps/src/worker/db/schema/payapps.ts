@@ -171,6 +171,12 @@ export const projects = sqliteTable(
     flLienRecording: text("fl_lien_recording"),
     flLienServedOn: text("fl_lien_served_on"),
     /**
+     * The day the owner's notice of contest of lien (Fla. Stat. § 713.22(2)) was served on the
+     * company: suit to enforce the lien is then due within 60 days or the lien is extinguished.
+     * Null when none was served; cleared with the recording.
+     */
+    flLienContestServedOn: text("fl_lien_contest_served_on"),
+    /**
      * Texas notices of claim (Tex. Prop. Code § 53.056): whether the job is a residential
      * construction project (§ 53.001(10), second month) or not (third month). Setting it turns on
      * the per-month reminder from the job's unpaid pay apps; null when not tracked (migration 0084).

@@ -12,6 +12,8 @@ import {
   FL_SERVICE_METHOD_LABELS,
   type FlNoticeRecipient,
   flClaimOfLien,
+  flContestSuitBy,
+  flLienEnforceBy,
   flLienRecordBy,
   flLienServeBy,
   flNoticeService,
@@ -63,18 +65,30 @@ function firstServed(rows: readonly SendRow[], recipient: FlNoticeRecipient, fir
   return null;
 }
 
-/** The claim as recorded, with its 15-day serve-by day (§ 713.08(4)(c)); null when not entered. */
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The claim as recorded, with its 15-day serve-by day (§ 713.08(4)(c)), its one-year enforce-by day
+ * (§ 713.22(1)) and, once the owner's notice of contest is served, the 60-day suit-by day
+ * (§ 713.22(2)); null when not entered.
+ */
 export function recordedOf(p: {
   flLienRecordedOn: string | null;
   flLienRecording: string | null;
   flLienServedOn: string | null;
+  flLienContestServedOn?: string | null;
 }): FlClaimOfLienDto["recorded"] {
-  if (!p.flLienRecordedOn || !/^\d{4}-\d{2}-\d{2}$/.test(p.flLienRecordedOn)) return null;
+  if (!p.flLienRecordedOn || !ISO.test(p.flLienRecordedOn)) return null;
+  const contest =
+    p.flLienContestServedOn && ISO.test(p.flLienContestServedOn) ? p.flLienContestServedOn : null;
   return {
     recordedOn: p.flLienRecordedOn,
     recording: p.flLienRecording ?? null,
     servedOn: p.flLienServedOn ?? null,
     serveBy: flLienServeBy(p.flLienRecordedOn),
+    enforceBy: flLienEnforceBy(p.flLienRecordedOn),
+    contestServedOn: contest,
+    contestSuitBy: contest ? flContestSuitBy(contest) : null,
   };
 }
 
@@ -95,6 +109,7 @@ export async function flClaimOfLienDraft(
         flLienRecordedOn: projects.flLienRecordedOn,
         flLienRecording: projects.flLienRecording,
         flLienServedOn: projects.flLienServedOn,
+        flLienContestServedOn: projects.flLienContestServedOn,
       })
       .from(projects)
       .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
@@ -192,9 +207,11 @@ export async function renderFlClaimOfLien(
 }
 
 /**
- * Save or clear the claim as the clerk recorded it and the day it was served on the owner (editors,
- * Crew and up). A served day needs a recorded day; serving before recording is allowed (§ 713.08(4)(c)
- * says "before recording or within 15 days after").
+ * Save or clear the claim as the clerk recorded it, the day it was served on the owner and the day an
+ * owner's notice of contest was served on the company (editors, Crew and up). A served day needs a
+ * recorded day; serving before recording is allowed (§ 713.08(4)(c) says "before recording or within
+ * 15 days after"). A contest served before the claim was recorded is refused: it contests a recorded
+ * claim (§ 713.22(2)). Omitting `contestServedOn` keeps the saved day; clearing the recording clears it.
  */
 export async function setFlLienRecorded(
   ctx: AppContext,
@@ -209,6 +226,7 @@ export async function setFlLienRecorded(
       flLienRecordedOn: projects.flLienRecordedOn,
       flLienRecording: projects.flLienRecording,
       flLienServedOn: projects.flLienServedOn,
+      flLienContestServedOn: projects.flLienContestServedOn,
     })
     .from(projects)
     .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
@@ -220,21 +238,43 @@ export async function setFlLienRecorded(
   if (!recordedOn && input.servedOn) {
     throw badRequest("Enter the day the claim was recorded before the day it was served");
   }
+  if (!recordedOn && input.contestServedOn) {
+    throw badRequest(
+      "Enter the day the claim was recorded before the day a notice of contest was served",
+    );
+  }
+  const contestServedOn = recordedOn
+    ? input.contestServedOn === undefined
+      ? (p.flLienContestServedOn ?? null)
+      : input.contestServedOn
+    : null;
+  if (recordedOn && contestServedOn && contestServedOn < recordedOn) {
+    throw badRequest(
+      "A notice of contest is served after the claim is recorded: check the two days",
+    );
+  }
   await ctx.db
     .update(projects)
-    .set({ flLienRecordedOn: recordedOn, flLienRecording: recording, flLienServedOn: servedOn })
+    .set({
+      flLienRecordedOn: recordedOn,
+      flLienRecording: recording,
+      flLienServedOn: servedOn,
+      flLienContestServedOn: contestServedOn,
+    })
     .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)));
   const next = {
     flLienRecordedOn: recordedOn,
     flLienRecording: recording,
     flLienServedOn: servedOn,
+    flLienContestServedOn: contestServedOn,
   };
   return {
     recorded: recordedOf(next),
     changed:
       (p.flLienRecordedOn ?? null) !== recordedOn ||
       (p.flLienRecording ?? null) !== recording ||
-      (p.flLienServedOn ?? null) !== servedOn,
+      (p.flLienServedOn ?? null) !== servedOn ||
+      (p.flLienContestServedOn ?? null) !== contestServedOn,
     isSample: p.isSample,
   };
 }
