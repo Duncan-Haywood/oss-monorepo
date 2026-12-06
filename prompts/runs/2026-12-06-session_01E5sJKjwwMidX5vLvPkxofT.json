@@ -1,0 +1,239 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKjwwMidX5vLvPkxofT",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T05:08:51Z",
+  "ended": "2026-12-06T05:23:56Z",
+  "wall_minutes": 59.74,
+  "tokens_in": 9001256,
+  "tokens_out": 31111,
+  "cost_usd": 3.3366,
+  "tool_calls": 86,
+  "task": "seller-books (bet #5): Profit & loss monthly statement CSV download [pnl-csv]",
+  "projects": [
+    "ventures/seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21771",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "roadmap_claim.py --bets ran past the 120 s foreground timeout the first time (killed); rerun in the background took several minutes",
+    "GitHub REST budget for the shared token was 0 for ~45 min mid-run; stalled_prs.py and PR opening had to wait for the reset",
+    "my own first site test call passed a directory to node --test (MODULE_NOT_FOUND); rerun with test/*.test.mjs passed"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets names 'QuickBooks invoicing' as jobshop-quote's least-worked growth topic, but the app has Online send, Desktop IIF, bill-to, terms and batch export already; the heuristic counts claims/ROADMAP items, not depth, so it pointed at a well-built area"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "says start with roadmap_claim.py --bets 'about 30 s'; it took over 120 s here (timed out in the foreground) and should be started with run_in_background"
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
+      "issue": "the reseller-profit-and-loss entry's 'Not done: a monthly view of the same shop' is ambiguous: the app's P&L page already has a By month table; it means the site page"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "'Start here' suggested a front-door page for bet #6; I built a product feature for bet #5 instead (a P&L download competitors offer, absent here) because a front-door page per run is what ~40 recent PRs already do and the export is table stakes for the accountant/lender use case",
+      "did": "pnl.csv route, module, UI button, unit+worker tests, README/ROADMAP/site page line",
+      "result": "987 app tests and 384 site tests pass locally"
+    },
+    {
+      "file": "prompt.md",
+      "why": "no separate blog post: the change is one download on an existing page; the site's P&L page now names it instead (goals.md prefers consolidated posts to one per PR)",
+      "did": "one sentence on /reseller-profit-and-loss",
+      "result": "site tests pass"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)",
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/reseller-profit-and-loss)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). IDEAS.md empty. Routed ventures/1. Not done: the statement in the year-end ZIP, a PDF of it, and the app->site link (app has no site links yet).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "d5164503-b495-56de-9e5b-4699a7ada310",
+    "transcripts": 1,
+    "first": "2026-12-06T05:08:51Z",
+    "last": "2026-12-06T06:08:35Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 84,
+        "input": 160,
+        "output": 31111,
+        "thinking": 3436,
+        "cache_read": 8883974,
+        "cache_write_5m": 0,
+        "cache_write_1h": 117122,
+        "api_equivalent_usd": 3.3366,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 84,
+      "input": 160,
+      "output": 31111,
+      "thinking": 3436,
+      "cache_read": 8883974,
+      "cache_write_5m": 0,
+      "cache_write_1h": 117122,
+      "api_equivalent_usd": 3.3366,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 86,
+    "tools": {
+      "Bash": 85,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 59.74,
+      "active_minutes": 59.74,
+      "model_minutes": 4.6,
+      "tool_minutes": 55.14,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 50.92,
+        "calls": 8
+      },
+      "git_pr": {
+        "minutes": 2.43,
+        "calls": 12
+      },
+      "reading": {
+        "minutes": 0.94,
+        "calls": 44
+      },
+      "testing": {
+        "minutes": 0.51,
+        "calls": 7
+      },
+      "shell_other": {
+        "minutes": 0.27,
+        "calls": 6
+      },
+      "building": {
+        "minutes": 0.09,
+        "calls": 5
+      },
+      "editing": {
+        "minutes": 0.0,
+        "calls": 3
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 50.92,
+        "calls": 8,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 1.84,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "stalled_prs.py": {
+        "minutes": 0.8,
+        "calls": 3,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.49,
+        "calls": 15,
+        "category": "git_pr"
+      },
+      "npx": {
+        "minutes": 0.29,
+        "calls": 2,
+        "category": "testing"
+      },
+      "python3": {
+        "minutes": 0.25,
+        "calls": 5,
+        "category": "shell_other"
+      },
+      "grep": {
+        "minutes": 0.17,
+        "calls": 19,
+        "category": "reading"
+      },
+      "slug_dupe.py pnl-csv": {
+        "minutes": 0.13,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "promptctl.py route": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 1.84,
+        "calls": 2
+      },
+      "repeated": {
+        "minutes": 33.56,
+        "calls": 4
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "route, CSV module, route, UI button, ZIP inclusion, 3 test files, docs for an engineer who knows the codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 119.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
