@@ -25,7 +25,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 3,
   "review_findings": null,
   "tests_added": 2,
   "outcome": "success",
@@ -41,6 +41,10 @@
     {
       "what": "Portfolio Pages test red on main: jobshop-site quotedpart-alternative title 73 chars (from #21477)",
       "fix": "title shortened in routes.ts and catalogue-export"
+    },
+    {
+      "what": "jobshop-site biome lint red on main (pages.ts, site.test.ts import order/format after #21477)",
+      "fix": "biome check --write"
     }
   ],
   "integrity_issues": [],
