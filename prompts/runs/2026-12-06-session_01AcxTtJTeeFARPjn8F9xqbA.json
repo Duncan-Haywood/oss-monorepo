@@ -32,13 +32,19 @@
   "tests_added": 3,
   "outcome": "success",
   "errors": [
-    "GitHub REST budget exhausted at PR open (reset 06:08 UTC); waited it out"
+    "GitHub REST budget exhausted at PR open (reset 06:08 UTC); waited it out",
+    "main was red twice while landing (pay-app-guides nav, then a jobshop title over 70 chars); both fixed by other PRs (#21763, #21779), merged main in each time",
+    "shared GitHub REST budget (15k/h) exhausted three times; about 2 h of the run was waiting on resets"
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets lists stalled PRs to re-land but not whether a later main benchmark makes them regress; #21562 merged cleanly in tests yet worsened the real ADU bench that landed after it. A re-land checklist line 'rerun any bench added since the PR' would have caught it sooner."
+    },
+    {
+      "file": "platform/ci/wait_for.py",
+      "issue": "an --until condition that greps land_pr.py output for 'pending' passes when the API is rate limited (no 'pending' in the error text); and it has no --interval flag, which I guessed"
     }
   ],
   "deviations": [
