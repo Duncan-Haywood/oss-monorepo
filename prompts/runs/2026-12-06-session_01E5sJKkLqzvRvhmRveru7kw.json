@@ -57,11 +57,17 @@
       "why": "Merging main into #21442 conflicted in three files, and its runner half was already on main in another form (absoluteGroup).",
       "did": "Redid only the test split from main's current file (10 claims tests, not #21442's 8), so it stays line for line.",
       "result": "23/23 tests pass; rules tests take 24.7 s -> 11.5 s wall."
+    },
+    {
+      "file": "CLAUDE.md (one deliverable per PR)",
+      "why": "Main was red on test_inherited_keys from PR #21782, which blocked this PR's changed-ventures check.",
+      "did": "Added a 2-line Object.hasOwn guard to ventures/cmmc fod-log.ts CSV export in this PR.",
+      "result": "test_inherited_keys OK; cmmc suite and tsc pass."
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 72 alerts, all claimed. Ideas inbox empty. Re-landed the test split of stalled PR #21442 on bet #3 (einvoice-preflight). The original PR can be closed as superseded once this merges.",
+  "notes": "Security queue: 72 alerts, all claimed. Ideas inbox empty. Re-landed the test split of stalled PR #21442 on bet #3 (einvoice-preflight). The original PR can be closed as superseded once this merges. CI's changed-ventures job failed on main's own platform/ci/test_inherited_keys.py: two label lookups in cmmc fod-log.ts from PR #21782. Fixed forward here with Object.hasOwn guards; cmmc tests (1977) and tsc pass.",
   "corrections": [],
   "redteam": null,
   "usage": {
