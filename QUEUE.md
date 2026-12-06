@@ -7,20 +7,9 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Scanned commit: `5c5840a7395c` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 5c5840a7395c origin/main -- <path>` before fixing (each alert file says how).
+Scanned commit: `dbb0b08c24d3` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat dbb0b08c24d3 origin/main -- <path>` before fixing (each alert file says how).
 
-- [high] #1758 `CVE-2026-48815` in `ventures/trial-converter/Dockerfile:1`: alerts/1758.md
 - [high] #1869 `GHSA-37g9-w4hg-h9qr` in `ventures/local-site-studio/package-lock.json:1`: alerts/1869.md
-- [high] #1878 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1878.md
-- [high] #1879 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1879.md
-- [high] #1880 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1880.md
-- [high] #1881 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1881.md
-- [high] #1882 `CVE-2026-107494` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1882.md
-- [high] #1883 `CVE-2026-107494` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1883.md
-- [high] #1886 `CVE-2026-140252` in `ventures/trial-converter/Dockerfile:1`: alerts/1886.md
-- [high] #1887 `CVE-2026-107494` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1887.md
-- [high] #1888 `CVE-2026-107494` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1888.md
-- [high] #1889 `CVE-2026-140252` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1889.md
 - [high] #1893 `CVE-2026-140252` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1893.md
 - [high] #1895 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1895.md
 - [high] #1896 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1896.md
@@ -92,12 +81,6 @@ Scanned commit: `5c5840a7395c` (the commit most open alerts were last seen on). 
 - [high] #2014 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2014.md
 - [high] #2015 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2015.md
 - [high] #2016 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2016.md
-- [high] #2028 `CVE-2026-137197` in `ventures/trial-converter/Dockerfile:1`: alerts/2028.md
-- [high] #2029 `CVE-2026-140229` in `ventures/trial-converter/Dockerfile:1`: alerts/2029.md
-- [high] #2030 `CVE-2026-137197` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/2030.md
-- [high] #2031 `CVE-2026-140229` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/2031.md
-- [high] #2032 `CVE-2026-137197` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2032.md
-- [high] #2033 `CVE-2026-140229` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2033.md
 
 ## Triaged, awaiting dismissal
 
