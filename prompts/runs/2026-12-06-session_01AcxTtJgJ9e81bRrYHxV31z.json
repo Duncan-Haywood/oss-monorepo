@@ -1,0 +1,239 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtJgJ9e81bRrYHxV31z",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T01:16:29Z",
+  "ended": "2026-12-06T01:32:45Z",
+  "wall_minutes": 52.2,
+  "tokens_in": 7067727,
+  "tokens_out": 30972,
+  "cost_usd": 2.9211,
+  "tool_calls": 70,
+  "task": "bet #6 front door: roof pitch multiplier chart page (stale claim roof-pitch-multiplier from 2026-11-30, never landed)",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21732",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    "First venture-test pass: 3 failures from my page (disclaimer phrase page.test.mjs expects, description over 160 chars, JSON-LD vs visible quote style) and a both-editions parity test run before the free edition was updated; fixed, second pass green.",
+    "Shared GitHub REST budget exhausted at 01:31 UTC; PR open waited ~37 min until the 02:08 reset.",
+    "After merging main, changed-ventures went red on pay-app-guides (not touched by this PR): main itself failed 2 tests (nav block and Connecticut bond hub missing four trade pages merged in parallel). Fixed forward in this PR with node nav.mjs and node bond-states.mjs; 631/631 pass.",
+    "First merge attempt returned 405 for merge conflicts: 154 generated more-tools nav blocks clashed with parallel wall-framing-takeoff PRs; resolved by taking main's side and rerunning more-tools.mjs --write in both editions."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets took over 110 s here (prompt says about 30 s); the first foreground call hit the timeout."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "Nothing says a front-door page goes into both the frozen free edition (ventures/wall-framing-takeoff, the one served publicly) and the paid edition; I learned it from a ROADMAP entry's '(both editions)' and from parity tests failing."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "The shared token's hourly REST budget was spent by other sessions, so opening the PR stalled for ~37 minutes; nothing to fix locally, but worth tracking given ~16 runs an hour."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "'Finish first' listed 26 stalled bet PRs to re-land, but main had 51 merges in the previous 90 minutes (another session was clearly working through the backlog), so re-landing risked duplicate work.",
+      "did": "Took the 'Start here' front-door suggestion for the least-worked bet (#6) instead.",
+      "result": "Page shipped without colliding with anyone."
+    }
+  ],
+  "writeups": [
+    "ventures/*/wall-framing-takeoff/roof-pitch-multiplier.html (customer/search page; no separate blog post: the page is the write-up, per the consolidated-posts guidance)"
+  ],
+  "goal": "traffic to bet #6 (residential takeoff) via a high-volume roofing search",
+  "notes": "Security queue empty (101 claimed). Ideas inbox empty. Routed ventures/1. Page figures are produced by roof-pitch-bench.mjs and checked against roof.mjs layoutRoof (squares for gable and hip, bundles, rafter slope, hipFeet). Both venture suites and venture-preflight are clean. Also fixed main's red pay-app-guides suite (regenerated links only).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "600de9ad-20c1-5744-9e77-265fe54acce5",
+    "transcripts": 1,
+    "first": "2026-12-06T01:16:29Z",
+    "last": "2026-12-06T02:08:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 67,
+        "input": 128,
+        "output": 30972,
+        "thinking": 4382,
+        "cache_read": 6953797,
+        "cache_write_5m": 0,
+        "cache_write_1h": 113802,
+        "api_equivalent_usd": 2.9211,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 67,
+      "input": 128,
+      "output": 30972,
+      "thinking": 4382,
+      "cache_read": 6953797,
+      "cache_write_5m": 0,
+      "cache_write_1h": 113802,
+      "api_equivalent_usd": 2.9211,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 70,
+    "tools": {
+      "Bash": 68,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 52.2,
+      "active_minutes": 52.2,
+      "model_minutes": 6.07,
+      "tool_minutes": 46.14,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 42.5,
+        "calls": 9
+      },
+      "git_pr": {
+        "minutes": 2.46,
+        "calls": 17
+      },
+      "reading": {
+        "minutes": 0.99,
+        "calls": 28
+      },
+      "shell_other": {
+        "minutes": 0.12,
+        "calls": 6
+      },
+      "testing": {
+        "minutes": 0.04,
+        "calls": 2
+      },
+      "editing": {
+        "minutes": 0.03,
+        "calls": 6
+      },
+      "building": {
+        "minutes": 0.01,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 42.5,
+        "calls": 9,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 1.84,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "stalled_prs.py": {
+        "minutes": 0.69,
+        "calls": 1,
+        "category": "reading"
+      },
+      "git ls-files": {
+        "minutes": 0.24,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.14,
+        "calls": 8,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.11,
+        "calls": 4,
+        "category": "shell_other"
+      },
+      "git checkout": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "land_pr.py open": {
+        "minutes": 0.09,
+        "calls": 2,
+        "category": "testing"
+      },
+      "git add": {
+        "minutes": 0.09,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "cat": {
+        "minutes": 0.07,
+        "calls": 8,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 1.85,
+        "calls": 3
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an estimator writing and checking a pitch chart page with a worked example",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 102.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

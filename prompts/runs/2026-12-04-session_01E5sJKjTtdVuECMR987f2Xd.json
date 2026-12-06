@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKjTtdVuECMR987f2Xd",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T23:17:40Z",
+  "ended": "2026-12-04T23:24:38Z",
+  "wall_minutes": 7.11,
+  "tokens_in": 4453361,
+  "tokens_out": 30396,
+  "cost_usd": 2.4284,
+  "tool_calls": 44,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21604",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) is startup_failure since ~2026-12-02 22:33 UTC; 0 PRs merged since 2026-12-02 03:26; owner notified.",
+    "CI caught a JSDoc '@' typecheck error and an inherited-key lint in explain-families.mjs; both fixed in the PR."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "`--bets` took over 120 s and had to be moved to the background; the payapps listing alone printed ~250 stale claim slugs, which is a lot of context for a run that only needs the free items."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` reports green while a required pull_request_target check has no check run at all (startup_failure), so the gap only shows at merge as HTTP 405 'Required status check \"risk-review\" is expected'."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: the change is an in-app explanation layer with no new public page or data a reader would search for; the measured coverage is recorded in ROADMAP and pro/README instead.",
+      "did": "ROADMAP Done entry and pro/README row with the numbers",
+      "result": "PR carries docs, no post"
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md",
+      "why": "The Known gap offered 'soften the site copy or template the rest'; templating the syntax families covered far more rules than softening four languages' copy would fix, so I did that and left the remaining 279-id copy gap recorded as open.",
+      "did": "templated families",
+      "result": "202 -> 1,517 of 1,796 ids explained without a model"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done: official-rule-families)",
+    "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md"
+  ],
+  "goal": null,
+  "notes": "Explore idea: family templates for EN 16931 syntax-binding rules (UBL-CR/CII-SR/CII-DT/UBL-DT/UBL-SR/BR-DEC) in einvoice-pro, closing most of the quality audit's model-free explanation gap. Security queue: none to take (104 claimed). Ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "65df9375-cf7c-5ad2-8132-90986e5fbfaf",
+    "transcripts": 1,
+    "first": "2026-12-04T23:17:40Z",
+    "last": "2026-12-04T23:24:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 80,
+        "output": 30396,
+        "thinking": 6624,
+        "cache_read": 4334109,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119172,
+        "api_equivalent_usd": 2.4284,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 80,
+      "output": 30396,
+      "thinking": 6624,
+      "cache_read": 4334109,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119172,
+      "api_equivalent_usd": 2.4284,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 44,
+    "tools": {
+      "Bash": 42,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.11,
+      "active_minutes": 7.11,
+      "model_minutes": 4.4,
+      "tool_minutes": 2.71,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an engineer reading 1,367 official messages, writing 5 family texts in 4 languages and a coverage test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 247.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
