@@ -270,6 +270,20 @@ class QualityAuditTest(unittest.TestCase):
         assert not any(p.split("/")[1].startswith("_") for p in pop["research"])
 
 
+class RoundListing(unittest.TestCase):
+    def test_older_rounds_are_one_count_not_a_list(self):
+        prs = [(34, "2026-11-10-a1b2"), (150, "2026-12-05-j-2eef"), (82, "2026-11-19-i-58b7"),
+               (156, "2026-12-06-0f0f"), (90, None)]
+        txt = q.round_listing(prs, today=dt.date(2026, 12, 6))
+        self.assertTrue(txt.startswith("150/2026-12-05-j-2eef, 156/2026-12-06-0f0f; plus 3 older"), txt)
+        self.assertIn("rounds 34..90", txt)
+        self.assertNotIn("2026-11-10-a1b2", txt)
+
+    def test_none_and_only_fresh(self):
+        self.assertEqual(q.round_listing([], today=dt.date(2026, 12, 6)), "none")
+        self.assertEqual(q.round_listing([(7, "2026-12-06-aa")], today=dt.date(2026, 12, 6)), "7/2026-12-06-aa")
+
+
 class PostLimits(unittest.TestCase):
     def test_sample_names_the_post_caps(self):
         self.assertIn("description 60 to 160", q.post_limits())

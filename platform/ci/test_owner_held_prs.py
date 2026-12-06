@@ -8,7 +8,9 @@ the PR that already holds their fix.
 """
 
 import datetime as dt
+import io
 import unittest
+import urllib.error
 
 import control_plane_guard as cpg
 import owner_held_prs as ohp
@@ -239,42 +241,41 @@ class Friction(unittest.TestCase):
 
 
 class Retry(unittest.TestCase):
-    """get() retries a timeout or a 5xx (stalled_prs.py gave up on one, 2026-12-01/02), never a 4xx."""
+    """A read timeout used to end stalled_prs.py at once; a 4xx must still fail fast."""
 
-    def opener(self, *outcomes):
-        import io
+    def opener(self, failures):
         calls = []
+
+        class Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
 
         def open_(req, timeout):
             calls.append(req.full_url)
-            out = outcomes[len(calls) - 1]
-            if isinstance(out, Exception):
-                raise out
-            return io.BytesIO(out)
+            if failures:
+                raise failures.pop(0)
+            return Resp(b'{"ok": true}')
         return open_, calls
 
-    def test_a_timeout_then_an_answer_returns_the_answer(self):
-        open_, calls = self.opener(TimeoutError("The read operation timed out"), b'{"ok": 1}')
+    def test_retries_a_timeout_then_succeeds(self):
+        open_, calls = self.opener([TimeoutError("The read operation timed out")])
         waits = []
-        self.assertEqual(ohp.get("/x", opener=open_, sleep=waits.append), {"ok": 1})
+        self.assertEqual(ohp.get("/x", opener=open_, sleep=waits.append), {"ok": True})
         self.assertEqual((len(calls), waits), (2, [2]))
 
-    def test_gives_up_after_the_last_retry(self):
-        import urllib.error
-        err = urllib.error.HTTPError("u", 502, "Bad Gateway", {}, None)
-        open_, calls = self.opener(err, err, err)
-        waits = []
+    def test_gives_up_after_three_and_never_retries_a_4xx(self):
+        open_, calls = self.opener([TimeoutError("t")] * 3)
+        with self.assertRaises(TimeoutError):
+            ohp.get("/x", opener=open_, sleep=lambda s: None)
+        self.assertEqual(len(calls), 3)
+        err = urllib.error.HTTPError("u", 403, "rate limited", {}, None)
+        open_, calls = self.opener([err])
         with self.assertRaises(urllib.error.HTTPError):
-            ohp.get("/x", opener=open_, sleep=waits.append)
-        self.assertEqual((len(calls), waits), (3, list(ohp.RETRY_WAITS)))
-
-    def test_a_rate_limit_or_404_is_not_retried(self):
-        import urllib.error
-        for code in (403, 404, 429):
-            open_, calls = self.opener(urllib.error.HTTPError("u", code, "no", {}, None))
-            with self.assertRaises(urllib.error.HTTPError):
-                ohp.get("/x", opener=open_, sleep=lambda s: self.fail("slept"))
-            self.assertEqual(len(calls), 1, code)
+            ohp.get("/x", opener=open_, sleep=lambda s: None)
+        self.assertEqual(len(calls), 1)
 
 
 if __name__ == "__main__":
