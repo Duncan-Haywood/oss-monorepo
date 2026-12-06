@@ -320,7 +320,15 @@ jobs:
     # Builds and checks the whole 500+-page site artifact -- measured at 173s
     # on a recent PR. See hetzner-gitops-ci.yml's timeout-minutes addition for
     # why an unbounded job is worth capping on a metered-minutes account.
-    timeout-minutes: 20
+    # 29, not 20 (2026-11-03): the depth-3000 push checkout grew from 97 s
+    # (2026-10-24) to 12-20 min on every runner, so every push run from 17:10
+    # to 20:30 UTC hit the 20-minute cap during checkout and ended `cancelled`,
+    # and the live site stopped updating. Push runs on 2026-12-05 finish in
+    # 6-10 min, so this is headroom for a slow checkout (12-20 min plus ~6 min
+    # of build fits). Keep it below the `test` job's 30: run_workflow_locally's
+    # job_order runs the lowest-capped job first, which is how the front-matter
+    # check below is reached before the 300 s site-builder suite.
+    timeout-minutes: 29
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

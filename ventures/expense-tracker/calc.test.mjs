@@ -72,7 +72,8 @@ test("taxSaved is a capped percentage and zero for bad input", () => {
 
 test("Schedule C rows are ordered by printed line and omit personal", () => {
   const s = summarize([e({ category: "other" }), e({ category: "advertising" }), e({ category: "travel" }), e({ category: "meals" }), e({ category: "personal" }), e({ category: "rent_equipment" }), e({ category: "interest" })], 2026);
-  assert.deepEqual(scheduleCRows(s).map((r) => r.line), ["8", "16b", "20a", "24a", "24b", "27a"]);
+  assert.deepEqual(scheduleCRows(s).map((r) => r.line), ["8", "16b", "20a", "24a", "24b", "27b"]);
+  assert.equal(scheduleCRows({ ...s, year: 2024 }).at(-1).line, "27a", "2024 and earlier forms number other expenses 27a");
 });
 
 test("keyword rules pick a category and default to other", () => {

@@ -7,19 +7,8 @@ import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
 import { previewDigest, sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
-
-/** Pin the Worker's clock (ctx.now() is `new Date()`, and the test calls the Worker in this isolate)
- * to Monday 2026-11-23, the week this test's fixed dates were written for. Unpinned, it passed only
- * that week and failed from 2026-12-05 on. Timers stay real; only Date moves. */
-function pinToday() {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-11-23T15:00:00Z"));
-}
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 /** A job with application #1 sent on 2026-01-31 under 30-day terms: past due by any later date. */
 async function lateJob(orgId: string, as: string, name: string) {
@@ -689,7 +678,13 @@ describe("weekly digest", () => {
   });
 
   it("lists last week's weekdays without a daily report on active jobs, never alone", async () => {
-    pinToday();
+    // The preview reads the real clock; the fixture's reports are dated the week before 2026-11-23,
+    // so pin Date there (the test went red once those dates were more than two weeks old).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-23T13:00:00Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await grantPlan(orgId);
     await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
