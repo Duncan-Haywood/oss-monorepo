@@ -8,6 +8,10 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- VAT numbers on an O-only invoice (2026-12-06, reland-21219, from PR #21219): `tax.mjs`
+  `inspectOutOfScopeVatIds` reports INV-077 when every row is category O and the seller's or buyer's
+  VAT number is present (BR-O-02), in both editions, with EN/DE/FR/NL explanations. Measured by the
+  free checker's `debours-bench.mjs` behind the French page `debours-facture-electronique.html`.
 - Sammelrechnung front door and delivery-note reference (2026-12-04, e-rechnung-sammelrechnung): the creator
   writes BT-16 (`despatch_reference`, UBL `DespatchDocumentReference`, CII `DespatchAdviceReferencedDocument`)
   and, in CII, the line note BT-127 it already wrote in UBL; both editions, the form field on the creator
