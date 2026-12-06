@@ -1,0 +1,257 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/youtube-adsense-payout-to-journal",
+  "stratum": "venture",
+  "seed": "2026-12-05-g-349e",
+  "round": 147,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 147 sample, see run record",
+  "status": "audited",
+  "professional": "a bookkeeper or CPA who does creator accounting for YouTubers in and outside the US; they check first that a month's AdSense activity (earnings, US tax withheld under Section 3 / Section 1441, invalid-traffic deductions, the payment) books gross revenue, the withholding and the deductions on their own lines and clears to the bank deposit, that FX is treated consistently with the client's cash or accrual basis, and that the CSV imports into Xero / QBO without rework",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Built five AdSense exports by hand (scratchpad /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/*.csv, run through calc.mjs validate() by /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs) and computed each journal by hand first. Right on the tool's own layout (payment row = net cash, withholding row = tax kept): a-tool-model-gbp.csv (payment 842.17 USD and Section 1441 withholding -144.83 on 21 Sep, books GBP, Aug rate 0.75, 21 Sep rate 0.735) expected Cr Revenue 987.00x0.75=740.25, Dr Bank 842.17x0.735=618.99, Dr WHT receivable 144.83x0.735=106.45, Dr FX 14.81; observed identical, Dr=Cr 740.25. e-two-months-gbp.csv adds Oct (910.40 / -156.60, Sep rate 0.74, 21 Oct 0.73): Oct Cr Revenue 789.58, Dr Bank 664.59, Dr WHT 114.32, Dr FX 10.67, identical; bank total 1283.58 agrees; Xero, QBO and IIF exports carry the same signed amounts and every journal/IIF transaction sums to zero. Wrong on three realistic rows: an invalid-traffic deduction alongside a net payment is also posted against Bank (c-net-ivt-usd.csv: expected Bank 830.00 / Revenue 1000.00 / IVT 20.00 / WHT 150.00, observed Bank 810.00, Revenue 980.00 + Adjustments Dr 20.00, i.e. net revenue 960.00; bank check fails by 20.00); the balance-ledger layout of the AdSense Transactions page (Earnings +, Tax withholding -, Invalid traffic -, Payment -) books revenue net 320.00 and Bank net 150.00 against expected 1000.00 / 830.00 (b-ledger-usd.csv, 'Earnings' is classified as a payment); a positive withholding refund row is added to the withholding (d-wht-refund-usd.csv: receivable 190.00, expected 110.00). The bank-total check turns the first two into a visible error when a total is typed; with none typed, only a warning. Held at 2: the happy path is right to the cent, a professional's first real export with a deduction misbooks.",
+    "completeness": "Claimed features checked end to end: Xero, QBO, IIF and plain CSV exports (generated, balanced, signs right); month split (two journals for Sep/Oct, each balanced, dated month end and last payment date); withholding to its own receivable; FX at typed rates with earned-month revenue rate and payment-date fallback (info finding shown); bank-total check (agrees on e-two-months, error with difference on b/c/d); unknown rows to uncategorised, not dropped (calc.test.mjs and broken sample); account mapping; currency in amount header; tab-separated/BOM; unquoted thousands separator refused. README test command passes from repo root on Node 22 (45/45). No TODO/stub. Everything claimed runs; the misbooking is a correctness/domain gap, not a missing feature.",
+    "verification": "cd ventures/youtube-adsense-payout-to-journal && node --test: 45 pass, 0 fail, 0.1 s. Six seeded mutants via platform/ci/quality_mutate.py: adjustment sign flip (calc.mjs:265) caught; withholding abs -> negate (calc.mjs:212) caught; last-journal date -> month end (calc.mjs:286) caught; fx = 0 (calc.mjs:257) caught; earned-month day fallback removed (calc.mjs:166) SURVIVED; 'invalid' dropped from the adjustments regex (calc.mjs:120) SURVIVED. No test uses an earnings row, an invalid-traffic row, a withholding refund, or an adjustment in a file that must reconcile to a bank total, which is why the three wrong outputs above pass the suite. Every test uses data the author wrote to the author's model of the export.",
+    "craft": "Read calc.mjs (whole, 399 lines), index.html (whole, script 176-226), usage.mjs, calc.test.mjs titles, page.test.mjs. Small, clear, integer cents, per-row workings exported, CSV formula-injection guard, thousands-separator guard with a reasoned comment, no network (asserted). Against: the page parses the bank total with parseFloat(value.replace(',', '.')) instead of the module's parseAmount, so '1,283.58' reads as 1.28 and '1 283,58' as 1.00 (index.html:184); the Xero download reuses the input 'Dates written as slashes' select (default MM/DD), so a UK/AU Xero file gets 09/30/2026 (index.html:217); every journal is forced to balance by a silent 'Rounding' plug to the FX account (calc.mjs:284-285), which can only mask a future bug since each row already balances.",
+    "claims": "Backed: 'nothing uploaded' (page.test.mjs asserts no fetch/XHR/beacon; I grepped page and calc.mjs); disclaimer in footer and llms.txt ('not legal, tax, financial or professional advice', no warranty, independence notice); 'layout from memory of public help documents; no real AdSense export' on page, README, VENTURE.yaml; usage events named on page match record() calls (local counters, opt-out, DNT/GPC); served copy has no placeholder origin (node platform/pages/served-copy.mjs). Not backed: the page tells the user to download Payments > Transactions and says 'reversal or adjustment is an adjustment' within a model where 'a payment row is the amount that reached the bank', but an adjustment is then also posted to Bank, so a file with a deduction never reconciles (index.html:122, calc.mjs:264); 'the realised FX gain or loss' (hero, FAQ, JSON-LD) is computed against revenue booked in the payment month, with no receivable ever booked at the earned-month rate, so it is not a realised FX difference under either basis (index.html:124,138).",
+    "fitness": "Walked a creator bookkeeper's month: download AdSense transactions, paste, type GBP, rates, deposit, download Xero CSV. On a file of payment and withholding rows only, the journal is postable after mapping account codes and correcting the Xero date order. Gaps hit in the first hour: any invalid-traffic or other deduction row makes the bank check fail with no way in the tool to book it correctly (must delete the row by hand and book the deduction separately); if the export lists the monthly Earnings and the Payment as ledger rows, revenue and bank are wrong; a withholding correction is booked the wrong way; a cash-basis client's income is not the sterling received. Free, no paid tier.",
+    "domain": "Compared against (1) creator-accounting practice: gross AdSense earnings as revenue, US tax withheld (Chapter 3 / Section 1441, 24% or 30% or treaty rate, reported on Form 1042-S) as a prepaid tax / foreign tax credit (a refundable receivable only where over-withheld), invalid-traffic deductions as a reduction of revenue, deposit to bank; (2) IAS 21 / ASC 830 for foreign currency: under accrual, revenue is booked in the month earned at that date's (or month-average) rate with a receivable from Google, and the realised FX is the difference when that receivable is settled; under cash basis (most sole-trader creators), income is the home-currency amount received and there is no FX line. Departures: revenue lands in the payment month but at the prior month's rate, a hybrid of the two bases that produces an 'FX' line without the receivable it would settle; adjustments hit bank instead of revenue; withholding labelled a receivable (renameable, and the page defers its treatment to the accountant, so low weight)."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Tool's own layout, books in GBP: Payment (EFT) 842.17 USD and 'Tax withholding (YouTube Partner Program) - US Section 1441' -144.83 USD on 2026-09-21; rates USD 2026-08 0.75 (earned month), USD 2026-09-21 0.735",
+      "method": "hand computation: gross 987.00; Revenue 842.17x0.75=631.63 + 144.83x0.75=108.62 = Cr 740.25; Bank 842.17x0.735 = Dr 618.99; WHT 144.83x0.735 = Dr 106.45; FX = 740.25-618.99-106.45 = Dr 14.81",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/a-tool-model-gbp.csv base=GBP rates='USD 2026-08 0.7500;USD 2026-09 0.7400;USD 2026-09-21 0.7350;USD 2026-10-21 0.7300'",
+      "expected": "Cr Revenue 740.25, Dr WHT 106.45, Dr FX 14.81, Dr Bank 618.99; Dr = Cr",
+      "observed": "identical; Dr 740.25 = Cr 740.25",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Two months (Sep and Oct payments with withholding), GBP books, bank total 1,283.58 typed; Oct earned rate Sep 0.74, paid 21 Oct 0.73",
+      "method": "hand computation: Oct gross 1067.00; Revenue 910.40x0.74=673.70 + 156.60x0.74=115.88 = 789.58; Bank 910.40x0.73=664.59; WHT 156.60x0.73=114.32; FX 10.67; bank total 618.99+664.59=1283.58",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/e-two-months-gbp.csv base=GBP rates='USD 2026-08 0.7500;USD 2026-09 0.7400;USD 2026-09-21 0.7350;USD 2026-10-21 0.7300' bank=128358",
+      "expected": "Sep as above; Oct Cr 789.58 / Dr 664.59 / Dr 114.32 / Dr 10.67; recon agrees",
+      "observed": "identical; agrees true; realised FX -25.48 total",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Xero, QBO and IIF exports of the two-month journal",
+      "method": "each journal's signed amounts sum to zero; Xero debit +/credit -; IIF TRNS+SPL lines per transaction sum to zero (Xero manual journal and QuickBooks IIF conventions)",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/e-two-months-gbp.csv base=GBP rates='USD 2026-08 0.7500;USD 2026-09 0.7400;USD 2026-09-21 0.7350;USD 2026-10-21 0.7300' export=toXeroJournalCsv (and toQboJournalCsv, toIif)",
+      "expected": "-740.25+106.45+14.81+618.99 = 0 and -789.58+114.32+10.67+664.59 = 0 in all three",
+      "observed": "as expected in all three formats",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Net payment with an invalid-traffic deduction on the tool's own model: Payment 830.00, Tax withholding -150.00, 'Invalid traffic deduction - YouTube' -20.00, all 2026-10-21, USD books, deposit 830.00",
+      "method": "hand computation: gross earnings 1000.00 = 830 + 150 + 20; Cr Revenue 1000.00, Dr IVT/Adjustments 20.00, Dr WHT 150.00, Dr Bank 830.00 (or Revenue net 980.00); bank must equal the 830.00 deposit",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/c-net-ivt-usd.csv bank=83000",
+      "expected": "Dr Bank 830.00, Cr Revenue 1000.00, Dr Adjustments 20.00, Dr WHT 150.00, recon agrees",
+      "observed": "Dr Bank 810.00, Cr Revenue 980.00, Dr Adjustments 20.00, Dr WHT 150.00 (net revenue 960.00); error 'Bank rows add up to 810.00 USD but you typed 830.00 USD'",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "AdSense Transactions page as a balance ledger: 'Earnings - YouTube for Sep 1 - 30' +1000.00 (30 Sep), 'Tax withholding - US ... Section 3' -150.00, 'Invalid traffic - YouTube' -20.00 (3 Oct), 'Payment (EFT)' -830.00 (21 Oct)",
+      "method": "AdSense Transactions view layout from memory of Google's 'Understand your transactions' help (earnings credited, deductions and the payment debited against the balance; not verified against a real download); expected over the two months Cr Revenue 1000.00, Dr WHT 150.00, Dr IVT 20.00, Dr Bank 830.00",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/b-ledger-usd.csv bank=83000",
+      "expected": "revenue 1000.00 gross, bank 830.00",
+      "observed": "Earnings row classified 'payment' (calc.mjs:121 matches 'earning'); Sep Cr Revenue 1150.00 / Dr Bank 1000.00 / Dr WHT 150.00; Oct Dr Revenue 830.00 / Dr Adjustments 20.00 / Cr Bank 850.00; net revenue 320.00, bank 150.00; error on bank check, warning 'a payment is negative'",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Withholding correction: Payment 890.00, Tax withholding -150.00, 'Tax withholding refund - US (treaty rate applied)' +40.00",
+      "method": "hand computation: net tax kept 110.00, gross earnings 1000.00; Dr WHT 110.00, Dr Bank 890.00, Cr Revenue 1000.00",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/d-wht-refund-usd.csv",
+      "expected": "Dr WHT 110.00, Cr Revenue 1000.00",
+      "observed": "Dr WHT 190.00, Cr Revenue 1080.00 (refund abs()'d into more withholding, calc.mjs:212)",
+      "result": "fail"
+    },
+    {
+      "dimension": "craft",
+      "what": "Page bank-total field with a thousands separator: '1,283.58' and '1 283,58'",
+      "method": "replayed index.html:184 parseFloat(value.replace(',', '.')) in node",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/x.mjs",
+      "expected": "128358 cents both",
+      "observed": "'1,283.58' -> 128; '1 283,58' -> 100 (spurious 'does not agree' error)",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "node --test in the subject root, and the README's command from the repo root",
+      "command": "node --test; node --test 'ventures/youtube-adsense-payout-to-journal/**/*.test.mjs'",
+      "expected": "green",
+      "observed": "45 pass, 0 fail both ways",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'nothing uploaded' / no network",
+      "method": "page.test.mjs assertions plus grep of index.html and calc.mjs for fetch/XHR/sendBeacon/WebSocket",
+      "command": "grep -nE 'fetch\\(|XMLHttpRequest|sendBeacon|WebSocket' index.html calc.mjs usage.mjs",
+      "expected": "none",
+      "observed": "none; module imports only ./calc.mjs and ./usage.mjs",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer and usage tracking on the page and in llms.txt",
+      "method": "read footer and llms.txt; page.test.mjs asserts disclaimer and that named events match record() calls",
+      "command": "grep -n 'No warranty\\|not legal\\|record(' index.html llms.txt",
+      "expected": "disclaimer, independence notice, local usage counters with opt-out",
+      "observed": "all present; counters are local-only (localStorage), honour DNT/GPC",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'reversal or adjustment is an adjustment' inside a model where the payment row is the cash that reached the bank",
+      "method": "c-net-ivt-usd.csv above against index.html:122 and calc.mjs:264-266",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/c-net-ivt-usd.csv bank=83000",
+      "expected": "an adjustment reduces revenue and the journal reconciles",
+      "observed": "adjustment also posted to Bank; never reconciles",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "served copy carries the right origin in llms.txt / sitemap / canonical",
+      "method": "deploy rewrite replay",
+      "command": "node platform/pages/served-copy.mjs youtube-adsense-payout-to-journal",
+      "expected": "no placeholder origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "FX method against IAS 21 / ASC 830 and cash-basis practice",
+      "method": "read calc.mjs:13-17, 244-262 against the standards: accrual books revenue in the earned month with a receivable; cash basis books the home-currency amount received",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/a-tool-model-gbp.csv base=GBP rates='USD 2026-08 0.7500;USD 2026-09 0.7400;USD 2026-09-21 0.7350;USD 2026-10-21 0.7300'",
+      "expected": "either Aug revenue + receivable then Sep settlement FX, or Sep revenue = 725.44 GBP received (618.99 + 106.45) with no FX",
+      "observed": "Sep revenue 740.25 at the Aug rate with a 14.81 'realised FX' line and no Aug entry: a hybrid of the two bases",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "month split, mapping, uncategorised, bank check, rate fallbacks",
+      "method": "run on files above plus the shipped broken sample",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/run.mjs /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/yt/e-two-months-gbp.csv base=GBP rates='USD 2026-08 0.7500;USD 2026-09 0.7400;USD 2026-09-21 0.7350;USD 2026-10-21 0.7300'",
+      "expected": "two balanced journals, findings for spans and withholding",
+      "observed": "as claimed",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:265",
+      "change": "put(r.kind, -cash); -> put(r.kind, cash);",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:166",
+      "change": "if (t.daily.has(lastDay(pm))) return t.daily.get(lastDay(pm)); -> (removed)",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:286",
+      "change": "const date = idx === keys.length - 1 ? last : lastDay(ym); -> const date = lastDay(ym);",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:212",
+      "change": "amount = Math.abs(amount) -> amount = -amount (withholding rows)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:257",
+      "change": "fx = cash - revenueBase; -> fx = 0;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:120",
+      "change": "adjustments regex: drop 'invalid'",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "An adjustment row (invalid traffic, reversal, deduction) is posted against Bank as well as to Adjustments, although the model says payment rows are already the cash that reached the bank: a file with a 20.00 invalid-traffic deduction books Bank 810.00 for an 830.00 deposit and net revenue 960.00 for 1000.00 gross; with no bank total typed it is only a warning, and with one typed it can never reconcile",
+      "where": "ventures/youtube-adsense-payout-to-journal/calc.mjs:263",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21647"
+    },
+    {
+      "severity": "high",
+      "what": "The page sends users to Payments > Transactions, which (from memory of Google's help, unverified) lists monthly Earnings as a credit and the Payment as a debit against the balance; 'earning' is in the payment regex and a negative payment becomes negative revenue, so that layout books revenue 320.00 and bank 150.00 for 1000.00 earned / 830.00 paid",
+      "where": "ventures/youtube-adsense-payout-to-journal/calc.mjs:121",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Withholding rows are abs()'d, so a positive withholding refund or correction ('Tax withholding refund', treaty rate re-applied) is booked as more tax withheld and more revenue (receivable 190.00 instead of 110.00)",
+      "where": "ventures/youtube-adsense-payout-to-journal/calc.mjs:212",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "FX method is a hybrid: revenue is booked in the payment month at the prior month's rate and the difference is called 'realised FX', but no receivable is ever booked in the earned month, so the books follow neither accrual (IAS 21 / ASC 830: revenue in the earned month, FX on settlement) nor cash basis (income = home-currency amount received, no FX); a cash-basis creator's income is overstated or understated by the 'FX' line",
+      "where": "ventures/youtube-adsense-payout-to-journal/calc.mjs:244",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "The Xero download takes its date order from the input 'Dates written as slashes' select (default MM/DD/YYYY), so the default Xero file for the tool's main audience (non-US creators, UK/AU Xero orgs) has 09/30/2026-style dates; ambiguous days (03/10) import silently swapped",
+      "where": "ventures/youtube-adsense-payout-to-journal/index.html:217",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Bank total is parsed with parseFloat(value.replace(',', '.')) instead of calc.mjs parseAmount: '1,283.58' reads as 1.28 and '1 283,58' as 1.00, producing a spurious mismatch error",
+      "where": "ventures/youtube-adsense-payout-to-journal/index.html:184",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21647"
+    },
+    {
+      "severity": "low",
+      "what": "Seeded mutants survive: removing 'invalid' from the adjustment rule and removing the earned-month last-day rate fallback; no test uses an earnings row, an invalid-traffic row, a withholding refund, or a file with a deduction that must reconcile",
+      "where": "ventures/youtube-adsense-payout-to-journal/calc.test.mjs:83",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Each journal is forced to balance by a silent 'Rounding' line to the FX account; every row already balances, so the plug can only hide a future bug as FX",
+      "where": "ventures/youtube-adsense-payout-to-journal/calc.mjs:285",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21647"],
+  "verdict": "Below the bar (correctness 2, verification 2, claims 2; median 2), finished (completeness 3). On the layout the author assumed (net payment rows plus withholding rows) the journals are right to the cent, balanced, month-split and exported correctly to Xero, QBO and IIF, with honest 'from memory' hedging, a disclaimer and local usage counters. A creator bookkeeper hits the gaps in the first hour: any invalid-traffic or other adjustment row is posted to Bank as well and the file can never reconcile (high, a one-line model fix keeps all 45 tests green); the Transactions-page ledger layout (Earnings and a negative Payment) misbooks revenue; withholding refunds go the wrong way; and the FX line follows neither cash nor accrual basis. Two of six seeded mutants survived, both in rules no test exercises."
+}

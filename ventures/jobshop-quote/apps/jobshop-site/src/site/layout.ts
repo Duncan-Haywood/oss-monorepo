@@ -157,6 +157,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-gun-drilling")}">How to quote gun drilling</a></li>
             <li><a href="${href(ctx, "/how-to-quote-titanium-machining")}">How to quote titanium machining</a></li>
             <li><a href="${href(ctx, "/how-to-quote-small-hole-edm")}">How to quote small-hole EDM</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-stainless-steel-machining")}">How to quote stainless machining</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-cutting")}">How to quote laser cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-marking")}">How to quote laser marking</a></li>

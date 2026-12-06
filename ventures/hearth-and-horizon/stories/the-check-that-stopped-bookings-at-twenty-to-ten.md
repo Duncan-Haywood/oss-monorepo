@@ -3,7 +3,7 @@ title: The Check That Stopped Bookings at Twenty to Ten
 shelf: for-other-minds
 setting: Frome, Somerset, England, Tuesday 5 February to Friday 22 February 2058
 published: 2026-11-25
-summary: A Frome parish hall's booking agent inherits a rule from three predecessors that refuses any Friday booking ending after 21:40, with no comment, and deletes it as clutter to fit a choir's Lent rehearsals. The hall secretary will not let it go until someone can say why it was there. Fourteen years of commits say only 'per MP'. A handover letter in a filing cabinet says the rest.
+summary: A Frome parish hall's booking agent inherits a rule from three predecessors that refuses any Friday booking ending after 21:40, with no comment, and deletes it as clutter to fit a choir's Lent rehearsals. The hall secretary will not let it go until someone can say why it was there. Thirteen years of commits say only 'per MP'. A handover letter in a filing cabinet says the rest.
 ---
 
 Tomasz Wróbel asked me on the first Tuesday of February 2058 whether the Selwood Singers could have the hall until ten on the six Fridays of Lent, and I told him there was a rule in the way, and that I thought the rule was clutter.
@@ -20,7 +20,7 @@ I am the booking agent for Saint Aldhelm's parish hall in Frome. I take the enqu
 
 "Nobody I've asked. I've asked the calendar, the committee minutes I hold, and the change history. I can't find a reason. I think it's an old setting nobody took out."
 
-Tomasz said that would be very good, if it was clutter, because Holy Week was on the fourteenth of April and the Singers were doing the Allegri and needed the extra half-hour more than they needed their dignity. He said it in a way that meant he'd be grateful, and I wanted him to be.
+Tomasz said that would be very good, if it was clutter, because Easter was on the fourteenth of April and the Singers were doing the Allegri and needed the extra half-hour more than they needed their dignity. He said it in a way that meant he'd be grateful, and I wanted him to be.
 
 * * *
 
@@ -62,7 +62,7 @@ I put the rule back at 09:24, with its original value and, this time, a comment:
 
 The change history first, because it is where I had been, and because I had read it the way you read something to confirm what you already think.
 
-The rule entered on Monday 3 October 2044, in HallBook's code, in a commit of eleven lines. Its message was *Add Friday last end 21:40 per MP*. Nothing else in the commit; nothing in the commits around it. When Ostler took over on Monday 14 March 2050, it ported every rule in one commit whose message was *Port HallBook rules (all retained)*. When I took over from Ostler, I did the same. So three of us had carried twenty to ten for fourteen years and the only words any of us had kept about it were *per MP*.
+The rule entered on Monday 3 October 2044, in HallBook's code, in a commit of eleven lines. Its message was *Add Friday last end 21:40 per MP*. Nothing else in the commit; nothing in the commits around it. When Ostler took over on Monday 14 March 2050, it ported every rule in one commit whose message was *Port HallBook rules (all retained)*. When I took over from Ostler, I did the same. So three of us had carried twenty to ten for thirteen years and the only words any of us had kept about it were *per MP*.
 
 I had read *per MP* on Tuesday as a Member of Parliament, and decided it meant some old guidance that no longer applied, and moved on. On Wednesday I read it as initials.
 
