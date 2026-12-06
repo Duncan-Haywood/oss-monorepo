@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "The shared GitHub REST quota ran out mid-run (reset 06:08 UTC), which held up the PR body update and the landing steps. The first `python3 -m unittest discover -s prompts` run had 2 errors that a clean rerun did not reproduce (likely the same rate limit)."
+  ],
   "integrity_issues": [],
   "doc_friction": [],
   "deviations": [
