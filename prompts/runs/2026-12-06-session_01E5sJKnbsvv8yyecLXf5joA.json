@@ -27,12 +27,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 0,
   "outcome": "success",
   "errors": [
-    "GitHub REST rate limit (5,000/h, shared by every session on the account) hit 0 at 05:21 UTC while listing open einvoice PRs' files to find free INV ids; PR open waited ~40 min for the 06:08 reset"
+    "GitHub REST rate limit (5,000/h, shared by every session on the account) hit 0 at 05:21 UTC while listing open einvoice PRs' files to find free INV ids; PR open waited ~40 min for the 06:08 reset",
+    "second main merge (main had added INV-084): I resolved one conflict, missed three because output was cut to tail -2, and pushed a commit with conflict markers; pro app suite went 42 files red locally; fixed in the next commit before CI finished",
+    "main's title-length test was red on ventures/jobshop-quote/.../quotedpart-alternative.html (72 chars, PR #21477); shortened to 67 here"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -63,7 +65,7 @@
     "ventures/einvoice-preflight/e-rechnung-zahlungsbedingungen.html (re-landed from PR #21661)"
   ],
   "goal": null,
-  "notes": "Security queue: 89 queued, all claimed (exit 3). IDEAS.md empty. Route: ventures/1. All 7 'Finish first' einvoice/residential PRs checked were dirty. Re-landed #21661: merged its branch onto main with INV-079 renamed INV-082 (main had since taken INV-079 for VAT category codes and INV-081 for price base quantity; INV-080 skipped as other open PRs reportedly use it). Verified: node --test einvoice-preflight 2742 pass/0 fail, einvoice-pro app 2828 pass/0 fail, pytest 486 pass, venture-preflight clean, risk_review: nothing triggered.",
+  "notes": "Security queue: 89 queued, all claimed (exit 3). IDEAS.md empty. Route: ventures/1. All 7 'Finish first' einvoice/residential PRs checked were dirty. Re-landed #21661: merged its branch onto main with INV-079 renamed INV-082 (main had since taken INV-079 for VAT category codes and INV-081 for price base quantity; INV-080 skipped as other open PRs reportedly use it). Verified: node --test einvoice-preflight 2742 pass/0 fail, einvoice-pro app 2828 pass/0 fail, pytest 486 pass, venture-preflight clean, risk_review: nothing triggered. After merging main again (INV-084 added there): einvoice-preflight 2754 pass/0 fail, pro app 2828 pass/0 fail.",
   "corrections": [],
   "redteam": null,
   "usage": {
