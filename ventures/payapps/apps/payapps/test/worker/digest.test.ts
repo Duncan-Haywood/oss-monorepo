@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers";
 import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
 import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
-import { sendWeeklyDigests } from "@worker/services/payapps/digest";
+import { previewDigest, sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
@@ -285,11 +285,9 @@ describe("weekly digest", () => {
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
     // Nothing to chase: no email, and the week counts as done.
-    // The week before, so this quiet run does not count as the 2026-11-23 digest.
     let before = testFakes.email.sent.length;
-    const quiet = await sendWeeklyDigests(at("2026-11-16"));
+    await sendWeeklyDigests(at("2026-11-23"));
     expect(mailTo(before, owner.email)).toHaveLength(0);
-    expect(quiet.nothingToChase).toBeGreaterThanOrEqual(1);
 
     await grantPlan(orgId);
     await lateJob(orgId, as, "Clinic TI");
@@ -711,18 +709,17 @@ describe("weekly digest", () => {
       json: { status: "closed" },
     });
 
-    // Gaps alone send nothing: a sub is often not on site every weekday. (Checked through the
-    // cron at a fixed date, not the preview, which reads the real clock: the report dates above
-    // fall out of "last week" as the calendar moves on, red on 2026-12-06.)
-    // The week before, so this quiet run does not count as the 2026-11-23 digest.
-    let before = testFakes.email.sent.length;
-    const quiet = await sendWeeklyDigests(at("2026-11-16"));
-    expect(mailTo(before, owner.email)).toHaveLength(0);
-    expect(quiet.nothingToChase).toBeGreaterThanOrEqual(1);
+    // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
+    // every weekday.
+    // The preview is pinned to the week the test's report dates sit in; through the route it
+    // would read the real clock, and "last week" stopped containing 2026-11-18 on 2026-11-30.
+    expect(await previewDigest(at("2026-11-23"), orgId)).toBeNull();
 
     // With money to chase, the email goes out and lists the missing days.
     await lateJob(orgId, as, "Clinic TI");
-    before = testFakes.email.sent.length;
+    const preview = await previewDigest(at("2026-11-23"), orgId);
+    expect(preview?.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
+    let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);
     expect(mine).toHaveLength(1);

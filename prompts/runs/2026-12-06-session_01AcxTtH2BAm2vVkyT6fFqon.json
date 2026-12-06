@@ -35,6 +35,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "`redteam.py targets --under ventures/payapps --fresh` listed mostly vendored takeoff files until `pnpm install` brought in the 166 core app files; the hint is printed, but the prompt could say to install first for payapps, since that is where bet #1's money paths live"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "the GitHub REST budget ran out mid-run (shared token) and a parallel run fixed the same red tests: about 40 min lost waiting, then a merge conflict"
     }
   ],
   "deviations": [
@@ -47,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets: payapps wa-cpr.ts (WA L&I certified payroll XML) and waiver-pdf.ts (lien waiver/notice PDF). Guard added: waiver-pdf now prints signature lines with the same SIG_STEP its keep reserve uses, plus geometry tests (signature step, footer rule, page number band), so layout reserve and print can no longer drift. No new CI check: these suites already run in ventures-tests. CI on this PR found payapps' worker suite red on main (two date-dependent tests, failing for every PR that touches payapps); fixed both here.",
+  "notes": "Targets: payapps wa-cpr.ts (WA L&I certified payroll XML) and waiver-pdf.ts (lien waiver/notice PDF). Guard added: waiver-pdf now prints signature lines with the same SIG_STEP its keep reserve uses, plus geometry tests (signature step, footer rule, page number band), so layout reserve and print can no longer drift. No new CI check: these suites already run in ventures-tests. CI on this PR found payapps' worker suite red on main (two date-dependent tests, failing for every PR that touches payapps); fixed both here, but PR #21444 landed equivalent fixes on main first, so the merge keeps main's.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -303,13 +307,13 @@
         "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
         "issue": "red on main from 2026-12-06: the daily-report gap test asserted the /digest preview, which reads the real clock, against report dates hard-coded in November, so the job dropped out of 'last week'. Now checked through sendWeeklyDigests at fixed dates.",
         "patched": true,
-        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21712"
+        "patched_in": "already fixed on main by PR #21444 (landed while this PR waited); merged main's version of the test over this run's"
       },
       {
         "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
         "issue": "red on main whenever the filing's seventh day is a Sunday or holiday (2026-12-06): the test expected the literal 'in 7 days' while the product correctly gives the business day before. Now matches the copySendBy date the API returns.",
         "patched": true,
-        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21712"
+        "patched_in": "already fixed on main by PR #21444 (landed while this PR waited); merged main's version of the test over this run's"
       }
     ]
   },
