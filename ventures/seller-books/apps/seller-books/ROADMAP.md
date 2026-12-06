@@ -16,6 +16,23 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   invented, and no marketplace's rate is stated. Linked from `/cost-of-goods-sold` and the footer. Site
   `test/lego-reselling-taxes.test.mjs` runs the part-out through `allocateLotCost` and the year through
   `buildScheduleC`. No app change. Not done: no BrickLink sales import (its order export's columns are not in the repo).
+
+- California estimate saved to the shop, and in the calendar (2026-12-06, ca-estimate-saved): the first "Not
+  done" of the 540-ES entry below. The California card's figures (the "I live in California all year" box,
+  California AGI and itemized deductions when they differ, dependents, blind/65+ count, last year's California
+  tax and AGI, state withholding, the four 540-ES payments) are saved per shop and year for its owner and
+  admins (`ca_estimate_settings`, migration 0033; `GET/PUT/DELETE /api/orgs/:orgId/reports/estimated-tax/california/:year`;
+  `services/books/ca-estimate-settings.ts`; in the shop's data export), as the federal figures are; an editor
+  or viewer keeps them in the browser, and figures typed before this move to the shop the first time an owner
+  or admin opens the year. The private calendar link (`services/books/estimate-calendar.ts`) lists California's
+  April, June and January dates (no September event: California asks for nothing then) for a year saved with
+  the box ticked, each with what is still to pay worked from the same federal projection and the card's
+  worksheet (`caQuarterFigures`), under its own UID so it never replaces the federal event on the same day;
+  unticking the box takes them out. Tests: `test/worker/ca-estimate-settings.test.ts` (roles, validation,
+  export, the feed's amount against `caEstimate`, unticking), `test/unit/ca-estimate-ics.test.ts`,
+  `src/client/lib/ca-estimate-figures.test.ts`. Built without a seller asking. Not done: the reminder email
+  still carries only the federal amount; FTB 5805 annualization; part-year residents; other states.
+
 - California estimated tax, Form 540-ES (2026-12-05, quarterly-estimated-tax-california-540es): closes the
   "state estimated tax" gap in the quarterly-estimated-tax-mfs entry for the largest state. California is not
   the federal schedule: 30% by April 15, 40% by June 15, nothing on September 15, 30% by January 15.
@@ -35,6 +52,32 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   feed); FTB 5805 annualization; part-year and nonresident proration; California credits; other states; no
   e2e spec ticks the box.
 
+- Profit and loss statement by month (2026-12-06, pnl-statement-download): the Profit & loss page showed the
+  figures by month but nothing a seller could hand a lender, a landlord or a preparer who asks for "a P&L", and
+  every bookkeeping product a reseller compares us with exports one. The page now has "Download P&L (PDF)" and
+  "(CSV)": lines down the side (item sales, shipping charged, refunds, net sales; cost of goods, postage, each fee
+  kind when there is more than one, total cost of sales; gross profit; expenses; net profit), one column per month
+  of the chosen range with quiet months as zero, and a total column, then the orders-without-cost and sales-tax
+  notes and the disclaimer (cash basis, not an audited statement, not a tax return). Built from the P&L report
+  alone (`src/worker/services/books/pnl-statement.ts`), so the statement cannot disagree with the page; PDF US
+  Letter landscape, twelve months a page, no timestamp; at most 60 months (`GET /reports/pnl-statement.csv|pdf`).
+  The same card links the site's worked reseller P&L (`/reseller-profit-and-loss`), closing the first "Not done"
+  of that entry below; the site's P&L page now names the download. The Inventory page's item list says "No items
+  yet" with what to do, closing the last "Not done" of the empty-years entry below. Tests:
+  `test/unit/pnl-statement.test.ts` (every column sums to the page's month, the month columns to the total,
+  fee kinds, notes, CSV width, PDF pages), `test/worker/pnl-statement.test.ts` (the CSV's totals equal
+  `/reports/pnl`, 400s, another shop gets 404). Built without a seller asking (every Next item waits on demand).
+  Not done: the statement in the year-end ZIP; a quarter or year-over-year column layout; accrual basis (the
+  books are cash basis throughout); the empty-state line and the download card have no e2e spec.
+
+- Receipts panel offers the nearest year with stock (2026-12-02, empty-range-other-pages; salvaged onto
+  empty-range-pages on 2026-12-06): the receipts card's "Show <last year>" only helped a shop whose stock was
+  bought last year. `GET /inventory/receipts/proof` now returns `yearsWithStock` (years with an item bought and
+  not returned to the store, this shop only), and an empty year offers the nearest one (`nearestYearWithRows`),
+  added to the year list when it is older than the three listed. `NoBooksCard` is split out of
+  `components/empty-range.tsx`. Tests: the `yearsWithStock` case in `test/worker/purchase-receipts.test.ts` (none,
+  two years, another shop's), `test/e2e/27-receipts-nearest-year.spec.ts`. Built without a seller asking.
+
 - Empty years on the estimate, Sales and receipts pages (2026-12-06, empty-range-pages): the "Not done" of the
   empty-range entry below. The quarterly estimate page opened on the calendar year, so from January 1 to the
   fourth payment's due date (January 15, or the next business day) a seller saw an empty new year instead of
@@ -47,16 +90,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   Tests: `test/unit/estimate-year.test.ts` (January 15, a weekend plus Martin Luther King Jr. Day, the rest
   of the year), `test/e2e/26-empty-years.spec.ts` (the browser clock set to 2027-01-05). Built without a
   seller asking (every Next item waits on demand). Not done: the reminder emails and the calendar feed
-  already date the January payment correctly and were not touched; the Inventory page's item list still has
-  no empty-state line.
+  already date the January payment correctly and were not touched. (The Inventory page's item list has its
+  empty-state line since 2026-12-06, pnl-statement-download.)
 
 - Reseller profit and loss page (2026-12-05, reseller-profit-and-loss): the site's `/reseller-profit-and-loss`
   lays one invented shop's 2025 out as a P&L (net sales, cost of goods from Part III, fees, labels, supplies,
   mileage at the 2025 IRS rate, net profit) with each figure's Schedule C line, and sets it against "payouts
   minus spending" ($1,040 apart: mileage and stock counted when it sells). Site
   `test/reseller-profit-and-loss.test.mjs` runs the shop through `buildScheduleC` and checks every line the
-  page names; linked from the cost of goods page, in the sitemap and llms.txt. Not done: a link from the app's
-  Profit & loss page to it, and a monthly view of the same shop.
+  page names; linked from the cost of goods page, in the sitemap and llms.txt. The app's Profit & loss page links to it
+  since 2026-12-06 (pnl-statement-download). Not done: a monthly view of the same shop.
 
 - Startup costs, section 195 (2026-12-02, reseller-startup-costs): what a new reseller spent before the business
   began, other than stock and equipment (a course, market research, trips to find suppliers, an opening ad), as
@@ -73,6 +116,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/unit/startup-costs.test.ts`, `test/worker/startup-costs.test.ts`. Built without a seller asking (front
   door for bet #5). Not done: several dated startup cost rows (one total only); an election out of the
   deduction (capitalising everything); costs of a business that never began; a vehicle's own depreciation.
+
+- A loss year (2026-12-02, reseller-business-loss): when line 31 is negative the worksheet adds line 32 (left
+  unticked, with a note on 32a and 32b from the Instructions for Schedule C (2025), "Line 32") and a warning
+  naming line G, Form 461 and the 26 U.S.C. 183(d) profit presumption (`lossWarning` in `schedule-c.ts`;
+  `test/unit/loss-year.test.ts`). Before, a loss went straight to line 31 with nothing said about the
+  questions the form asks first. Front door: `/reseller-business-loss` on the marketing site ("can a reseller
+  deduct a loss"), its invented first year worked through `buildScheduleC` in
+  `seller-books-site/test/reseller-business-loss.test.mjs`, showing why unsold stock (line 41) is not part
+  of the loss. Not done: the 3-of-5-year presumption counted from the seller's own filed years (the app
+  keeps several years of books, so it could say "profit in 2 of the last 3 years"), if sellers ask.
 
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
@@ -636,6 +689,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 - Lot cost split by expected price (2026-11-28, lot-cost-by-value): a lot splits its cost evenly or by
   what each item should sell for (`services/books/lots.ts`, migration 0018), matching the
   cost-of-goods guide's worked lot to the cent; even until every shared item has a price.
+
+- TCGplayer (2026-12-05, more-sales-platforms-tcgplayer): a column-mapped platform for trading card sellers
+  (docs/IMPORTERS.md, "TCGplayer"), its tax counted as TCGplayer's (it collects in every state with a sales tax),
+  site pages at /platforms/tcgplayer and /tcgplayer-taxes (one invented month with the commission and the
+  per-order $0.30 worked to Schedule C, re-read from the app's fixture), and a link from the free TCGplayer fee
+  calculator. The column suggester now offers "Product Amount" as the item price. Not done: no real Order List
+  export was seen, so there is no fixed importer; TCGplayer Direct fees and the Pro store's own site are not
+  covered.
 
 - Discogs (2026-11-29, discogs-mapped-import): a column-mapped platform for record sellers
   (docs/IMPORTERS.md, "Discogs"), its tax counted as the seller's with a facilitator caveat on the sales tax
