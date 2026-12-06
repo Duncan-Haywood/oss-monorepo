@@ -1,0 +1,231 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtHwpksCEwsqnRQXgtT",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T04:17:37Z",
+  "ended": "2026-12-06T04:25:57Z",
+  "wall_minutes": 51.03,
+  "tokens_in": 4462144,
+  "tokens_out": 16406,
+  "cost_usd": 1.8149,
+  "tool_calls": 55,
+  "task": "Critique: post-outage stalled-PR backlog; re-land PR #21662 (stalled_prs gates missing) and land the one truly ready PR (#21692)",
+  "projects": [
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21763",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "shared GitHub REST budget spent mid-run (0 left until 05:08 UTC); land_pr open waited ~40 min",
+      "fix": "waited with wait_for.py"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/stalled_prs.py",
+      "issue": "On main it listed 39 PRs as 'ready' whose required gates never ran (startup_failure 2026-12-02..05); only 1 could merge. Fixed in this PR."
+    },
+    {
+      "file": "platform/ci/main_health.py",
+      "issue": "check_site_fresh failed STALE 5.8 h: deploy-cloudflare failed since ~02:00 UTC with 'site: 20307 files, over the free plan's 20000'; the AWS cutover (PR #21697, merged 04:10) replaces that job, so the next deploy should clear it. main_health does not say whether the fault is already addressed."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "'Ready PRs that stalled' says merge main in first, but a startup_failure gate run cannot be re-run (API 403) and cloud sessions cannot push to another branch, so 38 post-outage PRs can only land by re-land, one PR each."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-1.md",
+      "why": "Spent part of the run landing another session's ready PR (#21692) rather than process work alone; it shipped real product fixes to main.",
+      "did": "read diff, confirmed 29 green checks incl. gates, squash-merged",
+      "result": "merged"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "No post: a tool fix with its numbers in the PR body; the stalled-PR count is a transient outage figure, not worth a post. Backlog ids: none touched (P134 startup_failure row is renamed in PR #21757; gates run again since 2026-12-05, so it can be closed there). Merged PR #21692 (quality round 155) for another session.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "7bdda16b-f17a-520f-a1a9-f18463211edd",
+    "transcripts": 1,
+    "first": "2026-12-06T04:17:37Z",
+    "last": "2026-12-06T05:08:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 102,
+        "output": 16406,
+        "thinking": 4215,
+        "cache_read": 4385888,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76154,
+        "api_equivalent_usd": 1.8149,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 102,
+      "output": 16406,
+      "thinking": 4215,
+      "cache_read": 4385888,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76154,
+      "api_equivalent_usd": 1.8149,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 55,
+    "tools": {
+      "Bash": 55
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 51.03,
+      "active_minutes": 51.03,
+      "model_minutes": 3.89,
+      "tool_minutes": 47.14,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 41.51,
+        "calls": 10
+      },
+      "testing": {
+        "minutes": 2.22,
+        "calls": 4
+      },
+      "reading": {
+        "minutes": 1.54,
+        "calls": 11
+      },
+      "git_pr": {
+        "minutes": 1.02,
+        "calls": 23
+      },
+      "editing": {
+        "minutes": 0.63,
+        "calls": 2
+      },
+      "shell_other": {
+        "minutes": 0.23,
+        "calls": 4
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 41.46,
+        "calls": 9,
+        "category": "ci_wait"
+      },
+      "unittest": {
+        "minutes": 2.17,
+        "calls": 2,
+        "category": "testing"
+      },
+      "stalled_prs.py": {
+        "minutes": 1.26,
+        "calls": 2,
+        "category": "reading"
+      },
+      "grep": {
+        "minutes": 0.65,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "gh api": {
+        "minutes": 0.22,
+        "calls": 8,
+        "category": "git_pr"
+      },
+      "api": {
+        "minutes": 0.17,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py process": {
+        "minutes": 0.16,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "security_next.py": {
+        "minutes": 0.14,
+        "calls": 1,
+        "category": "shell_other"
+      },
+      "promptctl.py backlog": {
+        "minutes": 0.14,
+        "calls": 1,
+        "category": "reading"
+      },
+      "slug_dupe.py stalled-gates": {
+        "minutes": 0.13,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.16,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "diagnose 405s across stalled PRs, port a 70-line tool change with tests, review and land one PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 82.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
