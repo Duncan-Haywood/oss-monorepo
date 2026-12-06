@@ -16,7 +16,10 @@
 // - TERMS on the TRNS row names an entry of the company's Terms list ("Net 30"); it sets the
 //   invoice's terms but not its due date, which an imported invoice takes only from DUEDATE, so
 //   both are written (header order from the invoice example on Intuit's community, read
-//   2026-12-01, link in docs/QUICKBOOKS.md, "Payment terms").
+//   2026-12-01, link in docs/QUICKBOOKS.md, "Payment terms");
+// - ADDR1 to ADDR5 on the TRNS row are the invoice's address lines (the same community example
+//   carries ADDR columns on its TRNS header), written from the customer's saved bill-to
+//   (shared/customer-address.ts, `invoiceBillTo`); left blank when none is saved.
 //
 // QuickBooks Desktop reads an IIF file as Windows ANSI, so the route sends `toWindows1252` bytes.
 
@@ -38,6 +41,9 @@ export const QBD_DEFAULTS = {
   item: "Machined parts",
 } as const;
 
+/** ADDR1 to ADDR5. */
+const BILL_TO_FIELDS = 5;
+
 const TRNS_HEADER = [
   "!TRNS",
   "TRNSID",
@@ -52,6 +58,11 @@ const TRNS_HEADER = [
   "TOPRINT",
   "DUEDATE",
   "TERMS",
+  "ADDR1",
+  "ADDR2",
+  "ADDR3",
+  "ADDR4",
+  "ADDR5",
 ];
 const SPL_HEADER = [
   "!SPL",
@@ -85,6 +96,8 @@ export interface InvoiceIifInput {
    * or omitted writes none, and the invoice still carries its due date.
    */
   terms?: string | undefined;
+  /** The bill-to lines (`invoiceBillTo`), at most 5; empty or omitted writes none. */
+  billTo?: readonly string[] | undefined;
   lines: readonly Pick<
     PlannedInvoiceLine,
     "description" | "quantity" | "unitPriceCents" | "unitPriceMills" | "totalCents"
@@ -161,6 +174,10 @@ function invoiceBlock(inv: InvoiceIifInput): string[][] {
   const due = usDate(addDays(inv.invoiceDay, inv.dueDays));
   const memo = iifField(inv.memo).slice(0, 4000);
   const terms = inv.terms?.trim() ? listName("terms", "terms", inv.terms) : "";
+  const billTo = (inv.billTo ?? []).map((l) => iifField(l)).filter(Boolean);
+  if (billTo.length > BILL_TO_FIELDS) {
+    throw new Error(`the bill-to address has at most ${BILL_TO_FIELDS} lines on an IIF invoice`);
+  }
 
   let total = 0;
   const spl: string[][] = [];
@@ -201,6 +218,7 @@ function invoiceBlock(inv: InvoiceIifInput): string[][] {
     "N",
     due,
     terms,
+    ...Array.from({ length: BILL_TO_FIELDS }, (_, i) => billTo[i] ?? ""),
   ];
   return [trns, ...spl, ["ENDTRNS"]];
 }
