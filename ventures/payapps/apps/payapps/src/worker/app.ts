@@ -46,6 +46,7 @@ import reportRoutes from "./routes/org/reports";
 import rfiRoutes from "./routes/org/rfis";
 import scheduleRoutes from "./routes/org/schedule";
 import subCertificateRoutes from "./routes/org/sub-certificates";
+import subDocumentRoutes from "./routes/org/sub-documents";
 import submittalRoutes from "./routes/org/submittals";
 import timesheetRoutes from "./routes/org/timesheets";
 import tmTicketRoutes from "./routes/org/tm-tickets";
@@ -116,6 +117,7 @@ export function createApp() {
   org.route("/osha-log/cases", osha301Routes);
   org.route("/osha-log", oshaLogRoutes);
   org.route("/sub-certificates", subCertificateRoutes);
+  org.route("/sub-documents", subDocumentRoutes);
   org.route("/estimates", estimateRoutes);
   org.route("/price-list", priceListRoutes);
   org.route("/timesheets", timesheetRoutes);

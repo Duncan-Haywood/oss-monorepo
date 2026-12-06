@@ -8,6 +8,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Document-level allowances and charges in the paid layer (2026-12-03, pro-allowance-rules): the built-in INV rules fold
+  header discounts and surcharges into the net total (INV-014) but never read their VAT category or the stated
+  allowance and charge totals, so a file that failed BR-32, BR-37, BR-CO-11 or BR-CO-12 came back clean unless the
+  official rules were installed (the gap the Skonto and Rundungsdifferenz entries below name). `pro/rules.mjs` now
+  adds `PRO-ALW-001` (an allowance or charge with no VAT category; allowances or charges with no BT-107 / BT-108,
+  with the total to add) and checks BT-107 / BT-108 exactly in `PRO-SUM-001`; line-level and price-level allowances
+  and commented-out blocks are skipped. Explanations in EN/DE/FR/NL. `pro/allowance-rules.test.mjs` builds 48
+  variants (UBL and CII; allowances and charges with a category, none, or a category with no code; negative
+  amounts; totals exact, one euro off or missing) and requires the same BR-32/37/CO-11/CO-12 findings, one per
+  finding, as the official EN 16931 Schematron (`plain-node.mjs`): 48 of 48 agree. The site's "our own checks" line
+  says so in EN/DE/FR/NL. Not done: line-level allowances (BG-27/28: BR-41/42/43/44) and the allowance base and
+  percentage (BR-CO-21..) are not in the paid layer; no repair pass adds the missing total or category.
 - Preiseinheit in der E-Rechnung (2026-12-02, e-rechnung-preiseinheit): a German front-door page in the free edition,
   `e-rechnung-preiseinheit.html`, for a price per 100 units (base quantity BT-149, unit BT-150). `preiseinheit-bench.mjs`
   turns the creator's example's second line into 400 screws at 12.50 per 100 and changes one thing at a time, in UBL
@@ -17,6 +29,21 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   both editions) names both readings of the net. Linked from the German checker and the Rabatt page, error-code page,
   sitemap, llms.txt/llms-answers.txt. INV-081 is explained in EN/DE/FR/NL in the paid catalogue (`pro/explain-catalog*.mjs`) and on both
   editions' error-code pages. Not done: the gross price (BT-148) with its own base quantity is not measured; the Python CLI is silent on it.
+- VAT category codes outside EN 16931 and INV-079 (2026-12-05, vat-category-code-list): closes the "code AA
+  caught only by the official rules" gap the mixed-rates entry below left. `tax.mjs` `inspectVatCategoryCodes`
+  (same file in both editions, wired into both `checks.mjs`) reports an error on a line, VAT breakdown row or
+  document allowance/charge whose category is not one of the ten codes BR-CL-17/18 take from UNCL 5305 (S, Z, E,
+  AE, K, G, O, L, M, B) or is written in lower case, with its own wording for AA ("lower rate": use S with 7), H,
+  a rate written as the code (19) and any other code; one finding per distinct code. Only on EN 16931 documents
+  (BT-24 starts `urn:cen.eu:en16931:2017`, not `#conformant` Factur-X Extended, not CIUS-PT, whose rules take
+  other codes); Peppol PINT, national formats and JSON drafts without BT-24 are left alone. Measured:
+  `steuersaetze-bench.mjs`'s AA case moved from "keine Meldung" to INV-079 (the page's table and text updated,
+  bound by `steuersaetze.test.mjs`, which also unit-tests the scope). Explained in EN/DE/FR (`pro/explain-catalog.mjs`)
+  and NL, listed on both error-code pages and in the free `llms.txt`. The BR-CL-17/18 fix text in
+  `schematron-fixes.mjs` named nine codes and now names B too. Not done: the Python CLI does not report INV-079
+  (nor INV-078); `rules/en/br-co-04.html` still lists nine codes (generated from the rules data); native reads of
+  the new DE/FR/NL strings.
+
 - Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
   `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
   now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
@@ -29,9 +56,9 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   `steuersaetze-bench.mjs`, bound by `steuersaetze.test.mjs`). The measurement found the rate written as 0.07, a 5 %
   rate and a blended 12.66 % line passing every check, built-in and official: `tax.mjs` `inspectGermanVatRates` now
   warns (INV-078) on a German seller's S rate other than 7 or 19 (5 and 16 in the second half of 2020), in both
-  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: code AA for the reduced rate (BR-CL-17/18) is
-  caught only by the official rules; a discount or shipping booked at one rate passes everything; the Python CLI does
-  not report INV-078; native German read of the page.
+  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: (code AA is caught built-in since 2026-12-05, INV-079, entry above); a discount or shipping booked at one rate passes everything; native German read of the page.
+  (The Python CLI reports INV-078 since 2026-12-04, python-inv-078: `tax.py`, word-for-word parity with `tax.mjs`
+  tested under Node.)
 
 - Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
   front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
@@ -85,6 +112,29 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   sitemap, llms.txt/llms-answers.txt; the customer rules post gained a section. Not done: the built-in rules miss a
   ZUGFeRD file with no VAT ID and no tax number (only the official BR-CO-26/BR-S-02 catch it); the statute and BMF
   FAQ were not re-read on 2026-12-01 (both refused the session), so the page cites the 2026-11-28 reading.
+- Bestellnummer in der E-Rechnung (2026-12-03, e-rechnung-bestellnummer): a German front-door page in the free
+  edition, `e-rechnung-bestellnummer.html`, for the buyer's purchase order number (BT-13), the seller's order number
+  (BT-14) and the per-line order reference (BT-132). `bestellnummer-bench.mjs` takes the creator's example (Leitweg-ID
+  plus PO-77) and changes one thing at a time, in UBL and CII (13 variants, one UBL-only): no official rule refuses
+  any of them; only an empty order number is flagged, by INV-048. Fix found by the bench: the CII reader (both
+  editions' `cii.mjs`) dropped an empty `IssuerAssignedID`, so INV-048 fired for UBL but not CII; it now keeps "".
+  The page's test binds every row; the paid edition has `cii-empty-order.test.mjs`. Linked from the German checker and
+  the Leitweg-ID page (which named BT-13 "Auftragsreferenz"; now "Bestellreferenz"), sitemap, llms.txt and
+  llms-answers.txt. Not done: two BT-13s, a UBL OrderReference without cbc:ID and an out-of-sequence OrderReference
+  pass the built-in and KoSIT Schematron rules; the KoSIT XSD stage was not run here, and the readers silently take
+  the first order number (a built-in cardinality/sequence check for UBL/CII headers would catch all three).
+- Bankverbindung in der E-Rechnung (2026-12-05, e-rechnung-bankverbindung): a German front-door page in the free
+  edition, `e-rechnung-bankverbindung.html`, for the payment instructions (BG-16: BT-81 means code, BT-84 IBAN,
+  BT-86 BIC). `bankverbindung-bench.mjs` places 17 variants byte for byte into the creator's example, in UBL and
+  CII: three correct forms and spaced IBAN groups pass; the official rules refuse no payment means (BR-DE-1), 30/58
+  without an IBAN (BR-DE-23-a, plus BR-61 in UBL, CII-SR-470 in CII) and a means written as a word (BR-CL-16). A
+  wrong IBAN check digit, a placeholder IBAN, a short IBAN and a bare account number only get the official warning
+  BR-DE-19 and pass; the built-in INV-024/025 refuse them. Fix found by the bench: the CII reader (both editions'
+  `cii.mjs`) never read BICID, so a 9-character BIC passed CII silently while UBL got INV-026; it now reads it as
+  `ubl.mjs` does (test in both `cii.test.mjs`). The page's test binds every row. Sitemap, llms.txt and
+  llms-answers.txt updated. Not done: a lower-case IBAN gets BR-DE-19 from the official rules and nothing built-in;
+  means code 1 ("not defined") with an IBAN passes everything; direct debit (59) is PR #21268's page; the Python
+  reader has no BIC either; linked from the Skonto page.
 - Rabatt in der E-Rechnung (2026-12-01, e-rechnung-rabatt): a German front-door page in the free edition,
   `e-rechnung-rabatt.html`, for a discount or charge on the whole invoice (BG-20/BG-21). `rabatt-bench.mjs` takes the
   creator's example with a 20.00 EUR allowance at 19 % and changes one thing at a time, in UBL and CII (14 variants):
