@@ -70,7 +70,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "cmmc: typecheck ok; 1087 unit + 315 worker tests pass; run_venture_tests cmmc ok (1956 tests) except the pre-existing title-length failure in jobshop-site, fixed in this PR (jobshop-quote 2634 tests ok, site page checks ok). Migration renumbered 0037->0038 with migration_regen.py --fix (SQL unchanged apart from the number).",
+  "notes": "cmmc: typecheck ok; 1087 unit + 315 worker tests pass; run_venture_tests cmmc ok (1956 tests) except the pre-existing title-length failure in jobshop-site, fixed in this PR (jobshop-quote 2634 tests ok, site page checks ok). Migration renumbered 0037->0038 with migration_regen.py --fix (SQL unchanged apart from the number). Main moved during CI (supplier review history took 0038): merged main again, renumbered 0038->0039, re-ran typecheck + 1088 unit + 316 worker tests and run_venture_tests cmmc (1963 tests, site page checks ok).",
   "corrections": [],
   "redteam": null,
   "usage": {
