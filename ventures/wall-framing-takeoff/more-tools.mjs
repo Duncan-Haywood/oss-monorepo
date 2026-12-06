@@ -24,6 +24,7 @@ export const GROUPS = [
     ["how-to-do-a-framing-takeoff.html", "How to do a framing takeoff"],
     ["takeoff-software-cost.html", "Takeoff software cost: per house vs. monthly"],
     ["how-much-lumber-to-frame-a-house.html", "How much lumber to frame a house"],
+    ["how-much-does-it-cost-to-frame-a-house.html", "How much it costs to frame a house"],
     ["framing-takeoff-template.html", "Framing takeoff template (Excel)"],
     ["header-calculator.html", "Header size checker"],
     ["opening-schedule-calculator.html", "Door and window schedule"],
