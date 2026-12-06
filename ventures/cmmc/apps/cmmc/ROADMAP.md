@@ -13,6 +13,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Suspect parts reminders (2026-12-06, suspect-parts-reminder, readable on every plan like the register): the
+  register's "Not done: a reminder email before the 60 days end". Why: a suspect lot's notice and GIDEP report are
+  due 60 days from the day aware (FAR 52.246-26 (b)(2) and (b)(4), where flowed down), and the register showed the
+  date but nobody was told; a spreadsheet cannot remind anyone, which is the reason to keep the register in the app.
+  The daily cron emails admins and owners 14 and 3 days before an open item's report date, and once (up to 30 days)
+  after it passes, while the notice or the GIDEP report is unrecorded; closed rows and rows shown authentic get
+  nothing. One message per member per org per day; each (item, report date, stage) claimed in
+  `suspect_reminder_sent` first (migration 0037, which also adds `member_notifications.suspect_reminders`). Own
+  switch on the Suspect and counterfeit parts card and its own signed one-click unsubscribe list. The marketing
+  page's "In the workspace" paragraph says so. `src/shared/suspect-reminders.ts`,
+  `services/suspect-parts/reminders.ts`; tests `src/shared/suspect-reminders.test.ts`,
+  `test/worker/suspect-reminders.test.ts` (stages, missed days, once only, recipients, opt-out, the cross-list
+  signature, a deleted row). docs/EMAIL.md, "Suspect parts reminders". Not done: an .ics alarm for the report date,
+  and reminders for the receiving inspection or NCR raised from the same lot.
 - Contract review checklist (2026-12-02, contract-review, marketing site, bet #4 front door): a free
   `contract-review-log.xlsx` at `/contract-review-checklist` (`apps/cmmc-site/src/contract-review.mjs`), for the
   search "contract review checklist" / "ISO 9001 order review form" job shops make. Why: ISO 9001 8.2.3 and
@@ -39,7 +53,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   numbering, rules, tenants, plan, roles) and `SuspectParts.test.tsx`. Not done: an import of the template's Suspect
   items sheet (the next slice: the headers are fixed, so it is a narrow reader), the Sources and Screening sheets in the
   app, a suspect item raised straight from a receiving-log row or into an NCR, the 8.1.4 row's readiness reading the
-  register, a reminder email before the 60 days end, and the management review counting the period's suspect items.
+  register (the reminder email before the 60 days end is done, 2026-12-06), and the management review counting the period's suspect items.
 - Supplier review: pass marks and periodic review (2026-12-01, as9100-additions-supplier-review, Level 2 +
   Quality to record, readable on every plan): the receiving log's "Not done: a shop-set pass mark that flags a
   supplier for review", and the AS9100 additions topic's supplier part. Why: AS9100D 8.4.1.1 c asks for a

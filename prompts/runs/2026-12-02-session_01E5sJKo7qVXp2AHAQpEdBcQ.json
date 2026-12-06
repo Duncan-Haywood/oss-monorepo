@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKo7qVXp2AHAQpEdBcQ",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T18:19:00Z",
+  "ended": "2026-12-02T18:24:18Z",
+  "wall_minutes": 5.42,
+  "tokens_in": 2253129,
+  "tokens_out": 23540,
+  "cost_usd": 1.5008,
+  "tool_calls": 29,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21371",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "GitHub search API returned a secondary rate limit (403) when searching open saints-by-candlelight PRs; fell back to git ls-remote of claim branches",
+    "PR #21371 cannot merge: required adversarial-gate fails on every PR since #21211 (main's sparse checkout omits platform/security/locks/pyyaml.txt); main frozen since 2026-12-02 03:26 UTC. Fixes #21267/#21288/#21293/#21303 are open and blocked by the same gate; per docs/reports/2026-12-02-main-frozen-sparse-gate.md (on PR #21293) an admin merge is needed and the owner was already notified, so this run did not notify again.",
+    "First Security gate run on the PR ended cancelled with no replacement (it triggers on opened/synchronize only, not ready_for_review); rerun-failed-jobs restarted it."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--slug claimed under claim/saints-by-candlelight/ even though another run had claimed the same slug under claim/creative/ that morning; it printed only a notice, so I had to release and re-pick by hand. Creative claims are split across two namespaces."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Step 4 says readying restarts the required gates, but priv-security-gate.yml no longer triggers on ready_for_review; its run ended cancelled and land_pr.py reported it RED with no rerun coming. I needed rerun-failed-jobs."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "No new blog post: the deliverable is a story episode, and the creative track's own deliverable list does not ask for a post per piece.",
+      "did": "Shipped the episode and its regenerated pages only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Saints by Candlelight, episode 191, elisha-and-the-arrow-at-the-window (2 Kings 13:14-25). Text only; audio 581 MB over the 400 MB cap. Security queue: 82 alerts, all claimed. Ideas inbox empty. Jeremiah entry was taken by another run (claim/creative/), so switched. Left PR #21371 open and ready; it should land once the gate fix merges.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "db944d89-bee8-5b07-8e56-a2f1de4bd1bb",
+    "transcripts": 1,
+    "first": "2026-12-02T18:19:00Z",
+    "last": "2026-12-02T18:24:25Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 29,
+        "input": 57,
+        "output": 23540,
+        "thinking": 6690,
+        "cache_read": 2178827,
+        "cache_write_5m": 0,
+        "cache_write_1h": 74245,
+        "api_equivalent_usd": 1.5008,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 29,
+      "input": 57,
+      "output": 23540,
+      "thinking": 6690,
+      "cache_read": 2178827,
+      "cache_write_5m": 0,
+      "cache_write_1h": 74245,
+      "api_equivalent_usd": 1.5008,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.967,
+    "tool_calls": 29,
+    "tools": {
+      "Bash": 28,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.42,
+      "active_minutes": 5.42,
+      "model_minutes": 3.82,
+      "tool_minutes": 1.6,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
