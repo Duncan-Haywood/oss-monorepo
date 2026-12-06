@@ -230,6 +230,7 @@ export const MODULES: readonly ModuleData[] = [
       "\"Use average of N jobs\" pools the part's last five won, clocked jobs: each operation's clocked minutes less each job's quoted setup, over all their parts started, counting only jobs that ran the same step on the same machine at the same revision",
       'An optional shop setting pre-fills each new line whose part number and revision match a won quote, labelled "Pre-filled from Q-1001"',
       "Routings: save a line's operations and finishing as a named routing with a part family, apply or append it on any line, edit it on its own page",
+      "A won job built from a routing offers to save its clocked cycle times back into that routing, operation by operation, so the next part of the family starts from what the floor ran; setups stay as they are",
       "Up to three routings suggested from the line's material and description, each with the evidence it rests on from your own earlier lines",
     ],
     limits: [
