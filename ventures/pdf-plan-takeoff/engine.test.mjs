@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSheets, pathSegments } from './geometry.mjs';
+import { readSheets, pathSegments, lightness } from './geometry.mjs';
 import { inflate } from './inflate-browser.mjs';
 import { samplePdf, SAMPLE } from './sample.mjs';
 import { parseScale, parseFeetInches, formatFeetInches, scaleNotes, assignScale, dimensionMatches, sheetVerdict, inferScale, realLength, phrases, STANDARD_IMPERIAL } from './scale.mjs';
@@ -143,6 +143,48 @@ test('path reader: curves flattened and flagged, forms entered, clips not painte
   const forms = new Map([['Fm0', { content: '0 0 m 1 0 l S', forms: new Map(), matrix: [2, 0, 0, 2, 100, 100] }]]);
   const h = pathSegments('q 1 0 0 1 10 0 cm /Fm0 Do Q', forms);
   assert.deepEqual([...h.segs], [110, 100, 112, 100]);
+});
+
+test('path reader: each segment carries its paint lightness, from colour and gs opacity', () => {
+  const alphas = new Map([['GS1', { CA: 0.4, ca: 0.5 }], ['GS0', { CA: 1, ca: 1 }]]);
+  const g = pathSegments([
+    '0 0 m 1 0 l S', // default: black
+    '0.5 G 0 0 m 2 0 l S', // grey stroke
+    '1 0 0 RG 0 0 m 3 0 l S', // red: 0.299 of white
+    '0 0 0 0.5 K 0 0 m 4 0 l S', // half black in CMYK
+    'q /GS1 gs 0 G 0 0 m 5 0 l S 0 g 0 0 5 5 re f Q', // black screened to 40% ink, fill at 50%
+    '0 0 m 6 0 l S', // after Q: full opacity, the colour from before q
+    '/DeviceGray CS 0.25 SC 0 0 m 7 0 l S', // grey through CS/SC
+    '/CS0 CS 0.9 SCN 0 0 m 8 0 l S', // a space the name does not explain: read as black, nothing dropped on a guess
+    '/P1 scn 0 0 m 9 0 l f', // a pattern fill: black
+    '/constructor CS 0.5 SC 0 0 m 10 0 l S', // a name that is an Object.prototype key is still an unknown space
+  ].join('\n'), null, null, 0, null, null, null, alphas);
+  const byLen = new Map();
+  for (let i = 0; i < g.paint.length; i++) if (g.paint[i] === 1 && g.segs[i * 4 + 1] === 0 && g.segs[i * 4 + 3] === 0) byLen.set(g.segs[i * 4 + 2], g.light[i]);
+  assert.equal(byLen.get(1), 0);
+  assert.equal(byLen.get(2), 128);
+  assert.equal(byLen.get(3), 76);
+  assert.equal(byLen.get(4), 127, "half black in CMYK (0.5 of white, rounding down from 127.49...)");
+  assert.equal(byLen.get(5), 153, 'black at CA 0.4 over white paper');
+  assert.equal(byLen.get(6), 127, 'Q restores full opacity and the colour set before q (the CMYK half black)');
+  assert.equal(byLen.get(7), 64);
+  assert.equal(byLen.get(8), 0);
+  assert.equal(byLen.get(10), 0);
+  assert.equal(g.light[[...g.paint].findIndex((p, i) => p === 2 && g.segs[i * 4 + 2] === 9)], 0, 'a pattern fill reads as black');
+  const fill = [...g.paint].findIndex((p, i) => p === 2 && g.light[i] === 128);
+  assert.ok(fill >= 0, 'the fill is laid at its own opacity (ca 0.5)');
+  assert.equal(lightness([0.5], 1), 128);
+  assert.equal(lightness([2], 1), 255, 'out-of-range components are clamped');
+  assert.equal(lightness([0.5, 0.5], 3), 0, 'a short colour reads as black');
+});
+
+test('path reader: a form takes the colour and opacity it was placed with, and its own gs names', () => {
+  const forms = new Map([
+    ['Blk', { content: '0 0 m 1 0 l S', forms: new Map(), matrix: [1, 0, 0, 1, 0, 0] }],
+    ['Own', { content: '/G9 gs 0 0 m 2 0 l S', forms: new Map(), matrix: [1, 0, 0, 1, 0, 0], alphas: new Map([['G9', { CA: 0.5 }]]) }],
+  ]);
+  const g = pathSegments('0.6 G /Blk Do 0 G /Own Do 0 0 m 3 0 l S', forms);
+  assert.deepEqual([...g.light], [153, 128, 0]);
 });
 
 test('not a PDF, said plainly', async () => {
