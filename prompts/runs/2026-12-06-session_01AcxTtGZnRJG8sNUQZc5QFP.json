@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "changed-ventures was red on main: PR #21739 (fireproofing page) and PR #21772 (Mississippi bond page) merged three minutes apart and each left the other's generated output stale (nav.mjs block on the fireproofing page, bond-states.mjs link list on the Mississippi page); regenerated both in this PR, pay-app-guides 643/643.",
-    "GitHub REST budget ran out mid-run (15000/15000); the check wait was killed at its limit and rerun after the reset."
+    "GitHub REST budget ran out mid-run (15000/15000); the check wait was killed at its limit and rerun after the reset.",
+    "changed-ventures red again on main: PR #21782 (cmmc FOD log) added two unguarded label lookups (FOD_KIND_LABEL[r.kind], FOD_RESULT_LABEL[r.result]) that platform/ci/test_inherited_keys.py rejects; guarded with Object.hasOwn in this PR."
   ],
   "integrity_issues": [],
   "doc_friction": [
