@@ -33,9 +33,13 @@ export interface DigitSwap {
   paper: string;
 }
 
-/** Every amount `cents` could be on the paper with one digit read as a look-alike (same number of digits). */
+/**
+ * Every amount `cents` could be on the paper with one digit read as a look-alike (same number of digits). A negative
+ * amount (a deductive change order) keeps its sign: only its digits are swapped.
+ */
 export function lookAlikes(cents: number): DigitSwap[] {
-  if (!Number.isSafeInteger(cents) || cents < 0) return [];
+  if (!Number.isSafeInteger(cents)) return [];
+  if (cents < 0) return lookAlikes(-cents).map((x) => ({ ...x, cents: -x.cents }));
   const s = String(cents);
   const out: DigitSwap[] = [];
   for (let i = 0; i < s.length; i++) {

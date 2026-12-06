@@ -274,7 +274,14 @@ def render(rows, top, window, owner_rows=()):
     return "\n".join(lines)
 
 
-def http_api(token=None, opener=urllib.request.urlopen):
+# GitHub answers a busy moment with 502/503/504 (and 500 now and then); one of
+# those on one of 600 job listings aborted the whole reading (doc_friction
+# 2026-12-03, ~3 min lost). Retry them; a 4xx is a real answer and is not retried.
+TRANSIENT_HTTP = frozenset({500, 502, 503, 504})
+ATTEMPTS = 3
+
+
+def http_api(token=None, opener=urllib.request.urlopen, sleep=time.sleep):
     def call(path):
         headers = {
             "Accept": "application/vnd.github+json",
@@ -286,17 +293,20 @@ def http_api(token=None, opener=urllib.request.urlopen):
         url = API_ROOT + path.lstrip("/")
         # A truncated body (IncompleteRead) through the proxy killed a 600-run
         # reading after minutes; retry the transient cases, not HTTP errors.
-        for attempt in range(3):
+        for attempt in range(ATTEMPTS):
+            last = attempt == ATTEMPTS - 1
             try:
                 with opener(urllib.request.Request(url, headers=headers), timeout=60) as response:
                     return json.loads(response.read().decode("utf-8"))
             except urllib.error.HTTPError as exc:
-                raise RuntimeError(f"GET {url} failed: HTTP {exc.code}") from exc
+                if exc.code not in TRANSIENT_HTTP or last:
+                    raise RuntimeError(f"GET {url} failed: HTTP {exc.code}") from exc
             except urllib.error.URLError as exc:
                 raise RuntimeError(f"GET {url} failed: {exc.reason}") from exc
             except (http.client.IncompleteRead, ConnectionError, TimeoutError):
-                if attempt == 2:
-                    raise RuntimeError(f"GET {url} failed: truncated or reset three times")
+                if last:
+                    raise RuntimeError(f"GET {url} failed: truncated or reset {ATTEMPTS} times")
+            sleep(2 ** attempt)
     return call
 
 
@@ -316,8 +326,16 @@ def fetch(api, repo, runs):
     # (doc_friction 2026-10-31), so fetch in parallel and report progress on stderr.
     done = [0]
 
+    # A run whose jobs still cannot be read after retries is left out and
+    # counted, so one bad listing costs one run, not the whole reading.
+    skipped = []
+
     def run_jobs(run):
-        found = api(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100").get("jobs") or []
+        try:
+            found = api(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100").get("jobs") or []
+        except RuntimeError as exc:
+            skipped.append(str(exc))
+            found = []
         done[0] += 1
         if done[0] % 50 == 0:
             print(f"ci_profile: read jobs of {done[0]}/{len(listed)} runs", file=sys.stderr)
@@ -325,10 +343,17 @@ def fetch(api, repo, runs):
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         jobs = [job for found in pool.map(run_jobs, listed) for job in found]
+    if listed and len(skipped) * 2 > len(listed):
+        raise RuntimeError(f"could not read the jobs of {len(skipped)} of {len(listed)} runs; "
+                           f"first: {skipped[0]}")
     window = ""
     if listed:
         window = f"{listed[-1]['created_at']} to {listed[0]['created_at']} ({len(listed)} runs)"
-    return {"window": window, "jobs": jobs}
+        if skipped:
+            window += f"; {len(skipped)} left out, jobs unreadable"
+            print(f"ci_profile: left out {len(skipped)} run(s) whose jobs could not be read; "
+                  f"first: {skipped[0]}", file=sys.stderr)
+    return {"window": window, "jobs": jobs, "skipped_runs": len(skipped)}
 
 
 def cache_path(repo, runs, cache_dir=None):
