@@ -140,7 +140,7 @@ export const CATEGORY_LANDING_PAGES: readonly CategoryLandingPage[] = [
       {
         question: "Is there a phone agent for booking calls?",
         answer:
-          "Complete adds an AI phone agent for your business line so a missed call during a service doesn't become a lost client.",
+          "Not yet. Live AI call answering is not available today. Complete includes a phone-agent call script and FAQ pack written for your business, ready for whichever answering service you use.",
       },
     ],
   },
@@ -181,7 +181,7 @@ export const CATEGORY_LANDING_PAGES: readonly CategoryLandingPage[] = [
       {
         question: "Do you build a shopping cart for my services?",
         answer:
-          "Trades businesses are usually quote-based, so Starter or Complete (with the AI phone agent for after-hours calls) fits better than the Commerce add-on.",
+          "Trades businesses are usually quote-based, so Starter or Growth fits better than the Commerce add-on.",
       },
     ],
   },
@@ -263,7 +263,7 @@ export const CATEGORY_LANDING_PAGES: readonly CategoryLandingPage[] = [
       {
         question: "Is there a phone agent for appointment calls?",
         answer:
-          "Complete adds an AI phone agent for your practice line so a missed call after hours doesn't become a lost patient.",
+          "Not yet. Live AI call answering is not available today. Complete includes a phone-agent call script and FAQ pack written for your practice, ready for whichever answering service you use.",
       },
     ],
   },
@@ -304,7 +304,7 @@ export const CATEGORY_LANDING_PAGES: readonly CategoryLandingPage[] = [
       {
         question: "Is there a phone agent for after-hours calls?",
         answer:
-          "Complete adds an AI phone agent for your shop line so a missed call after hours doesn't become a lost job.",
+          "Not yet. Live AI call answering is not available today. Complete includes a phone-agent call script and FAQ pack written for your shop, ready for whichever answering service you use.",
       },
     ],
   },
@@ -345,7 +345,7 @@ export const CATEGORY_LANDING_PAGES: readonly CategoryLandingPage[] = [
       {
         question: "Is there a phone agent for after-hours booking calls?",
         answer:
-          "Complete adds an AI phone agent for your business line so a missed call after hours doesn't become a lost booking.",
+          "Not yet. Live AI call answering is not available today. Complete includes a phone-agent call script and FAQ pack written for your business, ready for whichever answering service you use.",
       },
     ],
   },
@@ -386,7 +386,7 @@ export const CATEGORY_LANDING_PAGES: readonly CategoryLandingPage[] = [
       {
         question: "Is there a phone agent for membership calls?",
         answer:
-          "Complete adds an AI phone agent for your front desk line so a missed call after hours doesn't become a lost membership.",
+          "Not yet. Live AI call answering is not available today. Complete includes a phone-agent call script and FAQ pack written for your front desk, ready for whichever answering service you use.",
       },
     ],
   },
@@ -427,7 +427,7 @@ export const CATEGORY_LANDING_PAGES: readonly CategoryLandingPage[] = [
       {
         question: "Is there a phone agent for after-hours calls?",
         answer:
-          "Complete adds an AI phone agent for your firm line so a missed call after hours doesn't become a lost client.",
+          "Not yet. Live AI call answering is not available today. Complete includes a phone-agent call script and FAQ pack written for your firm, ready for whichever answering service you use.",
       },
     ],
   },

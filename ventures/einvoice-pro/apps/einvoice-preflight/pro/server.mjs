@@ -804,7 +804,7 @@ export function createProHandler(deps = {}) {
       const body = json(await readBody(req));
       const name = text(body.name, 200);
       if (!name) throw new HttpError(400, "invalid", "name is required.");
-      const plan = PLANS[body.plan] ? body.plan : "trial";
+      const plan = Object.hasOwn(PLANS, body.plan) ? body.plan : "trial";
       const account = await store.createAccount({ name, plan });
       const k = generateApiKey();
       await store.createApiKey(account.id, { name: "default", prefix: k.prefix, hash: k.hash });
