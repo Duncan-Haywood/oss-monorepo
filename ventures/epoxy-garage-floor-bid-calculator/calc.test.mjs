@@ -49,7 +49,7 @@ test('a 2-car flake job prices from grind hours, flake load, and waste — not a
   assert.equal(result.garage.squareFeet, 400);
   assert.ok(Math.abs(result.garage.billableSquareFeet - 400 * 1.12) < 1e-9);
   assert.ok(Math.abs(result.hours.prep - 400 / 80) < 1e-9);
-  assert.ok(Math.abs(result.hours.coat - (448 / 220) * 3) < 1e-9);
+  assert.ok(Math.abs(result.hours.coat - (400 / 220) * 3) < 1e-9, "coat hours run on the slab, not the waste-inflated area");
   assert.ok(Math.abs(result.hours.crack - 1) < 1e-9);
   assert.ok(Math.abs(result.flakePounds - 448 * 0.2) < 1e-9);
   assert.ok(result.pricePerSqFt > 8 && result.pricePerSqFt < 16);
@@ -149,4 +149,36 @@ test('a $4/sq ft special on a 2-car flake grind loses money', () => {
   const scored = calculateBid({ ...twoCarFlake(), proposedPrice: 1600 });
   assert.equal(scored.proposed.belowBreakEven, true);
   assert.ok(scored.breakEvenPrice > 1600);
+});
+
+// Quality audit 2026-11-12 (portfolio/quality/audits/2026-11-12-epoxy-garage-floor-bid-calculator.json),
+// defects 3 to 6: each test fails on the code as it was audited.
+test('the moisture barrier is an extra coat: it carries one coat of hours on the slab, not only material', () => {
+  const withBarrier = calculateBid({ ...twoCarFlake(), moistureBarrier: true });
+  const without = calculateBid(twoCarFlake());
+  assert.ok(Math.abs(withBarrier.hours.moisture - 400 / 220) < 1e-9);
+  assert.equal(without.hours.moisture, 0);
+  assert.ok(Math.abs(withBarrier.hours.shop - without.hours.shop - 400 / 220) < 1e-9);
+});
+
+test('waste is material, not roller time: raising waste changes the kit, not the coat hours', () => {
+  const low = calculateBid({ ...twoCarFlake(), wastePct: 0 });
+  const high = calculateBid({ ...twoCarFlake(), wastePct: 30 });
+  assert.equal(low.hours.coat, high.hours.coat);
+  assert.ok(high.costs.coating > low.costs.coating);
+});
+
+test('overriding the coat count scales the coating kit as well as the hours', () => {
+  const standard = calculateBid(twoCarFlake());
+  const fourCoats = calculateBid({ ...twoCarFlake(), coats: 4 });
+  assert.ok(Math.abs(fourCoats.costs.coating - standard.costs.coating * 4 / 3) < 1e-9);
+  assert.ok(Math.abs(fourCoats.hours.coat - standard.hours.coat * 4 / 3) < 1e-9);
+  assert.ok(Math.abs(standard.costs.coating - 448 * 2.85) < 1e-9, 'the default coat count prices the kit as listed');
+});
+
+test('the starved-flake line sits at exactly 0.12 lb/sq ft: at the line is not starved, just under is', () => {
+  const at = calculateBid({ ...twoCarFlake(), flakeLbPerSqFt: STARVED_FLAKE_LB_PER_SQ_FT });
+  const under = calculateBid({ ...twoCarFlake(), flakeLbPerSqFt: STARVED_FLAKE_LB_PER_SQ_FT - 0.001 });
+  assert.ok(!at.warnings.some(w => w.id === 'starved-flake'));
+  assert.ok(under.warnings.some(w => w.id === 'starved-flake'));
 });
