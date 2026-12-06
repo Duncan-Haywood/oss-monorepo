@@ -23,6 +23,9 @@ describe("pay-dates", () => {
     expect(dates.parsePayTermsDays("400")).toBeUndefined();
     expect(dates.parsePayTermsDays("365 days")).toBe(365);
     expect(dates.parsePayTermsDays("366")).toBeUndefined();
+    // At most three digits: a four-digit term is a typo even when it reads as a small number.
+    expect(dates.parsePayTermsDays("0030")).toBeUndefined();
+    expect(dates.parsePayTermsDays("030")).toBe(30);
     expect(dates.parseOuterLimitDays("0")).toBeUndefined();
   });
 

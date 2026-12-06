@@ -525,6 +525,18 @@ export function parseCiiInvoice(source) {
   const orderRef = nestedText(agreement, "BuyerOrderReferencedDocument", "IssuerAssignedID");
   if (orderRef) invoice.order_reference = orderRef;
   else if (orderDoc && firstChild(orderDoc, "IssuerAssignedID")) invoice.order_reference = "";
+  // BT-11 project, BT-12 contract (agreement); BT-16 despatch advice (Lieferschein), BT-15 receiving
+  // advice (Wareneingang) in the delivery. Kept as "" when the element is there but empty.
+  const headerDelivery = firstChild(transaction, "ApplicableHeaderTradeDelivery");
+  for (const [parent, element, idName, field] of [
+    [agreement, "SpecifiedProcuringProject", "ID", "project_reference"],
+    [agreement, "ContractReferencedDocument", "IssuerAssignedID", "contract_reference"],
+    [headerDelivery, "ReceivingAdviceReferencedDocument", "IssuerAssignedID", "receiving_reference"],
+    [headerDelivery, "DespatchAdviceReferencedDocument", "IssuerAssignedID", "despatch_reference"],
+  ]) {
+    const node = parent ? firstChild(parent, element) : null;
+    if (node) invoice[field] = nestedText(node, idName);
+  }
   if (headerReason) invoice.tax_exemption_reason = headerReason;
   if (headerReasonCode) invoice.tax_exemption_reason_code = headerReasonCode;
   if (totals.prepaid !== "") invoice.totals.prepaid = totals.prepaid;
