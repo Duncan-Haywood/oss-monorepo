@@ -52,7 +52,7 @@ for the full explanation.
 node --test ventures/ai-coding-plan-cost-calculator/*.test.mjs
 ```
 
-39 assertions: the cost model (rate math, seats, break-even direction, input
+67 tests: the cost model (rate math, seats, break-even direction, input
 validation, preset shape, the OpenAI/Gemini presets and the plan→model
 default map) and the page (disclaimers naming all five vendors, JSON-LD,
 sponsor link, usage opt-out, the cross-link to `mcp-supply-chain-watch`, and
@@ -74,7 +74,7 @@ that the footer only ever names events the page actually records).
 
 ## Licence and support
 
-MIT (`LICENSE`). Free, with the full feature set — there is no paid tier.
+FSL-1.1-MIT (`LICENSE`): source available, each version becomes MIT two years after release. Free, with the full feature set — there is no paid tier.
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is entirely
 optional and never changes what the tool does.
 

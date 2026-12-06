@@ -65,7 +65,7 @@
         <input type="number" id="seats" min="1" step="1" value="1">
       </div>
       <div>
-        <label for="included-tokens">Included tokens / month <span class="note">(optional)</span></label>
+        <label for="included-tokens">Included tokens / seat / month <span class="note">(optional)</span></label>
         <input type="number" id="included-tokens" min="0" step="1000000" placeholder="blank = no limit">
       </div>
     </div>
@@ -196,7 +196,7 @@
   </footer>
 
   <script type="module">
-    import { compare, formatUsd, MODEL_PRESETS, PLAN_PRESETS, PLAN_MODEL_DEFAULT, USAGE_TIERS, RATES_AS_OF } from './calc.mjs';
+    import { compare, formatUsd, MODEL_PRESETS, PLAN_PRESETS, PLAN_MODEL_DEFAULT, USAGE_TIERS, RATES_AS_OF, CLAUDE_RATES_AS_OF } from './calc.mjs';
     import { record, setUsageOptOut, usageOptedOut } from './usage.mjs';
 
     const $ = (sel) => document.querySelector(sel);
@@ -210,7 +210,7 @@
     fillSelect($('#plan'), PLAN_PRESETS, 'claude-max-5x');
     fillSelect($('#usage-tier'), USAGE_TIERS, 'typical');
     fillSelect($('#model'), MODEL_PRESETS, 'claude-sonnet');
-    $('#rates-note').textContent = `Rates as of ${RATES_AS_OF}. Pick a preset to fill in, then edit anything — it's your number that matters, not the default.`;
+    $('#rates-note').textContent = `Claude API rates as of ${CLAUDE_RATES_AS_OF}; other rates and plan prices as of ${RATES_AS_OF}. Pick a preset to fill in, then edit anything — it's your number that matters, not the default.`;
 
     function applyPlanPreset(key) {
       const preset = PLAN_PRESETS[key];

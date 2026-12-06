@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVL9JegiyGgabW9Msvm",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T20:55:57Z",
+  "ended": "2026-12-03T21:05:15Z",
+  "wall_minutes": 9.4,
+  "tokens_in": 8902454,
+  "tokens_out": 64420,
+  "cost_usd": 5.4491,
+  "tool_calls": 92,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21507",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned 405: required check risk-review expected; Risk review and Security gate (pull_request_target) ended startup_failure, the repo-wide outage since 2026-12-02 22:35 UTC (PRs #21421, #21491). PR #21507 left open, green otherwise, to merge once gates return."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --ready --wait exits 3 after a short wait with 3 CodeQL gates pending, and later reports 'green: 29 check runs' while the required risk-review check never started; the missing required check only shows at merge (PR #21413 addresses this, unmerged)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself' impossible: no PR can merge while pull_request_target gates fail to start",
+      "did": "left PR #21507 open and ready; did not send a push notification because earlier runs already sent the owner the exact fix order (PR #21491)",
+      "result": "work stranded until the owner restores the gates"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-03-quality-audit-round-139.md"
+  ],
+  "goal": null,
+  "notes": "Mode sample, seed 2026-12-03-l-c390, round 139. Subjects: ventures/ev-charger-bid-calculator, ventures/ai-coding-plan-cost-calculator (both first audits). Share meeting the bar: 0 of 2. Fix PR: #21507 (same PR): EV tool refuses a NEMA 14-50 above 40 A (NEC 210.21(B)(3)) and prices a GFCI breaker; AI plan tool's Claude presets updated to current rates with source and as-of date, seats now scale usage and allowance. Spot-checked one recomputation per audit myself (voltage drop 2.9497%; Opus 5.5 Max 20x $76.65/mo). Security queue: none workable (exit 3); ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "55a2b148-5349-5c6a-b748-0c5b75ee9c48",
+    "transcripts": 3,
+    "first": "2026-12-03T20:55:57Z",
+    "last": "2026-12-03T21:05:22Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 85,
+        "input": 175,
+        "output": 64420,
+        "thinking": 15256,
+        "cache_read": 8497082,
+        "cache_write_5m": 260315,
+        "cache_write_1h": 144882,
+        "api_equivalent_usd": 5.4491,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 85,
+      "input": 175,
+      "output": 64420,
+      "thinking": 15256,
+      "cache_read": 8497082,
+      "cache_write_5m": 260315,
+      "cache_write_1h": 144882,
+      "api_equivalent_usd": 5.4491,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.954,
+    "tool_calls": 92,
+    "tools": {
+      "Bash": 73,
+      "WebFetch": 8,
+      "Agent": 2,
+      "Skill": 2,
+      "WebSearch": 2,
+      "SubagentHandback": 2,
+      "Write": 1,
+      "Read": 1,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.4,
+      "active_minutes": 6.69,
+      "model_minutes": 4.38,
+      "tool_minutes": 2.31,
+      "waiting_on_human_minutes": 2.71,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 7.17
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "two expert audits (~3 h each) plus two small code fixes with tests and a post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 183.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

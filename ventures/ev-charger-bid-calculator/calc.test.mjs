@@ -139,9 +139,9 @@ test('outdoor and pedestal jobs add a disconnect and the extra hardware', () => 
   assert.ok(pedestal.price > outdoor.price);
 });
 
-test('a NEMA 14-50 receptacle is a slightly different takeoff, not a different circuit rule', () => {
-  const hardwired = calculateBid(garage());
-  const receptacle = calculateBid({ ...garage(), installType: 'nema_14_50' });
+test('a NEMA 14-50 receptacle on a 40 A charger: same circuit, more takeoff', () => {
+  const hardwired = calculateBid({ ...garage(), chargerAmps: 40 });
+  const receptacle = calculateBid({ ...garage(), chargerAmps: 40, installType: 'nema_14_50' });
   assert.equal(receptacle.breakerAmps, hardwired.breakerAmps);
   assert.ok(receptacle.materials.receptacle > 0);
   assert.ok(receptacle.laborHours > hardwired.laborHours);

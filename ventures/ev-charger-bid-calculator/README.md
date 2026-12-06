@@ -56,8 +56,10 @@ holds when a homeowner asks them to “just do what you did at the last house.�
    (spare slot / relocate / subpanel / 200 A upgrade), plus paperwork and
    inspection. Outdoor locations add a disconnect; a pedestal adds a stand.
 4. **Materials.** Wire, conduit, breaker, fittings, optional disconnect /
-   pedestal / 14-50 device, trench restoration, permit, and optional charger
-   hardware.
+   pedestal / 14-50 device (with the extra cost of a 2-pole GFCI breaker,
+   NEC 2020 210.8(A) / NEC 2023 625.54), trench restoration, permit, and
+   optional charger hardware. A NEMA 14-50 is refused above a 40 A charger:
+   a 50 A receptacle may only sit on a 40 or 50 A circuit (NEC 210.21(B)(3)).
 5. **Loaded labor.** Wage × (1 + payroll burden %).
 6. **Price.** (Labor + materials + overhead) ÷ (1 − target margin %), because
    margin is a share of the customer’s number, not a markup on cost.
