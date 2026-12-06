@@ -20,17 +20,15 @@ test("by hand: a 42 in opening on 16 in centres cuts 2 or 3 joist lines, 4 doubl
   assert.equal(ruleUp(42, 16), 10);
 });
 
-test("every count is 4 doubles plus one single per tail joist, and 'neither' is only both edges on layout marks", () => {
+test("every count is 4 doubles plus one single per tail joist, and one of the two rules always matches and the clear width covers the typed one", () => {
   for (const s of SPACINGS) for (const w of WIDTHS) for (let k = 0; k < s; k++) {
     const o = openingHangers(w, X0 + k, s);
     assert.equal(o.doubles, 4);
     assert.equal(o.singles, o.tails);
     assert.equal(o.tails % 2, 0);
-    if (o.count !== ruleDown(w, s) && o.count !== ruleUp(w, s)) {
-      assert.equal(k, 0, `${s} ${w} ${k}`); // X0 is a multiple of every spacing
-      assert.equal(w % s, 0, `${s} ${w}`);
-      assert.equal(o.count, ruleDown(w, s) - 2);
-    }
+    // until 2026-12-06 both edges on layout marks framed 1-1/2 in under the typed width, 2 under both rules
+    assert.ok(o.count === ruleDown(w, s) || o.count === ruleUp(w, s), `${s} ${w} ${k}`);
+    assert.ok(o.clear >= w, `${s} ${w} ${k}`);
   }
 });
 
@@ -43,7 +41,8 @@ test("the sweep table equals the benchmark", () => {
     has(`<tr><td>${s} in on centre</td><td class="n">${r.cases}</td><td class="n">${r.down}</td><td class="n">${r.up}</td><td class="n">${r.neither}</td><td class="n">${r.varies} of ${r.widths}</td></tr>`);
   }
   const r = sweep(16);
-  has(`rounding down matched ${r.down} of ${r.cases} openings and rounding up ${r.up}; together they covered all but ${r.neither}`);
+  assert.equal(r.neither, 0);
+  has(`rounding down matched ${r.down} of ${r.cases} openings and rounding up ${r.up}; together they covered all ${r.cases}, but neither did alone`);
   has(`On ${r.varies} of ${r.widths} widths the count moved with position`);
   const faq = `On ${r.cases} openings from 24 to 72 in wide, each slid across 16 in of layout an inch at a time, rounded down gave this tool's count ${r.down} times and rounded up ${r.up} times; one of the two was right on ${r.either}. The count changed with position on ${r.varies} of the ${r.widths} widths`;
   has(faq);
@@ -63,9 +62,9 @@ test("the stairwell table and the 42 in sentences equal the benchmark", () => {
   assert.deepEqual(f.clear, { 8: [46.5, 46.5], 10: [62.5, 62.5] });
   assert.deepEqual(stair(36, 16).clear, f.clear);
   has("a 36 or 42 in stair ends up with a 46-1/2 or 62-1/2 in clear opening");
-  // a 48 in opening on the marks frames 1-1/2 in under the typed width
-  assert.equal(openingHangers(48, 96, 16).clear, 46.5);
-  has("comes out 1-1/2 in under the typed width");
+  // a 48 in opening on the marks used to frame 1-1/2 in under the typed width; one side now moves out a joist
+  assert.equal(openingHangers(48, 96, 16).clear, 62.5);
+  has("the clear width is never under the typed width");
 });
 
 test("the deck rows and sentences equal the benchmark", () => {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Idempotent provisioning for a PayApps deploy (docs/DEPLOY.md). Safe to run on every deploy; the deploy
-// workflow (.github/workflows/payapps-deploy.yml) runs it after `pnpm build` and before `wrangler deploy`.
+// Idempotent provisioning for a PayApps deploy (docs/DEPLOY.md). Safe to run on every deploy; the
+// deploy workflow (.github/workflows/priv-payapps-deploy.yml) runs it after `pnpm build` and before
+// `wrangler deploy`.
 //
 //   node scripts/provision.mjs --write-config dist/payapps/wrangler.deploy.json
 //   node scripts/provision.mjs --write-config dist/payapps/wrangler.deploy.json --domain payapps.example.org
@@ -122,8 +123,9 @@ export function r2Unavailable(message) {
   return "";
 }
 
-function wrangler(args, { allowFailure = false } = {}) {
-  const res = spawnSync("pnpm", ["exec", "wrangler", ...args], {
+/** Run wrangler; a non-zero exit throws unless allowFailure. `spawn` is injectable for tests. */
+export function wrangler(args, { allowFailure = false, spawn = spawnSync } = {}) {
+  const res = spawn("pnpm", ["exec", "wrangler", ...args], {
     cwd: APP_DIR,
     encoding: "utf8",
     env: { ...process.env, WRANGLER_SEND_METRICS: "false", FORCE_COLOR: "0" },
@@ -137,51 +139,55 @@ function wrangler(args, { allowFailure = false } = {}) {
 }
 
 /** Run a create command; "already exists" counts as success. */
-function createTolerant(label, args, dryRun) {
+function createTolerant(label, args, { dryRun, run, log }) {
   if (dryRun) {
-    console.log(`[dry-run] would run: wrangler ${args.join(" ")}`);
+    log(`[dry-run] would run: wrangler ${args.join(" ")}`);
     return;
   }
-  const res = wrangler(args, { allowFailure: true });
-  if (res.ok) return console.log(`created ${label}`);
-  if (ALREADY_EXISTS.test(`${res.stdout}\n${res.stderr}`)) return console.log(`exists  ${label}`);
+  const res = run(args, { allowFailure: true });
+  if (res.ok) return log(`created ${label}`);
+  if (ALREADY_EXISTS.test(`${res.stdout}\n${res.stderr}`)) return log(`exists  ${label}`);
   throw new Error(`creating ${label} failed:\n${res.stderr || res.stdout}`);
 }
 
-function githubOutput(values) {
-  const file = process.env.GITHUB_OUTPUT;
+function githubOutput(values, file) {
   if (!file) return;
   const lines = Object.entries(values).map(([k, v]) => `${k}=${v}`);
   appendFileSync(file, `${lines.join("\n")}\n`);
 }
 
-function main() {
-  const args = parseArgs(process.argv.slice(2));
-  console.log(`provisioning payapps${args.dryRun ? " (dry run)" : ""}`);
+/**
+ * The whole provisioning run. `run` stands in for wrangler (same contract: { ok, stdout, stderr }, throws
+ * on failure unless allowFailure), so tests drive every branch without a Cloudflare account.
+ * Returns the values it writes to $GITHUB_OUTPUT.
+ */
+export function provision(
+  argv,
+  { run = wrangler, log = console.log, outputFile = process.env.GITHUB_OUTPUT } = {},
+) {
+  const args = parseArgs(argv);
+  const ctx = { dryRun: args.dryRun, run, log };
+  log(`provisioning payapps${args.dryRun ? " (dry run)" : ""}`);
 
   let r2Enabled = true;
   try {
-    createTolerant(
-      `r2 bucket ${RESOURCES.r2}`,
-      ["r2", "bucket", "create", RESOURCES.r2],
-      args.dryRun,
-    );
+    createTolerant(`r2 bucket ${RESOURCES.r2}`, ["r2", "bucket", "create", RESOURCES.r2], ctx);
   } catch (e) {
     const why = r2Unavailable(String(e?.message ?? e));
     if (!why) throw e;
     r2Enabled = false;
-    console.log(
+    log(
       why === "not-enabled"
         ? "::warning title=R2 not enabled::Attachments are off until R2 is enabled (Cloudflare dashboard -> R2 Object Storage). Re-run the deploy afterwards."
         : "::warning title=Token has no R2 access::Attachments are off: the Cloudflare token was refused on R2 (Authentication error, code 10000). Add Account -> Workers R2 Storage -> Edit to CLOUDFLARE_API_TOKEN and re-run the deploy.",
     );
   }
 
-  const list = () => (args.dryRun ? [] : parseJson(wrangler(["d1", "list", "--json"]).stdout));
+  const list = () => (args.dryRun ? [] : parseJson(run(["d1", "list", "--json"]).stdout));
   let d1Id = d1IdFrom(list(), RESOURCES.d1);
-  if (d1Id) console.log(`exists  d1 ${RESOURCES.d1}`);
+  if (d1Id) log(`exists  d1 ${RESOURCES.d1}`);
   else {
-    createTolerant(`d1 ${RESOURCES.d1}`, ["d1", "create", RESOURCES.d1], args.dryRun);
+    createTolerant(`d1 ${RESOURCES.d1}`, ["d1", "create", RESOURCES.d1], ctx);
     d1Id = d1IdFrom(list(), RESOURCES.d1);
   }
 
@@ -196,21 +202,21 @@ function main() {
     const cfg = deployConfigFor(base, { d1Id, r2Enabled, domain: args.domain });
     writeFileSync(dst, `${JSON.stringify(cfg, null, 2)}\n`);
     config = relative(APP_DIR, dst);
-    console.log(
-      `wrote   ${config}${args.domain ? ` (custom domain ${args.domain})` : " (workers.dev)"}`,
-    );
+    log(`wrote   ${config}${args.domain ? ` (custom domain ${args.domain})` : " (workers.dev)"}`);
   }
-  githubOutput({
+  const outputs = {
     worker: RESOURCES.worker,
     d1_exists: String(Boolean(d1Id) || args.dryRun),
     r2_enabled: String(r2Enabled),
     config,
-  });
+  };
+  githubOutput(outputs, outputFile);
+  return outputs;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    main();
+    provision(process.argv.slice(2));
   } catch (e) {
     console.error(String(e?.message ?? e));
     process.exit(1);

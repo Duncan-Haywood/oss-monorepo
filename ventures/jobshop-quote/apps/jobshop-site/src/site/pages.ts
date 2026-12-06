@@ -43,6 +43,17 @@ import {
   compareBlanket,
 } from "./blanket-example";
 import {
+  EXAMPLE as BRASS_EXAMPLE,
+  BRASS_LB_PER_IN3,
+  barVolumePerPartIn3,
+  brassChips,
+  brassDearerFrom,
+  brassToSteel,
+  fittingMaterial,
+  partVolumeIn3,
+  priceBrassExample,
+} from "./brass-example";
+import {
   EXAMPLE as BROACH_EXAMPLE,
   type BroachBreak,
   type BroachQuote,
@@ -99,6 +110,7 @@ import {
   priceGearHobbingExample,
   stackingFrom,
 } from "./gear-hobbing-example";
+import { GSS_READ, GSS_ROWS, GSS_SOURCES } from "./global-shop-alternative";
 import {
   A2_LB_PER_IN3,
   doubleStockVariant,
@@ -336,7 +348,7 @@ import {
   recovery as toolingRecovery,
 } from "./tooling-example";
 import { EXAMPLE as BEND_EXAMPLE, priceTubeBendingExample } from "./tube-bending-example";
-import { priceTurningExample, EXAMPLE as TURN_EXAMPLE } from "./turning-example";
+import { priceTurningExample, EXAMPLE as TURN_EXAMPLE, type TurnBreak } from "./turning-example";
 import {
   AL6061_LB_PER_IN3,
   allFineVariant,
@@ -1209,6 +1221,9 @@ export function comparePage(ctx: RenderContext): Html {
     ECI's own pages</a>, and what to weigh before moving to JobBOSS\u00b2 or anything else.</p>
     <p>Looking at MRPeasy? <a class="link" href="${href(ctx, "/mrpeasy-alternative")}">MRPeasy and
     ${SITE_NAME} side by side</a>, from MRPeasy's own pages, with what its per-user plans cost a small shop.</p>
+    <p>Weighing Global Shop Solutions? <a class="link" href="${href(ctx, "/global-shop-solutions-alternative")}">Global
+    Shop Solutions and ${SITE_NAME} side by side</a>, from its own pages, and when a full ERP is the better
+    buy.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
     Descriptions are from each product's public listings and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if one is wrong and we will fix it.</p>
@@ -1720,6 +1735,111 @@ export function proshopAlternativePage(ctx: RenderContext): Html {
     <p class="fineprint">ProShop is a trademark of its owner. ${PUBLISHER} is not affiliated with ProShop,
     and this page is not endorsed by it. Its column quotes or summarises ProShop's public pages on the date
     given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /global-shop-solutions-alternative: for an owner or estimator weighing Global Shop Solutions who mainly
+ * needs quoting. Every statement about it is from its own pages (./global-shop-alternative, with the date
+ * read); the page says plainly that a full ERP is the better buy for a shop that needs one.
+ */
+export function globalShopAlternativePage(ctx: RenderContext): Html {
+  const { open, aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>A Global Shop Solutions alternative for shops that mainly need quoting</h1>
+    <p class="lead">Global Shop Solutions is a full manufacturing ERP, from quote to cash, sold per
+    concurrent user with an upfront cost and a quarterly fee, and its fast-track implementation aims for
+    under six months. It does not publish a price. ${SITE_NAME} does one part of that, quoting, and
+    carries a won quote onto the floor with a traveler and shipping papers. If quoting is where your hours
+    go, here is how they differ, from each product's own pages.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Global Shop Solutions' column is from its public pages, read
+        ${GSS_READ}; each row names the page. Vendors change what they offer, so check with them before
+        you decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">Global Shop Solutions</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${GSS_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.gss}<br><span class="fineprint">(<a class="link" href="${GSS_SOURCES[r.source].url}" rel="nofollow">${GSS_SOURCES[r.source].label}</a>, read ${GSS_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When Global Shop Solutions is the better choice</h2>
+    <ul>
+      <li><strong>You want one system for the whole business.</strong> Accounting, payroll, inventory,
+      purchasing, scheduling, quality and shop floor data collection sit in one database there.
+      ${SITE_NAME} has none of those, and hands a won quote to QuickBooks as a file.</li>
+      <li><strong>You need EDI, CRM or bank connections.</strong> Its integrations page lists well over a
+      hundred applications. ${SITE_NAME} connects to QuickBooks only.</li>
+      <li><strong>You want to run it on your own servers.</strong> Global Shop Solutions offers on-premise
+      as well as cloud. ${SITE_NAME} is hosted only.</li>
+      <li><strong>You want a vendor with decades behind it.</strong> The company has been owned by the same
+      family since 1976, by its own about page. ${SITE_NAME} is new, and we won't pretend otherwise.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>Quoting is the bottleneck, and the rest works.</strong> If jobs run fine on paper
+      travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without
+      a months-long ERP project.</li>
+      <li><strong>You want to know the price before a call.</strong> Plans and their limits are on the
+      <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>, priced by RFQs rather than users,
+      with no upfront fee, and the free plan takes ${freeRfqs} RFQs a month with no card.</li>
+      <li><strong>You want to start this week.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+      up.</li>
+      <li><strong>You still want the paperwork after the win.</strong> A won quote gets a work order
+      number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a>, a <a class="link" href="${href(ctx, "/first-article-inspection-software")}">first
+      article draft</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>.</li>
+      <li><strong>You run Global Shop Solutions already and only want faster estimates.</strong> Price in
+      ${SITE_NAME} and key the won job into your ERP. There is no Global Shop Solutions connection, so that
+      step is by hand; say so before you count on it.</li>
+    </ul>
+
+    <h2>Questions to ask before buying any shop ERP</h2>
+    <ol>
+      <li>What is the upfront cost and the quarterly cost for the number of people who will be in the
+      system at once, and what do the implementation, data import and training services add?</li>
+      <li>Who on our side does the work during the implementation months, and how much of their time does
+      it take?</li>
+      <li>Which of our problems does it fix in the first month, and which wait until after go-live?</li>
+      <li>Can we export our parts, routings, rates and quote history if we leave?</li>
+      <li>If quoting is the main pain, is there a smaller tool that fixes that first?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, ProShop and JobBOSS\u00b2 among them, with their
+    published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software
+    compared</a>. Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">Global Shop Solutions is a trademark of its owner. ${PUBLISHER} is not affiliated
+    with Global Shop Solutions, and this page is not endorsed by it. Its column quotes or summarises Global
+    Shop Solutions' public pages on the date given and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
     fix it.</p>
   </div>
@@ -9346,6 +9466,240 @@ ${ctaBand(ctx, "Quote your next stainless job this way", ctx.launch.open ? "The 
 }
 
 /**
+ * A guide aimed at the searches machine shops make about brass ("how to quote brass machining", "brass
+ * machining cost", "C360 vs 12L14", "brass vs steel turned parts cost", "brass chip scrap value").
+ * Method plus one made-up turned fitting quoted in 12L14 (zinc plated by a vendor) and C360 brass (as
+ * machined) at three quantities: lathe minutes from surface speed and feed, parts per bar, whole bars,
+ * the plating lot minimum, priced in ./brass-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-brass-example.test.ts), with the quantity where brass stops being
+ * the cheaper quote, the bar's share of the brass price, and the chips the app does not net off. No
+ * industry figures.
+ */
+export function brassGuidePage(ctx: RenderContext): Html {
+  const e = BRASS_EXAMPLE;
+  const [steel, brass] = priceBrassExample(e);
+  if (!steel || !brass) throw new Error("the brass guide example quotes two materials");
+  const [qSmall, qMid, qLarge] = e.quantities;
+  if (qSmall === undefined || qMid === undefined || qLarge === undefined)
+    throw new Error("the brass guide example quotes three quantities");
+  const ratios = brassToSteel(e);
+  const from = brassDearerFrom(e);
+  if (from === null) throw new Error("the brass guide example has a crossover");
+  const chips = brassChips(e);
+  const mSteel = fittingMaterial(e, "steel12l14");
+  const mBrass = fittingMaterial(e, "brassC360");
+  const plating = mSteel.plating;
+  if (!plating) throw new Error("the steel fitting is plated");
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const both = [steel, brass];
+  const latheRate = e.machines[e.lathe]?.hourlyRateCents ?? 0;
+  const benchRate = e.machines[e.bench]?.hourlyRateCents ?? 0;
+  const brk = (r: typeof steel, i: number): TurnBreak => {
+    const b = r.turning.breaks[i];
+    if (!b) throw new Error("a break per quantity");
+    return b;
+  };
+  const lines: [string, (b: TurnBreak) => string][] = [
+    ["Bar (whole bars)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Zinc plating (sent out)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Minimum line top-up", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const barShare = (i: number) =>
+    Math.round((brk(brass, i).materialCents / brk(brass, i).costCents) * 100);
+  const gapLarge = brk(brass, 2).totalCents - brk(steel, 2).totalCents;
+  const chipLarge = chips.chipValueCents[2] ?? 0;
+  const brassCut = brass.turning.cuts;
+  const steelCut = steel.turning.cuts;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote brass machining</h1>
+    <p class="lead">Free-machining brass is the fastest metal most lathes cut, and one of the dearest
+    bars a shop buys by the foot. So a brass quote turns on a question a steel quote rarely asks: how
+    much of the price is the bar? Here is the method, one worked fitting quoted in C360 brass and in
+    12L14 steel at ${qty(qSmall)}, ${qty(qMid)} and ${qty(qLarge)} ${plural(qLarge)}, the quantity
+    where brass stops being the cheaper quote, and what the chips are worth.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the alloy and the finish off the drawing.</strong> C360 (free-cutting brass), a
+      lead-free alloy, or "brass" with no number; any plating, passivation or cleanliness note; any
+      thread gauge or pressure test. A lead-free callout (for drinking-water parts, for example) is a
+      different bar that cuts differently: price the alloy the drawing calls.</li>
+      <li><strong>Count the parts in a bar.</strong> Parts a bar = (bar length − the remnant the feeder
+      cannot use) ÷ (part length + the part-off and facing allowance), rounded down. Brass is bought and
+      priced by the bar, so whole bars are what the quote carries.</li>
+      <li><strong>Time the lathe in this alloy.</strong> rpm = surface speed × 12 ÷ (π × diameter);
+      minutes a pass = length ÷ (feed a rev × rpm); roughing passes = radial stock ÷ depth of cut. Use
+      the speeds and feeds you run in brass on this machine, not steel's numbers.</li>
+      <li><strong>Price the bar at today's price.</strong> In brass the bar can be close to half the cost;
+      a bar price from last quarter can be wrong by more than your margin.</li>
+      <li><strong>Add only the finishing the part needs.</strong> A brass part often ships as machined;
+      the same part in steel usually goes out for plating, with the vendor's lot minimum.</li>
+      <li><strong>Price every quantity, and decide about the chips.</strong> The cheaper material can
+      change with the quantity. Brass turnings are sold back as scrap; whether that money stays with
+      the shop or comes off the price is a decision, so make it on purpose.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A fitting body turned from ${e.barDiameterIn} in round bar on a CNC lathe with a bar feeder:
+    faced, roughed and finished to ${e.finishDiameterIn} in over ${e.turnLengthIn} in, parted off at
+    ${e.partLengthIn} in, then deburred, inspected and bagged. The bar is bought in
+    ${e.barLengthIn / 12} ft lengths with a ${e.barRemnantIn} in remnant and a ${e.cutAllowanceIn} in
+    cut allowance a part, so a bar makes ${brass.turning.partsPerBar} ${plural(2)} in either metal;
+    ${pctBps(e.falloutBps)} fallout is started on top. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical bar prices, speeds, feeds, plating prices, scrap prices
+    or shop rates for any alloy, machine or region. Use your own drawing and your own times.</p>
+    <ul>
+      <li><strong>Machines:</strong> the ${e.machines[e.lathe]?.name ?? ""} at ${usdCents(latheRate)}
+      an hour, the bench at ${usdCents(benchRate)} an hour.</li>
+      <li><strong>Plating:</strong> the steel fitting is zinc plated by a vendor at
+      ${usdCents(plating.perPartCents)} a part with a ${usdCents(plating.lotChargeCents)} lot minimum,
+      marked up ${pctBps(e.outsideServiceMarkupBps)}. The brass fitting ships as machined.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on the bar, none on labor (the shop
+      rates are taken to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per
+      line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">What changes with the material. Lathe minutes a part are rounded up to the hundredth, as typed into the quote.</caption>
+        <thead><tr><th scope="col">Input</th>${both.map((m) => html`<th scope="col">${m.material.short}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Bar a foot</th>${both.map((m) => html`<td>${usdCents(m.material.pricePerFootCents)}</td>`)}</tr>
+          <tr><th scope="row">Roughing, sfm / in a rev</th>${both.map((m) => html`<td>${m.material.roughSfm} / ${m.material.roughIprIn}</td>`)}</tr>
+          <tr><th scope="row">Finishing, sfm / in a rev</th>${both.map((m) => html`<td>${m.material.finishSfm} / ${m.material.finishIprIn}</td>`)}</tr>
+          <tr><th scope="row">Part-off, sfm / in a rev</th>${both.map((m) => html`<td>${m.material.partOffSfm} / ${m.material.partOffIprIn}</td>`)}</tr>
+          <tr><th scope="row">Lathe minutes a part</th>${both.map((m) => html`<td>${m.turning.cycleMinutes.toFixed(2)}</td>`)}</tr>
+          <tr><th scope="row">Lathe setup, min</th>${both.map((m) => html`<td>${m.material.latheSetupMinutes}</td>`)}</tr>
+          <tr><th scope="row">Deburr, inspect, bag, min a part</th>${both.map((m) => html`<td>${m.material.deburrMinutes}</td>`)}</tr>
+          <tr><th scope="row">Plated</th>${both.map((m) => html`<td>${m.material.plating ? "yes, sent out" : "no"}</td>`)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In brass, for example: rough at ${mBrass.roughSfm} sfm on the ${e.barDiameterIn} in bar is
+    ${Math.round(brassCut[1]?.rpm ?? 0).toLocaleString("en-US")} rpm; ${brassCut[1]?.passes ?? 0}
+    passes of ${e.turnLengthIn} in at ${mBrass.roughIprIn} in a rev take
+    ${(brassCut[1]?.minutes ?? 0).toFixed(3)} min. All four cuts plus ${e.handlingMinutesPerPart} min
+    of indexing, rapids and bar pull come to ${brass.turning.cycleMinutesExact.toFixed(3)} min, typed
+    as ${brass.turning.cycleMinutes.toFixed(2)} min a part, against
+    ${steel.turning.cycleMinutes.toFixed(2)} in 12L14 (roughing alone
+    ${(steelCut[1]?.minutes ?? 0).toFixed(3)} min at ${mSteel.roughSfm} sfm).</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The fitting at each quantity, steel then brass. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${e.quantities.map((q) => html`<th scope="col">${qty(q)}: 12L14</th><th scope="col">${qty(q)}: C360</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${e.quantities.map((_, i) => html`<td>${cell(brk(steel, i))}</td><td>${cell(brk(brass, i))}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>Brass can be the cheaper quote.</strong> The brass line total is
+      ${ratios.map((x) => x.toFixed(2)).join(", ")} times the steel one at ${qty(qSmall)},
+      ${qty(qMid)} and ${qty(qLarge)}. On short runs the steel part carries the plating lot minimum
+      and slower lathe minutes; the brass part carries only a dearer bar. At ${qty(qSmall)} the brass
+      line is held up by the ${usdCents(e.minimumLineCents)} line minimum, and is still lower.</li>
+      <li><strong>Where it turns.</strong> Priced one quantity at a time, brass is the dearer quote from
+      ${qty(from)} ${plural(from)} on: the lot minimum is spread thinner with every part, while the
+      bar's extra cost is paid again on every part.</li>
+      <li><strong>The bar is the brass quote.</strong> The bar is ${barShare(0)}%, ${barShare(1)}% and
+      ${barShare(2)}% of the brass cost at the three quantities, against
+      ${Math.round((brk(steel, 2).materialCents / brk(steel, 2).costCents) * 100)}% for steel at
+      ${qty(qLarge)}. A move in the brass price moves the whole quote; date the bar price on every
+      brass quote and re-price before you accept a blanket order.</li>
+      <li><strong>Whole bars matter at small quantities.</strong> ${qty(qSmall)} ${plural(qSmall)}
+      (${chips.starts[0]} started) take ${brass.turning.bars[0]} bar; ${qty(qMid)} take
+      ${brass.turning.bars[1]} and ${qty(qLarge)} take ${brass.turning.bars[2]}. Charging the length
+      used instead of whole bars only works if the rest of the bar really goes on another job.</li>
+    </ul>
+
+    <h2>The chips</h2>
+    <p>Each fitting uses ${barVolumePerPartIn3(e).toFixed(3)}
+    cu in of bar and leaves ${partVolumeIn3(e).toFixed(3)}
+    cu in as the part, so at brass's density (about ${BRASS_LB_PER_IN3} lb a cu in) it makes
+    ${chips.chipLbPerPart.toFixed(3)} lb of turnings. At a made-up ${usdCents(e.chipPricePerLbCents)} a
+    lb from a scrap dealer, that is:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Brass turnings at each quantity, fallout included. The scrap price is made up.</caption>
+        <thead><tr><th scope="col"></th>${e.quantities.map((q) => html`<th scope="col">${qty(q)} ${plural(q)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Turnings, lb</th>${chips.chipLb.map((lb) => html`<td>${lb.toFixed(1)}</td>`)}</tr>
+          <tr><th scope="row">Worth, at the made-up scrap price</th>${chips.chipValueCents.map((c) => html`<td>${usdCents(c)}</td>`)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p>At ${qty(qLarge)} the brass quote is ${usdCents(gapLarge)} above the steel one, and its chips
+    would fetch ${usdCents(chipLarge)}. ${chipLarge > gapLarge ? "A shop that passes the chip money on could quote brass below steel even there; one that keeps it has" : "Even passing the chip money on would not close the gap here; the shop has"}
+    a margin the quote does not show. Keep the brass turnings clean and apart from steel chips, or
+    they sell as mixed scrap. Neither choice is wrong; just make it knowingly.</p>
+
+    <h2>Mistakes that lose money on brass jobs you win</h2>
+    <ul>
+      <li><strong>An old bar price.</strong> When the bar is nearly half the quote, a stale price a foot
+      is a stale quote. Date it, and re-price long orders.</li>
+      <li><strong>Steel's speeds on brass, or brass's speeds on steel.</strong> Time each material from
+      your own jobs; a steel cycle time on a brass part overprices it, and the reverse loses money.</li>
+      <li><strong>The wrong alloy.</strong> Quoting free-cutting brass when the drawing calls a
+      lead-free alloy ships a non-conforming part, and the lead-free bar can cut and cost differently.
+      Ask, in writing, before you change anything.</li>
+      <li><strong>Plating and tests forgotten.</strong> A plated or passivated brass part, a pressure
+      test or a thread gauge on every part are lines on the quote, not surprises after it.</li>
+      <li><strong>Chips thrown in the steel hopper.</strong> Mixed with steel, the turnings are worth a
+      fraction of what clean brass fetches.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not compute lathe times or machinability: you type the minutes a part as an
+    operation on your lathe, worked out as above, and can quote the part once per material to compare.
+    It does not net scrap value off a quote either; that stays your decision. What it does: each quote
+    line carries the bar from your rate card priced by the foot, with the bar length, the remnant and
+    the cut allowance turned into parts a bar and whole bars; the lathe and the bench each at its own
+    rate; plating as an outside service with its lot minimum and its own markup; fallout started on
+    top. Every quantity break follows, every figure showing the rate it came from, and a line missing a
+    time or a material is blocked rather than priced as if it were free. Both materials above are
+    priced to the cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The lathe arithmetic in full:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; small
+    brass parts on a sliding-head lathe:
+    <a class="link" href="${href(ctx, "/how-to-quote-swiss-machining")}">how to quote Swiss
+    machining</a>; the steel part's plating:
+    <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how to quote plating</a>; the bar and its
+    price: <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material cost</a>
+    and <a class="link" href="${href(ctx, "/material-price-tracking")}">material price tracking</a>;
+    other materials: <a class="link" href="${href(ctx, "/how-to-quote-stainless-steel-machining")}">how
+    to quote stainless steel machining</a> and
+    <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
+    machining</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering, metallurgical, environmental or financial advice, and the bar prices, speeds, feeds,
+    times, plating and scrap prices and rates in it are made up. Check every quote before you send
+    it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next brass job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches job shops and marking shops make ("how to quote laser marking", "laser
  * engraving cost per part", "laser marking pricing", "how to price laser engraving serial numbers",
  * "UID marking cost"). Method plus one made-up batch of customer-supplied anodized housings marked
@@ -10889,7 +11243,9 @@ export function turningGuidePage(ctx: RenderContext): Html {
     stainless parts passivated in house:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>;
     blanks sawn off the bar before the lathe:
-    <a class="link" href="${href(ctx, "/how-to-quote-saw-cutting")}">how to quote saw cutting</a>.</p>
+    <a class="link" href="${href(ctx, "/how-to-quote-saw-cutting")}">how to quote saw cutting</a>;
+    the same turned part in brass and in plated steel:
+    <a class="link" href="${href(ctx, "/how-to-quote-brass-machining")}">how to quote brass machining</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
@@ -12071,7 +12427,9 @@ export function materialCostGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
     machining</a>; one block priced in aluminum and three stainless grades:
     <a class="link" href="${href(ctx, "/how-to-quote-stainless-steel-machining")}">how to quote stainless
-    steel machining</a>; for a light plastic bar that can still be most of the price,
+    steel machining</a>; a dear bar that cuts fast, where the bar is half the quote:
+    <a class="link" href="${href(ctx, "/how-to-quote-brass-machining")}">how to quote brass
+    machining</a>; for a light plastic bar that can still be most of the price,
     <a class="link" href="${href(ctx, "/how-to-quote-plastic-machining")}">how to quote plastic
     machining</a>.</p>
     <p class="fineprint">This page explains a common estimating method. It is not engineering, accounting
@@ -13607,6 +13965,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/fulcrum-alternative": fulcrumAlternativePage,
   "/quotedpart-alternative": quotedpartAlternativePage,
   "/e2-shop-system-alternative": e2AlternativePage,
+  "/global-shop-solutions-alternative": globalShopAlternativePage,
   "/mrpeasy-alternative": mrpeasyAlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
@@ -13643,6 +14002,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-plastic-machining": plasticGuidePage,
   "/how-to-quote-small-hole-edm": smallHoleEdmGuidePage,
   "/how-to-quote-stainless-steel-machining": stainlessGuidePage,
+  "/how-to-quote-brass-machining": brassGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

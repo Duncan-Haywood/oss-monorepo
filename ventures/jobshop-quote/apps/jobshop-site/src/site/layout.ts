@@ -123,6 +123,7 @@ ${body}
             <li><a href="${href(ctx, "/fulcrum-alternative")}">Fulcrum alternative</a></li>
             <li><a href="${href(ctx, "/quotedpart-alternative")}">QuotedPart alternative</a></li>
             <li><a href="${href(ctx, "/e2-shop-system-alternative")}">E2 Shop System alternative</a></li>
+            <li><a href="${href(ctx, "/global-shop-solutions-alternative")}">Global Shop Solutions alternative</a></li>
             <li><a href="${href(ctx, "/mrpeasy-alternative")}">MRPeasy alternative</a></li>
             <li><a href="${href(ctx, "/machine-shop-hourly-rate")}">Machine shop hourly rate</a></li>
             <li><a href="${href(ctx, "/machine-shop-markup")}">Markup and margin</a></li>
@@ -158,6 +159,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-plastic-machining")}">How to quote plastic machining</a></li>
             <li><a href="${href(ctx, "/how-to-quote-small-hole-edm")}">How to quote small-hole EDM</a></li>
             <li><a href="${href(ctx, "/how-to-quote-stainless-steel-machining")}">How to quote stainless machining</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-brass-machining")}">How to quote brass machining</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-cutting")}">How to quote laser cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-laser-marking")}">How to quote laser marking</a></li>

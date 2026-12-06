@@ -437,6 +437,45 @@ test("subfloor adhesive (2026-12-03): one bead on a doubled joist or a doubled h
   assert.equal(stair.adhesive.tubes, 24);
 });
 
+test("floor opening (2026-12-06): the clear width is never under the typed width, and no trimmer stands over 3/4 in into it", () => {
+  // the case the 2026-12-02 joist-hanger run found: 48 in at x = 96 on 16 in centres framed 46-1/2 in clear
+  const f = { ...sampleFloor(), width: 480, depth: 288, spacing: 16 };
+  const on = layoutFloor({ ...f, openings: [{ x: 96, y: 40, width: 48, depth: 100 }] }, plan());
+  assert.equal(on.ok, true);
+  const [o] = on.openings;
+  // by hand: joists 96 and 144 leave 96.75 to 143.25, 46-1/2 in; both stand 3/4 in in, so the left moves out to 80
+  assert.deepEqual([o.left, o.right], [80, 144]);
+  assert.equal(o.clearWidth, 144 - 80 - 1.5); // 62-1/2 in
+  assert.deepEqual(o.clearX, [80.75, 143.25]);
+  for (const h of on.joists.filter((j) => j.header)) { assert.equal(h.x, 80.75); assert.equal(h.length, 62.5); }
+  // a 42 in stair on the same mark still frames between 96 and 144 (46-1/2 in clear, 3/4 in off its typed left edge)
+  const stair = layoutFloor({ ...f, openings: [{ x: 96, y: 40, width: 42, depth: 100 }] }, plan());
+  assert.deepEqual([stair.openings[0].left, stair.openings[0].right, stair.openings[0].clearWidth], [96, 144, 46.5]);
+  // an inch off the marks frames where it did before
+  const off = layoutFloor({ ...f, openings: [{ x: 97, y: 40, width: 48, depth: 100 }] }, plan());
+  assert.deepEqual([off.openings[0].left, off.openings[0].right, off.openings[0].clearWidth], [96, 160, 62.5]);
+  // a seeded sweep: every opening's clear width covers the typed width, within 3/4 in of each typed edge
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  let refused = 0;
+  for (let n = 0; n < 600; n++) {
+    const spacing = [12, 16, 19.2, 24][n % 4];
+    const width = 12 + Math.round(rnd() * 120 * 4) / 4, x = 0.25 + Math.round(rnd() * (470 - width) * 4) / 4;
+    const l = layoutFloor({ ...f, spacing, openings: [{ x, y: 40, width, depth: 100 }] }, plan());
+    if (!l.ok) { refused++; assert.match(l.errors.join(" "), /2-1\/4 in to each side/); assert.ok(x < 2.25 || x + width > 480 - 2.25); continue; }
+    const [p] = l.openings, tag = `${spacing} ${x} ${width}`;
+    assert.ok(p.clearWidth >= width - 1e-9, tag);
+    assert.ok(p.clearX[0] <= x + 0.75 + 1e-9 && p.clearX[1] >= x + width - 0.75 - 1e-9, tag);
+    // no untrimmed joist runs through the clear opening
+    for (const j of l.joists.filter((j) => !j.header && !j.tail)) assert.ok(j.x + 1.5 <= p.clearX[0] + 1e-9 || j.x >= p.clearX[1] - 1e-9 || j.y + j.length <= p.cut[0] + 1e-9 || j.y >= p.cut[1] - 1e-9, `joist at ${j.x}: ${tag}`);
+  }
+  assert.ok(refused < 30);
+  // an opening hard against the side, with no room for a trimmer, is refused instead of framed through
+  const edge = layoutFloor({ ...f, openings: [{ x: 1, y: 40, width: 30, depth: 100 }] }, plan());
+  assert.equal(edge.ok, false);
+  assert.match(edge.errors.join(" "), /2-1\/4 in to each side/);
+});
+
 test("subfloor adhesive settings are validated", () => {
   for (const bad of [{ adhesive: "yes" }, { adhesiveTubeOz: 2 }, { adhesiveBead: 3 }, { adhesiveWaste: 0.5 }])
     assert.ok(validateFloor({ ...sampleFloor(), ...bad }, plan()).length > 0, JSON.stringify(bad));
