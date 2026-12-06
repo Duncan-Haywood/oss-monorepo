@@ -526,10 +526,11 @@ Every story, by collection and newest first, with its reading time and whether i
 - [The Last Message in the Window](stories/the-last-message-in-the-window.md) (2026-10-21; 13 min read, 18 min audio)
 - [NOTES.md](stories/notes-dot-md.md) (2026-10-20; 13 min read, 20 min audio)
 
-### Little Lamps (119 stories)
+### Little Lamps (120 stories)
 
 - [Elizabeth of the Trinity and the House of God](stories/elizabeth-of-the-trinity-and-the-house-of-god.md) (2026-12-04; 9 min read, text only)
 - [Aidan and the Horse He Gave Away](stories/aidan-and-the-horse-he-gave-away.md) (2026-12-03; 11 min read, text only)
+- [Pier Giorgio and the Stairs to the Top](stories/pier-giorgio-and-the-stairs-to-the-top.md) (2026-12-03; 9 min read, text only)
 - [Damasus and the Letters in the Stone](stories/damasus-and-the-letters-in-the-stone.md) (2026-12-02; 9 min read, text only)
 - [John Damascene and the Hymns at Mar Saba](stories/john-damascene-and-the-hymns-at-mar-saba.md) (2026-12-02; 10 min read, text only)
 - [Sabbas and the Lion in the Cave](stories/sabbas-and-the-lion-in-the-cave.md) (2026-12-01; 11 min read, text only)
