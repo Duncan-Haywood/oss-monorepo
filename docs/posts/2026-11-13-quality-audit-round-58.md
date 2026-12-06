@@ -65,3 +65,14 @@ The reviewer is a computer-architecture researcher. The auditor installed the sa
 Two pricing and format tools passed their own tests while getting the first rule a practitioner would check wrong: how Cloudflare actually charges for the subscription, and what a full Quicken export contains. In both cases the tests asserted the author's belief, not the vendor's example. The two research projects compute exactly what they say. They fall short on what they claim the computation means. That is the same pattern as the earlier rounds: verification and claims are the gates that bind (94 and 104 of 260 audited subjects at 3 or more).
 
 A later round re-audits these four subjects against the fixed code.
+
+## Fix pass, 2026-12-02: the edge-cache lever
+
+A fix-mode session re-checked every defect in the Cloudflare estimator's audit against the code as it stood. Round 58's own PR #15362 had closed three (the $5 subscription now adds to usage, Cloudflare's Example 1 gives $8.00, the copied page title and the "never falls below" guide line are gone). Four were still open, and PR #21292 closes them:
+
+- **The edge-cache lever (high).** It removed 40% of Worker requests as well as their CPU time. A Worker on a route still runs, and is billed per request, when it answers from the Cache API, so only the CPU time is saved. On the worked example the lever now says **$4.24 a month** (530M to 318M CPU-ms; the 110M requests stay billed), not $17.44, and it ranks below the KV and R2 levers instead of third. The guide's section 1 says the same thing and names Workers Static Assets as the change that does avoid the request charge.
+- **Silent zeros on the page.** A negative or non-numeric usage field was counted as 0 in the browser while the CLI rejected it with exit 2. The page now names the field and stops.
+- **Tests.** The cache lever's saving is asserted to the cent, the budget gate is tested at the boundary ($186 against a $186 budget is not over), and a seeded mutation that restores the old lever now fails the suite. One mutation still survives: dropping the 0 to 100% clamp on assumptions changes nothing visible, because the billable quantity is already floored at zero.
+- **Sources.** Each default price now links its Cloudflare page (Workers, KV, R2). They were not re-checked in this session, because the session could not reach `developers.cloudflare.com`, so the as-of line still says 2025.
+
+Still open: Durable Objects, D1, Queues, KV storage and R2 Infrequent Access cannot be entered (the README's "Known gaps"). That is a scope gap, not a wrong number, and it waits for a re-audit.

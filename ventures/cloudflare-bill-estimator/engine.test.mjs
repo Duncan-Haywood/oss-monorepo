@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseUsageCsv, estimateBill, rankLevers, summarize, normalizeUsage, CSV_TEMPLATE } from "./engine.mjs";
+import { parseUsageCsv, estimateBill, rankLevers, summarize, normalizeUsage, CSV_TEMPLATE, DEFAULT_PRICES, PRICE_SOURCES } from "./engine.mjs";
 
 const item = (est, key) => est.items.find((i) => i.key === key);
 const BIG = { workers_requests_m: 110, workers_cpu_m_ms: 530, kv_reads_m: 60, kv_writes_m: 11, r2_storage_gb: 510, r2_class_a_m: 6, r2_class_b_m: 110 };
@@ -71,7 +71,10 @@ test("rankLevers sorts by saving and computes each against the baseline", () => 
   assert.equal(by("cache-r2-reads").saving, 23.76); // 110 -> 44 reads: 66 x $0.36
   assert.equal(by("cache-kv-reads").saving, 15); // 60 -> 30 reads: 30 x $0.50
   assert.equal(by("trim-cpu-time").saving, 2.65); // 530 -> 397.5: 132.5 x $0.02
-  assert.ok(by("cache-at-the-edge").saving > 0);
+  // A Worker answering from the Cache API is still billed per request: CPU 530 -> 318 M ms, billable 500 -> 288,
+  // $10.00 -> $5.76 = $4.24; the 110 M requests are unchanged. The old lever also cut requests and said $17.44
+  // (audit portfolio/quality/audits/2026-11-13-cloudflare-bill-estimator.json, defect 1).
+  assert.equal(by("cache-at-the-edge").saving, 4.24);
   assert.equal(by("expire-r2-objects").saving, 2.29); // 510 -> 357 GB: billable 500 -> 347, item lines round to cents
 });
 
@@ -89,4 +92,33 @@ test("summarize gates on budget", () => {
   assert.equal(summarize(est, [], { budget: 100 }).overBudget, true);
   assert.equal(summarize(est, [], { budget: 500 }).overBudget, false);
   assert.equal(summarize(estimateBill({}), []).status, "none");
+});
+
+test("cache lever never removes billed Worker requests", () => {
+  const r = rankLevers({ workers_requests_m: 200, workers_cpu_m_ms: 30 }, undefined, { cachePct: 100 });
+  assert.equal(r.find((l) => l.id === "cache-at-the-edge"), undefined); // CPU is inside the allowance; requests stay billed
+});
+
+test("budget gate: a total equal to the budget is not over it", () => {
+  const est = estimateBill(BIG); // $186
+  assert.equal(summarize(est, [], { budget: 186 }).overBudget, false);
+  assert.equal(summarize(est, [], { budget: 185.99 }).overBudget, true);
+  assert.equal(summarize(est, [], { budget: 185.99 }).errors, 1);
+});
+
+test("assumptions are clamped to 0-100%", () => {
+  const over = rankLevers({ kv_writes_m: 3 }, undefined, { kvWritePct: 150 });
+  assert.equal(over[0].saving, 10);
+  assert.equal(over[0].after, 5);
+  assert.deepEqual(rankLevers({ kv_writes_m: 3 }, undefined, { kvWritePct: -20 }), []);
+});
+
+test("lever list omits a lever whose saving rounds below a cent", () => {
+  // 30.2 M CPU-ms, 1% trim: billable 0.2 -> 0 M ms, a $0.004 line that rounds to $0.00 either way
+  const r = rankLevers({ workers_cpu_m_ms: 30.2 }, undefined, { cpuPct: 1 });
+  assert.deepEqual(r.map((l) => l.id), []);
+});
+
+test("every default price names its source page", () => {
+  for (const key of Object.keys(DEFAULT_PRICES)) assert.match(PRICE_SOURCES[key] ?? "", /^https:\/\/developers\.cloudflare\.com\//, key);
 });
