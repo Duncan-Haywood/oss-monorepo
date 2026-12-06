@@ -16,6 +16,17 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Global Shop Solutions alternative page (2026-12-05, front door, claim `global-shop-solutions-alternative`;
+  re-landed 2026-12-06, claim `reland-21677`, as PR #21677 could no longer merge):
+  https://marisstella.app/jobshop/global-shop-solutions-alternative. Why: Global Shop Solutions sells a
+  full job-shop ERP per concurrent user (upfront plus quarterly) with a fast-track implementation of "less
+  than 6 months", and a shop whose real pain is quoting searches for an alternative at that point. Every
+  fact quotes the vendor's own pages (home, about, pricing, estimating and quoting, professional services,
+  integrations, cloud ERP), read 2026-12-05; no price, because the vendor publishes none. It says when the
+  ERP is the better buy (one system, EDI/CRM/bank links, on-premise, a 1976 family firm), that there is no
+  Global Shop Solutions connection, and links /compare and the footer. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/global-shop-solutions-alternative"). Not done: its integrations
+  page lists Paperless Parts, so a page on quoting in front of an existing ERP is a candidate.
 - Each customer's payment terms (2026-12-05, every plan, claim `customer-payment-terms`; the
   Customers page entry's "Not done: customer notes, payment terms or a default contact kept per
   customer"). Why: a shop bills most customers on its own terms and a few on theirs (a prime on Net
