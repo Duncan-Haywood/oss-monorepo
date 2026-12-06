@@ -10,7 +10,7 @@ import type {
   WaiverDto,
   WaiverOverviewDto,
 } from "@shared/api/types";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { api, call, grantPlan, setupTenant } from "./helpers";
 
 // Dates relative to the run's clock: a fixed October application turned 31 days unpaid on
@@ -191,7 +191,6 @@ describe("Georgia affidavit of nonpayment", () => {
   });
 
   it("records the affidavit as filed, then its copy to the owner; checks dates, role and tenant", async () => {
-    pinToday();
     const t = await gaJob();
     const filing = `${t.waivers}/${t.waiverId}/ga-affidavit/filing`;
     const future = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
