@@ -1450,6 +1450,37 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn(f"{slug}--2", out)
 
+    def test_reland_claims_reads_every_branch_in_one_fetch(self):
+        # 2026-12-06: a fetch per reland branch (129 of them, ~1 s each) ran --bets past the
+        # 120 s foreground timeout. One fetch now reads them all; same slug in two apps is fine.
+        now = time.time()
+        def claim(ref, msg, when):
+            env = dict(os.environ, GIT_AUTHOR_DATE=f"@{int(when)} +0000",
+                       GIT_COMMITTER_DATE=f"@{int(when)} +0000", GIT_AUTHOR_NAME="t",
+                       GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t",
+                       GIT_COMMITTER_EMAIL="t@example.invalid")
+            sha = subprocess.run(["git", "-C", str(self.a), "commit-tree", "HEAD^{tree}", "-p", "HEAD",
+                                  "-m", msg], capture_output=True, text=True, env=env, check=True).stdout.strip()
+            run(self.a, "push", "-q", "origin", f"{sha}:refs/heads/{ref}")
+        claim("claim/payapps/reland-100", "claim reland-100", now - 60)
+        claim("claim/cmmc/reland-100", "claim reland-100", now - 60)
+        claim("claim/payapps/reland-200", "claim reland-200", now - 7 * 3600)  # stale
+        claim("claim/payapps/reland-300--2", rc.RELEASED + "reland-300", now - 60)
+        claim("claim/payapps/reland-400--2", "claim reland-400", now - 60)
+        claim("claim/payapps/other-500", "claim other", now - 60)
+        calls = []
+        real = rc.git
+        def counting(repo, *args, **kw):
+            calls.append(args[0])
+            return real(repo, *args, **kw)
+        with mock.patch.object(rc, "git", counting):
+            self.assertEqual(rc.reland_claims(self.b, now), {100, 400})
+        self.assertEqual(calls.count("fetch"), 1)
+        with mock.patch.object(rc, "git", counting):
+            calls.clear()
+            self.assertEqual(rc.reland_claims(self.b, now), {100, 400})
+        self.assertEqual(calls.count("fetch"), 0)  # already here: no fetch at all
+
 
 class RedDeployTest(unittest.TestCase):
     def test_gates_down_line_says_no_pr_can_merge(self):
