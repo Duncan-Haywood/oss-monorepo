@@ -19,7 +19,7 @@ const sitemap = fs.readFileSync(new URL('./sitemap.xml', import.meta.url), 'utf8
 // margin, travel/equipment, permit fee) -- see index.html's applyJob, which
 // only touches scope fields and the method-kit hour/cost rates.
 const WAGE_DEFAULTS = {
-  hourlyWage: 38, burdenRate: 32, overheadRate: 16, targetMargin: 28,
+  hourlyWage: 38, crewSize: 4, burdenRate: 32, overheadRate: 16, targetMargin: 28,
   travelAndEquipment: 425, permitFee: 125,
   // the page defaults (index.html) include these; leaving them out priced a different job (quality audit 2026-11-12)
   hoursTrip: 1.5, siteHours: 0.75,

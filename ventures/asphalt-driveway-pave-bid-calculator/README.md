@@ -28,10 +28,10 @@ cd ventures/asphalt-driveway-pave-bid-calculator && node --test
 
 Homeowners shop "$3.50 a square foot" and "$4,000 to pave a driveway." Those
 numbers cannot see the method. An 800-square-foot 2-inch overlay at the sample
-rates is about $3,076. The same shop's 1,000-square-foot full-depth at 3 inches
-with failed base and a 4-inch apron is about $6,530 — and a quarter of that is
+rates is about $4,431. The same shop's 1,000-square-foot full-depth at 3 inches
+with failed base and a 4-inch apron is about $10,939 — and about two-fifths of its cost is
 demo, dump, gravel, and the apron. Overlaying that driveway looks cheaper on
-paper (~$5,287) until the failed base shows up under the new mat. Matching the
+paper (~$7,283) until the failed base shows up under the new mat. Matching the
 refresh job's per-square-foot special on the full-depth driveway is how a sold
 paving job becomes a two-day loss after the first sawcut.
 
@@ -49,7 +49,7 @@ prices *placing hot-mix asphalt* — overlay, mill-and-overlay, or full-depth.
    base with gravel, and paves a thicker lift.
 3. **Apron, failed base, sawcut.** Each is its own hours and tickets. A
    4-inch street apron is not a blended adder.
-4. **Loaded labor.** Hourly wage × (1 + payroll burden %).
+4. **Loaded labor.** Hours on the job × crew size × hourly wage × (1 + payroll burden %).
 5. **Price.** Cost ÷ (1 − target margin %), because margin is quoted as a
    share of price, not a markup on cost.
 
@@ -90,12 +90,15 @@ Events counted: `bid_calculated`, `preset_applied`, `method_changed`,
   recommendation.
 - Night work, traffic control, and utility conflicts are not modelled as
   their own rows yet — fold them into site hours or travel.
-- Labor is crew hours × one hourly wage; there is no crew-size input.
-  Enter the wage for the whole crew (a five-person crew at $38 is $190 an
-  hour), or labor is priced as if one person paved the job. The default $38
-  is one hand's wage, so the default examples under-price labor. Found by
-  the [2026-11-12 quality audit](../../portfolio/quality/audits/2026-11-12-asphalt-driveway-pave-bid-calculator.json);
-  a crew-size field is the planned fix.
+- Labor is hours on the job × crew size × one hand's loaded wage. Until
+  2026-12-02 there was no crew size, so the default $38 priced every job as
+  if one person paved it (the
+  [2026-11-12 quality audit](../../portfolio/quality/audits/2026-11-12-asphalt-driveway-pave-bid-calculator.json),
+  defect 0). The page now defaults to a four-person crew; a bid link or saved
+  bid from before then reopens at a crew of one so its price does not change
+  under you. One wage for every hand is still a simplification: a foreman,
+  a screed operator and a laborer are paid differently, so enter their
+  average.
 
 ## Disclaimer
 
