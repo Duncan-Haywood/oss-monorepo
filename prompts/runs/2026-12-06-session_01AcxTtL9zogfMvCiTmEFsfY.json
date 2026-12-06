@@ -68,7 +68,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Backlog ids: P129 (done), P130 (done, already in playbook), P128->P132 (done, already in playbook). Security queue: none to take (101 claimed). Ideas inbox empty. First run of check_test_counts on main: 25 hits = 18 generated suites + 2 list totals (now skipped) + 7 real (fixed).",
+  "notes": "Backlog ids: P129 (done), P130 (done, already in playbook), P128->P132->P133 (done, already in playbook). Security queue: none to take (101 claimed). Ideas inbox empty. First run of check_test_counts on main: 25 hits = 18 generated suites + 2 list totals (now skipped) + 7 real (fixed).",
   "corrections": [],
   "redteam": null,
   "usage": {

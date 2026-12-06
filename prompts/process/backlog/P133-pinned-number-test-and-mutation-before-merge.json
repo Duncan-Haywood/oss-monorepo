@@ -1,5 +1,5 @@
 {
-  "id": "P132",
+  "id": "P133",
   "title": "Definition of done: a pinned-number test against an outside source and one seeded mutation before merge",
   "status": "done",
   "owner": "agent",
@@ -35,6 +35,10 @@
     {
       "date": "2026-12-06",
       "note": "Closed: PRODUCT_PLAYBOOK.md §7 already carries both lines, 'The rules come from a named source, and one test pins it' and 'Seed one bug before you merge' (platform/ci/quality_mutate.py), added after this row was written in PR #14434. Research half dropped with standalone research (owner, 2026-11-25)."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "Renumbered P132 -> P133: three items landed as P132 in parallel (named-history-open-step, pull-request-target-startup-failure, this one)."
     }
   ]
 }
