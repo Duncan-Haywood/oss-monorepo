@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVPqiMCeZH1PkjPYYvg",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T03:56:55Z",
+  "ended": "2026-12-02T04:05:33Z",
+  "wall_minutes": 8.88,
+  "tokens_in": 3215550,
+  "tokens_out": 39676,
+  "cost_usd": 2.2185,
+  "tool_calls": 35,
+  "task": "creative: new Hearth & Horizon story (shelf drawn by creative_due.py)",
+  "projects": [
+    "hearth-and-horizon"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21272",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 1,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    "adversarial-gate failed on PR #21272: 'Could not open requirements file: platform/security/locks/pyyaml.txt'. Main's priv-security-gate.yml (since PR #21211) sparse-checks out only .github and platform/ci. The fix, PR #21267, fails the same check because pull_request_target runs main's copy, so it needs an admin-bypass merge. Owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "'Next up' for all three shelves was empty and overlap.mjs --unused offered only 4 subjects, three of them already covered in substance (Condorcet/Borda in Three Winners for One Hall; compound drift in Ninety-Nine Years/As It Was; raffles in The Forty Tickets). Finding a fresh subject took several overlap.mjs probes; added two subjects to subjects.txt."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "issue": "Says to search open PRs with search_pull_requests (an MCP tool this session lacks); gh api search/issues worked."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required check that runs main's copy can't be fixed by a normal PR when main's copy is broken (PR #21267 deadlocked). No doc says what a session does then; the only route is the owner's admin bypass."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: a single new story is listed on the Stories page and feeds automatically; a short post per story is what the owner asked to stop (2026-11-24, consolidated posts).",
+      "did": "Story, bible/DONE entry and two new subjects only.",
+      "result": "Shipped without a post."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio cap exceeded (581 MB of 400 MB).",
+      "did": "Text only, as the prompt directs.",
+      "result": "Story lands text only."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/six-small-rinses.md"
+  ],
+  "goal": null,
+  "notes": "Hearth & Horizon: 'Six Small Rinses' (six-small-rinses), Mars 2141, perchlorate washing by batch rinses (one 3.6 L/kg flood leaves 390 mg/kg; six 0.6 L/kg rinses leave 3.88). Self re-read caught and fixed 5 numeric slips before commit (a 'thousandth' that was 1/455, '200 times' that was 30, water totals 27.3 vs 29.05 t, bioreactor time, brine split by bed). Security queue: none to take; ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "53cbebff-b9b8-583e-b7a9-730602e5a631",
+    "transcripts": 1,
+    "first": "2026-12-02T03:56:55Z",
+    "last": "2026-12-02T04:05:48Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 65,
+        "output": 39676,
+        "thinking": 21181,
+        "cache_read": 3115274,
+        "cache_write_5m": 0,
+        "cache_write_1h": 100211,
+        "api_equivalent_usd": 2.2185,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 65,
+      "output": 39676,
+      "thinking": 21181,
+      "cache_read": 3115274,
+      "cache_write_5m": 0,
+      "cache_write_1h": 100211,
+      "api_equivalent_usd": 2.2185,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.969,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 34,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.88,
+      "active_minutes": 8.88,
+      "model_minutes": 7.74,
+      "tool_minutes": 1.14,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 8.0,
+      "basis": "a researched 5,000-word short story with worked numbers, at a professional writer's pace",
+      "rate_usd_per_hour": 100.0,
+      "usd": 800.0
+    },
+    "leverage": 360.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

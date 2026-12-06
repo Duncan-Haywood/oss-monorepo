@@ -12,7 +12,6 @@ import {
   parseCostPaste,
 } from "@shared/job-cost";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
-import { gapsForVendor, payWarningText } from "@shared/sub-certificates";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -29,45 +28,14 @@ import { KNOWN_VENDORS_LIST, KnownVendorHint, KnownVendorsList } from "../compon
 import { meQuery } from "../components/layout";
 import { PayrollImport } from "../components/payroll-import";
 import { PHONE_CELL, PHONE_MONEY, PHONE_ROW, PhoneLabel } from "../components/phone-row";
+import { SubInsuranceWarning } from "../components/sub-insurance-warning";
 import { api, projectPath } from "../lib/api";
+import { JOB_COST_NOTE, overUnderText } from "../lib/job-cost-text";
 
-/**
- * A lower-tier sub's insurance gap, shown on its subcontract and before a cost is entered for it,
- * with a link to the subs' insurance page where the renewal is recorded and requested.
- */
-export function SubInsuranceWarning({
-  d,
-  base,
-  vendor,
-}: {
-  d: JobCostDto;
-  /** The job-cost API path ("/api/orgs/{orgId}/projects/..."), which names the company. */
-  base: string;
-  vendor: string;
-}) {
-  const text = payWarningText(gapsForVendor(d.subInsuranceGaps ?? [], vendor));
-  if (!text) return null;
-  const org = /^\/api(\/orgs\/[^/]+)\//.exec(base)?.[1];
-  return (
-    <span role="note" className="block text-xs text-amber-800">
-      {text}
-      {org && (
-        <>
-          {" "}
-          <a href={`${org}/sub-insurance`} className="underline">
-            Subs' insurance
-          </a>
-        </>
-      )}
-    </span>
-  );
-}
+export { SubInsuranceWarning };
 
 const money = (c: number | null) => (c === null ? "—" : formatCents(c));
 const pct = (b: number | null) => (b === null ? "—" : formatBps(b));
-
-export const JOB_COST_NOTE =
-  "A working schedule worked by cost-to-cost percent complete, from the costs and budgets typed here and your sent pay applications. It is not a financial statement or accounting advice: review it with your accountant before it goes to a surety or a bank.";
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
@@ -77,12 +45,6 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
       {note && <div className="text-xs text-slate-500">{note}</div>}
     </div>
   );
-}
-
-export function overUnderText(cents: number | null): string {
-  if (cents === null) return "—";
-  if (cents === 0) return "Even";
-  return cents > 0 ? `${formatCents(cents)} over billed` : `${formatCents(-cents)} under billed`;
 }
 
 export function JobCostPage() {

@@ -462,3 +462,37 @@ test("parseDay refuses a day the month does not have instead of rolling it into 
   assert.ok(Number.isNaN(parseDay("4/31/2026")));
   assert.equal(dayToIso(parseDay("2024-02-29")), "2024-02-29");
 });
+
+test("a DD/MM file is read day-first on every row, not only on days over 12 (audit round 159)", () => {
+  const rows = ["date,channel,spend,revenue"];
+  // 1 Feb to 25 Feb, every day; days 1 to 12 are where a row-by-row guess flips the month.
+  for (let d = 1; d <= 25; d++) rows.push(`${String(d).padStart(2, "0")}/02/2026,A,100,250`);
+  const p = parseSpend(rows.join("\n"));
+  assert.equal(p.dateOrder, "dmy");
+  assert.equal(p.skipped, 0);
+  assert.equal(dayToIso(p.rows[0].day), "2026-02-01");
+  assert.equal(dayToIso(p.rows[4].day), "2026-02-05");
+  // A US file stays month-first.
+  const us = ["date,channel,spend,revenue"];
+  for (let d = 1; d <= 25; d++) us.push(`02/${d}/2026,A,100,250`);
+  assert.equal(dayToIso(parseSpend(us.join("\n")).rows[4].day), "2026-02-05");
+  // A column with 31/01 and 01/31 cannot be read either way: refuse it.
+  const mixed = ["date,channel,spend,revenue", "31/01/2026,A,1,2", "01/31/2026,A,1,2", ...Array(8).fill("2026-02-02,A,1,2")];
+  assert.match(parseSpend(mixed.join("\n")).error, /mixes day-first/);
+});
+
+test("European amounts with a decimal comma are read as written (audit round 159)", () => {
+  const rows = ["date;channel;spend;revenue"];
+  for (let d = 1; d <= 10; d++) rows.push(`2026-02-${String(d).padStart(2, "0")};A;1.234,56;987,65`);
+  const p = parseSpend(rows.join("\n"));
+  assert.equal(p.decimalComma, true);
+  assert.equal(p.rows[0].spend, 1234.56);
+  assert.equal(p.rows[0].revenue, 987.65);
+  // A comma-delimited US file with thousands separators is unchanged.
+  const us = ["date,channel,spend,revenue"];
+  for (let d = 1; d <= 10; d++) us.push(`2026-02-${String(d).padStart(2, "0")},A,"1,234.56","$2,000"`);
+  const q = parseSpend(us.join("\n"));
+  assert.equal(q.decimalComma, false);
+  assert.equal(q.rows[0].spend, 1234.56);
+  assert.equal(q.rows[0].revenue, 2000);
+});

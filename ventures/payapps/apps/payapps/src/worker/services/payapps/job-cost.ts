@@ -31,6 +31,7 @@ import {
 import { centsToDecimal } from "@shared/money";
 import { changeOrderAdjustments } from "@shared/payapp-math";
 import { jobSubCertificateGaps } from "@shared/sub-certificates";
+import { jobSubDocumentGaps } from "@shared/sub-documents";
 import { and, asc, count, desc, eq, inArray, max } from "drizzle-orm";
 import type { z } from "zod";
 import type { AppContext } from "../../context";
@@ -47,6 +48,7 @@ import type { Tenant } from "../../types";
 import { orgPlan } from "../billing";
 import { csvCell } from "../export/csv";
 import { companySubInsuranceInputs } from "../sub-certificates";
+import { companySubDocumentInputs } from "../sub-documents";
 import { loadBundle, type ProjectBundle, toChangeOrderInput } from "./bundle";
 import { isoDay } from "./cash";
 
@@ -221,12 +223,14 @@ export async function getJobCost(
   projectId: string,
 ): Promise<JobCostDto> {
   const [b, { plan }] = await Promise.all([loadBundle(ctx, orgId, projectId), orgPlan(ctx, orgId)]);
-  const [{ budgets, entries, commitments }, splits, vendors, subInsurance] = await Promise.all([
-    loadInputs(ctx, orgId, b),
-    loadSplits(ctx, orgId, projectId),
-    knownVendors(ctx, orgId),
-    companySubInsuranceInputs(ctx, orgId),
-  ]);
+  const [{ budgets, entries, commitments }, splits, vendors, subInsurance, subDocs] =
+    await Promise.all([
+      loadInputs(ctx, orgId, b),
+      loadSplits(ctx, orgId, projectId),
+      knownVendors(ctx, orgId),
+      companySubInsuranceInputs(ctx, orgId),
+      companySubDocumentInputs(ctx, orgId),
+    ]);
   const { report, billedThrough } = reportOf(ctx, b, budgets, entries, commitments);
   const costTypes = computeCostTypes({
     asOf: report.asOf,
@@ -261,6 +265,13 @@ export async function getJobCost(
       projectId,
       isoDay(ctx.now()),
       subInsurance.flowDowns,
+    ),
+    // The same open-job subcontracts, checked for a W-9 and a current license (sub-documents.ts).
+    subDocumentGaps: jobSubDocumentGaps(
+      subInsurance.subcontracts,
+      subDocs,
+      projectId,
+      isoDay(ctx.now()),
     ),
     knownVendors: vendors,
   };

@@ -31,6 +31,7 @@ import { BOUNDARY_PATH } from "./boundary-register.mjs";
 import { CNC_PATH } from "./cnc-machines.mjs";
 import { FIPS_PATH } from "./fips.mjs";
 import { MAINTENANCE_PATH } from "./maintenance-log.mjs";
+import { MFA_PATH } from "./mfa.mjs";
 import { poamVerdict } from "./poam-rules.mjs";
 import { SHORT_NAME } from "./site.mjs";
 import { REQUIREMENTS } from "./sprs.mjs";
@@ -773,6 +774,7 @@ ${pts.map((r) => `<tr><td>${link(r)}</td><td>${xml(r.text)}</td><td>${r.weight}<
   it when someone leaves and date it, or move to 802.1X sign-in with each person's own account.</li>
 </ul>
 <h2>Related templates</h2>
+<p>Which sign-ins need a second factor, VPN and remote support included, is on <a href="${MFA_PATH}">CMMC MFA requirements</a>.</p>
 <p>MFA and password rules for every account are in the free <a href="${AUTH_PATH}">identification and authentication
 template</a>, the network boundary and outside systems in the free <a href="${BOUNDARY_PATH}">external systems and
 boundary template</a>, and each remote maintenance session in the free <a href="${MAINTENANCE_PATH}">maintenance log
