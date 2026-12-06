@@ -18,15 +18,11 @@ come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
 Exit codes: 0 all green, 1 at least one red, 3 unreadable.
 
-The site's own deploy (`priv-portfolio-pages.yml`, marisstella.app) is counted too, though its
-name lacks "deploy": it went red with the venture deploys on 2026-12-02 and nothing here said so.
-
-A red deploy's cause is read from its newest failed job log where that names a rejected
-credential (`cause()`). From 2026-12-02 03:00 UTC every Cloudflare deploy failed with "Invalid
-access token [code: 9109]" because CLOUDFLARE_API_TOKEN had expired; the step printed "No
-workers.dev subdomain", and five PRs over two days (PR #21275 to PR #21447) added retries for a
-transient lookup that was never transient. A rejected token is an owner step: no code change
-fixes it, so the cause line says so.
+A red deploy whose newest failure carries an owner-only annotation (`OWNER_CAUSES`: the
+Cloudflare token rejected or missing, or no workers.dev subdomain readable) is printed as an owner step, not a fix to claim: on
+2026-12-05 three runs in 25 minutes claimed jobshop-quote's red deploy, read the log, found
+the repository's Cloudflare token rejected and released the claim, while the site had not
+deployed since 2026-12-02 (`portfolio/ledger/asks.yaml`, paid-app-deploy-settings (0)).
 """
 from __future__ import annotations
 
@@ -43,26 +39,13 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
-# Deploys whose file name lacks "deploy" but which push production on every merge to main.
+# Error annotation titles the deploy workflows emit for a cause only the owner can fix.
+# "Cloudflare token expired" is the title the token check gives an expired token since PR #21571.
+OWNER_CAUSES = ("Cloudflare token rejected", "Cloudflare token expired", "Missing Cloudflare secrets",
+                "No workers.dev subdomain")
+# Deploys whose file name lacks "deploy" but which publish production on every merge to main: the
+# site (marisstella.app) went red with the venture deploys on 2026-12-02 and nothing here said so.
 EXTRA = ("priv-portfolio-pages.yml",)
-# (pattern in a failed job's log, cause to print). The first match wins.
-CREDENTIAL = (
-    (re.compile(r"API Token was expired|Invalid access token \[code: 9109\]|"
-                r"Authentication error \[code: 10000\]|\"code\":\s*9109"),
-     "CLOUDFLARE_API_TOKEN is rejected by Cloudflare (expired or revoked: code 9109/10000). "
-     "Owner step: create a token without an expiry (Workers Scripts, D1, R2 edit; Zone Read, "
-     "DNS and Workers Routes edit) and replace the repository secret. Retries and code changes "
-     "cannot fix this; do not open a PR for it"),
-    # The venture deploys hide the API's answer (`curl | jq ... // empty`): the zone lookup that
-    # found marisstella.app on 2026-12-02 02:14 came back empty at 03:25, then the subdomain one.
-    # Both empty at once is the token, not the account (verify: GET /user/tokens/verify).
-    (re.compile(r"(?s)##\[warning\]Zone \S+ is not reachable with this token.*"
-                r"##\[error\]Open Workers & Pages once"),
-     "both Cloudflare lookups (zone and workers.dev subdomain) came back empty, which is what a "
-     "rejected CLOUDFLARE_API_TOKEN looks like in this deploy (the site deploy's log shows code "
-     "9109 when it is). Owner step: replace the token with one without an expiry; retries will "
-     "not fix it"),
-)
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
@@ -97,58 +80,38 @@ def streak(runs: list[dict]) -> tuple[str, int, str]:
     return runs[0]["conclusion"], reds, since
 
 
-def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
-               opener=urllib.request.urlopen) -> list[dict]:
-    req = urllib.request.Request(API.format(repo=repo, wf=wf, n=n),
-                                 headers={"Accept": "application/vnd.github+json"})
+def get_json(url: str, timeout: float = 8, opener=urllib.request.urlopen):
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     with opener(req, timeout=timeout) as resp:
-        return json.load(resp).get("workflow_runs", [])
+        return json.load(resp)
 
 
-def classify(log: str) -> str | None:
-    """The cause a failed job's log names, or None if it names none we know."""
-    for pattern, cause in CREDENTIAL:
-        if pattern.search(log):
-            return cause
-    return None
+def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
+               opener=urllib.request.urlopen) -> list[dict]:
+    return get_json(API.format(repo=repo, wf=wf, n=n), timeout, opener).get("workflow_runs", [])
 
 
-def _gh_get(path: str, timeout: float = 20) -> bytes:
-    """GET an api.github.com path: `gh api` if installed (cloud sessions), else urllib + token."""
-    import shutil
-    import subprocess
-    if shutil.which("gh"):
-        out = subprocess.run(["gh", "api", path], capture_output=True, timeout=timeout)
-        if out.returncode == 0:
-            return out.stdout
-    req = urllib.request.Request(f"https://api.github.com/{path}",
-                                 headers={"Accept": "application/vnd.github+json"})
-    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    if token:
-        req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+def owner_cause(wf: str, repo: str = REPO, fetch=fetch_runs, get=get_json) -> str | None:
+    """The owner-only cause (an `OWNER_CAUSES` annotation title) of wf's newest red run, or None.
 
-
-def cause(wf: str, repo: str = REPO, get=_gh_get) -> str | None:
-    """Why the newest failed run of `wf` on main failed, if its job log names a known cause.
-
-    Best effort: None when the log is unreadable (job logs need a token) or names nothing known."""
+    Best effort: three Actions API reads (runs, the run's jobs, a failed job's annotations);
+    any error returns None, so the red deploy is printed as a fix to claim, as before."""
     try:
-        runs = json.loads(get(f"repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=failure&per_page=1"))
-        run = (runs.get("workflow_runs") or [None])[0]
-        if not run:
+        reds = [r for r in fetch(wf) if r.get("conclusion") in RED]
+        if not reds or not reds[0].get("id"):
             return None
-        jobs = json.loads(get(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=50")).get("jobs", [])
+        base = f"https://api.github.com/repos/{repo}"
+        jobs = get(f"{base}/actions/runs/{reds[0]['id']}/jobs").get("jobs", [])
         for job in jobs:
-            if job.get("conclusion") == "failure":
-                found = classify(get(f"repos/{repo}/actions/jobs/{job['id']}/logs").decode("utf-8", "replace"))
-                if found:
-                    return found
-    except Exception:  # network, proxy, no token for logs: best effort
+            if job.get("conclusion") not in RED:
+                continue
+            for a in get(f"{base}/check-runs/{job['id']}/annotations"):
+                if a.get("annotation_level") == "failure" and a.get("title") in OWNER_CAUSES:
+                    return a["title"]
+    except Exception:
         return None
     return None
 
@@ -190,11 +153,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.red and not n:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
+        cause = owner_cause(wf) if n else None
+        if cause:
+            state += f" (owner step: {cause}; asks.yaml paid-app-deploy-settings)"
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
-        if n:
-            why = cause(wf)
-            if why:
-                print(f"  cause: {why}")
     if red:
         print("A red deploy means nothing merged since it went red is live: fix it before adding "
               "features (`ci_starvation.py --run <id>` first; a starved run is not a failure).")

@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import {
   OPERATOR_SESSION_COOKIE,
+  OPERATOR_AUTH_UNCONFIGURED_ERROR,
   getPassword,
+  isOpenDemoAllowed,
   verifyOperatorSessionToken,
 } from "@/lib/auth/operator";
 import { safeNextPath } from "@/lib/auth/safe-next-path";
@@ -23,9 +25,18 @@ import {
 } from "@/lib/security/content-security-policy";
 import { checkRateLimit, clientIpFromHeaders } from "@/lib/security/rate-limit";
 
-type DashboardGate = { kind: "next" } | { kind: "redirect"; url: URL } | null;
+type DashboardGate =
+  | { kind: "next" }
+  | { kind: "redirect"; url: URL }
+  | { kind: "unconfigured" }
+  | null;
 
 function dashboardAuthGate(request: NextRequest, pathname: string): DashboardGate {
+  // Open demo only outside production: a production deploy with no password
+  // fails closed, login page included (it would only redirect to /dashboard).
+  if (!getPassword() && !isOpenDemoAllowed()) {
+    return { kind: "unconfigured" };
+  }
   if (pathname === "/dashboard/login" || pathname.startsWith("/dashboard/login/")) {
     return { kind: "next" };
   }
@@ -107,6 +118,16 @@ export async function proxy(request: NextRequest) {
       // follow-up request the browser makes to loginUrl, which is proxied
       // again from scratch.
       return NextResponse.redirect(gate.url);
+    }
+    if (gate?.kind === "unconfigured") {
+      return new NextResponse(OPERATOR_AUTH_UNCONFIGURED_ERROR, {
+        status: 503,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Content-Security-Policy": STATIC_SAFE_CONTENT_SECURITY_POLICY,
+        },
+      });
     }
     if (gate?.kind === "next") {
       return nextWithCsp(request, true);

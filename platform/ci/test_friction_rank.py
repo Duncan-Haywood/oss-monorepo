@@ -376,7 +376,13 @@ def test_record_verdict_widens_to_the_whole_cluster_and_refuses_a_sprawling_rege
     write(runs, "r3.json", "2026-11-11", [{"file": "a.md", "issue": "proxy refused the archive host outright"}])
     v = tmp_path / "v.json"
     args = ["--runs", str(runs), "--verdicts", str(v), "--record-verdict", "a.md", "--verdict", "fixed", "--by", "#3"]
-    assert fr.main(args + ["--match", "to scan$"]) == 0
+    assert fr.main(args + ["--match", "to scan$"]) == 0  # default: exactly the regex, mates listed
+    out = capsys.readouterr().out
+    assert "not matched (1)" in out and "scan of the done list very long" in out
+    rx = fr.load_verdicts(v)[0]["re"]
+    assert not rx.search("scan of the done list very long, takes ages")  # a cluster mate may be unrelated
+    v.unlink()
+    assert fr.main(args + ["--match", "to scan$", "--widen"]) == 0
     assert "1 cluster(s)" in capsys.readouterr().out
     rx = fr.load_verdicts(v)[0]["re"]
     assert rx.search("scan of the done list very long, takes ages")  # the sibling report, not caught by the regex

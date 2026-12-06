@@ -35,6 +35,7 @@ import type {
   WaiverStatus,
 } from "../enums";
 import type { Alternates, BidItemTotal, EstimateStatus, EstimateTotals } from "../estimate";
+import type { Form1099Sheet } from "../form-1099";
 import type { GaWaiverClock } from "../ga-waiver-clock";
 import type { ProcoreSsovPlacement } from "../gc-export/procore-placement";
 import type { CertificateHolder, InsuranceKind, InsuranceStatus } from "../insurance";
@@ -1683,6 +1684,12 @@ export interface JobCostQboLineDto {
   txnDate: string;
   docNumber: string | null;
   vendor: string | null;
+  /**
+   * The name the import saves when it differs from QuickBooks' spelling: the name already saved
+   * for that QuickBooks vendor (renamed or merged here), or the company's spelling of the same
+   * company. Null when the import keeps QuickBooks' spelling.
+   */
+  savedAs: string | null;
   account: string | null;
   description: string | null;
   /** Signed: credits are negative. */
@@ -1718,6 +1725,8 @@ export interface JobCostQboPoLineDto {
   /** The PO number. */
   docNumber: string | null;
   vendor: string | null;
+  /** As on JobCostQboLineDto. */
+  savedAs: string | null;
   account: string | null;
   description: string | null;
   amountCents: number;
@@ -2162,6 +2171,14 @@ export interface VendorDirectoryDto {
   duplicates: number;
   /** Merging is in the Crew plan and up (with job costing); every member reads. */
   canEdit: boolean;
+}
+
+/** GET /api/orgs/:orgId/vendors/1099?year=YYYY: the year-end 1099-NEC worksheet. */
+export interface Form1099Dto extends Form1099Sheet {
+  /** The years the worksheet is offered for, newest first. */
+  years: number[];
+  /** YYYY-MM-DD, the server's date (UTC). */
+  today: string;
 }
 
 /** POST /api/orgs/:orgId/vendors/merge: what was rewritten. */
