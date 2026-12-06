@@ -200,7 +200,7 @@ test("discharge deadlines for the formerly unlisted stricter states come from th
   const cases = {
     OR: "2026-11-23", // ORS 652.140(1): end of the first business day after
     CT: "2026-11-23", // CGS 31-71c(a): next business day
-    HI: "2026-11-23", // HRS 388-3(a): next working day at the latest
+    HI: "2026-11-20", // HRS 388-3(a): at the time of discharge (the next working day is only the impossible-to-pay exception)
     DC: "2026-11-23", // D.C. Code 32-1303(1): the working day after
     UT: "2026-11-21", // Utah Code 34-28-5: within 24 hours
     VT: "2026-11-23", // 21 V.S.A. 342(c): within 72 hours

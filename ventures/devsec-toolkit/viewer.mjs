@@ -18,7 +18,7 @@ export function parseReport(text) {
 }
 
 function finding(f) {
-  const severity = SEVERITY_RANK[f.severity] ? f.severity : "low";
+  const severity = Object.hasOwn(SEVERITY_RANK, f.severity) ? f.severity : "low";
   return {
     severity,
     check: String(f.check || ""),
