@@ -405,7 +405,7 @@ export interface EstimateInput extends TaxContext {
   homeOffice?: boolean;
   /** Federal income tax withheld from wages for the year (spread evenly over the four dates, as Form 2210 does). */
   withholding: number;
-  /** Last year's total tax (Form 1040 line 24), or null when not given. */
+  /** Last year's total tax for IRC 6654: Form 1040 line 24 less the refundable earned income, additional child tax and American opportunity credits (6654(f); Form 2210 line 8), or null when not given. */
   priorYearTax: number | null;
   /** The checkbox: last year's AGI was over the 110% line. Used only when `priorYearAgi` is not given. */
   priorAgiOver150k: boolean;
@@ -559,7 +559,7 @@ export function estimate(input: EstimateInput): Estimate {
       : Math.round((Math.max(0, input.priorYearTax) * pct.percent) / 100);
   if (prior == null)
     warnings.push(
-      "Enter last year's total tax (Form 1040, line 24) to use the 100% / 110% prior-year safe harbour, which is often the smaller and the more certain.",
+      "Enter last year's total tax (Form 1040, line 24, less the refundable earned income, additional child tax and American opportunity credits) to use the 100% / 110% prior-year safe harbour, which is often the smaller and the more certain.",
     );
   const candidates = [current90, prior].filter((v): v is number => v != null);
   const required = candidates.length ? Math.min(...candidates) : null;

@@ -47,6 +47,16 @@ class CodePointRange(unittest.TestCase):
                        "ventures/c/ok.mjs": HELPER})
         self.assertEqual(self.run_main(d)[0], 0)
 
+    def test_typescript_sources_are_scanned(self):
+        # The paid products are TypeScript; until 2026-12-05 a .ts decoder was never read.
+        for name in ("ventures/a/src/fonts.ts", "ventures/a/src/view.tsx", "ventures/a/x.mts", "ventures/a/y.cjs"):
+            code, out = self.run_main(self.tree({name: BARE}))
+            self.assertEqual(code, 1, name)
+            self.assertIn(f"{name}:1", out)
+        d = self.tree({"ventures/a/src/types.d.ts": BARE, "ventures/a/src/fonts.test.ts": BARE,
+                       "ventures/a/src/ok.ts": RANGED})
+        self.assertEqual(self.run_main(d)[0], 0)
+
     def test_baseline_allows_and_stale_entry_fails(self):
         d = self.tree({"ventures/a/parse.mjs": BARE}, "# why\nventures/a/parse.mjs  # table-bound\n")
         self.assertEqual(self.run_main(d)[0], 0)

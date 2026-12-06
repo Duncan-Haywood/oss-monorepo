@@ -71,6 +71,7 @@ import {
   MAX_SCHEDULE_ACTIVITIES,
   MAX_SHIFT_WORKDAYS,
 } from "../schedule";
+import { SUB_DOCUMENT_KINDS } from "../sub-documents";
 import {
   MAX_SUBMITTAL_DAYS,
   MAX_SUBMITTALS_PER_JOB,
@@ -1109,6 +1110,17 @@ export const flFinalAffidavitPdfSchema = z.object({
     .refine((r) => Object.keys(r).length <= 20, "Too many fields"),
 });
 export type FlFinalAffidavitPdfBody = z.infer<typeof flFinalAffidavitPdfSchema>;
+
+/**
+ * PUT /projects/:id/notices/fl/claim-of-lien/recorded: the claim of lien as the clerk recorded it
+ * (§ 713.08(5)) and the day it was served on the owner (§ 713.08(4)(c)). A null recordedOn clears all.
+ */
+export const flLienRecordedSchema = z.object({
+  recordedOn: isoDate.nullable(),
+  recording: z.string().trim().max(120).nullish(),
+  servedOn: isoDate.nullish(),
+});
+export type FlLienRecordedBody = z.infer<typeof flLienRecordedSchema>;
 /** POST /projects/:id/notices/tx/sends: a Texas notice of claim recorded as sent to one recipient. */
 export const txNoticeSendSchema = z
   .object({
@@ -1356,6 +1368,42 @@ export const updateSubCertificateSchema = z
     kind: z.enum(INSURANCE_KINDS).optional(),
     expiresOn: isoDate.optional(),
     ...subCertificateFields,
+    archived: z.boolean().optional(),
+  })
+  .strict();
+/** A sub-subcontractor's W-9 or license (src/shared/sub-documents.ts). */
+const subDocumentFields = {
+  email: optEmail,
+  label: optText(120),
+  jurisdiction: optText(60),
+  number: optText(100),
+  effectiveOn: isoDate.nullish(),
+  expiresOn: isoDate.nullish(),
+  notes: optText(2000),
+};
+/** A W-9's number would be the sub's EIN or SSN: never stored. */
+const SUB_W9_NUMBER_MESSAGE =
+  "PayApps does not keep a W-9's taxpayer identification number: leave the number blank";
+export const subDocumentSchema = z
+  .object({
+    vendor: z.string().trim().min(1, "Enter the subcontractor's name").max(200),
+    kind: z.enum(SUB_DOCUMENT_KINDS),
+    ...subDocumentFields,
+  })
+  .strict()
+  .refine((v) => !(v.kind === "w9" && v.number), {
+    message: SUB_W9_NUMBER_MESSAGE,
+    path: ["number"],
+  })
+  .refine((v) => !v.effectiveOn || !v.expiresOn || v.effectiveOn < v.expiresOn, {
+    message: "The expiry date must be after the effective date",
+    path: ["expiresOn"],
+  });
+export const updateSubDocumentSchema = z
+  .object({
+    vendor: z.string().trim().min(1).max(200).optional(),
+    kind: z.enum(SUB_DOCUMENT_KINDS).optional(),
+    ...subDocumentFields,
     archived: z.boolean().optional(),
   })
   .strict();

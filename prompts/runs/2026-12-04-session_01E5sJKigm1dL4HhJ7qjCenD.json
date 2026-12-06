@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKigm1dL4HhJ7qjCenD",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T19:18:15Z",
+  "ended": "2026-12-04T19:23:24Z",
+  "wall_minutes": 5.27,
+  "tokens_in": 2958551,
+  "tokens_out": 11437,
+  "cost_usd": 1.435,
+  "tool_calls": 37,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21583",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "roadmap_claim.py --bets ran past the 120 s foreground timeout and produced no output before the work was chosen",
+    "test/worker/digest.test.ts 'never alone' failed on main as well as here: the digest preview read the real clock against fixed November dates (a time bomb since about 2026-11-30); fixed in this PR by calling previewDigest at 2026-11-23"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets took over 120 s with no output; a run waiting on it to choose a topic loses minutes"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "payapps' Next list shows every item 'waits on demand'; the useful lead (stalled PR #21291 for a stale claim) only surfaced through slug_dupe.py after claiming a slug, not in the claim listing"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "why": "free-choice slot spent re-landing a finished, tested feature stalled two days on an infrastructure-only gate failure instead of building a new idea",
+      "did": "merged branch claude/confident-newton-7c2lz8 onto main, re-verified, opened PR #21583",
+      "result": "typecheck and targeted tests pass locally; see PR checks"
+    },
+    {
+      "file": "prompt.md",
+      "why": "no new post: this re-lands a feature whose site, llms.txt and guide copy were already written in #21291",
+      "did": "no writeup",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "explore idea: re-land stalled PR #21291 (payapps Florida claim of lien as recorded, 15-day service reminder, fl-claim-of-lien-recorded). Security queue empty (98 claimed). Original adversarial-gate failure was a missing platform/security/locks/pyyaml.txt in CI, not the diff. Also fixed a clock-dependent payapps worker test that was failing on main.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8530d0e3-911c-5cad-ad4f-4436d87053e0",
+    "transcripts": 1,
+    "first": "2026-12-04T19:18:15Z",
+    "last": "2026-12-04T19:23:32Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 66,
+        "output": 11437,
+        "thinking": 2414,
+        "cache_read": 2879732,
+        "cache_write_5m": 0,
+        "cache_write_1h": 78753,
+        "api_equivalent_usd": 1.435,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 66,
+      "output": 11437,
+      "thinking": 2414,
+      "cache_read": 2879732,
+      "cache_write_5m": 0,
+      "cache_write_1h": 78753,
+      "api_equivalent_usd": 1.435,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 37,
+    "tools": {
+      "Bash": 37
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.27,
+      "active_minutes": 5.27,
+      "model_minutes": 1.74,
+      "tool_minutes": 3.53,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  },
+  "verification": "payapps: biome ci 0 errors (29 warnings, as main); typecheck clean; unit 234 files 2,371 pass; worker 800/801 then 801 after the digest test fix (digest.test.ts 14/14); drizzle-kit check fine; migration 0127 free on main"
+}

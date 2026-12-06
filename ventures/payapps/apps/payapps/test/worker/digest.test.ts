@@ -5,9 +5,9 @@ import { env } from "cloudflare:workers";
 import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
 import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
-import { sendWeeklyDigests } from "@worker/services/payapps/digest";
+import { previewDigest, sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
 
 /** A job with application #1 sent on 2026-01-31 under 30-day terms: past due by any later date. */
@@ -678,6 +678,13 @@ describe("weekly digest", () => {
   });
 
   it("lists last week's weekdays without a daily report on active jobs, never alone", async () => {
+    // The preview reads the real clock; the fixture's reports are dated the week before 2026-11-23,
+    // so pin Date there (the test went red once those dates were more than two weeks old).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-23T13:00:00Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await grantPlan(orgId);
     await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
@@ -710,31 +717,15 @@ describe("weekly digest", () => {
     });
 
     // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
-    // every weekday. The preview reads the real clock, so it is pinned to the cron's Monday (from
-    // 2026-12-04 the reports above were three weeks old and the job's log counted as stopped).
-    const onCronMonday = async <T>(f: () => Promise<T>) => {
-      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-23T13:00:00Z") });
-      try {
-        return await f();
-      } finally {
-        vi.useRealTimers();
-      }
-    };
-    const quiet = await onCronMonday(() =>
-      call<{ preview: unknown }>(`/api/orgs/${orgId}/digest`, { as }),
-    );
-    expect(quiet.preview).toBeNull();
+    // every weekday.
+    // The preview is pinned to the week the test's report dates sit in; through the route it
+    // would read the real clock, and "last week" stopped containing 2026-11-18 on 2026-11-30.
+    expect(await previewDigest(at("2026-11-23"), orgId)).toBeNull();
 
+    // With money to chase, the email goes out and lists the missing days.
     await lateJob(orgId, as, "Clinic TI");
-    {
-      // With money to chase, the email goes out and lists the missing days.
-      const preview = await onCronMonday(() =>
-        call<{
-          preview: { dailyGaps: { projectId: string; days: string[] }[] };
-        }>(`/api/orgs/${orgId}/digest`, { as }),
-      );
-      expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
-    }
+    const preview = await previewDigest(at("2026-11-23"), orgId);
+    expect(preview?.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
     let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);
