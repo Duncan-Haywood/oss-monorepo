@@ -1544,6 +1544,7 @@ Crew plan and up. See [pricing](https://marisstella.app/payapps/pricing); every 
 
 ## Free guides on this
 
+- [Free job cost report template (Excel)](https://marisstella.app/pay-app-guides/job-cost-report-template.html)
 - [Overbilling and underbilling](https://marisstella.app/pay-app-guides/overbilling-underbilling.html)
 - [Front-loading a schedule of values](https://marisstella.app/pay-app-guides/front-loading-schedule-of-values.html)
 
