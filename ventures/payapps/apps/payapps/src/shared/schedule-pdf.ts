@@ -78,11 +78,11 @@ const WEEKDAY = /^(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\.?,?$/i;
 
 function isoOf(y: number, m: number, d: number): string | null {
   const year = y < 100 ? 2000 + y : y;
-  if (year < 1990 || year > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
-  const iso = `${year}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  // Date.parse rolls 30 February over to 2 March, so round-trip it.
-  const t = Date.parse(`${iso}T00:00:00Z`);
-  return Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== iso ? null : iso;
+  if (year < 1990 || year > 2100 || m < 1 || m > 12) return null;
+  // 30 February is not a day: round-trip it through the calendar.
+  const t = new Date(Date.UTC(year, m - 1, d));
+  if (t.getUTCDate() !== d || t.getUTCMonth() !== m - 1) return null;
+  return `${year}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
 export interface PdfDay {
