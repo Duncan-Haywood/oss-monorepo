@@ -144,6 +144,38 @@ test("MA partial waiver fills the pay application's lines and the recital", () =
   assert.match(toPlainText(noLender.document), /LENDER\/MORTGAGEE: _+\n/);
 });
 
+test("MA partial waiver refuses figures that disagree with each other (signed under penalties of perjury)", () => {
+  const form = formById("MA", MA_PARTIAL_FORM_ID);
+  assert.ok(form);
+  const fail = (patch: Record<string, string | number>, field: string) => {
+    const r = render(form, { ...BASE, ...patch });
+    assert.equal(r.ok, false, JSON.stringify(patch));
+    assert.ok(!r.ok && r.errors.some((e) => e.field === field), JSON.stringify(!r.ok && r.errors));
+  };
+  // Words left over from an earlier amount: the recital would state two different payments.
+  fail({ paymentAmountWords: "Ten and 00/100 Dollars" }, "paymentAmountWords");
+  fail({ paymentAmountCents: 4_845_001 }, "paymentAmountWords");
+  // The header is the pay application's own arithmetic: 6 = 4 - 5, 8 = 6 - 7.
+  fail({ totalPayableCents: 19_095_001 }, "totalPayableCents");
+  fail({ currentAmountDueCents: 4_000_000 }, "currentAmountDueCents");
+  // Words the user wrote in their own style, case or spacing are theirs to write.
+  for (const words of [
+    "Forty-Eight Thousand Four Hundred Fifty Dollars",
+    "forty-eight thousand  four hundred fifty and 00/100 dollars",
+    "Forty Eight Thousand Four Hundred Fifty and 00/100 Dollars",
+  ]) {
+    const r = render(form, { ...BASE, paymentAmountWords: words });
+    assert.ok(r.ok, `${words}: ${JSON.stringify(!r.ok && r.errors)}`);
+  }
+  // A partial payment below the amount due is allowed; only the words must match it.
+  const partial = render(form, {
+    ...BASE,
+    paymentAmountCents: 2_000_000,
+    paymentAmountWords: amountInWords(2_000_000),
+  });
+  assert.ok(partial.ok, JSON.stringify(!partial.ok && partial.errors));
+});
+
 test("amountInWords writes dollars as cheques do", () => {
   assert.equal(amountInWords(0), "Zero and 00/100 Dollars");
   assert.equal(amountInWords(5), "Zero and 05/100 Dollars");

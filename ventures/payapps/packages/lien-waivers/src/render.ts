@@ -98,6 +98,8 @@ export function render(form: FormDefinition, data: WaiverData): RenderResult {
   }
   const v = validate(form, data);
   if (!v.ok) return v;
+  const cross = form.crossCheck?.(data) ?? [];
+  if (cross.length > 0) return { ok: false, errors: cross };
   const { values } = v;
 
   const blocks = fillBlocks(form.body, values);

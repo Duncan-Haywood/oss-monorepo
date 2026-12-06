@@ -100,6 +100,11 @@ export interface FormDefinition {
   minFontPt?: number;
   /** Notes shown to the integrator (and in the rendered disclaimer). */
   notes: readonly string[];
+  /**
+   * Checks across fields, run after each field is valid on its own (Massachusetts: the payment in
+   * words must match the figures, and the header lines must add up).
+   */
+  crossCheck?: (data: WaiverData) => ValidationError[];
 }
 
 /** Rendered, PDF-ready blocks. All text is final; no placeholders remain. */

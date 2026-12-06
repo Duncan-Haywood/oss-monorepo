@@ -139,4 +139,7 @@ test("bad input is refused", () => {
   assert.throws(() => msPeriodEnd("2026-02-30", 2), RangeError);
   assert.throws(() => msPeriodEnd("2026-02-01", 0), RangeError);
   assert.throws(() => msLegalHoliday("26-1-1"), RangeError);
+  // The refusal names the expected form, not a bare "Invalid time value" from Date.
+  assert.throws(() => msLegalHoliday("26-1-1"), /Not a date \(YYYY-MM-DD\): 26-1-1/);
+  assert.throws(() => msPeriodEnd("someday", 3), /Not a date \(YYYY-MM-DD\): someday/);
 });
