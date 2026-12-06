@@ -31,7 +31,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "main was red at 369ac0f: pay-app-guides bond-states and nav stale after #21739 (fireproofing page) and the Mississippi bond page merged concurrently; changed-ventures failed on this PR. Fixed here by re-running node bond-states.mjs and node nav.mjs (643/643 pass)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -55,6 +57,12 @@
       "why": "Audio cap exceeded (581 MB of 400 MB).",
       "did": "Text only, no MP3.",
       "result": "Story lands text only, as the guide says."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Fixing main's stale pay-app-guides pages belongs in its own PR, but this session may push only its own branch.",
+      "did": "Merged main and regenerated the two pages in this PR.",
+      "result": "pay-app-guides 643 pass, 0 fail locally."
     }
   ],
   "writeups": [
