@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d5fce5c9-f326-4c60-9134-a05d4f2eba4f",
+  "id": "11bcd2b5-a461-433c-8e12-3c7df646e5d1",
   "prevId": "1a21a2cf-f700-4b42-ac38-4b4ffd4216f1",
   "tables": {
     "account": {
@@ -1302,86 +1302,6 @@
             "customer_key"
           ],
           "name": "customer_addresses_org_id_customer_key_pk"
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "customer_merges": {
-      "name": "customer_merges",
-      "columns": {
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "from_key": {
-          "name": "from_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "into_key": {
-          "name": "into_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "merged_by": {
-          "name": "merged_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "merged_at": {
-          "name": "merged_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "customer_merges_org_id_organization_id_fk": {
-          "name": "customer_merges_org_id_organization_id_fk",
-          "tableFrom": "customer_merges",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "customer_merges_merged_by_user_id_fk": {
-          "name": "customer_merges_merged_by_user_id_fk",
-          "tableFrom": "customer_merges",
-          "tableTo": "user",
-          "columnsFrom": [
-            "merged_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "customer_merges_org_id_from_key_pk": {
-          "columns": [
-            "org_id",
-            "from_key"
-          ],
-          "name": "customer_merges_org_id_from_key_pk"
         }
       },
       "uniqueConstraints": {},
@@ -5477,6 +5397,13 @@
         },
         "follow_up_template": {
           "name": "follow_up_template",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "follow_up_later_template": {
+          "name": "follow_up_later_template",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

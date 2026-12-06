@@ -38,6 +38,30 @@ checks the pair. No customers yet.
   chain, reverse 409, undo, every refusal, roles, tenants). The site's win-rate module page and
   llms-full.txt say it. Not done: the QuickBooks names and the follow-up/win-loss reports still group
   by each quote's own spelling; renaming a customer to a spelling no quote uses; a browser test.
+- Clocked cycle times into the saved routing (2026-12-02, every plan, claim `clocked-to-routing`; the
+  clocked cycle times entry's "Not done: the clocked times do not yet update the shop's saved
+  routings"; bets.md wedge "learning each shop's rates"). Why: "Use clocked cycle times" corrected
+  the next quote of the *same* part, but a routing starts every other part of the family, so its
+  first guesses kept starting new quotes. A won job whose lines were built from saved routings now
+  shows an "Update the saved routings" card under "Time on the floor": per line and routing, each
+  routing operation with its cycle time today and the job's clocked one ("8 min → 7.8 min a part
+  (clocked as job Op 10)"), or why it keeps its own (not on this job, the clock gap's own words, or
+  already the same), and "Save N clocked cycle times to <routing>" (estimators). Matching survives an
+  edited line: each routing operation pairs, in order, with the next job operation on the same
+  machine with the same label (trimmed, case and spaces ignored), never one before the previous
+  match. Only cycle times change; setups, labels, machines and order stay. The save sends the
+  routing's `updatedAt` the card showed, so a routing edited since is refused (409), as the Routings
+  page's own editor does. `GET /quotes/:id/job/routing-clocked` (any member; empty unless won),
+  `POST` `{ lineId, routingId, ifUpdatedAt }` (estimators): 400 for a line not on the quote or not
+  recording that routing, or an extra field; 409 not won, nothing to change, or edited since; 403
+  viewers; 404 other shops. A routing deleted since is left out. No migration. Logic
+  `src/shared/routing-clocked.ts`; service `services/quotes/routing-clocked.ts`; card
+  `src/client/components/routing-clocked.tsx`. Tests: `src/shared/routing-clocked.test.ts` (in-order
+  matching around an added op, a dropped op and two ops on one machine, gaps, a blank routing cycle,
+  no mutation), `test/worker/routing-clocked.test.ts` (hand-worked 7.8 and 2.8 min, every refusal,
+  viewer, deleted routing, another shop). The site's repeat parts page says it. Not done: averaging
+  several won jobs before saving (PR #21204 averages them for the part history; this takes one job),
+  and no e2e spec for the card yet.
 - Clocked cycle times averaged over several won jobs (2026-12-01, every plan, claim
   `clocked-cycle-average`; the clocked cycle times entry's "Not done: ... several won jobs of the
   part are not averaged (the button takes one job)"). Why: one job's clock is one sample, and a
@@ -139,7 +163,7 @@ checks the pair. No customers yet.
   `test/worker/clocked-cycle-times.test.ts` (won and clocked, running, not done, both copies,
   viewer 403, unknown mode 400, another shop 404, an open quote carries none). The site's repeat
   parts and traveler module pages say it. Not done: the clocked times do not yet update the shop's
-  saved routings, and several won jobs of the part are not averaged (the button takes one job).
+  saved routings (done 2026-12-02, `clocked-to-routing`, above), and several won jobs of the part are not averaged (the button takes one job).
 - An operation in the machine now goes on it first (2026-12-01, every plan, claim
   `shop-load-running-clock-first`; the shop load entry's "Not done: ... a clock running now is not
   placed"). Why: the plan put jobs on each machine in due-date order from the start of today, so a
@@ -166,6 +190,27 @@ checks the pair. No customers yet.
   third-party listing and stays there). The page says when JobBOSS² is the better buy (an ERP, accounting
   in one system, an established vendor) and that there is no JobBOSS² connection. Tests:
   `jobshop-site/test/unit/site.test.ts` ("/jobboss-alternative"). Not done: ProShop and QuotedPart pages.
+- Bill-to address on the QuickBooks invoices (2026-12-01, every plan, claim `qbo-invoice-bill-to`;
+  the customer address entry's "Not done: the bill-to on the QuickBooks invoices"). Why: the saved
+  bill-to reached the quote PDF but not the bill, so the bookkeeper retyped it on every invoice (or a
+  Desktop import landed with an empty address box), the retyping customer addresses exist to stop.
+  The Online send now sets `BillAddr` (`Line1` to `Line5`; `billAddr` on `InvoiceInput` in
+  `packages/qbo-sync`, checked 1 to 5 non-blank lines of 500 characters, read back from QuickBooks),
+  and the single and batch Desktop IIF files write `ADDR1` to `ADDR5` on each `TRNS` row, each
+  invoice with its own customer's address (`billToByCustomer`, one chunked query). Both take the same
+  lines (`invoiceBillTo`, `src/shared/customer-address.ts`): the quote's company over the saved
+  bill-to, as the PDF prints it, or the five saved lines alone when the company would make a sixth,
+  never cut; nothing when none is saved, so QuickBooks Online keeps the customer's own billing
+  address. docs/QUICKBOOKS.md ("What the invoice says", the IIF "Bill to"); the site's QuickBooks
+  module page says it. Tests: `packages/qbo-sync/test/qbo.test.ts` (BillAddr sent, absent, refused),
+  `fake.test.ts`, `src/shared/customer-address.test.ts` (`invoiceBillTo`), `src/shared/qbd-iif.test.ts`
+  (columns, blanks, escaping, over 5), `test/worker/quickbooks.test.ts` (Online send with 4 and 5
+  lines, none saved; single IIF) and `test/worker/quickbooks-batch.test.ts` (one customer with an
+  address, one without). Not done: the Online import CSV (Intuit's invoice import column list could not
+  be read from this session, so no address column is guessed); the ship-to (`ShipAddr`, IIF
+  `SADDR`); a line on the QuickBooks card saying which address will be used; not imported into a
+  real Desktop file or sent to a sandbox company; Desktop's per-line length (thought to be 41) is
+  unchecked.
 - Customer addresses (2026-12-01, every plan, claim `customer-address`; the Desktop terms entry's
   "Not done: the bill-to address (quotes keep no customer address ...)"). Why: quotes kept only a
   company, contact and email, so the ship-to was retyped on every packing slip and the quote PDF had
@@ -184,7 +229,7 @@ checks the pair. No customers yet.
   module page says it. Tests: `src/shared/customer-address.test.ts`,
   `test/worker/customer-address.test.ts` (saved and read back across quotes, PDF and slip use, typed
   ship-to wins, sent PDF frozen, bad input, viewer, other shop). Not done: the bill-to on the
-  QuickBooks invoices (Online `BillAddr`, the CSV and the Desktop IIF `BADDR` columns); a customer
+  QuickBooks invoices (Online `BillAddr` and Desktop IIF `ADDR` done, `qbo-invoice-bill-to`, above; not the CSV); a customer
   list page to edit addresses without opening a quote; several ship-to addresses per customer.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
   `qbd-iif-terms-address`; the Desktop IIF entry's "Not done: terms ... are not written"). Why: an
@@ -200,6 +245,22 @@ checks the pair. No customers yet.
   file; what Desktop does with a terms name its list lacks is unchecked (the field says to use one
   the list has).
 
+- Books check on the batch card (2026-12-03, every plan, claim `batch-books-customer-check`; closes
+  the "Not done: the same suggestions on the quote log's batch card" of the picker entry). Why: a
+  shop that batches its won quotes into one Online import file still added "Alpha Fixtures" beside
+  the books' "Alpha Fixtures, LLC", because only the single-quote send card checked names against
+  the connected company. With QuickBooks Online connected, the batch card's **Customer names in
+  your QuickBooks** rows (estimators and up) now suggest the company's customers and say under each
+  row whether the name is in the books, close to one (one-click "Use"), a missing job, or new; the
+  heading counts them and opens itself when one needs a look, then stays open while names are fixed
+  (picking the last flagged name used to fold it shut, as fixing a long name did). Shared pieces:
+  `useBooksCustomers`, `BooksMatchNote` in `src/client/routes/quickbooks.tsx`; `countBooksMatches`
+  in `src/shared/qbo-customer.ts`. docs/QUICKBOOKS.md, "Customer names as your books spell them".
+  Tests: `src/shared/qbo-customer.test.ts`, `test/e2e/33-quickbooks-batch-books-check.spec.ts`
+  (passes locally, 3 s; 30 and 31 still pass). Not done: a Desktop company's names (no connection
+  to read them from); the hosted app's QuickBooks connection is still off until the owner sets the
+  Intuit keys.
+
 - Pick the customer from the connected QuickBooks (2026-12-01, every plan, claim
   `qbo-customer-picker`; closes the "Not done: picking from the connected company's customer list;
   a browser test" notes of the two entries below). Why: the remembered name only helps after
@@ -214,7 +275,21 @@ checks the pair. No customers yet.
   `fake.test.ts` (paging, jobs as Customer:Job, inactive left out), `src/shared/qbo-customer.test.ts`,
   `test/worker/quickbooks.test.ts` ("the company's customer list for the send card"),
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
-  suggestions on the quote log's batch card, which has no connection to read from today.
+  suggestions on the quote log's batch card (landed: `batch-books-customer-check`, below).
+
+- Later follow-up template (2026-12-06, every plan, claim `quote-follow-up-later-template`; closes
+  the "second template" gap the entry below left; bets.md growth path "quote follow-up"). Why: a
+  shop that chases a quote twice does not send the same words twice, and the saved template was used
+  for every follow-up, so the second chase repeated the first or was retyped. The rate card gains
+  **Later follow-up email template** (`shop_settings.follow_up_later_template`, migration 0064, same
+  placeholders, typo check and 2,000 characters). The follow-up form uses it once a follow-up email
+  went out for the quote, else falls back to the first template, then the built-in "checking in
+  again" draft; the form DTO says which slot applies (`templateSlot`) and which template was used
+  (`templateUsed`), and "Save as" writes that slot. `followUpTemplateSlot`, `pickFollowUpTemplate`
+  in `src/shared/follow-up-template.ts`; unit tests (slots, fallbacks) and a worker test (typo
+  refused, first then later after one email, fallback to first, then the draft). docs/EMAIL.md, "The
+  later template". Not done: both templates and the signature in the settings spreadsheet
+  import/export, and no e2e spec for the save buttons.
 
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
@@ -271,7 +346,7 @@ checks the pair. No customers yet.
   `fake.test.ts` (paging, jobs as Customer:Job, inactive left out), `src/shared/qbo-customer.test.ts`,
   `test/worker/quickbooks.test.ts` ("the company's customer list for the send card"),
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
-  suggestions on the quote log's batch card, which has no connection to read from today.
+  suggestions on the quote log's batch card (landed: `batch-books-customer-check`, below).
 
 - QuickBooks send by the books' customer name (2026-12-01, every plan, claim
   `qbo-send-saved-customer`; the "Customer names" entry's "Not done: the connection's one-click send

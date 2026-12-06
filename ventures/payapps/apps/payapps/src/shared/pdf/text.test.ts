@@ -1,7 +1,7 @@
 // Positioned text from hand-built PDFs: the text operators, fonts and encodings a printed schedule
 // of values uses, page rotation, form XObjects and inline images, and files built to cost too much.
 import { describe, expect, it } from "vitest";
-import { parseToUnicode } from "./fonts";
+import { parseToUnicode, UNREADABLE } from "./fonts";
 import { extractText } from "./text";
 
 function pdf(objects: Record<number, string>) {
@@ -107,6 +107,63 @@ describe("extractText", () => {
     expect(r[0]?.text).toBe("$1,000.00 – x");
     // "A" (65) has width 0 from the array; the space (32) 278; 150 (en dash) 556.
     expect((r[0]?.x1 ?? 0) - (r[0]?.x0 ?? 0)).toBeCloseTo((278 * 2 + 556) / 100, 1);
+  });
+
+  it("reads every WinAnsi and MacRoman code above 127 as the platform's own decoders do", async () => {
+    const hex = (lo: number, hi: number) =>
+      Array.from({ length: hi - lo + 1 }, (_, i) => (lo + i).toString(16)).join("");
+    // WinAnsi leaves 81, 8D, 8F, 90 and 9D undefined: those come back unreadable, not as controls.
+    const win = new TextDecoder("windows-1252")
+      .decode(Uint8Array.from({ length: 32 }, (_, i) => 0x80 + i))
+      .replace(/[\u0080-\u009f]/g, UNREADABLE);
+    const winRuns = await runs(page(`BT /F1 10 Tf 50 700 Td <${hex(0x80, 0x9f)}> Tj ET`));
+    expect(winRuns.map((x) => x.text).join("")).toBe(win);
+    const macFont =
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /MacRomanEncoding >>";
+    // MacRoman's no-break space (CA) reads as a plain space, like WinAnsi's A0.
+    const mac = new TextDecoder("macintosh")
+      .decode(Uint8Array.from({ length: 128 }, (_, i) => 0x80 + i))
+      .replace("\u00a0", " ");
+    const macRuns = await runs(
+      page(`BT /F1 10 Tf 50 700 Td <${hex(0x80, 0xff)}> Tj ET`, { font: macFont }),
+    );
+    expect(macRuns.map((x) => x.text).join("")).toBe(mac);
+  });
+
+  it("counts a glyph name outside Unicode as unreadable and keeps reading the page", async () => {
+    const font =
+      "<< /Type /Font /Subtype /Type1 /BaseFont /X /Encoding << /Differences [65 /u110000 /uniD800 /uD83D /u1F4B2] >> >>";
+    const res = await extractText(
+      page("BT /F1 10 Tf 50 700 Td (Total ABCD) Tj 0 -20 Td (4,500.00) Tj ET", { font }),
+    );
+    const r = res.pages[0]?.runs ?? [];
+    expect(r.map((x) => x.text)).toEqual([
+      `Total ${UNREADABLE}${UNREADABLE}${UNREADABLE}\u{1F4B2}`,
+      "4,500.00",
+    ]);
+    expect(res.unreadable).toBe(3);
+  });
+
+  it("reads a ToUnicode map that starts on its first byte", async () => {
+    const font = "<< /Type /Font /Subtype /Type1 /BaseFont /X /ToUnicode 6 0 R >>";
+    const cmap = "beginbfchar <41> <0024> endbfchar";
+    const r = await runs(
+      page("BT /F1 10 Tf 50 700 Td (A1) Tj ET", { font, extra: { 6: stream(cmap) } }),
+    );
+    expect(r[0]?.text).toBe("$1");
+  });
+
+  it("splits a composite font's codes by mixed one- and two-byte codespaces, and spaces words on one-byte 32", async () => {
+    const cmap =
+      "begincmap 2 begincodespacerange <00> <7F> <8000> <FFFF> endcodespacerange 3 beginbfchar <20> <0020> <41> <0041> <8140> <0042> endbfchar endcmap";
+    const font =
+      "<< /Type /Font /Subtype /Type0 /BaseFont /X /Encoding /Identity-H /ToUnicode 6 0 R /DescendantFonts [<< /Type /Font /Subtype /CIDFontType0 /BaseFont /X /DW 1000 >>] >>";
+    const r = await runs(
+      page("BT /F1 10 Tf 5 Tw 50 700 Td <41208140> Tj ET", { font, extra: { 6: stream(cmap) } }),
+    );
+    expect(r[0]?.text).toBe("A B");
+    // Three glyphs of 1000 at size 10, plus 5 of word spacing on the one-byte space.
+    expect((r[0]?.x1 ?? 0) - (r[0]?.x0 ?? 0)).toBeCloseTo(35, 1);
   });
 
   it("decodes two-byte codes through a ToUnicode map", async () => {

@@ -4379,7 +4379,58 @@ nothing to copy. No customers yet. Paid plans are dark
   insurance check matters at the moment of paying the sub (an uninsured sub's payroll lands on the
   contractor's premium audit), and the job-cost page is where that sub's invoice is entered; COI
   tools small GCs pay for flag the sub at payment time for the same reason. Not done, if people ask:
-  the same note on a QuickBooks bill import line for that sub, subs' W-9s and licenses.
+  the same note on a QuickBooks bill import line for that sub (subs' W-9s and licenses done 2026-12-04, next entry).
+- Subcontractors' W-9s and licenses (2026-12-04, every plan, sub-w9-licenses): the subs' insurance
+  page gains a "W-9s and licenses" section (`#sub-documents`) where the contractor records each
+  lower-tier sub's W-9 (that it has one and the date signed; the TIN is never stored and the schema
+  refuses a number on a W-9, including by editing a numbered license into one) and its contractor's
+  licenses, business licenses or other dated papers (class, state, number, issue and expiry dates).
+  Every vendor of a subcontract on an open job without an active W-9 is listed under "W-9s and
+  licenses to chase" (names matched as `vendorKey` matches them); a license is never reported
+  missing (which trades and states need one varies too much), only one typed that is expired or
+  expires within 30 days, per kind, class and state, with a renewal on file in force (or starting by
+  the expiry day) quieting it. "Email a request" drafts the ask (the W-9 line asks for a secure
+  upload or mail, since a signed W-9 shows the TIN). The job-cost page's subcontract and "Add cost"
+  warnings say it again for that sub ("no W-9 on file; CA contractor's license expired ...") once the
+  company keeps any sub document, the certificates' rule. Endpoints `GET/POST
+  /api/orgs/:orgId/sub-documents`, `PATCH/DELETE .../:id` (editors); pure rules
+  `src/shared/sub-documents.ts`, service `services/sub-documents.ts`, table `sub_documents`
+  (migration 0128; in the company export by its `org_id`); component
+  `components/sub-documents.tsx`. Privacy policy version 2026-12-04.1 names the new data. Marketing
+  site's licenses module and llms.txt updated (catalogue re-exported). Tests:
+  `src/shared/sub-documents.test.ts`, `test/worker/sub-documents.test.ts`. Why: a contractor that
+  pays a sub needs its TIN for the 1099-NEC and can owe backup withholding without one, and GCs and
+  owners ask that lower tiers be licensed; COI-tracking tools small GCs pay for collect the W-9 and
+  license next to the certificate. Not done, if people ask: files kept with each sub document (a
+  signed W-9 needs the same consent tick as the company's own), the subs' W-9 and license gaps in
+  the weekly email, (the 1099-NEC list from the job costs is done, year-end 1099 list below), and a sourced guide section (irs.gov
+  was unreachable from the session).
+- Year-end 1099 list (2026-12-03, every member reads; the costs come from job costing, Crew and up,
+  year-end-1099-subs): "Year-end 1099 list" on `/orgs/:orgId/vendors` (Subs and suppliers) sums
+  each sub's Subcontract costs for a calendar year across every job, grouped by company on
+  `vendorKey` ("Ace Drywall, Inc." and "ace drywall llc" are one row, the other spellings shown),
+  credits netted, and marks the subs at or over that year's 1099-NEC threshold: $600 for payments
+  through 2025, $2,000 for payments after 2025 (One Big Beautiful Bill Act § 70433, amending IRC
+  6041(a)), with a note from 2027 that the IRS indexes it. It names the due date (January 31, or
+  the Monday after a weekend: 2027-02-01 for 2026), shows other categories (material, equipment)
+  beside it without counting them, says how much subcontract cost has no sub named, and downloads
+  a CSV (formula-safe) with empty TIN, address and corporation columns to fill from the W-9s, since
+  PayApps never stores a tax ID. It opens on last year in January and February (filing season),
+  this year otherwise; years from the first cost to now. The page says what it does not know: costs
+  carry the date incurred, not paid; payments to a corporation usually need no 1099-NEC; card and
+  payment-app payments go on a 1099-K. Why: every contractor with subs files 1099-NECs by
+  January 31 and builds this list by hand from its books; the subs and their invoices were
+  already typed or imported for job costing, and the 2026 threshold change means last year's
+  list is the wrong one to copy. No new data and no migration, so no privacy policy change.
+  Endpoint `GET /api/orgs/:orgId/vendors/1099?year=YYYY` (a year outside the offered range is
+  400); rules `src/shared/form-1099.ts`, service `services/payapps/form-1099.ts`, component
+  `src/client/components/form-1099.tsx`. Marketing site job-cost bullet and llms.txt updated
+  (catalogue re-exported). Tests: `src/shared/form-1099.test.ts` (threshold by year, due date on
+  a weekend, years offered, grouping, credits, CSV), `test/worker/form-1099.test.ts` (two jobs and
+  two spellings, the year boundary, unnamed costs, bad years, a viewer, two companies). Not done,
+  if people ask: a paid date on costs (QuickBooks bills carry one), the corporation box from the
+  sub's W-9 once PR #21194's sub W-9s land, the IRS's indexed figure for 2027, 1099-MISC rents for
+  equipment.
 
 ## Must do before a public launch
 
