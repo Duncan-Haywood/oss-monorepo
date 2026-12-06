@@ -45,15 +45,37 @@ class DeployHealthTest(unittest.TestCase):
         (wf / "priv-einvoice-deploy.yml").write_text(DISPATCH)
         (wf / "priv-edge-deploy.yml").write_text(PLATFORM)
         (wf / "deploy-iac-check.yml").write_text(PUSH)  # a check, not a deploy
-        (wf / "priv-portfolio-pages.yml").write_text(PLATFORM)  # the site: no "deploy" in its name
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def test_only_push_to_main_deploys_count_with_their_venture(self):
         self.assertEqual(dh.deploy_workflows(self.root),
+                         {"priv-edge-deploy.yml": None, "priv-payapps-deploy.yml": "payapps"})
+
+    def test_the_catalogue_deploy_counts_as_a_platform_deploy(self):
+        # Its file name lacks "deploy"; it failed 25 runs in a row from 2026-12-02 unlisted.
+        (self.root / ".github" / "workflows" / "priv-portfolio-pages.yml").write_text(PUSH)
+        self.assertEqual(dh.deploy_workflows(self.root),
                          {"priv-edge-deploy.yml": None, "priv-payapps-deploy.yml": "payapps",
                           "priv-portfolio-pages.yml": None})
+        self.assertIn("priv-portfolio-pages.yml", dh.deploy_workflows())
+
+    def test_reds_close_together_are_flagged_as_one_cause(self):
+        rows = [("priv-portfolio-pages.yml", None, "failure", 22, "2026-12-02T02:48:10Z"),
+                ("priv-cmmc-deploy.yml", "cmmc", "failure", 3, "2026-12-02T03:25:15Z"),
+                ("priv-payapps-deploy.yml", "payapps", "success", 0, "")]
+        note = dh.shared_cause(rows)
+        self.assertIn("SHARED CAUSE LIKELY: 2 deploys", note)
+        self.assertIn("priv-portfolio-pages.yml, priv-cmmc-deploy.yml", note)
+
+    def test_one_red_or_reds_far_apart_are_not_flagged(self):
+        one = [("priv-cmmc-deploy.yml", "cmmc", "failure", 3, "2026-12-02T03:25:15Z")]
+        apart = one + [("priv-payapps-deploy.yml", "payapps", "failure", 1, "2026-12-01T03:25:15Z")]
+        bad = one + [("priv-payapps-deploy.yml", "payapps", "failure", 1, "t1")]
+        self.assertEqual(dh.shared_cause(one), "")
+        self.assertEqual(dh.shared_cause(apart), "")
+        self.assertEqual(dh.shared_cause(bad), "")
 
     def test_streak_counts_reds_from_the_newest_and_skips_cancelled(self):
         runs = [run("failure", "t3"), run("cancelled", "t2"), run("failure", "t1"), run("success", "t0")]
@@ -72,24 +94,38 @@ class DeployHealthTest(unittest.TestCase):
             raise OSError("403 from proxy")
         rows, errors = dh.health(self.root, fetch)
         self.assertEqual(rows, [])
-        self.assertEqual(len(errors), 3)
+        self.assertEqual(len(errors), 2)
         self.assertEqual(dh.red_ventures(self.root, fetch), {})
 
-    def test_reds_close_together_are_flagged_as_one_cause(self):
-        rows = [("priv-portfolio-pages.yml", None, "failure", 22, "2026-12-02T02:48:10Z"),
-                ("priv-cmmc-deploy.yml", "cmmc", "failure", 3, "2026-12-02T03:25:15Z"),
-                ("priv-payapps-deploy.yml", "payapps", "success", 0, "")]
-        note = dh.shared_cause(rows)
-        self.assertIn("SHARED CAUSE LIKELY: 2 deploys", note)
-        self.assertIn("priv-portfolio-pages.yml, priv-cmmc-deploy.yml", note)
 
-    def test_one_red_or_reds_far_apart_are_not_flagged(self):
-        one = [("priv-cmmc-deploy.yml", "cmmc", "failure", 3, "2026-12-02T03:25:15Z")]
-        apart = one + [("priv-payapps-deploy.yml", "payapps", "failure", 1, "2026-12-01T03:25:15Z")]
-        bad = one + [("priv-payapps-deploy.yml", "payapps", "failure", 1, "t1")]
-        self.assertEqual(dh.shared_cause(one), "")
-        self.assertEqual(dh.shared_cause(apart), "")
-        self.assertEqual(dh.shared_cause(bad), "")
+class OwnerCauseTest(unittest.TestCase):
+    def runs(self, wf):
+        return [{"id": 7, "conclusion": "failure"}, {"id": 6, "conclusion": "success"}]
+
+    def api(self, annotations):
+        def get(url):
+            if url.endswith("/actions/runs/7/jobs"):
+                return {"jobs": [{"id": 1, "conclusion": "success"}, {"id": 2, "conclusion": "failure"}]}
+            if url.endswith("/check-runs/2/annotations"):
+                return annotations
+            raise AssertionError(url)
+        return get
+
+    def test_a_rejected_token_annotation_is_the_cause(self):
+        ann = [{"annotation_level": "warning", "title": "Cloudflare token check"},
+               {"annotation_level": "failure", "title": "Cloudflare token rejected"}]
+        self.assertEqual(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)),
+                         "Cloudflare token rejected")
+
+    def test_an_ordinary_failure_or_unreadable_api_has_no_owner_cause(self):
+        ann = [{"annotation_level": "failure", "title": None, "message": "exit code 1"}]
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)))
+
+        def boom(url):
+            raise OSError("proxy")
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=boom))
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=lambda wf: [{"id": 1, "conclusion": "success"}],
+                                         get=boom))
 
 
 if __name__ == "__main__":

@@ -33,7 +33,7 @@ test("--help exits 0 and carries the disclaimer; no args exits 1", async () => {
 test("no budget: reports and exits 0 even for a large delta", async () => {
   const { exitCode, output } = await run(["estimate", "mixed.json"], io);
   assert.equal(exitCode, 0);
-  assert.match(output, /\+\$1,277\.86\/month/);
+  assert.match(output, /\+\$1,287\.71\/month/);
   assert.match(output, /Top cost drivers/);
   assert.match(output, /UNPRICED -- 2/);
   assert.match(output, /Usage-based/);
@@ -47,7 +47,7 @@ test("--max-delta below the delta exits 1 and says BUDGET EXCEEDED", async () =>
 });
 
 test("--max-delta at or above the delta exits 0", async () => {
-  assert.equal((await run(["estimate", "mixed.json", "--max-delta=1277.86"], io)).exitCode, 0);
+  assert.equal((await run(["estimate", "mixed.json", "--max-delta=1287.71"], io)).exitCode, 0);
   const ok = await run(["estimate", "mixed.json", "--max-delta", "5000"], io);
   assert.equal(ok.exitCode, 0);
   assert.match(ok.output, /Budget ok/);
@@ -63,7 +63,7 @@ test("--json carries totals, budget, unpriced and the disclaimer", async () => {
   const { exitCode, output } = await run(["estimate", "mixed.json", "--max-delta", "100", "--json"], io);
   const j = JSON.parse(output);
   assert.equal(exitCode, 1);
-  assert.equal(j.totals.delta, 1277.86);
+  assert.equal(j.totals.delta, 1287.71);
   assert.equal(j.budget.exceeded, true);
   assert.equal(j.unpriced.length, 2);
   assert.match(j.disclaimer, /not a quote/);

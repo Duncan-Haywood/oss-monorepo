@@ -12,12 +12,8 @@ runs the production checkout, so its failures show up nowhere else. `roadmap_cla
 calls `red_ventures()` and leads with any red deploy of a bet, since a fix there ships every
 feature already merged behind it.
 
-A deploy workflow here is `.github/workflows/priv-*deploy*.yml` triggered by `push` to main, plus
-the site deploy `priv-portfolio-pages.yml` (its name has no "deploy": from 2026-12-02 02:13 UTC it
-failed 22 runs in a row on a Cloudflare authentication error while this script, and so every
-run's `--bets` listing, never named it). Its venture is the `ventures/<name>/**` its push paths
-name (None for platform deploys).
-
+A deploy workflow here is `.github/workflows/priv-*deploy*.yml` triggered by `push` to main; its
+venture is the `ventures/<name>/**` its push paths name (None for platform deploys).
 Several deploys that went red within a few hours of each other most likely share one cause
 (on 2026-12-02 the site, cmmc and seller-books deploys all lost Cloudflare access within about
 70 minutes, and runs opened per-app retry PRs, #21397 and #21447, that could not fix it):
@@ -25,6 +21,16 @@ Several deploys that went red within a few hours of each other most likely share
 come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else anonymous,
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
 Exit codes: 0 all green, 1 at least one red, 3 unreadable.
+
+A red deploy whose newest failure carries an owner-only annotation (`OWNER_CAUSES`: the
+Cloudflare token rejected or missing, or no workers.dev subdomain readable) is printed as an owner step, not a fix to claim: on
+2026-12-05 three runs in 25 minutes claimed jobshop-quote's red deploy, read the log, found
+the repository's Cloudflare token rejected and released the claim, while the site had not
+deployed since 2026-12-02 (`portfolio/ledger/asks.yaml`, paid-app-deploy-settings (0)).
+
+The catalogue deploy (`priv-portfolio-pages.yml`, marisstella.app) counts too, as a platform
+deploy (`EXTRA_DEPLOYS`): its file name lacks "deploy", so it failed 25 runs in a row from
+2026-12-02 03:20 UTC while nothing listed it (docs/reports/2026-12-04-cloudflare-token-invalid.md).
 """
 from __future__ import annotations
 
@@ -42,15 +48,19 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
-SITE_DEPLOYS = ("priv-portfolio-pages.yml",)  # deploys whose file name lacks "deploy"
 SHARED_WINDOW_H = 3.0
+# Error annotation titles the deploy workflows emit for a cause only the owner can fix.
+OWNER_CAUSES = ("Cloudflare token rejected", "Missing Cloudflare secrets", "No workers.dev subdomain")
+# Push-to-main workflows that publish production but whose file name lacks "deploy":
+# {file: venture or None}.
+EXTRA_DEPLOYS = {"priv-portfolio-pages.yml": None}
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
     """{workflow file name: venture or None} for push-to-main deploy workflows."""
     out: dict[str, str | None] = {}
     wfdir = root / ".github" / "workflows"
-    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / n for n in SITE_DEPLOYS if (wfdir / n).is_file()}
+    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / f for f in EXTRA_DEPLOYS if (wfdir / f).exists()}
     for wf in sorted(files):
         text = wf.read_text(encoding="utf-8")
         on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)", text, re.M)
@@ -58,7 +68,7 @@ def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
         if not re.search(r"^\s+push:", block, re.M) or not re.search(r"branches:.*\bmain\b", block):
             continue
         m = re.search(r"['\"]?ventures/([a-z0-9][a-z0-9-]*)/", block)
-        out[wf.name] = m.group(1) if m else None
+        out[wf.name] = EXTRA_DEPLOYS[wf.name] if wf.name in EXTRA_DEPLOYS else (m.group(1) if m else None)
     return out
 
 
@@ -78,15 +88,40 @@ def streak(runs: list[dict]) -> tuple[str, int, str]:
     return runs[0]["conclusion"], reds, since
 
 
-def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
-               opener=urllib.request.urlopen) -> list[dict]:
-    req = urllib.request.Request(API.format(repo=repo, wf=wf, n=n),
-                                 headers={"Accept": "application/vnd.github+json"})
+def get_json(url: str, timeout: float = 8, opener=urllib.request.urlopen):
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     with opener(req, timeout=timeout) as resp:
-        return json.load(resp).get("workflow_runs", [])
+        return json.load(resp)
+
+
+def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
+               opener=urllib.request.urlopen) -> list[dict]:
+    return get_json(API.format(repo=repo, wf=wf, n=n), timeout, opener).get("workflow_runs", [])
+
+
+def owner_cause(wf: str, repo: str = REPO, fetch=fetch_runs, get=get_json) -> str | None:
+    """The owner-only cause (an `OWNER_CAUSES` annotation title) of wf's newest red run, or None.
+
+    Best effort: three Actions API reads (runs, the run's jobs, a failed job's annotations);
+    any error returns None, so the red deploy is printed as a fix to claim, as before."""
+    try:
+        reds = [r for r in fetch(wf) if r.get("conclusion") in RED]
+        if not reds or not reds[0].get("id"):
+            return None
+        base = f"https://api.github.com/repos/{repo}"
+        jobs = get(f"{base}/actions/runs/{reds[0]['id']}/jobs").get("jobs", [])
+        for job in jobs:
+            if job.get("conclusion") not in RED:
+                continue
+            for a in get(f"{base}/check-runs/{job['id']}/annotations"):
+                if a.get("annotation_level") == "failure" and a.get("title") in OWNER_CAUSES:
+                    return a["title"]
+    except Exception:
+        return None
+    return None
 
 
 def health(root: Path = ROOT, fetch=fetch_runs) -> tuple[list[tuple[str, str | None, str, int, str]], list[str]]:
@@ -146,6 +181,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.red and not n:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
+        cause = owner_cause(wf) if n else None
+        if cause:
+            state += f" (owner step: {cause}; asks.yaml paid-app-deploy-settings)"
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
     note = shared_cause(rows)
     if note:
