@@ -857,7 +857,7 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
   `gable-overhang-framing.html` (both editions) re-run and re-pinned. Both editions' `roof.mjs` changed (the
   bench test holds them equal). Tests: `rake-framing.test.mjs` (both editions; the seeded sweep over 400+
   roofs now also asserts back span >= 2 x cantilever), `gable-overhang-bench.test.mjs`. Not done: no
-  real roof's lookout detail compared, and the page has no field for `backSpan` (plan key and CLI only).
+  real roof's lookout detail compared~~, and the page has no field for `backSpan` (plan key and CLI only)~~ (page select "Rake lookouts reach back", 1, 1.5, 2, 3 or 4 x, since 2026-12-03, rake-backspan-page-field; the same change keeps a loaded plan's `rakeFraming.spacing` and `size`, which the page used to drop on every run because it wrote back only `{method}`, and a typed back span that is not one of the five is added to the select as "from the plan"; `eval-rake-backspan-click.mjs` in Chromium: 24 in rake on the example house, 69-3/4" lookouts at 2 x, 101-3/4" at 3 x, a 2.5 x / 16 in / 2x6 plan file run and re-saved unchanged). Still not done: an outline roof (shape "outline") writes no `rakeFraming` from the page at all.
 - A floor opening typed with both edges exactly on layout marks keeps those two layout joists as its trimmers, so
   the clear opening between their faces is 1-1/2 in under the typed width (48 in at x = 96 on 16 in centres frames
   46-1/2 in clear); one inch off the marks it frames at 62-1/2 in. Found 2026-12-02 (how-many-joist-hangers);
