@@ -72,9 +72,14 @@ describe("state bond claims", () => {
     for (const s of STATE_BOND_STATES) {
       const rule = STATE_BOND_RULES[s];
       expect(rule?.url).toMatch(/^https:\/\//);
-      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01", "2026-12-03", "2026-12-05"]).toContain(
-        rule?.checkedOn,
-      );
+      expect([
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-12-01",
+        "2026-12-03",
+        "2026-12-05",
+      ]).toContain(rule?.checkedOn);
     }
   });
 
