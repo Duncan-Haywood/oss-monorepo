@@ -109,3 +109,36 @@ What a senior estimator would still catch:
 - **One seeded bug got through.** Changing the cylinder's volume formula
   from r²h to r³ left all 299 tests passing. A new test built on the
   hand-written model now catches it.
+
+## 2026-12-02: the raking column is fixed
+
+The first gap above is closed
+([PR #21334](https://github.com/Duncan-Haywood/oss-monorepo/pull/21334)).
+A member drawn as a flat profile with a leaning extrusion is now measured
+along the lean. IFC4 defines an extrusion's Depth as the distance swept
+along its direction, so the length is that depth. The cross-section is the
+cut square to the member: the flat profile's area times the cosine of the
+lean.
+
+| the auditor's raking column (1 x 1 ft, 10 ft along (0, 0.6, 0.8)) | by hand | before | now |
+|---|---|---|---|
+| length | 10 ft (3.048 m) | 2.4384 m | 3.048 m |
+| cross-section | 0.8 ft² (0.074322 m²) | 0.092903 m² | 0.074322 m² |
+| volume | 8 ft³ (0.226535 m³) | 0.226535 m³ | 0.226535 m³ |
+
+The same figures come out when the column's placement is rotated, and
+when a half-space clips its top off. A clipped top is a processing feature,
+so the nominal length stays the depth. A slab extruded the same way keeps
+its plan area: the plan cut still runs normal to the profile, not to the
+lean. A new test covers each case. Three seeded bugs were tried, and the
+test caught all three: the axis turned back to the profile normal, the
+depth dropped from the length, and the depth lost through a boolean
+difference.
+
+On real files the change moves nothing. There are 26 public models in
+web-ifc's test set. They hold 465 oblique extrusions, but none is a
+single-item member body. Before and after, 0 of 40,983 rows changed
+length, cross-section, volume or plan area. So the fix matters for a
+model that really has raking braces or columns. No public file yet has one
+with a stored Length to check against. A member built from several leaning
+items is still measured by its overall extent.

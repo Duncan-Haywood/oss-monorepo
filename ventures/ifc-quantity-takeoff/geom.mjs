@@ -372,7 +372,11 @@ function transformSolid(s, m) {
   const out = solid(s.terms.map((t) => ({ s: t.s, faces: transformPoly(t.faces, m) })), s.mesh * Math.abs(det(m)), s.notes, shells);
   if (s.loose) out.loose = transformPoly(s.loose, m);
   if (s.lofted) out.lofted = true;
-  if (s.axis) { out.axis = unit(applyDir(m, s.axis)); out.axisWeight = (s.axisWeight ?? 0) * Math.abs(det(m)); }
+  if (s.axis) {
+    const ax = applyDir(m, s.axis);
+    out.axis = unit(ax); out.axisWeight = (s.axisWeight ?? 0) * Math.abs(det(m));
+    if (s.lean) { const w = applyDir(m, s.lean.dir); out.lean = { dir: unit(w), length: s.lean.length * norm(w) }; }
+  }
   if (s.sweepLength != null) out.sweepLength = s.sweepLength * Math.cbrt(Math.abs(det(m)));
   if (s.bars) {
     const k = Math.cbrt(Math.abs(det(m)));
@@ -1166,7 +1170,7 @@ function subtractCutters(a, cutters, what) {
   const notes = a.notes.slice();
   if (a.mesh) notes.push(`${what} not taken from a faceted part`);
   const out = solid(guard(terms), a.mesh, notes, a.mesh ? null : []);
-  if (a.axis) { out.axis = a.axis; out.axisWeight = a.axisWeight; }
+  if (a.axis) { out.axis = a.axis; out.axisWeight = a.axisWeight; if (a.lean) out.lean = a.lean; }
   if (a.lofted) out.lofted = true;
   return out;
 }
@@ -1681,9 +1685,19 @@ export class Geometry {
           }
         }
         const out = solid(guard(terms));
-        // the profile plane's normal: a member's cross-section is cut normal to it
+        // the profile plane's normal: a slab's plan area is cut normal to it
         out.axis = unit([m[2], m[6], m[10]]);
         out.axisWeight = Math.abs(solidVolume(out));
+        // an oblique extrusion (a raking column drawn as a flat profile with
+        // a leaning extrusion): a member's length is the depth along the lean,
+        // not the vertical rise, and its cross-section the cut square to the
+        // lean, A x cos(lean) (quality re-audit 2026-12-01: 2.4384 m for a
+        // 3.048 m raking column). The ends stay cut level, so the extent along
+        // the lean would overrun by the profile's width: the depth is carried.
+        if (Math.hypot(d[0], d[1]) > 1e-9 * Math.abs(d[2])) {
+          const w = applyDir(m, d);
+          out.lean = { dir: unit(w), length: depthV * norm(w) };
+        }
         // a round bar drawn as an extruded circle (Allplan's straight bars in
         // pragmaticBIM's sample): a straight path for the bar schedule
         const prof = this.get(a[0]);
@@ -1700,7 +1714,7 @@ export class Geometry {
         const op = a[0] && a[0].enum;
         const first = this.item(a[1], depth + 1);
         const second = this.get(a[2]);
-        if (op === "DIFFERENCE") { const r = this.difference(first, second, depth); if (first.axis) { r.axis = first.axis; r.axisWeight = first.axisWeight; } return r; }
+        if (op === "DIFFERENCE") { const r = this.difference(first, second, depth); if (first.axis) { r.axis = first.axis; r.axisWeight = first.axisWeight; if (first.lean) r.lean = first.lean; } return r; }
         const b = this.item(a[2], depth + 1);
         if (first.mesh || b.mesh) throw new Unresolved(`${op} with a faceted operand`);
         const both = [];
@@ -2474,7 +2488,7 @@ export class Geometry {
     let mesh = 0;
     let shells = [];
     const notes = [];
-    let axis = null, axisWeight = -1;
+    let axis = null, axisWeight = -1, lean = null, axisItems = 0;
     let joined = 0, unjoined = 0;
     let sweepLength = 0;
     let bars = [];
@@ -2497,7 +2511,8 @@ export class Geometry {
       if (s.shells) known.push(...s.shells);
       if (s.loose) loose.push(...s.loose);
       notes.push(...s.notes);
-      if (s.axis && (s.axisWeight ?? 0) > axisWeight) { axis = s.axis; axisWeight = s.axisWeight ?? 0; }
+      if (s.axis) axisItems++;
+      if (s.axis && (s.axisWeight ?? 0) > axisWeight) { axis = s.axis; axisWeight = s.axisWeight ?? 0; lean = s.lean ?? null; }
     }
     if (joined) notes.push(`${joined} overlapping body item${joined > 1 ? "s" : ""} joined: the shared part counted once`);
     if (unjoined) notes.push(`${unjoined} body item${unjoined > 1 ? "s" : ""} too detailed to join: any overlap with the others is counted twice`);
@@ -2507,6 +2522,8 @@ export class Geometry {
     if (!shells) for (const sh of known) loose.push(...sh.loops);
     if (loose.length) out.loose = loose;
     if (axis) { out.axis = axis; out.axisWeight = axisWeight; }
+    // one item's depth is the member's length; several items are measured by extent
+    if (axis && lean && axisItems === 1) out.lean = lean;
     if (sweepLength) out.sweepLength = sweepLength;
     if (bars.length) out.bars = bars;
     if (lofted && r.args[3].length) out.lofted = true;
@@ -2982,7 +2999,7 @@ export function asTerms(s, limit = 4000) {
     }
   }
   const out = solid(terms, 0, s.notes);
-  if (s.axis) { out.axis = s.axis; out.axisWeight = s.axisWeight; }
+  if (s.axis) { out.axis = s.axis; out.axisWeight = s.axisWeight; if (s.lean) out.lean = s.lean; }
   return out;
 }
 

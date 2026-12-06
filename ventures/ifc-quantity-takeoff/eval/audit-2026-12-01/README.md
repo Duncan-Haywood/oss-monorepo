@@ -14,7 +14,9 @@ conversion-based units. Expected by hand (1 ft3 = 0.028316846592 m3):
 | CSG cylinder r 1 ft, h 4 ft | 4 pi = 12.566 ft3 | 0.355839 |
 | angle 0.5 x 0.5 x 0.05 ft, 20 ft, steel | 0.0475 x 20 = 0.95 ft3; 211.17 kg | 0.026901 |
 
-The raking column's length along the member is 10 ft (3.048 m); the tool
-reads 8 ft (2.4384 m), its rise (a known gap in the README).
+The raking column's length along the member is 10 ft (3.048 m), and its
+cross-section square to the member 1 x 0.8 = 0.8 ft2 (0.074322 m2). The
+tool read 8 ft (2.4384 m), its rise, and 1 ft2 until the 2026-12-02 quality
+fix; it now reads 3.048 m and 0.074322 m2.
 
     node ventures/ifc-quantity-takeoff/cli.mjs ventures/ifc-quantity-takeoff/eval/audit-2026-12-01/audit-ft.ifc --rows /dev/stdout
