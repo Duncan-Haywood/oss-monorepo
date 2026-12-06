@@ -1,11 +1,14 @@
 // The price list's matching and merging, worked by hand: which lines and items are the same price,
 // what a batch adds or updates, which older estimate lines would change, and the picker's search.
 import { describe, expect, it } from "vitest";
-import type { EstimateLineInput } from "./estimate";
+import { priceItemSchema } from "./api/schemas";
+import { type EstimateLineInput, MAX_ESTIMATE_LINES } from "./estimate";
 import {
   itemProblems,
   itemsFromLines,
   linesOnList,
+  MAX_PRICE_LIST_BATCH,
+  MAX_PRICE_NOTE_LENGTH,
   type PriceItem,
   type PriceItemInput,
   planMerge,
@@ -48,6 +51,29 @@ describe("priceKey", () => {
     expect(priceKey(item({}))).not.toBe(priceKey(item({ category: "labor" })));
     expect(priceKey(item({}))).not.toBe(priceKey(item({ unit: "FT" })));
     expect(priceKey(item({ unit: null }))).toBe(priceKey(item({ unit: "  " })));
+  });
+});
+
+describe("the API's limits on an item", () => {
+  const item = (note: string) => ({
+    category: "material",
+    code: null,
+    description: "2x4 stud, 8 ft",
+    unit: "EA",
+    unitCostMicros: 3_480_000,
+    note,
+  });
+
+  it("takes a 300-character note and refuses a longer one", () => {
+    expect(MAX_PRICE_NOTE_LENGTH).toBe(300);
+    expect(priceItemSchema.safeParse(item("n".repeat(300))).success).toBe(true);
+    expect(priceItemSchema.safeParse(item("n".repeat(301))).success).toBe(false);
+  });
+
+  it("merges every row a price-sheet import can give it in one request", () => {
+    // The import stops at MAX_ESTIMATE_LINES rows and sends them as one merge: a smaller batch
+    // limit would refuse a full sheet outright.
+    expect(MAX_ESTIMATE_LINES).toBeLessThanOrEqual(MAX_PRICE_LIST_BATCH);
   });
 });
 
