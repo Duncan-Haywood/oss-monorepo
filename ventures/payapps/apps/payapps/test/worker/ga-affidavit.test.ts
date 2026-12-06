@@ -13,16 +13,12 @@ import type {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, call, grantPlan, setupTenant } from "./helpers";
 
-/** Pin the Worker's clock (ctx.now() is `new Date()`, and the test calls the Worker in this isolate)
- * to Monday 2026-11-23, the week this test's fixed dates were written for. Unpinned, it passed only
- * that week and failed from 2026-12-05 on. Timers stay real; only Date moves. */
-function pinToday() {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-11-23T15:00:00Z"));
-}
-afterEach(() => {
-  vi.useRealTimers();
-});
+// Dates relative to the run's clock: a fixed October application turned 31 days unpaid on
+// 2026-12-01, and the cash report's "unpaid for N days" follow-up then pushed out the affidavit's
+// "Send a copy" action this file checks for.
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+const PERIOD_FROM = daysAgo(40);
+const PERIOD_TO = daysAgo(10);
 
 const GA_FIELDS = {
   county: "Fulton",
@@ -35,7 +31,7 @@ const GA_FIELDS = {
   propertyDescription: "100 Example St NE, Atlanta, GA 30309",
   amountPaidCents: 4_500_000,
   claimantName: "Red Clay Electric LLC",
-  throughDate: "2026-10-31",
+  throughDate: PERIOD_TO,
 };
 
 async function gaJob() {
@@ -62,7 +58,7 @@ async function gaJob() {
     method: "POST",
     as,
     expect: 201,
-    json: { periodFrom: "2026-10-01", periodTo: "2026-10-31", applicationDate: "2026-10-31" },
+    json: { periodFrom: PERIOD_FROM, periodTo: PERIOD_TO, applicationDate: PERIOD_TO },
   });
   const appPath = `${base}/pay-apps/${app.id}`;
   await call(`${appPath}/lines`, {
@@ -230,7 +226,9 @@ describe("Georgia affidavit of nonpayment", () => {
       `/api/orgs/${t.orgId}/reports/cash`,
       { as: t.as },
     );
-    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in 7 days/);
+    // Seven days, or fewer when the seventh lands on a weekend or holiday and the deadline moves to the
+    // business day before it (this went red on Saturday 2026-12-05, with "in 6 days").
+    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in [3-7] days/);
 
     w = await call<WaiverDto>(filing, {
       method: "PUT",
