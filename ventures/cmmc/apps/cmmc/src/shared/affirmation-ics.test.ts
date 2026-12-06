@@ -372,3 +372,39 @@ describe("calendar feed tokens", () => {
     );
   });
 });
+
+describe("suspect parts report dates in the calendar", () => {
+  const ics = renderAffirmationCalendar({
+    orgId: "org_abc123",
+    orgName: "Acme",
+    schedules: [],
+    suspectDue: [
+      { due: "2027-01-04", items: 2 },
+      { due: "2027-02-01", items: 1 },
+      { due: "2027-02-31x", items: 1 },
+      { due: "2027-03-01", items: 0 },
+    ],
+    now,
+  });
+  const lines = unfold(ics);
+
+  it("adds one event per date with a count and 14- and 3-day alarms", () => {
+    expect(lines).toContain("UID:cmmc-org_abc123-suspect-20270104@cmmc-workspace");
+    expect(lines).toContain("SUMMARY:Suspect parts report due: 2 items");
+    expect(lines).toContain("SUMMARY:Suspect parts report due: 1 item");
+    const triggers = lines.filter((l) => l.startsWith("TRIGGER"));
+    expect(triggers).toHaveLength(4);
+    expect(triggers).toContain("TRIGGER;RELATED=START:-P14D");
+    expect(triggers).toContain("TRIGGER;RELATED=START:-P3D");
+    expect(triggers).not.toContain("TRIGGER;RELATED=START:-P60D");
+    expect(ics).not.toContain("20270301");
+  });
+
+  it("names FAR 52.246-26 and the register, and keeps lines within 75 octets", () => {
+    const d = lines.find((l) => l.startsWith("DESCRIPTION:The day written notice"));
+    expect(d).toContain("FAR 52.246-26");
+    expect(d).toContain("Suspect and counterfeit parts card");
+    const enc = new TextEncoder();
+    for (const l of ics.split("\r\n")) expect(enc.encode(l).length).toBeLessThanOrEqual(75);
+  });
+});
