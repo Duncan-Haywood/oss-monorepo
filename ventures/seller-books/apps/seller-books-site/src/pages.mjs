@@ -6475,7 +6475,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A last-day box at an estate sale is the even-split case, and an online estate auction adds its buyer&rsquo;s premium and tax to the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A last-day box at an estate sale is the even-split case, and an online estate auction adds its buyer&rsquo;s premium and tax to the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. A LEGO set bought to part out is shared by expected price as well: <a href="${href("/lego-reselling-taxes")}">LEGO reselling taxes</a> splits one over its minifigures, parts and box, keeps a figure for the shelf and carries a retired set across years. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -13717,6 +13717,297 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /lego-reselling-taxes: the searches LEGO resellers make ("lego reselling taxes", "how to figure cost when parting
+// out a lego set", "do I pay taxes on selling my lego collection", "retired lego sets taxes"). What sets them apart:
+// a set is often bought whole and sold in pieces (minifigures, the parts, the box and instructions), so one receipt
+// becomes several items with very different values; a sealed set is often held a year or more before it sells; and
+// a builder keeps a figure or two for their own shelf. No new outside source: the split is Treas. Reg. § 1.61-6(a)
+// as the storage-unit page quotes it, sales tax in cost and the figure kept are Publication 334 as the retail
+// arbitrage page quotes it, and the collection rules are the IRS pages the personal-items page cites. No
+// marketplace's fee rate is stated: every fee and label below is an invented amount. test/lego-reselling-taxes.test.mjs
+// runs the part-out through the app's own allocateLotCost and the year through buildScheduleC.
+export const LEGO_YEAR = 2026;
+/**
+ * One invented LEGO reseller's 2026: a retired sealed set bought in 2024 and sold in February (so it is in opening
+ * inventory), a new set bought with an invented 8% sales tax and parted out by expected price, one minifigure from it
+ * kept for the seller's own shelf, the built model's parts unsold on December 31, and a garage-sale tub of used
+ * bricks sold as one lot.
+ */
+export const LEGO_EXAMPLE = {
+  carried: [
+    {
+      id: "retired",
+      title: "Retired sealed set, bought 2024",
+      date: "2024-11-29",
+      costCents: 12000,
+      note: "$111.11 + $8.89 tax, sealed on a shelf since",
+      sold: { date: "2026-02-14", cents: 26000, feeCents: 3445, labelCents: 1899 },
+    },
+  ],
+  partOut: {
+    id: "partout",
+    title: "New set bought to part out",
+    date: "2026-04-04",
+    totalCents: 10799,
+    note: "$99.99 + $8.00 sales tax",
+    items: [
+      {
+        id: "villain",
+        title: "Minifigure: the villain",
+        expectedCents: 3500,
+        sold: { date: "2026-04-20", cents: 3200, feeCents: 400, labelCents: 500 },
+      },
+      { id: "hero", title: "Minifigure: the hero", expectedCents: 2500, kept: "2026-04-05" },
+      {
+        id: "commons",
+        title: "Two common minifigures, as one lot",
+        expectedCents: 1200,
+        sold: { date: "2026-05-02", cents: 1100, feeCents: 140, labelCents: 500 },
+      },
+      { id: "parts", title: "The model's parts, without figures", expectedCents: 6000 },
+      {
+        id: "box",
+        title: "Box and instructions",
+        expectedCents: 800,
+        sold: { date: "2026-04-28", cents: 900, feeCents: 115, labelCents: 650 },
+      },
+    ],
+  },
+  singles: [
+    {
+      id: "tub",
+      title: "Tub of used bricks, garage sale",
+      date: "2026-06-13",
+      costCents: 4000,
+      note: "$40.00 cash",
+      sold: { date: "2026-07-18", cents: 7500, feeCents: 980, labelCents: 1250 },
+    },
+  ],
+  /** Polybags, bubble mailers and part bins. */
+  suppliesCents: 1850,
+  /** A set from the seller's own childhood collection: bought for $60.00, sold for $45.00. Not on Schedule C. */
+  childhood: { paidCents: 6000, soldCents: 4500 },
+};
+
+/** Every item with its cost (the part-out's share by expected price, or its own) and what happened to it. */
+export function legoItems(ex = LEGO_EXAMPLE) {
+  const p = ex.partOut;
+  const shares = splitLot(p.totalCents, p.items, "value");
+  return [
+    ...ex.carried.map((c) => ({ ...c, lot: null, acquiredDate: c.date })),
+    ...p.items.map((i) => ({
+      ...i,
+      lot: p.id,
+      acquiredDate: p.date,
+      costCents: shares.find((s) => s.id === i.id).cents,
+    })),
+    ...ex.singles.map((s) => ({ ...s, lot: null, acquiredDate: s.date })),
+  ];
+}
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function legoYear(ex = LEGO_EXAMPLE) {
+  const items = legoItems(ex);
+  const inYear = (d) => d.startsWith(`${LEGO_YEAR}-`);
+  const sold = items.filter((i) => i.sold);
+  const openingCents = items
+    .filter((i) => !inYear(i.acquiredDate))
+    .reduce((s, i) => s + i.costCents, 0);
+  const boughtCents = items
+    .filter((i) => inYear(i.acquiredDate))
+    .reduce((s, i) => s + i.costCents, 0);
+  const keptCents = items.filter((i) => i.kept).reduce((s, i) => s + i.costCents, 0);
+  const closingCents = items
+    .filter((i) => !i.sold && !i.kept)
+    .reduce((s, i) => s + i.costCents, 0);
+  const line36 = boughtCents - keptCents;
+  const line40 = openingCents + line36;
+  const line42 = line40 - closingCents;
+  const line1 = sold.reduce((s, i) => s + i.sold.cents, 0);
+  const line10 = sold.reduce((s, i) => s + i.sold.feeCents, 0);
+  const postage = sold.reduce((s, i) => s + i.sold.labelCents, 0);
+  const line5 = line1 - line42;
+  const line28 = line10 + ex.suppliesCents + postage;
+  return {
+    items,
+    keptCents,
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      10: line10,
+      22: ex.suppliesCents,
+      "27b": postage,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: openingCents, 36: line36, 40: line40, 41: closingCents, 42: line42 },
+  };
+}
+
+function legoResellingTaxes() {
+  const path = "/lego-reselling-taxes";
+  const title = "LEGO reselling taxes: parting out and retired sets";
+  const description =
+    "Parting out a LEGO set: each minifigure's cost from one receipt, a retired set held across years, a figure you keep, and a year worked to Schedule C.";
+  const cents = (c) =>
+    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const ex = LEGO_EXAMPLE;
+  const y = legoYear(ex);
+  const item = (id) => y.items.find((i) => i.id === id);
+  const p = ex.partOut;
+  const retired = item("retired");
+  const villain = item("villain");
+  const hero = item("hero");
+  const parts = item("parts");
+  const evenShare = Math.floor(p.totalCents / p.items.length);
+  const kid = ex.childhood;
+  const faqs = [
+    {
+      q: "Do I pay taxes on selling my LEGO?",
+      a: "It depends on why you had it. Sets from your own collection sold for less than you paid are not income, and the loss is not deductible. Sets from your collection sold for more than you paid are a capital gain, on Form 8949 and Schedule D. Sets, figures and bricks bought in order to resell them are a business (or, if not run for profit, a hobby): the profit goes on Schedule C, whether or not a Form 1099-K arrives.",
+    },
+    {
+      q: "How do I figure the cost of a minifigure from a set I parted out?",
+      a: `The set is one lot: what you paid plus the sales tax and any shipping. That cost is shared over the pieces you list. The general rule for selling part of something bought for one price, Treas. Reg. § 1.61-6(a), is that its cost is “${REG_161_6_QUOTE}”. Sharing by expected price fits a part-out: in the invented set on this page the villain, expected to sell for ${cents(p.items[0].expectedCents)}, carries ${cents(villain.costCents)} of the ${cents(p.totalCents)}, and the box and instructions carry ${cents(item("box").costCents)}.`,
+    },
+    {
+      q: "I kept a minifigure from a set I bought to part out. What happens to its cost?",
+      a: `It comes out of your purchases. Publication 334: “${PUB_334_WITHDRAWN_QUOTE}” On this page the hero kept for the seller's shelf takes its ${cents(hero.costCents)} share out of line 36, so it is never in cost of goods sold.`,
+    },
+    {
+      q: "I bought a set in 2024 and sold it this year. Which year is its cost in?",
+      a: `The year it sells. A set bought to resell is inventory: its cost sits in closing inventory at the end of each year it is on the shelf and comes off profit through cost of goods sold the year it sells. On this page the retired set bought for ${cents(retired.costCents)} in 2024 is in opening inventory (line 35) and is part of ${LEGO_YEAR}'s cost of goods sold. The books carry it at what it cost, not at what it is worth now.`,
+    },
+    {
+      q: "Can I deduct the bins, bags and mailers?",
+      a: "For a business, yes: supplies used to sort, store and ship stock are an expense. Postage you pay for each sale is a separate line. Neither goes into an item's cost.",
+    },
+  ];
+  const partRows = p.items
+    .map((i) => {
+      const it = item(i.id);
+      const what = it.sold ? `sold, ${cents(it.sold.cents)}` : it.kept ? "kept for the shelf" : "in stock Dec 31";
+      return `        <tr><th scope="row">${esc(i.title)}</th><td>${cents(i.expectedCents)}</td><td>${cents(it.costCents)}</td><td>${what}</td></tr>`;
+    })
+    .join("\n");
+  const lineRow = (label, c) => `        <tr><th scope="row">${esc(label)}</th><td>${cents(c)}</td></tr>`;
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">LEGO sellers buy one thing and sell several: a set bought whole goes out as minifigures, a bag of parts and a box with its instructions, each at its own price. A sealed set may sit on the shelf for two years before it sells, and a builder often keeps a figure for themselves. None of that is on a marketplace's sales report, and all of it decides the profit on Schedule C.</p>
+  <h2>Your collection, or stock</h2>
+  <ul>
+    <li><strong>Sets you built and kept, sold for less than you paid:</strong> not income, and the loss is not deductible. Nothing goes on Schedule C. If a <a href="${href("/1099-k")}">Form 1099-K</a> reported the sales, the 2025 <a href="${IRS_1040_INSTRUCTIONS}">Form 1040 instructions</a> say to enter that part in the entry space at the top of Schedule 1. The invented childhood set on this page, bought for ${cents(kid.paidCents)} and sold for ${cents(kid.soldCents)}, is that case.</li>
+    <li><strong>Sets from your collection, sold for more than you paid:</strong> a capital gain, on Form 8949 and Schedule D; long-term if you held the set more than a year. The IRS's <a href="${IRS_1099K_IN_ERROR}">guidance on 1099-Ks</a> says to count the selling and payment fees in your basis.</li>
+    <li><strong>Sets, figures and bricks bought to resell:</strong> a business, or a <a href="${IRS_HOBBY}">hobby</a> if it is not run for profit. A business puts its sales on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, the marketplace's fees and the postage on their own lines, and what each piece cost through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> as it sells.</li>
+  </ul>
+  <p>If you do both, keep them apart from the start: the sets on your shelf are not stock, and the sets you buy to part out are. <a href="${href("/personal-items-or-business")}">Personal items or a business</a> has the IRS's factors for telling which one you are.</p>
+  <h2>A part-out is one lot</h2>
+  <p>A set bought to part out has one price: what you paid, plus the sales tax and any shipping. Publication 334 puts the tax in the cost: &ldquo;${esc(PUB_334_SALES_TAX_QUOTE)}&rdquo; The pieces you list each need a share of it. The general rule, <a href="${REG_161_6_URL}">Treas. Reg. &sect; 1.61-6(a)</a>, is that the cost is &ldquo;${esc(REG_161_6_QUOTE)}&rdquo;. An even split would give each of this set's five listings ${cents(evenShare)} or so, the box as much as the best figure; sharing by expected price gives each listing the part of the cost that its expected price is of the whole set's. Write down which you chose and keep to it.</p>
+  <div class="worked">
+    <p class="muted">An invented set: ${esc(p.note)}, ${cents(p.totalCents)} in all, bought ${esc(p.date)}. Shared by expected price, to the cent, with leftover cents to the largest remainders.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Expected price</th><th scope="col">Cost</th><th scope="col">In ${LEGO_YEAR}</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The villain sold for ${cents(villain.sold.cents)} against a cost of ${cents(villain.costCents)}. The parts did not sell, so their ${cents(parts.costCents)} waits in closing inventory for next year. The hero went to the seller's own shelf: &ldquo;${esc(PUB_334_WITHDRAWN_QUOTE)}&rdquo; (<a href="${IRS_PUB_334}">Publication 334</a>), so its ${cents(hero.costCents)} comes out of line 36 and is never cost of goods sold.</p>
+  <h2>Retired sets held across years</h2>
+  <p>A sealed set bought to sell later is stock from the day you buy it. Its cost is in closing inventory at the end of each year it sits on the shelf and moves to cost of goods sold the year it sells; the books carry it at what it cost, not what it is worth now. The invented retired set below was bought in 2024 for ${cents(retired.costCents)} (${esc(retired.note)}) and sold in February ${LEGO_YEAR} for ${cents(retired.sold.cents)}, so it is ${LEGO_YEAR}'s opening inventory, line 35. A set still unopened on December 31 is counted in <a href="${href("/year-end-inventory-count")}">the year-end count</a>; one that never sells is on <a href="${href("/unsold-inventory")}">unsold inventory</a>.</p>
+  <h2>The year, to Schedule C</h2>
+  <p class="muted">The retired set, the part-out above, and ${esc(ex.singles[0].title.toLowerCase())} (${esc(ex.singles[0].note)}, sold as one lot for ${cents(ex.singles[0].sold.cents)}). Every fee and label is an invented amount, not any marketplace's rate.</p>
+  <div class="worked">
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Part III</th><th scope="col">${LEGO_YEAR}</th></tr></thead>
+      <tbody>
+${lineRow("Line 35, opening inventory (the retired set)", y.partIII[35])}
+${lineRow("Line 36, purchases less the figure kept", y.partIII[36])}
+${lineRow("Line 40", y.partIII[40])}
+${lineRow("Line 41, closing inventory (the parts)", y.partIII[41])}
+${lineRow("Line 42, cost of goods sold", y.partIII[42])}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Schedule C</th><th scope="col">${LEGO_YEAR}</th></tr></thead>
+      <tbody>
+${lineRow("Line 1, gross receipts", y.lines[1])}
+${lineRow("Line 4, cost of goods sold", y.lines[4])}
+${lineRow("Line 5, gross profit", y.lines[5])}
+${lineRow("Line 10, marketplace fees", y.lines[10])}
+${lineRow("Line 22, supplies (bags, mailers, bins)", y.lines[22])}
+${lineRow("Line 27b, postage", y.lines["27b"])}
+${lineRow("Line 28, total expenses", y.lines[28])}
+${lineRow("Line 31, net profit", y.lines[31])}
+      </tbody>
+    </table></div>
+  </div>
+  <p>Line 36 is the ${cents(p.totalCents)} set and the ${cents(ex.singles[0].costCents)} tub, less the ${cents(y.keptCents)} hero. Cost of goods sold, ${cents(y.partIII[42])}, is exactly the costs of the pieces that sold: the retired set, the villain, the two commons, the box and the tub. Net profit of ${cents(y.lines[31])} is what <a href="${href("/self-employment-tax")}">self-employment tax</a> and <a href="${href("/quarterly-estimated-tax")}">estimated tax</a> start from.</p>
+  <h2>The part-out in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, &ldquo;Add a lot&rdquo; takes the set's name, date and total cost, tax included, and one piece per line with an expected price; lines paste straight from a spreadsheet, and a receipt photo can fill the form. Choose &ldquo;by expected price&rdquo; and the cost is shared in proportion, to the cent, adding back up to exactly what you paid. Mark a figure you keep as personal use and it leaves line 36; link each piece to its sale and its share moves to cost of goods sold. The stock report shows <a href="${href("/reseller-sell-through-rate")}">whether each set has paid for itself</a>. The figures above are the app's own split and Schedule C worksheet, checked by a test.</p>
+  <p class="muted">Every set, sale, fee and amount above is invented. The regulation's wording was read through search excerpts ${esc(STORAGE_UNIT_CHECKED_ON)} and Publication 334's on ${esc(ARBITRAGE_SOURCES_READ_ON)}; check the text before relying on it.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "lego" })}</div>`;
+  const text = `# ${title}
+
+LEGO sellers buy a set and sell it in pieces, hold sealed sets across years, and keep a figure or two.
+
+## Your collection, or stock
+
+- Collection sets sold for less than you paid: not income, loss not deductible; a 1099-K's share of them goes in the entry space at the top of Schedule 1 (2025 Form 1040 instructions, ${IRS_1040_INSTRUCTIONS}).
+- Collection sets sold for more: a capital gain (Form 8949, Schedule D), long-term after a year; fees count in basis (${IRS_1099K_IN_ERROR}).
+- Sets, figures and bricks bought to resell: Schedule C, fees and postage on their own lines, each piece's cost through cost of goods sold as it sells.
+
+## A part-out is one lot
+
+Price plus sales tax and shipping (Publication 334: "${PUB_334_SALES_TAX_QUOTE}"), shared over the pieces. Treas. Reg. § 1.61-6(a) (${REG_161_6_URL}): "${REG_161_6_QUOTE}". By expected price suits a part-out.
+
+Invented set: ${p.note} = ${cents(p.totalCents)}.
+
+${mdList(p.items.map((i) => { const it = item(i.id); return `${i.title}: expected ${cents(i.expectedCents)}, cost ${cents(it.costCents)}; ${it.sold ? `sold ${cents(it.sold.cents)}` : it.kept ? "kept for the shelf" : "in stock Dec 31"}.`; }))}
+
+A figure kept: "${PUB_334_WITHDRAWN_QUOTE}" (Publication 334, ${IRS_PUB_334}).
+
+## Retired sets held across years
+
+Stock from the day bought; cost in closing inventory each year it sits, cost of goods sold the year it sells, carried at cost. Invented: bought 2024 for ${cents(retired.costCents)}, sold February ${LEGO_YEAR} for ${cents(retired.sold.cents)}, so ${LEGO_YEAR}'s line 35.
+
+## The year, to Schedule C (fees and labels invented)
+
+Part III: line 35 ${cents(y.partIII[35])}, line 36 ${cents(y.partIII[36])}, line 40 ${cents(y.partIII[40])}, line 41 ${cents(y.partIII[41])}, line 42 ${cents(y.partIII[42])}.
+Schedule C: line 1 ${cents(y.lines[1])}, line 4 ${cents(y.lines[4])}, line 5 ${cents(y.lines[5])}, line 10 ${cents(y.lines[10])}, line 22 ${cents(y.lines[22])}, line 27b ${cents(y.lines["27b"])}, line 28 ${cents(y.lines[28])}, line 31 ${cents(y.lines[31])}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "LEGO reselling taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 /** Every page, in sitemap order. */
 // /sneaker-reselling-taxes: the searches sneaker resellers make ("sneaker reselling taxes", "do I pay taxes on
 // reselling shoes", "is a pair I wore and sold taxable"). What sets them apart: a sneakerhead is often a collector
@@ -16439,6 +16730,7 @@ export function allPages() {
     furnitureFlippingTaxes(),
     retailArbitrageTaxes(),
     sneakerResellingTaxes(),
+    legoResellingTaxes(),
     crosslistingTaxes(),
     resellerReturns(),
     shippingCosts(),

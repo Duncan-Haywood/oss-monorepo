@@ -7,6 +7,15 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- LEGO reselling taxes page (2026-12-06, lego-reselling-taxes): the site's `/lego-reselling-taxes` works an invented
+  LEGO reseller's 2026 to Schedule C: a new set ($99.99 plus an invented 8% tax) parted out by expected price over two
+  minifigures, a lot of commons, the model's parts and the box, one figure kept for the seller's shelf (out of line 36,
+  Publication 334), the parts unsold on December 31, a retired sealed set bought in 2024 sold in February (line 35), and
+  a garage-sale tub of bricks; plus a childhood set sold at a loss kept off Schedule C. No new outside source (the
+  regulation and Publication 334 as the storage-unit and retail arbitrage pages quote them); every fee and label is
+  invented, and no marketplace's rate is stated. Linked from `/cost-of-goods-sold` and the footer. Site
+  `test/lego-reselling-taxes.test.mjs` runs the part-out through `allocateLotCost` and the year through
+  `buildScheduleC`. No app change. Not done: no BrickLink sales import (its order export's columns are not in the repo).
 - California estimated tax, Form 540-ES (2026-12-05, quarterly-estimated-tax-california-540es): closes the
   "state estimated tax" gap in the quarterly-estimated-tax-mfs entry for the largest state. California is not
   the federal schedule: 30% by April 15, 40% by June 15, nothing on September 15, 30% by January 15.
