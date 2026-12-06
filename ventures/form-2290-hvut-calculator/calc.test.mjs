@@ -5,9 +5,9 @@ import { annualTax, categoryFor, monthIndex, dueDate, parseVehicles, plan, sampl
 test("annual tax follows the IRS table: $100 at 55,000, +$22 per 1,000, $550 above 75,000", () => {
   assert.equal(annualTax(54999), 0);
   assert.equal(annualTax(55000), 100);
-  assert.equal(annualTax(55999), 100);
+  assert.equal(annualTax(55999), 122);
   assert.equal(annualTax(56000), 122);
-  assert.equal(annualTax(74999), 518);
+  assert.equal(annualTax(74999), 540);
   assert.equal(annualTax(75000), 540);
   assert.equal(annualTax(75001), 550);
   assert.equal(annualTax(80000), 550);
@@ -21,7 +21,7 @@ test("logging trucks pay 75% of the standard rate", () => {
 
 test("categories run A to V", () => {
   assert.equal(categoryFor(55000), "A");
-  assert.equal(categoryFor(56500), "B");
+  assert.equal(categoryFor(56500), "C");
   assert.equal(categoryFor(75000), "U");
   assert.equal(categoryFor(75001), "V");
   assert.equal(categoryFor(40000), null);
@@ -87,7 +87,30 @@ test("sample runs, mentions e-file threshold only at 25 vehicles, and exports CS
 
 test("cost per mile and next-category nudge", () => {
   const r = plan({ vehicles: "A, 60500, Jul", annualMiles: 10000 });
-  assert.equal(r.rows[0].annual, 210);
+  assert.equal(r.rows[0].annual, 232);
   assert.equal(r.rows[0].toNext.extra, 22);
-  assert.match(r.advice.join(" "), /2\.10 cents per mile/);
+  assert.match(r.advice.join(" "), /2\.32 cents per mile/);
+});
+
+// IRC 4481(a): $22 per 1,000 lb "or fraction thereof" over 55,000; the Form 2290
+// instructions' table puts B at 55,001-56,000 lb, E at 58,001-59,000 lb.
+test("a part of 1,000 lb counts as a whole 1,000 (or fraction thereof)", () => {
+  assert.equal(categoryFor(55000), "A");
+  assert.equal(annualTax(55000), 100);
+  assert.equal(categoryFor(55001), "B");
+  assert.equal(annualTax(55001), 122);
+  assert.equal(annualTax(55500), 122);
+  assert.equal(annualTax(56000), 122);
+  assert.equal(categoryFor(58500), "E");
+  assert.equal(annualTax(58500), 188);
+  assert.equal(annualTax(58500, true), 141);
+  assert.equal(categoryFor(75000), "U");
+  assert.equal(annualTax(75000), 540);
+  assert.equal(annualTax(75001), 550);
+});
+
+test("next-category weight is the first pound of the next table row", () => {
+  const r = plan({ vehicles: "A, 55500, Jul", annualMiles: 10000 });
+  assert.equal(r.rows[0].category, "B");
+  assert.equal(r.rows[0].toNext.lb, 56001);
 });

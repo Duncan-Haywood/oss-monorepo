@@ -406,7 +406,8 @@ class ClaimRaceTest(unittest.TestCase):
         # Hermetic: --bets would read the live Actions API (deploy_health.py) for red deploys.
         deploys = mock.patch.object(rc, "print_red_deploys", lambda *a, **k: [])
         stalled = mock.patch.object(rc, "print_stalled_bet_prs", lambda *a, **k: 0)
-        with patch, env, deploys, stalled, contextlib.redirect_stdout(buf):
+        gates = mock.patch.object(rc, "print_gates_down", lambda *a, **k: False)
+        with patch, env, deploys, stalled, gates, contextlib.redirect_stdout(buf):
             code = rc.main([*([app] if app else []), "--repo", str(repo), *argv])
         return code, buf.getvalue()
 
@@ -1302,6 +1303,14 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIn("Finish first: 2 open bet PR(s) quiet 2+ h", out)
         self.assertIn("  - #20101 (last moved 19 h ago) wall-framing-takeoff", out)
         self.assertLess(out.index("#20101"), out.index("#20292"))
+        # A session tag rotates the head, so parallel runs do not all take the oldest PR.
+        firsts = set()
+        for tag in ("0", "1", "2", "3"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"20101", "20292"})
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=[]), 0)
@@ -1443,6 +1452,21 @@ class ClaimRaceTest(unittest.TestCase):
 
 
 class RedDeployTest(unittest.TestCase):
+    def test_gates_down_line_says_no_pr_can_merge(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertTrue(rc.print_gates_down(down=(12, "2026-12-02T22:35:00Z")))
+        out = buf.getvalue()
+        self.assertIn("GATES DOWN", out)
+        self.assertIn("last 12+ PR run(s), since 2026-12-02T22:35:00Z", out)
+        self.assertIn("Do not re-land", out)
+
+    def test_gates_up_prints_nothing(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertFalse(rc.print_gates_down(down=()))
+        self.assertEqual(buf.getvalue(), "")
+
     def test_a_bet_with_a_red_deploy_leads_the_listing(self):
         bets = [(1, "Pay apps", "payapps"), (2, "Quotes", "jobshop-quote")]
         buf = io.StringIO()
@@ -1512,6 +1536,21 @@ class RedDeployTest(unittest.TestCase):
         self.assertIn("`roadmap_claim.py cmmc --slug cmmc-deploy-red-2026113019`", buf.getvalue())
         self.assertEqual(rc.red_claim_slug("cmmc", ""), "cmmc-deploy-red")
         self.assertEqual(rc.deploy_fix_claims("not a time", {"a-deploy": (1, "")}), [])
+
+    def test_an_owner_only_cause_is_an_owner_step_with_no_claim(self):
+        # 2026-12-05: three runs in 25 minutes claimed jobshop-quote's red deploy and found the
+        # repository's Cloudflare token rejected, which only the owner can replace.
+        red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 2, "2026-12-05T22:26:20Z")}
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            ranks = rc.print_red_deploys([(2, "Quotes", "jobshop-quote")], rc.DEFAULT_REPO, red=red,
+                                         open_rows=[], claims=lambda home, app: ({}, {}),
+                                         owner_cause=lambda wf: "Cloudflare token rejected")
+        out = buf.getvalue()
+        self.assertEqual(ranks, [2])
+        self.assertIn('says "Cloudflare token rejected": only the owner can fix that', out)
+        self.assertNotIn("--slug", out)
 
     def test_deploy_fix_prs_needs_both_the_bet_and_a_deploy(self):
         rows = [{"number": 1, "title": "cmmc (bet #4): a new SSP page [ssp]"},

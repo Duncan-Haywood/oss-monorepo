@@ -1,5 +1,7 @@
 # E-invoice official-rules engine: rule contexts selected once, not once per node (2026-12-04)
 
+> **Update 2026-12-06 (landing after the CI outage):** PR #21582 landed first with the rooted-context shortcut (`absoluteGroup`) and skipping of contexts that name absent elements (`requiredNames`), so this PR's `rootedContext` was dropped and its blog section replaced by #21582's. What this PR still lands is `descendantContext()`, the `descendant::` rewrite of plain relative contexts, on top of #21582's engine. `plain-schematron.test.mjs` now checks it against `//(...)`, node for node and in order, for the EN 16931, Peppol and XRechnung sets on every example invoice. The timings below were measured before #21582 and are not re-measured on the combined engine.
+
 Perf track, bet #3 (einvoice-pro, and the free einvoice-preflight front door).
 The same file, `plain-schematron.mjs`, runs the official EN 16931, XRechnung,
 Peppol and national Schematron rules in the visitor's browser and in both

@@ -223,47 +223,53 @@ test("the page route: manifest, bundled fontoxpath and rule files fetched by URL
   assert.equal((await run("<nope/>")).status, "unavailable");
 });
 
-// Perf, 2026-12-04: a root-anchored context is evaluated once instead of once per node
-// (docs/history/einvoice-context-select-perf-2026-12-04.md). Same nodes, same order.
-test("rootedContext takes a bracketed union of absolute paths with predicates, nothing else", async () => {
-  const { rootedContext } = await import("./plain-schematron.mjs");
-  assert.equal(rootedContext("(/a:X | /b:Y)[c:Z = '1']"), true);
-  assert.equal(rootedContext("(/a:X/c:P[c:Q = ('30','58')] |/b:Y/c:P)[root(.)/x][y]"), true);
-  assert.equal(rootedContext("(/a:X)"), true);
-  assert.equal(rootedContext("/a:X"), false, "already absolute: passed through unwrapped");
-  assert.equal(rootedContext("(/a:X | c:Y)[p]"), false, "a relative branch depends on the start node");
-  assert.equal(rootedContext("(/a:X | /b:Y)/c:Z"), false, "a step after the bracket");
-  assert.equal(rootedContext("(/a:X) | c:Y"), false, "a union after the bracket");
-  assert.equal(rootedContext("(/a:X)[p] | c:Y"), false);
-  assert.equal(rootedContext("(c:X)[p]"), false);
-  assert.equal(rootedContext("(/a:X)['|' = ')']"), true, "brackets and bars inside strings are text");
-  assert.equal(rootedContext("cac:InvoiceLine"), false);
+// Perf, 2026-12-04 (PR #21598): a relative context `P` was wrapped as `//(P)`, evaluated from
+// every node; descendantContext() rewrites a plain path to `descendant::P` from the document.
+test("descendantContext rewrites plain relative paths only", async () => {
+  const { descendantContext } = await import("./plain-schematron.mjs");
+  assert.equal(descendantContext("cac:InvoiceLine"), "descendant::cac:InvoiceLine");
+  assert.equal(descendantContext("cac:X/cbc:Y[@a = '1'] | cac:Z"), "descendant::cac:X/cbc:Y[@a = '1'] | descendant::cac:Z");
+  assert.equal(descendantContext("cac:X[1]"), null, "a predicate on the first step depends on the start node");
+  assert.equal(descendantContext("cac:X[position() = 1]/cbc:Y"), null);
+  assert.equal(descendantContext("cac:X/cbc:Y[last()]"), null);
+  assert.equal(descendantContext("@currencyID"), null, "an attribute first");
+  assert.equal(descendantContext("cac:X and cac:Y"), null, "an operator outside brackets");
+  assert.equal(descendantContext("cac:X[$v]"), null, "a variable");
+  assert.equal(descendantContext("count(cac:X)"), null, "a function first");
 });
 
-test("a rooted context selects the same nodes, in order, as the per-node //(...) form", { skip }, async () => {
+test("a rewritten relative context selects the same nodes, in order, as //(...)", { skip }, async () => {
   const require = createRequire(import.meta.url);
   const fontoxpath = require("fontoxpath");
   const { parseXmlDocument } = require("slimdom");
   createPlainRunner({ fontoxpath, parseXml: parseXmlDocument }); // registers the XML-whitespace function
-  const { rootedContext } = await import("./plain-schematron.mjs");
+  const { descendantContext } = await import("./plain-schematron.mjs");
+  const dir = new URL("./plain/", import.meta.url);
+  // The base sets and the two national/network sets most invoices meet: 16 s for all 40 files.
+  const sets = ["en16931-ubl.json", "en16931-cii.json", "peppol-ubl.json", "xrechnung-ubl.json", "xrechnung-cii.json"]
+    .filter((f) => existsSync(new URL(f, dir)));
+  const examples = readdirSync(new URL("./examples/", import.meta.url)).filter((f) => f.endsWith(".xml"));
   let compared = 0;
   let selected = 0;
-  for (const set of ["peppol-ubl.json", "xrechnung-ubl.json"]) {
-    const rules = JSON.parse(readFileSync(new URL(`./plain/${set}`, import.meta.url), "utf8"));
-    const contexts = rules.patterns.flatMap((p) => p.rules.map((r) => xmlWhitespaceRewrite(r.context))).filter((c) => !c.startsWith("/") && rootedContext(c));
-    assert.ok(contexts.length > 0, `${set} has rooted contexts`);
+  for (const set of sets) {
+    const rules = JSON.parse(readFileSync(new URL(set, dir), "utf8"));
+    if (!rules.patterns) continue;
+    const contexts = [...new Set(rules.patterns.flatMap((p) => p.rules.map((r) => xmlWhitespaceRewrite(r.context))))]
+      .filter((c) => !c.startsWith("/") && descendantContext(c));
     const options = { namespaceResolver: (prefix) => rules.ns[prefix] ?? null };
-    for (const name of ["ubl-invoice.xml", "peppol-credit-note.xml", "peppol-nl-credit-note.xml", "ubl-credit-note-with-defects.xml"]) {
-      const doc = parseXmlDocument(read(name));
+    for (const name of examples) {
+      let doc;
+      try { doc = parseXmlDocument(read(name)); } catch { continue; }
       for (const c of contexts) {
-        const perNode = fontoxpath.evaluateXPathToNodes(`//(${c})`, doc, null, null, options);
-        const once = fontoxpath.evaluateXPathToNodes(c, doc, null, null, options);
+        let perNode;
+        try { perNode = fontoxpath.evaluateXPathToNodes(`//(${c})`, doc, null, null, options); } catch { continue; }
+        const once = fontoxpath.evaluateXPathToNodes(descendantContext(c), doc, null, null, options);
         assert.equal(once.length, perNode.length, `${set} ${name}: ${c.slice(0, 80)}`);
-        once.forEach((n, i) => assert.equal(n, perNode[i]));
+        once.forEach((n, i) => assert.equal(n, perNode[i], `${set} ${name}: ${c.slice(0, 80)} node ${i}`));
         compared++;
         selected += once.length;
       }
     }
   }
-  assert.ok(compared > 40 && selected > 0, `${compared} compared, ${selected} nodes selected`);
+  assert.ok(compared > 300 && selected > 0, `${compared} compared, ${selected} nodes selected`);
 });

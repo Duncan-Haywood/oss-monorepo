@@ -443,22 +443,37 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
-## 2026-12-04: an invoice rule that looked everywhere to find one place
+## 2026-12-04: one rule, evaluated once per node of the invoice
 
-The e-invoice checker runs the official Peppol and EN 16931 rules in the
-visitor's browser. Each rule first picks the parts of the invoice it applies
-to, and the engine did that by asking the question again from every element
-of the file. For a rule that already names its place from the top of the
-document ("the invoice's tax subtotals, if the seller is German"), every one
-of those answers was the same, and each took 8.6 ms on a one-page invoice.
-Counting calls showed that picking places cost more than checking the rules.
-Asking once for those rules, and asking the ordinary rules as a single search
-down the document, made one check of a 200-line Peppol credit note take
-1.9 s instead of 5.1 s, and cut the checker's test suite from 80 s to 67 s.
-To show nothing changed, all 1,562 rewritten questions were asked both ways
-on 97 sample invoices. The 151,514 answers matched, node for node and in the
-same order. OpenPeppol's own unit tests gave byte-identical output. Notes:
-[`docs/history/einvoice-context-select-perf-2026-12-04.md`](/docs/history/einvoice-context-select-perf-2026-12-04.md).
+The e-invoice checker runs the official validation rules (EN 16931,
+XRechnung, Peppol) in plain JavaScript with an XPath library. A Peppol invoice
+took 128 ms to check, and the profile put 82% of the time inside that
+library. The library itself was not slow. Each rule first selects the parts of
+the invoice it applies to. Our runner wraps that selection as "anywhere in the
+document", which is right for a relative path such as `cac:Delivery`. But 28
+of the official selections are absolute already, written as a bracketed
+`(/Invoice/... | /CreditNote/...)` with a long condition attached. Wrapped,
+the whole absolute expression and its condition ran once for every element of
+the invoice, giving the same answer each time. Running those once, and skipping
+any selection that names an element the invoice does not contain at all,
+brought that Peppol invoice to 62 ms, an XRechnung invoice from 68 to 40 ms,
+and the checker's test suite from about 80 to 68 seconds. Old and new code
+gave the same findings in the same order on all 133 sample files, under three
+option sets each. Notes:
+[`docs/history/einvoice-plain-contexts-perf-2026-12-04.md`](/docs/history/einvoice-plain-contexts-perf-2026-12-04.md).
+
+## 2026-12-05: maximum compression for a 1.8% saving
+
+The CMMC site's free spreadsheet templates (31 workbooks and one Word file)
+are written by a small zip writer of our own. It compressed at zlib's
+maximum, level 9. A profile of one site build put 451 ms of its 780 ms inside
+zlib, squeezing 24 MB of spreadsheet XML. At level 6, zlib's default, that
+step took 134 ms, and the downloads came out 1.8% larger (about 1 kB each).
+The site build dropped to about 440 ms, and its 62-file test suite, which
+builds the site 37 times, went from 24.8 s to 21.1 s. Every page came out
+byte-identical, and every workbook unzips to exactly the same XML as before.
+Notes:
+[`docs/history/cmmc-site-xlsx-deflate-perf-2026-12-05.md`](/docs/history/cmmc-site-xlsx-deflate-perf-2026-12-05.md).
 
 ## The general lesson
 
