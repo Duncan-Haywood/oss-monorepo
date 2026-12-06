@@ -235,6 +235,8 @@ function CaseFields(props: { f: CaseForm; set: (f: CaseForm) => void; projects: 
 
 function SummaryFacts(props: {
   s: OshaYearDto;
+  orgId: string;
+  companyPhone: string | null;
   save: (body: Record<string, unknown>) => void;
   busy: boolean;
 }) {
@@ -307,6 +309,15 @@ function SummaryFacts(props: {
       {field("certifiedBy", "Certified by (company executive)")}
       {field("certifiedTitle", "Title")}
       {field("certifiedOn", "Date certified", { type: "date" })}
+      <p className="text-xs text-slate-600 sm:col-span-3">
+        {props.companyPhone
+          ? `The 300A prints ${props.companyPhone} as the executive's phone, from `
+          : "The 300A's phone line stays blank until a phone is saved in "}
+        <Link to="/orgs/$orgId/team" params={{ orgId: props.orgId }} className="underline">
+          Company details
+        </Link>
+        .
+      </p>
       <div className="sm:col-span-3">
         <button type="submit" className="btn" disabled={props.busy}>
           Save the year's facts
@@ -607,6 +618,8 @@ export function OshaLogPage() {
         <SummaryFacts
           key={`${year}-${d.settings.certifiedOn ?? ""}`}
           s={d.settings}
+          orgId={orgId}
+          companyPhone={d.companyPhone}
           save={(b) => saveYear.mutate(b)}
           busy={saveYear.isPending}
         />

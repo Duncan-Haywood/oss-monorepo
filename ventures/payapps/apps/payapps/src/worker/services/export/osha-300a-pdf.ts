@@ -186,8 +186,11 @@ export function osha300aPdf(log: OshaLogDto): Uint8Array {
   field(page, rx, ry, "Company executive", e.certifiedBy ?? "", rw * 0.55 - 8);
   field(page, rx + rw * 0.55, ry, "Title", e.certifiedTitle ?? "", rw * 0.45);
   ry += 30;
-  field(page, rx, ry, "Signature", "", rw * 0.55 - 8);
-  field(page, rx + rw * 0.55, ry, "Date", e.certifiedOn ?? "", rw * 0.45);
+  // Form 300A's certification row: signature, then the executive's phone and the date. The phone is
+  // the company's, saved under People and company → Company details; blank when none is saved.
+  field(page, rx, ry, "Signature", "", rw * 0.4 - 8);
+  field(page, rx + rw * 0.4, ry, "Phone", log.companyPhone ?? "", rw * 0.33 - 8);
+  field(page, rx + rw * 0.73, ry, "Date", e.certifiedOn ?? "", rw * 0.27);
   ry += 26;
   for (const l of wrapText(
     "The executive is an owner (sole proprietorship or partnership), a corporate officer, the " +

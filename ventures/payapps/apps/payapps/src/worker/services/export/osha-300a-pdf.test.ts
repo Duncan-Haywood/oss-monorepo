@@ -57,6 +57,7 @@ function log(over: Partial<OshaLogDto> = {}): OshaLogDto {
     year: 2026,
     years: [2026],
     companyName: "Lakeside Electric LLC",
+    companyPhone: "(555) 010-0142",
     cases: [],
     summary: summarise(2026, cases),
     settings,
@@ -97,6 +98,15 @@ describe("osha300aPdf", () => {
     expect(pdf).toContain("April 30, 2027");
     expect(pdf).toContain("through 2031-12-31");
     expect(pdf).not.toContain("DRAFT");
+  });
+
+  it("prints the saved company phone in the certification row, and a blank line without one", () => {
+    const pdf = decode(osha300aPdf(log()));
+    expect(pdf).toContain("(Phone) Tj");
+    expect(pdf).toContain("(\\(555\\) 010-0142)");
+    const none = decode(osha300aPdf(log({ companyPhone: null })));
+    expect(none).toContain("(Phone) Tj");
+    expect(none).not.toContain("010-0142");
   });
 
   it("is a draft, naming what is missing, until it can be certified", () => {

@@ -12,6 +12,16 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The company phone on the 300A's certification (2026-12-06, every plan, editors only, osha-300a-phone;
+  closes "the company phone on the signature line" in osha-300a-pdf's "Not done" below). Form 300A's
+  certification asks the executive's phone beside the signature and date; the PDF left it off, so a
+  shop wrote it in by hand on the copy it posts. The phone saved under People and company → Company
+  details now fills a "Phone" field on the signature row (Signature, Phone, Date); with none saved the
+  line stays blank, and the year's facts form says which (with a link to Company details).
+  `OshaLogDto.companyPhone` (`services/payapps/osha-log.ts`), `osha-300a-pdf.ts`; privacy policy
+  version 2026-12-06.2 lists the 300A among the places the phone is printed. Tests:
+  `osha-300a-pdf.test.ts` (printed, blank without one), `test/worker/osha-log.test.ts` (saved through
+  `PATCH /company`, read back in the log and in the downloaded PDF).
 - Florida's Contractor's Final Payment Affidavit drafted from the job (2026-12-02, Crew and up to print,
   fl-final-payment-affidavit; closes "Florida's contractor's final payment affidavit (§ 713.06(3)(d))"
   from the claim of lien entry's "Not done"). A Florida contractor (the company with the direct
@@ -201,8 +211,8 @@ nothing to copy. No customers yet. Paid plans are dark
   names it. `src/worker/services/export/osha-300a-pdf.ts`; tests beside it (totals, zeros, draft,
   industry, the quotes in the source) and in `test/worker/osha-log.test.ts` (download, viewer 403,
   another company's draft counts none of A's cases). The licenses page on the marketing site says so.
-  Not done: the company phone (saved since company-address-prefill) on the signature line, one summary per
-  establishment for a site lasting a year or more.
+  Not done: one summary per establishment for a site lasting a year or more. (The company phone on the
+  signature line is done: osha-300a-phone, at the top of this list.)
 
 - The OSHA 301 incident report for every case on the log (2026-12-01, every plan, editors only,
   osha-301; closes "the 301 incident report" in osha-300-log's "Not done" below). § 1904.29(b)(2)

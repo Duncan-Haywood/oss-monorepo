@@ -2201,6 +2201,8 @@ export interface OshaLogDto {
   /** Years with a case or a saved summary, newest first (always including this one). */
   years: number[];
   companyName: string;
+  /** The phone saved under People and company → Company details; the 300A's certification "Phone". */
+  companyPhone: string | null;
   cases: OshaCaseDto[];
   summary: OshaSummary;
   settings: OshaYearDto;

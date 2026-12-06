@@ -28,7 +28,8 @@
 // subcontractors (never a W-9's taxpayer identification number).
 // "2026-12-06.1": the Privacy Policy covers files kept with a subcontractor's W-9 or license record
 // (a signed W-9, which shows the sub's taxpayer identification number, only by the company's choice).
-export const POLICY_VERSION = "2026-12-06.1";
+// "2026-12-06.2": the company's telephone is also printed as the executive's phone on the OSHA 300A.
+export const POLICY_VERSION = "2026-12-06.2";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

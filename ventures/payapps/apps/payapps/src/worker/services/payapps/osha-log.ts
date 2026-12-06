@@ -20,12 +20,11 @@ import {
 } from "@shared/osha-log";
 import { and, eq, gte, lt } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { oshaCases, oshaYears, projects } from "../../db/schema";
+import { organization, oshaCases, oshaYears, projects } from "../../db/schema";
 import { badRequest, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { csvCell } from "../export/csv";
 import { isoDay } from "./cash";
-import { orgName } from "./waivers";
 
 /** Far more than a small contractor records in a year; a guard against a runaway client. */
 export const MAX_OSHA_CASES_PER_YEAR = 500;
@@ -137,9 +136,14 @@ export async function oshaLog(ctx: AppContext, orgId: string, year: number): Pro
     yearCases(ctx, orgId, year),
     projectNames(ctx, orgId),
     ctx.db.select().from(oshaYears).where(eq(oshaYears.orgId, orgId)),
-    orgName(ctx, orgId),
+    ctx.db
+      .select({ name: organization.name, phone: organization.phone })
+      .from(organization)
+      .where(eq(organization.id, orgId))
+      .get(),
     ctx.db.select({ d: oshaCases.occurredOn }).from(oshaCases).where(eq(oshaCases.orgId, orgId)),
   ]);
+  if (!company) throw notFound("Organization");
   const byYear = new Map(yearRows.map((r) => [r.year, r]));
   const settings = yearDto(year, byYear.get(year));
   const years = new Set<number>([
@@ -150,7 +154,8 @@ export async function oshaLog(ctx: AppContext, orgId: string, year: number): Pro
   return {
     year,
     years: [...years].sort((a, b) => b - a),
-    companyName: company,
+    companyName: company.name,
+    companyPhone: company.phone?.trim() || null,
     cases: cases.map((r) => caseDto(r, r.projectId ? (names.get(r.projectId) ?? null) : null)),
     summary: summarise(year, cases),
     settings,
