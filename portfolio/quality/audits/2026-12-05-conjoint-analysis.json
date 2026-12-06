@@ -1,0 +1,266 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/conjoint-analysis",
+  "stratum": "venture",
+  "seed": "2026-12-05-q-4d0a",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 157, see run record",
+  "status": "audited",
+  "professional": "a senior market-research statistician who runs choice-based conjoint studies in Sawtooth Lighthouse/CBC and R (mlogit, survival::clogit); they check first that the multinomial logit is identified (dummy coding against a reference level, a none constant, numeric price as one slope), that standard errors account for repeated choices per respondent, that importance is range share and WTP is -beta/beta_price, that the simulator uses the logit share-of-preference rule and does not silently extrapolate, and that the design is level-balanced with low overlap and a sensible D-error",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Wrote an independent conditional logit in numpy (scratchpad mnl.py: own dummy coding from the level file, price centred at 10, Newton with analytic Hessian per Train 2009 ch. 3, cluster sandwich G/(G-1)*H^-1 B H^-1) and fitted data/meal-kit-simulated.csv (300 respondents, 3,600 tasks). Against `node cli.mjs data/meal-kit-simulated.csv --levels data/meal-kit-levels.txt --price \"Price per serving\" --bootstrap 0 --json`: log-likelihood -3965.2401444099 both; all 9 coefficients, model SEs and cluster-robust SEs agree to max abs diff 1.1e-15; importance (Orme range share) 59.9523/16.9349/8.5579/10.9205/3.6344 both; WTP (-b_k/b_price) identical to 4 dp for all 8 rows; logit shares for two products plus none 32.1369/44.1268/23.7362 both; hit rate 0.55083 both; delta-method centred part-worth SEs for Recipes per week 0.0462/0.0411/0.0432/0.0396 both. Design: independent Huber-Zwerina information at beta=0 from the exported design CSV (scratchpad deff.py) gives D-error 0.4201360276349004 and unit SEs identical to the tool's, and 554 respondents for SE 0.05 (tool prints 554). Bootstrap WTP interval for delivery day [0.80, 1.36] is consistent with my delta-method interval [0.837, 1.349]. Separation probe (one level always chosen) is flagged with a warning. Two departures: the Johnson-Orme sample-size score counts a numeric attribute as 2 levels although the page states the rule as the largest number of levels of any attribute (score 50 where the stated rule gives 30, probe in scratchpad), and the simulator accepts any price (price -50 gives 100% share, price 100 gives 0%) with no warning despite README/page saying values between the tested levels. No wrong core estimate found, so 3, not 4.",
+    "completeness": "Claimed features walked: design from attribute list (CLI design, balanced counts 90/90/90/90, 120x3, 180x2 across 360 concepts), design CSV and printable questionnaire (tests), merge wide answers (cli.test round-trip passes), analyse (coefficients, model and cluster-robust SEs, centred part-worths with delta intervals, importance, WTP, hit rate, McFadden R2, AIC, BIC; all produced on the meal-kit file), respondent bootstrap 200 resamples default fixed seed (engine.mjs:545,555; intervals printed in 1.3 s), simulator up to eight products with/without none (CLI --product works), separation detection (probe), agent call (`node platform/agents/tools.mjs call conjoint-analysis analyze` returns a result). Not loaded in a browser this round (page covered only by page.test.mjs DOM/static checks), so 3. No TODOs or stubs found.",
+    "verification": "`cd ventures/conjoint-analysis && node --test` -> 44 tests, 44 pass, 0 fail, 3.6 s. The statsmodels pin (reference.test.mjs, eval/reference.json) and finite-difference gradient/Hessian test pin the MLE and SEs well. Five seeded mutants via quality_mutate.py: cluster small-sample factor G/(G-1)->1 caught; bootstrap without resampling caught; delta-method part-worth gradient -1/L -> -1/(L+1) SURVIVED; simulator none utility beta_none -> 0 SURVIVED; Orme score numeric-levels rule SURVIVED. 3 of 5 survived, two in user-facing outputs (part-worth intervals and the none share in the simulator), so 2.",
+    "craft": "Read engine.mjs (854 lines), cli.mjs, simulate.mjs, the test files and index.html's script. Numerically careful (log-sum-exp, Cholesky with PD check, step halving, separation guard), zero dependencies, one engine shared by page, CLI and agent call, CSV formula-injection guard. Small defects: `parameters()` computed and discarded with `void params` in utility() (engine.mjs:431,449); derive()'s comment calls importance and WTP 'linear maps of beta' (engine.mjs:383), which they are not; simulator object spreads `...pr` after defaulting name so an explicit name: undefined comes out undefined (engine.mjs:575; probe printed [undefined, 'None']). No numeric input range validation in utility().",
+    "claims": "Checked against code and runs: page example numbers (price -0.392, hit rate 55.1%, McFadden R2 0.205, importance 60.0%/3.6%, WTP $1.09 and $0.86) all reproduced by the CLI; coverage numbers (95.0%/94.8%, shrink 7-15%, SE understatement 5-19%, WTP within $0.01-0.10) match eval/coverage-output.txt arithmetic (e.g. -0.381/-0.45 = 15.3% shrink); statsmodels agreement backed by reference.test.mjs passing (statsmodels not installed here, so the Python side not re-run); llms.txt CLI and JS API names exist in engine.mjs/cli.mjs; disclaimer (no warranty, not advice, not a sales forecast) present in README, index.html:205 and CLI help; privacy and usage opt-out present (index.html:208-209, usage.mjs). Two small unbacked statements: the FAQ's Johnson-Orme rule wording does not match the computed score (engine.mjs:583), and 'values between the tested levels' is not enforced or warned. 3.",
+    "fitness": "Walked the job a PM or pricing consultant has: write a level list, generate 10 versions x 12 tasks x 3 concepts + none with a sample-size estimate, field it elsewhere, merge wide answers, analyse, read importance/WTP with intervals and simulate rival configurations. Every step works from the CLI and (per tests) the page. Limits a practitioner would note are stated: one segment (no HB, latent class), no prohibitions, no dual-response none. For a go/no-go pricing read with honest cluster-robust intervals this is usable; for segment-level or individual-level simulators they would still need HB. 3.",
+    "domain": "Compared with standard aggregate CBC practice (Train 2009; Orme, Getting Started with Conjoint Analysis; Sawtooth CBC aggregate logit): MNL with effects-equivalent dummy coding and zero-centred part-worths, numeric price slope, none constant, Newton MLE, cluster-robust SEs by respondent (better than the naive SEs many tools print), range-share importance, WTP as -beta/beta_price with a warning when the price interval reaches zero, logit share-of-preference simulator with IIA stated, balanced-overlap design with D-efficiency selection at zero priors. Departures: importance is computed from aggregate utilities, not averaged over individuals as Sawtooth reports from HB (documented as aggregate); no extrapolation guard in the simulator; sample-size rule-of-thumb mis-stated for numeric attributes. A senior practitioner would sign off the method within its stated one-segment limit. 3."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "MNL coefficients, model SEs, cluster-robust SEs and log-likelihood on the bundled meal-kit data (300 resp, 3,600 tasks, 9 params)",
+      "method": "independent numpy conditional logit (Train 2009 ch. 3: Newton-Raphson with analytic Hessian; own dummy coding; sandwich with G/(G-1))",
+      "command": "node cli.mjs data/meal-kit-simulated.csv --levels data/meal-kit-levels.txt --price \"Price per serving\" --bootstrap 0 --json > js.json; python3 -I mnl.py data/meal-kit-simulated.csv js.json",
+      "expected": "LL -3965.2401444099; price -0.392357 (se 0.011375, robust 0.013891); none 0.447226 (se 0.083189, robust 0.097174)",
+      "observed": "tool identical; max abs diff over all 27 numbers 1.1e-15",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Attribute importance (range share) and willingness to pay (-b_k/b_price) on the meal-kit fit",
+      "method": "Orme, Getting Started with Conjoint Analysis (importance = range of part-worths / sum of ranges; numeric range = |slope| x (max-min)); WTP ratio formula, computed from my own numpy estimates",
+      "command": "python3 -I mnl.py data/meal-kit-simulated.csv js.json",
+      "expected": "importance 59.9523/16.9349/8.5579/10.9205/3.6344; WTP delivery 1.0929, chef's premium 0.8565, recipes 5 1.6948",
+      "observed": "tool identical to 4 dp for all 5 importances and 8 WTP rows",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Market simulator: product A ($10, 3 recipes, Classic, any day, Standard) vs B ($8.50, 2 recipes, Chef's premium, fixed day, Compostable) plus none",
+      "method": "logit share-of-preference rule exp(U_i)/sum exp(U_j) from my own estimates",
+      "command": "node cli.mjs ... --product '{A}' --product '{B}' --json; python3 -I mnl.py",
+      "expected": "32.1369 / 44.1268 / 23.7362",
+      "observed": "32.1369 / 44.1268 / 23.7362",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Design D-error, per-respondent expected SEs and respondents needed for SE 0.05 (seed 1, 10x12x3 + none)",
+      "method": "Huber & Zwerina (1996) information at beta=0, X'(diag(p)-pp')X with p=1/J, recomputed in numpy from the exported design CSV",
+      "command": "node cli.mjs design data/meal-kit-levels.txt --versions 10 --tasks 12 --concepts 3 --seed 1 > design.csv; python3 -I deff.py design.csv",
+      "expected": "D-error 0.4201360276349004; unit SE price 0.15638, none 1.17682; n = 554",
+      "observed": "tool: D-error 0.4201360276349004, identical unit SEs, about 554 respondents",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Delta-method SEs of zero-centred part-worths (Recipes per week)",
+      "method": "g'V_r g with g = -1/L on each dummy (+1 on own), from my numpy cluster covariance",
+      "command": "python3 -I mnl.py data/meal-kit-simulated.csv js.json",
+      "expected": "-0.3786 (0.0462), -0.0572 (0.0411), 0.1495 (0.0432), 0.2864 (0.0396)",
+      "observed": "tool report identical",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Bootstrap WTP interval for delivery day against a delta-method interval",
+      "method": "delta method on -b_k/b_price with my cluster covariance (Train 2009, sec. on WTP)",
+      "command": "node cli.mjs data/meal-kit-simulated.csv --levels data/meal-kit-levels.txt --price \"Price per serving\"",
+      "expected": "about [0.84, 1.35]",
+      "observed": "bootstrap [0.80, 1.36]",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Johnson-Orme sample-size score with a 5-level numeric price and two 3-level attributes, 10 resp x 5 tasks x 3 concepts",
+      "method": "rule as the page FAQ states it: N x t x c / largest number of levels of any attribute = 150/5",
+      "command": "node -e '<probe analyse with levels Price#: 5,10,15,20,25>' (scratchpad)",
+      "expected": "30",
+      "observed": "ormeScore 50 (numeric attribute counted as 2 levels, engine.mjs:583)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Simulator with a numeric value outside the tested range",
+      "method": "Orme/Sawtooth simulator practice: interpolate within tested levels only; README:31 and index.html:134 say 'between the tested levels'",
+      "command": "node probe.mjs (simulateShares with Price per serving -50 and 100; tested 7-13)",
+      "expected": "rejected or warned",
+      "observed": "accepted silently: 100.000% and 0.000% share",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Separation: one level always chosen",
+      "method": "hand-built data, 20 resp x 6 tasks, Gold always picked",
+      "command": "node probe.mjs",
+      "expected": "warning, no precise-looking estimate",
+      "observed": "'The model could not be fitted to finite values...' warning; SEs blanked",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run it",
+      "command": "cd ventures/conjoint-analysis && node --test",
+      "expected": "green",
+      "observed": "44 tests, 44 pass, 0 fail, 3.6 s",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "page example numbers: price -0.392, hit rate 55.1%, McFadden R2 0.205, importance 60.0%/3.6%, WTP $1.09 / $0.86",
+      "method": "CLI run on the bundled file",
+      "command": "node cli.mjs data/meal-kit-simulated.csv --levels data/meal-kit-levels.txt --price \"Price per serving\"",
+      "expected": "as quoted at index.html:148",
+      "observed": "-0.3924, 55.1%, 0.2055 (=0.205468), 60.0, 3.6, 1.09, 0.86",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "coverage and shrinkage claims (95.0%/94.8%, shrink 7-15%, model SEs understate 5-19%, robust within 6%)",
+      "method": "arithmetic on eval/coverage-output.txt",
+      "command": "cat eval/coverage-output.txt",
+      "expected": "as README Verification",
+      "observed": "price -0.381/-0.45 = 15.3%, recipes 3 0.325/0.35 = 7.1%; model SE 0.0112 vs sd 0.0138 = 19%; robust within 6%",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "llms.txt agent call and JS API",
+      "method": "run the documented command; grep exports",
+      "command": "node platform/agents/tools.mjs call conjoint-analysis analyze --input '{...}'",
+      "expected": "a result",
+      "observed": "returns analyze result JSON; all listed functions exported from engine.mjs",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer, privacy and usage opt-out",
+      "method": "read README, index.html, CLI help",
+      "command": "grep -n -i 'warranty|advice|optout' index.html README.md cli.mjs",
+      "expected": "present",
+      "observed": "README 'Disclaimer', index.html:205-209, cli.mjs:46-49",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "FAQ sample-size rule wording vs computed score",
+      "method": "compare index.html:191 with engine.mjs:583",
+      "command": "sed -n 583p engine.mjs",
+      "expected": "largest number of levels of any attribute",
+      "observed": "numeric attributes counted as 2",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "design, merge, analyse, simulate end to end from the CLI",
+      "method": "run each mode",
+      "command": "node cli.mjs design ...; cli.test.mjs merge round-trip; node cli.mjs answers --product ...",
+      "expected": "each works",
+      "observed": "each works; balanced level counts 90x4, 120x3, 180x2",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "simulator product name defaulting",
+      "method": "probe analyze with products:[{..., name: undefined}]",
+      "command": "node probe.mjs",
+      "expected": "'Product 1'",
+      "observed": "undefined (spread overrides default, engine.mjs:575)",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "engine.mjs:374",
+      "change": "const f = G > 1 ? G / (G - 1) : 1; -> const f = 1;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:532",
+      "change": "grad[k0 + j] = -1 / a.levels.length; -> grad[k0 + j] = -1 / (a.levels.length + 1);",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:559",
+      "change": "for (const si of groups[Math.floor(rand() * groups.length)]) w[si]++; -> for (const si of groups[i]) w[si]++;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:456",
+      "change": "u.push(beta[beta.length - 1]); -> u.push(0);",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "engine.mjs:583",
+      "change": "(a.numeric ? 2 : a.levels.length) -> (a.levels.length)",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "The simulator's none-option utility is untested: replacing beta_none with 0 in shares() leaves all 44 tests green, so a wrong none share (a headline output) would ship unnoticed; the existing tests only compare two paths through the same shares() and check sums to 100",
+      "where": "ventures/conjoint-analysis/engine.mjs:456",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21703"
+    },
+    {
+      "severity": "medium",
+      "what": "Delta-method SEs and intervals of the zero-centred part-worths are untested: changing the centring gradient -1/L to -1/(L+1) survives every test",
+      "where": "ventures/conjoint-analysis/engine.mjs:532",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21703"
+    },
+    {
+      "severity": "medium",
+      "what": "The simulator accepts any numeric value with no range check or warning (price -50 on a 7-13 study gives 100% share, 100 gives 0%), while README and page say numeric attributes may take values between the tested levels; extrapolating a linear price slope is a known simulator error",
+      "where": "ventures/conjoint-analysis/engine.mjs:438",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Johnson-Orme sample-size score counts a numeric attribute as 2 levels, but the page FAQ states the rule with the largest number of levels of any attribute; a 5-level price with 3-level others scores 50 instead of 30, so the <500 warning can be skipped when it should fire; untested (mutation survived)",
+      "where": "ventures/conjoint-analysis/engine.mjs:583",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21703"
+    },
+    {
+      "severity": "low",
+      "what": "Simulator rows: `{ name: pr.name ?? `Product ${i + 1}`, ...pr }` lets the spread overwrite the default with an explicit undefined name (probe printed [undefined, 'None'])",
+      "where": "ventures/conjoint-analysis/engine.mjs:575",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21703"
+    },
+    {
+      "severity": "low",
+      "what": "Dead code and a wrong comment: utility() computes parameters() only to discard it with `void params`; derive()'s docstring calls importance and WTP linear maps of beta (they are ratios and ranges)",
+      "where": "ventures/conjoint-analysis/engine.mjs:431",
+      "category": "code-craft",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21703"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21703"],
+  "verdict": "A careful, zero-dependency aggregate CBC tool whose core numbers are right: an independent numpy conditional logit reproduced every coefficient, model and cluster-robust SE and the log-likelihood to 1e-15 on the bundled 3,600-task study, and importance, WTP, simulator shares, centred part-worth SEs and the design's D-error and expected SEs all matched exactly; separation is caught and the one-segment limit is stated plainly. It misses the bar on verification only: 3 of 5 seeded mutants survived, including the none share in the simulator and the part-worth intervals. Smaller gaps a practitioner would notice: the simulator extrapolates numeric attributes silently despite saying values go between the tested levels, and the sample-size rule-of-thumb counts numeric attributes as 2 levels contrary to the page's own wording. Finished (completeness 3); with tests pinning the simulator's none share and the part-worth SEs it would meet the bar."
+}

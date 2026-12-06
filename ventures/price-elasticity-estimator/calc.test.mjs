@@ -172,3 +172,32 @@ test("parseDate refuses 30 February instead of reading it as 2 March", () => {
   assert.ok(Number.isNaN(parseDate("02/30/2026")));
   assert.equal(parseDate("2024-02-29"), Date.UTC(2024, 1, 29));
 });
+
+// Quality audit 2026-12-05 (round 156): the back-test rebuilt the trend and seasonal columns on the
+// hold-out window's own axis (trend reset to 0..1, seasonal terms dropped under 300 days), so on a
+// growing two-year history where price explains sales almost perfectly it reported "price does not
+// help" and a "weak" verdict. statsmodels on the same rows, with the training axis carried forward,
+// gives a hold-out mean absolute log miss of 0.0108 with price and 0.1038 without.
+test("back-test keeps the training window's trend and season on the hold-out rows", () => {
+  const lines = ["date,price,units"];
+  const start = Date.UTC(2024, 0, 1);
+  let s = 1;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const lv = [20, 22, 24, 21, 23, 25, 20, 24];
+  for (let w = 0; w < 104; w++) {
+    const price = lv[Math.floor(w / 3) % lv.length];
+    const u = Math.round(300 * Math.exp(0.01 * w) * (1 + 0.15 * Math.sin((2 * Math.PI * w) / 52)) * Math.pow(price / 22, -1.5) * Math.exp(0.05 * (rnd() - 0.5)));
+    lines.push(`${new Date(start + w * 7 * 86400000).toISOString().slice(0, 10)},${price.toFixed(2)},${u}`);
+  }
+  const p = parseRows(lines.join("\n"));
+  const r = analyze(p.rows, { dated: true, cost: 8 });
+  assert.equal(r.holdout.helps, true);
+  assert.ok(Math.abs(r.holdout.maeWithPrice - 0.0108) < 0.002, `with price ${r.holdout.maeWithPrice}`);
+  assert.ok(Math.abs(r.holdout.maeWithoutPrice - 0.1038) < 0.005, `without price ${r.holdout.maeWithoutPrice}`);
+  assert.equal(r.verdict, "usable");
+});
+
+test("a quoted thousands figure from a spreadsheet export is read whole, not as its first digits", () => {
+  const p = parseRows('date,price,units\n2025-01-06,"1,024.50","1,200"\n2025-01-13,25.00,"1,100"');
+  assert.deepEqual(p.rows.map((r) => [r.price, r.units]), [[1024.5, 1200], [25, 1100]]);
+});

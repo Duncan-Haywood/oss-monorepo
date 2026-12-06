@@ -2,6 +2,8 @@
 
 > Free online business valuation calculator. Enter revenue and SDE to get a sale price range for a SaaS, ecommerce, content or agency business, adjusted for growth, churn, concentration and owner hours. Nothing is uploaded.
 
+The default base multiples are this tool's uncited rules of thumb (SaaS 3.3x SDE / 2.4x ARR, e-commerce 2.6x, content 3.0x, agency 2.0x); you can enter your own base multiple from a broker or comparable sales. A blank SaaS churn field, negative inputs, or MRR x 12 above three times trailing revenue are refused.
+
 Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 
 ## Pages
