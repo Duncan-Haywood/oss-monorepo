@@ -15,6 +15,7 @@ import {
   supplierPerformance,
   supplierReviewFacts,
   supplierReviews,
+  supplierReviewsCsv,
   validateReceipt,
   validateReviewPolicy,
   validateSupplierReview,
@@ -248,6 +249,29 @@ export async function supplierReviewHistory(ctx: AppContext, orgId: string, supp
     supplierName: s.name,
     items: reviews.reverse().map(({ id, reviewedOn, note }) => ({ id, reviewedOn, note })),
   };
+}
+
+/** Every supplier review of the org as CSV (tenant-scoped), for the auditor's retained record. */
+export async function supplierReviewsCsvFor(ctx: AppContext, orgId: string) {
+  const rows = await ctx.db
+    .select({
+      supplierName: supplier.name,
+      reviewedOn: supplierReview.reviewedOn,
+      note: supplierReview.note,
+      createdAt: supplierReview.createdAt,
+    })
+    .from(supplierReview)
+    .innerJoin(supplier, eq(supplier.id, supplierReview.supplierId))
+    .where(and(eq(supplierReview.orgId, orgId), eq(supplier.orgId, orgId)))
+    .all();
+  return supplierReviewsCsv(
+    rows.map((r) => ({
+      supplierName: r.supplierName,
+      reviewedOn: r.reviewedOn,
+      note: r.note,
+      recordedOn: r.createdAt.toISOString().slice(0, 10),
+    })),
+  );
 }
 
 /** The management review's supplier-review lines, as of today (empty with no deliveries in the year). */
