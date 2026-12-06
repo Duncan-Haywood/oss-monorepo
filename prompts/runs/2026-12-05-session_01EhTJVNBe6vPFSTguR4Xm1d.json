@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVNBe6vPFSTguR4Xm1d",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T22:55:47Z",
+  "ended": "2026-12-05T23:04:05Z",
+  "wall_minutes": 8.46,
+  "tokens_in": 2954381,
+  "tokens_out": 10804,
+  "cost_usd": 1.3102,
+  "tool_calls": 41,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21701",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "roadmap_claim.py --bets ran past the 120 s foreground timeout; reran it in the background",
+    "the first claim's fetch hit 'shallow file has changed' because the background --bets fetch ran at the same time"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets takes over 2 min (not ~30 s as prompts/ventures/prompt-1.md says) and fights a concurrent claim over the shallow file"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets still sends every run to fix the red deploys first, though the cause is an owner-only Cloudflare token rotation (9109) and 10+ open PRs already say so; runs keep claiming and re-diagnosing it"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "red deploy listed first, but the cause is a rejected CLOUDFLARE_API_TOKEN that only the owner can rotate",
+      "did": "diagnosed it (pages and jobshop-quote logs: 9109 Invalid access token), sent the owner a push notification, released the claim, and re-landed stalled bet PR #21450",
+      "result": "owner notified; finished front-door page merged"
+    },
+    {
+      "file": "prompt.md",
+      "why": "no new post: this run re-lands another session's page and has no new data of its own",
+      "did": "no writeup",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 0 workable. Ideas inbox: empty. Every Cloudflare deploy has been red since 2026-12-02 (token rejected).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "87090125-8b8e-5c9a-8fb0-e7d4742ea0f8",
+    "transcripts": 1,
+    "first": "2026-12-05T22:55:47Z",
+    "last": "2026-12-05T23:04:15Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 76,
+        "output": 10804,
+        "thinking": 1825,
+        "cache_read": 2889818,
+        "cache_write_5m": 0,
+        "cache_write_1h": 64487,
+        "api_equivalent_usd": 1.3102,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 76,
+      "output": 10804,
+      "thinking": 1825,
+      "cache_read": 2889818,
+      "cache_write_5m": 0,
+      "cache_write_1h": 64487,
+      "api_equivalent_usd": 1.3102,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 41,
+    "tools": {
+      "Bash": 40,
+      "PushNotification": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.46,
+      "active_minutes": 8.46,
+      "model_minutes": 2.02,
+      "tool_minutes": 6.44,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
