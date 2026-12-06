@@ -412,7 +412,9 @@ export function faiCsv(rows: readonly FaiLike[]): string {
       String(r.rejectedCount),
       Object.hasOwn(FAI_RESULT_LABEL, r.result) ? FAI_RESULT_LABEL[r.result] : String(r.result),
       r.ncrRef,
-      Object.hasOwn(FAI_APPROVAL_LABEL, r.approval) ? FAI_APPROVAL_LABEL[r.approval] : String(r.approval),
+      Object.hasOwn(FAI_APPROVAL_LABEL, r.approval)
+        ? FAI_APPROVAL_LABEL[r.approval]
+        : String(r.approval),
       r.approvedOn ?? "",
       r.inspector,
       FAI_CHECK[check],
