@@ -258,7 +258,7 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * @param {any} page a page from `readPlanPdf`
  * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
  * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
- * @param {{ cased?: boolean, swings?: boolean }} [opts] `cased: false` leaves empty gaps as two walls; `swings: false` reads no door from a swing arc beside a whole wall
+ * @param {{ cased?: boolean, swings?: boolean, capOverhang?: boolean }} [opts] `cased: false` leaves empty gaps as two walls; `swings: false` reads no door from a swing arc beside a whole wall; `capOverhang: false` lets a face run on past the other face's end (a slab edge in line with a wall), for A/B benches only
  * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
  */
 export function findWalls(page, trace, box, opts = {}) {
@@ -298,7 +298,7 @@ export function findWalls(page, trace, box, opts = {}) {
     if (Math.hypot(c.b.x - c.a.x, c.b.y - c.a.y) >= 24) thin++;
     return false;
   };
-  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, capOverhang: true, stepFaces: true, accept });
+  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, capOverhang: opts.capOverhang !== false, stepFaces: true, accept });
   // pairDoubleLines puts its paired centre lines first, then the unpaired runs
   const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: /** @type {any} */ (s).thickness ?? r.thickness }))
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);

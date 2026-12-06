@@ -911,7 +911,8 @@ mutant each fail it).
    reads them as doors, `docs/plan-pdf-real-sheet.md`). Slab edges merged onto exterior walls, done
    2026-11-30 on made-up sheets (slab-edge-face-stop, `capOverhang`, `planpdf-slab.test.mjs`; the VA
    sheet's host refused the session, so the real-sheet count waits for a re-bench; it answered again
-   2026-12-05, 145 and 147 walls on main, not yet judged by eye). A residential permit set counted wall by
+   2026-12-05, 145 and 147 walls on main; judged by eye 2026-12-06, slab-edge-real-rebench: every slab find gone,
+   48 and 185 ft of false line cut, one real 70 in loss, `docs/plan-pdf-real-sheet.md`; A/B by `planpdf-real-bench.mjs --compare cap`). A residential permit set counted wall by
    wall against a hand-traced ground truth, done 2026-12-05 (residential-plan-wall-bench,
    `docs/plan-pdf-adu-sheet.md`: recall 99.6%, each exterior wall's three copies merged into one by
    `mergeTwins`). A door read from a swing arc on a whole wall, done 2026-12-06
