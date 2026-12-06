@@ -56,6 +56,11 @@ function itemLine(item) {
 }
 
 export function buildReport(input, date = new Date().toISOString().slice(0, 10)) {
+  if (Array.isArray(input)) {
+    // @axe-core/cli --save writes an array with one result object per page.
+    if (input.length !== 1) throw new Error("This file holds results for several pages (or none); paste one page's axe-core result object.");
+    input = input[0];
+  }
   if (!input || typeof input !== "object") throw new Error("Paste a valid axe-core JSON object.");
   const items = asItems(input.violations, "Review this violation manually.");
   const reviewItems = asItems(input.incomplete, "Review this result manually.");

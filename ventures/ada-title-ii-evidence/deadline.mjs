@@ -1,7 +1,7 @@
 // Source: U.S. Department of Justice, "Extension of Compliance Dates for
 // Nondiscrimination on the Basis of Disability; Accessibility of Web
-// Information and Services of State and Local Government Entities," 89 FR
-// (interim final rule), published 2026-04-20, Federal Register document
+// Information and Services of State and Local Government Entities," 91 FR
+// 20902 (interim final rule), published 2026-04-20, Federal Register document
 // 2026-07663 -- extending the original 28 CFR 35.200 compliance dates
 // (April 24, 2026 / April 26, 2027) by one year. Verify against the current
 // Federal Register / ada.gov text before relying on this; a rule extension
@@ -17,7 +17,7 @@ export function resolveDeadline({ entityType, population }) {
     return {
       date: SMALL_OR_SPECIAL_DATE,
       reason:
-        "Any special district government (school, water, fire, transit, or other special-purpose district) has until April 26, 2028, regardless of population.",
+        "A special district government (water, fire, park, or other special-purpose district, not an independent school district, per 28 CFR 35.104) has until April 26, 2028, regardless of population. A school district uses its own population.",
     };
   }
   const trimmed = typeof population === "string" ? population.trim() : population;

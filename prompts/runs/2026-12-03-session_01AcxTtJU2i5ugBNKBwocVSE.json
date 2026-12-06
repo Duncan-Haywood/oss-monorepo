@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtJU2i5ugBNKBwocVSE",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T16:07:31Z",
+  "ended": "2026-12-03T16:16:00Z",
+  "wall_minutes": 8.65,
+  "tokens_in": 6042921,
+  "tokens_out": 65301,
+  "cost_usd": 4.0426,
+  "tool_calls": 78,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21492",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405, required status check 'risk-review' is expected): every pull_request_target run has ended startup_failure since 2026-12-02T22:35Z (GitHub's pull_request_target block-by-default; owner ask allow-pull-request-target, PR #21421). PR #21492 is open, ready, and green on all 29 checks that ran."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "My auditor brief (written from memory) said the DAC7 de minimis covers personal services too; the auditor correctly flagged that Annex V's 30/EUR 2,000 exclusion applies to goods only. A brief that states domain rules can mislead the auditor; better to point at the source and let the auditor read it."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` printed 'green: 29 check run(s), 0 red, 0 pending' although the three required gates never started; the merge then 405'd. PR #21413 (open) fixes this."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself' is impossible while the required pull_request_target gates fail to start; the owner has already been asked (PR #21421) and notified by an earlier run",
+      "did": "left PR #21492 open and ready, did not re-notify the owner or open another outage PR (22 duplicates exist, PR #21491)",
+      "result": "work lands when the owner allows the event"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-03-quality-audit-round-136.md"
+  ],
+  "goal": null,
+  "notes": "Quality sample round 136, seed 2026-12-03-i-898e. Subjects: ventures/ada-title-ii-evidence (not at bar: correctness 2, claims 1, verification 2; two highs: school districts treated as special districts contrary to 28 CFR 35.104, and an @axe-core/cli array read as 0 violations), ventures/dac7-seller-reporting-checker (meets bar; medium: hotel >2,000-rentals exclusion not modelled). Share meeting the bar: 1 of 2. Fix PR: #21492 (both highs fixed with tests; 6 of 8 ADA and 6 of 9 DAC7 defects marked fixed_by). Spot-checked one claimed recomputation per audit myself (both reproduced). Security queue: 89 alerts, all claimed (exit 3).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3975a55f-06e5-56b0-944a-01c697590e8f",
+    "transcripts": 3,
+    "first": "2026-12-03T16:07:31Z",
+    "last": "2026-12-03T16:16:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 76,
+        "input": 155,
+        "output": 65301,
+        "thinking": 16599,
+        "cache_read": 5774106,
+        "cache_write_5m": 189390,
+        "cache_write_1h": 79270,
+        "api_equivalent_usd": 4.0426,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 76,
+      "input": 155,
+      "output": 65301,
+      "thinking": 16599,
+      "cache_read": 5774106,
+      "cache_write_5m": 189390,
+      "cache_write_1h": 79270,
+      "api_equivalent_usd": 4.0426,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.956,
+    "tool_calls": 78,
+    "tools": {
+      "Bash": 65,
+      "Agent": 2,
+      "Write": 2,
+      "WebFetch": 2,
+      "WebSearch": 2,
+      "SubagentHandback": 2,
+      "ReadNotifications": 1,
+      "Read": 1,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.65,
+      "active_minutes": 5.04,
+      "model_minutes": 3.89,
+      "tool_minutes": 1.15,
+      "waiting_on_human_minutes": 3.61,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 8.74
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two tool audits against federal/EU sources plus fixes, about 3 h each for a compliance-minded engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 148.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

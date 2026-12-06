@@ -6,6 +6,13 @@ Free, private browser tool for people who sell goods, rent out property or trans
 
 After using this, you know whether to expect a tax-authority report this year and what to get ready, instead of finding out from a platform email that threatens to close your account.
 
-Open `index.html`. Tests: `node --test 'ventures/dac7-seller-reporting-checker/**/*.test.mjs'`.
+Use the live tool, or serve this folder (`python3 -m http.server`) and open `index.html`; opened as a local file, the browser blocks the module script. Tests: `node --test 'ventures/dac7-seller-reporting-checker/**/*.test.mjs'`.
 
 **No warranty.** Free and as-is; not legal or tax advice. Rules were written from memory of Directive (EU) 2021/514 and must be verified against the source each result names. See `VENTURE.yaml`.
+
+## Known gaps
+
+From the [2026-12-03 quality audit](../../portfolio/quality/audits/2026-12-03-dac7-seller-reporting-checker.json):
+
+- The exclusion for an entity with more than 2,000 rentals of one property listing (a hotel) is not modelled; such a business is told "Likely reported". The page says so.
+- One activity per run: a seller with both goods and services runs it once for each.
