@@ -40,7 +40,7 @@
     },
     {
       "file": "prompts/process/backlog/README.md",
-      "issue": "validate warned P128 was used by two backlog files (parallel merges); renumbered the newer one to P132 in this PR."
+      "issue": "validate warned P128 was used by two backlog files (parallel merges); renumbered to P133 and P134 in this PR (a parallel PR also took P132)."
     }
   ],
   "deviations": [
