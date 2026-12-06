@@ -144,7 +144,8 @@ describe("planRetainageRelease", () => {
     }
   });
 
-  it("releases a dollar amount as small as one cent", () => {
+  // Red team 2026-12-02: "amount.cents <= 1" escaped; a one-cent release is a valid amount.
+  it("releases a single cent", () => {
     const p = planRetainageRelease(lines, { kind: "all" }, { kind: "amount", cents: 1 });
     expect(p.issues).toEqual([]);
     expect(p.releaseCents).toBe(1);

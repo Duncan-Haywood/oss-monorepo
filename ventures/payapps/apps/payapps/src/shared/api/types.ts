@@ -35,6 +35,7 @@ import type {
   WaiverStatus,
 } from "../enums";
 import type { Alternates, BidItemTotal, EstimateStatus, EstimateTotals } from "../estimate";
+import type { Form1099Sheet } from "../form-1099";
 import type { GaWaiverClock } from "../ga-waiver-clock";
 import type { ProcoreSsovPlacement } from "../gc-export/procore-placement";
 import type { CertificateHolder, InsuranceKind, InsuranceStatus } from "../insurance";
@@ -70,6 +71,7 @@ import type {
 } from "../schedule";
 import type { DelayLog } from "../schedule-delays";
 import type { SubCertificateGap } from "../sub-certificates";
+import type { SubDocumentGap, SubDocumentKind } from "../sub-documents";
 import type { SubmittalAction, SubmittalType } from "../submittals";
 import type {
   TmEquipmentLine,
@@ -907,6 +909,16 @@ export interface FlClaimOfLienDto {
   recordBy: string | null;
   /** Whether a Notice to Owner is recorded as served (it fills the form's service line). */
   ownerNoticeServed: boolean;
+  /**
+   * The claim as recorded, once entered: the day recorded, the clerk's book and page or instrument
+   * number, the day served on the owner, and 15 days after recording (§ 713.08(4)(c)).
+   */
+  recorded: {
+    recordedOn: string;
+    recording: string | null;
+    servedOn: string | null;
+    serveBy: string;
+  } | null;
 }
 
 export interface TxRetainageDto {
@@ -1515,6 +1527,37 @@ export interface SubCertificateListDto {
   today: string;
 }
 
+/** One sub-subcontractor W-9 or license (GET /api/orgs/:orgId/sub-documents). */
+export interface SubDocumentDto {
+  id: string;
+  vendor: string;
+  email: string | null;
+  kind: SubDocumentKind;
+  label: string | null;
+  jurisdiction: string | null;
+  /** A license's number; always null for a W-9 (the TIN is never stored). */
+  number: string | null;
+  effectiveOn: string | null;
+  expiresOn: string | null;
+  notes: string | null;
+  archived: boolean;
+  /** On the server's today (UTC); "no_expiry" with no expiry date. */
+  status: "current" | "expiring" | "expired" | "no_expiry";
+  daysLeft: number | null;
+  updatedAt: string;
+}
+
+export interface SubDocumentListDto {
+  /** Active first, then archived; each by vendor, then kind, then expiry date. */
+  items: SubDocumentDto[];
+  /** Open-job subs with no W-9 on file, or a license on file expired or expiring. */
+  gaps: SubDocumentGap[];
+  /** Distinct subcontract vendor names on open jobs, for the form's suggestions. */
+  vendors: string[];
+  /** The server's today (UTC, YYYY-MM-DD). */
+  today: string;
+}
+
 /** GET/PUT /api/orgs/:orgId/insurance/requirements/:projectId. */
 export interface JobInsuranceRequirementsDto {
   projectId: string;
@@ -1604,6 +1647,12 @@ export interface JobCostDto {
    */
   subInsuranceGaps: SubCertificateGap[];
   /**
+   * The same subcontracts with no W-9 on file (once the company keeps any sub document) or a license
+   * on file expired or expiring (src/shared/sub-documents.ts, jobSubDocumentGaps): warned, never
+   * blocked. Optional for an older cached response.
+   */
+  subDocumentGaps?: SubDocumentGap[];
+  /**
    * The subs and suppliers on the company's jobs (every job's commitments, most used spelling
    * first): the vendor boxes suggest them, and a typed spelling of one is offered the company's own.
    */
@@ -1683,6 +1732,12 @@ export interface JobCostQboLineDto {
   txnDate: string;
   docNumber: string | null;
   vendor: string | null;
+  /**
+   * The name the import saves when it differs from QuickBooks' spelling: the name already saved
+   * for that QuickBooks vendor (renamed or merged here), or the company's spelling of the same
+   * company. Null when the import keeps QuickBooks' spelling.
+   */
+  savedAs: string | null;
   account: string | null;
   description: string | null;
   /** Signed: credits are negative. */
@@ -1718,6 +1773,8 @@ export interface JobCostQboPoLineDto {
   /** The PO number. */
   docNumber: string | null;
   vendor: string | null;
+  /** As on JobCostQboLineDto. */
+  savedAs: string | null;
   account: string | null;
   description: string | null;
   amountCents: number;
@@ -2162,6 +2219,14 @@ export interface VendorDirectoryDto {
   duplicates: number;
   /** Merging is in the Crew plan and up (with job costing); every member reads. */
   canEdit: boolean;
+}
+
+/** GET /api/orgs/:orgId/vendors/1099?year=YYYY: the year-end 1099-NEC worksheet. */
+export interface Form1099Dto extends Form1099Sheet {
+  /** The years the worksheet is offered for, newest first. */
+  years: number[];
+  /** YYYY-MM-DD, the server's date (UTC). */
+  today: string;
 }
 
 /** POST /api/orgs/:orgId/vendors/merge: what was rewritten. */

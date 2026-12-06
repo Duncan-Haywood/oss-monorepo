@@ -350,6 +350,13 @@ Org (`/api/orgs/:orgId`)
   so the gross-profit total equals the P&L's for the same dates (a unit test and the worker test pin this);
   subscriptions sit in their own column because the P&L counts them as expenses. Hand-entered expenses and
   mileage are not in it. Linked from the P&L page (its date range) and the Schedule C page (the tax year).
+- `GET /reports/pnl-statement.csv?from=&to=` and `GET /reports/pnl-statement.pdf?from=&to=` (downloads): the P&L
+  as a profit and loss statement by month (net sales, cost of sales with each fee kind when there is more than one,
+  gross profit, expenses, net profit), one column per month of the range, quiet months included as zero, and a
+  total column; the orders-without-cost and sales-tax notes under it. Built by the pure
+  `services/books/pnl-statement.ts` from `buildPnl`'s report alone, so every figure is the page's; the PDF is US
+  Letter landscape, twelve months a page. More than 60 months, or `from` after `to`, is a 400. Linked from the P&L
+  page (`test/unit/pnl-statement.test.ts`, `test/worker/pnl-statement.test.ts`).
 - `GET /reports/quickbooks-journal.csv?from=&to=&cogs=&account.<key>=` (download, 2026-11-26): the ledger's rows
   as QuickBooks Online journal entries, one summary journal per platform per month (`SB-<PLATFORM>-YYYY-MM`,
   dated the month's last day or `to`). Built by the pure `services/books/journal.ts` from `buildSalesLedger`:
