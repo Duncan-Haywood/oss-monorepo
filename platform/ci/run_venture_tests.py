@@ -940,6 +940,48 @@ def page_checks(slugs):
     return True, ok, out
 
 
+VENTURE_PATH = re.compile(r"ventures/([A-Za-z0-9][\w.-]*)/")
+
+
+def _untouched(slug, base_ref="origin/main"):
+    """Whether this checkout leaves ventures/<slug> as base_ref has it (no
+    commit, staged, unstaged or untracked change)."""
+    path = f"ventures/{slug}"
+    try:
+        return not (git("diff", "--name-only", base_ref, "--", path).strip()
+                    or git("status", "--porcelain", "--", path).strip())
+    except (subprocess.CalledProcessError, OSError):
+        return False
+
+
+def inherited_page_red(out, slugs, untouched=_untouched):
+    """The other ventures a red page-check run blames, when the red is not
+    this run's: every failing test names a page under ventures/, none of them
+    a named venture, and this checkout leaves each of those ventures as
+    origin/main has it. Otherwise None (the red may be this change's).
+
+    The checks scan the whole portfolio, so main's own red (a jobshop title
+    over 70 characters, PR #21477) printed FAIL on every named run, and three
+    sessions on 2026-12-06 each spent a minute ruling it out (doc_friction).
+    """
+    lines = out.splitlines()
+    starts = [i for i, l in enumerate(lines) if l.lstrip().startswith("not ok")]
+    if not starts:
+        return None
+    named, blamed = set(slugs), set()
+    for a, b in zip(starts, starts[1:] + [len(lines)]):
+        block = "\n".join(lines[a:b])
+        if "subtestsFailed" in block:
+            continue  # a parent test; its failing subtests carry the paths
+        found = set(VENTURE_PATH.findall(block))
+        if not found or found & named:
+            return None
+        blamed |= found
+    if not blamed or not all(untouched(s) for s in blamed):
+        return None
+    return sorted(blamed)
+
+
 def _has_ts_check(slug):
     """Whether a venture has a .js/.mjs file that may opt in with `// @ts-check`
     (typecheck.mjs makes the exact call; this only spares node a start)."""
@@ -1234,9 +1276,18 @@ def main(argv):
     if named and not ON_ACTIONS and not args.no_page_checks:
         ran, ok, out = page_checks(lint_slugs)
         if ran:
-            page_red = not ok
-            print(f"{'ok  ' if ok else 'FAIL'} site page checks (platform/pages: "
-                  f"{', '.join(PAGE_CHECKS)})", flush=True)
+            others = None if ok else inherited_page_red(out, lint_slugs)
+            page_red = not ok and not others
+            if others:
+                # Red on main already (or from another PR): CI fails it on every
+                # PR alike, and nothing in this change can make it green.
+                print(f"warn site page checks: red only on pages of {', '.join(others)}, "
+                      "which this checkout leaves as origin/main has them; not this "
+                      "change's failure, so not counted (fix it in its own PR, or "
+                      "check open PRs for one)", flush=True)
+            else:
+                print(f"{'ok  ' if ok else 'FAIL'} site page checks (platform/pages: "
+                      f"{', '.join(PAGE_CHECKS)})", flush=True)
             if not ok:
                 print(failures(out))
     # The changed-ventures job's tsc step (ventures-tests.yml); on Actions it

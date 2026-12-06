@@ -351,6 +351,35 @@ class FakeVentures(unittest.TestCase):
             with mock.patch.object(rvt, "ON_ACTIONS", True), mock.patch("sys.stdout"):
                 self.assertEqual(rvt.main(["--no-elsewhere", "typed"]), 0)
 
+    RED_TITLE = ("not ok 38 - no venture page outside the baseline has a title over 70\n"
+                 "  error: |-\n    + [\n    +   'ventures/{}/index.html'\n    + ]\n  ...\n")
+
+    def test_inherited_page_red_names_other_untouched_ventures_only(self):
+        # Main's jobshop title went red on every named run (friction 2026-12-06).
+        red = self.RED_TITLE.format("jobshop")
+        yes, no = (lambda s: True), (lambda s: False)
+        self.assertEqual(rvt.inherited_page_red(red, ["web"], yes), ["jobshop"])
+        self.assertIsNone(rvt.inherited_page_red(red, ["jobshop"], yes))  # the run's own
+        self.assertIsNone(rvt.inherited_page_red(red, ["web"], no))  # edited here
+        bare = "not ok 1 - css lint\n  error: 'bad selector'\n"
+        self.assertIsNone(rvt.inherited_page_red(bare, ["web"], yes))  # names no page
+        self.assertIsNone(rvt.inherited_page_red(red + bare, ["web"], yes))
+        parent = "not ok 2 - group\n  failureType: 'subtestsFailed'\n"
+        self.assertEqual(rvt.inherited_page_red(red + parent, ["web"], yes), ["jobshop"])
+        self.assertIsNone(rvt.inherited_page_red("all fine", ["web"], yes))
+
+    def test_a_named_run_warns_and_passes_on_another_ventures_page_red(self):
+        self.venture("web", {"index.html": "<p>hi</p>",
+                             "a.test.mjs": "import test from 'node:test'; test('t', () => {});"})
+        msg = "too long: ventures/jobshop/index.html"
+        with self._pages(f"throw new Error({msg!r})"), \
+                mock.patch.object(rvt, "_untouched", lambda s, base_ref="": True), \
+                mock.patch.object(rvt, "ON_ACTIONS", False), mock.patch("sys.stdout") as out:
+            self.assertEqual(rvt.main(["--no-elsewhere", "--no-unwired", "web"]), 0)
+        printed = "".join(c.args[0] for c in out.write.call_args_list if c.args)
+        self.assertIn("warn site page checks: red only on pages of jobshop", printed)
+        self.assertIn(msg, printed)
+
     def test_page_checks_include_the_llms_answers_sync(self):
         # A FAQ edit without re-running llms-answers.mjs merged red (PR #19965).
         self.assertIn("llms-answers.test.mjs", rvt.PAGE_CHECKS)
