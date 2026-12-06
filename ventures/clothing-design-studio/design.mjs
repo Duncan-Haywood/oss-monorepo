@@ -89,9 +89,9 @@ export function applyOp(design, op) {
     case "side":
       return { ...design, side: op.value === "back" ? "back" : "front" };
     case "colour": {
-      const hex = /^#[0-9a-f]{6}$/i.test(op.value) ? op.value.toLowerCase() : COLOURS[op.value];
+      const hex = /^#[0-9a-f]{6}$/i.test(op.value) ? op.value.toLowerCase() : Object.hasOwn(COLOURS, op.value) ? COLOURS[op.value] : undefined;
       if (!hex) throw new OpError(`I don't know the colour ${op.value}.`);
-      return { ...design, colour: hex, colourName: op.name ?? (COLOURS[op.value] ? op.value : hex) };
+      return { ...design, colour: hex, colourName: op.name ?? (Object.hasOwn(COLOURS, op.value) ? op.value : hex) };
     }
     case "fabric": {
       const f = FABRICS[op.value];
@@ -155,7 +155,7 @@ export function applyOp(design, op) {
       return updateSelected(design, p => ({ ...p, colours: n }));
     }
     case "ink": {
-      const hex = /^#[0-9a-f]{6}$/i.test(op.value) ? op.value : COLOURS[op.value];
+      const hex = /^#[0-9a-f]{6}$/i.test(op.value) ? op.value : Object.hasOwn(COLOURS, op.value) ? COLOURS[op.value] : undefined;
       if (!hex) throw new OpError(`I don't know the colour ${op.value}.`);
       return updateSelected(design, p => {
         if (p.kind === "image") throw new OpError("An uploaded image keeps its own colours; ink colour applies to text and motifs.");
@@ -356,7 +356,7 @@ export function sanitizeDesign(raw) {
     if (!kind) continue;
     if (kind === "image" && !(typeof p.src === "string" && p.src.startsWith("data:image/"))) continue;
     tryOp({ op: "add", kind, area: String(p.area || "front"), text: p.text, motif: typeof p.motif === "string" ? p.motif : undefined,
-      src: p.src, w: Number(p.w) || undefined, aspect: Number(p.aspect) || undefined, method: METHODS[p.method] ? p.method : undefined,
+      src: p.src, w: Number(p.w) || undefined, aspect: Number(p.aspect) || undefined, method: Object.hasOwn(METHODS, p.method) ? p.method : undefined,
       ink: /^#[0-9a-f]{6}$/i.test(p.ink) ? p.ink : undefined, label: typeof p.label === "string" ? p.label.slice(0, 40) : undefined,
       colours: Number(p.colours) || undefined, srcPx: p.srcPx });
     tryOp({ op: "moveTo", x: Number(p.x) || 0, y: Number(p.y) || 0 });

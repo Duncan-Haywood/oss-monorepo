@@ -160,7 +160,7 @@ export function normalize(raw) {
   const offset = Number(raw.offset);
   if (raw.lat === "" || raw.lon === "" || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) errors.push("Choose a city or enter latitude and longitude.");
   if (raw.offset === "" || !Number.isFinite(offset) || offset < -12 || offset > 14) errors.push("Enter the UTC offset for the venue (for example -5).");
-  const meal = MEALS[raw.meal] ? raw.meal : "plated";
+  const meal = Object.hasOwn(MEALS, raw.meal) ? raw.meal : "plated";
   const p = {
     date, ceremonyStart, curfew, lat, lon, offset, meal,
     ceremonyLen: num(raw.ceremonyLen, 30, 10, 120),
