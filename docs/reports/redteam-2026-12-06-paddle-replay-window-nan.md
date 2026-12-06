@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-06
+---
 # Red team 2026-12-06: the shared billing package (payapps and four siblings)
 
 **Target:** `ventures/payapps/packages/billing/src/` (bet #1's checkout and
