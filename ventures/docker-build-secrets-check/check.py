@@ -202,7 +202,11 @@ def parse_env_pairs(rest):
     Handles both the modern `ENV KEY=VALUE [KEY2=VALUE2 ...]` form and the
     legacy `ENV KEY value with spaces` single-pair form.
     """
-    pairs = _ENV_PAIR_RE.findall(rest)
+    # Docker's rule: the form is the modern one only when the first word has an `=`.
+    # `ENV GITHUB_TOKEN ghp_a=b` is the legacy form whose value holds an `=`
+    # (quality audit 2026-12-05: reading it as the pair `ghp_a=b` missed the token).
+    first = rest.split(None, 1)[0] if rest.split() else ""
+    pairs = _ENV_PAIR_RE.findall(rest) if "=" in first else []
     if pairs:
         return [(name, _strip_quotes(value)) for name, value in pairs]
     parts = rest.split(None, 1)
