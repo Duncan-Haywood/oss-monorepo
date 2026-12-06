@@ -289,7 +289,25 @@ checks the pair. No customers yet.
   in `src/shared/follow-up-template.ts`; unit tests (slots, fallbacks) and a worker test (typo
   refused, first then later after one email, fallback to first, then the draft). docs/EMAIL.md, "The
   later template". Not done: both templates and the signature in the settings spreadsheet
-  import/export, and no e2e spec for the save buttons.
+  import/export (landed: the first template and the signature in `settings-sheet-template-signature`,
+  the later template in `settings-sheet-later-template`, both below), and no e2e spec for the save
+  buttons.
+
+- Later follow-up template in the settings sheet (2026-12-06, every plan, admins, claim
+  `settings-sheet-later-template`; closes the rest of the later template entry's "Not done"). Why:
+  the settings CSV and the workbook's "Shop settings" tab carried the signature and the first
+  follow-up template but not the later one, so a shop copying its wording to a second account, or
+  keeping it with its rates, lost the second chase's words. The export now writes **Later follow-up
+  email template** after the first and the import reads it back unchanged (verbatim, cleaned and
+  placeholder-checked by the editor's own schema, so `{contct}` is refused with its name; `(none)`
+  clears it). A follow-up label naming a later chase ("Second follow-up message", "2nd follow up
+  email", "Follow-up again template") reads as the later template; one without ("First follow-up
+  email", "Follow up message") stays the first; "Follow-up days" is still left out with why, now
+  naming both labels. `matchSettingLabel` and `EXPORT_ORDER` in `src/shared/settings-import.ts`;
+  docs/EMAIL.md, "In the settings spreadsheet". Tests: `src/shared/settings-import.test.ts` (labels,
+  read, clean, typo, clear, the round trip), `test/worker/settings-import.test.ts` (both templates
+  and the signature moved between two shops through the sheet). Not done: no e2e spec for the
+  rate card's import of these rows.
 
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
@@ -2201,8 +2219,9 @@ checks the pair. No customers yet.
     quote and sent threaded, done 2026-11-28; win rate by follow-ups logged and days to decision on
     the Win/loss page done 2026-12-01, win-rate-by-follow-ups; the shop-level follow-up template, with
     "Save as the shop's template" on the form, done 2026-12-01, quote-follow-up-template; the template
-    and the signature in the settings spreadsheet done 2026-12-06, settings-sheet-template-signature):
-    a second template for later follow-ups, if shops ask.
+    and the signature in the settings spreadsheet done 2026-12-06, settings-sheet-template-signature;
+    the later follow-up template done 2026-12-06, quote-follow-up-later-template, and in the settings
+    spreadsheet, settings-sheet-later-template): more follow-up wording, if shops ask.
 15. Material price lists, part 2 (part 1 done 2026-11-27: price dates, history, the stale-price
     warning, "New price"; "quotes this changes" done 2026-11-27; the supplier's sheet with supplier,
     date, the move per row and the quotes each change touches done 2026-11-27, part 2b): the
