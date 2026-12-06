@@ -61,6 +61,7 @@ rest of the system.
 |---|---|---|
 | A sub-prompt | A candidate version, routed to about 20% of runs | Candidate against champion on the same runs window (A/B) |
 | `AGENTS.md`, `CLAUDE.md`, READMEs, `land-your-work.md`, this file | A direct edit, logged in `experiments.md` | Friction reports per run for that file, before against after |
+| Development tooling: `platform/ci/*` helpers, test setup (`platform/ci/pyenv.py`, test runners), the scripts sessions call to claim, land and verify work | A direct PR aimed at the top sink in `runcost.py sinks`, logged in `experiments.md` with the sink's minutes before | The same sink's minutes per run, active minutes and API dollars per merged PR, and 14-day rework, before against after (`runcost.py sinks`, `derive.py report`). A change that shrinks or skips a required check is not a tooling fix: that stays the owner's |
 | `routing.json` weights | The owner's call; a review can propose a change | Track goals in `goals.md` |
 | `goals.md` | Never by a review; proposals go in `experiments.md` | The owner |
 
@@ -83,6 +84,16 @@ block states the certainty of each figure and what it does not count, such
 as compaction calls outside the transcript or a transcript lost to a
 container move. A session that opened several PRs slices with
 `--since`/`--until`.
+
+Since runcost v2 the block also says **where tool time went**: `time_by_category`
+(reading, editing, testing, building, ci_wait, git_pr, subagents, waiting, web,
+shell_other, tools_other), each main-session tool call timed call-to-result with
+overlapping calls splitting the overlap, so the categories sum to `tool_minutes`;
+`slow_helpers`, the run's ten slowest scripts or programs by name and subcommand
+(never the command text: records are public); and `waste`, time in calls that
+errored or repeated an earlier identical call. `runcost.py sinks [--days 14]`
+ranks those across recent records. The categories are pattern guesses
+(`runcost.categorize`); fix a pattern when a review finds one wrong.
 
 `runcost.py report` groups the measured records by model, track and prompt
 version: runs, successes, API dollars (total, median, per success), active
