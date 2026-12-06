@@ -23,6 +23,10 @@ Cloudflare token rejected or missing, or no workers.dev subdomain readable) is p
 2026-12-05 three runs in 25 minutes claimed jobshop-quote's red deploy, read the log, found
 the repository's Cloudflare token rejected and released the claim, while the site had not
 deployed since 2026-12-02 (`portfolio/ledger/asks.yaml`, paid-app-deploy-settings (0)).
+
+The catalogue deploy (`priv-portfolio-pages.yml`, marisstella.app) counts too, as a platform
+deploy (`EXTRA_DEPLOYS`): its file name lacks "deploy", so it failed 25 runs in a row from
+2026-12-02 03:20 UTC while nothing listed it (docs/reports/2026-12-04-cloudflare-token-invalid.md).
 """
 from __future__ import annotations
 
@@ -41,19 +45,24 @@ API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=ma
 RED = {"failure", "timed_out", "startup_failure"}
 # Error annotation titles the deploy workflows emit for a cause only the owner can fix.
 OWNER_CAUSES = ("Cloudflare token rejected", "Missing Cloudflare secrets", "No workers.dev subdomain")
+# Push-to-main workflows that publish production but whose file name lacks "deploy":
+# {file: venture or None}.
+EXTRA_DEPLOYS = {"priv-portfolio-pages.yml": None}
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
     """{workflow file name: venture or None} for push-to-main deploy workflows."""
     out: dict[str, str | None] = {}
-    for wf in sorted((root / ".github" / "workflows").glob("priv-*deploy*.yml")):
+    wfdir = root / ".github" / "workflows"
+    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / f for f in EXTRA_DEPLOYS if (wfdir / f).exists()}
+    for wf in sorted(files):
         text = wf.read_text(encoding="utf-8")
         on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)", text, re.M)
         block = on.group(1) if on else ""
         if not re.search(r"^\s+push:", block, re.M) or not re.search(r"branches:.*\bmain\b", block):
             continue
         m = re.search(r"['\"]?ventures/([a-z0-9][a-z0-9-]*)/", block)
-        out[wf.name] = m.group(1) if m else None
+        out[wf.name] = EXTRA_DEPLOYS[wf.name] if wf.name in EXTRA_DEPLOYS else (m.group(1) if m else None)
     return out
 
 
