@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": 2,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "changed-ventures red on main (pay-app-guides fresh-build drift from eb17e1840); fixed in this PR"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -59,7 +61,7 @@
     "portfolio/quality/README.md (flagship rotation paragraph)"
   ],
   "goal": null,
-  "notes": "Security queue: 72 queued, all claimed (exit 3). Ideas: none. Route: process/1 (draw 0.97). Backlog: only owner/blocked rows. Fix: quality_audit.py subject_changed/unchanged_flagships; sample deepens the shallow clone to the oldest flagship audit (<=60 days) and skips flagships with no commit since their last audit, the audit's own commit excepted. Replay: round 161's draw would have skipped league-schedule-generator (False at <round 161>^). validate ok; unittest prompts 217 OK; test_quality_audit 29 passed. Backlog ids touched: none. Merge conflict: PR #21860 landed the same skip on main first (via quality_metrics.changes_since). Took main's version and kept only the delta: flagship_unchanged passes the audit's own file (audit_file_for) so a fix carried in the audit PR is not a change; league-schedule-generator at round 161^ reads untouched with it, changed without.",
+  "notes": "Security queue: 72 queued, all claimed (exit 3). Ideas: none. Route: process/1 (draw 0.97). Backlog: only owner/blocked rows. Fix: quality_audit.py subject_changed/unchanged_flagships; sample deepens the shallow clone to the oldest flagship audit (<=60 days) and skips flagships with no commit since their last audit, the audit's own commit excepted. Replay: round 161's draw would have skipped league-schedule-generator (False at <round 161>^). validate ok; unittest prompts 217 OK; test_quality_audit 29 passed. Backlog ids touched: none. Merge conflict: PR #21860 landed the same skip on main first (via quality_metrics.changes_since). Took main's version and kept only the delta: flagship_unchanged passes the audit's own file (audit_file_for) so a fix carried in the audit PR is not a change; league-schedule-generator at round 161^ reads untouched with it, changed without. changed-ventures was red from main: eb17e1840 (Arkansas bond claim) did not regenerate pay-app-guides, so arkansas-payment-bond-claims.html lacked the siding page link; ran node bond-states.mjs (1 line) in this PR, fresh-build test 70/0.",
   "corrections": [],
   "redteam": null,
   "usage": {
