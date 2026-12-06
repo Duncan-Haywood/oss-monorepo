@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtJ3WpgSUoaKftG7sFM",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T05:23:56Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "P133: seeded mutants on a branch's own lines before merge",
+  "projects": [],
+  "pr": null,
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "platform/security/risk_review.py ok; land_pr.py open hit the shared GitHub REST budget (0 left until 06:08 UTC) and waited"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/backlog/P133-pinned-number-test-and-mutation-before-merge.json",
+      "issue": "change asked to add both steps to the definition of done, but PRODUCT_PLAYBOOK.md section 7 already had the pinned-outside-source and seed-one-bug lines; only the automation was missing"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "roadmap_claim.py takes --claim N and --slug as alternatives; CLAUDE.md's `--claim N` or `--slug <slug>` reads fine, but I passed both (`--slug X --claim`) and got a usage error"
+    },
+    {
+      "file": "platform/ci/main_health.py",
+      "issue": "check_site_fresh fails: live site built 6.9 h ago (commit ca65f168171e); today's merges #21573/#21434 already name an expired Cloudflare token behind red deploys, so not re-filed"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no new post: CLAUDE.md asks for consolidated posts, not one per PR, and a CLI flag on an internal tool is not a customer or SEO topic",
+      "did": "described the change in PRODUCT_PLAYBOOK.md and the PR body",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Backlog: P133 set to done (mutation half shipped as redteam.py campaign --changed; pinned-number half was already in PRODUCT_PLAYBOOK.md). Dogfooded on this branch: 3 mutants on added lines, 1 caught, 2 escapes triaged harmless; found and fixed a pre-existing crash. security_next: none workable (89 claimed). ideas: none.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "prompts/redteam.py",
+        "test": "/usr/local/bin/python3 -m pytest -q -x -p no:cacheprovider test_redteam.py  (in prompts)",
+        "seed": 5,
+        "commit": "0de1a0ceb",
+        "sites": 25,
+        "lines": "added by this branch",
+        "baseline_seconds": 13.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "prompts/redteam.py",
+            "line": 752,
+            "col": 55,
+            "operator": "or-to-and",
+            "before": "start, count = int(m.group(1)), int(m.group(2) or 1)",
+            "after": "start, count = int(m.group(1)), int(m.group(2) and 1)",
+            "line_text": "        start, count = int(m.group(1)), int(m.group(2) or 1)",
+            "caught": true,
+            "seconds": 3.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "prompts/redteam.py",
+            "line": 775,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "n = sum(1 for s in sites(path.read_text(errors=\"replace\"), lang) if s.line in lines)",
+            "after": "n = sum(2 for s in sites(path.read_text(errors=\"replace\"), lang) if s.line in lines)",
+            "line_text": "            n = sum(1 for s in sites(path.read_text(errors=\"replace\"), lang) if s.line in lines)",
+            "caught": false,
+            "seconds": 12.3,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "constant weight in a ranking count; sum(2...) keeps the same order"
+          },
+          {
+            "file": "prompts/redteam.py",
+            "line": 1198,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "for other, _ in found[1:4]:",
+            "after": "for other, _ in found[2:4]:",
+            "line_text": "            for other, _ in found[1:4]:",
+            "caught": false,
+            "seconds": 9.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "only changes how many 'also changed' hints print; no behavior a test should pin"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "prompts/redteam.py",
+        "issue": "campaign without --record crashed in campaign_summary (.get on a Path)",
+        "patched": true,
+        "patched_in": "this PR"
+      }
+    ]
+  }
+}
