@@ -1,0 +1,577 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtHi2o89xuUaHFdgJpZ",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T11:07:00Z",
+  "ended": "2026-12-06T11:08:55Z",
+  "wall_minutes": 6.17,
+  "tokens_in": 2535319,
+  "tokens_out": 17035,
+  "cost_usd": 1.3751,
+  "tool_calls": 35,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21839",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Wrong expected net in my first draft of the Shopify tax test (155.25 instead of 129.75); fixed before commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags a test file as 'payment code changed' because a synthetic Shopify CSV header has a 'Checkout' column; a keyword match on fixture data."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: the change is test guards plus a one-line display fix in a free tool, too thin for a post (CLAUDE.md asks for consolidated posts, not one per PR).",
+      "did": "The write-up is in the PR body and this record.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": " Target picked as the never-campaigned front door to Seller Books (bet #5); 0.5 s suite, so 2 campaigns of 12 each. Guard added: class test in books.test.mjs that renders summary, CSV and findings for every sample file alone and beside a refund-only channel and fails on NaN/undefined/null/Infinity; it passed on its first run. It would not have caught this run's defect ('0.0%'); the targeted test does. The same (rate*100).toFixed pattern with no null check is in returns-policy-cost-analyzer, which is not a bet's front door, so it was left alone.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/reseller-books/books.mjs",
+        "test": "node --test ventures/reseller-books/aged.test.mjs ventures/reseller-books/books.test.mjs ventures/reseller-books/depop.test.mjs ventures/reseller-books/inventory.test.mjs ventures/reseller-books/mercari.test.mjs ventures/reseller-books/page.test.mjs ventures/reseller-books/seller-books-cta.test.mjs ventures/reseller-books/trips.test.mjs  (in .)",
+        "seed": 798793967,
+        "commit": "3dbe43527",
+        "sites": 322,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 103,
+            "col": 10,
+            "operator": "const-plus-one",
+            "before": "labels: 0, // negative: postage bought through the marketplace",
+            "after": "labels: 1, // negative: postage bought through the marketplace",
+            "line_text": "  labels: 0, // negative: postage bought through the marketplace",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 188,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "out.costedShare = 1;",
+            "after": "out.costedShare = 2;",
+            "line_text": "    out.costedShare = 1;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "costedShare is written but read nowhere: not in books.mjs, index.html, toCsv, summaryText or any other repo file (grep), so its value cannot reach a user."
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 224,
+            "col": 12,
+            "operator": "const-plus-one",
+            "before": "let tax = 0;",
+            "after": "let tax = 1;",
+            "line_text": "  let tax = 0;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 231,
+            "col": 33,
+            "operator": "const-plus-one",
+            "before": "const kept = r2(o.taxes * (1 - refundedShare));",
+            "after": "const kept = r2(o.taxes * (2 - refundedShare));",
+            "line_text": "      const kept = r2(o.taxes * (1 - refundedShare));",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: half-refunded Shopify order keeps half its sales tax (books.test.mjs)"
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 499,
+            "col": 60,
+            "operator": "plus-to-minus",
+            "before": "total.profit = allCosted ? r2(channels.reduce((a, c) => a + c.profit, 0)) : null;",
+            "after": "total.profit = allCosted ? r2(channels.reduce((a, c) => a - c.profit, 0)) : null;",
+            "line_text": "  total.profit = allCosted ? r2(channels.reduce((a, c) => a + c.profit, 0)) : null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 535,
+            "col": 65,
+            "operator": "div-to-times",
+            "before": "c.profitMargin = c.profit !== null && c.sales > 0 ? c.profit / c.sales : null;",
+            "after": "c.profitMargin = c.profit !== null && c.sales > 0 ? c.profit * c.sales : null;",
+            "line_text": "    c.profitMargin = c.profit !== null && c.sales > 0 ? c.profit / c.sales : null;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: the margin finding's cents equal profit / sales per channel"
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 560,
+            "col": 39,
+            "operator": "or-to-and",
+            "before": "for (const it of details.ebay?.items || []) add(\"ebay\", it.name, [it.label, it.name, it.title, it.itemId], Math.max(0, it.netUnits));",
+            "after": "for (const it of details.ebay?.items && []) add(\"ebay\", it.name, [it.label, it.name, it.title, it.itemId], Math.max(0, it.netUnits));",
+            "line_text": "  for (const it of details.ebay?.items || []) add(\"ebay\", it.name, [it.label, it.name, it.title, it.itemId], Math.max(0, it.netUnits));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 562,
+            "col": 91,
+            "operator": "max-to-min",
+            "before": "for (const p of details.shopify?.products || []) add(\"shopify\", p.name, [p.sku, p.name], Math.max(0, p.netUnits));",
+            "after": "for (const p of details.shopify?.products || []) add(\"shopify\", p.name, [p.sku, p.name], Math.min(0, p.netUnits));",
+            "line_text": "  for (const p of details.shopify?.products || []) add(\"shopify\", p.name, [p.sku, p.name], Math.max(0, p.netUnits));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 653,
+            "col": 29,
+            "operator": "div-to-times",
+            "before": "if (c.sales > 0 && c.ads / c.sales < -0.05) {",
+            "after": "if (c.sales > 0 && c.ads * c.sales < -0.05) {",
+            "line_text": "    if (c.sales > 0 && c.ads / c.sales < -0.05) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: ads finding fires only when ads exceed 5% of sales (eBay sample is under 1%)"
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 682,
+            "col": 22,
+            "operator": "eq-flip",
+            "before": "const f = (v) => (v === null || v === undefined ? \"\" : Number(v).toFixed(2));",
+            "after": "const f = (v) => (v !== null || v === undefined ? \"\" : Number(v).toFixed(2));",
+            "line_text": "  const f = (v) => (v === null || v === undefined ? \"\" : Number(v).toFixed(2));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 705,
+            "col": 80,
+            "operator": "const-plus-one",
+            "before": "const m = (v) => (v === null || v === undefined ? \"\u2013\" : ((t) => (v < 0 && /[1-9\u221e]/.test(t) ? \"-$\" : \"$\") + t)(Math.abs(v).toLocaleString(\"en-US\", { minimumFractionDigits: 2, maximumFractionDigits: 2 })));",
+            "after": "const m = (v) => (v === null || v === undefined ? \"\u2013\" : ((t) => (v < 0 && /[1-10\u221e]/.test(t) ? \"-$\" : \"$\") + t)(Math.abs(v).toLocaleString(\"en-US\", { minimumFractionDigits: 2, maximumFractionDigits: 2 })));",
+            "line_text": "  const m = (v) => (v === null || v === undefined ? \"\u2013\" : ((t) => (v < 0 && /[1-9\u221e]/.test(t) ? \"-$\" : \"$\") + t)(Math.abs(v).toLocaleString(\"en-US\", { minimumFractionDigits: 2, maximumFractionDigits: 2 })));",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: summary prints refunds -$26.75 (no 0 or 1 digit, so the mutated regex drops the minus)"
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 711,
+            "col": 10,
+            "operator": "and-to-or",
+            "before": "if (inv && !inv.invalid) out.push(`Schedule C Part III (${inv.year}, at cost): opening inventory ${m(inv.line35)}, purchases ${m(inv.line36)}, closing inventory ${m(inv.line41)}, cost of goods sold ${m(inv.line42)}${inv.unmatchedUnits ? ` (${inv.unmatchedUnits} sold unit(s) not in the inventory log)` : \"\"}.`);",
+            "after": "if (inv || !inv.invalid) out.push(`Schedule C Part III (${inv.year}, at cost): opening inventory ${m(inv.line35)}, purchases ${m(inv.line36)}, closing inventory ${m(inv.line41)}, cost of goods sold ${m(inv.line42)}${inv.unmatchedUnits ? ` (${inv.unmatchedUnits} sold unit(s) not in the inventory log)` : \"\"}.`);",
+            "line_text": "  if (inv && !inv.invalid) out.push(`Schedule C Part III (${inv.year}, at cost): opening inventory ${m(inv.line35)}, purchases ${m(inv.line36)}, closing inventory ${m(inv.line41)}, cost of goods sold ${m(inv.line42)}${inv.unmatchedUnits ? ` (${inv.unmatchedUnits} sold unit(s) not in the inventory log)` : \"\"}.`);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/reseller-books/books.mjs",
+        "test": "node --test ventures/reseller-books/aged.test.mjs ventures/reseller-books/books.test.mjs ventures/reseller-books/depop.test.mjs ventures/reseller-books/inventory.test.mjs ventures/reseller-books/mercari.test.mjs ventures/reseller-books/page.test.mjs ventures/reseller-books/seller-books-cta.test.mjs ventures/reseller-books/trips.test.mjs  (in .)",
+        "seed": 388113917,
+        "commit": "3dbe43527",
+        "sites": 322,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 53,
+            "col": 68,
+            "operator": "gt-to-ge",
+            "before": "const delim = line.includes(\"\\t\") ? \"\\t\" : line.split(\";\").length > line.split(\",\").length ? \";\" : \",\";",
+            "after": "const delim = line.includes(\"\\t\") ? \"\\t\" : line.split(\";\").length >= line.split(\",\").length ? \";\" : \",\";",
+            "line_text": "  const delim = line.includes(\"\\t\") ? \"\\t\" : line.split(\";\").length > line.split(\",\").length ? \";\" : \",\";",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: a comma header with a column name holding as many semicolons as the row has commas"
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 105,
+            "col": 9,
+            "operator": "const-plus-one",
+            "before": "other: 0, // negative: anything else the file deducts",
+            "after": "other: 1, // negative: anything else the file deducts",
+            "line_text": "  other: 0, // negative: anything else the file deducts",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 226,
+            "col": 61,
+            "operator": "const-plus-one",
+            "before": "const byKey = new Map(r.orders.filter((o) => o.charged > 0).map((o) => [o.key, o]));",
+            "after": "const byKey = new Map(r.orders.filter((o) => o.charged > 1).map((o) => [o.key, o]));",
+            "line_text": "    const byKey = new Map(r.orders.filter((o) => o.charged > 0).map((o) => [o.key, o]));",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: a $0.80 Shopify order's $0.05 tax is still taken out"
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 233,
+            "col": 57,
+            "operator": "const-plus-one",
+            "before": "taxByMonth[tx.month] = r2((taxByMonth[tx.month] || 0) + kept);",
+            "after": "taxByMonth[tx.month] = r2((taxByMonth[tx.month] || 1) + kept);",
+            "line_text": "      taxByMonth[tx.month] = r2((taxByMonth[tx.month] || 0) + kept);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 308,
+            "col": 81,
+            "operator": "const-plus-one",
+            "before": "const months = r.months.map((m) => ({ month: m.month, sales: m.sales, refunds: 0, deductions: r2(m.net - m.sales), net: m.net, cogs: m.costed === m.orders ? m.cogs : null }));",
+            "after": "const months = r.months.map((m) => ({ month: m.month, sales: m.sales, refunds: 1, deductions: r2(m.net - m.sales), net: m.net, cogs: m.costed === m.orders ? m.cogs : null }));",
+            "line_text": "  const months = r.months.map((m) => ({ month: m.month, sales: m.sales, refunds: 0, deductions: r2(m.net - m.sales), net: m.net, cogs: m.costed === m.orders ? m.cogs : null }));",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 320,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "let skipped = 0;",
+            "after": "let skipped = 1;",
+            "line_text": "  let skipped = 0;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: clean Depop sample has no skipped-rows note"
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 525,
+            "col": 23,
+            "operator": "and-to-or",
+            "before": "if (details.etsy && !(details.etsy.listings || []).length) inventory.notes.push(\"Etsy sales are matched to the inventory log through the Sold Order Items file, which was not given, so none of them took stock from it and line 41 counts those items as still on hand. Add the file.\");",
+            "after": "if (details.etsy || !(details.etsy.listings || []).length) inventory.notes.push(\"Etsy sales are matched to the inventory log through the Sold Order Items file, which was not given, so none of them took stock from it and line 41 counts those items as still on hand. Add the file.\");",
+            "line_text": "      if (details.etsy && !(details.etsy.listings || []).length) inventory.notes.push(\"Etsy sales are matched to the inventory log through the Sold Order Items file, which was not given, so none of them took stock from it and line 41 counts those items as still on hand. Add the file.\");",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 561,
+            "col": 41,
+            "operator": "or-to-and",
+            "before": "for (const l of details.etsy?.listings || []) add(\"etsy\", l.name, [l.name], Math.max(0, l.netUnits));",
+            "after": "for (const l of details.etsy?.listings && []) add(\"etsy\", l.name, [l.name], Math.max(0, l.netUnits));",
+            "line_text": "  for (const l of details.etsy?.listings || []) add(\"etsy\", l.name, [l.name], Math.max(0, l.netUnits));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 562,
+            "col": 91,
+            "operator": "max-to-min",
+            "before": "for (const p of details.shopify?.products || []) add(\"shopify\", p.name, [p.sku, p.name], Math.max(0, p.netUnits));",
+            "after": "for (const p of details.shopify?.products || []) add(\"shopify\", p.name, [p.sku, p.name], Math.min(0, p.netUnits));",
+            "line_text": "  for (const p of details.shopify?.products || []) add(\"shopify\", p.name, [p.sku, p.name], Math.max(0, p.netUnits));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 564,
+            "col": 88,
+            "operator": "const-plus-one",
+            "before": "for (const x of details.mercari?.sold || []) add(\"mercari\", x.title, [x.id, x.title], 1);",
+            "after": "for (const x of details.mercari?.sold || []) add(\"mercari\", x.title, [x.id, x.title], 2);",
+            "line_text": "  for (const x of details.mercari?.sold || []) add(\"mercari\", x.title, [x.id, x.title], 1);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: each Mercari sale is one unit in soldUnits"
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 644,
+            "col": 13,
+            "operator": "and-to-or",
+            "before": "if (best && worst && best !== worst) {",
+            "after": "if (best || worst && best !== worst) {",
+            "line_text": "    if (best && worst && best !== worst) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: two channels, one with sales and one refund-only: no keep-rate comparison against itself"
+          },
+          {
+            "file": "ventures/reseller-books/books.mjs",
+            "line": 656,
+            "col": 53,
+            "operator": "gt-to-ge",
+            "before": "if (c.sales > 0 && Math.abs(c.refunds) / c.sales > 0.05) {",
+            "after": "if (c.sales > 0 && Math.abs(c.refunds) / c.sales >= 0.05) {",
+            "line_text": "    if (c.sales > 0 && Math.abs(c.refunds) / c.sales > 0.05) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: refunds of exactly 5% are not flagged, 5.5% are"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/reseller-books/books.mjs",
+        "issue": "summaryText printed a channel with no sales (refunds only) as 'kept -$26.75 (0.0%)': keepRate is null there and null*100 formats as 0.0. Now prints '\u2013', as the page table already did.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "5da862e4-7741-5ec0-b2fa-b6d6abefac20",
+    "transcripts": 1,
+    "first": "2026-12-06T11:07:00Z",
+    "last": "2026-12-06T11:13:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 65,
+        "output": 17035,
+        "thinking": 4913,
+        "cache_read": 2467677,
+        "cache_write_5m": 0,
+        "cache_write_1h": 67577,
+        "api_equivalent_usd": 1.3751,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 65,
+      "output": 17035,
+      "thinking": 4913,
+      "cache_read": 2467677,
+      "cache_write_5m": 0,
+      "cache_write_1h": 67577,
+      "api_equivalent_usd": 1.3751,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 35
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.17,
+      "active_minutes": 6.17,
+      "model_minutes": 3.45,
+      "tool_minutes": 2.73,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 1.62,
+        "calls": 7
+      },
+      "reading": {
+        "minutes": 0.87,
+        "calls": 19
+      },
+      "shell_other": {
+        "minutes": 0.12,
+        "calls": 1
+      },
+      "editing": {
+        "minutes": 0.1,
+        "calls": 5
+      },
+      "testing": {
+        "minutes": 0.03,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "redteam.py tally": {
+        "minutes": 0.85,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.33,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.26,
+        "calls": 5,
+        "category": "reading"
+      },
+      "redteam.py campaign": {
+        "minutes": 0.25,
+        "calls": 2,
+        "category": "reading"
+      },
+      "for": {
+        "minutes": 0.19,
+        "calls": 1,
+        "category": "reading"
+      },
+      "transition.py": {
+        "minutes": 0.19,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py redteam": {
+        "minutes": 0.15,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "head": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "shell_other"
+      },
+      "promptctl.py route": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
