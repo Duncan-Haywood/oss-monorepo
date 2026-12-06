@@ -166,7 +166,10 @@ const REVERSE_CHARGE_WORDS = /autoliquidation|auto-liquidation|reverse[\s-]*char
 // counts only when at least one match is not negated within its own clause.
 const RC_ALL = new RegExp(REVERSE_CHARGE_WORDS.source, "gi");
 const NEGATION_BEFORE = /(?<![\w-])(no|not|non|kein(?:e|en|er)?|nicht|pas|sans|sin|geen|niet|nie|brak|ingen|ikke|inte)(?![\w-])[^.;,:!?\n()]{0,25}$/i;
-const NEGATION_AFTER = /^\s*[:\-–]?\s*(not applicable|n\/a|does not apply|nicht anwendbar|non applicable|non applicabile)/i;
+// Red team 2026-12-03: a copula may sit between the phrase and its negation ("reverse charge
+// is not applicable", "Reverse-Charge ist nicht anwendbar"); only copulas, so "Reverse charge:
+// VAT not applicable" (the negation belongs to VAT) still counts as a mention.
+const NEGATION_AFTER = /^\s*[:\-–]?\s*(?:(?:is|are|ist|sind|est|es|is\s+hier|is\s+here)\s+)?(not applicable|n\/a\b|does not apply|doesn't apply|nicht anwendbar|findet keine anwendung|entf[äa]llt|non applicable|non applicabile|ne s'applique pas|n'est pas applicable|niet van toepassing|no aplica|no es aplicable)/i;
 function affirmsReverseCharge(text) {
   for (const m of text.matchAll(RC_ALL)) {
     const before = text.slice(0, m.index).split(/[.;,:!?\n()]/).pop();
@@ -194,7 +197,7 @@ export function inspectReverseChargeCategory(invoice) {
   });
   breakdown.forEach((row, index) => {
     if (path || !row || typeof row !== "object") return;
-    if (!otherVatex(row.tax_reason_code) && !otherVatex(row.exemption_reason_code) && mentionsReverseCharge(row.exemption_reason, row.tax_reason, row.tax_reason_code)) path = `/tax_breakdown/${index}/tax_category`;
+    if (!otherVatex(row.tax_reason_code) && !otherVatex(row.exemption_reason_code) && mentionsReverseCharge(row.exemption_reason, row.tax_reason, row.tax_reason_code, row.exemption_reason_code)) path = `/tax_breakdown/${index}/tax_category`;
   });
   if (!path && !otherVatex(invoice.tax_exemption_reason_code) && mentionsReverseCharge(invoice.tax_exemption_reason, invoice.tax_exemption_reason_code)) path = "/tax_exemption_reason";
   if (!path) return [];
@@ -256,6 +259,56 @@ export function inspectExemptionReasonCodes(invoice) {
     });
   }
   look(invoice.tax_exemption_reason_code, "/tax_exemption_reason_code");
+  return findings;
+}
+
+// INV-086 (2026-12-05, a warning): a VATEX code that names one VAT category on a line or VAT
+// breakdown row of another. Peppol BIS Billing rejects these (PEPPOL-EN16931-P0104 to P0111:
+// VATEX-EU-G must be G, VATEX-EU-O must be O, VATEX-EU-IC must be K, VATEX-EU-D, -F, -I and -J must
+// be E), but EN 16931 and XRechnung do not compare the two, so the file passes there.
+// ausfuhr-bench.mjs (an export invoice to Zürich, changed 14 ways for
+// e-rechnung-ausfuhrlieferung.html) found two: the intra-community code VATEX-EU-IC on an export
+// (G) line, and VATEX-EU-G on a line written as exempt (E). A warning: the receiver's software,
+// or a later switch to Peppol, reads the code and the category as two different treatments.
+// VATEX-EU-AE is left to INV-070, which already reads it. One finding per code and category.
+export const VATEX_CATEGORY = {
+  "VATEX-EU-G": "G",
+  "VATEX-EU-O": "O",
+  "VATEX-EU-IC": "K",
+  "VATEX-EU-D": "E",
+  "VATEX-EU-F": "E",
+  "VATEX-EU-I": "E",
+  "VATEX-EU-J": "E",
+};
+const CATEGORY_NAMES = { G: "export outside the EU", O: "outside the scope of VAT", K: "intra-community supply", E: "exempt" };
+
+export function inspectVatexCategory(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const seen = new Set();
+  const findings = [];
+  const look = (row, codeValue, path) => {
+    if (!row || typeof row !== "object" || typeof codeValue !== "string") return;
+    const code = codeValue.trim().toUpperCase();
+    if (!Object.hasOwn(VATEX_CATEGORY, code)) return;
+    const want = VATEX_CATEGORY[code];
+    const has = normalizeTaxCategory(row.tax_category);
+    if (!has || has === want || seen.has(`${code}|${has}`)) return;
+    seen.add(`${code}|${has}`);
+    findings.push({
+      rule: "INV-086",
+      message: `The exemption reason code ${code} means category ${want} (${CATEGORY_NAMES[want]}), but this row has category ${has}. EN 16931 and XRechnung do not compare the two, so the file passes; Peppol BIS Billing rejects it (PEPPOL-EN16931-P0104 to P0111).`,
+      fix: `Make the two agree: if the supply is ${CATEGORY_NAMES[want]}, set the category to ${want} on the lines and in the VAT breakdown; otherwise use the code for category ${has}, or leave the code out and give the reason as text (BT-120).`,
+      path: `${path}/tax_category`,
+      severity: "warning",
+    });
+  };
+  if (Array.isArray(invoice.lines)) invoice.lines.forEach((line, i) => look(line, line?.tax_reason_code, `/lines/${i}`));
+  if (Array.isArray(invoice.tax_breakdown)) {
+    invoice.tax_breakdown.forEach((row, i) => {
+      look(row, row?.exemption_reason_code, `/tax_breakdown/${i}`);
+      look(row, row?.tax_reason_code, `/tax_breakdown/${i}`);
+    });
+  }
   return findings;
 }
 

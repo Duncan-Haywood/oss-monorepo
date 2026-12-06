@@ -170,6 +170,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-02",
     },
     {
+      path: "/global-shop-solutions-alternative",
+      label: "Global Shop Solutions alternative",
+      title: `Global Shop Solutions alternative for quoting · ${SITE_NAME}`,
+      description: `Global Shop Solutions and ${SITE_NAME} side by side from each one's own pages: price, getting started, estimating, AI and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-05",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,
@@ -485,6 +494,26 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote small-hole EDM: burn time and tubes · ${SITE_NAME}`,
       description:
         "Quote small holes in a hardened part: burn minutes a hole, tube electrode wear, an EDM shop's price a hole and minimum, and where sending out pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-stainless-steel-machining",
+      label: "How to quote stainless steel machining",
+      title: `How to quote stainless machining: 303 vs 304 vs 316 · ${SITE_NAME}`,
+      description:
+        "Quote a stainless part: bar by weight, slower cuts, end mill wear, passivation, and the same block priced in 6061, 303, 304 and 316 at three quantities.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-brass-machining",
+      label: "How to quote brass machining",
+      title: `How to quote brass machining: C360 vs 12L14 · ${SITE_NAME}`,
+      description:
+        "Quote a brass turned part: whole bars by the foot, faster lathe minutes, no plating, where brass stops being cheaper than plated steel, and the chips.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,

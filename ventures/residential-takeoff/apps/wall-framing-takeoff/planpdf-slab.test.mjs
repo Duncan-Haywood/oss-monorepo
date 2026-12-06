@@ -50,6 +50,13 @@ for (const gap of [0, 8]) {
   });
 }
 
+test("findWalls' capOverhang: false (the bench's A/B switch) carries the wall on past the corner again", () => {
+  const r = /** @type {any} */ (findWalls(page([...BUILDING, ...slab(0)]), TRACE, BOX, { capOverhang: false }));
+  assert.ok(r.ok, r.error);
+  const bottom = sorted(r.walls).find((k) => k[1] === 103 && k[3] === 103);
+  assert.ok(bottom && bottom[2] > 337, JSON.stringify(r.walls));
+});
+
 const seg = ([x0, y0, x1, y1]) => ({ layer: "walls", a: { x: x0, y: y0 }, b: { x: x1, y: y1 } });
 const O = { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180 };
 

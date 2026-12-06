@@ -98,9 +98,12 @@ node planpdf-real-bench.mjs prototype_res_small_house_model.pdf   # the VA sheet
 
 ## Next
 
-- The openings above: a swing arc against a whole wall read as a door in it.
+- ~~The openings above: a swing arc against a whole wall read as a door in it.~~ Done 2026-12-06, below.
+- The doors with no arc: a bifold (two short leaves at an angle) or a bypass pair (two leaves along the
+  wall) on a whole wall.
 - A second residential sheet of another drafter's style (LA's standard plans, Santa Ana's), traced the
-  same way, so the bench is not one architect's linework.
+  same way, so the bench is not one architect's linework. Done 2026-12-06: San Diego County's Plan C,
+  `plan-pdf-sdc-sheet.md` (that change leaves this sheet's counts as they were).
 - The false finds: dimension and leader lines (thin, with arrowheads or ticks at their ends) are the
   largest share here.
 
@@ -111,3 +114,47 @@ on this sheet on 2026-12-06. Without its guards it cost recall (99.6% -> 99.4%) 
 false centre line. With the guards (both parts at least 24 in, spacings 0.5 to 4.5 in apart) this sheet
 reads 30 walls, recall 99.6%, 103.5 ft on no wall (was 100.8 ft). The sheet has no flush step, so this
 measures only the option's cost here, not what it finds.
+
+## 2026-12-06: doors read from a swing arc on a whole wall (door-swing-arc-whole-wall)
+
+**The gap.** On this sheet the walls are drawn whole through the doorways, with the door drawn on
+top, so `bridgeDoorGaps` had no gap to bridge: the four swing doors came in as plain wall, and a
+sketch loaded from them framed no header, kings or jacks there. A framer reads such a door off its
+swing, and that is what `swingArcDoors` (`planpdf.mjs`) now does.
+
+**How the arcs are drawn here.** Not as curves. Each swing arc is twelve straight 4.4 to 4.8 in
+chords with no curve flag (door 5: from (1025.0, 282.4) to (989.0, 246.4), centre (989.0, 282.4),
+radius 36.0 in), so the reader cannot rely on the PDF's Bezier flag. `swingArcs` chains short pieces
+(up to 16 in, curve or straight) end to end while they bend the same way by under 30 degrees, and keeps
+a chain whose points sit on one circle that it sweeps 40 to 110 degrees of. A whole circle (the sink,
+the toilet, the range) sweeps too far; a leaf or jamb meeting the arc at a right angle ends the chain.
+
+**The rule.** An arc of radius 18 to 48 in whose centre (the hinge) and one end (the latch) both lie
+within the wall's band (half its thickness plus 3 in) and length, with the other end at least 60% of
+the radius off the wall, is a door on that wall from hinge to latch. A door already bridged from a gap
+is not counted twice; two leaves that meet are one opening.
+
+**Scored.** The four swing doors were traced from their arcs' end points in the PDF and checked on a
+150 dpi render (`DOORS` in the bench; `scoreDoors` matches an opening when both its ends are within
+3 in of a traced door's):
+
+| | Before | After |
+|---|---|---|
+| Swing doors placed (of 4) | 0 | 4 |
+| Openings on no traced door | 1 | 1 |
+| Walls, recall, false line | 30, 99.6%, 103.5 ft | unchanged |
+
+Door 2 (the water-heater closet's outside door) is drawn swung only 45 degrees open, which is why the
+sweep floor is 40, not 70. The one wrong opening is the old one: a 119 in "door" bridged on the false
+wall the kitchen counter's edge makes. Not found, because they have no arc: the coat closet's bifold
+(door 3), the laundry's bifold (4) and the bedroom closet's bypass pair (7).
+
+**The VA sheet, judged by eye** (`planpdf-real-bench.mjs`): page 43 goes from 15 to 18 doors and page
+47 from 10 to 12. All five new ones were looked at on 600 dpi crops (page 43 at grid (1276, 1291),
+(1409, 1106), (1649, 1291); page 47's two are the same two exterior doors): three exterior doors with a
+sidelight beside them and a pantry door, every one a real door. Walls unchanged on both pages.
+
+Tests: `planpdf-swing.test.mjs` (made-up pages: curve and straight chords, either face and hand, a door
+drawn 45 degrees open, circles, small, far and half-turn arcs left alone, an arc with its latch off the
+wall, `swings: false`, a bridged door not doubled, a pair of doors as one opening, the takeoff gaining
+the door's header, and the bench's door score).

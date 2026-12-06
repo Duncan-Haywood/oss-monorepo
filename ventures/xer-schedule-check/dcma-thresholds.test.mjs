@@ -88,3 +88,35 @@ test("DCMA 14: BEI counts every activity finished to date, early finishes includ
   assert.deepEqual(missed.items.map((i) => i.code), ["A2"]);
   assert.equal(missed.value, 50);
 });
+
+// The 2026-12-06 audit (portfolio/quality/audits/2026-12-06-xer-schedule-check.json)
+// lowered point 4's 90% line to 70%, gave point 9 thirty days of slack and dropped
+// start-on-or-before from point 5's hard constraints; no test failed on any of them.
+test("DCMA 4: 9 finish-to-start links of 10 (90%) passes; 8 of 10 fails", () => {
+  const tasks = Array.from({ length: 11 }, (_, i) => task(String(i + 1), 8));
+  const links = (nonFs) => tasks.slice(1).map((t, i) => ({ ...link(String(i + 1), t.task_id, tasks[i].task_id), pred_type: i < nonFs ? "PR_SS" : "PR_FS" }));
+  const at90 = point(xer(tasks, links(1)), 4);
+  assert.equal(at90.total, 10);
+  assert.equal(at90.count, 1);
+  assert.equal(at90.pass, true);
+  const at80 = point(xer(tasks, links(2)), 4);
+  assert.equal(at80.count, 2);
+  assert.equal(at80.pass, false);
+});
+
+test("DCMA 9: a not-started activity forecast to start one hour before the data date is an invalid date", () => {
+  // data date is last_recalc_date, 2025-12-01 00:00
+  const bad = point(xer([task("1", 8, { early_start_date: "2025-11-30 23:00", early_end_date: "2025-12-01 17:00" })]), 9);
+  assert.equal(bad.count, 1);
+  assert.equal(bad.pass, false);
+  const ok = point(xer([task("1", 8, { early_start_date: "2025-12-01 08:00", early_end_date: "2025-12-01 17:00" })]), 9);
+  assert.equal(ok.count, 0);
+});
+
+test("DCMA 5: start on or before (CS_MSOB) is a hard constraint; start on or after is not", () => {
+  const hard = point(xer([task("1", 8, { cstr_type: "CS_MSOB", cstr_date: "2025-12-05 08:00" }), task("2", 8)]), 5);
+  assert.equal(hard.count, 1);
+  assert.match(hard.items[0].why, /2025-12-05/);
+  const soft = point(xer([task("1", 8, { cstr_type: "CS_MSOA", cstr_date: "2025-12-05 08:00" }), task("2", 8)]), 5);
+  assert.equal(soft.count, 0);
+});

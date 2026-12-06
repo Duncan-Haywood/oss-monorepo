@@ -111,6 +111,11 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote gun drilling", path: "/how-to-quote-gun-drilling" },
       { label: "How to quote titanium machining", path: "/how-to-quote-titanium-machining" },
       { label: "How to quote small-hole EDM", path: "/how-to-quote-small-hole-edm" },
+      {
+        label: "How to quote stainless steel machining",
+        path: "/how-to-quote-stainless-steel-machining",
+      },
+      { label: "How to quote brass machining", path: "/how-to-quote-brass-machining" },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -448,6 +453,7 @@ export const MODULES: readonly ModuleData[] = [
     does: [
       "A packing slip: your shop's name and address, the customer, PO, quote and ship date, the ship-to address, and per part the quantity ordered and shipped, with partial shipments marked",
       "Each customer's bill-to and ship-to address saved once on any quote to them, or on the Customers page: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF",
+      "Up to 10 ship-to addresses per customer (a second plant, a receiving dock, the plater you drop-ship to): the first is the default and the packing slip has a Deliver to list for the others",
       "A certificate of conformance: per part the revision, quantity shipped, material (or customer-supplied), outside processing by name and the heat or lot number you enter",
       "A conformance statement to the PO, drawings and revisions over a blank signature line, with the signer's name and title if you type them",
       "Quantities from the job's saved PO quantities, the break the customer accepted online, or the line's only break; a partial shipment is typed per part, and a multi-break line with none of these is refused, never guessed",
