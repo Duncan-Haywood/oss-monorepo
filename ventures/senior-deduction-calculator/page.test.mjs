@@ -168,3 +168,6 @@ test('phase-out page states the 6-cents-per-dollar rate correctly', () => {
 test('a blank MAGI field asks for a value instead of showing the full deduction', () => {
   assert.match(page('index.html'), /if \(els\.magi\.value\.trim\(\) === ""\)/);
 });
+test('the age test gives the IRS birth-date cutoff, not a bare December 31', () => {
+  assert.match(page('index.html'), /born before January 2, 1961/);
+});
