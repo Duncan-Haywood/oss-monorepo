@@ -9597,12 +9597,35 @@ function renderCategoryTile({ id, title, blurb, count, examples, note = '', acce
  * and other typed data blocks are never touched.
  */
 export function stripInlineScriptComments(html) {
-  return html.replace(/(<script(?: type="module")?>)([\s\S]*?)(<\/script>)/g, (all, open, body, close) => {
-    if (body.includes('`') || /\\\r?\n/.test(body)) return all;
-    // A `//` line holding `*/` may be the end of a block comment; it stays.
-    const kept = body.split('\n').filter((line) => !/^\s*\/\//.test(line) || line.includes('*/'));
-    return open + kept.join('\n') + close;
-  });
+  // An exact scan for the two opening tags the build writes, not a tag regex:
+  // this reshapes the build's own markup and is no HTML filter.
+  const OPENS = ['<script>', '<script type="module">'];
+  const CLOSE = '</script>';
+  let out = '';
+  let at = 0;
+  for (;;) {
+    let start = -1;
+    let open = '';
+    for (const tag of OPENS) {
+      const i = html.indexOf(tag, at);
+      if (i !== -1 && (start === -1 || i < start)) [start, open] = [i, tag];
+    }
+    if (start === -1) break;
+    const bodyStart = start + open.length;
+    const end = html.indexOf(CLOSE, bodyStart);
+    if (end === -1) break;
+    const body = html.slice(bodyStart, end);
+    out += html.slice(at, bodyStart);
+    if (body.includes('`') || /\\\r?\n/.test(body)) {
+      out += body;
+    } else {
+      // A `//` line holding `*/` may be the end of a block comment; it stays.
+      out += body.split('\n').filter((line) => !/^\s*\/\//.test(line) || line.includes('*/')).join('\n');
+    }
+    out += CLOSE;
+    at = end + CLOSE.length;
+  }
+  return out + html.slice(at);
 }
 
 export function renderHub(
