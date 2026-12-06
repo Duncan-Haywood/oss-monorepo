@@ -107,6 +107,7 @@ export const GROUPS = [
     ["demolition-contractor-billing.html", "Demolition (selective and structural)"],
     ["waterproofing-contractor-billing.html", "Waterproofing, air barrier and sealants"],
     ["paving-contractor-billing.html", "Asphalt paving and striping"],
+    ["stucco-contractor-billing.html", "Stucco, EIFS and plaster"],
     ["solar-contractor-billing.html", "Commercial solar (rooftop, carport)"],
     ["elevator-contractor-billing.html", "Elevators, escalators and lifts"],
   ]],
