@@ -113,6 +113,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
   The ES/HU/MC/PT/SM two-slice bank-code cases from the free `bic.test.mjs` followed on 2026-12-02 (PR #21241).
+- Margin scheme (§ 25a UStG) and INV-083 (2026-12-04, e-rechnung-differenzbesteuerung): the free German front-door
+  page `ventures/einvoice-preflight/e-rechnung-differenzbesteuerung.html` for used-car dealers and second-hand,
+  art and antiques traders (category E, "Gebrauchtgegenstände/Sonderregelung", VATEX-EU-F; a dealer invoice changed
+  16 ways, `differenz-bench.mjs`, bound by `differenzbesteuerung.test.mjs`). The car under AE with the reverse-charge
+  code (advice found online), missing statutory wording and a mismatched scheme code passed every official rule:
+  `tax.mjs` `inspectMarginScheme` now warns (INV-083) in both editions, explained in EN/DE/FR/NL. UBL and CII
+  breakdown rows now carry their own exemption reason. INV-075 no longer calls a listed VATEX code in lower case an
+  error (BR-CL-22 upper-cases it; now a warning). Not done: whether the e-invoice mandate covers § 25a sales could
+  not be read from the session (BMF letter and statute sites blocked), so the page says so instead of answering;
+  AE or S with no scheme wording and the margin shown as a 19 % line still pass everything; the Python CLI does not
+  report INV-083; native German read of the page.
 - Mixed 7 % and 19 % rates and INV-078 (2026-12-02, e-rechnung-mehrere-steuersaetze): the free German front-door
   page `ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html` (one VAT breakdown row per rate; a discount
   or shipping charge on the whole invoice split between the rates; a bookshop invoice changed 14 ways,
@@ -232,6 +243,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   Linked from the German checker, XRechnung-Fehler (via its builder), Skonto page, sitemap, llms.txt; the customer
   rules post gained a section. Not done: the built-in rules do not count decimals (BR-DEC) or compare BT-106 with
   the lines (BR-CO-10); the official rules, which the page's button turns on, catch both.
+- Code-list rules explained without a model, part 2 (2026-12-06, br-cl-pages-part-2, re-landed from PR #21667): the
+  last six EN 16931 code-list rules without a page (BR-CL-07 object scheme, -08 note subject, -13 item
+  classification list, -15 country of origin, -21 item standard identifier scheme, -26 delivery location
+  scheme; -19 and -20 came with br-co-allowance-reason-pages) gained free rule pages in EN/DE/FR/NL (`ventures/einvoice-preflight/rules/data/en16931-cl.json`),
+  so all 20 BR-CL rules the EN 16931 Schematron fires have a page, and `pro/explain-catalog-official.mjs` explains
+  them in the paid edition with no model key. Code names come from OpenPeppol's code list pages (UNCL 1153,
+  5189, 7143, 7161, ICD, ISO 3166), whose lists match the rules' own exactly. Each claim is checked on changed
+  example invoices under the official rules, in UBL and CII (free edition `rules/rules.test.mjs`, "code-list
+  pages"): ZZZ passes as a charge reason and fails as an allowance reason; XK fails and 1A passes for Kosovo;
+  UBL's BR-CL-08 reads the first two # anywhere in a note, so `Batch #A1B# delivered` fails and `#AAIX#` is
+  not checked; 0088 passes BR-CL-21 (only the list is checked). Not done: native reads of the new DE/FR/NL texts.
 - Code-list rules explained without a model (2026-12-01, official-code-list-explain): narrows the "long tail
   beyond the 194" Not done of the official-rule-templates entry below. Twelve EN 16931 code-list rules
   (BR-CL-03, -04, -05, -06, -10, -11, -16, -17, -18, -22, -24, -25: currency, VAT date code, party and register
@@ -241,7 +263,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   with no model key now explains them. Each claim is checked on 37 changed example invoices under the official
   rules (free edition `rules/rules.test.mjs`, "code-list pages"): case fails everywhere but BR-CL-22, AA is no EN
   16931 category, SEPA passes BR-CL-10 for the seller only, 35 passes BR-CL-06 in UBL and fails in CII. Not done:
-  BR-CL-07, -08, -13, -15, ~~-19, -20~~ (2026-12-02, br-co-allowance-reason-pages), -21, -26 have no page; native reads of the DE/FR/NL texts.
+  BR-CL-07, -08, -13, -15, ~~-19, -20~~ (2026-12-02, br-co-allowance-reason-pages), -21, -26 have no page (done 2026-12-06, br-cl-pages-part-2); native
+  reads of the DE/FR/NL texts.
 
 - Official rules explained without a model (2026-12-01, official-rule-templates): closes the quality audit's
   medium claims defect (`portfolio/quality/audits/2026-12-01-einvoice-pro.json`: 0 of 154 templates covered

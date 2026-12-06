@@ -115,6 +115,7 @@ about, one paragraph above where it is described):
 
 Usage: python3 platform/ci/validate_workflows.py
 """
+import functools
 import re
 import sys
 from pathlib import Path
@@ -175,6 +176,7 @@ class _FastStrictLoader(_RejectDuplicateKeys, _FAST_SAFE):
     pass
 
 
+@functools.lru_cache(maxsize=None)
 def load_yaml(text, strict=False):
     """yaml.safe_load (or the duplicate-key-rejecting load with strict=True),
     parsed by libyaml when available.
@@ -182,6 +184,10 @@ def load_yaml(text, strict=False):
     On any parse error the text is parsed again by the pure-Python loader, so
     the result, the exception raised and its message (which quotes the
     offending line, where libyaml's does not) are the pure-Python loader's.
+
+    Cached on (text, strict): main() reads each workflow in four checks and
+    parsed it four times (~0.35 s of ~1.1 s, 2026-12-06). Callers only read the
+    result, which is shared between them; a failed parse is not cached.
     """
     try:
         return yaml.load(text, Loader=_FastStrictLoader if strict else _FAST_SAFE)
