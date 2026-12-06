@@ -254,7 +254,7 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - Zedekiah's secret question at the third entrance of the temple, 'is there any word from the Lord?', the king who was afraid of his own officials, told as a quiet episode about listening (Jeremiah 37:16-21 and 38:14-28; left by episode 195).
 - Jeremiah at Mizpah with Gedaliah son of Ahikam, the chains taken off at Ramah and the summer fruit gathered in great plenty, told without the end of Gedaliah in detail (Jeremiah 40:1-12; left by episode 195).
 - Abimelech and the basket of figs, the long sleep and the eagle that carried Baruch's letter to Babylon, the Paralipomena of Jeremiah told whole and labelled as legend throughout (Fourth Baruch; left by episode 195).
-- Agatha of Catania and the veil carried out towards the lava, the great saint of Sicily whose tomb Lucy and Eutychia visited, told gently and without the trial in detail, from her Acts as legend, for her feast on the fifth of February (left by episode 195).
+- Agatha of Catania and the veil carried out towards the lava, the great saint of Sicily whose tomb Lucy and Eutychia visited, told gently and without the trial in detail, from her Acts as legend, for her feast on the fifth of February (left by episode 194).
 
 ## Audio status
 
