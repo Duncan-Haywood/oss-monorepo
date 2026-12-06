@@ -4,7 +4,7 @@ description: >-
   files in the browser or on the command line, with every failing element and
   reason, and exports BCF 2.1 issues, CSV and JSON. Scores 334/334 on
   buildingSMART's IDS test pairs and matches IfcTester element by element on
-  real models. MIT, no dependencies, nothing uploaded.
+  real models. All rights reserved (source visible), no dependencies, nothing uploaded.
 stage: prototype
 owner: duncan
 
