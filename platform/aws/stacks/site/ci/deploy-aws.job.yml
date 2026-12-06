@@ -60,13 +60,27 @@
         run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: platform/aws/stacks/site/deploy
 
+      # The same web-identity pattern as priv-aws-apply.yml: no third-party
+      # action, the AWS CLI reads the token file (ci-policy allowlist).
       - name: Assume the publish role (GitHub OIDC, no keys)
-        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
-        with:
-          role-to-assume: ${{ vars.AWS_SITE_PUBLISH_ROLE_ARN }}
-          role-session-name: site-publish-${{ github.run_id }}
-          role-duration-seconds: 3600
-          aws-region: us-east-1
+        env:
+          ROLE_ARN: ${{ vars.AWS_SITE_PUBLISH_ROLE_ARN }}
+        run: |
+          set -euo pipefail
+          oidc=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
+          token=$(printf '%s' "$oidc" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          unset oidc
+          echo "::add-mask::${token}"
+          umask 077
+          printf '%s' "$token" > "${RUNNER_TEMP}/web-identity-token"
+          {
+            echo "AWS_WEB_IDENTITY_TOKEN_FILE=${RUNNER_TEMP}/web-identity-token"
+            echo "AWS_ROLE_ARN=${ROLE_ARN}"
+            echo "AWS_ROLE_SESSION_NAME=site-publish-${GITHUB_RUN_ID}"
+            echo "AWS_REGION=us-east-1"
+            echo "AWS_DEFAULT_REGION=us-east-1"
+          } >> "$GITHUB_ENV"
 
       - name: Publish to S3 and invalidate CloudFront
         env:
@@ -77,6 +91,5 @@
       - name: Verify the published site answers
         env:
           PAGE_URL: ${{ vars.AWS_SITE_VERIFY_URL }}
-        run: |
-          bash platform/pages/verify-live.sh "$PAGE_URL"
-          python3 platform/ci/check_site_fresh.py --url "$PAGE_URL"
+        # verify-live.sh also checks version.json names this run's commit.
+        run: bash platform/pages/verify-live.sh "$PAGE_URL"

@@ -40,7 +40,7 @@ for (let i = 0; i < argv.length; i++) {
 const num = (k, d) => {
   if (opt[k] === undefined) return d;
   const n = Number(opt[k]);
-  if (!Number.isFinite(n) || n < 0) fail(`--${k} needs a non-negative number, got "${opt[k]}"`);
+  if (String(opt[k]).trim() === "" || !Number.isFinite(n) || n < 0) fail(`--${k} needs a non-negative number, got "${opt[k]}"`);
   return n;
 };
 // --months: a whole number of months, 1 or more (0 crashed with exit 1, read as a tripped gate; red team 2026-11-17).

@@ -1,25 +1,144 @@
 {
   "zone": "marisstella.app",
-  "source": "UNVERIFIED SEED, not an export: public DNS lookups (8.8.8.8 from a cloud session, 2026-11-24) of every marisstella.app name the repository mentions (@, www, grants, studio, _dmarc). Only A answered; MX, TXT, CAA and AAAA returned no answer, which matches the 2026-11-10 DNS-over-HTTPS check in portfolio/ledger/asks.yaml (no MX, SPF or DMARC) but cannot prove there are no other names. Replace this file with `cf_export.py --out records.json` before applying with real records (README.md, step 1).",
-  "verified": false,
+  "source": "cloudflare-export 2026-12-05T22:24:57Z (platform/aws/stacks/dns/scripts/cf_export.py)",
+  "verified": true,
   "records": [
     {
       "name": "@",
-      "type": "A",
+      "type": "AAAA",
       "ttl": 300,
-      "values": ["104.21.17.112", "172.67.175.196"],
+      "values": [
+        "100::"
+      ],
       "proxied": true,
-      "replaced_by": "site",
-      "comment": "Cloudflare edge addresses of the monorepo-projects-site Worker's custom domain; the site stack's CloudFront alias replaces it."
+      "replaced_by": "site"
+    },
+    {
+      "name": "@",
+      "type": "TXT",
+      "ttl": 3600,
+      "values": [
+        "google-site-verification=q3a811dxRH5H38c5o5Ze0f1U0khNrifw53A7XNE9Jbk"
+      ]
+    },
+    {
+      "name": "_dmarc",
+      "type": "TXT",
+      "ttl": 300,
+      "values": [
+        "v=DMARC1; p=reject;"
+      ],
+      "replaced_by": "email"
+    },
+    {
+      "name": "cf-bounce",
+      "type": "MX",
+      "ttl": 300,
+      "values": [
+        "43 route3.mx.cloudflare.net",
+        "50 route2.mx.cloudflare.net",
+        "93 route1.mx.cloudflare.net"
+      ]
+    },
+    {
+      "name": "cf-bounce",
+      "type": "TXT",
+      "ttl": 300,
+      "values": [
+        "v=spf1 include:_spf.mx.cloudflare.net ~all"
+      ]
+    },
+    {
+      "name": "cf-bounce._domainkey",
+      "type": "TXT",
+      "ttl": 300,
+      "values": [
+        "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiweykoi+o48IOGuP7GR3X0MOExCUDY/BCRHoWBnh3rChl7WhdyCxW3jgq1daEjPPqoi7sJvdg5hEQVsgVRQP4DcnQDVjGMbASQtrY4WmB1VebF+RPJB2ECPsEDTpeiI5ZyUAwJaVX7r6bznU67g7LvFq35yIo4sdlmtZGV+i0H4cpYH9+3JJ78km4KXwaf9xUJCWF6nxeD+qG6Fyruw1Qlbds2r85U9dkNDVAS3gioCvELryh1TxKGiVTkg4wqHTyHfWsp7KD3WQHYJn0RyfJJu6YEmL77zonn7p2SRMvTMP3ZEXibnC9gz3nnhR6wcYL8Q7zXypKTMD58bTixDSJwIDAQAB"
+      ]
+    },
+    {
+      "name": "cmmc",
+      "type": "AAAA",
+      "ttl": 300,
+      "values": [
+        "100::"
+      ],
+      "proxied": true,
+      "replaced_by": "app-cutover"
     },
     {
       "name": "grants",
-      "type": "A",
+      "type": "AAAA",
       "ttl": 300,
-      "values": ["104.21.17.112", "172.67.175.196"],
+      "values": [
+        "100::"
+      ],
       "proxied": true,
-      "replaced_by": "site",
-      "comment": "grant-autopilot Worker's custom domain (301 to /grants/); the site stack's CloudFront alias and host redirect replace it."
+      "replaced_by": "site"
+    },
+    {
+      "name": "grants-demo",
+      "type": "AAAA",
+      "ttl": 300,
+      "values": [
+        "100::"
+      ],
+      "proxied": true,
+      "replaced_by": "app-cutover"
+    },
+    {
+      "name": "jobshop-quote",
+      "type": "AAAA",
+      "ttl": 300,
+      "values": [
+        "100::"
+      ],
+      "proxied": true,
+      "replaced_by": "app-cutover"
+    },
+    {
+      "name": "payapps",
+      "type": "AAAA",
+      "ttl": 300,
+      "values": [
+        "100::"
+      ],
+      "proxied": true,
+      "replaced_by": "app-cutover"
+    },
+    {
+      "name": "resend._domainkey",
+      "type": "TXT",
+      "ttl": 3600,
+      "values": [
+        "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCxNuqERk/ENjNqfwZNf6Ic/+jLGbMLrXtfVbinHVqY6xd+/j2Fy8iCcenY4lzNayfXsy4zpmRufdxpDQwIFy1+FZbfbPYIPvxch3/9oS7W9+ch5o+i1pjL+qgYhgMC0e5/vnakOvBKayUKgJvc0H6iguAAVBkY4eeHhcKpjxhSVwIDAQAB"
+      ]
+    },
+    {
+      "name": "rsend",
+      "type": "CNAME",
+      "ttl": 3600,
+      "values": [
+        "rsend.forge.rmta.net"
+      ]
+    },
+    {
+      "name": "seller-books",
+      "type": "AAAA",
+      "ttl": 300,
+      "values": [
+        "100::"
+      ],
+      "proxied": true,
+      "replaced_by": "app-cutover"
+    },
+    {
+      "name": "send",
+      "type": "CNAME",
+      "ttl": 3600,
+      "values": [
+        "send.forge.rmta.net"
+      ]
     }
   ]
 }

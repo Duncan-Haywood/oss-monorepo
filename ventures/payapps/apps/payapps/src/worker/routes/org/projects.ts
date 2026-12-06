@@ -43,7 +43,11 @@ import type {
   SovLineDto,
   TxNoticeSendDto,
 } from "@shared/api/types";
-import { ATTACHMENT_CATEGORIES, type AttachmentCategory } from "@shared/attachments";
+import {
+  ATTACHMENT_CATEGORIES,
+  type AttachmentCategory,
+  attachmentDisposition,
+} from "@shared/attachments";
 import {
   certifiedPayrollFileName,
   certifiedPayrollSchema,
@@ -1362,7 +1366,7 @@ const noticeFileResponse = (
       "Content-Type": row.contentType,
       "Content-Length": String(row.sizeBytes),
       // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
-      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
+      "Content-Disposition": attachmentDisposition(row.fileName),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },
@@ -1881,7 +1885,7 @@ routes.get("/:projectId/change-orders/:coId/attachments/:attachmentId", async (c
       "Content-Type": row.contentType,
       "Content-Length": String(row.sizeBytes),
       // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
-      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
+      "Content-Disposition": attachmentDisposition(row.fileName),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },
