@@ -148,7 +148,7 @@ reason) and changed one thing at a time.
 | only the Steuernummer, no seller identifier (BT-29/BT-30) | fails BR-CO-26 | fails BR-CO-26 |
 | no exemption reason (BT-120) | fails BR-E-10 | fails BR-E-10 |
 | no Steuernummer (BT-32) | fails BR-E-02, BR-DE-16 | fails BR-E-02 |
-| category O instead of E | fails BR-DE-14 | passes |
+| category O instead of E | passes (failed BR-DE-14 until 2026-12-05, when the creator began writing the breakdown row's 0 % rate) | passes |
 | category Z instead of E, no § 19 note | passes | passes |
 
 Two rows matter most. First, the Steuernummer is enough for VAT law but not

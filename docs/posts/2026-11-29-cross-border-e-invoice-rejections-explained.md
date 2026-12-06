@@ -523,6 +523,43 @@ Not done: the checker's own rules still say nothing about `Z` with a reason
 or `O` beside other categories. The official rules, which run beside them,
 catch both.
 
+## Update, 2026-12-02: discount and freight reason codes (BR-CL-19, BR-CL-20, BR-CO-20)
+
+A discount or a freight charge can carry a reason code as well as a reason
+in words. The two lists are different: discounts take numbers from UNCL 5189,
+charges take capital-letter codes from UNCL 7161. Two of the eight code-list
+rules the last update left without a page cover these lists, and they now have
+pages in English, German, French and Dutch. A third new page covers a line's
+billing period with no dates (`BR-CO-20`). We ran each claim through the
+official EN 16931 rules, in UBL and CII (`rules/rules.test.mjs`, "allowance
+and charge reason-code pages"):
+
+- **The indicator decides which list applies.** `FC` (freight service) on a
+  record whose charge indicator is `false` fails `BR-CL-19`. `95` (discount)
+  on one marked `true` fails `BR-CL-20`. Decide which the record really is
+  (an amount taken off is an allowance, one added is a charge), then pick
+  the code from that list.
+- **Words go in the reason, not the code.** `Discount`, `SKONTO` and
+  `Freight` in the code field fail. The same words in the reason text pass,
+  with no code at all. A leading zero (`095`) and lower case (`fc`) fail.
+- **Nothing checks that code and text agree.** Code `95` with the text
+  "Freight" passes: the rules meant to check this (`BR-CO-05` to `-08`)
+  always pass.
+- **Four rules come in pairs.** `BR-CO-21` to `-24` run exactly the test of
+  `BR-33`, `-38`, `-42` and `-44` on the same elements, so a discount with no
+  reason fails both rules of its pair. The paid edition now explains
+  `BR-CO-21` to `-24` with the matching page instead of passing them to a
+  model. A test compares the two rules' official tests in both syntaxes.
+- **A line period needs a date.** An empty `cac:InvoicePeriod` on a line,
+  or one holding only a description code, fails `BR-CO-20`. A start date
+  alone or an end date alone passes.
+- **Corrected along the way:** the `BR-33` page said code `100` means
+  "special agreement". In the UNCL 5189 list OpenPeppol publishes, `100` is
+  "Special rebate" and `64` is "Special agreement". All four languages are
+  fixed.
+
+Six code-list rules (`BR-CL-07`, `-08`, `-13`, `-15`, `-21`, `-26`) still
+have no page.
 ## Update, 2026-12-02: a price per 100 pieces (base quantity, BT-149)
 
 Wholesale and trade invoices often price screws per 100, paper per 1,000
@@ -546,3 +583,72 @@ CII (`preiseinheit-bench.mjs`):
 - **A forgotten base quantity in the net** (400 × 12.50 = 5,000) fails the
   official rules only in the sums (`BR-CO-10`, `BR-S-08`), with no word about
   the line that caused it.
+
+## Court fees and other pass-through amounts (durchlaufende Posten)
+
+A law firm that pays a court fee in its client's name passes it on without
+VAT: German law keeps such amounts out of the consideration (§ 10 Abs. 1
+UStG; Article 79(c) of the EU VAT Directive). EN 16931 has no VAT category
+for them, so software writes them in several ways. We took a firm's invoice
+(1,200 euro fee at 19 %, 438 euro court fee), wrote the court fee ten ways
+and ran each file through the official EN 16931 and XRechnung rules
+([page, in German](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-durchlaufende-posten.html);
+`durchlaufende-posten-bench.mjs`):
+
+- **Exempt (`E`) at 0 % with a reason passes**, as a line or as a
+  document-level charge, with or without the code `VATEX-EU-79-C` (the
+  VATEX code for Article 79(c)).
+- **"Not subject to VAT" (`O`) beside the fee is rejected** four times over
+  (`BR-O-02`, `-05`, `-11`, `-12`): `O` may only stand alone. The checker's
+  own rules said nothing about it, which closes the gap left open in the
+  section above. They now report it as `INV-084`, and the paid edition
+  explains it in four languages.
+- **The creator's own stand-alone `O` invoice failed XRechnung's
+  `BR-DE-14`** (and the Peppol twin `DE-R-014`): its VAT breakdown row had
+  no rate. EN 16931 allows that, but the German rules want a rate in every
+  row. The creator now writes 0 there for XRechnung and Peppol.
+- **19 % and zero-rated (`Z`) pass every rule.** Neither is right. With
+  19 % shown, the firm owes the 83.22 euro of VAT on the invoice
+  (§ 14c Abs. 1 UStG).
+- **An amount only in the note, added to the amount due, is rejected**
+  (`BR-CO-16`): every amount the customer pays has to be in the totals.
+
+Not done: `Z` with a reason still has no built-in finding (the official
+rules catch it). Whether an amount really was paid in the customer's name
+is outside what any file check can see.
+
+## Update, 2026-12-05: two decimals (BR-DEC)
+
+Every amount on an EN 16931 invoice except prices may have at most two
+decimals, and each amount has its own rule: BR-DEC-01 to BR-DEC-28. Only
+BR-DEC-23 (the line net amount) had a page; the other twenty now do, in all
+four languages, from the document discount and its base to the amount due.
+The paid fix-and-explain edition uses the same texts, so these findings are
+now explained there without a language model.
+
+What the official tests say, checked by putting a third decimal into each
+amount of a clean UBL and a clean CII invoice:
+
+- **A trailing zero fails.** The rules count the characters after the
+  point, so `350.000` fails just as `349.999` does, though it is the same
+  amount. In UBL the same amount also draws `UBL-DT-01`.
+- **Two of them can never fire in UBL.** BR-DEC-13 (total VAT, BT-110) and
+  BR-DEC-15 (total VAT in the accounting currency, BT-111) compare the tax
+  amount's currency with a `cbc:DocumentCurrencyCode` *inside* the tax
+  amount, which no file has. A UBL invoice with `48.505` as its VAT total
+  gets `UBL-DT-01`, `BR-CO-14` and `BR-CO-15`, but no BR-DEC-13.
+- **In CII those two compare values instead.** `48.500` passes BR-DEC-13
+  there; only a real third decimal such as `48.505` fails.
+
+The usual cause is the same everywhere: a percentage or a rate applied and
+written unrounded (3 % of 1234.56 written as 37.0368; 19 % of 255.29 as
+48.5051), or a sum built before its parts were rounded. Round each part to
+cents first, then build the sums from the rounded parts, and the BR-CO sum
+rules hold as well.
+
+The [rule pages](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/rules/)
+now cover 176 EN 16931 and Peppol rules. Of the 223 rule ids in the EN 16931
+artefacts, 148 have a written explanation; the next batch is the VAT
+category rules for allowances and charges (BR-S-03, BR-S-04 and their
+siblings). Not tax advice: the pages say what a rule checks and how to make
+the file pass.

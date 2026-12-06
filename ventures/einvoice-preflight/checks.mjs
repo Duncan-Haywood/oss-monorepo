@@ -19,7 +19,7 @@ import { inspectInvoicePeriod, inspectSupplyDates, parseIsoDate as isoDate } fro
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
 import { inspectGermanEInvoiceProfile } from "./de-profile.mjs";
-import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption, inspectVatCategoryCodes } from "./tax.mjs";
+import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectOutOfScopeMix, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption, inspectVatCategoryCodes } from "./tax.mjs";
 import { inspectBaseQuantity, inspectUnitCodes } from "./units.mjs";
 import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
 import { inspectAttachments } from "./attachments.mjs";
@@ -208,6 +208,9 @@ export function checkInvoice(invoice) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectReverseChargeParties(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectOutOfScopeMix(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectReverseChargeCategory(invoice)) {
