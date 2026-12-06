@@ -161,6 +161,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/mrpeasy-alternative",
+      label: "MRPeasy alternative",
+      title: `MRPeasy alternative for job shops quoting new parts · ${SITE_NAME}`,
+      description: `MRPeasy and ${SITE_NAME} side by side from each product's own pages: price per user, how a quote is worked out, trial, AI and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-02",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,
@@ -246,6 +255,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote chem film: per part vs per rack · ${SITE_NAME}`,
       description:
         "Quote chem film on aluminum parts: area, parts per rack and load, racking time, each part's share of a load, dip time, lot charges and per-rack price lists.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-bead-blasting",
+      label: "How to quote bead blasting",
+      title: `How to quote bead blasting, masking included · ${SITE_NAME}`,
+      description:
+        "Quote glass bead blasting: nozzle minutes from the area, handling per part, masking bores and threads, lot charges and per-square-inch price lists.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,
