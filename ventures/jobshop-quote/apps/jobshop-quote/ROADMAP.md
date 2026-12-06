@@ -255,6 +255,20 @@ checks the pair. No customers yet.
   `test/e2e/31-quickbooks-customer-picker.spec.ts` (passes locally, 13 s). Not done: the same
   suggestions on the quote log's batch card (landed: `batch-books-customer-check`, below).
 
+- Later follow-up template (2026-12-06, every plan, claim `quote-follow-up-later-template`; closes
+  the "second template" gap the entry below left; bets.md growth path "quote follow-up"). Why: a
+  shop that chases a quote twice does not send the same words twice, and the saved template was used
+  for every follow-up, so the second chase repeated the first or was retyped. The rate card gains
+  **Later follow-up email template** (`shop_settings.follow_up_later_template`, migration 0064, same
+  placeholders, typo check and 2,000 characters). The follow-up form uses it once a follow-up email
+  went out for the quote, else falls back to the first template, then the built-in "checking in
+  again" draft; the form DTO says which slot applies (`templateSlot`) and which template was used
+  (`templateUsed`), and "Save as" writes that slot. `followUpTemplateSlot`, `pickFollowUpTemplate`
+  in `src/shared/follow-up-template.ts`; unit tests (slots, fallbacks) and a worker test (typo
+  refused, first then later after one email, fallback to first, then the draft). docs/EMAIL.md, "The
+  later template". Not done: both templates and the signature in the settings spreadsheet
+  import/export, and no e2e spec for the save buttons.
+
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
   message for every shop, so an estimator with their own way of chasing a quote retyped it on every
@@ -273,7 +287,28 @@ checks the pair. No customers yet.
   `test/worker/follow-up-email.test.ts` (saved, refused, estimator 403, cleared). Not done: a
   second template for the second and later follow-ups (the built-in draft says "checking in again";
   a saved template is used for every one), the template in the settings spreadsheet import/export
-  (the signature is not there either), and no e2e spec for the save button.
+  (the signature is not there either; both landed: `settings-sheet-template-signature`, below), and no
+  e2e spec for the save button.
+
+- Email signature and follow-up template in the settings sheet (2026-12-06, every plan, admins, claim
+  `settings-sheet-template-signature`; the template entry's "Not done", Next 14's "the template in the
+  settings spreadsheet"). Why: a shop setting up from a spreadsheet, or a second location copying the
+  first, retyped the two messages every quote email carries; the settings CSV and the workbook's "Shop
+  settings" tab now carry "Email signature" and "Follow-up email template" and read back unchanged.
+  Labels a shop's own sheet uses read too ("Quote email signature", "Follow up message", "Followup
+  template"); "Follow-up days" is left out with why (the reminder days are set on the quote log). Both
+  are read as written: line endings and outer blank lines only, so a "-- " signature line and an
+  indented line survive, and the apostrophe the export puts before a leading "-" comes off. The
+  template goes through the settings editor's own schema, so a placeholder the form cannot fill
+  ("{name}") is refused naming it, and the comparison is with the template as the editor saves it, so
+  an exported sheet imports as "no change"; "(none)" clears either (the template then falls back to
+  the built-in draft). Signature over 1,000 characters, template over 2,000, refused. Tests:
+  `src/shared/settings-import.test.ts` ("email signature and follow-up template": labels, refusals,
+  cleaning, round trip with commas and "-- "), `test/worker/settings-import.test.ts` (exported from one
+  shop, imported into another through the real PATCH, then "no change"). The site's rate spreadsheet
+  module page says so. Not done: the shift start (its own route, `PUT /shop-load/shift-start`) and the
+  first follow-up day (`PUT` on the quote log) are still not in the sheet; the later-follow-ups
+  template (open PR #21428) will need its own row when it lands.
 
 - Win rate by follow-ups and time to decision (2026-12-01, every plan, claim `win-rate-by-follow-ups`;
   Next 14's first half, bets.md growth path "quote follow-up and win rates"): the Win/loss page adds
@@ -2143,8 +2178,9 @@ checks the pair. No customers yet.
 14. Quote follow-up, part 3 (part 1 done 2026-11-26; part 2, the follow-up email drafted from the
     quote and sent threaded, done 2026-11-28; win rate by follow-ups logged and days to decision on
     the Win/loss page done 2026-12-01, win-rate-by-follow-ups; the shop-level follow-up template, with
-    "Save as the shop's template" on the form, done 2026-12-01, quote-follow-up-template): a second
-    template for later follow-ups, and the template in the settings spreadsheet, if shops ask.
+    "Save as the shop's template" on the form, done 2026-12-01, quote-follow-up-template; the template
+    and the signature in the settings spreadsheet done 2026-12-06, settings-sheet-template-signature):
+    a second template for later follow-ups, if shops ask.
 15. Material price lists, part 2 (part 1 done 2026-11-27: price dates, history, the stale-price
     warning, "New price"; "quotes this changes" done 2026-11-27; the supplier's sheet with supplier,
     date, the move per row and the quotes each change touches done 2026-11-27, part 2b): the
