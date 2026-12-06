@@ -611,7 +611,10 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       buyer_reference: text(d.buyer_reference), order_reference: text(d.order_reference),
       // BT-16, the delivery note (Lieferschein) the invoice bills. EN 16931 allows one per invoice;
       // a collective invoice over several names the others per line (e-rechnung-sammelrechnung.html).
-      despatch_reference: text(d.despatch_reference),
+      // BT-11 project, BT-12 contract, BT-15 receiving advice (Wareneingang): one each (UBL-SR-01/02/39).
+      project_reference: text(d.project_reference), project_name: text(d.project_name),
+      contract_reference: text(d.contract_reference),
+      receiving_reference: text(d.receiving_reference), despatch_reference: text(d.despatch_reference),
       original_invoice: text(d.original_invoice), original_invoice_date: originalDate && dateOk(originalDate) ? originalDate : "", preceding, note: text(d.note),
       period: period && (period.start || period.end) ? { start: text(period.start), end: text(period.end) } : null,
       delivery_date: delivery && dateOk(delivery) ? delivery : "", delivery_country: deliveryCountry,
@@ -746,7 +749,16 @@ export function toUbl(doc) {
     const when = p.date ? `<cbc:IssueDate>${p.date}</cbc:IssueDate>` : "";
     o.push(`  <cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${esc(p.number)}</cbc:ID>${when}</cac:InvoiceDocumentReference></cac:BillingReference>`);
   }
+  // UBL order: Despatch, Receipt, Contract, AdditionalDocumentReference, Project. A UBL credit note
+  // has no ProjectReference: BT-11 goes in an AdditionalDocumentReference typed 50 (UBL-SR-43).
   if (doc.despatch_reference) o.push(`  <cac:DespatchDocumentReference><cbc:ID>${esc(doc.despatch_reference)}</cbc:ID></cac:DespatchDocumentReference>`);
+  if (doc.receiving_reference) o.push(`  <cac:ReceiptDocumentReference><cbc:ID>${esc(doc.receiving_reference)}</cbc:ID></cac:ReceiptDocumentReference>`);
+  if (doc.contract_reference) o.push(`  <cac:ContractDocumentReference><cbc:ID>${esc(doc.contract_reference)}</cbc:ID></cac:ContractDocumentReference>`);
+  if (doc.project_reference) {
+    o.push(credit
+      ? `  <cac:AdditionalDocumentReference><cbc:ID>${esc(doc.project_reference)}</cbc:ID><cbc:DocumentTypeCode>50</cbc:DocumentTypeCode></cac:AdditionalDocumentReference>`
+      : `  <cac:ProjectReference><cbc:ID>${esc(doc.project_reference)}</cbc:ID></cac:ProjectReference>`);
+  }
   const operator = hr && doc.seller.operator
     ? `\n    <cac:SellerContact>\n      <cbc:ID>${esc(doc.seller.operator.oib)}</cbc:ID>\n      <cbc:Name>${esc(doc.seller.operator.name)}</cbc:Name>\n    </cac:SellerContact>`
     : "";
@@ -916,10 +928,13 @@ export function toCii(doc) {
   o.push(ciiParty("SellerTradeParty", doc.seller));
   o.push(ciiParty("BuyerTradeParty", doc.buyer));
   if (doc.order_reference) o.push(`      <ram:BuyerOrderReferencedDocument><ram:IssuerAssignedID>${esc(doc.order_reference)}</ram:IssuerAssignedID></ram:BuyerOrderReferencedDocument>`);
+  if (doc.contract_reference) o.push(`      <ram:ContractReferencedDocument><ram:IssuerAssignedID>${esc(doc.contract_reference)}</ram:IssuerAssignedID></ram:ContractReferencedDocument>`);
+  // The CII schema requires a project name next to its ID; BT-11 itself is only the ID.
+  if (doc.project_reference) o.push(`      <ram:SpecifiedProcuringProject><ram:ID>${esc(doc.project_reference)}</ram:ID><ram:Name>${esc(doc.project_name || "Projekt")}</ram:Name></ram:SpecifiedProcuringProject>`);
   o.push(`    </ram:ApplicableHeaderTradeAgreement>`);
   // ApplicableHeaderTradeDelivery is mandatory in the CII schema; empty only when
   // there is nothing to put in it (PEPPOL-EN16931-R008 then warns, as Mustang does).
-  if (doc.delivery_date || doc.delivery_country || doc.despatch_reference) {
+  if (doc.delivery_date || doc.delivery_country || doc.despatch_reference || doc.receiving_reference) {
     o.push(`    <ram:ApplicableHeaderTradeDelivery>`);
     if (doc.delivery_country) {
       const a = doc.delivery_address || {};
@@ -934,6 +949,7 @@ export function toCii(doc) {
     }
     if (doc.delivery_date) o.push(`      <ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime>\n  ${ciiDate(doc.delivery_date)}\n      </ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>`);
     if (doc.despatch_reference) o.push(`      <ram:DespatchAdviceReferencedDocument><ram:IssuerAssignedID>${esc(doc.despatch_reference)}</ram:IssuerAssignedID></ram:DespatchAdviceReferencedDocument>`);
+    if (doc.receiving_reference) o.push(`      <ram:ReceivingAdviceReferencedDocument><ram:IssuerAssignedID>${esc(doc.receiving_reference)}</ram:IssuerAssignedID></ram:ReceivingAdviceReferencedDocument>`);
     o.push(`    </ram:ApplicableHeaderTradeDelivery>`);
   } else {
     o.push(`    <ram:ApplicableHeaderTradeDelivery/>`);
