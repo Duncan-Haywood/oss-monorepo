@@ -53,6 +53,14 @@ OWNER_CAUSES = ("Cloudflare token rejected", "Cloudflare token expired", "Missin
 # Push-to-main workflows that publish production but whose file name lacks "deploy":
 # {file: venture or None}.
 EXTRA_DEPLOYS = {"priv-portfolio-pages.yml": None}
+# Job-log lines that mean the same owner-only cause, for a failed job with no annotation from
+# OWNER_CAUSES: the site deploy (priv-portfolio-pages.yml) runs wrangler without the token
+# check step, and from 2026-12-02 it failed 25 runs in a row on "Invalid access token
+# [code: 9109]" with nothing naming it (PR #21434).
+LOG_CAUSES = (
+    (re.compile(r"Invalid access token \[code: 9109\]|Authentication error \[code: 10000\]"),
+     "Cloudflare token rejected"),
+)
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
@@ -101,11 +109,23 @@ def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
     return get_json(API.format(repo=repo, wf=wf, n=n), timeout, opener).get("workflow_runs", [])
 
 
-def owner_cause(wf: str, repo: str = REPO, fetch=fetch_runs, get=get_json) -> str | None:
+def get_log(url: str, timeout: float = 20, opener=urllib.request.urlopen) -> str:
+    """A job's log text (the API redirects to a signed URL); job logs need a token."""
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    with opener(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def owner_cause(wf: str, repo: str = REPO, fetch=fetch_runs, get=get_json,
+                get_log=get_log) -> str | None:
     """The owner-only cause (an `OWNER_CAUSES` annotation title) of wf's newest red run, or None.
 
-    Best effort: three Actions API reads (runs, the run's jobs, a failed job's annotations);
-    any error returns None, so the red deploy is printed as a fix to claim, as before."""
+    A failed job with no such annotation has its log matched against LOG_CAUSES instead.
+    Best effort: a few Actions API reads (runs, the run's jobs, a failed job's annotations and
+    log); any error returns None, so the red deploy is printed as a fix to claim, as before."""
     try:
         reds = [r for r in fetch(wf) if r.get("conclusion") in RED]
         if not reds or not reds[0].get("id"):
@@ -118,6 +138,10 @@ def owner_cause(wf: str, repo: str = REPO, fetch=fetch_runs, get=get_json) -> st
             for a in get(f"{base}/check-runs/{job['id']}/annotations"):
                 if a.get("annotation_level") == "failure" and a.get("title") in OWNER_CAUSES:
                     return a["title"]
+            log = get_log(f"{base}/actions/jobs/{job['id']}/logs")
+            for pattern, title in LOG_CAUSES:
+                if pattern.search(log):
+                    return title
     except Exception:
         return None
     return None

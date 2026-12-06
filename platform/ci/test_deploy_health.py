@@ -140,13 +140,30 @@ class OwnerCauseTest(unittest.TestCase):
 
     def test_an_ordinary_failure_or_unreadable_api_has_no_owner_cause(self):
         ann = [{"annotation_level": "failure", "title": None, "message": "exit code 1"}]
-        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)))
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann),
+                                         get_log=lambda url: "npm ERR! exit code 1\n"))
 
         def boom(url):
             raise OSError("proxy")
         self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=boom))
         self.assertIsNone(dh.owner_cause("w.yml", fetch=lambda wf: [{"id": 1, "conclusion": "success"}],
                                          get=boom))
+
+    def test_a_rejected_token_in_the_log_is_the_cause_without_an_annotation(self):
+        # The site deploy runs wrangler with no token check step, so only its log says it.
+        logs = {}
+
+        def get_log(url):
+            logs[url] = True
+            return "\u2718 [ERROR] A request to the Cloudflare API failed.\n  Invalid access token [code: 9109]\n"
+        self.assertEqual(dh.owner_cause("priv-portfolio-pages.yml", fetch=self.runs, get=self.api([]),
+                                        get_log=get_log), "Cloudflare token rejected")
+        self.assertEqual(list(logs), [f"https://api.github.com/repos/{dh.REPO}/actions/jobs/2/logs"])
+
+    def test_an_unreadable_log_has_no_owner_cause(self):
+        def boom(url):
+            raise OSError("no token")
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=self.api([]), get_log=boom))
 
 
 if __name__ == "__main__":
