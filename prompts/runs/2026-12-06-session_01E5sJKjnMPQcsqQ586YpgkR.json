@@ -1,0 +1,469 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKjnMPQcsqQ586YpgkR",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T15:22:16Z",
+  "ended": "2026-12-06T15:23:32Z",
+  "wall_minutes": 5.59,
+  "tokens_in": 5630252,
+  "tokens_out": 21594,
+  "cost_usd": 2.2821,
+  "tool_calls": 62,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21884",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "campaign's suite for csv.ts included test/unit/exports.test.ts as well as the sibling; the prompt says gap tests must go in the sibling file, but tests in any file of the recorded command are seen by rerun"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no blog post: a red-team fix with no user-facing change worth a post",
+      "did": "PR body and this record only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/worker/services/export/csv-cell.test.ts test/unit/exports.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 894482409,
+        "commit": "2a08e36d4",
+        "sites": 16,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 11,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (value === null) return \"\";",
+            "after": "if (value !== null) return \"\";",
+            "line_text": "  if (value === null) return \"\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 20,
+            "col": 71,
+            "operator": "div-to-times",
+            "before": "const pct = (bps: number | null) => (bps === null ? null : Number((bps / 100).toFixed(2)));",
+            "after": "const pct = (bps: number | null) => (bps === null ? null : Number((bps * 100).toFixed(2)));",
+            "line_text": "const pct = (bps: number | null) => (bps === null ? null : Number((bps / 100).toFixed(2)));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 27,
+            "col": 49,
+            "operator": "gt-to-ge",
+            "before": "const withQty = Object.keys(quantities).length > 0;",
+            "after": "const withQty = Object.keys(quantities).length >= 0;",
+            "line_text": "  const withQty = Object.keys(quantities).length > 0;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 27,
+            "col": 51,
+            "operator": "const-plus-one",
+            "before": "const withQty = Object.keys(quantities).length > 0;",
+            "after": "const withQty = Object.keys(quantities).length > 1;",
+            "line_text": "  const withQty = Object.keys(quantities).length > 0;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "one unit-price line lost the quantity columns; test in test/unit/exports.test.ts"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 38,
+            "col": 30,
+            "operator": "eq-flip",
+            "before": "q.contractQuantityMilli === null ? null : Number(quantityDecimal(q.contractQuantityMilli)),",
+            "after": "q.contractQuantityMilli !== null ? null : Number(quantityDecimal(q.contractQuantityMilli)),",
+            "line_text": "      q.contractQuantityMilli === null ? null : Number(quantityDecimal(q.contractQuantityMilli)),",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "null contract quantity cell; test in test/unit/exports.test.ts"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 83,
+            "col": 42,
+            "operator": "eq-flip",
+            "before": "computed.totals.scheduledValueCents === 0",
+            "after": "computed.totals.scheduledValueCents !== 0",
+            "line_text": "      computed.totals.scheduledValueCents === 0",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 83,
+            "col": 46,
+            "operator": "const-plus-one",
+            "before": "computed.totals.scheduledValueCents === 0",
+            "after": "computed.totals.scheduledValueCents === 1",
+            "line_text": "      computed.totals.scheduledValueCents === 0",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "zero contract sum gave NaN in totals %; test in test/unit/exports.test.ts"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/export/csv.ts",
+            "line": 131,
+            "col": 74,
+            "operator": "or-to-and",
+            "before": "[\"Lines held at their own retainage rate\", lineRatesNote(s.lineRates) || \"none\"],",
+            "after": "[\"Lines held at their own retainage rate\", lineRatesNote(s.lineRates) && \"none\"],",
+            "line_text": "    [\"Lines held at their own retainage rate\", lineRatesNote(s.lineRates) || \"none\"],",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "no line rates printed blank instead of 'none'; test in test/unit/exports.test.ts"
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/change-order-email.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 529307283,
+        "commit": "2a08e36d4",
+        "sites": 39,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 80,
+            "col": 12,
+            "operator": "or-to-and",
+            "before": "if (!last || !co.submittedOn) return null;",
+            "after": "if (!last && !co.submittedOn) return null;",
+            "line_text": "  if (!last || !co.submittedOn) return null;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "with either date null, the next line compares a string with null (NaN vs 0), which is false, so lastChase returns null either way"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 81,
+            "col": 39,
+            "operator": "lt-to-le",
+            "before": "return last > co.submittedOn && last < today ? last : null;",
+            "after": "return last > co.submittedOn && last <= today ? last : null;",
+            "line_text": "  return last > co.submittedOn && last < today ? last : null;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 88,
+            "col": 46,
+            "operator": "const-plus-one",
+            "before": "const ago = days === 0 ? \"today\" : days === 1 ? \"yesterday\" : `${days} days ago`;",
+            "after": "const ago = days === 0 ? \"today\" : days === 2 ? \"yesterday\" : `${days} days ago`;",
+            "line_text": "  const ago = days === 0 ? \"today\" : days === 1 ? \"yesterday\" : `${days} days ago`;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 94,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (cents === 0) return \"no change in price\";",
+            "after": "if (cents !== 0) return \"no change in price\";",
+            "line_text": "  if (cents === 0) return \"no change in price\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 95,
+            "col": 17,
+            "operator": "const-plus-one",
+            "before": "return cents > 0 ? `an add of ${formatCents(cents)}` : `a deduct of ${formatCents(-cents)}`;",
+            "after": "return cents > 1 ? `an add of ${formatCents(cents)}` : `a deduct of ${formatCents(-cents)}`;",
+            "line_text": "  return cents > 0 ? `an add of ${formatCents(cents)}` : `a deduct of ${formatCents(-cents)}`;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a 1-cent add read as 'a deduct of $-0.01'; test added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 101,
+            "col": 19,
+            "operator": "le-to-lt",
+            "before": "if (first.length <= 60) return first;",
+            "after": "if (first.length < 60) return first;",
+            "line_text": "  if (first.length <= 60) return first;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a first line of exactly 60 chars was cut with '...'; test added"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 149,
+            "col": 17,
+            "operator": "max-to-min",
+            "before": "const days = Math.max(0, daysBetween(co.submittedOn, today));",
+            "after": "const days = Math.min(0, daysBetween(co.submittedOn, today));",
+            "line_text": "    const days = Math.max(0, daysBetween(co.submittedOn, today));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-email.ts",
+            "line": 153,
+            "col": 142,
+            "operator": "const-plus-one",
+            "before": "`I am following up on our change order request ${co.number} on ${label}, sent on ${co.submittedOn}${days > 0 ? ` (${days} day${days === 1 ? \"\" : \"s\"} ago)` : \"\"}${chased ? `, and on my follow-up of ${chased}` : \"\"}, for the following change:`,",
+            "after": "`I am following up on our change order request ${co.number} on ${label}, sent on ${co.submittedOn}${days > 0 ? ` (${days} day${days === 2 ? \"\" : \"s\"} ago)` : \"\"}${chased ? `, and on my follow-up of ${chased}` : \"\"}, for the following change:`,",
+            "line_text": "      `I am following up on our change order request ${co.number} on ${label}, sent on ${co.submittedOn}${days > 0 ? ` (${days} day${days === 1 ? \"\" : \"s\"} ago)` : \"\"}${chased ? `, and on my follow-up of ${chased}` : \"\"}, for the following change:`,",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "'1 days ago' / '2 day ago'; test added"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/client/pages/project.tsx",
+        "issue": "16 client files took new Date().toISOString().slice(0,10) as today (UTC's date): after 4 pm Pacific, 'Mark sent today', approval-date defaults, the new pay app period and payment and notice dates defaulted to tomorrow. Swept to client/lib/local-today; change order date-sent check given a day's grace like waivers.ts.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21884"
+      }
+    ],
+    "notes": "Guard added: test/unit/client-today-lint.test.ts fails on new Date().toISOString().slice(0, 10) under src/client; its first run listed all 16 files. A worker test covers the date-sent grace day."
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "a1f074d6-a551-5d03-a254-a7e9e40081bf",
+    "transcripts": 1,
+    "first": "2026-12-06T15:22:16Z",
+    "last": "2026-12-06T15:27:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 117,
+        "output": 21594,
+        "thinking": 5270,
+        "cache_read": 5537352,
+        "cache_write_5m": 0,
+        "cache_write_1h": 92783,
+        "api_equivalent_usd": 2.2821,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 117,
+      "output": 21594,
+      "thinking": 5270,
+      "cache_read": 5537352,
+      "cache_write_5m": 0,
+      "cache_write_1h": 92783,
+      "api_equivalent_usd": 2.2821,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 62,
+    "tools": {
+      "Bash": 62
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.59,
+      "active_minutes": 5.59,
+      "model_minutes": 3.41,
+      "tool_minutes": 2.18,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "testing": {
+        "minutes": 0.64,
+        "calls": 4
+      },
+      "reading": {
+        "minutes": 0.53,
+        "calls": 41
+      },
+      "git_pr": {
+        "minutes": 0.46,
+        "calls": 6
+      },
+      "shell_other": {
+        "minutes": 0.26,
+        "calls": 5
+      },
+      "editing": {
+        "minutes": 0.22,
+        "calls": 4
+      },
+      "building": {
+        "minutes": 0.07,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "sed": {
+        "minutes": 0.38,
+        "calls": 11,
+        "category": "git_pr"
+      },
+      "redteam.py rerun": {
+        "minutes": 0.3,
+        "calls": 1,
+        "category": "testing"
+      },
+      "python3": {
+        "minutes": 0.27,
+        "calls": 6,
+        "category": "shell_other"
+      },
+      "tail": {
+        "minutes": 0.25,
+        "calls": 1,
+        "category": "testing"
+      },
+      "for": {
+        "minutes": 0.2,
+        "calls": 2,
+        "category": "reading"
+      },
+      "git checkout": {
+        "minutes": 0.16,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "transition.py": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "reading"
+      },
+      "pnpm": {
+        "minutes": 0.09,
+        "calls": 2,
+        "category": "building"
+      },
+      "vitest": {
+        "minutes": 0.08,
+        "calls": 1,
+        "category": "testing"
+      },
+      "grep": {
+        "minutes": 0.07,
+        "calls": 17,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.25,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
