@@ -427,6 +427,8 @@ SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+|\.{1,2})["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
 # `new URL("../worker/", import.meta.url)`: a path a test reads files from, not a module it loads.
 FILE_URL = re.compile(r"""new\s+URL\(\s*["'][^"']*["']""")
+# `export * from "./x"`, `export * as n from "./x"` or `export {\n a,\n b,\n} from "./x"`.
+REEXPORT = re.compile(r"""\bexport\s*(?:type\s*)?(?:\*(?:\s*as\s+\w+)?|\{[^}]*\})\s*from\s*["']([^"']+)["']""")
 
 
 def _specifiers(text: str) -> set[str]:
@@ -488,6 +490,19 @@ def _app_guard_index(app: Path, worker: bool = False) -> tuple[list[tuple[Path, 
             if (got := resolved(b, spec)) is not None:
                 keys.update((got, TS_EXT.sub("", got), f"{got}/index"))
         barrels.append((TS_EXT.sub("", b.resolve().as_posix()), frozenset(keys)))
+    # Any other source module that re-exports (`export {...} from "./x"`, `export *
+    # from`) is a barrel for what it re-exports, not for what it merely imports.
+    for f in sorted(src_root.rglob("*.ts*")) if src_root.is_dir() else []:
+        if f.suffix not in (".ts", ".tsx") or f.name == "index.ts" \
+                or ".test." in f.name or "node_modules" in f.parts:
+            continue
+        found = REEXPORT.findall(f.read_text(encoding="utf-8", errors="replace"))
+        keys = set()
+        for spec in set(found):
+            if (got := resolved(f, spec)) is not None:
+                keys.update((got, TS_EXT.sub("", got), f"{got}/index"))
+        if keys:
+            barrels.append((TS_EXT.sub("", f.resolve().as_posix()), frozenset(keys)))
     out = (index, barrels)
     if _SCAN_CACHE is not None:
         _SCAN_CACHE[cache_key] = out
@@ -503,7 +518,10 @@ def vitest_guards(path: Path, app: Path, worker: bool = False) -> list[Path]:
     src/shared/plans.ts through `@shared/plans`: a campaign on plans.ts ran 4 of its
     tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
     config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
-    runs, whatever directory it sits in."""
+    runs, whatever directory it sits in. So does one that imports a module re-exporting
+    `path` (`export {...} from "./pay-dates"` in payapps' cash-report.ts, through any
+    chain of re-exports): its cash-report.test.ts caught 3 mutants of pay-dates.ts that
+    a campaign running only pay-dates.test.ts read as escaped (red team 2026-12-02)."""
     # A test that imports a barrel (`from "."`, an index.ts that re-exports the
     # file) guards the file too: payapps' sov-import tests all import from ".",
     # so a campaign on schedule.ts ran 3 of its 8 suites and scored 38% when the
