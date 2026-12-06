@@ -585,7 +585,7 @@ started there opens with each input's figures for the period already filled in f
 logged, corrective actions raised, closed and found not effective, audit findings, gauges out of tolerance, objectives met
 month by month, last year's actions still open. It checks the same things as this template before the minutes can be
 finalised, puts the next review and the open actions in your own calendar, shows actions past due on the dashboard, and
-downloads the minutes. Keep this file as the record of the reviews you held before. Recording reviews needs the
+downloads the minutes as a Word document. Keep this file as the record of the reviews you held before. Recording reviews needs the
 Level 2 + Quality plan${paidOn ? "" : " (not on sale yet)"}. Bringing figures to the meeting? The free
 <a href="/ncr-log-template">NCR log</a>, <a href="/gauge-calibration-log-template">gauge calibration log</a> and
 <a href="/approved-supplier-list-template">approved supplier list</a> each have a twelve-month summary sheet, and the

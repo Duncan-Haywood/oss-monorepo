@@ -11,6 +11,7 @@ import {
   dailyReportBackupSchema,
   delayBackupSchema,
   flClaimOfLienPdfSchema,
+  flFinalAffidavitPdfSchema,
   flFirstFurnishedSchema,
   flLienRecordedSchema,
   flNoticeDeliveredSchema,
@@ -42,7 +43,11 @@ import type {
   SovLineDto,
   TxNoticeSendDto,
 } from "@shared/api/types";
-import { ATTACHMENT_CATEGORIES, type AttachmentCategory } from "@shared/attachments";
+import {
+  ATTACHMENT_CATEGORIES,
+  type AttachmentCategory,
+  attachmentDisposition,
+} from "@shared/attachments";
 import {
   certifiedPayrollFileName,
   certifiedPayrollSchema,
@@ -103,6 +108,10 @@ import {
   renderFlClaimOfLien,
   setFlLienRecorded,
 } from "../../services/payapps/fl-claim-of-lien";
+import {
+  flFinalAffidavitDraft,
+  renderFlFinalAffidavit,
+} from "../../services/payapps/fl-final-affidavit";
 import {
   addFlNoticeFile,
   deleteFlNoticeFile,
@@ -1185,6 +1194,32 @@ routes.post(
   },
 );
 
+// Florida's contractor's final payment affidavit (§ 713.06(3)(d)1) drafted from the job (Crew and up
+// to print; nothing is saved).
+routes.get("/:projectId/notices/fl/final-affidavit", async (c) =>
+  c.json(await flFinalAffidavitDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"))),
+);
+
+routes.post(
+  "/:projectId/notices/fl/final-affidavit.pdf",
+  validate("json", flFinalAffidavitPdfSchema),
+  async (c) => {
+    const { document, sample } = await renderFlFinalAffidavit(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("projectId"),
+      c.req.valid("json"),
+    );
+    return new Response(noticePdf(document, { sample }).slice().buffer, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="florida-final-payment-affidavit.pdf"',
+        "Cache-Control": "no-store",
+      },
+    });
+  },
+);
+
 const txNoticeData = (
   s: Pick<TxNoticeSendDto, "kind" | "workMonth" | "recipient" | "method" | "sentOn" | "tracking">,
 ): JobEventData => ({
@@ -1331,7 +1366,7 @@ const noticeFileResponse = (
       "Content-Type": row.contentType,
       "Content-Length": String(row.sizeBytes),
       // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
-      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
+      "Content-Disposition": attachmentDisposition(row.fileName),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },
@@ -1850,7 +1885,7 @@ routes.get("/:projectId/change-orders/:coId/attachments/:attachmentId", async (c
       "Content-Type": row.contentType,
       "Content-Length": String(row.sizeBytes),
       // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
-      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
+      "Content-Disposition": attachmentDisposition(row.fileName),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

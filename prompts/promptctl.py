@@ -290,6 +290,33 @@ def infer_track(task: str, tracks: dict[str, Any]) -> str | None:
     return None
 
 
+def session_task(base: Path | None = None) -> str | None:
+    """The first message of this session's transcript, for a `route` run without --task.
+
+    Doc friction, 2026-11-14 to 15: a dozen scheduled runs ran a bare `route`,
+    which ignored their stored brief (e.g. the ventures brief) and drew another
+    track; they rerouted by hand after reading prompt.md. Reading the starting
+    message here makes the bare command do what --task does. Any failure (no
+    transcript, odd format) says None, so the draw stands as before."""
+    try:
+        import runcost
+        paths = runcost.find_transcripts(None, base)
+        if not paths:
+            return None
+        for entry in runcost.read_entries(paths[0]):
+            if entry.get("type") != "user" or entry.get("isMeta") or runcost.is_tool_result(entry):
+                continue
+            content = (entry.get("message") or {}).get("content")
+            if isinstance(content, list):
+                content = "\n".join(c.get("text", "") for c in content
+                                    if isinstance(c, dict) and c.get("type") == "text")
+            if isinstance(content, str) and content.strip() and not content.lstrip().startswith("<"):
+                return content.strip()
+    except Exception:
+        return None
+    return None
+
+
 REVIEW_CLAIM_HOURS = 24
 # A review merged this recently also holds the claim. The count of runs since
 # the last review is read from the local clone, which is often hours behind
@@ -430,6 +457,34 @@ def print_route(r: dict[str, Any]) -> None:
     print(f"Trailer: add `{r['trailer']}` to every commit")
     print(f"Record:  python3 prompts/promptctl.py record --track {r['track']} "
           f"--version {r['version']} --session <session url>")
+
+
+MAIN_QUIET_H = 4  # ~16 runs an hour merge many PRs; this long with none means main is blocked
+
+
+def main_quiet_line(repo: Path, now: float | None = None, hours: float = MAIN_QUIET_H) -> str | None:
+    """A warning when origin/main's last commit is over `hours` old, else None.
+
+    2026-12-02: a required check (adversarial-gate) failed on every PR from 03:26 UTC, so
+    nothing merged for 20+ hours; its fix (PR #21267) failed the same gate. main_health.py
+    stayed green and routing said nothing, so runs built, verified and opened PRs before
+    finding out at merge time (run record 2026-12-02-session_01EhTJVQ6jyej2DVcHE4NFW5).
+    Reads the local ref only: a cloud clone is fresh, and route must stay fast and offline.
+    """
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%ct", "origin/main"],
+                           capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    ts = r.stdout.strip()
+    if r.returncode != 0 or not ts.isdigit():
+        return None
+    age_h = ((now if now is not None else datetime.now(timezone.utc).timestamp()) - int(ts)) / 3600
+    if age_h < hours:
+        return None
+    return (f"Main:    no commit on origin/main for {age_h:.0f} h (fetch it if this clone is old). "
+            f"Usually a required check fails on every PR: read the failing check of the newest "
+            f"open PRs before building, and if only an admin can land the fix, notify the owner.")
 
 
 # --------------------------------------------------------------------------
@@ -706,7 +761,7 @@ def backlog_duplicate_warnings(root: Path = ROOT) -> list[str]:
     if added is None:
         return []
     return [f"backlog id {i} is used by both {a} and {b} (two PRs merged in parallel); "
-            f"renumber {b} to the next free number in any PR"
+            f"renumber {b} to the id `promptctl.py backlog --new-id` claims, in any PR"
             for i, a, b in backlog_id_duplicates(root) if a not in added and b not in added]
 
 
@@ -740,6 +795,93 @@ def backlog_open_prs(items: list[dict[str, Any]], prs: list[tuple[int, str]] | N
         if hits:
             out[i["id"]] = hits
     return out
+
+
+BACKLOG_CLAIM_REFS = "refs/heads/claim/backlog/"
+_BACKLOG_NUM = re.compile(r"(?<![\w-])P(\d{3,})(?![\w])")
+
+
+def backlog_numbers(root: Path = ROOT) -> set[int]:
+    """Every P<nnn> a backlog file on this checkout uses, by file name or `id`."""
+    nums: set[int] = set()
+    folder = root / "process" / "backlog"
+    for path in folder.glob("P*.json") if folder.is_dir() else []:
+        nums.update(int(m) for m in _BACKLOG_NUM.findall(path.name))
+    for _, item in _readable_backlog(root):
+        if isinstance(item, dict) and isinstance(item.get("id"), str):
+            nums.update(int(m) for m in _BACKLOG_NUM.findall(item["id"]))
+    return nums
+
+
+def _claimed_backlog_numbers(repo: Path) -> set[int] | None:
+    try:
+        out = subprocess.run(["git", "ls-remote", "origin", BACKLOG_CLAIM_REFS + "*"],
+                             cwd=repo, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    return {int(m) for line in out.stdout.splitlines()
+            for m in _BACKLOG_NUM.findall(line.rsplit("/", 1)[-1])}
+
+
+def _open_pr_backlog_numbers(prs: list[tuple[int, str]] | None, limit: int = 12) -> set[int]:
+    """P<nnn> files that open process/backlog PRs add (a PR opened before the claim refs)."""
+    nums: set[int] = set()
+    cands = [n for n, t in prs or [] if re.search(r"(?i)\bprocess\b|backlog|\bP\d{3}\b", t)]
+    for number in cands[:limit]:
+        try:
+            out = subprocess.run(["gh", "api", f"repos/duncan-haywood/oss-monorepo/pulls/{number}/files?per_page=100",
+                                  "--jq", ".[].filename"], capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        for name in out.stdout.splitlines() if out.returncode == 0 else []:
+            if name.startswith("prompts/process/backlog/"):
+                nums.update(int(m) for m in _BACKLOG_NUM.findall(Path(name).name))
+    return nums
+
+
+def _push_backlog_claim(repo: Path, num: int) -> bool:
+    """Create-only push of an empty orphan commit to claim/backlog/P<num>; False if refused."""
+    env = {**os.environ, "GIT_AUTHOR_NAME": "backlog-claim", "GIT_AUTHOR_EMAIL": "backlog-claim@invalid",
+           "GIT_COMMITTER_NAME": "backlog-claim", "GIT_COMMITTER_EMAIL": "backlog-claim@invalid"}
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, env=env, timeout=60)
+    tree = git("mktree")
+    if tree.returncode != 0:
+        return False
+    # A random token, so two runs never push the same sha and both read "up to date".
+    made = git("commit-tree", tree.stdout.strip(), "-m",
+               f"claim backlog id P{num:03d} ({os.urandom(6).hex()})")
+    if made.returncode != 0:
+        return False
+    ref = f"{BACKLOG_CLAIM_REFS}P{num:03d}"
+    return git("push", "-q", f"--force-with-lease={ref}:", "origin",
+               f"{made.stdout.strip()}:{ref}").returncode == 0
+
+
+def claim_backlog_id(root: Path = ROOT, prs: list[tuple[int, str]] | None = None,
+                     tries: int = 5) -> tuple[str, bool]:
+    """(id, claimed) for a new backlog item. Four ids collided in eleven days
+    (P080, P083, P098 renumbered by #19015, #19059, #19762; P132 used three times on
+    2026-12-06) because parallel runs each took main's next number. The claim is a
+    create-only branch claim/backlog/P<nnn>, so the second run's push fails and it
+    takes the next. `claimed` is False when no claim could be pushed (offline)."""
+    repo = root.parent
+    used = backlog_numbers(root) | _open_pr_backlog_numbers(prs)
+    remote = _claimed_backlog_numbers(repo)
+    num = max(used | (remote or set()) | {0}) + 1
+    if remote is None:
+        return f"P{num:03d}", False
+    for _ in range(tries):
+        if _push_backlog_claim(repo, num):
+            return f"P{num:03d}", True
+        again = _claimed_backlog_numbers(repo)
+        if again is None or num not in again:
+            return f"P{num:03d}", False  # refused for another reason: no claim
+        num = max(again | {num}) + 1
+    return f"P{num:03d}", False
 
 
 def fetch_open_prs() -> list[tuple[int, str]] | None:
@@ -800,7 +942,7 @@ def print_backlog(root: Path = ROOT, title: str | None = None,
             print(f"- {i['id']}: {last[:300]}")
     dups = backlog_id_duplicates(root)
     if dups:
-        print("\nDuplicate ids (renumber the later file to the next free number): "
+        print("\nDuplicate ids (renumber the later file to the id `backlog --new-id` claims): "
               + ", ".join(f"{i} ({b})" for i, _, b in dups))
     if s["done_unverified"]:
         print(f"\nDone but metric not yet checked: {', '.join(s['done_unverified'])}")
@@ -929,7 +1071,7 @@ def validate(root: Path = ROOT) -> list[str]:
         # warning (backlog_duplicate_warnings) that any run can fix by renumbering.
         if added is None or first in added or later in added:
             errors.append(f"prompts/process/backlog/{later}: id {item_id} is also "
-                          f"used by {first}; take the next free number")
+                          f"used by {first}; take the id `promptctl.py backlog --new-id` claims")
     errors.extend(validate_system(root))
     errors.extend(validate_posts(root))
     return errors
@@ -1695,7 +1837,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("route", help="pick this run's sub-prompt and version")
     p.add_argument("--track", help="force a track (the session's task decides it)")
     p.add_argument("--task", help="the message that started the run; names like 'revenue "
-                   "products' pick the track, otherwise the draw stands")
+                   "products' pick the track, otherwise the draw stands. Omitted, it is read "
+                   "from this session's transcript (~/.claude/projects)")
     p.add_argument("--skip-review", action="store_true",
                    help="a review is due but another run has already claimed it")
     p.add_argument("--seed", type=int, help="deterministic draw, for tests")
@@ -1718,6 +1861,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("backlog", help="list open process improvements, best first")
     p.add_argument("--title", help="only the agent-workable open items whose title starts with "
                    "this text, e.g. 'perf:', one per line, or one line saying there is none")
+    p.add_argument("--new-id", action="store_true", help="claim the next free item id (a create-only "
+                   "claim/backlog/P<nnn> branch, so parallel runs never take the same one) and print it")
     p = sub.add_parser("backfill-pr", help="fill empty `pr` in run records from the merge commit subject")
     p.add_argument("--dry-run", action="store_true")
     sub.add_parser("validate", help="check routing, prompts, run records, the backlog and the guidance map")
@@ -1727,8 +1872,17 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "route":
         rng = random.Random(args.seed) if args.seed is not None else None
-        r = route(ROOT, args.track, args.skip_review, rng, task=args.task)
+        task = args.task
+        if task is None and args.track is None and args.seed is None:
+            task = session_task()
+            if task:
+                print(f"Task:    read from this session's transcript ({task[:70]!r}); "
+                      "pass --task to override", file=sys.stderr)
+        r = route(ROOT, args.track, args.skip_review, rng, task=task)
         print(json.dumps(r, indent=2)) if args.json else print_route(r)
+        quiet = None if args.json else main_quiet_line(ROOT.parent)
+        if quiet:
+            print(quiet)
         return 0
     if args.cmd == "record":
         path = record(ROOT, args.track, args.version, args.session, args.model, args.input, args.date, args.repo)
@@ -1760,6 +1914,13 @@ def main(argv: list[str] | None = None) -> int:
         found = backfill_prs(ROOT, not args.dry_run)
         print(f"{len(found)} record(s) {'would get' if args.dry_run else 'got'} a pr number")
         return 0
+    if args.cmd == "backlog" and args.new_id:
+        item_id, claimed = claim_backlog_id(ROOT, fetch_open_prs())
+        print(item_id)
+        if not claimed:
+            print(f"warning: could not claim {item_id} on origin (offline or push refused); "
+                  "it is main's next free number, so a parallel run may take it too", file=sys.stderr)
+        return 0 if claimed else 2
     if args.cmd == "backlog":
         print_backlog(ROOT, args.title, fetch_open_prs())
         return 0

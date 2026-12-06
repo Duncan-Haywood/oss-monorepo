@@ -469,6 +469,12 @@ function taxBreakdown(root) {
     if (taxable) row.taxable = asNumber(taxable);
     if (tax) row.tax = asNumber(tax);
     if (taxId) row.tax_category = taxId;
+    // The row's own exemption reason (BT-120/121), for INV-083 (2026-12-04): the document-level
+    // tax_exemption_reason keeps only the first, so a second E row's reason was not readable.
+    const rowReason = category ? textOf(category, "TaxExemptionReason", false).trim() : "";
+    if (rowReason) row.tax_reason = rowReason;
+    const rowReasonCode = category ? textOf(category, "TaxExemptionReasonCode", false).trim() : "";
+    if (rowReasonCode) row.tax_reason_code = rowReasonCode;
     // A tax other than VAT/GST (Malaysia's tourism tax, scheme AAL) can be a flat amount
     // with no percentage; the scheme is kept only then, so EU rows read as before.
     const scheme = category ? descendants(category, "TaxScheme")[0] : null;
@@ -705,6 +711,17 @@ export function parseUblInvoice(source) {
   if (period) invoice.period = period;
   // BT-72 and line periods BG-26: the time of supply, read for XR-014 (2026-11-30).
   const delivery = root.children.find((child) => child.name === "Delivery");
+  // BG-15, the deliver-to address (DeliveryLocation/Address): read for XR-017 and XR-018
+  // (BR-DE-10, BR-DE-11, BR-57, BR-CL-14), which only KoSIT's Schematron checked before
+  // (lieferadresse-bench.mjs, 2026-12-05).
+  const deliveryAddressNode = delivery ? descendants(delivery, "DeliveryLocation").flatMap((loc) => loc.children.filter((c) => c.name === "Address"))[0] : null;
+  if (deliveryAddressNode) {
+    invoice.delivery_address = {
+      city: textOf(deliveryAddressNode, "CityName", false),
+      postal_code: textOf(deliveryAddressNode, "PostalZone", false),
+      country: nestedText(deliveryAddressNode, "Country", "IdentificationCode"),
+    };
+  }
   const deliveryDate = delivery ? textOf(delivery, "ActualDeliveryDate", false) : "";
   if (deliveryDate) invoice.delivery_date = deliveryDate;
   // line_periods: every line carries BG-26, as BR-DE-TMP-32 asks when BT-72 and BG-14 are absent.
