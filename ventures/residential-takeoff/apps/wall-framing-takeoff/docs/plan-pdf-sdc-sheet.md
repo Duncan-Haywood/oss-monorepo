@@ -109,6 +109,11 @@ real walls are all exactly 4 or 6 in thick, while 10 of the 20 false finds are 8
 is read yet: the PDF reader keeps no stroke colour, and the thickness test would need care on sheets
 whose exterior walls are drawn 8 to 12 in with finishes.
 
+**With the swing-arc doors merged (PR #21828, same day).** The two changes don't overlap, and their
+door counts add up. This sheet joins 3 doors (the closet's, plus 2 read from swing arcs on whole
+walls). Escondido joins 5, VA page 43 joins 25 and page 47 joins 21. Walls, recall and false length
+are as in the table above.
+
 ## Repeat it
 
 ```
