@@ -7,6 +7,9 @@ COPY build-schematron.mjs ./
 RUN npm init -y >/dev/null && npm i saxon-js xslt3 slimdom fontoxpath && node build-schematron.mjs
 
 FROM node:22-alpine
+# The node:22-alpine tag lags Alpine's security fixes (busybox 1.37.0-r31, CVE-2026-140044, fixed in
+# -r32; alerts #1904-#1906): upgrade the installed packages so each build ships the patched ones.
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY *.mjs index.html create.html ./
 RUN rm -f *.test.mjs
