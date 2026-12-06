@@ -1,0 +1,304 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/mobile-detailing-bid-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-06-f-631c",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality auditor subagent, see run record",
+  "status": "audited",
+  "professional": "an owner-operator of a mobile auto-detailing business (one or two vans) who prices jobs daily; they check first that the price is margin on the selling price and not markup on cost, that the drive, setup and load-out time is paid, that their own labour is in the price, that vehicle size and condition (sedan vs. SUV vs. truck, pet hair, heavy soil) move the hours, and that card fees, fuel/mileage, product and water/generator costs are covered",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Recomputed in an independent Python script written without calc.mjs (margin on price: price = cost / (1 - fee% - margin%); loaded labour = wage x (1 + burden); whole-stop hours), compared with calc.mjs and with the page in Chromium (python3 /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/tool.mjs; NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/pw.cjs). Defaults: direct $46.08, fee $5.40, contribution $128.52 (71.4%), break-even $47.51, target $74.32, $42.84/h hands-on, $30.24/h whole stop; tool and page identical. Wage $28 + 25% burden: labour $148.75, direct $194.83, contribution -$20.23, break-even $200.86, target $314.24; identical. Far job (60 mi, 1.5 h drive): direct $70.20, net $104.40 (58.0%), break-even $72.37, target $113.23, $34.80 and $20.88/h; identical, and matches every number in the vs-a-flat-per-vehicle-price.html table. Margin-vs-markup check: at the $74.32 target the realised margin is exactly 35.00% (a markup reading would give $64.13). Live site with a saved shop profile (wage 31, burden 22, margin 28; NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/live.cjs): target $299.73, contribution -$32.22, recomputed by hand 206.815/0.69 = 299.73. Gaps: a blank cost field silently becomes $0 (Number('') = 0, calc.mjs:19), a blank proposed quote reports 0.0% margin; negative money renders as '$-20.23' (index.html:173).",
+    "completeness": "Walked in Chromium with page.route serving the files (NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/pw.cjs): whole-stop hours, loaded labour, mileage, supplies/overhead, fee + margin claim note, break-even, target quote, both effective hourly rates all render; fee 3% + margin 98% shows the unreachable message instead of a negative price (README claim); labour 0 shows an error; share link carries inputs and deposit/terms (reopened in a fresh page: wage 28, deposit 40, target $314.24); Print proposal renders business, client, scope, $180 total, 40% deposit $72.00 / balance $108.00, price held to 5 January 2027, signature line, no wage/burden/supplies figures; usage counters recorded (bid_calculated, claim_conflict_shown, share_link_copied, proposal_printed). README's cross-calculator shop-rate prefill is injected at build (platform/pages/rates.mjs:109, 256) and verified on the live page: wage/burden/margin prefilled, overhead left at $12. All five pages return 200; their relative links (./, LICENSE, how-much-to-charge.html) exist on disk. No console errors, no external requests, no horizontal scroll at 375px.",
+    "verification": "`node --test` in the subject: 130 pass, 0 fail. Six mutants via quality_mutate.py: 4 caught (break-even as markup, target quote as markup, fee on direct cost instead of price, claimed share as max instead of sum); 2 survived: whole-stop hourly divided by hands-on hours (calc.mjs:74) and hands-on hourly divided by whole-stop hours (calc.mjs:73). The two effective-hourly figures the README, FAQ and vs-flat page lead with are pinned by no test; page.test.mjs only checks the element ids exist. The vs-flat page's prose numbers ('triples', '25 minutes') are not checked against calc.mjs.",
+    "craft": "Read calc.mjs (98 lines), the index.html module script (lines 163-410), share.mjs, the calc and page tests. Pure, small calc module with validated inputs and a deliberate Infinity for an unreachable target; share decoding re-validates ids; proposal block generated from platform/proposal/trades.json. Defects: update() is one ~1,000-character line (index.html:183) with its mirror-image clear on index.html:190; money formatter prints '$-20.23' (index.html:173); error text leaks internal ids ('laborHours must be a non-negative number', calc.mjs:20); blank fields silently become 0 (calc.mjs:19).",
+    "claims": "Checked: README '$180 default stays in the black at wage 0 and turns into a loss at $28 + 25%' (pass: $128.52 / -$20.23); 'will not print a negative quote' (pass, browser); share link includes terms (pass); proposal omits costs (pass); nothing uploaded (no external requests in Playwright); shop-rate prefill (pass on live page); disclaimer on all five pages and README (pass); llms.txt github.io links are rewritten at deploy (served-copy.mjs: no placeholder origin). Failing: vs-a-flat-per-vehicle-price.html:144 and :13 (FAQ JSON-LD) say a 60-mile trip makes vehicle cost 'triple' to $40.20, but 40.20/16.08 = 2.5x; vs-a-flat:44 says '25 minutes of setup and cleanup' while the table's 4.25 h uses the 30-minute default. The $0.67/mi default (calc.mjs:8, index.html:89, repeated on the vs-flat page) is uncited; it is the IRS 2024 standard rate, not the current one. vs-urable.html:29 and :62 state competitor features ('two-way Carfax', 'unlimited users on every plan') with no source or as-of date on the page (sources only in a test comment, vs-urable.test.mjs:28).",
+    "fitness": "Walked an owner-operator quoting a sedan full detail across town: enter hours, miles, supplies; the page answers break-even and target in seconds and prints a customer proposal, which is real value. In the first hour they hit: there is no vehicle size or condition input (sedan/SUV/truck, pet hair, heavy soil), so every quote starts by guessing hours by hand; no package menu or add-ons (engine bay, ceramic, headlights); and with the default wage of $0 the headline 'Quote at least $74.32 to target a 35% margin' prices a 4.25-hour full detail at about $17.50/h for the owner. The FAQ explains wage 0, but the target box presents the number as a quote floor. One job at a time (the day planner is a separate tool).",
+    "domain": "Compared with standard service-pricing practice (margin on selling price, fully loaded labour, mileage at a cost-per-mile, processing fees as a share of the ticket): the core method is right, including margin vs markup and whole-stop time, which many detailing price guides miss. Departures: (1) the owner's own labour defaults to $0 (calc.mjs:9), so the 'target-margin quote' excludes the largest cost of an owner-operator detail and comes out at $74.32 for a full detail priced at $180 on the same page; a practitioner would never sign off a floor that omits their time; (2) no size/condition multipliers, the first thing detailers price by; (3) card fee is percent only, no fixed per-transaction fee (e.g. 2.6% + 15c); (4) no line for water, generator fuel or power at a mobile rig (only lumped in supplies, not prompted); (5) the $0.67/mi rate is an uncited, stale IRS figure."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Default job: contribution, break-even, target quote, both hourly rates",
+      "method": "independent Python (margin on price, whole-stop hours), not derived from calc.mjs",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/tool.mjs",
+      "expected": "128.52, 47.51, 74.32, 42.84/h, 30.24/h",
+      "observed": "128.52, 47.51, 74.32, 42.84, 30.24 (page identical)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Wage $28 + 25% burden on the 4.25 h stop",
+      "method": "independent Python: labour = 4.25 x 28 x 1.25",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/tool.mjs",
+      "expected": "labour 148.75, direct 194.83, contribution -20.23, BE 200.86, target 314.24",
+      "observed": "148.75, 194.83, -20.23, 200.86, 314.24",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Far job table on vs-a-flat-per-vehicle-price.html (60 mi, 1.5 h drive)",
+      "method": "independent Python",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/tool.mjs",
+      "expected": "direct 70.20, net 104.40 (58.0%), BE 72.37, target 113.23, 34.80/h, 20.88/h",
+      "observed": "70.20, 104.40, 58.0%, 72.37, 113.23, 34.80, 20.88",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Target quote is margin on price, not markup on cost",
+      "method": "realised margin at the quoted price = (P - direct - fee)/P",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/tool.mjs",
+      "expected": "35.00% at $74.32 (markup reading would be $64.13)",
+      "observed": "74.32",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Live page with a saved shop-rate profile (wage 31, burden 22, margin 28)",
+      "method": "hand: 18+12+16.08+31x1.22x4.25 = 206.815; /(1-0.03-0.28)",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/live.cjs",
+      "expected": "target 299.73, contribution -32.22, overhead stays 12",
+      "observed": "299.73, -32.22, overhead 12",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Blank cost field",
+      "method": "a blank field should be flagged, not read as a value",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/tool.mjs",
+      "expected": "error or prompt for blank supplies",
+      "observed": "silently $0: target drops to $45.29",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Unreachable target (fee 3% + margin 98%)",
+      "method": "Playwright",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/pw.cjs",
+      "expected": "no negative quote; unreachable message",
+      "observed": "'A 98.0% margin is unreachable ... claim 101.0%'",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Share link round trip incl. deposit/terms",
+      "method": "Playwright: copy, reopen in fresh page",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/pw.cjs",
+      "expected": "wage 28, deposit 40 restored",
+      "observed": "wage 28, deposit 40, target $314.24",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Printable proposal",
+      "method": "Playwright, print stubbed",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/pw.cjs",
+      "expected": "scope, price, deposit split, price-held date, signature, no costs",
+      "observed": "all present; $72.00 / $108.00; held to 5 January 2027",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "node --test in subject",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "130 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Effective hourly outputs pinned by tests",
+      "method": "quality_mutate.py",
+      "command": "python3 platform/ci/quality_mutate.py ventures/mobile-detailing-bid-calculator/calc.mjs --old 'effectiveRate: totalHours === 0 ? 0 : contribution / totalHours,' --new 'effectiveRate: totalHours === 0 ? 0 : contribution / laborHours,' -- node --test",
+      "expected": "a test fails",
+      "observed": "mutant survived (also the effectiveHourly swap)",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "vs-flat page: vehicle cost 'triples' at 60 mi",
+      "method": "40.20 / 16.08",
+      "command": "python3 -c 'print(40.20/16.08)'",
+      "expected": "3.0 if the claim held",
+      "observed": "2.5",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "vs-flat page: '25 minutes of setup and cleanup'",
+      "method": "table hours vs calc defaults (0.25 + 0.25 h)",
+      "command": "grep -n '25 minutes' ventures/mobile-detailing-bid-calculator/vs-a-flat-per-vehicle-price.html",
+      "expected": "30 minutes (4.25 h = 3 + 0.75 + 0.5)",
+      "observed": "25 minutes",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "$0.67 per mile default is sourced",
+      "method": "look for a citation in page, README, calc",
+      "command": "grep -n -i 'irs\\|0.67' ventures/mobile-detailing-bid-calculator/*.html ventures/mobile-detailing-bid-calculator/calc.mjs",
+      "expected": "a cited, current rate",
+      "observed": "uncited; IRS 2024 rate",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and privacy claims",
+      "method": "Playwright on all pages; request log",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/pw.cjs",
+      "expected": "No warranty on every page; no external requests",
+      "observed": "present on 5/5 pages; 0 external requests",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Cross-calculator shop-rate prefill (README)",
+      "method": "live page with portfolio-shop-rates key",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/live.cjs",
+      "expected": "wage/burden/margin filled, overhead untouched",
+      "observed": "31 / 22 / 28, overhead 12",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Owner labour in the target-margin quote by default",
+      "method": "owner-operator practice: price must pay the detailer's time",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/5369141f-65f2-5077-a2ad-bcbb0e711f0e/scratchpad/mdb/tool.mjs",
+      "expected": "default includes a wage or flags its absence at the quote",
+      "observed": "wage 0; 'Quote at least $74.32' for a 4.25 h detail",
+      "result": "fail"
+    },
+    {
+      "dimension": "fitness",
+      "what": "Vehicle size / condition inputs",
+      "method": "detailing price practice (size and condition tiers)",
+      "command": "grep -n -i 'sedan\\|suv\\|condition' ventures/mobile-detailing-bid-calculator/index.html",
+      "expected": "size/condition inputs",
+      "observed": "none in the form",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:51",
+      "change": "const breakEven = directCosts / (1 - paymentRate / 100); -> const breakEven = directCosts * (1 + paymentRate / 100);",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:74",
+      "change": "effectiveRate: contribution / totalHours -> contribution / laborHours",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:63",
+      "change": "? directCosts / targetDenominator -> ? directCosts * (1 + targetMargin / 100) / (1 - paymentRate / 100)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:47",
+      "change": "const paymentFee = targetPrice * paymentRate / 100; -> const paymentFee = directCosts * paymentRate / 100;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:59",
+      "change": "paymentRate + targetMargin -> Math.max(paymentRate, targetMargin)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:73",
+      "change": "effectiveHourly: contribution / laborHours -> contribution / totalHours",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "The owner's labour defaults to $0, so the headline 'Quote at least $74.32 to target a 35.0% margin' for a 4.25-hour full detail excludes the detailer's own time (about $17.50/h whole stop); the FAQ explains wage 0 but the target box presents the number as a quote floor with no warning, and the site's own how-much-to-charge.html says to price 'times a loaded hourly wage'",
+      "where": "ventures/mobile-detailing-bid-calculator/calc.mjs:9",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Both effective-hourly outputs (hands-on and whole stop), which the README, FAQ and vs-flat page lead with, are untested: swapping their denominators leaves 130/130 green",
+      "where": "ventures/mobile-detailing-bid-calculator/calc.mjs:73",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "No vehicle size or condition input (sedan/SUV/truck, pet hair, heavy soil) and no package/add-on menu; hours must be guessed by hand for every job",
+      "where": "ventures/mobile-detailing-bid-calculator/index.html:84",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "vs-flat page says a 60-mile trip makes vehicle cost 'triple' to $40.20; 40.20/16.08 = 2.5x (also in the FAQ JSON-LD)",
+      "where": "ventures/mobile-detailing-bid-calculator/vs-a-flat-per-vehicle-price.html:144",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "vs-flat page says '25 minutes of setup and cleanup' while its 4.25 h figures use 30 minutes (0.25 + 0.25 h)",
+      "where": "ventures/mobile-detailing-bid-calculator/vs-a-flat-per-vehicle-price.html:44",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "low",
+      "what": "$0.67/mi default vehicle cost is uncited; it is the IRS 2024 standard mileage rate, not the current one, and is repeated as fact on the vs-flat page",
+      "where": "ventures/mobile-detailing-bid-calculator/calc.mjs:8",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Card fee is a percentage only; processors charge percent plus a fixed per-transaction fee, which matters on small tickets",
+      "where": "ventures/mobile-detailing-bid-calculator/calc.mjs:47",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "A blank cost field silently becomes $0 (Number('') = 0) and a blank proposed quote reports 0.0% margin",
+      "where": "ventures/mobile-detailing-bid-calculator/calc.mjs:19",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Negative money renders as '$-20.23'; update() is a single ~1,000-character line",
+      "where": "ventures/mobile-detailing-bid-calculator/index.html:173",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Competitor feature claims ('two-way Carfax', 'unlimited users on every plan') carry no source or as-of date on the page",
+      "where": "ventures/mobile-detailing-bid-calculator/vs-urable.html:62",
+      "category": "overclaim",
+      "origin": "claims"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "The arithmetic is right: 20+ outputs recomputed independently (defaults, a paid-wage case, the far-job comparison table, a live shop-profile case) match the tool and the page to the cent, and the target quote is correctly margin on price. Share link, proposal, unreachable-target guard, prefill and disclaimer all work in the browser. It misses the bar on three counts: verification (2 of 6 mutants survive, both on the effective-hourly figures the marketing leads with), claims (the vs-flat page's 'triples' and '25 minutes' are wrong, the $0.67/mi rate is uncited and stale), and domain/fitness (the default $0 owner wage makes the headline target quote a floor that omits the detailer's own time, and there is no vehicle size or condition input). Finished, correct arithmetic, not yet a tool a seasoned mobile detailer would price from without changing its defaults."
+}
