@@ -39,7 +39,11 @@
     },
     {
       "what": "platform/pages title-length.test.mjs red on main: jobshop-site quotedpart-alternative title 72 chars (since #21477)",
-      "fix": "shortened the title in routes.ts and catalogue-export in this PR; title-length 6/6, jobshop-quote 2634 tests pass"
+      "fix": "shortened it in this PR; main fixed it in parallel (#21316's title 'two quoting tools compared'), so the merge of main took main's version and this PR no longer touches jobshop-site"
+    },
+    {
+      "what": "shared GitHub REST budget spent twice (opening and checking the PR), then a 429 'too many merges' and a merge conflict",
+      "fix": "waited for resets with wait_for.py, merged main in"
     }
   ],
   "integrity_issues": [],
