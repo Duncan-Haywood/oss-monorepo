@@ -877,3 +877,102 @@ describe("jobs tracked by class", () => {
     assert.equal(po.truncated, false);
   });
 });
+
+// Red team, 2026-12-05: guards for mutants that escaped this suite (a cent dropped, a line id
+// shifted, a payment type or a card refund's sign lost).
+describe("edge lines", () => {
+  const job = jobMatch({ customerIds: ["58"] });
+  const detail = {
+    AccountRef: { value: "80", name: "Job Materials" },
+    CustomerRef: { value: "58" },
+  };
+  const noIds = {
+    Id: "300",
+    TxnDate: "2026-10-03",
+    POStatus: "Open",
+    VendorRef: { value: "56", name: "Graybar" },
+    Line: [
+      {
+        Amount: 0.01,
+        DetailType: "AccountBasedExpenseLineDetail",
+        AccountBasedExpenseLineDetail: detail,
+      },
+      {
+        Amount: 0,
+        DetailType: "AccountBasedExpenseLineDetail",
+        AccountBasedExpenseLineDetail: detail,
+      },
+      {
+        Amount: 2,
+        DetailType: "AccountBasedExpenseLineDetail",
+        AccountBasedExpenseLineDetail: detail,
+      },
+    ],
+  };
+
+  it("keeps a one-cent line and numbers lines without an id by position", () => {
+    assert.deepEqual(
+      expenseLinesOf("Bill", noIds, job).map((l) => [l.lineId, l.amountCents]),
+      [
+        ["1", 1],
+        ["3", 200],
+      ],
+    );
+    assert.deepEqual(
+      purchaseOrderLinesOf(noIds, job).map((l) => [l.lineId, l.amountCents]),
+      [
+        ["1", 1],
+        ["3", 200],
+      ],
+    );
+  });
+
+  it("keeps a one-cent journal line", () => {
+    const je = {
+      Id: "301",
+      TxnDate: "2026-10-03",
+      Line: [
+        {
+          Amount: 0.01,
+          DetailType: "JournalEntryLineDetail",
+          JournalEntryLineDetail: {
+            PostingType: "Debit",
+            AccountRef: { value: "80", name: "Wages" },
+            Entity: { Type: "Customer", EntityRef: { value: "58" } },
+          },
+        },
+      ],
+    };
+    assert.deepEqual(
+      journalLinesOf(je, job, new Set(["80"])).map((l) => [l.lineId, l.amountCents]),
+      [["1", 1]],
+    );
+  });
+
+  it("gives a payment type only to a purchase", () => {
+    const stray = { ...noIds, PaymentType: "Check" };
+    assert.equal(expenseLinesOf("Bill", stray, job)[0]?.paymentType, undefined);
+    assert.equal(expenseLinesOf("Purchase", stray, job)[0]?.paymentType, "Check");
+  });
+
+  it("counts a fake card refund negative through the reader", async () => {
+    const costs = fakeCosts(new FakeAccountingSync());
+    const c = costs.addCustomer("Riverside Clinic");
+    costs.addExpense({
+      txnType: "Purchase",
+      paymentType: "CreditCard",
+      credit: true,
+      txnDate: "2026-10-03",
+      lines: [{ customerId: c.id, amountCents: 4200 }],
+    });
+    const r = await costs.listExpenseLines({
+      fromDate: "2026-10-01",
+      toDate: "2026-10-31",
+      customerIds: [c.id],
+    });
+    assert.deepEqual(
+      r.lines.map((l) => l.amountCents),
+      [-4200],
+    );
+  });
+});
