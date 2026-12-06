@@ -114,3 +114,17 @@ export function invoiceBillTo(company: string, billTo: readonly string[]): strin
     ? withName
     : billTo.slice(0, INVOICE_BILL_TO_LINES);
 }
+
+/**
+ * The QuickBooks Online invoice's ship-to lines (`ShipAddr`): the company over where the parts go,
+ * the default saved ship-to, else the bill-to, the same rule as the packing slip (`deliveryLines`), with
+ * the company dropped when it would make a sixth line. Empty when neither is saved, so QuickBooks
+ * keeps the customer's own shipping address.
+ */
+export function invoiceShipTo(
+  company: string,
+  address: Pick<CustomerAddressDto, "billTo" | "shipTos">,
+): string[] {
+  // The default (first) saved ship-to; index 0 always resolves, to the bill-to when none is saved.
+  return invoiceBillTo(company, deliveryLines(address) ?? []);
+}
