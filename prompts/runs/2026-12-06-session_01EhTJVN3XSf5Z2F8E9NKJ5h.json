@@ -31,7 +31,9 @@
   "outcome": "success",
   "errors": [
     "roadmap_claim.py --bets exceeded the 120 s foreground timeout (ran ~6 min in background, outside-host probes timing out)",
-    "GitHub REST budget spent on arrival (0 of 15000); PR open waited ~35 min for the 04:08 UTC reset"
+    "GitHub REST budget spent on arrival (0 of 15000); PR open waited ~35 min for the 04:08 UTC reset",
+    "Shared GitHub REST budget ran out three times (03:xx, 04:xx, 05:xx UTC); each wait ~30 min",
+    "Commit message guessed PR #21767 for the QuotedPart page before looking it up; correct number #21477"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,6 +44,10 @@
     {
       "file": "ventures/*/more-tools.mjs",
       "issue": "every new front-door page conflicts on ~76 generated nav blocks per edition on re-land; resolution is mechanical (take one side, rerun --write) but not documented in duplicate-work.md"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "merge after a green checks run hit 405 'merge conflicts' because main moved during the wait; a generated nav block (more-tools.mjs) on ~80 pages conflicts with nearly every front-door merge, so a re-land needed 4 merges of main"
     }
   ],
   "deviations": [
@@ -62,7 +68,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-ceiling-joists.html (re-landed, written by the session that opened PR #21559)"
   ],
   "goal": null,
-  "notes": "Security queue: 89 alerts, all claimed. Ideas inbox empty. Re-landed PR #21559 (claim/wall-framing-takeoff/reland-21559). Venture tests --changed: 4 suites 0 failed; preflight clean; after merging main again both editions' node --test pass (1564, 1825).",
+  "notes": "Security queue: 89 alerts, all claimed. Ideas inbox empty. Re-landed PR #21559 (claim/wall-framing-takeoff/reland-21559). Venture tests --changed: 4 suites 0 failed; preflight clean; after merging main again both editions' node --test pass (1564, 1825). Main went red twice while this PR waited, and both fixes are in this PR: (1) pay-app-guides finish-carpentry header carried the door-hardware link twice after PR #21741 and PR #21753 merged close together (7 links > 6); removed the duplicate, re-ran nav.mjs, 643 pass. (2) jobshop-site QuotedPart alternative title (PR #21477) was 71 chars > 70; shortened in routes.ts, catalogue re-exported, title-length.test.mjs and site.test.ts pass. The commit message for (2) names PR #21767 by mistake; the right PR is #21477 (amend + force-push was refused, so left as is).",
   "corrections": [],
   "redteam": null,
   "usage": {
