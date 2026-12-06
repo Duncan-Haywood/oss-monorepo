@@ -600,3 +600,17 @@ test("budget, budgetCsv and priceSheet refuse a missing or malformed input with 
     assert.throws(() => priceSheet(bad), /needs a budget/);
   }
 });
+
+test("box vents are a budget line when ventilation.boxVents is set; the ridge vent line names its pieces in feet", () => {
+  const get = (p) => JSON.parse(run(p, "--sheathing", "--budget", "--ventilation", "--json").out);
+  const box = { ...full({ boxVent: 14, soffitVent: 3, ridgeVent: 20 }), ventilation: { boxVents: true } };
+  const v = JSON.parse(run(box, "--sheathing", "--ventilation", "--json").out).ventilation;
+  assert.ok(v.ok && v.highVent === "box" && v.boxVents > 0);
+  const lines = get(box).lines;
+  const bl = lines.find((x) => x.item === "Box vents");
+  assert.equal(bl.qty, v.boxVents);
+  assert.ok(Math.abs(bl.amount - 14 * v.boxVents) <= 0.02);
+  assert.equal(lines.find((x) => x.item === "Ridge vent"), undefined);
+  const rv = get({ ...full({ ridgeVent: 20 }), ventilation: {} }).lines.find((x) => x.item === "Ridge vent");
+  assert.match(rv.source, /, 4 ft pieces/); // 48 in pieces, once printed as "48 ft pieces"
+});
