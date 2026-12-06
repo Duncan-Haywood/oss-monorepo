@@ -8,6 +8,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Document-level allowances and charges in the paid layer (2026-12-03, pro-allowance-rules): the built-in INV rules fold
+  header discounts and surcharges into the net total (INV-014) but never read their VAT category or the stated
+  allowance and charge totals, so a file that failed BR-32, BR-37, BR-CO-11 or BR-CO-12 came back clean unless the
+  official rules were installed (the gap the Skonto and Rundungsdifferenz entries below name). `pro/rules.mjs` now
+  adds `PRO-ALW-001` (an allowance or charge with no VAT category; allowances or charges with no BT-107 / BT-108,
+  with the total to add) and checks BT-107 / BT-108 exactly in `PRO-SUM-001`; line-level and price-level allowances
+  and commented-out blocks are skipped. Explanations in EN/DE/FR/NL. `pro/allowance-rules.test.mjs` builds 48
+  variants (UBL and CII; allowances and charges with a category, none, or a category with no code; negative
+  amounts; totals exact, one euro off or missing) and requires the same BR-32/37/CO-11/CO-12 findings, one per
+  finding, as the official EN 16931 Schematron (`plain-node.mjs`): 48 of 48 agree. The site's "our own checks" line
+  says so in EN/DE/FR/NL. Not done: line-level allowances (BG-27/28: BR-41/42/43/44) and the allowance base and
+  percentage (BR-CO-21..) are not in the paid layer; no repair pass adds the missing total or category.
 - Preiseinheit in der E-Rechnung (2026-12-02, e-rechnung-preiseinheit): a German front-door page in the free edition,
   `e-rechnung-preiseinheit.html`, for a price per 100 units (base quantity BT-149, unit BT-150). `preiseinheit-bench.mjs`
   turns the creator's example's second line into 400 screws at 12.50 per 100 and changes one thing at a time, in UBL
