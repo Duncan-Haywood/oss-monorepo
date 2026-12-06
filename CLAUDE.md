@@ -116,10 +116,13 @@ lists what is already asked.
 
 ## Hosting
 
-The catalogue is served by Cloudflare at **https://marisstella.app/**, built
-and deployed by `.github/workflows/priv-portfolio-pages.yml` on every merge
-(and every three hours): merging is publishing. The move to AWS is in
-progress ([`docs/runbooks/aws-cutover.md`](docs/runbooks/aws-cutover.md)).
+The catalogue is served by AWS CloudFront at **https://marisstella.app/**
+since 2026-12-05 (DNS stays on Cloudflare), built and deployed by
+`.github/workflows/priv-portfolio-pages.yml` (`deploy-aws`) on every merge
+(and every three hours): merging is publishing. The paid apps' subdomains
+are still Cloudflare Workers until their own moves
+([`docs/runbooks/aws-cutover.md`](docs/runbooks/aws-cutover.md),
+[`docs/history/2026-12-05-site-cutover-to-aws.md`](docs/history/2026-12-05-site-cutover-to-aws.md)).
 The Hetzner/k3s route was retired 2026-10-01: never connect to its old IPs.
 Details: [`portfolio/hosting/README.md`](portfolio/hosting/README.md).
 

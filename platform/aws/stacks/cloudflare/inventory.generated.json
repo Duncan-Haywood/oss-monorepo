@@ -1,7 +1,952 @@
 {
-  "exported": false,
-  "note": "Placeholder until the cutover's export stage runs with the owner's short-lived token (platform/aws/cutover/README.md, Run 1). The export replaces this file and writes imports.generated.tf and resources.generated.tf beside it.",
-  "account_id": "",
-  "zone": { "id": "", "name": "marisstella.app" },
-  "hosts": {}
+  "account_id": "a0d7d6f8e790676c9b0579f057cb527e",
+  "d1_databases": [
+    {
+      "name": "cmmc-workspace",
+      "uuid": "e55601b2-2956-4cad-ae0f-10eed551b991"
+    },
+    {
+      "name": "jobshop-quote",
+      "uuid": "5027b7cf-33d6-40ba-919b-9aa020287cb0"
+    },
+    {
+      "name": "seller-books",
+      "uuid": "c4aa430f-7054-4a99-999c-d1e7a11c3c96"
+    },
+    {
+      "name": "payapps",
+      "uuid": "ed5f3cca-4ef6-470b-bc6f-81aab7b5523d"
+    },
+    {
+      "name": "marisstella-mail",
+      "uuid": "5a59f067-3e77-46ba-ac2d-d6c763323983"
+    },
+    {
+      "name": "grant-autopilot",
+      "uuid": "c729b7dd-2bce-4210-a961-e46aa09d28dd"
+    },
+    {
+      "name": "grant-autopilot-demo",
+      "uuid": "99b5ab17-5d6e-44cf-a260-b62768b7fb67"
+    },
+    {
+      "name": "monorepo-projects-edge",
+      "uuid": "44630c2a-2032-403b-8418-9967cc747976"
+    }
+  ],
+  "email_routing": {
+    "enabled": false,
+    "name": "marisstella.app",
+    "status": "unconfigured"
+  },
+  "email_routing_catch_all": {
+    "actions": [
+      {
+        "type": "drop"
+      }
+    ],
+    "enabled": false,
+    "id": "6d84a3e8d019460695e7124a265f4e33",
+    "matchers": [
+      {
+        "type": "all"
+      }
+    ],
+    "name": "",
+    "priority": 2147483647,
+    "source": "api",
+    "tag": "6d84a3e8d019460695e7124a265f4e33"
+  },
+  "email_routing_rules": [
+    {
+      "actions": [
+        {
+          "type": "drop"
+        }
+      ],
+      "enabled": false,
+      "id": "6d84a3e8d019460695e7124a265f4e33",
+      "matchers": [
+        {
+          "type": "all"
+        }
+      ],
+      "name": ""
+    }
+  ],
+  "exported": true,
+  "exported_at": "2026-12-05T22:28:48Z",
+  "hosts": {
+    "grants.marisstella.app": {
+      "environment": "production",
+      "id": "57ff45076e0283e5e6825a3e82fe65618976fe14",
+      "kind": "worker_custom_domain",
+      "service": "grant-autopilot"
+    },
+    "hub.marisstella.app": {
+      "kind": "absent"
+    },
+    "listing-docs.marisstella.app": {
+      "kind": "absent"
+    },
+    "marisstella.app": {
+      "environment": "production",
+      "id": "dbec7c0755ffbe1a62232cba612993e7a9d2c419",
+      "kind": "worker_custom_domain",
+      "service": "monorepo-projects-site"
+    },
+    "markets.marisstella.app": {
+      "kind": "absent"
+    },
+    "pilot-docs.marisstella.app": {
+      "kind": "absent"
+    },
+    "www.marisstella.app": {
+      "kind": "absent"
+    }
+  },
+  "not_imported": {
+    "api_tokens": "values are never exported; scopes are documented in platform/aws/cutover/README.md",
+    "pages_projects": "deployment configs can hold secret environment variables",
+    "workers_scripts": "secret bindings and code would enter state, which github-plan reads; inventoried by name and binding type, deleted by retire",
+    "zone_settings": "dozens of defaults; nothing the move changes"
+  },
+  "pages_projects": [],
+  "r2_buckets": [
+    {
+      "jurisdiction": null,
+      "location": null,
+      "name": "cmmc-workspace-files"
+    },
+    {
+      "jurisdiction": null,
+      "location": null,
+      "name": "grant-autopilot-demo-files"
+    },
+    {
+      "jurisdiction": null,
+      "location": null,
+      "name": "grant-autopilot-files"
+    },
+    {
+      "jurisdiction": null,
+      "location": null,
+      "name": "jobshop-quote-files"
+    },
+    {
+      "jurisdiction": null,
+      "location": null,
+      "name": "payapps-files"
+    }
+  ],
+  "records": [
+    {
+      "comment": "ACM validation for the AWS site (cutover 2026-12-05)",
+      "content": "_6d40cd71d3abb3d71631726f1a4d7fdc.wzccmgtwzk.acm-validations.aws",
+      "id": "2599d819fc6cf225d446edd88dce8037",
+      "name": "_348e4aa98966a0b60544804a2988a0f7.grants.marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 300,
+      "type": "CNAME"
+    },
+    {
+      "comment": "ACM validation for the AWS site (cutover 2026-12-05)",
+      "content": "_9a6d2e06434c5a211d37f3e4d494dde5.wzccmgtwzk.acm-validations.aws",
+      "id": "6c5c0659a1066c0cedd52af9cb4d0191",
+      "name": "_426dffc02c90da0650cb4a4abddf9173.www.marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 300,
+      "type": "CNAME"
+    },
+    {
+      "comment": "ACM validation for the AWS site (cutover 2026-12-05)",
+      "content": "_057a66c39bf412cdcf55aea61faf6980.wzccmgtwzk.acm-validations.aws",
+      "id": "e212470c2d04303887898c82e1ba6718",
+      "name": "_cf007047dcf9a92ac00d6245b706cfd4.marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 300,
+      "type": "CNAME"
+    },
+    {
+      "comment": null,
+      "content": "rsend.forge.rmta.net",
+      "id": "8fcd226fa0da8a3233132713081a5459",
+      "name": "rsend.marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 3600,
+      "type": "CNAME"
+    },
+    {
+      "comment": null,
+      "content": "send.forge.rmta.net",
+      "id": "9fa419e94bf29b64eea6f90ee1a12107",
+      "name": "send.marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 3600,
+      "type": "CNAME"
+    },
+    {
+      "comment": null,
+      "content": "route3.mx.cloudflare.net",
+      "id": "c49f2f5bca933f4da22e46761ae8c425",
+      "name": "cf-bounce.marisstella.app",
+      "priority": 43,
+      "proxied": false,
+      "ttl": 1,
+      "type": "MX"
+    },
+    {
+      "comment": null,
+      "content": "route2.mx.cloudflare.net",
+      "id": "4e72586cdfd2a990479a9267bb18b237",
+      "name": "cf-bounce.marisstella.app",
+      "priority": 50,
+      "proxied": false,
+      "ttl": 1,
+      "type": "MX"
+    },
+    {
+      "comment": null,
+      "content": "route1.mx.cloudflare.net",
+      "id": "2bb522448a78d09e5b067d610a73ac5c",
+      "name": "cf-bounce.marisstella.app",
+      "priority": 93,
+      "proxied": false,
+      "ttl": 1,
+      "type": "MX"
+    },
+    {
+      "comment": null,
+      "content": "\"v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiweykoi+o48IOGuP7GR3X0MOExCUDY/BCRHoWBnh3rChl7WhdyCxW3jgq1daEjPPqoi7sJvdg5hEQVsgVRQP4DcnQDVjGMbASQtrY4WmB1VebF+RPJB2ECPsEDTpeiI5ZyUAwJaVX7r6bznU67g7LvFq35yIo4sdlmtZGV+i0H4cpYH9+3JJ78k\" \"m4KXwaf9xUJCWF6nxeD+qG6Fyruw1Qlbds2r85U9dkNDVAS3gioCvELryh1TxKGiVTkg4wqHTyHfWsp7KD3WQHYJn0RyfJJu6YEmL77zonn7p2SRMvTMP3ZEXibnC9gz3nnhR6wcYL8Q7zXypKTMD58bTixDSJwIDAQAB\"",
+      "id": "2e287c4af72bc499d3a6d274980e32cb",
+      "name": "cf-bounce._domainkey.marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 1,
+      "type": "TXT"
+    },
+    {
+      "comment": null,
+      "content": "\"v=spf1 include:_spf.mx.cloudflare.net ~all\"",
+      "id": "90839e4d62df177e8a82069d1d0df035",
+      "name": "cf-bounce.marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 1,
+      "type": "TXT"
+    },
+    {
+      "comment": null,
+      "content": "\"v=DMARC1; p=reject;\"",
+      "id": "e6f42f8ffb1f2f7bb51a3cc0b107acc6",
+      "name": "_dmarc.marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 1,
+      "type": "TXT"
+    },
+    {
+      "comment": null,
+      "content": "\"google-site-verification=q3a811dxRH5H38c5o5Ze0f1U0khNrifw53A7XNE9Jbk\"",
+      "id": "c7c666ff799c311a744ee809c978c0a1",
+      "name": "marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 3600,
+      "type": "TXT"
+    },
+    {
+      "comment": null,
+      "content": "\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCxNuqERk/ENjNqfwZNf6Ic/+jLGbMLrXtfVbinHVqY6xd+/j2Fy8iCcenY4lzNayfXsy4zpmRufdxpDQwIFy1+FZbfbPYIPvxch3/9oS7W9+ch5o+i1pjL+qgYhgMC0e5/vnakOvBKayUKgJvc0H6iguAAVBkY4eeHhcKpjxhSVwIDAQAB\"",
+      "id": "5451cd451ae742d7e299fcb8c76e63f7",
+      "name": "resend._domainkey.marisstella.app",
+      "priority": null,
+      "proxied": false,
+      "ttl": 3600,
+      "type": "TXT"
+    },
+    {
+      "comment": null,
+      "content": "100::",
+      "id": "a67479cf627d5962838b92e07758d30b",
+      "name": "cmmc.marisstella.app",
+      "priority": null,
+      "proxied": true,
+      "ttl": 1,
+      "type": "AAAA"
+    },
+    {
+      "comment": null,
+      "content": "100::",
+      "id": "a2294157bea3dc0b719de5d0acb01a1c",
+      "name": "grants-demo.marisstella.app",
+      "priority": null,
+      "proxied": true,
+      "ttl": 1,
+      "type": "AAAA"
+    },
+    {
+      "comment": null,
+      "content": "100::",
+      "id": "1148305ec32f50dcea7b245a761e67b6",
+      "name": "grants.marisstella.app",
+      "priority": null,
+      "proxied": true,
+      "ttl": 1,
+      "type": "AAAA"
+    },
+    {
+      "comment": null,
+      "content": "100::",
+      "id": "f48a7fe6886d80fbf8c7906d4a940562",
+      "name": "jobshop-quote.marisstella.app",
+      "priority": null,
+      "proxied": true,
+      "ttl": 1,
+      "type": "AAAA"
+    },
+    {
+      "comment": null,
+      "content": "100::",
+      "id": "8d8f6701415c868a8f58ff474ad9cdfe",
+      "name": "marisstella.app",
+      "priority": null,
+      "proxied": true,
+      "ttl": 1,
+      "type": "AAAA"
+    },
+    {
+      "comment": null,
+      "content": "100::",
+      "id": "7ed9ab259bc53848114510ae711d792e",
+      "name": "payapps.marisstella.app",
+      "priority": null,
+      "proxied": true,
+      "ttl": 1,
+      "type": "AAAA"
+    },
+    {
+      "comment": null,
+      "content": "100::",
+      "id": "be1c4c46f91db5095b5353bc4d67df44",
+      "name": "seller-books.marisstella.app",
+      "priority": null,
+      "proxied": true,
+      "ttl": 1,
+      "type": "AAAA"
+    }
+  ],
+  "rulesets": [],
+  "unreadable": [
+    "Pages projects: GET /accounts/a0d7d6f8e790676c9b0579f057cb527e/pages/projects: HTTP 400",
+    "zone rulesets: GET /zones/d80eab23317aeac52c143f3e2fc92e58/rulesets: HTTP 400"
+  ],
+  "web_analytics_sites": [
+    {
+      "host": null,
+      "site_tag": "aaba04cac74d437c9001bd3f6668133a"
+    }
+  ],
+  "workers_custom_domains": [
+    {
+      "environment": "production",
+      "hostname": "marisstella.app",
+      "id": "dbec7c0755ffbe1a62232cba612993e7a9d2c419",
+      "service": "monorepo-projects-site"
+    },
+    {
+      "environment": "production",
+      "hostname": "grants-demo.marisstella.app",
+      "id": "adbb0cdd337cdd54246e1cb0ea3075f498186cd8",
+      "service": "grant-autopilot-demo"
+    },
+    {
+      "environment": "production",
+      "hostname": "grants.marisstella.app",
+      "id": "57ff45076e0283e5e6825a3e82fe65618976fe14",
+      "service": "grant-autopilot"
+    },
+    {
+      "environment": "production",
+      "hostname": "payapps.marisstella.app",
+      "id": "d28c24238ac032775744d66fbd8b0517cdd04c27",
+      "service": "payapps"
+    },
+    {
+      "environment": "production",
+      "hostname": "jobshop-quote.marisstella.app",
+      "id": "c932a471adb12fcdd5e6a434d6e9b17afab46100",
+      "service": "jobshop-quote"
+    },
+    {
+      "environment": "production",
+      "hostname": "cmmc.marisstella.app",
+      "id": "d936e02b6f3fea8994ec782343053b4b051a9999",
+      "service": "cmmc-workspace"
+    },
+    {
+      "environment": "production",
+      "hostname": "seller-books.marisstella.app",
+      "id": "5c82e1f1d5598da769f93894dc43d2b7808312b6",
+      "service": "seller-books"
+    }
+  ],
+  "workers_routes": [],
+  "workers_scripts": [
+    {
+      "bindings": [
+        {
+          "name": "APP_ENV",
+          "type": "plain_text"
+        },
+        {
+          "name": "APP_URL",
+          "type": "plain_text"
+        },
+        {
+          "name": "AUTH_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "EMAIL",
+          "type": "send_email"
+        },
+        {
+          "name": "EMAIL_FROM",
+          "type": "plain_text"
+        },
+        {
+          "name": "FAKE_EXTERNALS",
+          "type": "plain_text"
+        },
+        {
+          "name": "FILES",
+          "type": "r2_bucket"
+        },
+        {
+          "name": "LLM_MODEL",
+          "type": "plain_text"
+        }
+      ],
+      "name": "cmmc-workspace"
+    },
+    {
+      "bindings": [
+        {
+          "name": "AI",
+          "type": "ai"
+        },
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "type": "secret_text"
+        },
+        {
+          "name": "APPLICATION_PIPELINE",
+          "type": "workflow"
+        },
+        {
+          "name": "APP_ENV",
+          "type": "plain_text"
+        },
+        {
+          "name": "APP_URL",
+          "type": "plain_text"
+        },
+        {
+          "name": "AUTH_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "AUTH_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "BASE_PATH",
+          "type": "plain_text"
+        },
+        {
+          "name": "CALENDAR_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "CRAWLER_USER_AGENT",
+          "type": "plain_text"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "EMAIL",
+          "type": "send_email"
+        },
+        {
+          "name": "EMAIL_FROM",
+          "type": "plain_text"
+        },
+        {
+          "name": "EMAIL_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "EMBEDDING_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "FAKE_EXTERNALS",
+          "type": "plain_text"
+        },
+        {
+          "name": "FILES",
+          "type": "r2_bucket"
+        },
+        {
+          "name": "INTERNAL_API_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "JOBS",
+          "type": "queue"
+        },
+        {
+          "name": "LLM_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "LLM_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "LLM_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "MARKETING_EMAIL_ENABLED",
+          "type": "plain_text"
+        },
+        {
+          "name": "MARKETING_POSTAL_ADDRESS",
+          "type": "plain_text"
+        },
+        {
+          "name": "NEWSLETTER_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "PLATFORM_ADMIN_EMAILS",
+          "type": "secret_text"
+        },
+        {
+          "name": "RESEND_API_KEY",
+          "type": "secret_text"
+        },
+        {
+          "name": "TRANSCRIBE_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "UPLOAD_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "VECTORS",
+          "type": "vectorize"
+        }
+      ],
+      "name": "grant-autopilot"
+    },
+    {
+      "bindings": [
+        {
+          "name": "AI",
+          "type": "ai"
+        },
+        {
+          "name": "APPLICATION_PIPELINE",
+          "type": "workflow"
+        },
+        {
+          "name": "APP_ENV",
+          "type": "plain_text"
+        },
+        {
+          "name": "APP_URL",
+          "type": "plain_text"
+        },
+        {
+          "name": "AUTH_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "AUTH_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "CALENDAR_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "CRAWLER_USER_AGENT",
+          "type": "plain_text"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "DEMO_MODE",
+          "type": "plain_text"
+        },
+        {
+          "name": "EMAIL_FROM",
+          "type": "plain_text"
+        },
+        {
+          "name": "EMBEDDING_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "FAKE_EXTERNALS",
+          "type": "plain_text"
+        },
+        {
+          "name": "FILES",
+          "type": "r2_bucket"
+        },
+        {
+          "name": "INLINE_JOBS",
+          "type": "plain_text"
+        },
+        {
+          "name": "INTERNAL_API_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "JOBS",
+          "type": "queue"
+        },
+        {
+          "name": "LLM_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "LLM_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "PLATFORM_ADMIN_EMAILS",
+          "type": "secret_text"
+        },
+        {
+          "name": "TRANSCRIBE_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "UPLOAD_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "VECTORS",
+          "type": "vectorize"
+        }
+      ],
+      "name": "grant-autopilot-demo"
+    },
+    {
+      "bindings": [
+        {
+          "name": "AI",
+          "type": "ai"
+        },
+        {
+          "name": "APP_ENV",
+          "type": "plain_text"
+        },
+        {
+          "name": "APP_URL",
+          "type": "plain_text"
+        },
+        {
+          "name": "AUTH_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_API_KEY",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_CLIENT_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_PRICE_IDS",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "BILLING_WEBHOOK_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "EMAIL",
+          "type": "send_email"
+        },
+        {
+          "name": "EMAIL_FROM",
+          "type": "plain_text"
+        },
+        {
+          "name": "FILES",
+          "type": "r2_bucket"
+        },
+        {
+          "name": "GLOBAL_DAILY_LLM_CAP_USD",
+          "type": "plain_text"
+        },
+        {
+          "name": "INBOUND_EMAIL_DOMAIN",
+          "type": "plain_text"
+        },
+        {
+          "name": "LLM_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "LLM_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "ORG_MONTHLY_LLM_CAP_USD",
+          "type": "plain_text"
+        },
+        {
+          "name": "QBO_ENVIRONMENT",
+          "type": "plain_text"
+        },
+        {
+          "name": "QBO_REDIRECT_URI",
+          "type": "plain_text"
+        },
+        {
+          "name": "UPLOAD_LIMITER",
+          "type": "ratelimit"
+        }
+      ],
+      "name": "jobshop-quote"
+    },
+    {
+      "bindings": [
+        {
+          "name": "ALERT",
+          "type": "send_email"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "MAIL_FROM_NAME",
+          "type": "plain_text"
+        },
+        {
+          "name": "POSTAL_ADDRESS",
+          "type": "plain_text"
+        },
+        {
+          "name": "PUBLIC_URL",
+          "type": "plain_text"
+        },
+        {
+          "name": "SEND",
+          "type": "send_email"
+        },
+        {
+          "name": "SENDER_NAME",
+          "type": "plain_text"
+        }
+      ],
+      "name": "marisstella-mail"
+    },
+    {
+      "bindings": [
+        {
+          "name": "ALLOWED_ORIGIN",
+          "type": "plain_text"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "FEEDBACK_DAILY_CAP",
+          "type": "plain_text"
+        },
+        {
+          "name": "FEEDBACK_LIMITER",
+          "type": "ratelimit"
+        },
+        {
+          "name": "MAX_PER_SLUG_PER_DAY",
+          "type": "plain_text"
+        }
+      ],
+      "name": "monorepo-projects-edge"
+    },
+    {
+      "bindings": [
+        {
+          "name": "ASSETS",
+          "type": "assets"
+        },
+        {
+          "name": "GRANTS",
+          "type": "service"
+        },
+        {
+          "name": "SHARD",
+          "type": "service"
+        }
+      ],
+      "name": "monorepo-projects-site"
+    },
+    {
+      "bindings": [
+        {
+          "name": "ASSETS",
+          "type": "assets"
+        }
+      ],
+      "name": "monorepo-projects-site-shard"
+    },
+    {
+      "bindings": [
+        {
+          "name": "APP_ENV",
+          "type": "plain_text"
+        },
+        {
+          "name": "APP_URL",
+          "type": "plain_text"
+        },
+        {
+          "name": "AUTH_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_API_KEY",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_CLIENT_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_PRICE_IDS",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "BILLING_WEBHOOK_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "EMAIL",
+          "type": "send_email"
+        },
+        {
+          "name": "EMAIL_FROM",
+          "type": "plain_text"
+        },
+        {
+          "name": "FILES",
+          "type": "r2_bucket"
+        },
+        {
+          "name": "QBO_ENVIRONMENT",
+          "type": "plain_text"
+        },
+        {
+          "name": "QBO_REDIRECT_URI",
+          "type": "plain_text"
+        }
+      ],
+      "name": "payapps"
+    },
+    {
+      "bindings": [
+        {
+          "name": "APP_ENV",
+          "type": "plain_text"
+        },
+        {
+          "name": "APP_URL",
+          "type": "plain_text"
+        },
+        {
+          "name": "AUTH_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_API_KEY",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_PRICE_IDS",
+          "type": "secret_text"
+        },
+        {
+          "name": "BILLING_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "EMAIL",
+          "type": "send_email"
+        },
+        {
+          "name": "EMAIL_FROM",
+          "type": "plain_text"
+        }
+      ],
+      "name": "seller-books"
+    }
+  ],
+  "zone": {
+    "id": "d80eab23317aeac52c143f3e2fc92e58",
+    "name": "marisstella.app",
+    "name_servers": [
+      "chelsea.ns.cloudflare.com",
+      "darwin.ns.cloudflare.com"
+    ]
+  }
 }

@@ -352,6 +352,10 @@ function paymentFrom(settlement) {
   );
   const payment = {};
   if (account) payment.iban = account;
+  // BT-86, the payment service provider (BIC), read as ubl.mjs reads it so INV-026/027 see CII
+  // files too: a 9-character BIC passed CII silently (bankverbindung-bench.mjs, 2026-12-05).
+  const bic = nestedText(means, "PayeeSpecifiedCreditorFinancialInstitution", "BICID");
+  if (bic) payment.bic = bic;
   const meansCode = textOf(means, "TypeCode");
   if (meansCode) payment.means = meansCode;
   const remittance = textOf(settlement, "PaymentReference");
@@ -451,6 +455,16 @@ export function parseCiiInvoice(source) {
   // contexts match them as they do the seller's (added 2026-11-17).
   const deliverTo = sideParty(firstChild(firstChild(transaction, "ApplicableHeaderTradeDelivery"), "ShipToTradeParty"));
   if (deliverTo) invoice.delivery_party = deliverTo;
+  // BG-15, the deliver-to address (ShipToTradeParty/PostalTradeAddress): read for XR-017 and
+  // XR-018 (BR-DE-10, BR-DE-11, BR-57, BR-CL-14; lieferadresse-bench.mjs, 2026-12-05).
+  const shipToAddress = firstChild(firstChild(firstChild(transaction, "ApplicableHeaderTradeDelivery"), "ShipToTradeParty"), "PostalTradeAddress");
+  if (shipToAddress) {
+    invoice.delivery_address = {
+      city: nestedText(shipToAddress, "CityName"),
+      postal_code: nestedText(shipToAddress, "PostcodeCode"),
+      country: nestedText(shipToAddress, "CountryID"),
+    };
+  }
   // The time of supply (§ 14 Abs. 4 Satz 1 Nr. 6 UStG): BT-72, the billing period BG-14 and any
   // line period BG-26, read for XR-014 (e-rechnung-pflichtangaben, 2026-11-30).
   const deliveryDate = nestedText(firstChild(transaction, "ApplicableHeaderTradeDelivery"), "ActualDeliverySupplyChainEvent", "OccurrenceDateTime", "DateTimeString");
@@ -506,8 +520,11 @@ export function parseCiiInvoice(source) {
   if (attachments.length) invoice.attachments = attachments;
   const businessProcess = nestedText(firstChild(root, "ExchangedDocumentContext"), "BusinessProcessSpecifiedDocumentContextParameter", "ID");
   if (businessProcess) invoice.profile_id = businessProcess;
+  // A present but empty BT-13 is kept as "" so INV-048 flags it, as the UBL reader does.
+  const orderDoc = firstChild(agreement, "BuyerOrderReferencedDocument");
   const orderRef = nestedText(agreement, "BuyerOrderReferencedDocument", "IssuerAssignedID");
   if (orderRef) invoice.order_reference = orderRef;
+  else if (orderDoc && firstChild(orderDoc, "IssuerAssignedID")) invoice.order_reference = "";
   if (headerReason) invoice.tax_exemption_reason = headerReason;
   if (headerReasonCode) invoice.tax_exemption_reason_code = headerReasonCode;
   if (totals.prepaid !== "") invoice.totals.prepaid = totals.prepaid;
@@ -526,6 +543,9 @@ export function parseCiiInvoice(source) {
     if (row.taxable_amount !== "") mapped.taxable = row.taxable_amount;
     if (row.tax_amount !== "") mapped.tax = row.tax_amount;
     if (row.tax_category) mapped.tax_category = row.tax_category;
+    // The row's own exemption reason (BT-120/121), for INV-083 (2026-12-04).
+    if (row.exemption_reason && row.exemption_reason !== row.exemption_reason_code) mapped.tax_reason = row.exemption_reason;
+    if (row.exemption_reason_code) mapped.tax_reason_code = row.exemption_reason_code;
     if (Object.keys(mapped).length) taxBreakdown.push(mapped);
   }
   if (taxBreakdown.length) invoice.tax_breakdown = taxBreakdown;
