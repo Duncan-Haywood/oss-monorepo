@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKkqSTaYnvBdYhr25xF",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T07:30:12Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "bet #1 (PayApps) front door: free job cost report template whose formulas are PayApps' computeJobCost",
+  "projects": [
+    "pay-app-guides",
+    "payapps"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST API rate limit (5,000/h, shared across the fleet) was exhausted at 07:22 UTC with ~46 min to reset; PR open, checks and merge waited on it.",
+    "Number-guard test (number-parse.test.mjs) flagged Number() on a BigInt quotient in job-cost-template.mjs; replaced with parseInt on the BigInt's string.",
+    "description-length/og-description-length checks failed on the first draft's meta tags; shortened."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets put 'Finish first: 9 open bet PRs' at the top, but inspecting them needs the GitHub API, which the fleet had exhausted; the list gave no way to triage them offline, so the run went to new front-door work instead."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "The 1099 entry's 'Not done: a sourced guide section (irs.gov was unreachable)' is still unbuildable here: irs.gov, congress.gov, uscode.house.gov, govinfo.gov and law.cornell.edu all refused by the proxy (egress_probe.py). Took 5 minutes to learn; a guide needing statute text should say which host it waits on in --bets."
+    },
+    {
+      "file": "platform/pages/title-length.test.mjs",
+      "issue": "Fails on main already: ventures/jobshop-quote/apps/jobshop-site/catalogue-export/quotedpart-alternative.html has a title over 70 characters (not this PR's change); left for the jobshop owner."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the deliverable is itself the customer/SEO page (CLAUDE.md asks for consolidated customer pages, not a post per PR).",
+      "did": "Wrote the guide page and README/llms entries only.",
+      "result": "page shipped with its FAQ in llms-answers.txt"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/job-cost-report-template.html"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (89 alerts all claimed). Ideas inbox empty. Routed to ventures; --bets said every bet's Next items wait on demand and bet #1 had the fewest front-door PRs. First pick (a 1099-NEC guide tied to the app's new year-end 1099 list) dropped: every statute host is blocked and the repo rule is never cite from memory. Built a job cost report template instead, which needs no outside source: its formulas are PayApps' own job-cost rules, checked against the app's computeJobCost on 2,000 random jobs (to the cent) and recalculated in LibreOffice. Added to the guides nav (all pages regenerated), sitemap, llms.txt and llms-answers.txt, README, the construction industry page and PayApps' job cost module page (catalogue re-exported). Tests: pay-app-guides 650/650, payapps-site unit 58/58, platform industry pages 73/73.",
+  "corrections": [],
+  "redteam": null
+}
