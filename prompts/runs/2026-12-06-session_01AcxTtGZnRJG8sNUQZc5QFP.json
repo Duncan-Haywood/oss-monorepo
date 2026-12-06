@@ -29,7 +29,10 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "changed-ventures was red: ventures/pay-app-guides/mississippi-payment-bond-claims.html was stale on main (another merge added the fireproofing page link the generator lists); regenerated with node bond-states.mjs in this PR.",
+    "GitHub REST budget ran out mid-run (15000/15000); the check wait was killed at its limit and rerun after the reset."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
