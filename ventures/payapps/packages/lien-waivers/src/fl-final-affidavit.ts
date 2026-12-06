@@ -167,7 +167,8 @@ function splitTrailingAmount(line: string): { name: string; amount: string } | n
     let amountStart = nameEnd;
     while (amountStart < line.length && SEPARATOR.test(line[amountStart] ?? "")) amountStart++;
     // No separator between name and amount means a cut inside one number ("$12,400.5" read as "$5").
-    if (amountStart === nameEnd && nameEnd > 0 && DIGIT_PART.test(line[nameEnd - 1] ?? "")) continue;
+    if (amountStart === nameEnd && nameEnd > 0 && DIGIT_PART.test(line[nameEnd - 1] ?? ""))
+      continue;
     const amount = line.slice(amountStart);
     if (amount && AMOUNT.test(amount)) return { name: line.slice(0, nameEnd), amount };
   }

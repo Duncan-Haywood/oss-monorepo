@@ -158,7 +158,10 @@ test("parseLienorsDue and formatLienorsDue", () => {
     "A: $1.00\nB: $2.00",
   );
   // One unpaid lienor is still a lienor: the sworn table must not read "None." (red team 2026-12-06).
-  assert.equal(formatLienorsDue([{ name: "Bay Drywall Inc.", amount: "$12,400.00" }]), "Bay Drywall Inc.: $12,400.00");
+  assert.equal(
+    formatLienorsDue([{ name: "Bay Drywall Inc.", amount: "$12,400.00" }]),
+    "Bay Drywall Inc.: $12,400.00",
+  );
 });
 
 test("parseLienorsDue refuses a mistyped amount instead of swearing to the tail of it", () => {

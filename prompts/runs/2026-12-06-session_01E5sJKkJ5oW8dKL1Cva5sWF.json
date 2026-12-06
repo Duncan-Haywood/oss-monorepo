@@ -33,6 +33,10 @@
     {
       "what": "npx tsc in packages/lien-waivers was blocked by the hook (no installed deps)",
       "fix": "relied on node --test (type-stripping) and CI's typecheck"
+    },
+    {
+      "what": "CI 'packages' and 'changed-ventures' went red on biome formatting: I skipped `pnpm exec biome format` because deps weren't installed",
+      "fix": "pnpm install --frozen-lockfile, biome format --write, tsc clean, pushed"
     }
   ],
   "integrity_issues": [],
