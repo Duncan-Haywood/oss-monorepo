@@ -21,7 +21,7 @@
   "description": "Sends real GET requests with crafted Origin headers to a target URL and classifies the responses into named CORS misconfiguration patterns: reflected arbitrary origin, accepted null origin, and unanchored prefix/suffix origin allow-list matching, plus wildcard-with-credentials and missing Vary: Origin notices.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "featureList": [
-    "Sends 5 real HTTP requests with distinct Origin headers to one target URL you choose",
+    "Sends 6 real HTTP requests with distinct Origin headers to one target URL you choose",
     "Flags an Access-Control-Allow-Origin that reflects an origin with no relationship to the target",
     "Flags Origin: null being accepted, exploitable via a sandboxed iframe with no domain of the attacker's own",
     "Flags unanchored startsWith/endsWith-style origin allow-list checks using classic bypass domains",
@@ -175,7 +175,7 @@
         headers: { 'access-control-allow-origin': null, 'access-control-allow-credentials': null, vary: null } },
       { label: 'prefix-match', requestOrigin: 'https://api.example.com.attacker-controlled.invalid', ok: true, status: 200,
         headers: { 'access-control-allow-origin': null, 'access-control-allow-credentials': null, vary: null } },
-      { label: 'suffix-match', requestOrigin: 'https://evil-api.example.com', ok: true, status: 200,
+      { label: 'suffix-match', requestOrigin: 'https://evilexample.com', ok: true, status: 200,
         headers: { 'access-control-allow-origin': null, 'access-control-allow-credentials': null, vary: null } },
       { label: 'same-origin', requestOrigin: 'https://api.example.com', ok: true, status: 200,
         headers: { 'access-control-allow-origin': 'https://api.example.com', 'access-control-allow-credentials': null, vary: null } },

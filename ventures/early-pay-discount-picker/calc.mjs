@@ -121,6 +121,9 @@ export function analyze(rawItems, rawShared) {
     return { ok: false, warnings: [...warnings, "Add at least one invoice with an amount, a discount percentage, a discount deadline and a due day."] };
   }
   if (shared.cash <= 0) return { ok: false, warnings: [...warnings, "Enter the cash you can use for early payments."] };
+  if (rawShared && "costOfCash" in rawShared && !Number.isFinite(num(rawShared.costOfCash, NaN))) {
+    return { ok: false, warnings: [...warnings, "Enter your cost of cash (% a year): your line-of-credit rate, or what the cash would otherwise earn."] };
+  }
   const r = shared.costOfCash;
   const idx = items.map((_, i) => i);
   const exact = solve(items, shared.cash, r);

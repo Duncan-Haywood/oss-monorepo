@@ -132,3 +132,18 @@ layer with an injected fake transport so no test hits a real network
 (`probe.test.mjs`), the CLI's orchestration and argument parsing
 (`check.test.mjs`), the usage counter (`usage.test.mjs`), and both pages'
 structure and disclaimers (`page.test.mjs`).
+
+## Known gaps
+
+From the 2026-12-06 quality audit
+([`portfolio/quality/audits/2026-12-06-cors-misconfig-check.json`](../../portfolio/quality/audits/2026-12-06-cors-misconfig-check.json)):
+
+- A reflected origin or `null` without `Access-Control-Allow-Credentials: true`
+  is still rated danger; PortSwigger rates that case much lower.
+- No probes for a trusted `http://` scheme, an unescaped-dot regex, a
+  preflight (OPTIONS) request, or a named frontend origin.
+- `Access-Control-Allow-Credentials` is read case-insensitively; the Fetch
+  Standard accepts only the exact value `true`.
+- The CLI exit code for an unreachable target is untested.
+- The registrable domain for the suffix probe is a heuristic, not the Public
+  Suffix List.

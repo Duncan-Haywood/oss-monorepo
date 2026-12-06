@@ -1,0 +1,53 @@
+// The /how-to-quote-stainless-steel-machining guide: the page that prints its arithmetic.
+// (apps/jobshop-quote/test/unit/site-stainless-example.test.ts checks every material's breaks against
+// the app's costing engine.)
+
+import { buildSite, fileFor } from "@site/build";
+import type { Launch } from "@site/config";
+import { usdCents } from "@site/quote-example";
+import { EXAMPLE, priceStainlessExample, totalRatios } from "@site/stainless-example";
+import { describe, expect, it } from "vitest";
+
+const SITE = "https://example.test/jobshop";
+const OPEN: Launch = {
+  appUrl: "https://app.example.test",
+  open: true,
+  aiReading: false,
+  inboundEmail: false,
+  paidPlans: false,
+};
+
+describe("/how-to-quote-stainless-steel-machining", () => {
+  const files = buildSite({ siteUrl: SITE, basePath: "/jobshop", launch: OPEN });
+  const page = files.get(fileFor("/how-to-quote-stainless-steel-machining")) ?? "";
+  const r = priceStainlessExample(EXAMPLE);
+  it("is built, in the sitemap and llms.txt, and linked from the footer, the CNC module and the passivation and material cost guides", () => {
+    expect(page).toContain("<h1>How to quote stainless steel machining</h1>");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/how-to-quote-stainless-steel-machining`);
+    expect(files.get("llms.txt")).toContain(`${SITE}/how-to-quote-stainless-steel-machining`);
+    for (const from of [
+      "/",
+      "/cnc-quoting-software",
+      "/how-to-quote-passivation",
+      "/machining-material-cost",
+    ])
+      expect(files.get(fileFor(from)), from).toContain(
+        'href="/jobshop/how-to-quote-stainless-steel-machining"',
+      );
+  });
+  it("prints the engine-checked figures for every material, the ratios, and labels them made up", () => {
+    for (const m of r.byMaterial)
+      for (const q of m.quotes) {
+        expect(page).toContain(usdCents(q.break.totalCents));
+        expect(page).toContain(usdCents(q.break.unitPriceCents));
+      }
+    expect(page).toMatch(/Every\s+number here is made up/);
+    const ratios = totalRatios(EXAMPLE, "ss304", "al6061")
+      .map((x) => x.toFixed(2))
+      .join(", ");
+    expect(page).toContain(ratios);
+    expect(page).toContain("typed as 11.63 min a block");
+    expect(page).toContain(usdCents(609));
+    expect(page).not.toMatch(/industry standard|typically charge/i);
+  });
+});
