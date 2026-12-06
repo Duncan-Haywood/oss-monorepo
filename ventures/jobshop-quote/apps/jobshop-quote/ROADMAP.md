@@ -17,7 +17,7 @@ checks the pair. No customers yet.
 ## Done (v0.1, this core)
 
 - Merge two spellings of one customer (2026-12-03, every plan to read, estimators to merge, claim
-  `customer-merge`; migration 0064; the Customers page entry's "Not done: renaming or merging two
+  `customer-merge`; migration 0065; the Customers page entry's "Not done: renaming or merging two
   customers spelled differently ('Beta Inc' vs 'Beta Machining')"). Why: the Customers page groups by
   the typed company, so a shop whose estimators type "Beta Inc" one week and "Beta Machining" the next
   sees two customers with half the history each: two win rates, two won totals, and an address saved
