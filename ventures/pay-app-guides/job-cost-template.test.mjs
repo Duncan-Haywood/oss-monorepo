@@ -139,6 +139,8 @@ function recalc(buf) {
   execFileSync("soffice", [SOFFICE_PROFILE, "--headless", "--convert-to", "csv:Text - txt - csv (StarCalc):44,34,UTF8,1,,0,false,true,false,false,false,-1", "--outdir", dir, join(dir, "in.xlsx")], { stdio: "ignore", timeout: 120000 });
   return readFileSync(join(dir, readdirSync(dir).find((f) => f.endsWith(".csv"))), "utf8");
 }
+// Every regex metacharacter, backslash included, so a flag text is matched literally.
+const esc = (s) => s.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
 const value = (csv, label) => {
   const line = csv.split(/\r?\n/).find((l) => l.startsWith(label + ",") || l.startsWith(`"${label}",`));
   assert.ok(line, `no row ${label}\n${csv}`);
@@ -150,9 +152,9 @@ test("recalculated, the example matches the page's worked example", { skip: !sof
   assert.match(value(csv, "1"), /,4000,3800,,,4000,200,0,200,95%,100%,$/);
   assert.match(value(csv, "2"), /,70000,52000,9000,,70000,18000,0,18000,74\.\d+%,75%,$/);
   assert.match(value(csv, "3"), /,60000,33000,,34000,67000,34000,7000,27000,55%,50%,Your cost to complete puts this line over budget\.$/);
-  assert.match(value(csv, "4"), new RegExp(`,50000,12000,44000,,56000,44000,6000,38000,24%,25%,${COMMITTED.replace(/[.+()]/g, "\\$&")}$`));
+  assert.match(value(csv, "4"), new RegExp(`,50000,12000,44000,,56000,44000,6000,38000,24%,25%,${esc(COMMITTED)}$`));
   assert.match(value(csv, "5"), /,40000,,28000,,,,28000,28000,0,28000,0%,0%,$/);
-  assert.match(value(csv, "CO-1"), new RegExp(`,9000,10500,,,10500,0,1500,-1500,116\\.\\d+%,100%,${OVER.replace(/[.]/g, "\\.")}$`));
+  assert.match(value(csv, "CO-1"), new RegExp(`,9000,10500,,,10500,0,1500,-1500,116\\.\\d+%,100%,${esc(OVER)}$`));
   assert.match(value(csv, "Totals"), /^Totals,,318000,158000,221000,112500,53000,,236700,124200,14500,109700,50\.\d+%,49\.\d+%,3 line\(s\) to check$/);
   assert.match(value(csv, "Percent complete (cost to date / estimate at completion)"), /,47\.5\d*%/);
   assert.match(value(csv, "Earned revenue (contract x percent complete)"), /,151140\.68,/);
@@ -167,7 +169,7 @@ test("recalculated, a missing budget holds the totals and the blank template sho
   assert.match(value(blank, "Totals"), /^Totals,,0,0,0,0,0,,0,0,0,0,,,$/);
   assert.match(value(blank, "Earned revenue (contract x percent complete)"), /^"?Earned revenue \(contract x percent complete\)"?,,/);
   const csv = recalc(buildJobCost({ lines: [{ item: "1", description: "No budget yet", sv: "50000", billed: "10000", budget: "", cost: "8000", open: "", ctc: "" }, { item: "2", description: "Budgeted", sv: "20000", billed: "", budget: "15000", cost: "", open: "", ctc: "" }] }));
-  assert.match(value(csv, "1"), new RegExp(`,8000,,,,,,,,20%,${MISSING.replace(/[.:']/g, "\\$&")}$`));
+  assert.match(value(csv, "1"), new RegExp(`,8000,,,,,,,,20%,${esc(MISSING)}$`));
   assert.match(value(csv, "Totals"), /^Totals,,70000,10000,15000,8000,0,,,,,15000,/);
   assert.match(value(csv, "Earned revenue (contract x percent complete)"), /^"?Earned revenue \(contract x percent complete\)"?,,/);
 });
