@@ -22,7 +22,7 @@ import {
 import type { CloseoutItemFacts } from "./closeout";
 import { MILLER_SERVICE_METHOD_SHORT, type MillerServiceMethod } from "./miller-log";
 import { formatCents } from "./money";
-import { punchLabel } from "./punch-list";
+import { type PunchItemFacts, punchLabel } from "./punch-list";
 import { type RfiFacts, rfiLabel } from "./rfi";
 import { type TmLines, type TmMarkups, tmLabel } from "./tm-tickets";
 
@@ -108,6 +108,16 @@ export const JOB_EVENT_ACTIONS = [
   "tm_ticket_file_deleted",
   "punch_file_added",
   "punch_file_deleted",
+  "punch_item_added",
+  "punch_items_added",
+  "punch_item_changed",
+  "punch_item_fixed",
+  "punch_item_fix_cleared",
+  "punch_item_accepted",
+  "punch_item_acceptance_cleared",
+  "punch_item_disputed",
+  "punch_item_dispute_cleared",
+  "punch_item_deleted",
 ] as const;
 export type JobEventAction = (typeof JOB_EVENT_ACTIONS)[number];
 
@@ -190,6 +200,12 @@ export interface JobEventData {
   remote?: boolean;
   /** Punch list item number on the job (printed "P-004"). */
   punchNumber?: number;
+  /** The last item number of several added at once (punchNumber is the first). */
+  lastPunchNumber?: number;
+  /** Where a punch item is, as entered ("Room 104"). */
+  location?: string | null;
+  /** Who fixed a punch item, as entered. */
+  completedBy?: string | null;
   /** Close-out: who accepted a document for the GC, as entered. */
   acceptedBy?: string | null;
   /** Close-out: why a document is not required on this job, as entered. */
@@ -640,7 +656,193 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return `${punch(d)}: photo attached, ${d.fileName ?? ""}`;
     case "punch_file_deleted":
       return `${punch(d)}: photo removed, ${d.fileName ?? ""}`;
+    case "punch_item_added":
+      return `${punch(d)} added${d.location ? ` (${d.location})` : ""}${d.description ? `: ${d.description}` : ""}`;
+    case "punch_items_added": {
+      const n = d.count ?? 0;
+      const range =
+        typeof d.punchNumber === "number" && typeof d.lastPunchNumber === "number"
+          ? ` (${punchLabel(d.punchNumber)} to ${punchLabel(d.lastPunchNumber)})`
+          : "";
+      return `Punch list: ${n} item${n === 1 ? "" : "s"} added at once${range}`;
+    }
+    case "punch_item_changed": {
+      const parts = (d.fields ?? []).map((f) =>
+        f === "dueOn" ? dueChange(d) : (PUNCH_FIELD_LABELS[f] ?? f),
+      );
+      return `${punch(d)} changed${parts.length ? `: ${parts.join(", ")}` : ""}`;
+    }
+    case "punch_item_fixed":
+      return `${punch(d)}: marked fixed on ${d.date ?? ""}${d.completedBy ? `, by ${d.completedBy}` : ""}${d.beforeDate ? ` (was ${d.beforeDate})` : ""}`;
+    case "punch_item_fix_cleared":
+      return `${punch(d)}: fixed date ${d.beforeDate ?? ""} taken off`;
+    case "punch_item_accepted":
+      return `${punch(d)}: accepted by the GC on ${d.date ?? ""}${d.acceptedBy ? `, by ${d.acceptedBy}` : ""}${d.beforeDate ? ` (was ${d.beforeDate})` : ""}`;
+    case "punch_item_acceptance_cleared":
+      return `${punch(d)}: acceptance dated ${d.beforeDate ?? ""} taken off`;
+    case "punch_item_disputed":
+      return `${punch(d)}: marked not ours${d.reason ? `: ${d.reason}` : ""}`;
+    case "punch_item_dispute_cleared":
+      return `${punch(d)}: back on our list${d.reason ? ` (was not ours: ${d.reason})` : ""}`;
+    case "punch_item_deleted":
+      return `${punch(d)} deleted${d.description ? `: ${d.description}` : ""}`;
   }
+}
+
+const PUNCH_FIELD_LABELS: Record<string, string> = {
+  description: "description",
+  location: "location",
+  source: "who listed it",
+  listedOn: "date listed",
+  completedBy: "who fixed it",
+  acceptedBy: "who accepted it",
+  disputeNote: "the not-ours note",
+};
+
+function dueChange(d: JobEventData): string {
+  if (d.date && d.beforeDate) return `due date moved from ${d.beforeDate} to ${d.date}`;
+  if (d.date) return `due date set to ${d.date}`;
+  if (d.beforeDate) return `due date ${d.beforeDate} cleared`;
+  return "due date";
+}
+
+/** A punch item as the history compares it: the facts the contractor and GC dispute later. */
+export type PunchItemHistoryFacts = PunchItemFacts;
+
+const textOf = (v: string | null | undefined) => (v?.trim() ? v.trim() : null);
+
+/**
+ * The job history rows for one change to a punch item: `before` null is a new item, `after` null a
+ * deleted one. The punch list gates the retainage release, so marking an item fixed, the GC's
+ * acceptance and a "not ours" dispute each get a row of their own with the date and name as
+ * entered, and taking any of them off gets one too; other edits name the fields they touched (the
+ * due date with its old and new day). Pure, so the route only records what this returns.
+ */
+export function punchItemEvents(
+  before: PunchItemHistoryFacts | null,
+  after: PunchItemHistoryFacts | null,
+): { action: JobEventAction; data: JobEventData }[] {
+  if (!before && !after) return [];
+  if (!after) {
+    const b = before as PunchItemHistoryFacts;
+    return [
+      {
+        action: "punch_item_deleted",
+        data: { punchNumber: b.number, description: b.description },
+      },
+    ];
+  }
+  if (!before) {
+    return [
+      {
+        action: "punch_item_added",
+        data: {
+          punchNumber: after.number,
+          description: after.description,
+          location: textOf(after.location),
+        },
+      },
+    ];
+  }
+  const punchNumber = after.number;
+  const events: { action: JobEventAction; data: JobEventData }[] = [];
+  const fields: string[] = [];
+  for (const f of ["description", "location", "source", "listedOn"] as const) {
+    if ((before[f] ?? null) !== (after[f] ?? null)) fields.push(f);
+  }
+  const dueMoved = (before.dueOn ?? null) !== (after.dueOn ?? null);
+  if (dueMoved) fields.push("dueOn");
+  // A name or note edited while its date or dispute stands is an edit, not a new state.
+  if (
+    before.completedOn &&
+    before.completedOn === after.completedOn &&
+    textOf(before.completedBy) !== textOf(after.completedBy)
+  ) {
+    fields.push("completedBy");
+  }
+  if (
+    before.acceptedOn &&
+    before.acceptedOn === after.acceptedOn &&
+    textOf(before.acceptedBy) !== textOf(after.acceptedBy)
+  ) {
+    fields.push("acceptedBy");
+  }
+  const wasDisputed = !!textOf(before.disputeNote);
+  const isDisputed = !!textOf(after.disputeNote);
+  if (wasDisputed && isDisputed && textOf(before.disputeNote) !== textOf(after.disputeNote)) {
+    fields.push("disputeNote");
+  }
+  if (fields.length > 0) {
+    events.push({
+      action: "punch_item_changed",
+      data: {
+        punchNumber,
+        fields,
+        ...(dueMoved ? { date: after.dueOn ?? null, beforeDate: before.dueOn ?? null } : {}),
+      },
+    });
+  }
+  if (before.completedOn && !after.completedOn) {
+    events.push({
+      action: "punch_item_fix_cleared",
+      data: { punchNumber, beforeDate: before.completedOn },
+    });
+  } else if (after.completedOn && before.completedOn !== after.completedOn) {
+    events.push({
+      action: "punch_item_fixed",
+      data: {
+        punchNumber,
+        date: after.completedOn,
+        completedBy: textOf(after.completedBy),
+        ...(before.completedOn ? { beforeDate: before.completedOn } : {}),
+      },
+    });
+  }
+  if (before.acceptedOn && !after.acceptedOn) {
+    events.push({
+      action: "punch_item_acceptance_cleared",
+      data: { punchNumber, beforeDate: before.acceptedOn },
+    });
+  } else if (after.acceptedOn && before.acceptedOn !== after.acceptedOn) {
+    events.push({
+      action: "punch_item_accepted",
+      data: {
+        punchNumber,
+        date: after.acceptedOn,
+        acceptedBy: textOf(after.acceptedBy),
+        ...(before.acceptedOn ? { beforeDate: before.acceptedOn } : {}),
+      },
+    });
+  }
+  if (!wasDisputed && isDisputed) {
+    events.push({
+      action: "punch_item_disputed",
+      data: { punchNumber, reason: textOf(after.disputeNote) },
+    });
+  } else if (wasDisputed && !isDisputed) {
+    events.push({
+      action: "punch_item_dispute_cleared",
+      data: { punchNumber, reason: textOf(before.disputeNote) },
+    });
+  }
+  return events;
+}
+
+/** One row for several items added at once (a pasted list): how many and their numbers. */
+export function punchItemsAddedEvent(numbers: number[]): {
+  action: JobEventAction;
+  data: JobEventData;
+} | null {
+  if (numbers.length === 0) return null;
+  const sorted = [...numbers].sort((a, b) => a - b);
+  return {
+    action: "punch_items_added",
+    data: {
+      count: sorted.length,
+      punchNumber: sorted[0],
+      lastPunchNumber: sorted[sorted.length - 1],
+    },
+  };
 }
 
 /** A T&M ticket as the history compares it: what was written up and who signed it. */

@@ -383,7 +383,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "A punch list that ends in a back-check",
       intro:
-        "Paste the punch items the GC sent, one per line, mark each fixed, accepted or not ours with the reason, and send one email asking for a back-check of everything fixed. Open items show on the job next to the retainage they hold up.",
+        "Paste the punch items the GC sent, one per line, mark each fixed, accepted or not ours with the reason, and send one email asking for a back-check of everything fixed. Open items show on the job next to the retainage they hold up, and the job history keeps the day each item was marked fixed, accepted or disputed, and by whom.",
       plan: EVERY_PLAN,
       guides: [
         { label: "Punch list", path: "/pay-app-guides/punch-list.html" },

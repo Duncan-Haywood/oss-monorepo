@@ -23,6 +23,7 @@ describe("describeJobEvent covers every action", () => {
       ticketNumber: 7,
       beforeTicketNumber: 6,
       punchNumber: 7,
+      lastPunchNumber: 9,
       appNumber: 7,
     };
     const nulls = new Proxy({} as JobEventData, {

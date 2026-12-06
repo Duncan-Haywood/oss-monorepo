@@ -2691,6 +2691,21 @@ nothing to copy. No customers yet. Paid plans are dark
   preview line counts them; docs/EMAIL.md; privacy policy 2026-11-28.3. Why: the punch list gates the
   retainage release (often 5 to 10% of the contract), and the overdue item was visible only on each
   job's own page, so a PM running several jobs found it when the GC held the release.
+- **Punch list, part 2d: every punch event in the job history** (2026-12-06, every plan,
+  punch-events-job-history): until now only a photo added or removed reached the job history, so
+  the day an item was marked fixed, the GC's acceptance, a "not ours" dispute or a delete left no
+  trace once the row changed again. Now each is a row with the date and name as entered: "Punch item
+  P-004 added (Room 104): Missing cover plate", "marked fixed on 2026-11-25, by Luis (was
+  2026-11-24)", "accepted by the GC on 2026-11-28, by Dana Ortiz", "marked not ours: Painter's
+  damage", "back on our list (was not ours: ...)", taking a fixed or accepted date off, "changed:
+  location, due date moved from 2026-11-27 to 2026-12-02", "deleted: ...", and one row for a pasted
+  list ("Punch list: 12 items added at once (P-005 to P-016)"). Rules in `punchItemEvents` and
+  `punchItemsAddedEvent` (`src/shared/job-history.ts`, pure, like `tmTicketEvents`), recorded by
+  `routes/org/punch-list.ts`; the sample job writes none. Why: the punch list gates the retainage
+  release, and when a GC says an item was never fixed, the dated record of who marked it fixed and
+  when is the contractor's answer; Procore and Fieldwire keep a per-item activity log. Tests:
+  `src/shared/job-history-punch.test.ts`, `test/worker/punch-list-history.test.ts`. No migration
+  (the action column has no check constraint).
 - **Punch list, part 2c: photos in the punch list PDF** (2026-11-28, every plan, punch-list-pdf-photos):
   "PDF + photos" and "What is left + photos" next to the list's PDF links (shown once an item has a
   photo) download one PDF: the punch list, an index, then each printed item's photos in item order,
@@ -4795,8 +4810,8 @@ nothing to copy. No customers yet. Paid plans are dark
   closeout-history-events) a document's own history on its checklist row (the job history filtered
   to it, as one change order's history is), if contractors ask.
 - Punch list, part 2 (2a, photos per item and their history rows, 2b, items overdue across jobs
-  in the weekly email, and 2c, the photos in one PDF with the list, done 2026-11-28): punch events
-  beyond photos in the job history, and a line on the
+  in the weekly email, and 2c, the photos in one PDF with the list, done 2026-11-28; 2d, every
+  punch event in the job history, done 2026-12-06): a line on the
   retainage-release pay application naming the punch list's state, if people ask; a GC's punch list
   PDF read into items (text layer) once customers share real ones
 - Submittals, part 4: spec sections from a scan, and OCR of a scanned stamp with no text layer (the
