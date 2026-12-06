@@ -20,6 +20,7 @@ import type {
 import type { DocEventKind, DocKind, DocOrigin, DocStatus } from "@shared/document-control";
 import type { ObjectiveResult, PoamStatus } from "@shared/enums";
 import type { FaiApproval, FaiKind, FaiReason, FaiResult } from "@shared/first-articles";
+import type { FodKind, FodResult } from "@shared/fod-log";
 import type { IrAction, IrContact, IrPhase, IrTestKind } from "@shared/incident-response";
 import type { Affects, ClauseAnswer, IncidentRole, TimelineEntry, Tri } from "@shared/incidents";
 import type { AuditStatus, CaSource, FindingKind } from "@shared/internal-audits";
@@ -492,6 +493,28 @@ export const supplierReceipt = sqliteTable(
 );
 
 /**
+ * Every periodic performance review of a supplier (ISO 9001 8.4.1 asks the shop to retain documented
+ * information of its evaluations; AS9100D 8.4.1.1 c): one row per review recorded, so the history
+ * survives the next one. `supplier.performance_reviewed_on` still holds the latest, for the review
+ * dates. Deleting the supplier deletes its reviews (migration 0038).
+ */
+export const supplierReview = sqliteTable(
+  "supplier_review",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    supplierId: text("supplier_id")
+      .notNull()
+      .references(() => supplier.id, { onDelete: "cascade" }),
+    reviewedOn: text("reviewed_on").notNull(),
+    note: text("note").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("supplier_review_supplier_idx").on(t.orgId, t.supplierId, t.reviewedOn)],
+);
+
+/**
  * The suspect and counterfeit parts register (AS9100D 8.1.4, FAR 52.246-26; @shared/suspect-parts): one
  * item the shop has reason to suspect is counterfeit, from the day it became aware to the day it was
  * dealt with. The supplier is kept as written, so an item from a seller not on the Suppliers tab can be
@@ -552,6 +575,39 @@ export const suspectReminderSent = sqliteTable(
       .$defaultFn(() => new Date()),
   },
   (t) => [primaryKey({ columns: [t.suspectId, t.reportBy, t.stage] })],
+);
+
+/**
+ * The FOD log (foreign object prevention, AS9100D's addition inside ISO 9001 8.5.4; @shared/fod-log):
+ * one walk, close-out inspection or tool count, or one lost tool or foreign object reported. The area
+ * and the NCR number are kept as written (migration 0039).
+ */
+export const fodCheck = sqliteTable(
+  "fod_check",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    ref: text("ref").notNull(),
+    on: text("on_date").notNull(),
+    kind: text("kind").$type<FodKind>().notNull().default("walk"),
+    area: text("area").notNull(),
+    by: text("checked_by").notNull().default(""),
+    result: text("result").$type<FodResult>().notNull().default("clear"),
+    what: text("what").notNull().default(""),
+    partRef: text("part_ref").notNull().default(""),
+    productAffected: bool("product_affected").notNull().default(false),
+    action: text("action").notNull().default(""),
+    ncrRef: text("ncr_ref").notNull().default(""),
+    resolvedOn: text("resolved_on"),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("fod_check_org_on_idx").on(t.orgId, t.on),
+    uniqueIndex("fod_check_org_ref_idx").on(t.orgId, t.ref),
+  ],
 );
 
 /**
@@ -1064,7 +1120,7 @@ export const nonconformingReport = sqliteTable(
 /**
  * The first article inspection log (AS9100D 8.5.1.3; @shared/first-articles): one first article the
  * shop ran, by part number and drawing revision, why it was run, full or partial, the result and the
- * customer's answer. The report itself stays where the shop makes it (migration 0037).
+ * customer's answer. The report itself stays where the shop makes it (migration 0040).
  */
 export const firstArticle = sqliteTable(
   "first_article",

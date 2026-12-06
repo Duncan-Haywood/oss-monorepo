@@ -383,6 +383,34 @@ class StaleClaimTest(unittest.TestCase):
         out = security_next.stale_claims({1758: self.ago(37)}, prs, self.SCAN, self.NOW)
         self.assertIn("PR #20656 merged before the scan", out[1758])
 
+    def test_log_named_reads_security_merge_subjects(self):
+        log = ("security: fix code-scanning alert #1890 (CVE-x) + #1891-#1893, base image (#21266)\n"
+               "jobshop-site: MRPeasy alternative page (#21316)\n")
+        self.assertEqual(security_next.log_named(log), {1890, 1891, 1892, 1893})
+        self.assertEqual(security_next.log_named("unrelated #1893 (#21000)"), set())
+
+    def test_fix_on_main_after_the_scan_keeps_the_claim_without_search(self):
+        """#1893, 2026-12-06: the PR search missed a just-merged fix; main's log does not."""
+        from unittest import mock
+        queue = QUEUE + "\nScanned commit: `dbb0b08c24d3`\n"
+        alerts, _ = parse_queue(queue)
+        n = alerts[0]["number"]
+        log = f"security: fix code-scanning alert #{n} (CVE-x) (#21266)\n"
+
+        def fake_git(*args, check=True):
+            return subprocess.CompletedProcess(args, 0, log if args[0] == "log" else "", "")
+
+        with mock.patch.object(security_next, "git", fake_git), \
+                mock.patch.object(security_next, "security_prs", lambda now: []), \
+                mock.patch.object(security_next, "claim_time", lambda sha: self.ago(100)):
+            out = security_next.find_stale(alerts[:1], {n: "sha"}, set(), queue)
+        self.assertEqual(out, {})
+        with mock.patch.object(security_next, "git",
+                               lambda *a, check=True: subprocess.CompletedProcess(a, 0, "", "")), \
+                mock.patch.object(security_next, "security_prs", lambda now: []), \
+                mock.patch.object(security_next, "claim_time", lambda sha: self.ago(100)):
+            self.assertIn(n, security_next.find_stale(alerts[:1], {n: "sha"}, set(), queue))
+
     def test_main_offers_and_takes_over_a_stale_claim(self):
         import contextlib
         import io
