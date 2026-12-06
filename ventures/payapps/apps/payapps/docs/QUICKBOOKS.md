@@ -411,6 +411,17 @@ instead. Nothing is written to QuickBooks.
   `job_cost_entries.qbo_source`, unique per org, so a second import (or two at once) skips it. A
   line imported into another job linked to the same customer shows as such and cannot be imported
   again.
+- **The vendor's name is yours.** Each imported cost and purchase order keeps the QuickBooks vendor
+  it was paid to, `<realm>:<vendor id>`, in `qbo_vendor_id` (migration 0127): the bill's
+  `VendorRef`, or a check's or card charge's `EntityRef` only when its `type` is "Vendor" (an
+  employee's or customer's id can equal a vendor's). A later import of the same vendor is saved
+  under the name already saved for it here (renamed on the job-cost page, or merged on the Subs and
+  suppliers page; the most recently changed row wins), even after the vendor is renamed in
+  QuickBooks; a vendor new to the import takes the spelling already on the company's purchase
+  orders and subcontracts when it is the same company (`vendorKey`: "abc supply, inc." is saved as
+  "ABC Supply", "ABC Supply West" is not). The list says "Imported as ABC Supply, the name on your
+  jobs" under such a line before it is imported (`savedAs`); amounts and every other field are
+  QuickBooks'. Costs and orders imported before 2026-12-01 carry no id and are matched by name only.
 - **Changed since.** When a bill is edited in QuickBooks after it was imported, the list shows the
   amount in PayApps next to QuickBooks' figure; the cost is not changed on its own. Edit or delete
   it on the page (a deleted cost can be imported again).

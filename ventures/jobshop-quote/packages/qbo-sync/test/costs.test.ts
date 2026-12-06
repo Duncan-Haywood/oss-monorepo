@@ -72,6 +72,7 @@ describe("expenseLinesOf", () => {
         txnDate: "2026-10-03",
         docNumber: "INV-7781",
         vendorName: "Graybar Electric",
+        vendorId: "56",
         customerId: "58",
         accountName: "Job Materials",
         description: "Wire, 500 ft THHN",
@@ -96,6 +97,23 @@ describe("expenseLinesOf", () => {
     assert.equal(line?.paymentType, "CreditCard");
     const check = { ...bill, PaymentType: "Check", Credit: false };
     assert.equal(expenseLinesOf("Purchase", check, ids)[0]?.amountCents, 30000);
+  });
+
+  it("keeps the vendor's id only when the payee is a vendor", () => {
+    const ids = jobMatch({ customerIds: ["99"] });
+    const paid = (type?: string) =>
+      expenseLinesOf(
+        "Purchase",
+        { ...bill, PaymentType: "Check", EntityRef: { value: "7", name: "Pat Lee", type } },
+        ids,
+      )[0];
+    assert.equal(paid("Vendor")?.vendorId, "7");
+    // An employee's or a customer's id can equal a vendor's: never kept as a vendor id.
+    assert.equal(paid("Employee")?.vendorId, undefined);
+    assert.equal(paid("Customer")?.vendorId, undefined);
+    assert.equal(paid(undefined)?.vendorId, undefined);
+    assert.equal(paid("Employee")?.vendorName, "Pat Lee");
+    assert.equal(expenseLinesOf("VendorCredit", bill, ids)[0]?.vendorId, "56");
   });
 });
 
@@ -234,6 +252,43 @@ describe("the fake cost book", () => {
       [["Graybar", 125040]],
     );
   });
+
+  it("keeps one vendor id across a rename in QuickBooks", async () => {
+    const books = new FakeAccountingSync();
+    const costs = fakeCosts(books);
+    const job = costs.addCustomer("Riverside Clinic");
+    const line = { customerId: job.id, amountCents: 100 };
+    costs.addExpense({
+      txnType: "Bill",
+      txnDate: "2026-10-03",
+      vendorName: "Graybar",
+      lines: [line],
+    });
+    costs.addExpense({
+      txnType: "Purchase",
+      paymentType: "Check",
+      txnDate: "2026-10-04",
+      vendorName: "Graybar Electric Co",
+      vendorId: "v-Graybar",
+      lines: [line],
+    });
+    costs.addPurchaseOrder({
+      txnDate: "2026-10-05",
+      vendorName: "Graybar Electric Co",
+      vendorId: "v-Graybar",
+      lines: [line],
+    });
+    const q = { fromDate: "2026-10-01", toDate: "2026-10-31", customerIds: [job.id] };
+    const r = await costs.listExpenseLines(q);
+    assert.deepEqual(
+      r.lines.map((l) => [l.vendorName, l.vendorId]),
+      [
+        ["Graybar", "v-Graybar"],
+        ["Graybar Electric Co", "v-Graybar"],
+      ],
+    );
+    assert.equal((await costs.listPurchaseOrderLines(q)).lines[0]?.vendorId, "v-Graybar");
+  });
 });
 
 const purchaseOrder = {
@@ -272,6 +327,7 @@ describe("purchase orders", () => {
         txnDate: "2026-09-12",
         docNumber: "1001",
         vendorName: "Graybar Electric",
+        vendorId: "56",
         customerId: "58",
         itemName: "Electrical materials",
         description: "Switchgear, 400 A",
@@ -819,5 +875,104 @@ describe("jobs tracked by class", () => {
       ["2026-11-01", "2026-11-30"],
     );
     assert.equal(po.truncated, false);
+  });
+});
+
+// Red team, 2026-12-05: guards for mutants that escaped this suite (a cent dropped, a line id
+// shifted, a payment type or a card refund's sign lost).
+describe("edge lines", () => {
+  const job = jobMatch({ customerIds: ["58"] });
+  const detail = {
+    AccountRef: { value: "80", name: "Job Materials" },
+    CustomerRef: { value: "58" },
+  };
+  const noIds = {
+    Id: "300",
+    TxnDate: "2026-10-03",
+    POStatus: "Open",
+    VendorRef: { value: "56", name: "Graybar" },
+    Line: [
+      {
+        Amount: 0.01,
+        DetailType: "AccountBasedExpenseLineDetail",
+        AccountBasedExpenseLineDetail: detail,
+      },
+      {
+        Amount: 0,
+        DetailType: "AccountBasedExpenseLineDetail",
+        AccountBasedExpenseLineDetail: detail,
+      },
+      {
+        Amount: 2,
+        DetailType: "AccountBasedExpenseLineDetail",
+        AccountBasedExpenseLineDetail: detail,
+      },
+    ],
+  };
+
+  it("keeps a one-cent line and numbers lines without an id by position", () => {
+    assert.deepEqual(
+      expenseLinesOf("Bill", noIds, job).map((l) => [l.lineId, l.amountCents]),
+      [
+        ["1", 1],
+        ["3", 200],
+      ],
+    );
+    assert.deepEqual(
+      purchaseOrderLinesOf(noIds, job).map((l) => [l.lineId, l.amountCents]),
+      [
+        ["1", 1],
+        ["3", 200],
+      ],
+    );
+  });
+
+  it("keeps a one-cent journal line", () => {
+    const je = {
+      Id: "301",
+      TxnDate: "2026-10-03",
+      Line: [
+        {
+          Amount: 0.01,
+          DetailType: "JournalEntryLineDetail",
+          JournalEntryLineDetail: {
+            PostingType: "Debit",
+            AccountRef: { value: "80", name: "Wages" },
+            Entity: { Type: "Customer", EntityRef: { value: "58" } },
+          },
+        },
+      ],
+    };
+    assert.deepEqual(
+      journalLinesOf(je, job, new Set(["80"])).map((l) => [l.lineId, l.amountCents]),
+      [["1", 1]],
+    );
+  });
+
+  it("gives a payment type only to a purchase", () => {
+    const stray = { ...noIds, PaymentType: "Check" };
+    assert.equal(expenseLinesOf("Bill", stray, job)[0]?.paymentType, undefined);
+    assert.equal(expenseLinesOf("Purchase", stray, job)[0]?.paymentType, "Check");
+  });
+
+  it("counts a fake card refund negative through the reader", async () => {
+    const costs = fakeCosts(new FakeAccountingSync());
+    const c = costs.addCustomer("Riverside Clinic");
+    costs.addExpense({
+      txnType: "Purchase",
+      paymentType: "CreditCard",
+      credit: true,
+      txnDate: "2026-10-03",
+      lines: [{ customerId: c.id, amountCents: 4200 }],
+    });
+    const r = await costs.listExpenseLines({
+      fromDate: "2026-10-01",
+      toDate: "2026-10-31",
+      customerIds: [c.id],
+    });
+    assert.deepEqual(
+      r.lines.map((l) => l.amountCents),
+      [-4200],
+    );
   });
 });
