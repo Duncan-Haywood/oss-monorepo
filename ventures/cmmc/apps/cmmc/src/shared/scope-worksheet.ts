@@ -64,6 +64,15 @@ export type WorksheetCategory = "cui" | "spa" | "crma" | "specialized" | "oos" |
 export const WORKSHEET_MAX_ASSETS = 500;
 
 const str = (v: unknown, max = 2000) => (typeof v === "string" ? v.slice(0, max) : "");
+/**
+ * The worksheet kind a value names, or undefined. An own-key lookup: a hand-edited file's
+ * "constructor" or "toString" would otherwise find Object.prototype's member, not a kind.
+ */
+export function worksheetKind(kind: unknown): (typeof WORKSHEET_KINDS)[string] | undefined {
+  return typeof kind === "string" && Object.hasOwn(WORKSHEET_KINDS, kind)
+    ? WORKSHEET_KINDS[kind]
+    : undefined;
+}
 function pick<T extends string>(v: unknown, list: readonly T[], d: T): T {
   return list.includes(v as T) ? (v as T) : d;
 }
@@ -87,7 +96,7 @@ export function normaliseWorksheet(raw: Record<string, unknown>): WorksheetScope
     assets: list
       .filter((a): a is Record<string, unknown> => !!a && typeof a === "object")
       .map((a) => {
-        const kind = typeof a.kind === "string" && WORKSHEET_KINDS[a.kind] ? a.kind : "other";
+        const kind = worksheetKind(a.kind) ? (a.kind as string) : "other";
         return {
           name: str(a.name, 200),
           kind,
@@ -119,7 +128,7 @@ export function classifyWorksheetAsset(a: WorksheetAsset): {
   cat: WorksheetCategory;
   gaps: string[];
 } {
-  const kind = WORKSHEET_KINDS[a.kind] ?? WORKSHEET_KINDS.other;
+  const kind = worksheetKind(a.kind) ?? WORKSHEET_KINDS.other;
   const specialKind = Boolean(kind?.specialized) && a.unsecurable;
   const gaps: string[] = [];
   if (kind?.service) {

@@ -182,6 +182,23 @@ describe("the scoping worksheet's saved file (JSON)", () => {
     "utf8",
   );
 
+  it('previews a hand-edited kind such as "constructor" as "Something else" instead of throwing', () => {
+    const file = JSON.stringify({
+      format: "machine-shop-guides/cmmc-scope",
+      version: 1,
+      assets: ["constructor", "toString", "__proto__"].map((kind, i) => ({
+        name: `PC ${i}`,
+        kind,
+        cui: "yes",
+      })),
+    });
+    const plan = planAssetImport(file);
+    expect(plan.rows.map((r) => [r.name, r.category, r.assetType])).toEqual([
+      ["PC 0", "cui", "Something else"],
+      ["PC 1", "cui", "Something else"],
+      ["PC 2", "cui", "Something else"],
+    ]);
+  });
   it("classifies each asset as the worksheet does and agrees with its CSV export", () => {
     const plan = planAssetImport(json);
     expect(plan.format).toBe("worksheet-json");

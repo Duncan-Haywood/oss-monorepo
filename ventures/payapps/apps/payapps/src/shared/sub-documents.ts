@@ -346,3 +346,24 @@ export function subDocumentsToChaseText(s: SubDocumentsToChase): string {
   const where = s.jobs.length ? ` (${s.jobs.join(", ")})` : "";
   return `${s.vendor.trim()}: ${shown.join("; ")}${more}${where}.`;
 }
+
+/**
+ * The multipart field a sub's W-9 file upload must carry, set to "yes" (the same field the company's
+ * own W-9 uses): the signed form shows the sub's taxpayer identification number, which PayApps keeps
+ * only by the contractor's choice. The typed record never holds the number either way.
+ */
+export const SUB_W9_FILE_CONSENT_FIELD = "keepTaxId";
+
+/** Why a file cannot be kept with a sub document of this kind, or null. */
+export function subDocumentFileProblem(
+  kind: SubDocumentKind,
+  consent: string | null,
+): string | null {
+  if (kind === "w9" && consent !== "yes") {
+    return (
+      "A signed W-9 shows the subcontractor's taxpayer identification number. To keep the file, " +
+      `confirm that PayApps may store it (send ${SUB_W9_FILE_CONSENT_FIELD}=yes)`
+    );
+  }
+  return null;
+}
