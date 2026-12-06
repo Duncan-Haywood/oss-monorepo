@@ -70,6 +70,7 @@ import {
   getHomeOffice,
   getStartupCosts,
   getVehicle,
+  listVehicles,
   pnlReport,
   pricingReport,
   profitToDateByPeriod,
@@ -85,7 +86,12 @@ import {
   yearEndInventory,
   yearEndTrips,
 } from "../../services/books/service";
-import type { PartIV } from "../../services/books/vehicle";
+import {
+  MAX_VEHICLES,
+  type PartIV,
+  type VehiclePartIV,
+  vehicleLabel,
+} from "../../services/books/vehicle";
 import { mileageNote, scheduleCPdf } from "../../services/books/worksheet-pdf";
 import {
   type CsvRow,
@@ -348,6 +354,13 @@ const milesIn = z.number().finite().min(0).max(10_000_000).nullable().default(nu
 const answer = z.boolean().nullable().default(null);
 const vehicleBody = z
   .object({
+    /** The seller's name for the vehicle ("2018 Transit"); blank = "Vehicle N". */
+    name: z
+      .string()
+      .trim()
+      .max(60)
+      .nullish()
+      .transform((n) => n || null),
     placedInService: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -375,30 +388,60 @@ const vehicleBody = z
     },
   );
 
-routes.get("/vehicle/:year", validate("param", yearParam), async (c) => {
-  const { year } = c.req.valid("param");
-  return c.json({ year, vehicle: await getVehicle(c.var.ctx, c.var.tenant.orgId, year) });
+// `?vehicle=N` (1 to MAX_VEHICLES, default 1) picks which of the year's vehicles; `vehicles` lists them all.
+const vehicleQuery = z.object({
+  vehicle: z.coerce.number().int().min(1).max(MAX_VEHICLES).default(1),
 });
+
+routes.get(
+  "/vehicle/:year",
+  validate("param", yearParam),
+  validate("query", vehicleQuery),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    const { vehicle } = c.req.valid("query");
+    const { ctx, tenant } = c.var;
+    return c.json({
+      year,
+      vehicle: await getVehicle(ctx, tenant.orgId, year, vehicle),
+      vehicles: await listVehicles(ctx, tenant.orgId, year),
+    });
+  },
+);
 
 routes.put(
   "/vehicle/:year",
   requireRole("editor"),
   validate("param", yearParam),
+  validate("query", vehicleQuery),
   validate("json", vehicleBody),
   async (c) => {
     const { year } = c.req.valid("param");
-    await putVehicle(c.var.ctx, c.var.tenant.orgId, year, c.req.valid("json"));
-    return c.json({ year, vehicle: await getVehicle(c.var.ctx, c.var.tenant.orgId, year) });
+    const { vehicle } = c.req.valid("query");
+    const { ctx, tenant } = c.var;
+    await putVehicle(ctx, tenant.orgId, year, c.req.valid("json"), vehicle);
+    return c.json({
+      year,
+      vehicle: await getVehicle(ctx, tenant.orgId, year, vehicle),
+      vehicles: await listVehicles(ctx, tenant.orgId, year),
+    });
   },
 );
 
-routes.delete("/vehicle/:year", requireRole("editor"), validate("param", yearParam), async (c) => {
-  const { year } = c.req.valid("param");
-  if (!(await deleteVehicle(c.var.ctx, c.var.tenant.orgId, year))) {
-    throw notFound("Vehicle entry");
-  }
-  return c.json({ ok: true });
-});
+routes.delete(
+  "/vehicle/:year",
+  requireRole("editor"),
+  validate("param", yearParam),
+  validate("query", vehicleQuery),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    const { vehicle } = c.req.valid("query");
+    if (!(await deleteVehicle(c.var.ctx, c.var.tenant.orgId, year, vehicle))) {
+      throw notFound("Vehicle entry");
+    }
+    return c.json({ ok: true });
+  },
+);
 
 // Line 41 (inventory at end of year) as filed on the seller's return for one tax year. The next year's
 // worksheet uses it as line 35 and checks it against the books. Dollars in, cents stored.
@@ -782,7 +825,12 @@ routes.post("/payout-reconcile", validate("json", payoutBody), async (c) => {
 const dollars = (cents: number | null) => (cents == null ? "" : (cents / 100).toFixed(2));
 
 function scheduleCCsvRows(
-  ws: ScWorksheet & { businessMiles: number; partIV?: PartIV; form8995?: Form8995Figures },
+  ws: ScWorksheet & {
+    businessMiles: number;
+    partIV?: PartIV;
+    partIVStatement?: VehiclePartIV[];
+    form8995?: Form8995Figures;
+  },
   mileageRate: number | null,
 ): CsvRow[] {
   const partIVRows: CsvRow[] = ws.partIV
@@ -796,6 +844,16 @@ function scheduleCCsvRows(
           : (l.note ?? ""),
       ])
     : [["IV", "44a", "Business miles", ws.businessMiles.toFixed(1), mileageNote(mileageRate)]];
+  // The second and later vehicles: the same lines, for a statement attached to the return.
+  const statementRows: CsvRow[] = (ws.partIVStatement ?? []).flatMap((p) =>
+    p.lines.map((l) => [
+      "IV statement",
+      l.line,
+      `${vehicleLabel(p.vehicle, p.name)}: ${l.label}`,
+      l.value ?? "",
+      l.note ?? "",
+    ]),
+  );
   return [
     [`Schedule C worksheet ${ws.year}`],
     [ws.disclaimer],
@@ -805,6 +863,7 @@ function scheduleCCsvRows(
     ...ws.partIII.map((l) => ["III", l.line, l.label, dollars(l.amountCents), l.note ?? ""]),
     ...ws.otherExpenses.map((l) => ["V", l.line, l.label, dollars(l.amountCents), ""]),
     ...partIVRows,
+    ...statementRows,
     ...(ws.form8829
       ? [
           [],
