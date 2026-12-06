@@ -7297,7 +7297,9 @@ The milling time itself:
 how to estimate CNC
 machining time; the bar cost:
 machining material cost; a
-titanium part that needs more faces:
+plastic part instead:
+how to quote plastic
+machining; a titanium part that needs more faces:
 how to quote 5-axis
 machining; the first article report:
 how to quote first
@@ -7310,6 +7312,221 @@ engineering or financial advice, and the removal rates, feeds, tool lives, times
 it are made up. Check every quote before you send it.
 
 ### Quote your next titanium part this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote plastic machining
+
+Source: https://marisstella.app/jobshop/how-to-quote-plastic-machining
+
+Guide
+
+## How to quote plastic machining
+
+Plastics cut fast, so it is tempting to quote a plastic part as quick spindle time
+and a cheap bar. That holds for acetal on a loose drawing. It does not hold for PEEK on a tight one:
+the bar can cost more than everything else on the quote, the part may need to be roughed, annealed
+and finished in a second setup, and some parts move out of tolerance after machining. Here is the
+method, one worked block quoted in acetal and in PEEK at 5,
+50 and 250 blocks, what
+a "swap the material and requote" estimate would have charged, and the mistakes that lose money on
+plastic jobs you win.
+
+### The method in six steps
+
+- Read the plastic, the grade and the tolerance off the drawing. Acetal, nylon,
+UHMW, PEEK, Ultem and filled grades machine, move and cost differently, and a food, medical or
+semiconductor customer may name the exact grade, a cert and how the part is cleaned and packed.
+The tolerance decides whether the part can be cut in one op or needs a rough, a rest and a
+finish.
+
+- Price the plate or rod by weight, at that plastic's density. Plastics are
+light, so the same blank weighs a fraction of what it does in aluminum, but the price a pound
+ranges from cheap to far dearer than titanium. Get a current price and the supplier's minimum;
+on a dear plastic the bar can be most of the quote.
+
+- Time the cutting from the material removed and the finishing path. Roughing
+minutes = (blank volume − part volume) ÷ the removal rate you hold in this plastic; finishing
+minutes = the finishing toolpath ÷ the finishing feed. Take both from your own jobs in that
+plastic: heat, chips that weld back on and a part that springs in the vise set the feeds, not
+the spindle.
+
+- Add the stress relief and the second setup, if the tolerance needs them.
+If the part is roughed, annealed and finished, the oven is a cost a load (a load of five parts
+costs what a full load does) and the finish op is a second setup: re-fixture, re-indicate, first
+part checked.
+
+- Allow for fallout. A tight-tolerance plastic part that moves after
+machining is a part you start and do not ship. Start enough parts to ship the quantity good,
+and price the bar, the run time and the oven on the parts started.
+
+- Quote every quantity from the parts up. The setups and the first oven load
+do not change with the quantity; the bar, the run time and the extra oven loads do. Price each
+break from its own sum, never as the acetal price times a factor, and never as the acetal route
+with a dearer bar.
+
+### A worked example
+
+An insulator block milled from a 4 × 3 × 1
+in blank, the finished part 5 cu in, with 240 in of finishing path and
+1.5 min of load, tool changes and probing for each mill op. Every number
+here is made up to show the arithmetic; they are not typical removal rates, feeds, anneal
+charges, fallout, plastic prices or rates for any machine, grade or region. Use your own drawing and
+your own times. Both quotes use the 3-axis VMC at $95.00 an hour and the
+bench at $60.00; markup is 20%
+on material, none on labor or the in-house oven (the shop rates are taken to hold the margin already),
+with a $200.00 minimum per line.
+
+#### In acetal (POM) plate, one op
+
+- Material:
+the blank, 4 × 3 × 1 in =
+12.000 cu in at 0.051 lb/cu in, is
+0.6120 lb, at $6.00 a lb plus 10%
+for saw cuts and plate edges, with a $25.00 supplier minimum per
+line.
+
+- Mill time: 7 cu in to remove ÷ 8
+cu in/min = 0.875 min roughing, 240 in ÷
+150 in/min = 1.60 min finishing, plus
+1.5 min: typed as 3.98 min a block,
+with a 45 min setup.
+
+- Bench: 3 min a block to deburr, wash and
+pack.
+
+- Fallout: none allowed on this drawing.
+
+#### In PEEK plate (unfilled), roughed, annealed and finished
+
+- Material:
+the blank, 4 × 3 × 1 in =
+12.000 cu in at 0.0473 lb/cu in, is
+0.5676 lb, at $120.00 a lb plus 10%
+for saw cuts and plate edges, with a $150.00 supplier minimum per
+line.
+
+- Rough: the same 7 cu in ÷ 8 cu in/min =
+0.875 min plus 1.5 min, typed as
+2.38 min a block, with a 45 min setup.
+
+- Anneal: $1.50 a block for its share of a full oven
+load, and never less than $75.00 for a load however few blocks are in it.
+
+- Finish: 240 in ÷ 100 in/min (lighter passes for
+the tolerance) = 2.40 min plus 1.5 min, typed
+as 3.90 min a block, with a second setup of
+40 min.
+
+- Bench: 4 min a block to deburr, wash and
+pack.
+
+- Fallout: 5%, so 6 blocks are
+started to ship 5, 53 to ship
+50 and 264 to ship 250.
+
+The made-up block in acetal. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line5 blocks50 blocks250 blocks
+
+Mill minutes a block3.983.983.98
+Parts started550250Material (plate)$25.00$201.96$1,009.80Setups$71.25$71.25$71.25Run time$46.51$465.08$2,325.42Anneal (oven)$0.00$0.00$0.00Cost$142.76$738.29$3,406.47Markup$5.00$40.39$201.96Line minimum top-up$52.24$0.00$0.00Price each$40.00$15.58$14.44Line total$200.00$779.00$3,610.00
+
+The same block in PEEK, roughed, annealed and finished. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line5 blocks50 blocks250 blocks
+
+Mill minutes a block6.286.286.28
+Parts started653264Material (plate)$449.54$3,970.93$19,779.72Setups$134.58$134.58$134.58Run time$83.66$739.00$3,681.04Anneal (oven)$75.00$79.50$396.00Cost$742.78$4,924.01$23,991.34Markup$89.91$794.19$3,955.94Line minimum top-up$0.00$0.00$0.00Price each$166.54$114.37$111.79Line total$832.70$5,718.50$27,947.50
+
+What the tables show:
+
+- A short acetal run is priced by the line minimum. At
+5 the acetal cost is $142.76, most of it
+the setup and the plate's $25.00 minimum; the
+$200.00 line minimum adds $52.24.
+
+- In PEEK the plate is the quote. At 250 the PEEK
+plate is $19,779.72, 82%
+of the cost, against 30% in acetal, where
+the spindle time is the biggest line. A minute saved on the mill matters far less than a blank
+sized closer to the part.
+
+- The ratio is not a constant. PEEK comes to 4.2× the acetal line total
+at 5 blocks, 7.3× at
+50 and 7.7× at 250: the small acetal
+quote is propped up by its minimum, and as the quantity grows both quotes become mostly what scales
+with the parts, where PEEK's plate dominates.
+
+- Swapping the material is not requoting. The acetal route with the PEEK plate
+typed in comes to $567.30 at 5, against
+$832.70 built up from the PEEK route,
+$265.40 short; at
+250 it is $24,875.00 against
+$27,947.50, $3,072.50
+short. The gap is the second setup, the oven loads, the slower finish and the
+14 extra PEEK blanks started at
+250.
+
+- The oven charge per part falls with the load. At 5
+the anneal is $75.00 for a nearly empty load, about
+$15.00 a block shipped; at
+250 it is $396.00, about
+$1.58 a block.
+
+### Mistakes that lose money on jobs you win
+
+- Quoting every plastic as "cheap and fast". The spindle time may be short,
+but on a dear plastic the bar is most of the price, and every blank you scrap is paid for at that
+price.
+
+- Swapping the material on a saved quote. A tighter drawing in a different
+plastic is a different route: count the setups, the anneal and the fallout again.
+
+- Sizing the blank like a metal one. On a dear plastic, a blank cut closer to
+the part, or a near-net shape from the supplier, can save more than any feed change.
+
+- Pricing the anneal by the part on a short run. One part in the oven costs a
+whole load. Quote the load as the floor.
+
+- Checking the part warm. Plastics move with temperature and after machining;
+a part that measured good at the machine can be out the next day. Quote the time to let parts
+settle and to inspect them at room temperature.
+
+- Leaving out the paperwork and the packing. Grade certs, lot traceability,
+clean handling and bagging are real minutes on medical, food and semiconductor work; quote them
+as their own lines.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out removal rates, anneal cycles or how far a plastic moves: you type
+the minutes a part for each op, add the anneal as an in-house finishing step with its load charge,
+and set the fallout, as above. What it does: each quote line carries the plate from your rate card
+priced by the pound at its own density with its minimum, each op at its machine's rate, the oven step
+priced as the greater of its charge a part and its load charge, and the parts started for the fallout
+you set. Every quantity break is built from those parts, every figure showing the rate it came from,
+and a line missing a time or a material is blocked rather than priced as if it were free. Every quote
+above, the material swap included, is priced to the cent the app gives for the same inputs, checked by
+a test in its code. You can see how a quote is
+built.
+
+The milling time itself:
+how to estimate CNC
+machining time; the bar cost:
+machining material cost; a part in
+a hard-to-cut metal instead:
+how to quote titanium
+machining; the tolerance that sets the route:
+how tolerances change a machining quote; where the
+setups are spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the removal rates, feeds, anneal charges, fallout, times, prices
+and rates in it are made up. Check every quote before you send it.
+
+### Quote your next plastic part this way
 
 The Early access plan is free and needs no card.
 
@@ -10101,6 +10318,8 @@ machining; one block priced in aluminum and three stainless grades:
 how to quote stainless
 steel machining; a dear bar that cuts fast, where the bar is half the quote:
 how to quote brass
+machining; for a light plastic bar that can still be most of the price,
+how to quote plastic
 machining.
 
 This page explains a common estimating method. It is not engineering, accounting
@@ -11338,6 +11557,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote honing
 - How to quote gun drilling
 - How to quote titanium machining
+- How to quote plastic machining
 - How to quote small-hole EDM
 - How to quote stainless steel machining
 - How to quote brass machining
