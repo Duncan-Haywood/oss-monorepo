@@ -445,11 +445,15 @@ export type ChangeOrderItemInput =
       amountCents: number;
     } & ChangeOrderItemBudget);
 
+/** The most items one change order takes (`changeOrderSchema`). */
+export const MAX_CHANGE_ORDER_ITEMS = 100;
+
 /**
  * The pending change order a won bid's revised takeoff becomes: one item per bid item in the job
  * whose price moved, on the job's schedule-of-values line of the same name (the won bid made those
  * lines from its bid items), else a new line numbered after the job's highest whole number. Items
- * with a $0 price change are left out; the change order API takes at most 100 items. Each carries
+ * with a $0 price change are left out; the change order API takes at most 100 items, so past
+ * 99 the rest are combined on one new line named after them. Each carries
  * the item's cost budget change, split by type, for the approval to move the job's budgets.
  */
 export function changeOrderItemsFromRevision(
@@ -467,8 +471,12 @@ export function changeOrderItemsFromRevision(
       return Math.max(m, n);
     }, 0) + 1;
   const out: ChangeOrderItemInput[] = [];
-  for (const i of rev.items) {
-    if (!i.inJob || i.priceDeltaCents === 0) continue;
+  const moved = rev.items.filter((i) => i.inJob && i.priceDeltaCents !== 0);
+  // Past the API's limit the rest share one line, so the change order still carries the whole
+  // price change the page shows (slicing them off dropped those dollars without a word).
+  const rest =
+    moved.length > MAX_CHANGE_ORDER_ITEMS ? moved.splice(MAX_CHANGE_ORDER_ITEMS - 1) : [];
+  for (const i of moved) {
     const line = byName.get(bidItemKey(i.bidItem));
     const budget: ChangeOrderItemBudget = {
       budgetCents: i.budgetDeltaCents,
@@ -482,7 +490,30 @@ export function changeOrderItemsFromRevision(
         ...budget,
       });
   }
-  return out.slice(0, 100);
+  if (rest.length > 0) {
+    const split: BudgetSplit = {};
+    let splitAll = true;
+    for (const i of rest) {
+      const s = i.budgetDeltaByCategory;
+      if (!s) {
+        if (i.budgetDeltaCents !== 0) splitAll = false;
+        continue;
+      }
+      for (const [c, v] of Object.entries(s) as [keyof BudgetSplit, number][])
+        split[c] = (split[c] ?? 0) + v;
+    }
+    const names = `Other revised bid items (${rest.length}): ${rest.map((i) => i.bidItem).join(", ")}`;
+    out.push({
+      newLine: {
+        itemNumber: String(next++),
+        description: names.length > 300 ? `${names.slice(0, 297)}...` : names,
+      },
+      amountCents: rest.reduce((s, i) => s + i.priceDeltaCents, 0),
+      budgetCents: rest.reduce((s, i) => s + i.budgetDeltaCents, 0),
+      budgetSplit: splitAll ? splitDelta({}, split) : null,
+    });
+  }
+  return out;
 }
 
 /** A change order description naming what moved ("Revised takeoff: Framing +$1,204.00; ..."). */
