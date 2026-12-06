@@ -465,6 +465,12 @@ function taxBreakdown(root) {
     if (taxable) row.taxable = asNumber(taxable);
     if (tax) row.tax = asNumber(tax);
     if (taxId) row.tax_category = taxId;
+    // The row's own exemption reason (BT-120/121), for INV-083 (2026-12-04): the document-level
+    // tax_exemption_reason keeps only the first, so a second E row's reason was not readable.
+    const rowReason = category ? textOf(category, "TaxExemptionReason", false).trim() : "";
+    if (rowReason) row.tax_reason = rowReason;
+    const rowReasonCode = category ? textOf(category, "TaxExemptionReasonCode", false).trim() : "";
+    if (rowReasonCode) row.tax_reason_code = rowReasonCode;
     // A tax other than VAT/GST (Malaysia's tourism tax, scheme AAL) can be a flat amount
     // with no percentage; the scheme is kept only then, so EU rows read as before.
     const scheme = category ? descendants(category, "TaxScheme")[0] : null;
