@@ -29,16 +29,18 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "Shared GitHub REST budget exhausted twice while waiting on checks (04:46 and 05:38 UTC); land_pr gave up each time and the wait resumed after reset."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/process/backlog/P130-spec-sources-before-code.json",
-      "issue": "Landed 2026-12-05 as open, but its prose change was already in PRODUCT_PLAYBOOK.md \u00a77; same for P133 (was P132). Rows revived from a stalled PR should check whether the change shipped meanwhile."
+      "issue": "Landed 2026-12-05 as open, but its prose change was already in PRODUCT_PLAYBOOK.md §7; same for P133 (was P132). Rows revived from a stalled PR should check whether the change shipped meanwhile."
     },
     {
       "file": "prompts/process/backlog/",
-      "issue": "Three files held P132 at once (renumbering from stalled PRs collided twice in a day); there is no claim for backlog ids, unlike the open PR #21655 for INV/XR rule ids."
+      "issue": "Three files held P132 at once (renumbering from stalled PRs collided twice in a day); there is no claim for backlog ids, unlike the open PR #21655 for INV/XR rule ids. Main landed the same renumbering and a backlog id claim (P135) while this PR waited; the merge resolved to main's numbering."
     }
   ],
   "deviations": [

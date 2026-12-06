@@ -26,7 +26,7 @@
   "history": [
     {
       "date": "2026-12-06",
-      "note": "Renumbered from P132, which the done 2026-11-25 named-history item already held. Merges to main resumed by 2026-12-05 (git log origin/main: #21697, #21724, #21263); the owner may close this once the cause is known."
+      "note": "Merges to main resumed by 2026-12-05 (git log origin/main: #21697, #21724, #21263); the owner may close this once the cause is known."
     }
   ]
 }
