@@ -1973,7 +1973,7 @@ Built · in testing
 
 # A punch list that ends in a back-check
 
-Paste the punch items the GC sent, one per line, mark each fixed, accepted or not ours with the reason, and send one email asking for a back-check of everything fixed. Open items show on the job next to the retainage they hold up.
+Paste the punch items the GC sent, one per line, mark each fixed, accepted or not ours with the reason, and send one email asking for a back-check of everything fixed. Open items show on the job next to the retainage they hold up, and the job history keeps the day each item was marked fixed, accepted or disputed, and by whom.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fpunch-list)
 

@@ -94,6 +94,16 @@ async function getRow(ctx: AppContext, orgId: string, projectId: string, itemId:
   return row;
 }
 
+/** One item as the list shows it, for the job history's before-and-after (photo count left at 0). */
+export async function getPunchItem(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  itemId: string,
+): Promise<PunchItemDto> {
+  return toDto(await getRow(ctx, orgId, projectId, itemId), today(ctx));
+}
+
 function checkFacts(
   facts: Pick<PunchItemFacts, "listedOn" | "dueOn" | "completedOn" | "acceptedOn">,
   ctx: AppContext,

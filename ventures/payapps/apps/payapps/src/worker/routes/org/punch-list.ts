@@ -9,6 +9,12 @@ import {
   type AttachmentCategory,
   attachmentDisposition,
 } from "@shared/attachments";
+import {
+  type JobEventAction,
+  type JobEventData,
+  punchItemEvents,
+  punchItemsAddedEvent,
+} from "@shared/job-history";
 import { Hono } from "hono";
 import { badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
@@ -33,6 +39,7 @@ import {
   createPunchItem,
   createPunchItems,
   deletePunchItem,
+  getPunchItem,
   listPunchItems,
   loadPunchListDocument,
   updatePunchItem,
@@ -95,63 +102,86 @@ routes.get("/punch-list-with-photos.pdf", async (c) =>
   ),
 );
 
-routes.post("/bulk", editor, validate("json", punchItemsBulkSchema), async (c) =>
-  c.json(
-    await createPunchItems(c.var.ctx, c.var.tenant.orgId, projectId(c), c.req.valid("json").items),
-    201,
-  ),
-);
+/** Job history rows for the punch list; the sample job writes none, as for its other rows. */
+async function logEvents(
+  c: { var: AppEnv["Variables"] },
+  jobId: string,
+  subjectId: string | null,
+  events: { action: JobEventAction; data: JobEventData }[],
+) {
+  if (events.length === 0) return;
+  const { ctx, tenant } = c.var;
+  const project = await getProjectRow(ctx, tenant.orgId, jobId);
+  if (project.isSample) return;
+  await recordJobEvents(
+    ctx,
+    events.map((e) => ({
+      ...e,
+      subjectId,
+      orgId: tenant.orgId,
+      projectId: jobId,
+      actorUserId: tenant.userId,
+    })),
+  );
+}
 
-routes.post("/", editor, validate("json", punchItemSchema), async (c) =>
-  c.json(
-    await createPunchItem(c.var.ctx, c.var.tenant.orgId, projectId(c), c.req.valid("json")),
-    201,
-  ),
-);
+routes.post("/bulk", editor, validate("json", punchItemsBulkSchema), async (c) => {
+  const { items } = c.req.valid("json");
+  const list = await createPunchItems(c.var.ctx, c.var.tenant.orgId, projectId(c), items);
+  // A pasted list is numbered after the highest used, so the new items are the top numbers.
+  const added = list.items
+    .map((i) => i.number)
+    .sort((a, b) => b - a)
+    .slice(0, items.length);
+  const event = punchItemsAddedEvent(added);
+  if (event) await logEvents(c, projectId(c), null, [event]);
+  return c.json(list, 201);
+});
 
-routes.patch("/:itemId", editor, validate("json", updatePunchItemSchema), async (c) =>
-  c.json(
-    await updatePunchItem(
-      c.var.ctx,
-      c.var.tenant.orgId,
-      projectId(c),
-      c.req.param("itemId"),
-      c.req.valid("json"),
-    ),
-  ),
-);
+routes.post("/", editor, validate("json", punchItemSchema), async (c) => {
+  const item = await createPunchItem(
+    c.var.ctx,
+    c.var.tenant.orgId,
+    projectId(c),
+    c.req.valid("json"),
+  );
+  await logEvents(c, projectId(c), item.id, punchItemEvents(null, item));
+  return c.json(item, 201);
+});
+
+routes.patch("/:itemId", editor, validate("json", updatePunchItemSchema), async (c) => {
+  const itemId = c.req.param("itemId");
+  const before = await getPunchItem(c.var.ctx, c.var.tenant.orgId, projectId(c), itemId);
+  const after = await updatePunchItem(
+    c.var.ctx,
+    c.var.tenant.orgId,
+    projectId(c),
+    itemId,
+    c.req.valid("json"),
+  );
+  await logEvents(c, projectId(c), itemId, punchItemEvents(before, after));
+  return c.json(after);
+});
 
 routes.delete("/:itemId", editor, async (c) => {
   const itemId = c.req.param("itemId");
+  const before = await getPunchItem(c.var.ctx, c.var.tenant.orgId, projectId(c), itemId);
   await deletePunchItem(c.var.ctx, c.var.tenant.orgId, projectId(c), itemId);
   // Its file rows cascaded with it; clear the stored objects too.
   await purgeFiles(c.var.ctx, punchItemPrefix(c.var.tenant.orgId, projectId(c), itemId));
+  await logEvents(c, projectId(c), itemId, punchItemEvents(before, null));
   return c.json({ ok: true });
 });
 
-/** A photo row in the job history; the sample job writes none, as for its other rows. */
-async function logFile(
+/** A photo row in the job history. */
+const logFile = (
   c: { var: AppEnv["Variables"] },
   jobId: string,
   itemId: string,
   action: "punch_file_added" | "punch_file_deleted",
   punchNumber: number,
   fileName: string,
-) {
-  const { ctx, tenant } = c.var;
-  const project = await getProjectRow(ctx, tenant.orgId, jobId);
-  if (project.isSample) return;
-  await recordJobEvents(ctx, [
-    {
-      action,
-      data: { punchNumber, fileName },
-      subjectId: itemId,
-      orgId: tenant.orgId,
-      projectId: jobId,
-      actorUserId: tenant.userId,
-    },
-  ]);
-}
+) => logEvents(c, jobId, itemId, [{ action, data: { punchNumber, fileName } }]);
 
 routes.get("/:itemId/attachments", async (c) =>
   c.json(
