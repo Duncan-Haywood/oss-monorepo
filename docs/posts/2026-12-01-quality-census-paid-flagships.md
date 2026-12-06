@@ -450,5 +450,54 @@ say why.
 **Still open for Print Atelier:** TIFF masters, bleed and colour-profile checks and the missing
 print sizes; no paid tier a customer can reach. A later round re-scores the fix.
 
+## Fix, 2026-12-02: the site studio fails closed
+
+Two of local-site-studio's open medium defects were the same mistake: a missing setting left
+the dangerous thing switched on.
+
+**The operator dashboard.** With `OPERATOR_DASHBOARD_PASSWORD` unset the dashboard was open,
+in production too. That covered lead data, outbound email and Stripe actions. The open mode
+is there for local demos. Now it is allowed only when `NODE_ENV` is not `production`. A
+production deploy with no password gets a 503 from `src/proxy.ts` on every `/dashboard` path,
+the login page included, and `requireOperatorAuth` refuses every server action. Seven new
+tests pin it. Changing `isOpenDemoAllowed` back to `return true` fails seven of them.
+
+**The CAN-SPAM address.** With a live `RESEND_API_KEY` and no `NEXT_PUBLIC_COMPANY_ADDRESS`,
+cold outreach went out with the footer `[Registered business address — Colorado, USA]`. The
+law, 15 U.S.C. 7704(a)(5)(A)(iii), asks for a valid physical postal address. Only a dashboard
+banner warned about it. Now `sendEmail` refuses a commercial send (outreach, abandoned-checkout
+recovery, upsell) until the address is real. It uses the banner's own test, so a bracketed stub
+counts as unset. Transactional mail (receipts, billing notices, delivery of a sold pack) still
+goes out, because a paying customer's receipt should not wait on a footer. Removing the check
+fails two of the five new tests.
+
+**Still open for local-site-studio:** the home page sells bundles with no "checkout not live"
+notice. Unsubscribe links are signed with the Resend key, so rotating that key breaks them.
+A paused Stripe subscription keeps packs running. The modules are oversized, and the README is
+stale. A later round re-scores the fixes.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*
+
+## Fix, 2026-12-04: the babysitting kit's tax deadlines follow IRC 7503
+
+Four of the [babysitting kit audit's](../../portfolio/quality/audits/2026-12-01-babysitting-business-kit.json)
+eight defects are closed in PR #21554. The largest was the estimated-tax calendar. Under IRC 7503 a due date
+that falls on a weekend *or a legal holiday in the District of Columbia* moves to the next business day.
+The kit skipped weekends only. For tax-year 2028 it showed the first payment due Monday 2028-04-17,
+but DC Emancipation Day (Sunday April 16) is observed that Monday, so the real date is Tuesday 04-18.
+The fourth payment of 2027 fell on MLK Day (2028-01-17). The new rule found a third error the audit
+had missed: the existing test asserted 2029-01-15 for the last 2028 payment, and that date is MLK Day
+2029. It is now due 2029-01-16. The tests also check the rule against two years of real IRS
+deadlines: 2022 and 2023 were both April 18. A sitter who paid on the date shown was early,
+never late, so no one was harmed, but the calendar now shows the dates the IRS will print.
+
+The website inquiry endpoint accepted only a field named `contact`, though the code that builds a
+lead from a form already read `email` or `phone`. A form with only an email field got a 400 error.
+It now saves the lead. The 76¢ mileage rate from July 1 2026 is stated outright, no longer as
+"reported", because irs.gov's standard mileage rates page lists it under IR-2026-29 (checked
+2026-12-04). One duplicated README paragraph is gone.
+
+Still open: the kit has no paid tier or checkout, though the portfolio files it as a
+subscription product. Its federal-estimate code is also still a copy of the bookkeeper's.
+The audit's scores stand until a re-audit.

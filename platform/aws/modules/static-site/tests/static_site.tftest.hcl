@@ -231,7 +231,7 @@ run "publisher_role_is_least_privilege" {
   }
 
   assert {
-    condition     = jsondecode(aws_iam_role.publisher[0].assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:Duncan-Haywood/oss-monorepo:environment:aws-prod"
+    condition     = jsondecode(aws_iam_role.publisher[0].assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == ["repo:Duncan-Haywood/oss-monorepo:environment:aws-prod"]
     error_message = "The trust policy must pin the exact repository and environment."
   }
 }

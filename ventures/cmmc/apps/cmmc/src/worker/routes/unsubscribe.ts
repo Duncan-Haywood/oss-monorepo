@@ -22,6 +22,10 @@ import {
   gettingStartedStopStatus,
   stopGettingStartedByLink,
 } from "../services/getting-started/reminders";
+import {
+  suspectReminderStatus,
+  unsubscribeSuspectReminders,
+} from "../services/suspect-parts/reminders";
 import type { AppEnv } from "../types";
 
 const routes = new Hono<AppEnv>();
@@ -59,6 +63,18 @@ routes.post("/getting-started", async (c) => {
   const { orgId, userId } = await link(c, "getting_started");
   await stopGettingStartedByLink(c.var.ctx, orgId, userId);
   return c.json(await gettingStartedStopStatus(c.var.ctx, orgId, userId));
+});
+
+// The suspect parts report-date email's link (services/suspect-parts/reminders.ts), its own list too.
+routes.get("/suspect-reminders", async (c) => {
+  const { orgId, userId } = await link(c, "suspect_reminders");
+  return c.json(await suspectReminderStatus(c.var.ctx, orgId, userId));
+});
+
+routes.post("/suspect-reminders", async (c) => {
+  const { orgId, userId } = await link(c, "suspect_reminders");
+  await unsubscribeSuspectReminders(c.var.ctx, orgId, userId);
+  return c.json(await suspectReminderStatus(c.var.ctx, orgId, userId));
 });
 
 export default routes;

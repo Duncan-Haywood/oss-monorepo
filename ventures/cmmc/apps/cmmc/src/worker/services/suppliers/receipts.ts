@@ -21,7 +21,7 @@ import {
 } from "@shared/supplier-receipts";
 import { and, count, desc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { orgProfile, supplier, supplierReceipt } from "../../db/schema";
+import { orgProfile, supplier, supplierReceipt, supplierReview } from "../../db/schema";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { audit } from "../audit";
@@ -167,7 +167,12 @@ async function reviewedSuppliers(ctx: AppContext, orgId: string) {
     .all();
 }
 
-/** Records a supplier's periodic performance review: the date and what the shop decided. */
+/**
+ * Records a supplier's periodic performance review: the date and what the shop decided. Every review
+ * is kept (ISO 9001 8.4.1: retained documented information of the evaluations); the supplier row
+ * carries the latest by date, so recording a review from last year late never pulls the next review
+ * date back. The same date and note recorded twice (a double click) is kept once.
+ */
 export async function recordSupplierReview(
   ctx: AppContext,
   orgId: string,
@@ -181,18 +186,68 @@ export async function recordSupplierReview(
   if (errors.length) throw badRequest(errors.join(" "));
   // Tenant-scoped: 404s for another org's supplier.
   await getSupplier(ctx, orgId, supplierId);
+  const history = await listSupplierReviews(ctx, orgId, supplierId);
+  const repeat = history.some((r) => r.reviewedOn === input.reviewedOn && r.note === note);
+  if (!repeat) {
+    if (history.length >= MAX_REVIEWS_PER_SUPPLIER)
+      throw conflict(`A supplier keeps up to ${MAX_REVIEWS_PER_SUPPLIER} reviews.`);
+    await ctx.db.insert(supplierReview).values({
+      id: newId("srv"),
+      orgId,
+      supplierId,
+      reviewedOn: input.reviewedOn,
+      note,
+      createdBy: actorUserId,
+    });
+  }
+  const latest = latestReview([...history, { reviewedOn: input.reviewedOn, note }]);
   await ctx.db
     .update(supplier)
-    .set({ performanceReviewedOn: input.reviewedOn, performanceReviewNote: note })
+    .set({ performanceReviewedOn: latest.reviewedOn, performanceReviewNote: latest.note })
     .where(and(eq(supplier.id, supplierId), eq(supplier.orgId, orgId)));
-  await audit(ctx, {
-    orgId,
-    actorUserId,
-    action: "supplier.performance_review",
-    targetType: "supplier",
-    targetId: supplierId,
-  });
+  if (!repeat)
+    await audit(ctx, {
+      orgId,
+      actorUserId,
+      action: "supplier.performance_review",
+      targetType: "supplier",
+      targetId: supplierId,
+    });
   return getSupplier(ctx, orgId, supplierId);
+}
+
+/** A supplier can hold this many reviews: a quarterly review for 50 years. */
+export const MAX_REVIEWS_PER_SUPPLIER = 200;
+
+/** The latest review by date; on one date, the one recorded last. `reviews` is never empty. */
+export function latestReview<T extends { reviewedOn: string }>(reviews: T[]): T {
+  return reviews.reduce((a, b) => (b.reviewedOn >= a.reviewedOn ? b : a));
+}
+
+/** One supplier's reviews, oldest first (tenant-scoped: another org's supplier has none). */
+export async function listSupplierReviews(ctx: AppContext, orgId: string, supplierId: string) {
+  return ctx.db
+    .select({
+      id: supplierReview.id,
+      reviewedOn: supplierReview.reviewedOn,
+      note: supplierReview.note,
+      createdAt: supplierReview.createdAt,
+    })
+    .from(supplierReview)
+    .where(and(eq(supplierReview.orgId, orgId), eq(supplierReview.supplierId, supplierId)))
+    .orderBy(supplierReview.reviewedOn, supplierReview.createdAt)
+    .all();
+}
+
+/** The review history card: one supplier's reviews, newest first. */
+export async function supplierReviewHistory(ctx: AppContext, orgId: string, supplierId: string) {
+  const s = await getSupplier(ctx, orgId, supplierId);
+  const reviews = await listSupplierReviews(ctx, orgId, supplierId);
+  return {
+    supplierId: s.id,
+    supplierName: s.name,
+    items: reviews.reverse().map(({ id, reviewedOn, note }) => ({ id, reviewedOn, note })),
+  };
 }
 
 /** The management review's supplier-review lines, as of today (empty with no deliveries in the year). */

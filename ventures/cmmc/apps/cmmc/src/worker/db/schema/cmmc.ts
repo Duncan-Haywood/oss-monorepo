@@ -297,6 +297,8 @@ export const memberNotifications = sqliteTable(
     affirmationReminders: bool("affirmation_reminders").notNull().default(true),
     /** The getting-started reminder emails (services/getting-started/reminders.ts), owners only. */
     gettingStarted: bool("getting_started").notNull().default(true),
+    /** The suspect parts report-date email (services/suspect-parts/reminders.ts), admins and owners. */
+    suspectReminders: bool("suspect_reminders").notNull().default(true),
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
@@ -489,6 +491,28 @@ export const supplierReceipt = sqliteTable(
 );
 
 /**
+ * Every periodic performance review of a supplier (ISO 9001 8.4.1 asks the shop to retain documented
+ * information of its evaluations; AS9100D 8.4.1.1 c): one row per review recorded, so the history
+ * survives the next one. `supplier.performance_reviewed_on` still holds the latest, for the review
+ * dates. Deleting the supplier deletes its reviews (migration 0038).
+ */
+export const supplierReview = sqliteTable(
+  "supplier_review",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    supplierId: text("supplier_id")
+      .notNull()
+      .references(() => supplier.id, { onDelete: "cascade" }),
+    reviewedOn: text("reviewed_on").notNull(),
+    note: text("note").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("supplier_review_supplier_idx").on(t.orgId, t.supplierId, t.reviewedOn)],
+);
+
+/**
  * The suspect and counterfeit parts register (AS9100D 8.1.4, FAR 52.246-26; @shared/suspect-parts): one
  * item the shop has reason to suspect is counterfeit, from the day it became aware to the day it was
  * dealt with. The supplier is kept as written, so an item from a seller not on the Suppliers tab can be
@@ -526,6 +550,29 @@ export const suspectPart = sqliteTable(
     index("suspect_part_org_aware_idx").on(t.orgId, t.awareOn),
     uniqueIndex("suspect_part_org_ref_idx").on(t.orgId, t.ref),
   ],
+);
+
+/**
+ * One row per (suspect item, report date, stage) the suspect parts reminder email has claimed
+ * (services/suspect-parts/reminders.ts). Inserted before any mail goes out, so overlapping runs never
+ * send one twice; a changed date aware gives a new report date and so a fresh set of stages.
+ */
+export const suspectReminderSent = sqliteTable(
+  "suspect_reminder_sent",
+  {
+    orgId: orgRef(),
+    suspectId: text("suspect_id")
+      .notNull()
+      .references(() => suspectPart.id, { onDelete: "cascade" }),
+    /** YYYY-MM-DD: the day aware plus 60 days, when the reminder was claimed. */
+    reportBy: text("report_by").notNull(),
+    /** 14, 3, or 0 once the report date has passed. */
+    stage: integer("stage").notNull(),
+    sentAt: ts("sent_at")
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (t) => [primaryKey({ columns: [t.suspectId, t.reportBy, t.stage] })],
 );
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findSov, type OpeningTargetLine, openingFromImport, parseCsv } from ".";
-import { lookAlikes, misreadsAgainstTotal, misreadsInRow } from "./misread";
+import { lookAlikes, misreadsAgainstTotal, misreadsInRow, rowGaps } from "./misread";
 import { totalMisreadCheck } from "./pdf";
 import type { SovImportOk } from "./schedule";
 
@@ -19,9 +19,21 @@ describe("lookAlikes", () => {
     expect(xs).not.toContain(1_345_000);
     expect(xs.every((x) => String(x).length === 7)).toBe(true);
   });
-  it("tries nothing for a negative or unsafe amount", () => {
-    expect(lookAlikes(-500)).toEqual([]);
+  it("keeps a negative amount's sign: a deductive change order is misread like any line", () => {
+    const xs = lookAlikes(-135_000).map((s) => s.cents);
+    expect(xs).toContain(-185_000); // the 3 an 8
+    expect(xs.every((x) => x < 0)).toBe(true);
+    expect(lookAlikes(-500).map((s) => s.cents)).toEqual(lookAlikes(500).map((s) => -s.cents));
+  });
+  it("tries nothing for an unsafe amount", () => {
     expect(lookAlikes(Number.MAX_SAFE_INTEGER + 2)).toEqual([]);
+    expect(lookAlikes(Number.NaN)).toEqual([]);
+  });
+  it("tries a zero, and swaps an inner digit to 0 but never a leading one", () => {
+    expect(lookAlikes(0).map((s) => s.cents)).toEqual([6, 8, 9]);
+    const xs = lookAlikes(1_600).map((s) => s.cents);
+    expect(xs).toContain(1_000); // the 6 a 0, inside the number
+    expect(lookAlikes(600).map((s) => s.cents)).not.toContain(0); // a leading 6 is never a 0
   });
 });
 
@@ -85,6 +97,12 @@ describe("misreadsInRow", () => {
     expect(misreadsInRow({ ...base, toDateCents: 450_000 })).toEqual([]);
     expect(misreadsInRow({ ...base, toDateCents: null })).toEqual([]);
   });
+  it("allows a cent of rounding, and checks nothing with this period unread", () => {
+    const base = { previousCents: 300_000, storedCents: 0 };
+    expect(rowGaps({ ...base, thisPeriodCents: 150_000, toDateCents: 450_001 })).toEqual([]);
+    expect(rowGaps({ ...base, thisPeriodCents: 150_000, toDateCents: 450_002 })).toEqual(["sum"]);
+    expect(rowGaps({ ...base, thisPeriodCents: null, toDateCents: 450_000 })).toEqual([]);
+  });
 });
 
 const sheet = (rows: string[][]) => ok(findSov(parseCsv(rows.map((r) => r.join(",")).join("\n"))));
@@ -113,6 +131,21 @@ describe("totalMisreadCheck on an import", () => {
     const right = rows.map((r) => (r[1] === "Total" ? ["", "Total", "29850.50"] : r));
     expect(totalMisreadCheck(sheet(right))).toBeNull();
     expect(totalMisreadCheck(sheet(rows.slice(0, -1)))).toBeNull();
+  });
+
+  it("names a deductive change order read with a look-alike digit", () => {
+    // CO 1 is -$1,850.00 on the paper, read as -$1,350.00: its 8 as a 3. The total includes it.
+    const r = sheet([
+      ["Item", "Description", "Scheduled Value"],
+      ["1", "Framing", "11000.00"],
+      ["2", "Drywall", "8500.00"],
+      ["3", "Paint", "4250.50"],
+      ["CO 1", "Deduct owner-supplied doors", "-1350.00"],
+      ["", "Total", "21900.50"],
+    ]);
+    expect(totalMisreadCheck(r)?.message).toContain(
+      "CO 1 Deduct owner-supplied doors (line 5) reads -$1,350.00; -$1,850.00 if a 3 there is an 8 on the paper",
+    );
   });
 
   it("says nothing when too many figures could explain the gap", () => {

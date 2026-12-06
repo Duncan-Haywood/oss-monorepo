@@ -222,3 +222,54 @@ test("the page route: manifest, bundled fontoxpath and rule files fetched by URL
   assert.deepEqual(fetched.filter((u) => u.endsWith(".json")).map((u) => u.replace(/^.*plain\//, "")), ["manifest.json", "en16931-cii.json", "xrechnung-cii.json"], "only the sets this invoice needs are downloaded");
   assert.equal((await run("<nope/>")).status, "unavailable");
 });
+
+// Perf, 2026-12-04 (PR #21598): a relative context `P` was wrapped as `//(P)`, evaluated from
+// every node; descendantContext() rewrites a plain path to `descendant::P` from the document.
+test("descendantContext rewrites plain relative paths only", async () => {
+  const { descendantContext } = await import("./plain-schematron.mjs");
+  assert.equal(descendantContext("cac:InvoiceLine"), "descendant::cac:InvoiceLine");
+  assert.equal(descendantContext("cac:X/cbc:Y[@a = '1'] | cac:Z"), "descendant::cac:X/cbc:Y[@a = '1'] | descendant::cac:Z");
+  assert.equal(descendantContext("cac:X[1]"), null, "a predicate on the first step depends on the start node");
+  assert.equal(descendantContext("cac:X[position() = 1]/cbc:Y"), null);
+  assert.equal(descendantContext("cac:X/cbc:Y[last()]"), null);
+  assert.equal(descendantContext("@currencyID"), null, "an attribute first");
+  assert.equal(descendantContext("cac:X and cac:Y"), null, "an operator outside brackets");
+  assert.equal(descendantContext("cac:X[$v]"), null, "a variable");
+  assert.equal(descendantContext("count(cac:X)"), null, "a function first");
+});
+
+test("a rewritten relative context selects the same nodes, in order, as //(...)", { skip }, async () => {
+  const require = createRequire(import.meta.url);
+  const fontoxpath = require("fontoxpath");
+  const { parseXmlDocument } = require("slimdom");
+  createPlainRunner({ fontoxpath, parseXml: parseXmlDocument }); // registers the XML-whitespace function
+  const { descendantContext } = await import("./plain-schematron.mjs");
+  const dir = new URL("./plain/", import.meta.url);
+  // The base sets and the two national/network sets most invoices meet: 16 s for all 40 files.
+  const sets = ["en16931-ubl.json", "en16931-cii.json", "peppol-ubl.json", "xrechnung-ubl.json", "xrechnung-cii.json"]
+    .filter((f) => existsSync(new URL(f, dir)));
+  const examples = readdirSync(new URL("./examples/", import.meta.url)).filter((f) => f.endsWith(".xml"));
+  let compared = 0;
+  let selected = 0;
+  for (const set of sets) {
+    const rules = JSON.parse(readFileSync(new URL(set, dir), "utf8"));
+    if (!rules.patterns) continue;
+    const contexts = [...new Set(rules.patterns.flatMap((p) => p.rules.map((r) => xmlWhitespaceRewrite(r.context))))]
+      .filter((c) => !c.startsWith("/") && descendantContext(c));
+    const options = { namespaceResolver: (prefix) => rules.ns[prefix] ?? null };
+    for (const name of examples) {
+      let doc;
+      try { doc = parseXmlDocument(read(name)); } catch { continue; }
+      for (const c of contexts) {
+        let perNode;
+        try { perNode = fontoxpath.evaluateXPathToNodes(`//(${c})`, doc, null, null, options); } catch { continue; }
+        const once = fontoxpath.evaluateXPathToNodes(descendantContext(c), doc, null, null, options);
+        assert.equal(once.length, perNode.length, `${set} ${name}: ${c.slice(0, 80)}`);
+        once.forEach((n, i) => assert.equal(n, perNode[i], `${set} ${name}: ${c.slice(0, 80)} node ${i}`));
+        compared++;
+        selected += once.length;
+      }
+    }
+  }
+  assert.ok(compared > 300 && selected > 0, `${compared} compared, ${selected} nodes selected`);
+});
