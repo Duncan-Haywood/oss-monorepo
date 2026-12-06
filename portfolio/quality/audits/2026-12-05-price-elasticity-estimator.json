@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/price-elasticity-estimator",
+  "stratum": "venture",
+  "seed": "2026-12-05-p-dc44",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 156, see run record",
+  "status": "audited",
+  "professional": "a pricing analyst or applied econometrician who fits demand curves for e-commerce sellers; they check first that the elasticity and its interval reproduce in a standard package, that the profit optimum follows the constant-elasticity markup rule, that the out-of-sample test is a real out-of-sample test, and that a spreadsheet export is read without silent losses",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran calc.mjs analyze() on the built-in sample (64 weeks) and on a 104-week trended, seasonal history with true elasticity -1.5 (scratch run.mjs), then refitted both in statsmodels 0.14 OLS with cov_type=HC1 on the same design (const, ln p, trend scaled to the window, annual sin/cos). Sample: e -1.687980, se 0.177226, 95% CI [-2.0426, -1.3334], R2 0.8115 in both, to six decimals. Trended: e -1.478525, se 0.018884 in both. Optimum at cost 10: grid 24.5416 vs Lerner cost*e/(1+e) = 24.5353 computed by hand from e; agrees. tQuantile(0.975, 9) 2.2584 vs scipy 2.2622 (0.17% low, negligible). Two wrong results a user acts on: (1) the back-test on the trended history reports MAE 0.426 with price vs 0.409 without, 'price does not help', verdict 'weak'; statsmodels with the training axis carried forward gives 0.0108 vs 0.1038 (defect 0). (2) a quoted \"1,200\" units cell is read as 1 unit with no warning (defect 1). Held at 2.",
+    "completeness": "README features checked: date/price/units and price/units parsing (pass), same-date merge with unit-weighted price (code read, warning emitted), zero-unit rows dropped with warning (pass), trend and season controls (season only when span >= 300 days, pass), HC1 + t interval (pass, recomputed), 400-resample seeded bootstrap with 80% intervals (pass, reproducible), best price inside the seen range with boundary flag (pass), refusal under 12 rows / 3 levels / 3% sd (tests pass), back-test (runs, but wrong whenever the trend control is on and the hold-out window differs in scale, which is the default), localStorage return visit (index.html:170-175). No TODO/FIXME. Most features work end to end; the back-test is a correctness failure rather than a missing feature.",
+    "verification": "cd ventures/price-elasticity-estimator && node --test: 36/36 pass in 0.4 s. Mutations via quality_mutate.py: HC1 scale -> 1 caught; holdout helps < -> > caught; rebuilding the hold-out design without controls survived (no test exercises the hold-out with a trend). 2 of 3 caught; the survivor sits exactly where the high defect is.",
+    "craft": "Read calc.mjs (335 lines), index.html script, page.test.mjs. Pure functions, seeded RNG, no dependencies, Gauss-Jordan with partial pivoting. Defects: design() recomputes origin/scale per call so a second window silently gets a different axis (the root of defect 0); a naive comma split with quote stripping (defect 1); dense one-line formatters. Acceptable to a senior JS reviewer apart from those.",
+    "claims": "llms.txt and README claims checked: 'nothing is uploaded' (page.test asserts no fetch; pass); HC1 and Student t (pass); 'never outside' the seen range (bestPrice grid lo..hi; pass); 'Verified only against simulated data' (honest limit); disclaimer present on page (index.html:63,129). The method note printed 'cost × e ÷ (e − 1)' while defining e as the (negative) elasticity: for e = -2 that is 2/3 of cost, the code computes 2x (defect 2). The back-test is sold as saying 'whether price explains your sales at all' and says the opposite on a growing business (defect 0). llms.txt github.io link is rewritten at deploy (source-only, not counted).",
+    "fitness": "Walked the seller's job: export weekly orders from a spreadsheet, paste, enter unit cost, read verdict. A seller whose sales grew over two years gets 'weak, price does not help' from a near-perfect fit; a seller whose spreadsheet formats units with thousands separators gets units of 1 silently. Both are first-hour failures for the intended user.",
+    "domain": "Compared with standard practice (log-log demand with controls, Wooldridge Introductory Econometrics ch. 8 for HC1; Duan 1983 smearing; Lerner markup rule). Method choices are sound and disclosed. Departures: the pairs bootstrap resamples weeks independently, ignoring serial correlation, so the 80% intervals are too narrow for autocorrelated weekly sales (a block bootstrap or HAC errors is the practitioner's default); stock-outs are only warned about; the back-test departure is defect 0."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "elasticity, HC1 se and 95% CI on the sample data",
+      "method": "statsmodels OLS cov_type=HC1, scipy t.ppf",
+      "command": "node run.mjs; python check.py",
+      "expected": "e -1.687980 se 0.177226",
+      "observed": "e -1.687980 se 0.177226",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "elasticity and se on a 104-week trended seasonal history (true -1.5)",
+      "method": "statsmodels OLS HC1",
+      "command": "node run.mjs; python check.py",
+      "expected": "e -1.478525 se 0.018884",
+      "observed": "e -1.478525 se 0.018884",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "profit-maximising price at cost 10 on the sample",
+      "method": "Lerner rule p = c*e/(1+e) by hand",
+      "command": "node run.mjs",
+      "expected": "24.535",
+      "observed": "24.542 (grid), 24.535 (reference)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "back-test on the trended history",
+      "method": "statsmodels refit on first 75%, training trend axis carried to test",
+      "command": "python check.py",
+      "expected": "MAE 0.0108 with price, 0.1038 without; price helps",
+      "observed": "MAE 0.426 with, 0.409 without; helps false; verdict weak",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "t quantile at df 9",
+      "method": "scipy.stats.t.ppf(0.975, 9)",
+      "command": "node run.mjs",
+      "expected": "2.2622",
+      "observed": "2.2584",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "quoted thousands \"1,200\" units",
+      "method": "RFC 4180 quoting",
+      "command": "node -e parseRows(...)",
+      "expected": "1200",
+      "observed": "1, no warning",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "dd/mm/yyyy dates",
+      "method": "input probe",
+      "command": "node -e parseRows(...)",
+      "expected": "read or warned",
+      "observed": "05/01 read as 1 May, 13/01 and 20/01 skipped with a warning",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "method note optimum formula",
+      "method": "Lerner rule with negative e",
+      "command": "grep index.html",
+      "expected": "cost × e ÷ (1 + e)",
+      "observed": "cost × e ÷ (e − 1)",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer and no-upload claim",
+      "method": "page read + page.test.mjs",
+      "command": "node --test",
+      "expected": "present",
+      "observed": "present, tests assert no network",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "36/36",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:132",
+      "change": "const scale = n / Math.max(1, n - k); -> const scale = 1;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:267",
+      "change": "helps: withP < without -> helps: withP > without",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:259",
+      "change": "Xte = design(test, dated, opts) -> design(test, dated, {trend:false,season:false})",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "The back-test rebuilds the trend column on the hold-out window's own 0..1 axis and drops seasonal terms when the hold-out spans under 300 days, so with the default trend control a growing business where price explains sales almost perfectly is told price does not help and gets verdict 'weak' (MAE 0.426 vs correct 0.0108).",
+      "where": "ventures/price-elasticity-estimator/calc.mjs:259",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21702"
+    },
+    {
+      "severity": "high",
+      "what": "CSV split ignores quotes: a spreadsheet-exported \"1,200\" units cell is read as 1 unit (and \"1,024.50\" price as 1) with no warning.",
+      "where": "ventures/price-elasticity-estimator/calc.mjs:54",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21702"
+    },
+    {
+      "severity": "low",
+      "what": "Method note and README give the optimum as cost × e ÷ (e − 1) with e defined as the negative elasticity; for e = -2 that is 2/3 of cost, the code (correctly) computes 2x cost.",
+      "where": "ventures/price-elasticity-estimator/index.html:105",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21702"
+    },
+    {
+      "severity": "medium",
+      "what": "Pairs bootstrap resamples weeks independently, ignoring serial correlation in weekly sales, so the 80% intervals for elasticity, best price and gain are too narrow; a block bootstrap or HAC errors is standard.",
+      "where": "ventures/price-elasticity-estimator/calc.mjs:240",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "dd/mm/yyyy dates are read as mm/dd when the day is 12 or under and skipped otherwise, scrambling time order for the trend and back-test with only a generic skip warning.",
+      "where": "ventures/price-elasticity-estimator/calc.mjs:42",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "A headerless file whose first date is text ('Jan 6 2025') loses its first row as a supposed header, silently.",
+      "where": "ventures/price-elasticity-estimator/calc.mjs:56",
+      "category": "input-handling",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21702"],
+  "verdict": "Below the bar. The regression itself is right: elasticity, robust standard errors, intervals and the profit optimum reproduce statsmodels and the Lerner rule to six decimals. But the back-test, which the page presents as the check on whether to trust the answer, was wrong in the default configuration on any history long enough to have a trend (fixed in this round's PR), and quoted spreadsheet figures were silently truncated (fixed). Autocorrelation is ignored in the bootstrap and dd/mm dates are misread; those remain open."
+}
