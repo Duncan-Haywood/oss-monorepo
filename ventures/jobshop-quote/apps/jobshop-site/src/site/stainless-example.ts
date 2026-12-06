@@ -34,7 +34,9 @@ import { AL6061_LB_PER_IN3, upToHundredth } from "./waterjet-example";
 /** 300-series stainless (303, 304, 316), about 8.0 g/cu cm, rounded as the passivation guide does. */
 export const STAINLESS_300_LB_PER_IN3 = 0.29;
 
-export type MaterialKey = "al6061" | "ss303" | "ss304" | "ss316";
+/** The stainless guide quotes al6061, ss303, ss304 and ss316; the Inconel guide (./inconel-example) reuses
+ * this arithmetic with its own keys. */
+export type MaterialKey = string;
 
 export interface BlockMachine {
   name: string;

@@ -144,6 +144,7 @@ import {
   priceHoningExample,
 } from "./honing-example";
 import { type Html, html } from "./html";
+import { EXAMPLE as IN_EXAMPLE } from "./inconel-example";
 import { JB_READ, JB_ROWS, JB_SOURCES } from "./jobboss-alternative";
 import {
   dxfMeasures as dxfLaserMeasures,
@@ -8742,7 +8743,9 @@ export function titaniumGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-5-axis-machining")}">how to quote 5-axis
     machining</a>; the first article report:
     <a class="link" href="${href(ctx, "/how-to-quote-first-article-inspection")}">how to quote first
-    article inspection</a>; where the setup is spread:
+    article inspection</a>; a nickel-alloy part:
+    <a class="link" href="${href(ctx, "/how-to-quote-inconel-machining")}">how to quote Inconel
+    machining</a>; where the setup is spread:
     <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
     breaks</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
@@ -9185,7 +9188,9 @@ export function stainlessGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
     <p>The finish after machining:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>; the
-    bar and its minimum:
+    same method in nickel alloys:
+    <a class="link" href="${href(ctx, "/how-to-quote-inconel-machining")}">how to quote Inconel
+    machining</a>; the bar and its minimum:
     <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material cost</a>; the
     whole machining quote:
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote CNC machining</a>;
@@ -9200,6 +9205,238 @@ export function stainlessGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next stainless job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make about nickel alloys ("how to quote Inconel
+ * machining", "Inconel machining cost", "machining 718 cost", "Inconel 625 vs 718 machinability").
+ * Method plus one made-up fitting quoted in 304, Inconel 625 and Inconel 718: roughing and finishing
+ * minutes from the removal rate and feed, end mill wear by the cutting minute, a longer setup and
+ * deburr and an outside penetrant inspection with its lot charge, priced in ./inconel-example (the
+ * stainless guide's arithmetic) to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-inconel-example.test.ts), with the ratio to 304 at each break and
+ * what a flat multiplier would have charged. No industry figures.
+ */
+export function inconelGuidePage(ctx: RenderContext): Html {
+  const e = IN_EXAMPLE;
+  const r = priceStainlessExample(e);
+  const by = (k: string) => {
+    const m = r.byMaterial.find((x) => x.material.key === k);
+    if (!m) throw new Error(`the Inconel guide example quotes ${k}`);
+    return m;
+  };
+  const s304 = by("ss304");
+  const i625 = by("in625");
+  const i718 = by("in718");
+  const [qSmall, qMid, qLarge] = e.quantities;
+  if (qSmall === undefined || qMid === undefined || qLarge === undefined)
+    throw new Error("the Inconel guide example quotes three quantities");
+  const ratio718 = ssTotalRatios(e, "in718", "ss304");
+  const ratio625 = ssTotalRatios(e, "in718", "in625");
+  const at = (m: typeof s304, i: number) => m.quotes[i]?.break as BlockBreak;
+  const mid = (m: typeof s304) => at(m, 1);
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const millRate = e.machines[e.mill]?.hourlyRateCents ?? 0;
+  const benchRate = e.machines[e.bench]?.hourlyRateCents ?? 0;
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const all = [s304, i625, i718];
+  const m718 = ssMaterial(e, "in718");
+  const lines: [string, (b: BlockBreak) => string][] = [
+    ["Material", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Penetrant inspection (sent out)", (b) => usdCents(b.finishingCents)],
+    ["Bought (end mill wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const share = (part: number, b: BlockBreak) => Math.round((part / b.costCents) * 100);
+  const large304 = at(s304, 2).totalCents;
+  const large718 = at(i718, 2).totalCents;
+  const flatLarge = Math.round(large304 * (ratio718[0] ?? 0));
+  const drop = (m: typeof s304) =>
+    Math.round((1 - at(m, 2).unitPriceCents / at(m, 0).unitPriceCents) * 100);
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote Inconel machining</h1>
+    <p class="lead">Inconel parts lose money in a way stainless parts only hint at: the bar costs several
+    times as much a pound, the cutter crawls, and the end mills can cost more than the metal. A shop that
+    prices a nickel-alloy part as "stainless times a number" is short on every order, and shorter the
+    more it wins. Here is the method, one worked fitting quoted in 304, Inconel 625 and Inconel 718 at
+    ${qty(qSmall)}, ${qty(qMid)} and ${qty(qLarge)} ${plural(qLarge)}, and the mistakes that cost the
+    most on nickel jobs.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the alloy, its condition and the inspection off the drawing.</strong> 625 or 718
+      (or another nickel alloy), annealed or aged, any heat treatment after machining, and any penetrant
+      inspection, material cert or source-control note. Aged 718 cuts differently from annealed 718;
+      quote the condition you will cut.</li>
+      <li><strong>Weigh the blank in its own density and price it today.</strong> Nickel-alloy bar is
+      priced by the pound at many times stainless, moves with the nickel market, and often carries a
+      high supplier minimum. Get a current quote for anything beyond a small part.</li>
+      <li><strong>Time the cut from your own nickel jobs.</strong> Roughing minutes = the volume removed
+      ÷ your removal rate; finishing minutes = the finishing path ÷ your finishing feed. Use the rates
+      you have run in this alloy and condition, not stainless rates scaled by a guess.</li>
+      <li><strong>Price the tools as a line, not overhead.</strong> Tool wear a part = the end mill's price
+      × the cutting minutes ÷ the cutting minutes one lasts in this alloy. In nickel alloys this line can
+      rival the bar.</li>
+      <li><strong>Add the longer setup, the deburr and the outside inspection.</strong> A first part run
+      slower and checked, burrs that are hard to take off, and an outside penetrant inspection with its
+      lot minimum when the drawing calls for one.</li>
+      <li><strong>Price every quantity from its own costs.</strong> The ratio to stainless moves with the
+      quantity, so a multiplier taken from one break is wrong at the others.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A fitting milled from a ${e.blank.lengthIn} × ${e.blank.widthIn} × ${e.blank.thicknessIn} in blank
+    (${r.blankVolumeIn3.toFixed(2)} cu in), finished at ${e.partVolumeIn3} cu in, so
+    ${s304.plan.removedIn3.toFixed(2)} cu in comes off as chips; an ${e.finishPathIn} in finishing path;
+    ${e.nonCutMinutes} min a part of loading, tool changes and probing in every material.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical bar
+    prices, removal rates, feeds, tool lives, inspection prices or shop rates for any alloy, machine or
+    region. Use your own drawing, your own bar quote and your own times.</p>
+    <ul>
+      <li><strong>Machines:</strong> the ${e.machines[e.mill]?.name ?? ""} at ${usdCents(millRate)} an
+      hour, the bench at ${usdCents(benchRate)} an hour.</li>
+      <li><strong>Penetrant inspection:</strong> called for on the nickel-alloy fittings, sent out at
+      ${usdCents(e.passivation.perPartCents)} a part with a ${usdCents(e.passivation.lotChargeCents)} lot
+      minimum, marked up ${pctBps(e.outsideServiceMarkupBps)}. The 304 fitting ships as machined.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+      end mills), none on labor (the shop rates are taken to hold the margin already); a
+      ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">What changes with the material. Minutes a fitting are rounded up to the hundredth and the tool wear up to the cent, as typed into the quote.</caption>
+        <thead><tr><th scope="col">Input</th>${all.map((m) => html`<th scope="col">${m.material.short}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Density, lb a cu in</th>${all.map((m) => html`<td>${m.material.densityLbPerIn3}</td>`)}</tr>
+          <tr><th scope="row">Blank weight, lb</th>${all.map((m) => html`<td>${m.blankWeightLb.toFixed(3)}</td>`)}</tr>
+          <tr><th scope="row">Bar a lb</th>${all.map((m) => html`<td>${usdCents(m.material.pricePerLbCents)}</td>`)}</tr>
+          <tr><th scope="row">Roughing, cu in a min</th>${all.map((m) => html`<td>${m.material.roughIn3PerMin}</td>`)}</tr>
+          <tr><th scope="row">Finishing feed, in a min</th>${all.map((m) => html`<td>${m.material.finishInPerMin}</td>`)}</tr>
+          <tr><th scope="row">Cutting minutes</th>${all.map((m) => html`<td>${m.plan.cutMinutes.toFixed(2)}</td>`)}</tr>
+          <tr><th scope="row">Mill minutes a fitting</th>${all.map((m) => html`<td>${m.plan.minutesPerPart.toFixed(2)}</td>`)}</tr>
+          <tr><th scope="row">End mill lasts, cutting min</th>${all.map((m) => html`<td>${m.material.toolLifeMinutes}</td>`)}</tr>
+          <tr><th scope="row">End mill wear a fitting</th>${all.map((m) => html`<td>${usdCents(m.plan.toolPerPartCents)}</td>`)}</tr>
+          <tr><th scope="row">Setup, min</th>${all.map((m) => html`<td>${m.material.setupMinutes}</td>`)}</tr>
+          <tr><th scope="row">Deburr, min a fitting</th>${all.map((m) => html`<td>${m.material.deburrMinutes}</td>`)}</tr>
+          <tr><th scope="row">Penetrant inspected</th>${all.map((m) => html`<td>${m.material.passivated ? "yes" : "no"}</td>`)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In 718, for example: ${i718.plan.removedIn3.toFixed(2)} cu in ÷ ${m718.roughIn3PerMin} =
+    ${i718.plan.roughMinutes.toFixed(3)} min roughing, ${e.finishPathIn} in ÷ ${m718.finishInPerMin} in a
+    min = ${i718.plan.finishMinutes.toFixed(3)} min finishing, plus ${e.nonCutMinutes} min =
+    ${i718.plan.minutesExact.toFixed(3)}, typed as ${i718.plan.minutesPerPart.toFixed(2)} min a fitting;
+    end mill wear ${usdCents(m718.toolCents)} × ${i718.plan.cutMinutes.toFixed(3)} ÷
+    ${m718.toolLifeMinutes} = ${usdCents(i718.plan.toolPerPartCents)} a fitting.</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The fitting at ${qty(qMid)}, one column per material. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${all.map((m) => html`<th scope="col">${m.material.short}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${all.map((m) => html`<td>${cell(mid(m))}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Price each at every break, and line total.</caption>
+        <thead><tr><th scope="col">Material</th>${e.quantities.map((q) => html`<th scope="col">${qty(q)} ${plural(q)}</th>`)}</tr></thead>
+        <tbody>
+          ${all.map(
+            (m) =>
+              html`<tr><th scope="row">${m.material.short}</th>${m.quotes.map((q) => html`<td>${usdCents(q.break.unitPriceCents)} each, ${usdCents(q.break.totalCents)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The end mills can outcost the bar.</strong> In 718 the end mill wear is
+      ${usdCents(i718.plan.toolPerPartCents)} a fitting against ${usdCents(s304.plan.toolPerPartCents)} in
+      304: ${share(mid(i718).extrasCents, mid(i718))}% of the cost at ${qty(qMid)}, against
+      ${share(mid(i718).materialCents, mid(i718))}% for the bar. A shop that carries tools in overhead
+      prices its nickel work as if this line were free.</li>
+      <li><strong>No flat multiplier.</strong> The 718 fitting's line total is
+      ${ratio718.map((x) => x.toFixed(2)).join(", ")} times the 304 one at ${qty(qSmall)}, ${qty(qMid)}
+      and ${qty(qLarge)}. Take the ${qty(qSmall)}-piece ratio as "the Inconel multiplier" and the
+      ${qty(qLarge)}-piece order is quoted at ${usdCents(flatLarge)} against ${usdCents(large718)}:
+      ${usdCents(large718 - flatLarge)} short, on the order you most wanted to win.</li>
+      <li><strong>The quantity break is smaller than stainless's.</strong> The 304 fitting falls from
+      ${usdCents(at(s304, 0).unitPriceCents)} to ${usdCents(at(s304, 2).unitPriceCents)} each from
+      ${qty(qSmall)} to ${qty(qLarge)}, ${drop(s304)}% off; the 718 one from
+      ${usdCents(at(i718, 0).unitPriceCents)} to ${usdCents(at(i718, 2).unitPriceCents)}, only
+      ${drop(i718)}% off. Most of a nickel part's cost is bar, cutting minutes and tools that every
+      part pays again, so the setup spread over more parts saves less of the price.</li>
+      <li><strong>625 and 718 are not one price.</strong> Here 718 costs
+      ${ratio625.map((x) => `${Math.round((x - 1) * 100)}%`).join(", ")} more than 625 at the three breaks:
+      a pricier bar, slower cuts and the shortest tool life. Quote the alloy and condition on the
+      drawing, and never substitute one without the customer's written approval.</li>
+      <li><strong>The inspection lot minimum is the small order's problem.</strong> At ${qty(qSmall)} and
+      ${qty(qMid)} fittings the ${usdCents(e.passivation.lotChargeCents)} minimum is the whole inspection
+      charge; only at ${qty(qLarge)} does the per-part price take over.</li>
+    </ul>
+
+    <h2>Mistakes that cost the most on nickel jobs</h2>
+    <ul>
+      <li><strong>Stainless times a number.</strong> The ratio moves with the quantity, the shape, the
+      alloy and its condition; build the nickel quote from its own minutes, tools and bar.</li>
+      <li><strong>Last month's bar price.</strong> Nickel-alloy bar moves with the nickel market and the
+      bar is a large share of the price; date the material price on the quote and re-check it when the
+      quote is accepted.</li>
+      <li><strong>Tools left in overhead.</strong> End mills, drills and taps wear out in a fraction of
+      the minutes they last in stainless; price the wear by the cutting minute, as above.</li>
+      <li><strong>The condition ignored.</strong> Aged and annealed bar cut differently, and an age
+      after machining adds an outside heat treat, a trip and a chance of distortion; read the note and
+      quote what it asks.</li>
+      <li><strong>A program written for stainless.</strong> Rubbing, light cuts and dwells work-harden
+      the surface and burn tools; check the program and its cycle time before you trust either.</li>
+      <li><strong>Certs and inspection forgotten.</strong> A material cert, a penetrant inspection or a
+      first article report is often asked for on nickel parts; each has a cost and adds days. Put them on
+      the quote.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not compute removal rates, tool life or machinability: you type the minutes a
+    part as an operation on your mill, as above, and can quote the fitting once per alloy to compare.
+    What it does: each quote line carries the bar from your rate card priced by the pound with its
+    minimum and the date you last updated the price, the mill and the bench each at its own rate, an
+    outside inspection with its lot minimum and its own markup, and the tool wear as a bought cost a
+    part. Every quantity break follows, every figure showing the rate it came from, and a line missing a
+    time or a material is blocked rather than priced as if it were free. Every material above is priced
+    to the cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The same method in other alloys:
+    <a class="link" href="${href(ctx, "/how-to-quote-stainless-steel-machining")}">how to quote stainless
+    steel machining</a> and
+    <a class="link" href="${href(ctx, "/how-to-quote-titanium-machining")}">how to quote titanium
+    machining</a>; the bar and its minimum:
+    <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material cost</a>; work
+    sent out: <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote
+    outside processing</a>; the first article report:
+    <a class="link" href="${href(ctx, "/how-to-quote-first-article-inspection")}">how to quote first
+    article inspection</a>; the whole machining quote:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote CNC machining</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering, metallurgical or financial advice, and the bar prices, removal rates, feeds, tool
+    lives, times, prices and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next Inconel job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -12166,6 +12403,8 @@ export function materialCostGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-stainless-steel-machining")}">how to quote stainless
     steel machining</a>; a dear bar that cuts fast, where the bar is half the quote:
     <a class="link" href="${href(ctx, "/how-to-quote-brass-machining")}">how to quote brass
+    machining</a>; a nickel-alloy bar priced many times stainless's a pound:
+    <a class="link" href="${href(ctx, "/how-to-quote-inconel-machining")}">how to quote Inconel
     machining</a>.</p>
     <p class="fineprint">This page explains a common estimating method. It is not engineering, accounting
     or financial advice, it does not quote metal prices, and the figures in it are made up. Check every
@@ -13736,6 +13975,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-titanium-machining": titaniumGuidePage,
   "/how-to-quote-small-hole-edm": smallHoleEdmGuidePage,
   "/how-to-quote-stainless-steel-machining": stainlessGuidePage,
+  "/how-to-quote-inconel-machining": inconelGuidePage,
   "/how-to-quote-brass-machining": brassGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,

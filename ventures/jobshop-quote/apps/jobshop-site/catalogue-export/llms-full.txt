@@ -7301,7 +7301,9 @@ titanium part that needs more faces:
 how to quote 5-axis
 machining; the first article report:
 how to quote first
-article inspection; where the setup is spread:
+article inspection; a nickel-alloy part:
+how to quote Inconel
+machining; where the setup is spread:
 how to set quantity price
 breaks.
 
@@ -7674,7 +7676,9 @@ see how a quote is built.
 
 The finish after machining:
 how to quote passivation; the
-bar and its minimum:
+same method in nickel alloys:
+how to quote Inconel
+machining; the bar and its minimum:
 machining material cost; the
 whole machining quote:
 how to quote CNC machining;
@@ -7689,6 +7693,188 @@ engineering, metallurgical or financial advice, and the bar prices, removal rate
 lives, times, prices and rates in it are made up. Check every quote before you send it.
 
 ### Quote your next stainless job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote Inconel machining
+
+Source: https://marisstella.app/jobshop/how-to-quote-inconel-machining
+
+Guide
+
+## How to quote Inconel machining
+
+Inconel parts lose money in a way stainless parts only hint at: the bar costs several
+times as much a pound, the cutter crawls, and the end mills can cost more than the metal. A shop that
+prices a nickel-alloy part as "stainless times a number" is short on every order, and shorter the
+more it wins. Here is the method, one worked fitting quoted in 304, Inconel 625 and Inconel 718 at
+5, 25 and 100 fittings, and the mistakes that cost the
+most on nickel jobs.
+
+### The method in six steps
+
+- Read the alloy, its condition and the inspection off the drawing. 625 or 718
+(or another nickel alloy), annealed or aged, any heat treatment after machining, and any penetrant
+inspection, material cert or source-control note. Aged 718 cuts differently from annealed 718;
+quote the condition you will cut.
+
+- Weigh the blank in its own density and price it today. Nickel-alloy bar is
+priced by the pound at many times stainless, moves with the nickel market, and often carries a
+high supplier minimum. Get a current quote for anything beyond a small part.
+
+- Time the cut from your own nickel jobs. Roughing minutes = the volume removed
+÷ your removal rate; finishing minutes = the finishing path ÷ your finishing feed. Use the rates
+you have run in this alloy and condition, not stainless rates scaled by a guess.
+
+- Price the tools as a line, not overhead. Tool wear a part = the end mill's price
+× the cutting minutes ÷ the cutting minutes one lasts in this alloy. In nickel alloys this line can
+rival the bar.
+
+- Add the longer setup, the deburr and the outside inspection. A first part run
+slower and checked, burrs that are hard to take off, and an outside penetrant inspection with its
+lot minimum when the drawing calls for one.
+
+- Price every quantity from its own costs. The ratio to stainless moves with the
+quantity, so a multiplier taken from one break is wrong at the others.
+
+### A worked example
+
+A fitting milled from a 4 × 2.5 × 1 in blank
+(10.00 cu in), finished at 4 cu in, so
+6.00 cu in comes off as chips; an 80 in finishing path;
+3 min a part of loading, tool changes and probing in every material.
+Every number here is made up to show the arithmetic; they are not typical bar
+prices, removal rates, feeds, tool lives, inspection prices or shop rates for any alloy, machine or
+region. Use your own drawing, your own bar quote and your own times.
+
+- Machines: the 3-axis vertical mill at $95.00 an
+hour, the bench at $60.00 an hour.
+
+- Penetrant inspection: called for on the nickel-alloy fittings, sent out at
+$4.00 a part with a $250.00 lot
+minimum, marked up 15%. The 304 fitting ships as machined.
+
+- Markup: 20% on material and on what is bought (the
+end mills), none on labor (the shop rates are taken to hold the margin already); a
+$200.00 minimum per line.
+
+What changes with the material. Minutes a fitting are rounded up to the hundredth and the tool wear up to the cent, as typed into the quote.
+Input304625718
+
+Density, lb a cu in0.290.3050.296
+Blank weight, lb2.9003.0502.960
+Bar a lb$4.50$28.00$32.00
+Roughing, cu in a min0.80.30.25
+Finishing feed, in a min1265
+Cutting minutes14.1733.3340.00
+Mill minutes a fitting17.1736.3443.00
+End mill lasts, cutting min903020
+End mill wear a fitting$9.45$66.67$120.00
+Setup, min609090
+Deburr, min a fitting233
+Penetrant inspectednoyesyes
+
+In 718, for example: 6.00 cu in ÷ 0.25 =
+24.000 min roughing, 80 in ÷ 5 in a
+min = 16.000 min finishing, plus 3 min =
+43.000, typed as 43.00 min a fitting;
+end mill wear $60.00 × 40.000 ÷
+20 = $120.00 a fitting.
+
+The fitting at 25, one column per material. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line304625718
+
+Material$358.88$2,348.50$2,604.80Setups$95.00$142.50$142.50Run time$729.65$1,513.46$1,777.08Penetrant inspection (sent out)$0.00$250.00$250.00Bought (end mill wear)$236.25$1,666.75$3,000.00Cost$1,419.78$5,921.21$7,774.38Markup$119.03$840.55$1,158.46Price each$61.56$270.48$357.32Line total$1,539.00$6,762.00$8,933.00
+
+Price each at every break, and line total.
+Material5 fittings25 fittings100 fittings
+
+304$77.53 each, $387.65$61.56 each, $1,539.00$58.71 each, $5,871.00625$339.27 each, $1,696.35$270.48 each, $6,762.00$259.30 each, $25,930.00718$426.12 each, $2,130.60$357.32 each, $8,933.00$346.14 each, $34,614.00
+
+What the tables show:
+
+- The end mills can outcost the bar. In 718 the end mill wear is
+$120.00 a fitting against $9.45 in
+304: 39% of the cost at 25, against
+34% for the bar. A shop that carries tools in overhead
+prices its nickel work as if this line were free.
+
+- No flat multiplier. The 718 fitting's line total is
+5.50, 5.80, 5.90 times the 304 one at 5, 25
+and 100. Take the 5-piece ratio as "the Inconel multiplier" and the
+100-piece order is quoted at $32,268.16 against $34,614.00:
+$2,345.84 short, on the order you most wanted to win.
+
+- The quantity break is smaller than stainless's. The 304 fitting falls from
+$77.53 to $58.71 each from
+5 to 100, 24% off; the 718 one from
+$426.12 to $346.14, only
+19% off. Most of a nickel part's cost is bar, cutting minutes and tools that every
+part pays again, so the setup spread over more parts saves less of the price.
+
+- 625 and 718 are not one price. Here 718 costs
+26%, 32%, 33% more than 625 at the three breaks:
+a pricier bar, slower cuts and the shortest tool life. Quote the alloy and condition on the
+drawing, and never substitute one without the customer's written approval.
+
+- The inspection lot minimum is the small order's problem. At 5 and
+25 fittings the $250.00 minimum is the whole inspection
+charge; only at 100 does the per-part price take over.
+
+### Mistakes that cost the most on nickel jobs
+
+- Stainless times a number. The ratio moves with the quantity, the shape, the
+alloy and its condition; build the nickel quote from its own minutes, tools and bar.
+
+- Last month's bar price. Nickel-alloy bar moves with the nickel market and the
+bar is a large share of the price; date the material price on the quote and re-check it when the
+quote is accepted.
+
+- Tools left in overhead. End mills, drills and taps wear out in a fraction of
+the minutes they last in stainless; price the wear by the cutting minute, as above.
+
+- The condition ignored. Aged and annealed bar cut differently, and an age
+after machining adds an outside heat treat, a trip and a chance of distortion; read the note and
+quote what it asks.
+
+- A program written for stainless. Rubbing, light cuts and dwells work-harden
+the surface and burn tools; check the program and its cycle time before you trust either.
+
+- Certs and inspection forgotten. A material cert, a penetrant inspection or a
+first article report is often asked for on nickel parts; each has a cost and adds days. Put them on
+the quote.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not compute removal rates, tool life or machinability: you type the minutes a
+part as an operation on your mill, as above, and can quote the fitting once per alloy to compare.
+What it does: each quote line carries the bar from your rate card priced by the pound with its
+minimum and the date you last updated the price, the mill and the bench each at its own rate, an
+outside inspection with its lot minimum and its own markup, and the tool wear as a bought cost a
+part. Every quantity break follows, every figure showing the rate it came from, and a line missing a
+time or a material is blocked rather than priced as if it were free. Every material above is priced
+to the cent the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The same method in other alloys:
+how to quote stainless
+steel machining and
+how to quote titanium
+machining; the bar and its minimum:
+machining material cost; work
+sent out: how to quote
+outside processing; the first article report:
+how to quote first
+article inspection; the whole machining quote:
+how to quote CNC machining.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering, metallurgical or financial advice, and the bar prices, removal rates, feeds, tool
+lives, times, prices and rates in it are made up. Check every quote before you send it.
+
+### Quote your next Inconel job this way
 
 The Early access plan is free and needs no card.
 
@@ -10101,6 +10287,8 @@ machining; one block priced in aluminum and three stainless grades:
 how to quote stainless
 steel machining; a dear bar that cuts fast, where the bar is half the quote:
 how to quote brass
+machining; a nickel-alloy bar priced many times stainless's a pound:
+how to quote Inconel
 machining.
 
 This page explains a common estimating method. It is not engineering, accounting
@@ -11340,6 +11528,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote titanium machining
 - How to quote small-hole EDM
 - How to quote stainless steel machining
+- How to quote Inconel machining
 - How to quote brass machining
 - How to set quantity price breaks
 - How to quote an assembly
