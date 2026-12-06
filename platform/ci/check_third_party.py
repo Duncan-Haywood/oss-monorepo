@@ -57,6 +57,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import bisect
 import fnmatch
 import json
 import os
@@ -108,8 +109,23 @@ BANNERS = [
 # case-insensitive alternation gets no literal prefix, so `re` tries it at
 # every character (2.6 s over the 190 MB of tracked code); this word alone is
 # 1.1 s, and the two literals of the CC banner are found by `in`.
+#
+# Perf, 2026-12-06 (docs/history/validate-checks-perf-2026-12-06.md): the
+# case-insensitive word search was itself 2.0 s; `"copyr" in text.lower()`
+# finds the same files in 0.7 s and is a necessary condition for it, because
+# under re.IGNORECASE c, o, p, y and r match only their ASCII upper and lower
+# case (unlike i, which also matches U+0130 and U+0131, so "copyright" itself
+# would not be safe to test this way). The regex still runs on what passes.
 COPYRIGHT_WORD = re.compile(r"copyright", re.IGNORECASE)
+COPYRIGHT_STEM = "copyr"
 PREFILTERS = {"CC non-commercial": lambda text: "Attribution-NonCommercial" in text or "BY-NC" in text}
+# Every other banner is a case-sensitive pattern containing this literal
+# (License, Licensed, Licence), so a text without it matches none of them:
+# one `in` instead of seven regex passes (1.2 s to 0.2 s over the tree).
+# test_check_third_party pins that each such pattern contains it.
+BANNER_STEM = "Licen"
+# SPDX's literal prefix, for the same reason.
+SPDX_STEM = "SPDX-License-Identifier:"
 MIT_TEXT = re.compile(r"Permission is hereby granted, free of charge", re.IGNORECASE)
 # The owner's licence for new work since 2026-11-24 (portfolio/monetization/
 # relicense_fsl.py). Its MIT future grant also matches MIT_TEXT, so a file is
@@ -195,14 +211,28 @@ def scan_file(rel: str, text: str, owners: list[str]) -> list[Signal]:
     # this check's 11.6). None of them can match across a line break (no \s,
     # no anchors), so a line's match is a match in the text: a pattern the text
     # lacks finds nothing on any line, and the signals are the same.
-    copyright = ("©" in text or COPYRIGHT_WORD.search(text) is not None) and COPYRIGHT.search(text) is not None
-    spdx = SPDX.search(text) is not None
+    copyright = (
+        ("©" in text or (COPYRIGHT_STEM in text.lower() and COPYRIGHT_WORD.search(text) is not None))
+        and COPYRIGHT.search(text) is not None
+    )
+    spdx = SPDX_STEM in text and SPDX.search(text) is not None
+    licen = BANNER_STEM in text
     banners = [(name, pat) for name, pat in BANNERS
-               if PREFILTERS.get(name, bool)(text) and pat.search(text)]
-    if not (copyright or spdx or banners or ext in BUNDLE_EXT):
-        return signals
+               if (PREFILTERS[name](text) if name in PREFILTERS else licen) and pat.search(text)]
+    if not (copyright or spdx or banners):
+        # Only the bundle rule can fire, and only on a line over BUNDLE_LINE:
+        # a text no longer than that has none, and `max(map(len, ...))` finds
+        # the rest without a Python-level pass over every line (perf,
+        # 2026-12-06: that pass ran on all 16.6k .js/.mjs/.cjs/.css files).
+        if ext not in BUNDLE_EXT or len(text) <= BUNDLE_LINE:
+            return signals
+        lines = text.splitlines()
+        if max(map(len, lines), default=0) <= BUNDLE_LINE:
+            return signals
+    else:
+        lines = text.splitlines()
 
-    for lineno, line in enumerate(text.splitlines(), 1):
+    for lineno, line in enumerate(lines, 1):
         if len(line) > BUNDLE_LINE:
             if ext in BUNDLE_EXT and not is_data_literal(line):
                 signals.append(Signal(rel, "bundle", f"line of {len(line):,} characters", lineno))
@@ -261,6 +291,28 @@ def entry_for(rel: str, entries: list[dict]) -> dict | None:
     return None
 
 
+def glob_matches_any(glob: str, sorted_files: list[str], tracked: set[str]) -> bool:
+    """Whether fnmatchcase(f, glob) holds for some f in sorted_files.
+
+    Every match starts with the glob's text before its first wildcard (fnmatch
+    has no escapes; an unclosed `[` only makes the prefix shorter than it could
+    be), so only that slice of the sorted list is tried. Perf, 2026-12-06: the
+    plain scan of every file for every glob was 3.7 M regex calls, 1.6 s.
+    """
+    cut = min((i for i in (glob.find(c) for c in "*?[") if i >= 0), default=-1)
+    if cut < 0:
+        return glob in tracked
+    prefix = glob[:cut]
+    match = re.compile(fnmatch.translate(glob)).match
+    for i in range(bisect.bisect_left(sorted_files, prefix), len(sorted_files)):
+        f = sorted_files[i]
+        if not f.startswith(prefix):
+            break
+        if match(f):
+            return True
+    return False
+
+
 def check(root: str, files: list[str], inventory: dict) -> tuple[list[str], list[tuple[Signal, dict | None]]]:
     owners = inventory.get("owner_holders", [])
     entries = inventory.get("entries", [])
@@ -280,14 +332,12 @@ def check(root: str, files: list[str], inventory: dict) -> tuple[list[str], list
             )
 
     tracked = set(files)
+    sorted_files = sorted(tracked)
     for group in ("entries", "not_third_party"):
         for e in inventory.get(group, []):
             name = e.get("name", "?")
             for g in e.get("paths", []):
-                # fnmatchcase(f, g) is this compiled match; calling it directly
-                # skips a cache lookup per file (1.7 M calls, 1.3 s).
-                match = re.compile(fnmatch.translate(g)).match
-                if not any(match(f) for f in files):
+                if not glob_matches_any(g, sorted_files, tracked):
                     problems.append(f"{group} '{name}': glob {g!r} matches no tracked file (stale?)")
             if group == "not_third_party":
                 if not e.get("why"):
