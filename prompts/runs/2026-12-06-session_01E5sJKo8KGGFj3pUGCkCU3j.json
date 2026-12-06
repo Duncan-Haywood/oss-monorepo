@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKo8KGGFj3pUGCkCU3j",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T13:24:32Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "payapps (bet #1): \"last emailed\" on estimates [estimate-last-emailed]",
+  "projects": [
+    "payapps"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST budget for the shared token was spent (0 of 15000) from about 13:20 UTC to the 14:08 reset",
+      "impact": "stalled_prs.py and opening the PR waited about 45 minutes; I built the feature locally in the meantime"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "'Finish first' listed #21674 as a stalled PR to re-land, but its reland-21674 slug had already merged; the claim attempt was the first thing to say so. #21677's re-land was claimed a minute before I tried it."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "'Start here' pointed at wall-framing-takeoff #2, but every remaining sub-part of that item (door swing arc, second drafter sheet, dimension and leader lines) already had a live claim, so the pick was not workable."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "No blog post: this is a small table-stakes feature on an existing page, and the owner asked for consolidated posts, not one per PR",
+      "did": "Updated llms.txt and the ROADMAP instead",
+      "result": "Product docs are current; no thin post"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md (demand is the work)",
+      "why": "Every free bet item was claimed or waits on demand, and no outside host was reachable for front-door pages. A competitor-standard 'last emailed' on bids was a small product gap with all its sources in the repository",
+      "did": "Built it on bet #1 with a test",
+      "result": "Landed with typecheck, worker and unit tests green"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 72 alerts, all claimed. Ideas inbox: empty. Routed ventures/1. Re-land candidates #21674 (already merged) and #21677 (claimed by another run) were skipped. Shipped estimates.last_emailed_on (migration 0131), a POST /emailed route, the header and list display, and the llms.txt line.",
+  "corrections": [],
+  "redteam": null
+}
