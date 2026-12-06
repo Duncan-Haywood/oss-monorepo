@@ -184,6 +184,21 @@ test("INV-070 trusts an explicit non-AE VATEX code over loose reverse-charge wor
   assert.deepEqual(inspectReverseChargeCategory({ lines: [{ tax_category: "K" }], tax_exemption_reason: "Intra-EU supply, reverse charge", tax_exemption_reason_code: "VATEX-EU-IC" }), []);
 });
 
+// Red team 2026-12-06: a VAT breakdown row's own code field (exemption_reason_code, BT-121 as
+// the JSON input names it) saying VATEX-EU-AE under category E passed with no warning, because
+// INV-070 read the row's reason text and tax_reason_code but not that field.
+test("INV-070 reads a breakdown row's exemption_reason_code", async () => {
+  const { inspectReverseChargeCategory } = await import("./tax.mjs");
+  const invoice = (code) => ({
+    lines: [{ tax_category: "E", tax_percent: 0, net: 100 }],
+    tax_breakdown: [{ tax_category: "E", tax_percent: 0, taxable: 100, tax: 0, exemption_reason_code: code }],
+  });
+  const [warning] = inspectReverseChargeCategory(invoice("VATEX-EU-AE"));
+  assert.equal(warning?.rule, "INV-070");
+  assert.equal(warning?.path, "/tax_breakdown/0/tax_category");
+  assert.deepEqual(inspectReverseChargeCategory(invoice("VATEX-EU-132-1C")), []);
+});
+
 // Red team 2026-12-06: two escaped mutants in tax.mjs.
 test("INV-084: one O line next to exactly one other category is flagged (BR-O-11)", () => {
   const two = { lines: [{ tax_category: "O" }, { tax_category: "S" }] };
