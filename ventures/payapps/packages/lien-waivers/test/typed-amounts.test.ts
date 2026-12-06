@@ -16,6 +16,8 @@ const FREE_TEXT: Record<string, string> = {
   "ca.ts:priorUnpaidAmounts":
     "Civil Code § 8132 lists one or more prior unpaid progress payments; the form prints whatever list the claimant gives.",
   "ma.ts:paymentAmountWords": "The amount spelled out in words, which no number pattern fits.",
+  "fl-final-affidavit.ts:lienorsDue":
+    "A list of lienors, one per line: parseLienorsDue runs checkClaimAmount on each line's amount (test/fl-final-affidavit.test.ts).",
 };
 
 function typedAmountFields(): { file: string; key: string; label: string }[] {

@@ -7,6 +7,23 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Self-employed health insurance and retirement contributions (2026-12-06, qbi-se-adjustments), closing
+  qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which reduce
+  line 2) are still not modelled". A reseller who buys their own health cover or puts money in a SEP or solo
+  401(k) had both left out, so the estimate overstated AGI, QBI and the quarterly payments, and the worksheet's
+  Form 8995 line 2 was too high. The estimated-tax page now takes both (two boxes, saved with the year's figures,
+  owner and admin only like the wages; migration 0034). `selfEmployedAdjustments` (shared/estimated-tax.ts)
+  holds retirement to the profit less half SE tax and health insurance to what is left after it (Form 7206's
+  limit, one business, no other earned income); `yearTax` takes them off AGI (Schedule 1 lines 16 and 17) and
+  `qbiOf` off QBI; the projection lists both; a warning says when the profit could not support what was typed.
+  The worksheet's line 2 (page, CSV, PDF) takes the saved amounts off with a note naming them; a viewer's
+  worksheet leaves them out, as it does the wages. Earlier years' saved amounts feed the loss carried in too.
+  Tests: `test/unit/se-adjustments.test.ts` (hand-worked: limits, a loss year, AGI/QBI/taxable on a $50,000
+  shop, the estimate's warnings, line 2's note), `test/worker/se-adjustments.test.ts` (save and read back,
+  line 2 for owner vs viewer, the estimate's AGI and QBI, a negative amount refused), the settings round trip.
+  Built without a seller asking (every Next item waits on demand); the form figures were not re-read this
+  session (no outside hosts reachable). Not done: the plan's own contribution limit is not checked, the
+  annualized periods use the whole year's amounts as if paid evenly, and no e2e spec types the two boxes.
 - California estimate saved to the shop, and in the calendar (2026-12-06, ca-estimate-saved): the first "Not
   done" of the 540-ES entry below. The California card's figures (the "I live in California all year" box,
   California AGI and itemized deductions when they differ, dependents, blind/65+ count, last year's California
@@ -42,6 +59,24 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   feed); FTB 5805 annualization; part-year and nonresident proration; California credits; other states; no
   e2e spec ticks the box.
 
+- Profit and loss statement by month (2026-12-06, pnl-statement-download): the Profit & loss page showed the
+  figures by month but nothing a seller could hand a lender, a landlord or a preparer who asks for "a P&L", and
+  every bookkeeping product a reseller compares us with exports one. The page now has "Download P&L (PDF)" and
+  "(CSV)": lines down the side (item sales, shipping charged, refunds, net sales; cost of goods, postage, each fee
+  kind when there is more than one, total cost of sales; gross profit; expenses; net profit), one column per month
+  of the chosen range with quiet months as zero, and a total column, then the orders-without-cost and sales-tax
+  notes and the disclaimer (cash basis, not an audited statement, not a tax return). Built from the P&L report
+  alone (`src/worker/services/books/pnl-statement.ts`), so the statement cannot disagree with the page; PDF US
+  Letter landscape, twelve months a page, no timestamp; at most 60 months (`GET /reports/pnl-statement.csv|pdf`).
+  The same card links the site's worked reseller P&L (`/reseller-profit-and-loss`), closing the first "Not done"
+  of that entry below; the site's P&L page now names the download. The Inventory page's item list says "No items
+  yet" with what to do, closing the last "Not done" of the empty-years entry below. Tests:
+  `test/unit/pnl-statement.test.ts` (every column sums to the page's month, the month columns to the total,
+  fee kinds, notes, CSV width, PDF pages), `test/worker/pnl-statement.test.ts` (the CSV's totals equal
+  `/reports/pnl`, 400s, another shop gets 404). Built without a seller asking (every Next item waits on demand).
+  Not done: the statement in the year-end ZIP; a quarter or year-over-year column layout; accrual basis (the
+  books are cash basis throughout); the empty-state line and the download card have no e2e spec.
+
 - Receipts panel offers the nearest year with stock (2026-12-02, empty-range-other-pages; salvaged onto
   empty-range-pages on 2026-12-06): the receipts card's "Show <last year>" only helped a shop whose stock was
   bought last year. `GET /inventory/receipts/proof` now returns `yearsWithStock` (years with an item bought and
@@ -62,16 +97,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   Tests: `test/unit/estimate-year.test.ts` (January 15, a weekend plus Martin Luther King Jr. Day, the rest
   of the year), `test/e2e/26-empty-years.spec.ts` (the browser clock set to 2027-01-05). Built without a
   seller asking (every Next item waits on demand). Not done: the reminder emails and the calendar feed
-  already date the January payment correctly and were not touched; the Inventory page's item list still has
-  no empty-state line.
+  already date the January payment correctly and were not touched. (The Inventory page's item list has its
+  empty-state line since 2026-12-06, pnl-statement-download.)
 
 - Reseller profit and loss page (2026-12-05, reseller-profit-and-loss): the site's `/reseller-profit-and-loss`
   lays one invented shop's 2025 out as a P&L (net sales, cost of goods from Part III, fees, labels, supplies,
   mileage at the 2025 IRS rate, net profit) with each figure's Schedule C line, and sets it against "payouts
   minus spending" ($1,040 apart: mileage and stock counted when it sells). Site
   `test/reseller-profit-and-loss.test.mjs` runs the shop through `buildScheduleC` and checks every line the
-  page names; linked from the cost of goods page, in the sitemap and llms.txt. Not done: a link from the app's
-  Profit & loss page to it, and a monthly view of the same shop.
+  page names; linked from the cost of goods page, in the sitemap and llms.txt. The app's Profit & loss page links to it
+  since 2026-12-06 (pnl-statement-download). Not done: a monthly view of the same shop.
 
 - Startup costs, section 195 (2026-12-02, reseller-startup-costs): what a new reseller spent before the business
   began, other than stock and equipment (a course, market research, trips to find suppliers, an opening ad), as

@@ -146,8 +146,13 @@ export function IncidentResponsePanel({ orgId, info }: { orgId: string; info: Or
         actions={
           <div className="flex gap-2">
             {d.plan && (
+              <a className={btnGhostCls} href={`/api/orgs/${orgId}/incident-response/plan.docx`}>
+                Download plan (Word)
+              </a>
+            )}
+            {d.plan && (
               <a className={btnGhostCls} href={`/api/orgs/${orgId}/incident-response/plan.md`}>
-                Download plan
+                Markdown
               </a>
             )}
             {canEdit && !plan && (
@@ -312,9 +317,15 @@ export function IncidentResponsePanel({ orgId, info }: { orgId: string; info: Or
               <div className="mt-2 flex flex-wrap gap-2">
                 <a
                   className={btnGhostCls}
+                  href={`/api/orgs/${orgId}/incident-response/tests/${t.id}/record.docx`}
+                >
+                  Download record (Word)
+                </a>
+                <a
+                  className={btnGhostCls}
                   href={`/api/orgs/${orgId}/incident-response/tests/${t.id}/record.md`}
                 >
-                  Download record
+                  Markdown
                 </a>
                 {canEdit && (
                   <button
