@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  budgetSplitSum,
   changeOrderBudgetNote,
   changeOrderBudgetTotal,
+  itemMovesBudget,
   planBudgetMoves,
   splitDelta,
 } from "./change-order-budget";
@@ -119,6 +121,44 @@ describe("planBudgetMoves", () => {
     });
     expect(planBudgetMoves([item("b", 5), item("b", -5)], lines).moves).toEqual([]);
   });
+
+  it("moves a $0 change that shifts budget between cost types on a split line", () => {
+    // $1,000 of labor becomes $1,000 of material: the line total stays, its split must not.
+    const shift = { labor: -100_000, material: 100_000 };
+    const plan = planBudgetMoves([item("a", 0, shift as never)], lines);
+    expect(plan).toEqual({
+      moves: [
+        {
+          sovLineId: "a",
+          beforeCents: 4_500_000,
+          afterCents: 4_500_000,
+          split: { labor: 2_400_000, material: 2_100_000 },
+        },
+      ],
+      skipped: [],
+    });
+    // Two items on one line that cancel in total but not by type move the split the same way.
+    const two = planBudgetMoves(
+      [
+        item("a", 50_000, { labor: 50_000 } as never),
+        item("a", -50_000, { material: -50_000 } as never),
+      ],
+      lines,
+    );
+    expect(two.moves.map((m) => m.split)).toEqual([{ labor: 2_550_000, material: 1_950_000 }]);
+    // A shift that would take a type below $0 is listed, not dropped in silence.
+    expect(
+      planBudgetMoves([item("a", 0, { labor: -3_000_000, material: 3_000_000 } as never)], lines)
+        .skipped,
+    ).toEqual([{ sovLineId: "a", changeCents: 0, reason: "below-zero" }]);
+    // On a line with no split (or no budget) a $0 shift has nothing to move.
+    expect(
+      planBudgetMoves([item("b", 0, shift as never), item("c", 0, shift as never)], lines),
+    ).toEqual({
+      moves: [],
+      skipped: [],
+    });
+  });
 });
 
 describe("helpers", () => {
@@ -128,6 +168,14 @@ describe("helpers", () => {
       other: 1,
     });
     expect(splitDelta({ labor: 5 }, { labor: 5 })).toBeNull();
+    expect(budgetSplitSum(null)).toBe(0);
+    expect(budgetSplitSum(undefined)).toBe(0);
+    expect(budgetSplitSum({ labor: 5, material: -2 })).toBe(3);
+    expect(itemMovesBudget({ budgetCents: null, budgetSplit: { labor: 5 } })).toBe(false);
+    expect(itemMovesBudget({ budgetCents: 0, budgetSplit: null })).toBe(false);
+    expect(itemMovesBudget({ budgetCents: 0, budgetSplit: { labor: 0 } })).toBe(false);
+    expect(itemMovesBudget({ budgetCents: 0, budgetSplit: { labor: -5, other: 5 } })).toBe(true);
+    expect(itemMovesBudget({ budgetCents: 7, budgetSplit: null })).toBe(true);
     expect(changeOrderBudgetTotal([{ budgetCents: null }])).toBeNull();
     expect(
       changeOrderBudgetTotal([{ budgetCents: 5 }, { budgetCents: null }, { budgetCents: -2 }]),

@@ -111,6 +111,22 @@ describe("change order cost budgets", () => {
     expect(after.costTypeSplits[deck]).toEqual({ labor: 150_000, material: 250_000 });
   });
 
+  it("moves a $0 change that shifts budget from labor to material", async () => {
+    const { as, base, jc, a } = await job();
+    const co = await addCo(base, as, "CO-9", [
+      {
+        sovLineId: a,
+        amountCents: 0,
+        budgetCents: 0,
+        budgetSplit: { labor: -300_000, material: 300_000 },
+      },
+    ]);
+    await approve(base, as, co.id);
+    const after = await report(jc, as);
+    expect(after.report.lines.find((l) => l.sovLineId === a)?.budgetCents).toBe(4_500_000);
+    expect(after.costTypeSplits[a]).toEqual({ labor: 2_200_000, material: 2_300_000 });
+  });
+
   it("leaves a line with no budget, and a move below $0, for re-budgeting by hand", async () => {
     const { as, base, jc, b, c } = await job();
     const co = await addCo(base, as, "CO-8", [
