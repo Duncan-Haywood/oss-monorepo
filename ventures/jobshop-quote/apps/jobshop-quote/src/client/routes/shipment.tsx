@@ -3,11 +3,12 @@
 // src/shared/shipment.ts and services/quotes/shipment.ts.
 
 import type { QuoteDetailDto } from "@shared/api";
+import { shipToLabel } from "@shared/customer-address";
 import type { CustomerLinksDto } from "@shared/customer-link";
 import { MAX_LOT_LENGTH, MAX_SHIP_TO_LINES, MAX_SIGNER_LENGTH } from "@shared/shipment";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Card, Field, Input, Textarea } from "../components/ui";
+import { Card, Field, Input, Select, Textarea } from "../components/ui";
 import { api, orgApi } from "../lib/api";
 import { useCustomerAddress } from "./customer-address";
 
@@ -23,6 +24,8 @@ export function ShipmentCard({ orgId, quote }: { orgId: string; quote: QuoteDeta
   const [lot, setLot] = useState<Record<string, string>>({});
   const [signer, setSigner] = useState("");
   const [to, setTo] = useState("");
+  // Which saved ship-to (0 = the default) when nothing is typed under "Ship to".
+  const [addr, setAddr] = useState(0);
   const [coc, setCoc] = useState(true);
   // Same query keys as the Job and customer-link cards, so these are read once.
   const job = useQuery({
@@ -34,11 +37,9 @@ export function ShipmentCard({ orgId, quote }: { orgId: string; quote: QuoteDeta
     queryFn: () => api<CustomerLinksDto>(orgApi(orgId, `/quotes/${quote.id}/customer-links`)),
   });
   const address = useCustomerAddress(orgId, quote.id, quote.customerCompany);
-  const savedTo = address.data
-    ? address.data.shipTo.length
-      ? address.data.shipTo
-      : address.data.billTo
-    : [];
+  const shipTos = address.data?.shipTos ?? [];
+  const picked = Math.min(addr, Math.max(shipTos.length - 1, 0));
+  const savedTo = shipTos[picked] ?? address.data?.billTo ?? [];
   const response = links.data?.response;
   const accepted = response?.decision === "accepted" ? response.choices : null;
   const ordered = (lineId: string): number | undefined => {
@@ -61,6 +62,7 @@ export function ShipmentCard({ orgId, quote }: { orgId: string; quote: QuoteDeta
   }
   if (signer.trim()) params.set("signer", signer.trim());
   if (to.trim()) params.set("to", to.trim());
+  else if (picked > 0) params.set("addr", String(picked + 1));
   if (!coc) params.set("coc", "0");
   const query = params.toString();
   const href = orgApi(orgId, `/quotes/${quote.id}/shipment.pdf${query ? `?${query}` : ""}`);
@@ -120,6 +122,22 @@ export function ShipmentCard({ orgId, quote }: { orgId: string; quote: QuoteDeta
         })}
       </div>
       <div className="mt-2 flex flex-wrap items-end gap-2">
+        {shipTos.length > 1 && (
+          <Field label="Deliver to" hint="the customer's saved ship-to addresses">
+            <Select
+              value={picked}
+              disabled={to.trim() !== ""}
+              onChange={(e) => setAddr(Number(e.target.value))}
+            >
+              {shipTos.map((lines, i) => (
+                <option key={lines.join("\n")} value={i}>
+                  {shipToLabel(lines)}
+                  {i === 0 ? " (default)" : ""}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <Field
           label="Ship to"
           hint={

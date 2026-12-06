@@ -1760,15 +1760,22 @@ def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]
 MERGE_NUM = re.compile(r"\(#(\d+)\)\s*$")
 NAMED_PR = re.compile(r"#(\d+)\b")
 RELAND_WORD = re.compile(r"re-?land", re.I)
+RELANDED_PR = re.compile(r"(?<!bet )#(\d+)\b")  # "bet #2" is a ranking, not a PR
 
 
-def landed_on_main(repo: Path, days: int = 3) -> tuple[set[int], set[str]]:
-    """(PR numbers, [slug]s) that squash-merge subjects on origin/main carry from the last `days`.
+def landed_on_main(repo: Path, days: int = 3) -> tuple[set[int], set[str], dict[int, int]]:
+    """(PR numbers, [slug]s, {re-landed PR: its re-land's number}) that squash-merge subjects
+    on origin/main carry from the last `days`.
 
     2026-12-01/02: "Finish first" listed #21090, a re-land of #21000, 30 minutes after the
     original session merged #21000 itself; the run that took it found only a duplicate ROADMAP
     entry left (three records). The search for merged "re-landed" PRs cannot see an original
     merging under its own title, but main's log can, without a GitHub call.
+
+    2026-12-06: "Finish first" listed #21605, #21674 and #21678 after re-lands of all three had
+    merged ("... re-land of PR #21678 [reland-21678] (#21794)"): the open PR's own title names no
+    re-land, and the GitHub search only matches "re-landed". A re-land subject on main naming #N
+    now marks #N as landed; one run spent three claim round-trips learning it.
     """
     for ref in ("origin/main", "main"):
         log = git(str(repo), "log", ref, f"--since={days} days ago", "--format=%s")
@@ -1776,13 +1783,25 @@ def landed_on_main(repo: Path, days: int = 3) -> tuple[set[int], set[str]]:
             subjects = log.stdout.splitlines()
             nums = {int(m.group(1)) for s in subjects if (m := MERGE_NUM.search(s))}
             slugs = {t for s in subjects if (t := title_slug(MERGE_NUM.sub("", s)))}
-            return nums, slugs
-    return set(), set()
+            relanded: dict[int, int] = {}
+            for s in subjects:
+                if (m := MERGE_NUM.search(s)) and RELAND_WORD.search(s):
+                    body = MERGE_NUM.sub("", s)
+                    named = [int(n.group(1)) for n in RELANDED_PR.finditer(body)]
+                    if (t := TITLE_SLUG.search(body)) and (r := RELAND_SLUG.match(t.group(1))):
+                        named.append(int(r.group(1)))
+                    for n in named:
+                        relanded.setdefault(n, int(m.group(1)))
+            return nums, slugs, relanded
+    return set(), set(), {}
 
 
-def on_main(row: dict, landed: tuple[set[int], set[str]]) -> int | str | None:
-    """What on main already holds `row`'s work: a PR number its title names, or its [slug]."""
-    nums, slugs = landed
+def on_main(row: dict, landed: tuple) -> int | str | None:
+    """What on main already holds `row`'s work: a merged re-land of it, a PR number its title
+    names, or its [slug]. `landed` is `landed_on_main`'s tuple (a 2-tuple still works)."""
+    nums, slugs = landed[0], landed[1]
+    if (by := (landed[2] if len(landed) > 2 else {}).get(row["number"])) and by != row["number"]:
+        return by  # a merged re-land names this PR
     # Only a re-land's named number counts: "follow-up to #N" is new work on top of N.
     for m in (NAMED_PR.finditer(row["title"]) if RELAND_WORD.search(row["title"]) else ()):
         n = int(m.group(1))
@@ -1904,7 +1923,7 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
     if landed is None:
-        landed = landed_on_main(repo) if stalled and live else (set(), set())
+        landed = landed_on_main(repo) if stalled and live else (set(), set(), {})
     held = [(r, on_main(r, landed)) for r in stalled]
     done = [(r, h) for r, h in held if h is not None]
     stalled = [r for r, h in held if h is None]

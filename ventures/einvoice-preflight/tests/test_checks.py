@@ -70,6 +70,17 @@ class ChecksTest(unittest.TestCase):
         invoice["currency"] = "HUF"
         self.assertNotIn("INV-004", [e["rule"] for e in check_invoice(invoice)])
 
+    def test_currency_must_be_on_the_iso_4217_list(self):
+        # Red team 2026-12-06: "XYZ" and BGN passed the shape test but fail BR-CL-04.
+        for code in ("XYZ", "BGN"):
+            invoice = json.loads(json.dumps(VALID))
+            invoice["currency"] = code
+            self.assertIn("INV-004", [e["rule"] for e in check_invoice(invoice)], code)
+        src = (Path(__file__).resolve().parents[1] / "currencies.mjs").read_text(encoding="utf-8")
+        import re
+        from einvoice_preflight.checks import ISO_4217_CODES
+        self.assertEqual(set(re.findall(r'"([A-Z]{3})"', src[src.index("new Set(["):])), set(ISO_4217_CODES))
+
     def test_ubl_invoice_maps_to_supported_shape(self):
         self.assertEqual(check_invoice(parse_ubl_invoice(UBL_VALID)), [])
 
@@ -1186,6 +1197,21 @@ class NegativeInvoiceTests(unittest.TestCase):
         self.assertEqual(self.rules(base), set())
         base["totals"]["due"] = 119
         self.assertIn("INV-028", self.rules(base))
+
+    def test_unreadable_line_rate_is_not_reported_again_as_inv018(self):
+        # checks.mjs: INV-011 alone; the tax total cannot be judged without the rate.
+        for rate in ("19%", "abc", 150):
+            invoice = json.loads(json.dumps(VALID))
+            invoice["lines"][0]["tax_percent"] = rate
+            rules = {f["rule"] for f in check_invoice(invoice)}
+            self.assertIn("INV-011", rules, rate)
+            self.assertNotIn("INV-018", rules, rate)
+        for field, value, rule in (("quantity", "two", "INV-009"), ("unit_price", "x", "INV-010"), ("unit_price", -100, "INV-010")):
+            invoice = json.loads(json.dumps(VALID))
+            invoice["lines"][0][field] = value
+            rules = {f["rule"] for f in check_invoice(invoice)}
+            self.assertIn(rule, rules, field)
+            self.assertFalse({"INV-014", "INV-018"} & rules, (field, value, rules))
 
 
 if __name__ == "__main__":
