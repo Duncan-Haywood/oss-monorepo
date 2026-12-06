@@ -95,6 +95,7 @@ export const GROUPS = [
     ["wall-sheathing-sheets.html", "Wall sheathing sheets, counted"],
     ["subfloor-sheets.html", "Subfloor sheets, counted"],
     ["how-many-floor-joists.html", "Floor joists and boards, counted"],
+    ["how-many-anchor-bolts.html", "Anchor bolts for a sill plate, counted"],
     ["roof-sheathing-waste-factor.html", "Roof sheathing waste factor, hip vs. gable"],
     ["how-many-rafters.html", "Gable rafters: count and length chart"],
     ["how-many-hurricane-ties.html", "Hurricane ties, gable vs. hip vs. trusses"],
