@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "land_pr.py open: shared GitHub REST budget at 0, waited ~45 min for the 10:08 UTC reset"
+    "land_pr.py open: shared GitHub REST budget at 0, waited ~45 min for the 10:08 UTC reset",
+    "Shared REST budget hit 0 again at 12:4x and 13:3x UTC; the merge after a green run then 405'd on a conflict because main moved during the wait."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -58,7 +59,7 @@
       "file": "prompts/process/prompt-2.md",
       "did": "Folded two unrelated main fixes into this process PR: regenerated pay-app-guides nav/bond pages (semantic race between #21772 and #21739) and applied PR #21827's identical cmmc fod-log.ts hasOwn patch.",
       "why": "changed-ventures was red on main for reasons outside this PR; an identical patch merges cleanly with #21827 whichever lands first.",
-      "result": "pay-app-guides 643/643 and test_inherited_keys pass locally."
+      "result": "Unblocked CI on this PR (39/39 green), but main landed the same two fixes first; merging main took main's copy, so the final diff holds only the risk_review change."
     }
   ],
   "writeups": [
