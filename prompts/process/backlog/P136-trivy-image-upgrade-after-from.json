@@ -20,7 +20,7 @@
   "baseline": "at least 4 sessions and 8 baseline entries for this pattern 2026-11-30 to 2026-12-02; 87 of 132 alerts on security-alerts QUEUE.md (scan 5c5840a7395c, 2026-12-06) are trivy-image findings on Dockerfiles",
   "opened": "2026-12-02",
   "source": "security run, alerts #1882/#1883",
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21792",
   "result": null,
   "history": [
     {
