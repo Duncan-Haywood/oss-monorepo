@@ -183,6 +183,15 @@ Letter page per wall; on the example that is 6 pages, because the stepped wall i
 `--panel-max=12ft` and the shop-panel cut lines and letters are drawn too. The PDF writer has no
 dependency and uses the standard Helvetica font.
 
+A panel shop builds panels, not walls, so a wall sheet with cut lines still leaves someone to work
+out what belongs to panel B. Add `--panel-sheets` (or tick the box on the page) and each wall's
+sheet is followed by one sheet per panel: the elevation cropped to that panel's span, its openings
+and member marks, a parts table with the plates already cut to panel length, and an estimated
+lumber weight for handling. Gable walls and walls that fit in one panel stay as whole-wall sheets.
+On the CLI's example ranch (`node cli.mjs --example`) the 8 wall sheets become 31 at a 12 ft panel
+limit (re-run on 2026-12-05). Weights are handling estimates, not a lifting plan, and no real panel
+shop has checked the sheets yet.
+
 ## Before you trust the count
 
 1. **Read every note.** Each awkward wall above prints one: the doubled stud at a step, a shared

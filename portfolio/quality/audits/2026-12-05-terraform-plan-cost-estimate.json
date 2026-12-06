@@ -1,0 +1,287 @@
+{
+ "date": "2026-12-05",
+ "subject": "ventures/terraform-plan-cost-estimate",
+ "stratum": "venture",
+ "seed": "2026-12-05-e-eeab",
+ "round": 145,
+ "auditor": "agent session (Claude), see run record",
+ "status": "audited",
+ "professional": "a senior cloud FinOps / platform engineer who runs Infracost on Terraform PRs; they check first that the per-resource rates match AWS's public on-demand price list for the engine/region in question, that create/update/replace/delete and count/for_each/module addresses in real `terraform show -json` output are all picked up, that 730 hours/month is used, that unknown-until-apply values and unsupported types are surfaced rather than zeroed, and that the CI gate's exit codes behave",
+ "scores": {
+  "correctness": 2,
+  "completeness": 3,
+  "verification": 3,
+  "craft": 3,
+  "claims": 2,
+  "fitness": 3,
+  "domain": 3
+ },
+ "evidence": {
+  "correctness": "Recomputed against AWS Price List bulk API CSVs fetched 2026-12-05 (pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.csv, publication 2026-12-04), the CLI run on fixtures/plan-mixed.json and on a constructed plan (scratchpad plan-real.json: module + for_each addresses, create_before_destroy replace, unknown root_block_device, unknown EBS type, postgres RDS, tag-only update, m5.metal delete). EC2 rates match AWS exactly (m5.large 0.096 -> $70.08; 3 x m5.xlarge 0.192 -> $420.48; t3.large 0.0832; c7i.large 0.08925 vs table 0.0893; r6g.large 0.1008), ElastiCache cache.r6g.large Redis 0.206 -> 2 x $150.38 = $300.76, RDS gp2/gp3 storage 0.115 and Multi-AZ 0.23 (2x) match, EKS 0.10 and public IPv4 0.005 in us-east-1 match. Three wrong numbers: (1) RDS rates are the MySQL ones and are applied to PostgreSQL unflagged: db.r6g.large postgres Multi-AZ priced $315.36, AWS PostgreSQL Multi-AZ 0.45/h -> $328.50 (4% low); db.m5.large postgres $124.83 vs 0.178/h -> $129.94; db.t3.large 0.136 vs 0.145; db.r5.large 0.24 vs 0.25; even MySQL db.r6g.large is 0.215 not 0.216. (2) --region eu-west-1 multiplies EKS control plane and public IPv4 by 1.1 although the eu-west-1 price list has both at the us-east-1 rate (EKS $80.30 vs $73.00). (3) aws_ebs_volume with `type` unset (after_unknown) is priced as gp3 ($40.00 for 500 GB) although the provider/EC2 API default is gp2 ($50.00). Errors are 4-20% on single lines, within an order-of-magnitude estimate but visible to a FinOps engineer within the first hour comparing against the calculator.",
+  "completeness": "Every claimed feature worked end to end: create/update/replace (both delete,create and create,delete orders)/delete; count/for_each/module addresses (resource_changes is per instance, addresses shown verbatim); data sources and no-op skipped; unknown instance type and unsupported types (aws_opensearch_domain, m5.metal) listed as UNPRICED with reasons and the summary flags partial; usage-based types named; top 5 drivers; --max-delta exits 1 above / 0 at-or-below, 2 on bad file/option/not-a-plan (all run); --json; browser page renders the same report with budget and unpriced block. One gap against the 'never counted as zero' promise: an aws_instance whose root_block_device is unknown until apply (the normal case when no root block is configured) silently drops the root volume with no note (engine.mjs:243).",
+  "verification": "`cd ventures/terraform-plan-cost-estimate && node --test` -> 58 tests, 58 pass. Seven seeded mutations via quality_mutate.py: 5 caught (replace->create, Multi-AZ storage doubling removed, gp3 IOPS baseline removed, after_unknown marking removed, replication-group replicas dropped), 2 survived (alarm high-resolution boundary `< 60` -> `<= 60`; eu-west-1 multiplier 1.1 -> 1.0). Tests pin dollars hand-computed from the bundled table, so they cannot catch a table that is wrong against AWS (the PostgreSQL miss above).",
+  "craft": "Read engine.mjs (543 lines), cli.mjs, usage.mjs, index.html script. One engine shared by CLI and page (index.html imports ./engine.mjs; no copied logic). Pricers are small, return explicit statuses, unknown regions are refused, markUnknown distinguishes unset from unknown, parsePlan rejects non-structured plans with an actionable message. Weaknesses: the region multiplier is applied inside the generic hourly() helper (engine.mjs:182) so globally-flat prices inherit it; the gp3 default for an unknown volume type is a silent assumption (engine.mjs:215); detectRegion reads only literal constant_value and the CLI does not use it except as a hint.",
+  "claims": "Disclaimer present on page footer (index.html:163), README and every CLI report (cli.mjs:28); not-affiliated line present; usage tracking is local-only counters with DNT/GPC and an opt-out button (usage.mjs:34, index.html:166-167), confirmed in Playwright (localStorage only, zero external requests). Price-table limits stated honestly (README:29-43). vs-infracost.html is fair and hedged ('per its public docs', open-source CLI with optional hosted services). But index.html:135 calls Infracost 'the paid, multi-cloud tool' while its CLI is free/open source (vs-infracost.html itself says so), and the title 'Free Infracost Alternative' (index.html:6) implies the same; engine.mjs:60 claims one rate covers 'MySQL/PostgreSQL/MariaDB' which AWS's price list contradicts; README:20 'never counted as zero' is not true of an unknown root volume; README:141 says the pinned tests make 'a wrong table fail loudly', but they only catch a changed table, not a wrong one.",
+  "fitness": "Walked the job in Playwright (390px viewport, files served with page.route): loaded the worked example (+$476.50), loaded a real-shaped plan via the file input, chose eu-west-1 and a $200 budget -> '+$345.79 per month', 'Over budget ... Unpriced resources are excluded', unpriced block names aws_instance.gone with the reason, per-resource table with components; pasting a non-plan shows the actionable error; no horizontal scroll (scrollWidth 390), no console errors, no network requests. CLI gate works between plan and apply. A FinOps engineer can get a usable order-of-magnitude delta and a CI gate in a minute; they would still double-check RDS Postgres and non-us-east-1 lines.",
+  "domain": "Compared with AWS pricing practice and Infracost's method: 730 h/month (engine.mjs:16) is the AWS Pricing Calculator and Infracost convention; Multi-AZ RDS = 2x instance and storage matches the price list; gp3 3,000 IOPS / 125 MB/s baselines and $0.005/IOPS, $0.04/MBps match; public IPv4 billed attached or not is current; usage-based charges named rather than guessed; autoscaling groups deliberately unpriced. Departures: engine-agnostic RDS rate (PostgreSQL is 4-7% dearer than MySQL on most classes), one regional multiplier applied even to globally-flat prices (EKS, IPv4, CloudWatch), and gp3 assumed for an unset EBS type. All are within the stated 'estimate, not quote' limits except the unflagged PostgreSQL rate."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "aws_instance.web[0] m5.large on-demand Linux, us-east-1",
+   "method": "AWS Price List bulk API CSVs fetched 2026-12-05 (pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.csv, publication 2026-12-04): AmazonEC2 us-east-1, m5.large Linux Shared OnDemand 0.0960/h x 730",
+   "command": "cd ventures/terraform-plan-cost-estimate && node cli.mjs estimate fixtures/plan-mixed.json",
+   "expected": "$70.08",
+   "observed": "$70.08",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "aws_eks_node_group.workers 3 x m5.xlarge",
+   "method": "AWS Price List bulk API CSVs fetched 2026-12-05 (pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.csv, publication 2026-12-04): m5.xlarge Linux 0.192/h x 730 x 3",
+   "command": "node cli.mjs estimate fixtures/plan-mixed.json",
+   "expected": "$420.48",
+   "observed": "$420.48",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "aws_elasticache_replication_group.cache 2 x cache.r6g.large",
+   "method": "AWS Price List bulk API CSVs fetched 2026-12-05 (pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.csv, publication 2026-12-04): AmazonElastiCache us-east-1 cache.r6g.large Redis 0.206/h x 730 x 2",
+   "command": "node cli.mjs estimate fixtures/plan-mixed.json",
+   "expected": "$300.76",
+   "observed": "$300.76",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "aws_db_instance.main after side: db.r6g.large engine=postgres Multi-AZ, instance line",
+   "method": "AWS Price List bulk API CSVs fetched 2026-12-05 (pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.csv, publication 2026-12-04): AmazonRDS us-east-1 db.r6g.large PostgreSQL Multi-AZ 0.45/h x 730",
+   "command": "node cli.mjs estimate fixtures/plan-mixed.json",
+   "expected": "$328.50",
+   "observed": "$315.36 (MySQL-class 0.216 x 2)",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "200 GB gp3 RDS storage Multi-AZ",
+   "method": "AWS Price List bulk API CSVs fetched 2026-12-05 (pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.csv, publication 2026-12-04): AmazonRDS PostgreSQL GP3 Multi-AZ $0.23/GB-month x 200",
+   "command": "node cli.mjs estimate fixtures/plan-mixed.json",
+   "expected": "$46.00",
+   "observed": "$46.00",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "aws_eks_cluster control plane priced with --region eu-west-1",
+   "method": "AWS Price List bulk API CSVs fetched 2026-12-05 (pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.csv, publication 2026-12-04): AmazonEKS eu-west-1 'Amazon EKS cluster usage in EU (Ireland)' 0.10/h x 730",
+   "command": "node cli.mjs estimate /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/terraform/plan-real.json --region eu-west-1 --json",
+   "expected": "$73.00",
+   "observed": "$80.30 (x1.1 region multiplier)",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "aws_ebs_volume 500 GB with type unknown until apply (provider default)",
+   "method": "AWS provider aws_ebs_volume docs / EC2 CreateVolume API: default type gp2; AWS Price List bulk API CSVs fetched 2026-12-05 (pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.csv, publication 2026-12-04) not fetched for EBS, gp2 $0.10/GB-month from the public EBS pricing page as known",
+   "command": "node cli.mjs estimate /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/terraform/plan-real.json",
+   "expected": "$50.00 (gp2)",
+   "observed": "$40.00 (priced as gp3)",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "db.m5.large postgres single-AZ, 100 GB storage type unknown (gp2 default)",
+   "method": "AWS Price List bulk API CSVs fetched 2026-12-05 (pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.csv, publication 2026-12-04): db.m5.large PostgreSQL Single-AZ 0.178/h x 730 = 129.94; gp2 0.115 x 100 = 11.50",
+   "command": "node cli.mjs estimate /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/terraform/plan-real.json",
+   "expected": "$141.44",
+   "observed": "$136.33",
+   "result": "fail"
+  },
+  {
+   "dimension": "completeness",
+   "what": "replace in create_before_destroy order ([create, delete]) and module/for_each addresses",
+   "method": "constructed plan with module.app.aws_instance.web[\"a\"/\"b\"]; gp2 8 GB 0.80 -> gp3 8 GB 0.64",
+   "command": "node cli.mjs estimate /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/terraform/plan-real.json",
+   "expected": "replace, -$0.16, addresses verbatim",
+   "observed": "module.app.aws_instance.web[\"b\"] [replace] $61.54 -> $61.38, -$0.16",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "unknown root_block_device on a new instance is surfaced, not zeroed (README:20)",
+   "method": "constructed plan: after.root_block_device [], after_unknown.root_block_device true (real provider shape when no root block configured)",
+   "command": "node cli.mjs estimate /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/terraform/plan-real.json",
+   "expected": "root volume listed as not estimated, or a note",
+   "observed": "c7i.large only ($65.19), no root volume line and no note",
+   "result": "fail"
+  },
+  {
+   "dimension": "completeness",
+   "what": "CI gate exit codes",
+   "method": "run CLI with --max-delta below/above and on a non-plan",
+   "command": "node cli.mjs estimate fixtures/plan-savings.json --max-delta 0; node cli.mjs estimate fixtures/not-a-plan.json",
+   "expected": "0 for a saving under budget; 2 for not-a-plan",
+   "observed": "exit=0 'Budget ok: -$243.09'; exit=2 'no resource_changes array'",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "test suite",
+   "method": "run",
+   "command": "cd ventures/terraform-plan-cost-estimate && node --test",
+   "expected": "green",
+   "observed": "58 tests, 58 pass",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "index.html:135 'the paid, multi-cloud tool' about Infracost",
+   "method": "compare with vs-infracost.html ('open-source CLI with optional hosted services') and Infracost's Apache-2.0 CLI",
+   "command": "sed -n 135p index.html",
+   "expected": "fair description of Infracost",
+   "observed": "calls Infracost 'paid'; the CLI is free/open source",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "vs-infracost.html comparison table",
+   "method": "read against Infracost's public docs as known (multi-cloud, Cloud Pricing API with API key, usage file, PR integrations, policies)",
+   "command": "sed -e 's/<[^>]*>/ /g' vs-infracost.html",
+   "expected": "accurate and hedged",
+   "observed": "accurate, hedged 'per its public docs', recommends Infracost where it fits",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "disclaimer, no-affiliation and usage tracking present; no network",
+   "method": "Playwright walk with page.route; inspected localStorage and requests",
+   "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/terraform/walk.cjs",
+   "expected": "disclaimer in footer, local counters only, zero external requests",
+   "observed": "footer disclaimer index.html:163; counters {estimate_run:4,example_loaded:1,file_loaded:1} in localStorage; external requests []",
+   "result": "pass"
+  },
+  {
+   "dimension": "fitness",
+   "what": "user loads plan file, picks eu-west-1, sets $200 budget",
+   "method": "Playwright at 390px",
+   "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/f8d805ff-b25b-5136-9955-43e7a443a398/scratchpad/terraform/walk.cjs",
+   "expected": "delta, over-budget verdict, unpriced block, no horizontal scroll",
+   "observed": "+$345.79 per month; 'Over budget'; unpriced aws_instance.gone with reason; scrollWidth 390; no console errors",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "monthly hours convention",
+   "method": "AWS Pricing Calculator and Infracost both use 730 h/month",
+   "command": "grep -n HOURS_PER_MONTH engine.mjs",
+   "expected": "730",
+   "observed": "730 (engine.mjs:16)",
+   "result": "pass"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "engine.mjs:417",
+   "change": "if (c && d) return \"replace\"; -> if (c && d) return \"create\";",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "engine.mjs:276",
+   "change": "monthly: round2(gb * price * (multiAz ? 2 : 1) * ctx.mult) -> monthly: round2(gb * price * ctx.mult)",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "engine.mjs:385",
+   "change": "const high = period !== null && period < 60; -> const high = period !== null && period <= 60;",
+   "caught": false,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "engine.mjs:223",
+   "change": "round2((iops - 3000) ... -> round2((iops - 0) ... (gp3 extra IOPS baseline removed)",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "engine.mjs:30",
+   "change": "\"eu-west-1\": 1.1, -> \"eu-west-1\": 1.0,",
+   "caught": false,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "engine.mjs:164",
+   "change": "if (u === true) out[k] = UNKNOWN; -> (deleted)",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "engine.mjs:360",
+   "change": "n = groups * (1 + (replicas ?? 0)) -> n = groups",
+   "caught": true,
+   "test_cmd": "node --test"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "RDS instance rates are the MySQL ones and are applied to every non-license engine, including PostgreSQL, with no note: db.r6g.large postgres Multi-AZ $315.36 vs AWS $328.50 (0.45/h); db.m5.large postgres 0.171 vs 0.178; db.t3.large 0.136 vs 0.145; db.r5.large 0.24 vs 0.25. The comment claims one rate covers MySQL/PostgreSQL/MariaDB. Also db.r6g.large is 0.216 where AWS MySQL is 0.215.",
+   "where": "ventures/terraform-plan-cost-estimate/engine.mjs:60",
+   "category": "source-data",
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "medium",
+   "what": "The single per-region multiplier is applied inside hourly() to every price, including ones AWS charges the same in every region: EKS control plane and public IPv4 in eu-west-1 are 0.10/h and 0.005/h in the price list but priced x1.1 ($80.30 vs $73.00 for EKS).",
+   "where": "ventures/terraform-plan-cost-estimate/engine.mjs:182",
+   "category": "domain-rule",
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "medium",
+   "what": "An EBS volume whose type is unset/unknown until apply is priced as gp3 ($0.08/GB) although the AWS provider and EC2 CreateVolume default is gp2 ($0.10/GB): 500 GB shows $40.00 instead of $50.00, a silent 20% under-estimate.",
+   "where": "ventures/terraform-plan-cost-estimate/engine.mjs:215",
+   "category": "domain-rule",
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "low",
+   "what": "An aws_instance whose root_block_device is unknown until apply (the usual shape when no root block is configured: after [], after_unknown true) silently drops the root volume with no note, contradicting README's 'never counted as zero'.",
+   "where": "ventures/terraform-plan-cost-estimate/engine.mjs:243",
+   "category": "scope-gap",
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "medium",
+   "what": "Comparative claim about a competitor is inaccurate: the page calls Infracost 'the paid, multi-cloud tool' (and the title says 'Free Infracost Alternative'), while Infracost's CLI is free and open source, as this product's own vs-infracost.html says.",
+   "where": "ventures/terraform-plan-cost-estimate/index.html:135",
+   "category": "overclaim",
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "low",
+   "what": "README says the pinned dollar tests make 'a wrong table fail loudly'; the tests are computed from the table itself, so they catch a changed table, not one that is wrong against AWS (the PostgreSQL rates pass).",
+   "where": "ventures/terraform-plan-cost-estimate/README.md:141",
+   "category": "overclaim",
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  },
+  {
+   "severity": "low",
+   "what": "Two seeded mutants survive: the CloudWatch high-resolution alarm boundary (period < 60 -> <= 60) and the eu-west-1 multiplier (1.1 -> 1.0); no test covers period = 60 or pins a non-us-east-1 dollar figure.",
+   "where": "ventures/terraform-plan-cost-estimate/engine.test.mjs:110",
+   "category": "untested-core",
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"
+  }
+ ],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21639"],
+ "verdict": "A tidy, honest, zero-dependency estimator that handles real `terraform show -json` shapes well (create/update/replace in both orders/delete, module and for_each addresses, unknown-until-apply values, unpriced types listed with reasons) and gates CI with correct exit codes; 58/58 tests pass and 5 of 7 seeded mutants were caught. Against the AWS Price List API (fetched 2026-12-05) the EC2, ElastiCache, RDS-storage, EKS and IPv4 us-east-1 rates are right, but three outputs a FinOps engineer would hit quickly are wrong by 4-20%: RDS PostgreSQL priced at MySQL rates, globally-flat prices (EKS, IPv4) scaled by the region multiplier, and an unset EBS type priced as gp3 instead of the gp2 default. The page also calls Infracost 'paid', contradicting its own comparison page. Finished (completeness 3) but does not meet the bar: correctness 2 and claims 2."
+}

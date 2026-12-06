@@ -99,3 +99,9 @@ test("robots, sitemap, README, LICENSE and VENTURE.yaml exist", () => {
   assert.match(page("LICENSE"), /Functional Source License/);
   assert.match(page("VENTURE.yaml"), /^name: price-elasticity-estimator$/m);
 });
+
+test("the method note gives the constant-elasticity optimum with a negative e (cost x e / (1 + e))", () => {
+  const html = page("index.html");
+  assert.ok(html.includes("cost × e ÷ (1 + e)"));
+  assert.ok(!html.includes("e ÷ (e − 1)"));
+});

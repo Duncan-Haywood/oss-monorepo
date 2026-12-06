@@ -3,7 +3,9 @@
 // import with keyword categorising. Pure functions, no DOM, no network.
 
 // `share` is the deductible fraction of the amount before business use; `line` is
-// the printed Schedule C line on the 2024-era form, so check the form you file.
+// the printed Schedule C line on the 2025 form, so check the form you file. Other
+// expenses moved from line 27a to 27b on the 2025 form (instructions, "What's New");
+// scheduleCRows prints 27a for 2024 and earlier.
 export const CATEGORIES = {
   advertising: { label: "Advertising", line: "8", share: 1 },
   car_truck: { label: "Car and truck (actual costs; or use a mileage log)", line: "9", share: 1 },
@@ -21,7 +23,7 @@ export const CATEGORIES = {
   travel: { label: "Travel (transport, lodging)", line: "24a", share: 1 },
   meals: { label: "Business meals (50% deductible)", line: "24b", share: 0.5 },
   utilities: { label: "Utilities (phone, internet)", line: "25", share: 1 },
-  other: { label: "Other (software, subscriptions, education, bank fees)", line: "27a", share: 1 },
+  other: { label: "Other (software, subscriptions, education, bank fees)", line: "27b", share: 1 },
   personal: { label: "Personal / not deductible", line: null, share: 0 },
 };
 
@@ -115,7 +117,7 @@ export function summarize(entries, year) {
     byPeriod[paymentPeriod(e.date)] += d;
     if (needsReceipt(e)) { missing += 1; missingCents += c; }
   }
-  return { count: rows.length, spent, deductible, notDeductible: spent - deductible, byCategory, byMonth, byPeriod, missing, missingCents };
+  return { year, count: rows.length, spent, deductible, notDeductible: spent - deductible, byCategory, byMonth, byPeriod, missing, missingCents };
 }
 
 // Tax saved is a planning figure: deductible * (income tax rate + SE tax rate effect).
@@ -125,12 +127,15 @@ export function taxSaved(deductibleCents_, ratePct) {
   return Math.round((deductibleCents_ * Math.min(r, 70)) / 100);
 }
 
-// Rows for a Schedule C worksheet, ordered by line.
+export const otherExpensesLine = (year) => (year && Number(year) <= 2024 ? "27a" : "27b");
+
+// Rows for a Schedule C worksheet, ordered by line, numbered for the summary's year.
 export function scheduleCRows(summary) {
+  const lineOf = (k) => (CATEGORIES[k].line === "27b" ? otherExpensesLine(summary.year) : CATEGORIES[k].line);
   const order = (l) => parseFloat(l) + (/[a-z]$/.test(l) ? (l.charCodeAt(l.length - 1) - 96) / 100 : 0);
   return Object.entries(summary.byCategory)
     .filter(([k]) => CATEGORIES[k] && CATEGORIES[k].line)
-    .map(([k, v]) => ({ key: k, line: CATEGORIES[k].line, label: CATEGORIES[k].label, spent: v.spent, deductible: v.deductible, count: v.count }))
+    .map(([k, v]) => ({ key: k, line: lineOf(k), label: CATEGORIES[k].label, spent: v.spent, deductible: v.deductible, count: v.count }))
     .sort((a, b) => order(a.line) - order(b.line));
 }
 

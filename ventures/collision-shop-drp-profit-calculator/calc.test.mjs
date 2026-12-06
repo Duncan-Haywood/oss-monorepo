@@ -127,3 +127,13 @@ test("garbage or negative inputs never produce NaN", () => {
   const m = model({ ...DEFAULTS, retailRos: -5, bodyHrs: NaN, flagHrsPerTech: 0, drpPartsDiscountPct: 500 });
   for (const k of ["revenue", "cost", "profit", "techs"]) assert.ok(Number.isFinite(m[k]), k);
 });
+
+// Quality audit 2026-12-05 (round 149): payroll burden was 0 in every fixture, and markup was capped at 100%.
+test("payroll burden raises tech pay: 10 h x $30 x 1.2 = 360", () => {
+  assert.equal(roEconomics({ ...simple, payrollBurdenPct: 20 }, "retail").techPay, 360);
+});
+
+test("a parts markup over 100% is not capped: $1,000 at 150% sells for 2,500", () => {
+  const r = roEconomics({ ...simple, partsMarkupPct: 150 }, "retail");
+  assert.equal(r.revenue - 10 * 100, 2500);
+});

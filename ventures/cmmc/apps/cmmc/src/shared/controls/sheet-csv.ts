@@ -4,6 +4,8 @@
 // pull the CMMC catalog (csv-import.ts -> level1/level2) into its route's download
 // (docs/history/cmmc-sheet-import-lazy-perf-2026-12-01.md). sheet-import.ts re-exports both.
 
+// csv-safe: not a download. gridToCsv turns an uploaded workbook into text for this app's own import
+// preview, so a cell must reach the parser exactly as typed; nothing here opens in a spreadsheet.
 /** One cell as CSV: quoted when it holds a delimiter the reader might pick, a quote or a line break. */
 function csvCell(v: string): string {
   return /[",;\t\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
