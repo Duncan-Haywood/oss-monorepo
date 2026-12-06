@@ -414,6 +414,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `src/shared/quality-objectives.ts`; tests in `quality-objectives.test.ts`, `views/Objectives.test.tsx` and
   `test/worker/quality-objectives.test.ts`. Not done: other figures already in the app (gauges calibrated on
   time from the Gauges tab, supplier on-time from the supplier list), a per-org currency label.
+- Corrective action log template (2026-12-06, corrective-action-template, marketing site, bet #4 front door): the
+  free `/corrective-action-log-template` page and `corrective-action-log-template.xlsx`, the CAR/CAPA log a shop
+  keeps for ISO 9001 10.2, with the headers `src/shared/ca-import.ts` reads so it imports through "Import a
+  corrective-action log" (CAR numbers, owners, due dates and history kept). Stage (the app's `caStage`), Next due
+  (due date, then check due or 90 days after the action, `suggestedVerifyDue`) and Days open worked out; a Summary of
+  open by stage, overdue, due in 14 days, open over 90 days, not-effective checks and twelve months by source.
+  Linked from home, what it does and the NCR log page. Recalculated in LibreOffice in
+  `cmmc-site/test/corrective-action-log.test.mjs`; `test/unit/ca-log-import.test.ts` imports it with the app's
+  reader (every header on its own field, both lists read back, a closed SCAR and an open CAR at the stage the sheet
+  shows). Not done: a linked-NCR column (the importer has no field for it), a page in German for DE shops.
 - NCR log template cost column (2026-12-01, ncr-log-template-cost, marketing site): the first "Not done" of
   ncr-cost below. The free `ncr-log-template.xlsx` gains an optional Cost column (after Date closed, before the two
   worked-out columns; a decimal of at least 0, shown #,##0.00 with no currency sign) that the workspace's import

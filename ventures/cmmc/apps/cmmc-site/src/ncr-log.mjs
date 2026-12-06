@@ -557,7 +557,9 @@ anything is saved, and records a disposition, re-inspection or closing only wher
 comes in at the step before, with your words kept in its notes, so the log never shows a decision nobody can vouch for. Numbers
 already in the workspace are left as they are. Recording NCRs needs the Level 2 + Quality plan${paidOn ? "" : " (not on sale yet)"};
 the import's preview works on every plan. Keeping gauges too? Start from the free
-<a href="/gauge-calibration-log-template">gauge calibration log</a>; a gauge found out of tolerance is where many NCRs begin.</p>
+<a href="/gauge-calibration-log-template">gauge calibration log</a>; a gauge found out of tolerance is where many NCRs begin.
+A repeat part or a customer return opens a corrective action: keep those in the free
+<a href="/corrective-action-log-template">corrective action log</a>, which imports the same way.</p>
 <h2>Common questions</h2>
 ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n")}
 <p class="muted">General information, not a certification or legal advice. Whether a customer must approve a disposition is set by their order. Not affiliated with ISO.</p>
