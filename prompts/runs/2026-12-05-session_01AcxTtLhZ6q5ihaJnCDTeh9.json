@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtLhZ6q5ihaJnCDTeh9",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T23:06:50Z",
+  "ended": "2026-12-05T23:20:46Z",
+  "wall_minutes": 14.43,
+  "tokens_in": 11740167,
+  "tokens_out": 49361,
+  "cost_usd": 4.5706,
+  "tool_calls": 100,
+  "task": "seller-books (bet #5): California estimated tax (Form 540-ES) on the estimated-tax page [quarterly-estimated-tax-california-540es]",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21707",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 14,
+  "outcome": "success",
+  "errors": [
+    "roadmap_claim.py --bets timed out in a 110 s foreground call; reran with run_in_background (it took about 3 minutes)",
+    "First CA schedule implementation summed brackets continuously and was 1 cent off FTB's printed Schedule X base at $742,953; switched to FTB's own base-plus-rate method",
+    "Seller Books had no node_modules in the fresh clone; `corepack pnpm install --frozen-lockfile` in ventures/seller-books fixed vitest"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "Says `roadmap_claim.py --bets` takes 'about 30 s'; this run it took about 3 minutes and was killed at the 110 s foreground limit. It should say to start it with run_in_background."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets lists the cmmc and seller-books deploy reds as claimed (90 h old, no PR), with the advice 'unless the claim is over an hour old'. The cause is a Cloudflare token scope issue (zone not reachable, no workers.dev subdomain), already named by the deploy-credential-cause claim, and no session can fix it. It would help if --bets marked these as owner steps rather than inviting every run to re-read the logs."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the write-up is a California section on the existing /quarterly-estimated-tax customer page, following the 2026-11-24 guidance to consolidate pages rather than write a post per PR",
+      "did": "Extended the existing page and its llms text",
+      "result": "site tests pass (365/365)"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "--bets 'Start here' pointed to front-door pages for bet #6, which is served dark and not on sale. The seller-books growth-path topic it also named (least-worked, quarterly estimated tax) had a concrete gap a buyer would expect, state estimates, recorded in its ROADMAP",
+      "did": "Built California 540-ES in the product, with a front-door section on the existing search page",
+      "result": "merged if CI is green; see pr"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/quarterly-estimated-tax: California section)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 101 alerts, all claimed (exit 3). Ideas inbox empty. Routed to ventures/1. Deploy reds: jobshop-quote and payapps were already claimed by live runs; cmmc and seller-books fail on Cloudflare token scope (an owner step, already claimed as deploy-credential-cause), so seller-books' app changes go live once that is fixed. The site section publishes with the catalogue deploy. All CA figures came from ftb.ca.gov pages fetched 2026-12-05.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "6b63600c-3abd-575a-88cc-e3066bf1c821",
+    "transcripts": 1,
+    "first": "2026-12-05T23:06:50Z",
+    "last": "2026-12-05T23:21:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 96,
+        "input": 182,
+        "output": 49361,
+        "thinking": 9229,
+        "cache_read": 11581699,
+        "cache_write_5m": 0,
+        "cache_write_1h": 158286,
+        "api_equivalent_usd": 4.5706,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 96,
+      "input": 182,
+      "output": 49361,
+      "thinking": 9229,
+      "cache_read": 11581699,
+      "cache_write_5m": 0,
+      "cache_write_1h": 158286,
+      "api_equivalent_usd": 4.5706,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 100,
+    "tools": {
+      "Bash": 96,
+      "Write": 3,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.43,
+      "active_minutes": 14.43,
+      "model_minutes": 9.51,
+      "tool_minutes": 4.92,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a developer reading FTB's 540-ES instructions, schedules and Form 540, then writing the worksheet module, tests, UI card and page section",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 131.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

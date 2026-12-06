@@ -435,6 +435,17 @@ calculation. `node bible_done.mjs` moves new Done entries here.
 - *(Done: On the Hour, Nili Fossae, 2026-12-04.)* **Aliasing, a sixty-one-minute valve read every hour.** A rationed radio drops a Mars greenhouse's pressure log from every ten minutes to every hour; the regulator's 61-minute sawtooth reappears as a 61-hour wave, reversed in time, and a check at two hours folds to the same 61 hours. A 47-minute rate predicts 3 h 25 m.
 - *(Done: Every Eighteen Years, Saint Brigid's (invented), Kōwhai Creek (invented), Westland, Sun 1 Dec 2126 to Sun 1 Jun 2127; text only.)* **Every eighteen years** A retired maths teacher on New Zealand's West Coast gives her parish NZ$20,000 in Advent 2026, to be opened in the hundredth year for a bell for its empty tower, and writes by the rule of 72 that at four per cent it doubles every eighteen years, "about nine hundred thousand". In Advent 2126 the trust holds more than she promised in dollars (net 4.1%: $1,111,995), but the dollars have shrunk (prices about fourteen-fold at 2.7%; the rule gives thirteen and a half) and the bell, frame and tower work cost $1,264,000. Also worked: the trustee's 1% fee took 62% of what the money might have been; waiting for the fund to catch up takes about nine and a half years of real growth, not one doubling. The town closes the gap itself, and the old treasurer writes the next letter, for 2227, in real dollars. Overlap checked 2026-12-04 ('rule of 72' open in PR #21478 for consumption growth; 'compound', 'endowment', 'perpetuity' unused as a bequest).
 - *(Done: Twenty Millimetres Under the F, the coaster Bursztyn (invented), Nowy Brzeg (invented), Gulf of Gdańsk, Mon 2 to Fri 6 May 2061; text only.)* *Twenty millimetres under the F* (proposed and written 2026-12-02): the load line and the dock-water allowance. A wind-assisted co-op coaster loads rye malt at an invented quay on the Gulf of Gdańsk in May 2061. A cadet's bucket sample off the surface, fresh from the spring Vistula plume, reads 1.001; the ship's stowage agent asks whether the bucket is the water the hull sits in. The bosun's corked bottle at half draught reads 1.006. Summer displacement 3,200 t, TPC 9.6 t/cm: FWA = 3200 / (4 x 9.6) = 83.3 mm; DWA = FWA x (1025 - rho) / 25 is 80.0 mm at 1.001 and 63.3 mm at 1.006, so the water may stand 20 mm under the top of the F line, not 3; the 16.7 mm difference is about 15.7 t at 9.42 t/cm, sixteen of a small maltster's forty bags. The crew pump out 16 t of their 40 t of fresh water and ration showers to carry all forty.
+- *(Done: The Cocked Hat, Bride's Arm, 2026-12-05; text only.)* **The Cocked Hat.** Bride's Arm (invented),
+  Newfoundland, St. Patrick's night 2059: a severe geomagnetic storm has taken
+  GNSS positioning away, an electric outboard has died in the cold, and an
+  81-year-old fisherman and his 14-year-old great-nephew are drifting in the
+  dark beyond a ledge the rescue boat cannot cross blind. A retired land
+  surveyor fixes them by intersection: angles from a known lighthouse, two
+  shore stations, a flash on a count. Two stations 290 m apart give a range
+  anywhere from about 2.9 to 6.9 km (error about distance squared times
+  angle error over baseline); a third across the bay, 5.8 km away, brings it
+  to about 100 m. Subjects 'triangulat', 'cross bearing', 'resection' and
+  'parallax' are unused in `overlap.mjs`.
 
 ## For Other Minds
 

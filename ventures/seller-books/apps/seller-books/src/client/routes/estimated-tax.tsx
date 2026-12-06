@@ -23,6 +23,7 @@ import {
   type Saved,
   toSaved,
 } from "../lib/estimate-figures";
+import { CaliforniaCard } from "./ca-estimate-card";
 import { useOrgId } from "./org";
 import { ErrorText, useMe } from "./public";
 
@@ -48,6 +49,7 @@ interface Estimate {
   bracketsOnFile: boolean;
   projectedProfit: number | null;
   projected: {
+    agi: number;
     se: { tax: number };
     incomeTax: number;
     addlMedicare: number;
@@ -284,8 +286,8 @@ export function EstimatedTaxPage() {
         </label>
       </div>
       <p className="rounded-md border border-accent-100 bg-accent-100/50 p-3 text-sm text-accent-700">
-        {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal only; your
-        state may want its own payments.{" "}
+        {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal, with
+        California's Form 540-ES below; other states may want their own payments.{" "}
         {savesToShop
           ? "The figures you type here are saved to this shop, for its owner and admins only."
           : "The figures you type here stay in this browser: only the shop's owner and admins can save them to the shop."}
@@ -574,6 +576,14 @@ export function EstimatedTaxPage() {
               {w}
             </p>
           ))}
+          <CaliforniaCard
+            orgId={orgId}
+            year={e.year}
+            filing={inputs.filing}
+            federalAgi={e.projected?.agi ?? null}
+            asOf={e.asOf}
+            savesToShop={savesToShop}
+          />
         </>
       )}
     </div>
@@ -765,7 +775,8 @@ function CalendarFeedCard({ orgId }: { orgId: string }) {
       <p className="text-sm text-stone-600">
         A private link for Google Calendar, Apple Calendar or Outlook: each due date shows what is
         still to pay by then, worked out again from your books whenever the calendar refreshes
-        (Google can take up to a day). Anyone with the link can see this shop's name, the dates and
+        (Google can take up to a day). With "I live in California all year" ticked below, it lists
+        California's 540-ES dates too. Anyone with the link can see this shop's name, the dates and
         the amounts, so keep it to yourself; make a new link if it gets out.
       </p>
       {url && (
