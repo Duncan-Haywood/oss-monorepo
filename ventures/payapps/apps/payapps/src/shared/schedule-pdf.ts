@@ -113,7 +113,7 @@ export function pdfDay(text: string): PdfDay | null {
   m = /^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4}|'\d{2})$/.exec(s);
   if (m) {
     const mon = MONTHS[(m[1] as string).toLowerCase().slice(0, 3)];
-    const iso = mon ? isoOf(Number((m[3] as string).replace("'", "")), mon, Number(m[2])) : null;
+    const iso = mon ? isoOf(Number((m[3] as string).replace(/'/g, "")), mon, Number(m[2])) : null;
     return iso ? { iso, actual } : null;
   }
   m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(s);

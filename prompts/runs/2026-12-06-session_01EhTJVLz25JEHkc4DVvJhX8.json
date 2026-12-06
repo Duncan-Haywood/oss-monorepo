@@ -27,13 +27,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 13,
   "outcome": "success",
   "errors": [
     "GitHub REST rate limit exhausted (0 of 15000) at 14:57 UTC; PR opening waited for the 15:08 reset",
-    "check_calendar_dates.py flagged the first isoOf (toISOString round-trip not recognised); rewritten to the Date.UTC/getUTCDate form"
+    "check_calendar_dates.py flagged the first isoOf (toISOString round-trip not recognised); rewritten to the Date.UTC/getUTCDate form",
+    "CodeQL (js/incomplete-sanitization) flagged a single-occurrence .replace(\"'\") in pdfDay; replaced with a global regex"
   ],
   "integrity_issues": [],
   "doc_friction": [
