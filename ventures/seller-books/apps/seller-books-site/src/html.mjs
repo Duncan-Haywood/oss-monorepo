@@ -159,6 +159,7 @@ ${stackTables(page.body)}
       <a href="${href("/stockx-taxes")}">StockX taxes</a>
       <a href="${href("/reverb-taxes")}">Reverb taxes</a>
       <a href="${href("/discogs-taxes")}">Discogs taxes</a>
+      <a href="${href("/tcgplayer-taxes")}">TCGplayer taxes</a>
       <a href="${href("/grailed-taxes")}">Grailed taxes</a>
       <a href="${href("/offerup-taxes")}">OfferUp taxes</a>
       <a href="${href("/vinted-taxes")}">Vinted taxes</a>
@@ -183,6 +184,7 @@ ${stackTables(page.body)}
       <a href="${href("/thrift-flipping-taxes")}">Thrift flipping taxes</a>
       <a href="${href("/estate-sale-flipping-taxes")}">Estate sale flipping taxes</a>
       <a href="${href("/book-flipping-taxes")}">Book flipping taxes</a>
+      <a href="${href("/consignment-taxes")}">Consignment taxes</a>
       <a href="${href("/furniture-flipping-taxes")}">Furniture flipping taxes</a>
       <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a>
       <a href="${href("/sneaker-reselling-taxes")}">Sneaker reselling taxes</a>

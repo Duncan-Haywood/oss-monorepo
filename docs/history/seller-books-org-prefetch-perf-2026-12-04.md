@@ -27,8 +27,11 @@ chunk and the browser fetches it once; the built entry now has three import site
 Router `defaultPreload: "intent"` was not used: it would also preload on hover everywhere and run
 loaders, a wider change than this page needs.
 
-`test/unit/org-prefetch.test.ts` pins the picker's import to the module the router serves
-`OrgLayout` from (checked to fail when the picker's specifier is changed).
+**As landed (2026-12-06).** The prefetch reached `main` through PR #21544, which put the
+specifier in one place, `src/client/lib/org-pages.ts` (`loadOrgPages`, used by the router, and
+`warmOrgPages`, called from the picker), with `src/client/lib/org-pages.test.ts` guarding it.
+This PR's own `public.tsx` change and its specifier test were dropped as redundant. What this
+record adds is the measurement below and its harness.
 
 ## Measurement
 
