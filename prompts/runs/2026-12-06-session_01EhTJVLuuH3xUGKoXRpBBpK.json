@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVLuuH3xUGKoXRpBBpK",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T06:21:11Z",
+  "ended": "2026-12-06T06:32:55Z",
+  "wall_minutes": 11.91,
+  "tokens_in": 9995605,
+  "tokens_out": 80379,
+  "cost_usd": 5.584,
+  "tool_calls": 131,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21786",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "quality_mutate.py refuses an --old that occurs twice (FAQ text in JSON-LD and visible HTML); fine, but the README could mention --occurrence for page-text mutants."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Step 4 asks for a fix commit per defect; I grouped each subject's small fixes in one commit (plus a separate age-wording commit) because they were in the same files and tested together.",
+      "did": "one fix commit per subject",
+      "result": "each commit carries its tests; audits mark-fixed per defect"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-06-quality-audit-round-160.md"
+  ],
+  "goal": null,
+  "notes": "Quality sample round 160, seed 2026-12-06-c-9f3f. Subjects: ventures/quick-pick-survey (flagship, meets bar, 3 across), ventures/senior-deduction-calculator (no: claims 2), ventures/clergy-housing-allowance-calculator (no: correctness/verification/claims 2). Sampled share meeting bar this round 0/2; cumulative 45/491 (Wilson 7%-12%). Fixes in PR #21786: clergy SE base now full allowance per Pub 517 (high), senior page claims (6 cents not 0.6 cent; two-spouse exactly double; one-pot zero at $350k), blank-MAGI guard, age cutoff wording, quick-pick RD-floor test. Spot-checks rerun by the session: clergy 9325.5 vs 11021.05, senior 10800/2376, Glicko-2 vs Glickman example. Security queue: 0 workable (exit 3); ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "25289ec6-c47d-5b11-a149-17ac8da86526",
+    "transcripts": 4,
+    "first": "2026-12-06T06:21:11Z",
+    "last": "2026-12-06T06:33:05Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 127,
+        "input": 259,
+        "output": 80379,
+        "thinking": 18031,
+        "cache_read": 9636358,
+        "cache_write_5m": 274594,
+        "cache_write_1h": 84394,
+        "api_equivalent_usd": 5.584,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 127,
+      "input": 259,
+      "output": 80379,
+      "thinking": 18031,
+      "cache_read": 9636358,
+      "cache_write_5m": 274594,
+      "cache_write_1h": 84394,
+      "api_equivalent_usd": 5.584,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.964,
+    "tool_calls": 131,
+    "tools": {
+      "Bash": 117,
+      "Agent": 3,
+      "SubagentHandback": 3,
+      "Write": 2,
+      "WebFetch": 2,
+      "WebSearch": 2,
+      "ToolSearch": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.91,
+      "active_minutes": 4.72,
+      "model_minutes": 3.55,
+      "tool_minutes": 1.16,
+      "waiting_on_human_minutes": 7.19,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 14.49
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 0.56,
+        "calls": 16
+      },
+      "git_pr": {
+        "minutes": 0.3,
+        "calls": 10
+      },
+      "testing": {
+        "minutes": 0.23,
+        "calls": 2
+      },
+      "subagents": {
+        "minutes": 0.21,
+        "calls": 3
+      },
+      "shell_other": {
+        "minutes": 0.04,
+        "calls": 6
+      },
+      "editing": {
+        "minutes": 0.03,
+        "calls": 5
+      }
+    },
+    "slow_helpers": {
+      "sed": {
+        "minutes": 0.24,
+        "calls": 4,
+        "category": "reading"
+      },
+      "Agent": {
+        "minutes": 0.21,
+        "calls": 3,
+        "category": "subagents"
+      },
+      "cat": {
+        "minutes": 0.2,
+        "calls": 5,
+        "category": "reading"
+      },
+      "npx": {
+        "minutes": 0.17,
+        "calls": 1,
+        "category": "testing"
+      },
+      "git status": {
+        "minutes": 0.08,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "check_posts.py": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "reading"
+      },
+      "git add": {
+        "minutes": 0.06,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "quality_audit.py mark-fixed": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "quality_audit.py validate": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "three audits of a CPA/methodologist reviewer at ~1.5-2h each plus fixes and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 107.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

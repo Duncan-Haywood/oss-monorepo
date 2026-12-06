@@ -312,3 +312,19 @@ test("currency (BT-5) must be three ASCII letters, as ISO 4217 alpha-3 is", () =
   invoice.currency = "HUF";
   assert.ok(!checkInvoice(invoice).some((e) => e.rule === "INV-004"));
 });
+
+// Red team 2026-12-06: an unreadable or negative amount due was only caught by the
+// "does not equal" arithmetic check, which needs a valid gross; with the gross also
+// broken, the bad amount due went unreported.
+test("an invalid or negative amount due is reported as invalid, even when the gross is broken too", () => {
+  const due = (totals) => checkInvoice({ ...clone(VALID), totals: { ...VALID.totals, ...totals } })
+    .filter((e) => e.rule === "INV-029");
+  for (const bad of ["abc", -5]) {
+    const found = due({ due: bad });
+    assert.equal(found.length, 1, String(bad));
+    assert.match(found[0].message, /missing or invalid/, String(bad));
+    const withBrokenGross = due({ gross: "x", due: bad });
+    assert.equal(withBrokenGross.length, 1, `gross broken, due ${bad}`);
+    assert.match(withBrokenGross[0].message, /missing or invalid/);
+  }
+});
