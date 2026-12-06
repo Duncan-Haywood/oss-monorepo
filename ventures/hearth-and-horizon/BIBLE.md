@@ -426,6 +426,8 @@ before writing the first scene.
 
 **For Other Minds**
 
+- **None of the Twenty** *(Drafting, 2026-12-06.)* Acceptance sampling and the rule of three: a Brabant builder's office agent tests 20 of 700 retrofit cavity-wall ties on a 1930s presbytery, all hold, and its report says "all ties verified". Zero of twenty still allows about one tie in seven to fail, and all twenty were set in the first three days, none in the upper north gable, whose inner leaf was rebuilt in aerated block in 1971. Work out the 95% bound (13.9%), the finite-population bound for 0 of 20 from 75, and the soft-zone tests before drafting.
+
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
