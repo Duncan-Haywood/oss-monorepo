@@ -1302,6 +1302,14 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIn("Finish first: 2 open bet PR(s) quiet 2+ h", out)
         self.assertIn("  - #20101 (last moved 19 h ago) wall-framing-takeoff", out)
         self.assertLess(out.index("#20101"), out.index("#20292"))
+        # A session tag rotates the head, so parallel runs do not all take the oldest PR.
+        firsts = set()
+        for tag in ("0", "1", "2", "3"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"20101", "20292"})
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=[]), 0)

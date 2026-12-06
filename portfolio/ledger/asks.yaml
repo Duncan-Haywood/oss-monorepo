@@ -231,8 +231,11 @@ decisions:
     DNSSEC and the registrar, then the nameservers; (9) retire Cloudflare;
     (10) apply .github/rulesets/main.json with an admin token so the merge
     gate is required before CI starts applying.
-    Steps 1-4 take about an hour and reach the turnover point: after that CI
-    applies every stack on merge. Do not create an AWS Organization or
+    Status 2026-12-05 (owner's status.sh run, recorded in the runbook's
+    "Owner checklist" table): steps 1-4 are done. Do not ask for them
+    again. Next for the owner: step 5. Steps 6-9 wait until an agent says
+    they are due; step 10 can be done any time. Steps 1-4 took about an hour
+    and reached the turnover point: after that CI applies every stack on merge. Do not create an AWS Organization or
     enable Identity Center before step 3's first apply. This one row covers
     every AWS step; do not add others.
   unlocks:

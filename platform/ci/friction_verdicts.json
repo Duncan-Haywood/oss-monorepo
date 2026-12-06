@@ -607,6 +607,14 @@
    "by": "security_next.py stale_claims (security-next-stale-claims)",
    "at": "2026-12-02T01:13:45Z",
    "note": "claims older than 6 h that no open PR names, and no post-scan merged fix names, are offered again; 2026-12-02 the queue's top two (#1838 critical, #1758) were such claims"
+  },
+  {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "(?:claim was taken 0 min later|single 'Finish first' pointer)|\\-\\-bets\\ 'Finish\\ first'\\ points\\ at\\ a\\ stalled\\ PR,\\ but\\ the\\ slug\\ claim\\ for\\ that\\ work\\ s",
+   "verdict": "fixed",
+   "by": "finish-first-rotate: Finish first head rotated per session tag",
+   "at": "2026-12-05T05:57:53Z",
+   "note": ""
   }
  ]
 }
