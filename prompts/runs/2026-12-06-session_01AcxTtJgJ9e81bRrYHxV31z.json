@@ -34,7 +34,9 @@
   "outcome": "success",
   "errors": [
     "First venture-test pass: 3 failures from my page (disclaimer phrase page.test.mjs expects, description over 160 chars, JSON-LD vs visible quote style) and a both-editions parity test run before the free edition was updated; fixed, second pass green.",
-    "Shared GitHub REST budget exhausted at 01:31 UTC; PR open waited ~37 min until the 02:08 reset."
+    "Shared GitHub REST budget exhausted at 01:31 UTC; PR open waited ~37 min until the 02:08 reset.",
+    "After merging main, changed-ventures went red on pay-app-guides (not touched by this PR): main itself failed 2 tests (nav block and Connecticut bond hub missing four trade pages merged in parallel). Fixed forward in this PR with node nav.mjs and node bond-states.mjs; 631/631 pass.",
+    "First merge attempt returned 405 for merge conflicts: 154 generated more-tools nav blocks clashed with parallel wall-framing-takeoff PRs; resolved by taking main's side and rerunning more-tools.mjs --write in both editions."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -63,7 +65,7 @@
     "ventures/*/wall-framing-takeoff/roof-pitch-multiplier.html (customer/search page; no separate blog post: the page is the write-up, per the consolidated-posts guidance)"
   ],
   "goal": "traffic to bet #6 (residential takeoff) via a high-volume roofing search",
-  "notes": "Security queue empty (101 claimed). Ideas inbox empty. Routed ventures/1. Page figures are produced by roof-pitch-bench.mjs and checked against roof.mjs layoutRoof (squares for gable and hip, bundles, rafter slope, hipFeet). Both venture suites and venture-preflight are clean.",
+  "notes": "Security queue empty (101 claimed). Ideas inbox empty. Routed ventures/1. Page figures are produced by roof-pitch-bench.mjs and checked against roof.mjs layoutRoof (squares for gable and hip, bundles, rafter slope, hipFeet). Both venture suites and venture-preflight are clean. Also fixed main's red pay-app-guides suite (regenerated links only).",
   "corrections": [],
   "redteam": null,
   "usage": {
