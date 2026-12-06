@@ -125,3 +125,12 @@ test("random schools: net never exceeds gross and discount stays in 0..1", () =>
     for (const s of r.scenarios) assert.ok(s.discountRate >= 0 && s.discountRate <= 1 + 1e-12);
   }
 });
+
+// Quality audit 2026-12-05 (round 147): both of these mutants survived the suite.
+test("share of aid is dollar-weighted and a full-aid group is allowed", () => {
+  const r = solve(sampleInput());
+  assert.equal(r.groups[0].shareOfAid, 0); // full-pay group
+  near(r.groups[1].shareOfAid, (60 * 6000) / 2120000);
+  assert.equal(validateInput({ ...sampleInput(), bands: [{ students: 5, aid: 24000 }] }).length, 0);
+  assert.equal(validateInput({ ...sampleInput(), bands: [{ students: 5, aid: 24001 }] }).length, 1);
+});

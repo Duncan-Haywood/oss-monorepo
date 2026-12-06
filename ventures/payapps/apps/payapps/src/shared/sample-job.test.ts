@@ -37,5 +37,32 @@ describe("sampleJobPlan", () => {
         expect(cents).toBeLessThanOrEqual(max);
       }
     });
+
+    // Red-team 2026-12-03: the story the header promises (paid on time, paid short but not late,
+    // a change order stuck with the GC past 30 days, on the line it names) passed the suite with
+    // any terms, any check date and any line before these lines.
+    it(`tells the sample's story when created on ${day}`, () => {
+      const today = new Date(`${day}T12:00:00Z`);
+      const p = sampleJobPlan(today);
+      const due = (a: { applicationDate: string }) => {
+        const d = new Date(`${a.applicationDate}T00:00:00Z`);
+        d.setUTCDate(d.getUTCDate() + p.project.payTermsDays);
+        return d.toISOString().slice(0, 10);
+      };
+      // Paid apps are paid within terms, so the cash report shows a short payment, not a late one.
+      for (const a of p.payApps)
+        if (a.paidOn)
+          expect(a.paidOn <= due(a), `${a.periodTo} paid ${a.paidOn}, due ${due(a)}`).toBe(true);
+      expect(p.payApps.map((a) => a.outcome)).toEqual(["paid", "paid_short", "submitted", "draft"]);
+      // The pending change order has waited more than 30 days (the cash report's nudge).
+      const waited =
+        (Date.parse(`${day}T00:00:00Z`) -
+          Date.parse(`${p.pendingChangeOrder.submittedOn}T00:00:00Z`)) /
+        86_400_000;
+      expect(waited).toBeGreaterThan(30);
+      // It changes the panels line its description names.
+      expect(p.pendingChangeOrder.description).toMatch(/panel/i);
+      expect(p.sov[p.pendingChangeOrder.line]?.description).toMatch(/panel/i);
+    });
   }
 });

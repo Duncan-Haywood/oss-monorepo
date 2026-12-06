@@ -1,6 +1,6 @@
 // Shared setup for the tests that check rule pages' claims against the official rules
 // (rules.test.mjs and rules/claims-*.test.mjs). The claims tests are split across files so
-// `node --test` runs them side by side: in one file they took 23 of its 25 s, five times
+// `node --test` runs them side by side: in one file they took 23 of its 25 s (2026-12-06), five times
 // the next slowest test file in this venture.
 import fs from "node:fs";
 import { SOURCES, loadRules, official, officialChecks } from "./build.mjs";
