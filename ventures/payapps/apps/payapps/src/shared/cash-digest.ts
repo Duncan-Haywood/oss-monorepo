@@ -67,8 +67,17 @@
 //   one is listed (and sends it) only once the company keeps any sub certificate in PayApps:
 //   subcontracts are typed for job costing by companies that track subs' insurance elsewhere, and
 //   a weekly list of every sub they never entered would teach them to ignore the email.
+// - Lower-tier subs with no W-9 on file, or a license (or other dated paper) on file that is
+//   expired or expires within COMPANY_DOCUMENT_EXPIRING_DAYS, for a subcontract on an open job
+//   (src/shared/sub-documents.ts, subDocumentGaps, grouped a sub by subDocumentsToChase), missing
+//   first, capped at MAX_DIGEST_SUB_DOCUMENTS. The W-9 gives the TIN for the year-end 1099-NEC and
+//   a payee without one can leave the payer to backup withhold, and a GC's subcontract usually asks
+//   for licensed lower tiers, so like the certificates an expired or expiring license sends the
+//   email on its own. A missing W-9 is listed (and sends it) only once the company keeps any sub
+//   document (archived included), the certificates' rule for the same reason. A license is never
+//   reported missing (sub-documents.ts says why).
 // - No next step anywhere, no certificate or document to renew, no overdue RFI, no submittal to
-//   chase, no signed T&M ticket to bill, no lower-tier waiver out, no overdue punch item, no overdue close-out document and no sub's insurance to chase: no email (null). An email that says "nothing
+//   chase, no signed T&M ticket to bill, no lower-tier waiver out, no overdue punch item, no overdue close-out document, no sub's insurance and no sub's W-9 or license to chase: no email (null). An email that says "nothing
 //   to do" teaches people to ignore the next one.
 // - Jobs are in the report's order (most money owed first) and capped at MAX_DIGEST_JOBS; the rest
 //   are counted and the email links to the page that lists them all.
@@ -110,6 +119,12 @@ import {
   subCertificateGaps,
   subsToChase,
 } from "./sub-certificates";
+import {
+  type SubDocumentInput,
+  type SubDocumentsToChase,
+  subDocumentGaps,
+  subDocumentsToChase,
+} from "./sub-documents";
 import { type CompanySubmittalInput, type SubmittalToChase, submittalsToChase } from "./submittals";
 import { type CompanyTmTicketInput, type TmJobToBill, ticketsToBill } from "./tm-tickets";
 
@@ -134,6 +149,8 @@ export const MAX_DIGEST_PUNCH_JOBS = 10;
 export const MAX_DIGEST_CLOSEOUT_JOBS = 10;
 /** Lower-tier subs with insurance gaps, listed one by one; any more are counted. */
 export const MAX_DIGEST_SUBS = 10;
+/** Lower-tier subs with W-9 or license gaps, listed one by one; any more are counted. */
+export const MAX_DIGEST_SUB_DOCUMENTS = 10;
 
 /** The lower-tier subcontracts on open jobs and the company's sub certificates (archived too). */
 export interface CompanySubInsuranceInput {
@@ -141,6 +158,8 @@ export interface CompanySubInsuranceInput {
   certificates: SubCertificateInput[];
   /** Each job's requirements that flow down to its subs (sub-certificates.ts). */
   flowDowns?: FlowDowns;
+  /** The company's sub W-9s and licenses (sub-documents.ts), archived too. */
+  documents?: SubDocumentInput[];
 }
 
 /** One certificate to renew, as the email lists it. */
@@ -240,6 +259,10 @@ export interface CashDigest {
   subs: SubToChase[];
   /** Subs to chase left out by the cap. */
   moreSubs: number;
+  /** Lower-tier subs with no W-9 on file or a license expired or expiring, missing first, capped. */
+  subDocuments: SubDocumentsToChase[];
+  /** Subs with W-9 or license gaps left out by the cap. */
+  moreSubDocuments: number;
 }
 
 export function cashDigest(
@@ -277,6 +300,13 @@ export function cashDigest(
     ).filter((g) => g.problem !== "missing" || keepsSubCertificates),
   );
   const subsSend = subs.length > 0;
+  const subDocs = subInsurance.documents ?? [];
+  const keepsSubDocuments = subDocs.length > 0;
+  const papers = subDocumentsToChase(
+    subDocumentGaps(subInsurance.subcontracts, subDocs, report.asOf).filter(
+      (g) => g.problem !== "missing" || keepsSubDocuments,
+    ),
+  );
   if (
     withSteps.length === 0 &&
     renew.length === 0 &&
@@ -287,7 +317,8 @@ export function cashDigest(
     ltOut.length === 0 &&
     punch.length === 0 &&
     closeout.length === 0 &&
-    !subsSend
+    !subsSend &&
+    papers.length === 0
   )
     return null;
   const gaps = dailyReportGaps(dailyReportJobs, report.asOf, holidays);
@@ -404,6 +435,18 @@ export function cashDigest(
       `Lower-tier subs' insurance to chase: ${subsText}${detail.length ? `, ${detail.join(" and ")}` : ", certificates expiring soon"}.`,
     );
   }
+  if (papers.length > 0) {
+    const missing = papers.filter((v) => v.gaps.some((g) => g.problem === "missing")).length;
+    const expired = papers.filter((v) => v.gaps.some((g) => g.problem === "expired")).length;
+    const subsText = papers.length === 1 ? "1 sub" : `${papers.length} subs`;
+    const detail = [
+      ...(missing > 0 ? [`${missing} with no W-9 on file`] : []),
+      ...(expired > 0 ? [`${expired} with a license expired`] : []),
+    ];
+    summary.push(
+      `Lower-tier subs' W-9s and licenses to chase: ${subsText}${detail.length ? `, ${detail.join(" and ")}` : ", licenses expiring soon"}.`,
+    );
+  }
   if (gaps.length > 0) {
     const days = gaps.reduce((n, g) => n + g.days.length, 0);
     const jobsText = gaps.length === 1 ? "1 job" : `${gaps.length} jobs`;
@@ -467,6 +510,8 @@ export function cashDigest(
     moreCloseoutJobs: Math.max(0, closeout.length - MAX_DIGEST_CLOSEOUT_JOBS),
     subs: subs.slice(0, MAX_DIGEST_SUBS),
     moreSubs: Math.max(0, subs.length - MAX_DIGEST_SUBS),
+    subDocuments: papers.slice(0, MAX_DIGEST_SUB_DOCUMENTS),
+    moreSubDocuments: Math.max(0, papers.length - MAX_DIGEST_SUB_DOCUMENTS),
   };
 }
 

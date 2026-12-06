@@ -170,23 +170,27 @@ export function safeHarbor(desk, year, opts = {}) {
 }
 
 // Expense category -> Schedule C line. Categories another part of the kit adds, or the
-// sitter types, fall to 27a (Other expenses, listed by name in Part V). These are the
-// usual places; a preparer may move a row.
+// sitter types, fall to 27b (Other expenses, listed by name in Part V). These are the
+// usual places; a preparer may move a row. The 2025 form moved other expenses from
+// line 27a to 27b (Schedule C instructions 2025, "What's New"), so a 2024 or earlier
+// year prints 27a.
+export const otherExpensesLine = (year) => (year && Number(year) <= 2024 ? "27a" : "27b");
 export const SCHEDULE_C_LINES = {
   "1": "Gross receipts or sales", "8": "Advertising", "9": "Car and truck expenses", "15": "Insurance (other than health)",
-  "22": "Supplies", "25": "Utilities", "27a": "Other expenses (Part V)", "28": "Total expenses", "29": "Tentative profit", "31": "Net profit",
+  "22": "Supplies", "25": "Utilities", "27a": "Other expenses (Part V)", "27b": "Other expenses (Part V)", "28": "Total expenses", "29": "Tentative profit", "31": "Net profit",
 };
-export const CATEGORY_LINE = { supplies: "22", training: "27a", advertising: "8", phone: "25", insurance: "15", fees: "27a", other: "27a" };
+export const CATEGORY_LINE = { supplies: "22", training: "27b", advertising: "8", phone: "25", insurance: "15", fees: "27b", other: "27b" };
 
 export function scheduleC(desk, year, today) {
   const s = taxSummary(desk, year, today);
   const lines = [];
   const add = (line, description, amount, category) => { if (amount) lines.push({ line, label: SCHEDULE_C_LINES[line], description, category: category || "", amount: r2(amount) }); };
   add("1", "Payments received from families (cash, check and app payments)", s.income);
-  const order = ["8", "9", "15", "22", "25", "27a"];
+  const other = otherExpensesLine(year);
+  const order = ["8", "9", "15", "22", "25", other];
   const byLine = {};
   for (const [cat, amt] of Object.entries(s.expenseByCat)) {
-    const line = CATEGORY_LINE[cat] || "27a";
+    const line = lineFor(cat, year);
     (byLine[line] = byLine[line] || []).push({ cat, amt });
   }
   if (s.mileage) (byLine["9"] = byLine["9"] || []).push({ cat: "mileage", amt: s.mileage, label: `Standard mileage: ${s.totalMiles} business miles` });
@@ -198,15 +202,20 @@ export function scheduleC(desk, year, today) {
   const notes = [
     "Line 1 is the money you received in the year (cash method), including payments that never came with a 1099 form.",
     "Line 9 uses the standard mileage rate; you then cannot also deduct gas, repairs or car insurance. Part IV asks for the business miles and when the car was first used for business.",
-    "Category placement is the usual one; your preparer may move a row (training and fees are listed by name under Part V, line 27a).",
+    `Category placement is the usual one; your preparer may move a row (training and fees are listed by name under Part V, line ${other}).`,
   ];
   if (!s.totalMiles) notes.push("No business miles logged this year.");
   return { year, grossReceipts: s.income, lines, lineTotals, totalExpenses, tentativeProfit: net, netProfit: net, businessMiles: s.totalMiles, expenseDetail: expenseDetail(desk, year), notes };
 }
 
+function lineFor(cat, year) {
+  const line = CATEGORY_LINE[cat] || "27b";
+  return line === "27b" ? otherExpensesLine(year) : line;
+}
+
 function expenseDetail(desk, year) {
   return desk.expenses.filter((e) => String(e.date).startsWith(String(year)) && (num(e.amount) || num(e.miles)))
-    .map((e) => ({ date: e.date, category: e.category || "other", line: CATEGORY_LINE[e.category] || "27a", amount: r2(e.amount), miles: num(e.miles), note: e.note || "" }))
+    .map((e) => ({ date: e.date, category: e.category || "other", line: lineFor(e.category, year), amount: r2(e.amount), miles: num(e.miles), note: e.note || "" }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 

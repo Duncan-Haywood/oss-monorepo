@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { MAX_VENDOR_LENGTH } from "./estimate";
 import {
   MAX_MERGE_SPELLINGS,
+  MAX_VENDOR_NAME,
   planMerge,
   tidyName,
   type VendorSpellingUse,
@@ -148,6 +150,11 @@ describe("planMerge", () => {
     expect(planMerge(["ABC Supply"], "ABC Supply")).toHaveProperty("error");
     expect(planMerge(["x"], "  ")).toHaveProperty("error");
     expect(planMerge(["x"], "a".repeat(201))).toHaveProperty("error");
+    // 200 is the cap on every vendor field a merge rewrites (schemas.ts, estimate bid lines), so a
+    // merge must refuse exactly what those fields would.
+    expect(MAX_VENDOR_NAME).toBe(MAX_VENDOR_LENGTH);
+    expect(planMerge(["x"], "a".repeat(200), true)).not.toHaveProperty("error");
+    expect(planMerge(["x"], `${"a".repeat(200)}b`, true)).toHaveProperty("error");
     const many = Array.from(
       { length: MAX_MERGE_SPELLINGS + 1 },
       (_, i) => `ABC Supply ${"#".repeat(i + 1)}`,

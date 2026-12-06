@@ -109,3 +109,27 @@ export interface SuspectReminderSettings {
   /** False when this deployment cannot send mail yet (no sender configured). */
   delivers: boolean;
 }
+
+/** One report date in the calendar file: the day aware plus 60 days, and how many items fall on it. */
+export interface SuspectReportDate {
+  due: string;
+  items: number;
+}
+
+/**
+ * Open suspect items' report dates, grouped by date (oldest first), for the .ics file
+ * (affirmation-ics.ts): only rows with a step still to send (missingReports), the same rows the
+ * email reminds about. A count only: never the part, lot, supplier or reference, so a subscribed
+ * link does not list what the shop suspects or who sold it.
+ */
+export function suspectReportDates(rows: readonly SuspectReminderRow[]): SuspectReportDate[] {
+  const byDate = new Map<string, number>();
+  for (const r of rows) {
+    if (!isIsoDate(r.awareOn) || missingReports(r).length === 0) continue;
+    const due = reportBy(r.awareOn);
+    byDate.set(due, (byDate.get(due) ?? 0) + 1);
+  }
+  return [...byDate.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([due, items]) => ({ due, items }));
+}
