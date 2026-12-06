@@ -37,10 +37,6 @@
   "integrity_issues": [],
   "doc_friction": [
     {
-      "file": "ventures/cmmc/apps/cmmc-site/test/site.test.mjs",
-      "issue": "Every new free workbook has to be added by hand to the internal-link allow-list; the build's own files map could feed it instead."
-    },
-    {
       "file": "platform/ci/run_venture_tests.py",
       "issue": "Reports 'ok cmmc ... incl. 4 pnpm/npm test steps of cmmc-ci.yml', but the CI job also runs tsc --noEmit, so a type error in a test passed locally and failed in CI."
     },
@@ -66,7 +62,7 @@
       "file": "ventures/cmmc/apps/cmmc/src/shared/fod-log.ts",
       "why": "changed-ventures was red on main from a merged FOD log PR (test_inherited_keys: FOD_KIND_LABEL/FOD_RESULT_LABEL indexed without Object.hasOwn); fixed forward here, not in a separate PR, because it blocked this merge",
       "did": "Added Object.hasOwn guards in the CSV export",
-      "result": "test_inherited_keys OK locally"
+      "result": "main fixed the same lines in parallel; took main's version on the merge, so this PR changes nothing there"
     }
   ],
   "writeups": [
