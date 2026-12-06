@@ -954,7 +954,7 @@ def _untouched(slug, base_ref="origin/main"):
         return False
 
 
-def inherited_page_red(out, slugs, untouched=_untouched):
+def inherited_page_red(out, slugs, untouched=None):
     """The other ventures a red page-check run blames, when the red is not
     this run's: every failing test names a page under ventures/, none of them
     a named venture, and this checkout leaves each of those ventures as
@@ -977,6 +977,7 @@ def inherited_page_red(out, slugs, untouched=_untouched):
         if not found or found & named:
             return None
         blamed |= found
+    untouched = untouched or _untouched  # looked up per call, so a test can patch it
     if not blamed or not all(untouched(s) for s in blamed):
         return None
     return sorted(blamed)

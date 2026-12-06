@@ -29,12 +29,18 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "New test passed locally but failed in CI: inherited_page_red bound _untouched as a default argument, so mock.patch never reached it and CI (no origin/main ref) ran the real git diff. Fixed by resolving it per call; verified by re-running the test with git forced to fail."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/security/risk_review.py",
       "issue": "Flagged run_venture_tests.py as 'Auth, session or payment code changed' because a comment says 'this checkout' (git working tree); the bare word 'checkout' is a noisy trigger outside billing code."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "CI runners starved (529 queued, 2,500 in progress on 2026-12-06 ~14:50 UTC); land_pr.py checks --ready --wait 1800 timed out with 13 checks still queued, and the REST budget ran out mid-wait."
     }
   ],
   "deviations": [

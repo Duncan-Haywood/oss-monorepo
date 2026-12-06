@@ -375,8 +375,9 @@ class FakeVentures(unittest.TestCase):
         with self._pages(f"throw new Error({msg!r})"), \
                 mock.patch.object(rvt, "_untouched", lambda s, base_ref="": True), \
                 mock.patch.object(rvt, "ON_ACTIONS", False), mock.patch("sys.stdout") as out:
-            self.assertEqual(rvt.main(["--no-elsewhere", "--no-unwired", "web"]), 0)
+            rc = rvt.main(["--no-elsewhere", "--no-unwired", "web"])
         printed = "".join(c.args[0] for c in out.write.call_args_list if c.args)
+        self.assertEqual(rc, 0, printed[-4000:])
         self.assertIn("warn site page checks: red only on pages of jobshop", printed)
         self.assertIn(msg, printed)
 
