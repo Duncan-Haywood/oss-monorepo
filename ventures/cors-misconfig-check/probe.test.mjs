@@ -51,9 +51,11 @@ test('suffix-match origin ends with the registrable domain but sits outside it (
   const set = buildProbeSet('https://api.example.com/v1/thing');
   const suffix = set.find((p) => p.label === 'suffix-match').requestOrigin;
   const host = new URL(suffix).hostname;
-  assert.ok(host.endsWith('example.com'), 'passes a naive endsWith check');
-  assert.ok(!host.endsWith('.example.com') && host !== 'example.com',
-    'must not be a subdomain of the owner\'s domain, which a dot-anchored allow-list correctly trusts');
+  const domain = 'example.com';
+  assert.equal(host.slice(-domain.length), domain, 'passes a naive suffix check');
+  const sep = host.at(-domain.length - 1);
+  assert.ok(sep !== undefined && sep !== '.',
+    'must not be the owner\'s domain or a subdomain of it, which a dot-anchored allow-list correctly trusts');
 });
 
 test('registrableDomain handles common two-level country suffixes, IPs and short hosts', () => {
