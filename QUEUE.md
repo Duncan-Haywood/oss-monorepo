@@ -7,38 +7,12 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Scanned commit: `dbb0b08c24d3` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat dbb0b08c24d3 origin/main -- <path>` before fixing (each alert file says how).
+Scanned commit: `25a39fee5f33` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 25a39fee5f33 origin/main -- <path>` before fixing (each alert file says how).
 
-- [high] #1869 `GHSA-37g9-w4hg-h9qr` in `ventures/local-site-studio/package-lock.json:1`: alerts/1869.md
-- [high] #1893 `CVE-2026-140252` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1893.md
+- [critical] #2048 `CVE-2026-137199` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2048.md
 - [high] #1895 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1895.md
 - [high] #1896 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1896.md
 - [high] #1897 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1897.md
-- [high] #1898 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1898.md
-- [high] #1899 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1899.md
-- [high] #1900 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1900.md
-- [high] #1901 `CVE-2026-140044` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1901.md
-- [high] #1902 `CVE-2026-140044` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1902.md
-- [high] #1903 `CVE-2026-140044` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1903.md
-- [high] #1907 `CVE-2026-140234` in `ventures/trial-converter/Dockerfile:1`: alerts/1907.md
-- [high] #1908 `CVE-2026-140235` in `ventures/trial-converter/Dockerfile:1`: alerts/1908.md
-- [high] #1909 `CVE-2026-140236` in `ventures/trial-converter/Dockerfile:1`: alerts/1909.md
-- [high] #1910 `CVE-2026-140238` in `ventures/trial-converter/Dockerfile:1`: alerts/1910.md
-- [high] #1911 `CVE-2026-140239` in `ventures/trial-converter/Dockerfile:1`: alerts/1911.md
-- [high] #1912 `CVE-2026-140240` in `ventures/trial-converter/Dockerfile:1`: alerts/1912.md
-- [high] #1913 `CVE-2026-140241` in `ventures/trial-converter/Dockerfile:1`: alerts/1913.md
-- [high] #1914 `CVE-2026-140242` in `ventures/trial-converter/Dockerfile:1`: alerts/1914.md
-- [high] #1915 `CVE-2026-140244` in `ventures/trial-converter/Dockerfile:1`: alerts/1915.md
-- [high] #1916 `CVE-2026-140245` in `ventures/trial-converter/Dockerfile:1`: alerts/1916.md
-- [high] #1917 `CVE-2026-140246` in `ventures/trial-converter/Dockerfile:1`: alerts/1917.md
-- [high] #1918 `CVE-2026-140247` in `ventures/trial-converter/Dockerfile:1`: alerts/1918.md
-- [high] #1919 `CVE-2026-140248` in `ventures/trial-converter/Dockerfile:1`: alerts/1919.md
-- [high] #1920 `CVE-2026-140249` in `ventures/trial-converter/Dockerfile:1`: alerts/1920.md
-- [high] #1921 `CVE-2026-140250` in `ventures/trial-converter/Dockerfile:1`: alerts/1921.md
-- [high] #1922 `CVE-2026-140251` in `ventures/trial-converter/Dockerfile:1`: alerts/1922.md
-- [high] #1923 `CVE-2026-140044` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1923.md
-- [high] #1924 `CVE-2026-140044` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1924.md
-- [high] #1925 `CVE-2026-140044` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1925.md
 - [high] #1926 `CVE-2026-140234` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1926.md
 - [high] #1927 `CVE-2026-140235` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1927.md
 - [high] #1928 `CVE-2026-140236` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1928.md
@@ -72,15 +46,49 @@ Scanned commit: `dbb0b08c24d3` (the commit most open alerts were last seen on). 
 - [high] #1956 `CVE-2026-140250` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1956.md
 - [high] #1957 `CVE-2026-140251` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1957.md
 - [high] #1958 `javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket` in `platform/security/tools.yaml:54`: alerts/1958.md
-- [high] #1959 `CVE-2026-140230` in `ventures/trial-converter/Dockerfile:1`: alerts/1959.md
-- [high] #1960 `CVE-2026-140231` in `ventures/trial-converter/Dockerfile:1`: alerts/1960.md
 - [high] #1961 `CVE-2026-140230` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1961.md
 - [high] #1962 `CVE-2026-140231` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1962.md
 - [high] #1963 `CVE-2026-140230` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1963.md
 - [high] #1964 `CVE-2026-140231` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1964.md
-- [high] #2014 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2014.md
-- [high] #2015 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2015.md
-- [high] #2016 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2016.md
+- [high] #2009 `CVE-2026-107494` in `ventures/retail-pilot-intel/docker-compose.yml:1`: alerts/2009.md
+- [high] #2010 `CVE-2026-124709` in `ventures/retail-pilot-intel/docker-compose.yml:1`: alerts/2010.md
+- [high] #2038 `CVE-2026-140044` in `ventures/retail-pilot-intel/docker-compose.yml:1`: alerts/2038.md
+- [high] #2039 `CVE-2026-140044` in `ventures/retail-pilot-intel/docker-compose.yml:1`: alerts/2039.md
+- [high] #2040 `CVE-2026-107494` in `ventures/retail-pilot-intel/docker-compose.yml:1`: alerts/2040.md
+- [high] #2041 `CVE-2026-124709` in `ventures/retail-pilot-intel/docker-compose.yml:1`: alerts/2041.md
+- [high] #2042 `CVE-2026-140044` in `ventures/retail-pilot-intel/docker-compose.yml:1`: alerts/2042.md
+- [high] #2043 `CVE-2026-102276` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2043.md
+- [high] #2044 `CVE-2026-102278` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2044.md
+- [high] #2045 `CVE-2026-13149` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2045.md
+- [high] #2046 `CVE-2026-14257` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2046.md
+- [high] #2047 `CVE-2026-69152` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2047.md
+- [high] #2049 `CVE-2026-137197` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2049.md
+- [high] #2050 `CVE-2026-137198` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2050.md
+- [high] #2051 `CVE-2026-69192` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2051.md
+- [high] #2052 `CVE-2026-9496` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2052.md
+- [high] #2053 `CVE-2026-9496` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2053.md
+- [high] #2054 `CVE-2026-33671` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2054.md
+- [high] #2055 `CVE-2026-48815` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2055.md
+- [high] #2056 `CVE-2026-140229` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2056.md
+- [high] #2057 `CVE-2026-140230` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2057.md
+- [high] #2058 `CVE-2026-140231` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2058.md
+- [high] #2059 `CVE-2026-140234` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2059.md
+- [high] #2060 `CVE-2026-140235` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2060.md
+- [high] #2061 `CVE-2026-140236` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2061.md
+- [high] #2062 `CVE-2026-140238` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2062.md
+- [high] #2063 `CVE-2026-140239` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2063.md
+- [high] #2064 `CVE-2026-140240` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2064.md
+- [high] #2065 `CVE-2026-140241` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2065.md
+- [high] #2066 `CVE-2026-140242` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2066.md
+- [high] #2067 `CVE-2026-140244` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2067.md
+- [high] #2068 `CVE-2026-140245` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2068.md
+- [high] #2069 `CVE-2026-140246` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2069.md
+- [high] #2070 `CVE-2026-140247` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2070.md
+- [high] #2071 `CVE-2026-140248` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2071.md
+- [high] #2072 `CVE-2026-140249` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2072.md
+- [high] #2073 `CVE-2026-140250` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2073.md
+- [high] #2074 `CVE-2026-140251` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2074.md
+- [high] #2075 `CVE-2026-140252` in `ventures/einvoice-preflight/Dockerfile:1`: alerts/2075.md
 
 ## Triaged, awaiting dismissal
 
