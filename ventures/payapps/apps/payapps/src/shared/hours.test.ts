@@ -9,6 +9,9 @@ describe("hours", () => {
     expect(formatHours(850)).toBe("8.5");
     expect(formatHours(800)).toBe("8");
     expect(formatHours(825)).toBe("8.25");
+    // At most two decimals on the certified payroll forms, even for a fractional hundredth.
+    expect(formatHours(833.4)).toBe("8.33");
+    expect(formatHours(1)).toBe("0.01");
     expect(parseHours(" 7.5 ")).toBe(750);
     expect(parseHours("")).toBe(0);
     expect(parseHours("8.125")).toBeNull();
