@@ -1,7 +1,7 @@
 {
   "id": "P133",
   "title": "Definition of done: a pinned-number test against an outside source and one seeded mutation before merge",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 3,
   "cost": 2,
@@ -21,7 +21,7 @@
   "baseline": "65% (103 of 158)",
   "opened": "2026-11-10",
   "source": "portfolio/quality/reflections/2026-11-10-where-quality-drops-off.md",
-  "pr": null,
+  "pr": "this",
   "result": null,
   "history": [
     {
@@ -31,6 +31,10 @@
     {
       "date": "2026-12-06",
       "note": "Renumbered from P128: P128 also went to the main-frozen banner item (PR #21708), which landed at the same time; this open item had no PR naming it."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "PRODUCT_PLAYBOOK.md section 7 already carried both definition-of-done lines (pinned outside source; seed one bug with quality_mutate.py). Shipped the missing automation: redteam.py campaign --changed mutates only lines the branch added, in the guarded file it changed most; the playbook step now leads with it. Metric to check: share of quality audits with a surviving seeded mutation, on venture subjects merged after this."
     }
   ]
 }
