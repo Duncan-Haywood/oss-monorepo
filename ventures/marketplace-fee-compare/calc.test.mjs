@@ -351,3 +351,20 @@ test("fee plus advertising at or above 100% is rejected", () => {
   const item = loadItem({ price: 40 });
   assert.throws(() => compareChannels(item, { ebay: 90 }, { ebay: 10 }), /below 100%/);
 });
+
+test("eBay charges $0.30 per order at $10 or less and $0.40 above (eBay help, Selling fees)", () => {
+  const ebay = (item) =>
+    calculateChannel(resolveChannels(item).find((c) => c.id === "ebay"), item);
+  // Hand arithmetic from eBay's published schedule: 8 x 13.6% + 0.30 = 1.388.
+  const small = ebay(loadItem({ price: 8, itemCost: 2, monthlyOrders: 50 }));
+  assert.equal(small.fixedFee, 0.3);
+  assert.equal((small.channelFees).toFixed(4), "1.3880");
+  // The band is on the order total, $10 included; $10.01 pays $0.40.
+  assert.equal(ebay(loadItem({ price: 10, itemCost: 2, monthlyOrders: 50 })).fixedFee, 0.3);
+  assert.equal(ebay(loadItem({ price: 10.01, itemCost: 2, monthlyOrders: 50 })).fixedFee, 0.4);
+  assert.equal(ebay(loadItem({ price: 6, shippingCharged: 5, itemCost: 2, monthlyOrders: 50 })).fixedFee, 0.4);
+  // Break-even for a $3 item lands in the small band: (3 + 0.30) / 0.864.
+  const cheap = loadItem({ price: 8, itemCost: 3, monthlyOrders: 50 });
+  const row = compareChannels(cheap).find((r) => r.id === "ebay");
+  assert.equal(row.breakEvenPrice.toFixed(4), (3.3 / 0.864).toFixed(4));
+});

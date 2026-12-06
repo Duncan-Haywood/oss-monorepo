@@ -405,7 +405,7 @@ test("subfloor adhesive: tubes from joist and rim feet, hand-counted, off by def
   const base = layoutFloor(sampleFloor(), plan());
   assert.equal(base.adhesive, null);
   const l = layoutFloor({ ...sampleFloor(), adhesive: true, adhesivePrice: 6 }, plan());
-  const inches = l.joists.reduce((t, j) => t + j.length, 0) + l.rims.reduce((t, r) => t + r.length, 0);
+  const inches = l.joists.filter((j) => !j.doubled).reduce((t, j) => t + (j.header ? j.length / 2 : j.length), 0) + l.rims.reduce((t, r) => t + r.length, 0);
   // 3/8 in bead: pi/4 x 0.375^2 = 0.11045 cu in per inch; 28 oz tube = 50.53 cu in; 10% waste
   const want = Math.ceil((inches * 0.110447 * 1.1) / (28 * 1.8047) - 1e-9);
   assert.equal(l.adhesive.tubes, want);
@@ -415,6 +415,26 @@ test("subfloor adhesive: tubes from joist and rim feet, hand-counted, off by def
   assert.equal(line.qty, want);
   assert.equal(line.unitPrice, 6);
   assert.ok(floorText(l).some((t) => t.includes("Adhesive")));
+});
+
+test("subfloor adhesive (2026-12-03): one bead on a doubled joist or a doubled header, none in the stairwell", () => {
+  const f = { ...sampleFloor(), width: 480, depth: 288, beam: 144, rim: true, adhesive: true };
+  const plain = layoutFloor(f, plan());
+  // a joist doubled under a wall sits on the same bead line: no more glue
+  const under = layoutFloor({ ...f, doubleUnder: [200] }, plan());
+  assert.ok(under.joists.some((j) => j.doubled));
+  assert.equal(under.adhesive.feet, plain.adhesive.feet);
+  // a stairwell: the trimmers' companion plies are not glued, each doubled header is glued once
+  const stair = layoutFloor({ ...f, openings: [{ x: 96, y: 18, width: 42, depth: 120 }] }, plan());
+  const headers = stair.joists.filter((j) => j.header);
+  assert.equal(headers.length, 4);
+  const single = stair.joists.filter((j) => !j.doubled && !j.header).reduce((t, j) => t + j.length, 0);
+  const rims = stair.rims.reduce((t, r) => t + r.length, 0);
+  assert.ok(Math.abs(stair.adhesive.feet * 12 - (single + headers[0].length * 2 + rims)) < 1e-6);
+  // the opening takes glue away, it never adds it (before the fix this floor glued 42 ft more than without the stairwell)
+  assert.ok(stair.adhesive.feet < plain.adhesive.feet);
+  assert.equal(plain.adhesive.tubes, 24);
+  assert.equal(stair.adhesive.tubes, 24);
 });
 
 test("subfloor adhesive settings are validated", () => {

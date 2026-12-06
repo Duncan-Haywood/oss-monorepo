@@ -604,6 +604,30 @@ def held_subjects(prs: list[tuple[int, str | None]], audits: list[dict], pop: di
     return held
 
 
+def round_listing(prs: list[tuple[int, str | None]], today: dt.date | None = None, max_age_days: int = 1) -> str:
+    """The `open round PRs` line: in-flight rounds in full, older ones as one count.
+
+    Only seeds dated within `max_age_days` are replayed as in flight (held_subjects),
+    yet every open round PR was listed, so on 2026-12-05 `sample` printed 33 of them
+    back to round 34 and two quality runs reported the line as hard to read
+    (friction_rank.py, doc_friction on this file). Older ones are stalled PRs: they
+    still reserve their round numbers (next_round), so they are counted, not dropped."""
+    today = today or dt.date.today()
+    recent, older = [], []
+    for r, sd in sorted(prs, key=lambda x: (x[0], x[1] or "")):
+        m = SEED_DATE_RE.match(sd or "")
+        try:
+            fresh = bool(m) and 0 <= (today - dt.date.fromisoformat(m.group(1))).days <= max_age_days
+        except ValueError:
+            fresh = False
+        (recent if fresh else older).append((r, sd))
+    txt = ", ".join(f"{r}/{sd or '?'}" for r, sd in recent) or "none"
+    if older:
+        txt += (f"; plus {len(older)} older round PR(s) (rounds {older[0][0]}..{older[-1][0]}, seeds over "
+                f"{max_age_days} day(s) old): stalled, not in flight, their round numbers stay reserved")
+    return txt
+
+
 # --- cli ---------------------------------------------------------------------
 
 # What a session runs and names its post in each mode. The track prompt (owner-held) describes only `sample`, so
@@ -620,6 +644,39 @@ MODE_STEPS = {
                 "only if none, docs/posts/<date>-quality-reaudit-<slug>.md"),
     "reflect": ("python3 platform/ci/quality_audit.py metrics --md",
                 "portfolio/quality/reflections/<date>-<slug>.md and docs/posts/<date>-quality-reflection-<slug>.md"),
+}
+
+
+# The rest of each mode's procedure, between its command and its post, gathered from the README's "Five modes"
+# row and the paragraphs after it. Run `run`, then these, then write the post. Nine quality runs
+# (2026-11-20..12-01, friction_rank.py) reported stitching these together from the README by hand.
+MODE_CHECKS = {
+    "census": (
+        "audit each listed subject against the full rubric (README, \"The rubric\"), stratum venture, research "
+        "or platform, into portfolio/quality/audits/<date>-<subject>.json with \"drawn_by\": \"census\"",
+        "python3 platform/ci/quality_audit.py validate",
+    ),
+    "fix": (
+        "check rows flagged with commits since their audit first (a fix may have landed unrecorded); "
+        "skip rows marked \"open PR naming it\"",
+        "python3 platform/ci/quality_audit.py claim <subject> before writing code (exit 4: take the next row)",
+        "fix it in its own commit with the test that would have caught it; add the PR to that audit's fix_prs "
+        "and leave its scores alone (a later reaudit re-scores)",
+        "python3 platform/ci/quality_audit.py validate",
+    ),
+    "reaudit": (
+        "python3 platform/ci/quality_audit.py claim <subject> --note reaudit before reading the code "
+        "(claimed subjects are listed last)",
+        "re-check every defect of the latest audit against the code as it is now, and write a new "
+        "portfolio/quality/audits/<date>-<subject>.json with \"drawn_by\": \"reaudit\", \"prior_audit\" (the file "
+        "re-checked) and one prior_defects row per earlier defect: {index, severity, basis: marked|assumed|open, "
+        "status: closed|partial|open, what}; a defect your own PR fixes goes in closed_by",
+        "python3 platform/ci/quality_audit.py validate",
+    ),
+    "reflect": (
+        "write the reflection: where quality drops, why, and process fixes with the metric each should move "
+        "(README, \"Reflections\")",
+    ),
 }
 
 
@@ -641,10 +698,12 @@ def mode_note(date: str, audits: list[dict]) -> str | None:
     if m["mode"] == "sample":
         return None
     cmd, post = MODE_STEPS.get(m["mode"], ("python3 platform/ci/quality_audit.py mode", "see the README"))
+    steps = [cmd, *MODE_CHECKS.get(m["mode"], ()),
+             f"post: {post} (not quality-audit-round-<n>, which is for sample rounds)"]
     return (f"Today's quality mode is `{m['mode']}`, not sample ({m['why']}): {qm.MODES[m['mode']]}.\n"
-            f"  run:  {cmd}\n"
-            f"  post: {post} (not quality-audit-round-<n>, which is for sample rounds)\n"
-            "  how:  portfolio/quality/README.md, \"Five modes\"; the track prompt's steps 1 and 5 are for sample rounds.\n"
+            "Do these in place of the track prompt's steps 1 to 5 (a sample round):\n"
+            + "".join(f"  {i}. {step}\n" for i, step in enumerate(steps, 1))
+            + "  more: portfolio/quality/README.md, \"Five modes\".\n"
             "No sample draw printed. `sample --anyway` prints one; a sample round today is a deviation to record.")
 
 
@@ -737,8 +796,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("NOTE: --anyway: today's mode is not sample, so this round is a deviation to record.")
             print(f"seed {seed}   round {rnd} (next post: docs/posts/<date>-quality-audit-round-{rnd}.md)")
             if not args.offline:
-                held_txt = ", ".join(f"{r}/{sd or '?'}" for r, sd in sorted(prs)) or "none"
-                print(f"  open round PRs (round/seed, skipped): {held_txt}"
+                print(f"  open round PRs (round/seed, skipped): {round_listing(prs)}"
                       + ("" if fetched else "; origin/main NOT fetched, so merged rounds may be missing"))
                 if in_flight:
                     print(f"  subjects those rounds drew (replayed from their seeds, skipped): {', '.join(sorted(in_flight))}")

@@ -1,9 +1,12 @@
 // Customers: every company the shop has quoted (services/customers.ts), with its quotes, win rate,
 // open and won value and newest contact; open a row to see its recent quotes and edit the saved
-// bill-to and ship-to without going through a quote.
+// bill-to and ship-to and the payment terms every QuickBooks invoice to them starts from, without
+// going through a quote, or merge it into another spelling of the same customer ("Beta Inc" into
+// "Beta Machining"), which can be undone.
 
 import type { CustomerAddressDto } from "@shared/customer-address";
 import { MAX_ADDRESS_LINE_LENGTH, MAX_ADDRESS_LINES } from "@shared/customer-address";
+import { type CustomerTermsDto, MAX_CUSTOMER_TERMS_LENGTH } from "@shared/customer-terms";
 import { type CustomerDto, type CustomersDto, filterCustomers } from "@shared/customers";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -15,6 +18,7 @@ import {
   ErrorText,
   Field,
   Input,
+  Select,
   STATUS_TONE,
   Textarea,
 } from "../components/ui";
@@ -80,7 +84,9 @@ export function CustomersPage() {
         are one customer. Win rate is won out of won and lost; open is sent and waiting for an
         answer, at the smallest-quantity total; won is the PO amount. Open a customer to see their
         quotes and keep their bill-to and ship-to, which every quote PDF and packing slip to them
-        uses.
+        uses, and their payment terms, which every QuickBooks invoice to them uses. The same company
+        typed two ways ("Beta Inc" and "Beta Machining")? Open one and merge it into the other; your
+        quotes keep the name they were sent with.
       </p>
       {list.error && <ErrorText error={list.error} />}
       {list.data?.truncated && (
@@ -123,10 +129,12 @@ export function CustomersPage() {
                   key={c.key}
                   orgId={orgId}
                   customer={c}
+                  terms={list.data?.paymentTerms[c.key] ?? null}
                   open={openKey === c.key}
                   onToggle={() => setOpenKey(openKey === c.key ? null : c.key)}
                   canEdit={canEstimate(role)}
                   shopDayOf={shopDayOf}
+                  others={all}
                 />
               ))}
             </tbody>
@@ -140,17 +148,21 @@ export function CustomersPage() {
 function CustomerRow({
   orgId,
   customer: c,
+  terms,
   open,
   onToggle,
   canEdit,
   shopDayOf,
+  others,
 }: {
   orgId: string;
   customer: CustomerDto;
+  terms: string | null;
   open: boolean;
   onToggle: () => void;
   canEdit: boolean;
   shopDayOf: (iso: string) => string;
+  others: readonly CustomerDto[];
 }) {
   return (
     <>
@@ -169,7 +181,11 @@ function CustomerRow({
               {[c.contact, c.email].filter(Boolean).join(" · ")}
             </div>
           )}
+          {c.mergedFrom.length > 0 && (
+            <div className="text-xs text-stone-500">Also spelled {c.mergedFrom.join(", ")}</div>
+          )}
           {c.billTo.length === 0 && <div className="text-xs text-stone-400">No address saved</div>}
+          {terms && <div className="text-xs text-stone-500">Terms: {terms}</div>}
         </td>
         <td className="text-right">
           {c.quotes}
@@ -223,8 +239,12 @@ function CustomerRow({
                 <p className="mt-1 text-xs text-stone-500">
                   Customer since {shopDayOf(c.firstQuoteAt)}.
                 </p>
+                <MergePanel orgId={orgId} customer={c} canEdit={canEdit} others={others} />
               </div>
-              <AddressEditor orgId={orgId} customer={c} canEdit={canEdit} />
+              <div className="flex flex-col gap-4">
+                <AddressEditor orgId={orgId} customer={c} canEdit={canEdit} />
+                <TermsEditor orgId={orgId} customer={c} saved={terms} canEdit={canEdit} />
+              </div>
             </div>
           </td>
         </tr>
@@ -293,6 +313,164 @@ function AddressEditor({
           </Button>
           {save.isSuccess && !dirty && <span className="text-sm text-stone-600">Saved</span>}
           {save.error && <ErrorText error={save.error} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TermsEditor({
+  orgId,
+  customer: c,
+  saved,
+  canEdit,
+}: {
+  orgId: string;
+  customer: CustomerDto;
+  saved: string | null;
+  canEdit: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const [terms, setTerms] = useState(saved ?? "");
+  const save = useMutation({
+    mutationFn: () =>
+      api<CustomerTermsDto>(orgApi(orgId, "/customers/terms"), {
+        method: "PUT",
+        body: { company: c.company, terms },
+      }),
+    onSuccess: (out) => {
+      setTerms(out.terms ?? "");
+      // The list and every QuickBooks card (single quote and the quote log's batch) read them.
+      void queryClient.invalidateQueries({ queryKey: customersKey(orgId) });
+      void queryClient.invalidateQueries({ queryKey: ["quickbooks", orgId] });
+    },
+  });
+  const dirty = terms.trim() !== (saved ?? "");
+  return (
+    <div>
+      <h3 className="mb-1 text-sm font-semibold text-stone-800">Payment terms</h3>
+      <Field
+        label="Terms"
+        hint={`as your QuickBooks Terms list names them, up to ${MAX_CUSTOMER_TERMS_LENGTH} characters. Every QuickBooks invoice to this customer is due by them ("Net 45" is 45 days, "Due on receipt" the invoice date) and the Desktop file writes them as its terms. Blank uses your quote terms.`}
+      >
+        <Input
+          value={terms}
+          disabled={!canEdit}
+          maxLength={MAX_CUSTOMER_TERMS_LENGTH}
+          placeholder="e.g. Net 45"
+          onChange={(e) => setTerms(e.target.value)}
+        />
+      </Field>
+      {canEdit && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button onClick={() => save.mutate()} disabled={!dirty || save.isPending}>
+            {save.isPending ? "Saving..." : "Save terms"}
+          </Button>
+          {save.isSuccess && !dirty && (
+            <span className="text-sm text-stone-600">
+              Saved
+              {save.data.terms && save.data.dueDays === null
+                ? ": these terms name no days, so invoices keep the due date chosen on the card"
+                : ""}
+            </span>
+          )}
+          {save.error && <ErrorText error={save.error} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MergePanel({
+  orgId,
+  customer: c,
+  canEdit,
+  others,
+}: {
+  orgId: string;
+  customer: CustomerDto;
+  canEdit: boolean;
+  others: readonly CustomerDto[];
+}) {
+  const queryClient = useQueryClient();
+  const [into, setInto] = useState("");
+  const targets = useMemo(
+    () =>
+      others
+        .filter((o) => o.key !== c.key)
+        .map((o) => o.company)
+        .sort((a, b) => a.localeCompare(b)),
+    [others, c.key],
+  );
+  const refresh = (dto: CustomersDto) => {
+    queryClient.setQueryData(customersKey(orgId), dto);
+    // A merged spelling's quote cards now read the customer's saved address.
+    void queryClient.invalidateQueries({ queryKey: ["customer-address", orgId] });
+  };
+  const merge = useMutation({
+    mutationFn: () =>
+      api<CustomersDto>(orgApi(orgId, "/customers/merge"), {
+        method: "POST",
+        body: { from: c.company, into },
+      }),
+    onSuccess: (dto) => {
+      setInto("");
+      refresh(dto);
+    },
+  });
+  const undo = useMutation({
+    mutationFn: (from: string) =>
+      api<CustomersDto>(orgApi(orgId, "/customers/merge"), {
+        method: "DELETE",
+        body: { from },
+      }),
+    onSuccess: refresh,
+  });
+  if (!canEdit && c.mergedFrom.length === 0) return null;
+  return (
+    <div className="mt-3 border-t border-stone-200 pt-2">
+      {c.mergedFrom.length > 0 && (
+        <>
+          <h3 className="mb-1 text-sm font-semibold text-stone-800">Merged spellings</h3>
+          <ul className="mb-2 flex flex-col gap-1 text-sm">
+            {c.mergedFrom.map((name) => (
+              <li key={name} className="flex flex-wrap items-center gap-2">
+                <span>{name}</span>
+                {canEdit && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => undo.mutate(name)}
+                    disabled={undo.isPending}
+                  >
+                    Undo merge
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {undo.error && <ErrorText error={undo.error} />}
+        </>
+      )}
+      {canEdit && targets.length > 0 && (
+        <div className="flex flex-wrap items-end gap-2">
+          <Field label="Same company as" hint="its quotes, value and win rate count there">
+            <Select
+              value={into}
+              onChange={(e) => setInto(e.target.value)}
+              aria-label={`Merge ${c.company} into`}
+            >
+              <option value="">Pick a customer</option>
+              {targets.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Button onClick={() => merge.mutate()} disabled={!into || merge.isPending}>
+            {merge.isPending ? "Merging..." : `Merge into ${into || "..."}`}
+          </Button>
+          {merge.error && <ErrorText error={merge.error} />}
         </div>
       )}
     </div>

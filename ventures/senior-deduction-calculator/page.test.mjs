@@ -158,3 +158,16 @@ test("the phase-out guide page's worked examples match calc.mjs for the exact in
     assert.ok(guide.includes(amount), `guide page missing expected figure: ${amount}`);
   }
 });
+
+// Quality audit 2026-12-06: one dollar of MAGI over the threshold reduces the deduction by 6 cents (6%), not "six-tenths
+// of one cent"; and a blank MAGI field silently showed the full $6,000.
+test('phase-out page states the 6-cents-per-dollar rate correctly', () => {
+  const why = page('why-does-the-senior-deduction-phase-out-completely.html');
+  assert.doesNotMatch(why, /six-tenths/);
+});
+test('a blank MAGI field asks for a value instead of showing the full deduction', () => {
+  assert.match(page('index.html'), /if \(els\.magi\.value\.trim\(\) === ""\)/);
+});
+test('the age test gives the IRS birth-date cutoff, not a bare December 31', () => {
+  assert.match(page('index.html'), /born before January 2, 1961/);
+});

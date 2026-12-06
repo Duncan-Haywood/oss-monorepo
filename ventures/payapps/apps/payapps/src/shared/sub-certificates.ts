@@ -112,9 +112,13 @@ export function vendorKey(name: string): string {
     inRun = letter;
   }
   words = joined;
+  let stripped = false;
   while (words.length > 1 && SUFFIXES.has(words[words.length - 1] ?? "")) {
     words = words.slice(0, -1);
+    stripped = true;
   }
+  // "Smith & Co." is Smith: an "and" left dangling by a dropped suffix goes with it.
+  if (stripped && words.length > 1 && words[words.length - 1] === "and") words = words.slice(0, -1);
   return words.join(" ");
 }
 
@@ -482,4 +486,42 @@ export function payWarningText(gaps: SubCertificateGap[]): string | null {
       ? "Get a certificate that meets the job's requirements before paying them."
       : "Ask for the renewal before the next payment.";
   return `${vendor}: ${phrases.join("; ")}. ${ask}`;
+}
+
+/**
+ * The subs with an insurance gap on this job among QuickBooks lines about to be imported: each
+ * vendor once (as first written), in the order its lines appear. A credit (negative amount) is
+ * left out, since nobody is paid by it, and so is a line with no vendor.
+ */
+export function vendorsWithGaps(
+  lines: { vendor: string | null; amountCents: number }[],
+  gaps: SubCertificateGap[],
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const l of lines) {
+    if (!l.vendor || l.amountCents <= 0) continue;
+    const key = vendorKey(l.vendor);
+    if (!key || seen.has(key)) continue;
+    if (gapsForVendor(gaps, l.vendor).length === 0) continue;
+    seen.add(key);
+    out.push(l.vendor.trim());
+  }
+  return out;
+}
+
+/**
+ * The line under "Import n as costs" when a ticked line is from a sub with a gap: importing records
+ * a bill already in QuickBooks, and the warning is about paying it. Null when there is none.
+ */
+export function importGapText(vendors: string[]): string | null {
+  if (vendors.length === 0) return null;
+  const names =
+    vendors.length === 1
+      ? vendors[0]
+      : vendors.length === 2
+        ? `${vendors[0]} and ${vendors[1]}`
+        : `${vendors.slice(0, -1).join(", ")} and ${vendors[vendors.length - 1]}`;
+  const verb = vendors.length === 1 ? "has" : "have";
+  return `${names} ${verb} an insurance gap on this job (see the lines above). Importing records the cost; check their certificates before the bill is paid.`;
 }
