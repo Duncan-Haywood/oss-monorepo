@@ -72,3 +72,11 @@ test("heavy SUV 179 cap is not prorated by business use (IRS Pub 946, ch. 2)", (
   const small = compute({ ...base, price: 40000, businessPct: 60, vehicleClass: "heavy_suv" });
   assert.equal(Math.round(by(small, "s179").year1), 24000);
 });
+
+test("a vehicle class that names an Object.prototype member is read as a passenger car, caps applied", () => {
+  const base = { price: 50000, businessPct: 100, taxRate: 24, placedYear: 2026 };
+  const car = compute({ ...base, vehicleClass: "passenger" });
+  for (const vehicleClass of ["toString", "constructor", "__proto__"]) {
+    assert.deepEqual(compute({ ...base, vehicleClass }), car, vehicleClass);
+  }
+});

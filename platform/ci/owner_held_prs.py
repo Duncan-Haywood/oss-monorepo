@@ -4,8 +4,11 @@
 Why this exists
 ---------------
 A PR that touches a path in `.github/CODEOWNERS` (agent instructions, prompts,
-hooks, CI) waits for the owner's approval (CLAUDE.md, "Ship without review
-ceremony"). Agents open such PRs every day and then move on, so they pile up
+hooks, CI) once waited for the owner's approval. Since the ruleset dropped
+code-owner review (`require_code_owner_review: false`) agents land them after a
+sensitive read (CLAUDE.md, "Ship without review ceremony"), and stalled_prs.py
+lists them, marked owned (2026-12-06); this list still shows which held PRs
+overlap. Agents opened such PRs every day and then moved on, so they piled up
 with no single list: on 2026-11-13 three `prompts: review` PRs from 2026-10-31
 and 2026-11-01 were still open, and `promptctl.review_claimed()` counted them as
 a live claim, so the review track did not run for 2,691 runs. The redteam

@@ -23,5 +23,10 @@
   "source": "https://claude.ai/code/session_01E5sJKk4ENBhfSCdL6iLPrP",
   "pr": null,
   "result": null,
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-06",
+      "note": "Merges to main resumed by 2026-12-05 (git log origin/main: #21697, #21724, #21263); the owner may close this once the cause is known."
+    }
+  ]
 }

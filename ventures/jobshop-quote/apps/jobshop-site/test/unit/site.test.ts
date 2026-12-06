@@ -2,12 +2,29 @@
 import { AI_CRAWLERS, buildSite, fileFor, mainText, resolveBuildOptions } from "@site/build";
 import { CMMC_SITE_URL, LAUNCH, type Launch } from "@site/config";
 import { E2_FACTS, E2_MFG_FEATURES, E2_READ, E2_SOURCES } from "@site/e2-alternative";
+import {
+  FC_INTEGRATION_EXAMPLES,
+  FC_INTEGRATIONS_LISTED,
+  FC_READ,
+  FC_ROWS,
+  FC_SOURCES,
+} from "@site/fulcrum-alternative";
 import { esc } from "@site/html";
 import { JB_INTEGRATIONS, JB_READ, JB_ROWS, JB_SOURCES } from "@site/jobboss-alternative";
 import { statusLine } from "@site/layout";
+import {
+  MRP_EXAMPLE_USERS,
+  MRP_INTEGRATIONS,
+  MRP_PLANS,
+  MRP_READ,
+  MRP_ROWS,
+  MRP_SOURCES,
+  mrpMonthly,
+} from "@site/mrpeasy-alternative";
 import { AI_OFF, AI_OFF_SHORT, ALTERNATIVES, SHOTS } from "@site/pages";
 import { PP_ERPS, PP_READ, PP_ROWS, PP_SOURCES } from "@site/paperless-alternative";
 import { PS_INTEGRATIONS, PS_READ, PS_ROWS, PS_SOURCES } from "@site/proshop-alternative";
+import { CSV_FILE } from "@site/quote-template";
 import {
   QP_INTEGRATIONS,
   QP_PRICE,
@@ -15,7 +32,6 @@ import {
   QP_ROWS,
   QP_SOURCES,
 } from "@site/quotedpart-alternative";
-import { CSV_FILE } from "@site/quote-template";
 import { RFQ_CSV_FILE } from "@site/rfq-checklist";
 import { PUBLIC_ROUTES, publicRoutes } from "@site/routes";
 import { describe, expect, it } from "vitest";
@@ -365,6 +381,42 @@ describe("/jobboss-alternative", () => {
   });
 });
 
+describe("/fulcrum-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/fulcrum-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("A Fulcrum alternative for shops that mainly need quoting");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/fulcrum-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/fulcrum-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/fulcrum-alternative"',
+    );
+  });
+  it("cites Fulcrum's own page and the read date on every row", () => {
+    expect(FC_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of FC_ROWS) {
+      const src = FC_SOURCES[r.source];
+      expect(src.url).toMatch(/^https:\/\/fulcrumpro\.com\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${FC_READ}`);
+  });
+  it("says the integration list mixes live and planned, and quotes no price for Fulcrum", () => {
+    expect(page).toContain(`${FC_INTEGRATIONS_LISTED} listed`);
+    expect(page).toContain("ones it sees potential in");
+    for (const n of FC_INTEGRATION_EXAMPLES) expect(page).toContain(esc(n));
+    for (const r of FC_ROWS) expect(r.fulcrum, r.topic).not.toMatch(/\$\d/);
+  });
+  it("says where Fulcrum fits better and what this app does not do", () => {
+    expect(page).toContain("When Fulcrum is the better choice");
+    expect(page).toContain("There is no Fulcrum connection");
+    expect(page).toContain("not for CUI or export-controlled drawings");
+    expect(page).toContain("not affiliated with");
+    expect(page).toContain("AI reading is not switched on yet");
+    expect(page).toContain("not on sale yet");
+  });
+});
+
 describe("/proshop-alternative", () => {
   const page = pages.find((p) => p.route.path === "/proshop-alternative")?.html ?? "";
   it("is built, linked from /compare and the footer, and in the sitemap", () => {
@@ -393,6 +445,48 @@ describe("/proshop-alternative", () => {
     expect(page).toContain("When ProShop is the better choice");
     expect(page).toContain("There is no ProShop connection");
     expect(page).toContain("Not for CUI or export-controlled drawings");
+    expect(page).toContain("not affiliated with");
+    expect(page).toContain("AI reading is not switched on yet");
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/mrpeasy-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/mrpeasy-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("An MRPeasy alternative for job shops quoting one-off drawings");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/mrpeasy-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/mrpeasy-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/mrpeasy-alternative"',
+    );
+  });
+  it("cites MRPeasy's own page and the read date on every row", () => {
+    expect(MRP_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of MRP_ROWS) {
+      const src = MRP_SOURCES[r.source];
+      expect(src.url).toMatch(/^https:\/\/www\.mrpeasy\.com\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${MRP_READ}`);
+    expect(page).toContain(`${MRP_INTEGRATIONS.length} listed on the page`);
+  });
+  it("prices the worked example from the published per-user prices", () => {
+    const byName = Object.fromEntries(MRP_PLANS.map((p) => [p.name, p])) as Record<
+      "Starter" | "Professional" | "Enterprise" | "Unlimited",
+      (typeof MRP_PLANS)[number]
+    >;
+    expect(mrpMonthly(byName.Starter, 3)).toBe(147);
+    expect(mrpMonthly(byName.Professional, 3)).toBe(207);
+    expect(mrpMonthly(byName.Enterprise, 3)).toBe(297);
+    expect(mrpMonthly(byName.Unlimited, 1)).toBe(298);
+    expect(() => mrpMonthly(byName.Starter, 11)).toThrow();
+    for (const p of MRP_PLANS) expect(page).toContain(`$${mrpMonthly(p, MRP_EXAMPLE_USERS)}`);
+  });
+  it("says where MRPeasy fits better and what this app does not do", () => {
+    expect(page).toContain("When MRPeasy is the better choice");
+    expect(page).toContain("There is no MRPeasy connection");
     expect(page).toContain("not affiliated with");
     expect(page).toContain("AI reading is not switched on yet");
     expect(page).toContain("not on sale yet");
