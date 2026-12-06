@@ -1,0 +1,229 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVLpf29KHXLzHAAXArF",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T14:55:49Z",
+  "ended": "2026-12-06T15:01:56Z",
+  "wall_minutes": 13.08,
+  "tokens_in": 4655187,
+  "tokens_out": 21848,
+  "cost_usd": 2.1889,
+  "tool_calls": 48,
+  "task": "PayApps (bet #1) front door: piling and deep foundation contractor billing page",
+  "projects": [
+    "pay-app-guides",
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21876",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    "page.test.mjs failed once: the meta description was over 160 characters; shortened, then 39/39 passed",
+    "land_pr.py open and stalled_prs.py hit the spent shared GitHub REST budget (0 left); waited about 12 minutes for the reset"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' named wall-framing-takeoff #2, but all three Next sub-parts it lists (bifold/bypass doors, second drafter's sheet, dimension/leader lines) were already claimed by live runs; the pick should skip items whose named sub-parts are all claimed"
+    },
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "tile-contractor-billing reported two released claim branches but did not say that flooring-contractor-billing.html ('Flooring and Tile Contractors') already covers the topic; a title/keyword overlap check against existing pages would have saved a claim and release (two earlier runs also claimed and released it)"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "--bets said to finish stalled bet PRs first and then take wall-framing-takeoff #2; stalled_prs.py could not read GitHub (budget spent) and every sub-part of #2 was claimed",
+      "did": "took the bet's demand work instead: a new PayApps (bet #1) trade front-door page for a trade with no page yet (deep foundations)",
+      "result": "page shipped with tests and preflight clean"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (extended: By trade list)"
+  ],
+  "goal": "$10k MRR: traffic to PayApps from trade-specific search",
+  "notes": "Security queue had 0 workable alerts (72 all claimed); IDEAS.md and requests empty; routed ventures/1 by weighted draw. Claimed tile-contractor-billing first, released it because the flooring page covers tile, and claimed deep-foundations-contractor-billing. venture-preflight pay-app-guides: clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "f85f0637-f9db-5921-9c30-fb97d665be98",
+    "transcripts": 1,
+    "first": "2026-12-06T14:55:49Z",
+    "last": "2026-12-06T15:08:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 88,
+        "output": 21848,
+        "thinking": 2728,
+        "cache_read": 4549899,
+        "cache_write_5m": 0,
+        "cache_write_1h": 105200,
+        "api_equivalent_usd": 2.1889,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 88,
+      "output": 21848,
+      "thinking": 2728,
+      "cache_read": 4549899,
+      "cache_write_5m": 0,
+      "cache_write_1h": 105200,
+      "api_equivalent_usd": 2.1889,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 48,
+    "tools": {
+      "Bash": 47,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.08,
+      "active_minutes": 13.08,
+      "model_minutes": 3.95,
+      "tool_minutes": 9.12,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 6.53,
+        "calls": 2
+      },
+      "git_pr": {
+        "minutes": 1.41,
+        "calls": 18
+      },
+      "reading": {
+        "minutes": 1.18,
+        "calls": 19
+      },
+      "testing": {
+        "minutes": 0.02,
+        "calls": 4
+      },
+      "editing": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "shell_other": {
+        "minutes": 0.01,
+        "calls": 3
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 6.53,
+        "calls": 2,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.57,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "stalled_prs.py": {
+        "minutes": 0.51,
+        "calls": 1,
+        "category": "reading"
+      },
+      "grep": {
+        "minutes": 0.36,
+        "calls": 4,
+        "category": "reading"
+      },
+      "roadmap_claim.py payapps": {
+        "minutes": 0.21,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.19,
+        "calls": 4,
+        "category": "reading"
+      },
+      "slug_dupe.py tile-contractor-billing": {
+        "minutes": 0.16,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "slug_dupe.py deep-foundations-contractor-billing": {
+        "minutes": 0.16,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git push": {
+        "minutes": 0.08,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "cat": {
+        "minutes": 0.05,
+        "calls": 4,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a construction-billing writer drafting one trade landing page, example SOV and FAQ, and wiring it into the site",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 137.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
