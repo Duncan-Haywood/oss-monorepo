@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkInvoice, flagDuplicateInvoiceNumbers, roundHalfUpToCents } from "./checks.mjs";
+import { checkInvoice, flagDuplicateInvoiceNumbers, roundHalfUpToCents, wholeUnitTaxAgrees } from "./checks.mjs";
 
 const VALID = {
   invoice_number: "INV-1",
@@ -238,6 +238,52 @@ test("HUF tax total may be rounded to whole forints", () => {
   assert.deepEqual(checkInvoice(invoice), []);
   invoice.totals = { net: 1001, tax: 271, gross: 1272 };
   assert.ok(checkInvoice(invoice).some((e) => e.rule === "INV-018"));
+});
+
+test("HUF credit note rounds its whole-forint tax away from zero, as a positive invoice does", () => {
+  // Red team 2026-12-04: Math.round(-283.5) is -283, so -284 got INV-018 and -283 passed.
+  const huf = (sign, tax) => ({
+    ...clone(VALID),
+    currency: "HUF",
+    lines: [{ description: "Work", quantity: sign, unit_price: 1050, tax_percent: 27, net: sign * 1050 }],
+    totals: { net: sign * 1050, tax, gross: sign * 1050 + tax },
+  });
+  // 27% of 1050 is 283.50.
+  assert.deepEqual(checkInvoice(huf(1, 284)), []);
+  assert.ok(checkInvoice(huf(1, 283)).some((e) => e.rule === "INV-018"));
+  assert.deepEqual(checkInvoice(huf(-1, -284)), []);
+  assert.ok(checkInvoice(huf(-1, -283)).some((e) => e.rule === "INV-018"));
+  assert.equal(wholeUnitTaxAgrees("HUF", -270, -270.27), true);
+  assert.equal(wholeUnitTaxAgrees("HUF", -271, -270.27), false);
+});
+
+test("line findings number lines from 1, as a person counts them", () => {
+  // Red team 2026-12-04: `index - 1` in place of `index + 1` passed every test.
+  const invoice = clone(VALID);
+  invoice.lines = [
+    { ...clone(VALID).lines[0] },
+    { description: "", quantity: "x", unit_price: -1, tax_percent: 101, net: 0 },
+  ];
+  const messages = checkInvoice(invoice).filter((e) => e.path.startsWith("/lines/1")).map((e) => e.message);
+  for (const rule of ["has no description", "quantity is invalid", "unit price is invalid", "tax percentage is invalid"]) {
+    assert.ok(messages.includes(`Line 2 ${rule}.`), `${rule}: ${messages.join(" | ")}`);
+  }
+  invoice.lines = [null];
+  assert.ok(checkInvoice(invoice).some((e) => e.message === "Line 1 is not an object."));
+});
+
+test("rounding helpers are symmetric in sign: a credit note rounds as its invoice does", () => {
+  // Red team 2026-12-04 guard for the class: Math.round on a signed amount rounds
+  // -x.5 toward zero and x.5 away from it. Sweep every half-cent and half-unit tie.
+  for (let i = 0; i < 2000; i += 1) {
+    const halfCent = (2 * i + 1) / 200;
+    assert.equal(roundHalfUpToCents(-halfCent), -roundHalfUpToCents(halfCent), String(halfCent));
+    const halfUnit = i + 0.5;
+    const up = Math.ceil(halfUnit);
+    assert.equal(wholeUnitTaxAgrees("HUF", up, halfUnit), true, String(halfUnit));
+    assert.equal(wholeUnitTaxAgrees("HUF", -up, -halfUnit), true, String(-halfUnit));
+    assert.equal(wholeUnitTaxAgrees("HUF", -up + 1, -halfUnit), false, String(-halfUnit));
+  }
 });
 
 test("whole-unit tax rounding is not accepted outside HUF", () => {
