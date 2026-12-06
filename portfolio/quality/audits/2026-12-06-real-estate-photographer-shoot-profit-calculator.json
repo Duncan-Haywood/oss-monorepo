@@ -172,14 +172,16 @@
       "what": "Outsourced editing with 0 own editing minutes per photo divides add-on edit minutes by 0.0001: tier 1 cost 45,206.87 and hourly -20,453.67 on a $110 shoot",
       "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:72",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"
     },
     {
       "severity": "medium",
       "what": "Add-on finding said add-ons earn 'only after their extra on-site, editing and direct cost' but the number nets direct cost only, not time",
       "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:132",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"
     },
     {
       "severity": "medium",
@@ -193,7 +195,8 @@
       "what": "A tier with zero total time yields hourly Infinity, ranked as the best tier, instead of a validation error",
       "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:79",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"
     },
     {
       "severity": "low",
@@ -207,7 +210,8 @@
       "what": "editBreakEven comment promised a photos-per-month break-even the function does not compute",
       "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:89",
       "category": "code-craft",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"
     },
     {
       "severity": "low",
@@ -224,6 +228,6 @@
       "origin": "spec"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"],
   "verdict": "Does not meet the bar. The in-house editing path is right: four outputs recomputed by hand match to the cent and four of five seeded mutations are caught. But the outsourcing path, which the tool exists to compare, breaks on the most natural entry (0 own editing minutes): one $110 shoot shows $45,206 of cost. That, an add-on finding that claimed time was netted when it was not, and a zero-time Infinity cap correctness and craft at 2. The high, the overclaim, the Infinity case and the comment were fixed in this round's PR with regression tests; scores are before the fix."
 }
