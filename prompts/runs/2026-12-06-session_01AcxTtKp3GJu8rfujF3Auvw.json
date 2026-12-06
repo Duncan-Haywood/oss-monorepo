@@ -7,36 +7,238 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T05:19:53Z",
   "ended": "2026-12-06T05:32:02Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 51.02,
+  "tokens_in": 17509350,
+  "tokens_out": 55471,
+  "cost_usd": 5.8892,
+  "tool_calls": 127,
   "task": "fl-lien-duration",
   "projects": [
     "payapps",
     "pay-app-guides"
   ],
-  "pr": null,
-  "repo": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21775",
+  "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": null,
-  "outcome": "partial",
-  "errors": [],
+  "tests_added": 9,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget (shared token) was 0 at start until 06:08 UTC; stalled_prs.py and PR open waited on it; built first, opened the PR after the reset",
+    "first cut of flLienLifeText used daysBetween, which clamps at 0, so a passed deadline read 'today'; the worker test caught it; switched to a signed day count",
+    "venture-preflight: llms-answers.txt stale after the guide FAQ edit (fixed in this PR); check_site_fresh STALE 7.1 h: deploy-aws fails sign-in on main, cause in PR #21778, not this branch"
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
-  "writeups": [],
+  "doc_friction": [
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "The fl-claim-of-lien-recorded 'Not done' named the owner's shortening as \u00a7 713.21(4); the 60-day notice of contest is \u00a7 713.22(2) (713.21(4) is the court's 20-day show-cause order). Corrected in the entry."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "'Finish first' lists stalled bet PRs to re-land, but stalled_prs.py needs the REST budget; with it spent there is no file-based way to triage them, so the run took a product gap instead."
+    },
+    {
+      "file": "ventures/pay-app-guides/finish-carpentry-contractor-billing.html",
+      "issue": "PR #21312 re-landed twice (#21741 and #21748) left a duplicated header link that kept page.test.mjs red on main; the reland claim did not stop the second merge."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Start-here pointed at a bet #1 front-door page; the missing state bond pages need statute text from legislature sites this container cannot reach, and a G702 template page would duplicate schedule-of-values-template.",
+      "did": "Built a PayApps 'Not done' gap whose statute (Fla. Stat. \u00a7 713.22) was reachable on flsenate.gov, and extended the free Florida guide.",
+      "result": "A sourced product feature plus a front-door update in one PR."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the change extends an existing customer guide (florida-claim-of-lien.html) and the marketing site, as CLAUDE.md prefers consolidated customer pages over a post per PR.",
+      "did": "Extended the guide's FAQ and the site copy.",
+      "result": "null"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/florida-claim-of-lien.html (extended: notice of contest, 60 days)",
+    "ventures/payapps/apps/payapps/ROADMAP.md (Done entry fl-lien-duration)"
+  ],
   "goal": null,
-  "notes": "Draft written before the PR opened (GitHub REST budget spent until 06:08 UTC); final record follows.",
+  "notes": "Security queue empty (89 claimed). Ideas inbox empty. Routed ventures/1. Bet #1 PayApps: Florida claim of lien one-year life (\u00a7 713.22(1)) and the owner's 60-day notice of contest (\u00a7 713.22(2)): package helpers, migration 0130, API, cash page/weekly email text, panel field, site copy. Full PayApps unit (2470) and worker (817) suites green locally; run_venture_tests --changed 5/5. Also fixed a pre-existing red pay-app-guides test on main.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "3d8caed5-5360-54ba-aa36-6c8514fe5abe",
+    "transcripts": 1,
+    "first": "2026-12-06T05:19:53Z",
+    "last": "2026-12-06T06:10:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 128,
+        "input": 250,
+        "output": 55471,
+        "thinking": 8118,
+        "cache_read": 17345386,
+        "cache_write_5m": 0,
+        "cache_write_1h": 163714,
+        "api_equivalent_usd": 5.8892,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 128,
+      "input": 250,
+      "output": 55471,
+      "thinking": 8118,
+      "cache_read": 17345386,
+      "cache_write_5m": 0,
+      "cache_write_1h": 163714,
+      "api_equivalent_usd": 5.8892,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.991,
+    "tool_calls": 127,
+    "tools": {
+      "Bash": 127
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 51.02,
+      "active_minutes": 16.05,
+      "model_minutes": 11.14,
+      "tool_minutes": 4.91,
+      "waiting_on_human_minutes": 34.97,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 2.92,
+        "calls": 27
+      },
+      "shell_other": {
+        "minutes": 0.7,
+        "calls": 16
+      },
+      "reading": {
+        "minutes": 0.58,
+        "calls": 61
+      },
+      "testing": {
+        "minutes": 0.42,
+        "calls": 9
+      },
+      "ci_wait": {
+        "minutes": 0.24,
+        "calls": 9
+      },
+      "building": {
+        "minutes": 0.1,
+        "calls": 1
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 3
+      }
+    },
+    "slow_helpers": {
+      "git log": {
+        "minutes": 1.34,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.52,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.45,
+        "calls": 13,
+        "category": "shell_other"
+      },
+      "sed": {
+        "minutes": 0.42,
+        "calls": 21,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.36,
+        "calls": 27,
+        "category": "reading"
+      },
+      "for": {
+        "minutes": 0.26,
+        "calls": 2,
+        "category": "shell_other"
+      },
+      "ls": {
+        "minutes": 0.25,
+        "calls": 5,
+        "category": "reading"
+      },
+      "npx": {
+        "minutes": 0.2,
+        "calls": 2,
+        "category": "testing"
+      },
+      "gh api": {
+        "minutes": 0.14,
+        "calls": 8,
+        "category": "git_pr"
+      },
+      "slug_dupe.py fl-lien-duration": {
+        "minutes": 0.13,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "statute read, migration, API, cash text, UI and tests for a senior full-stack dev familiar with the codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 101.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
