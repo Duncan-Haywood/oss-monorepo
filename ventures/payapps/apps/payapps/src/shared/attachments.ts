@@ -201,6 +201,8 @@ export const MAX_ATTACHMENTS_PER_CERTIFICATE = 10;
  * letter): a handful per document, renewals usually go on a new record.
  */
 export const MAX_ATTACHMENTS_PER_COMPANY_DOCUMENT = 10;
+/** Files on one subcontractor's W-9 or license record (the signed W-9, the license card). */
+export const MAX_ATTACHMENTS_PER_SUB_DOCUMENT = 10;
 /** Files on one submittal revision (data sheets, drawings, the stamped copy). */
 export const MAX_ATTACHMENTS_PER_SUBMITTAL = 20;
 /** Files on one daily report (a day's photos, tickets and reports). */

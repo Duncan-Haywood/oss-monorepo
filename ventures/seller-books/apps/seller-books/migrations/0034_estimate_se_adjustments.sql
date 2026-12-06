@@ -1,0 +1,2 @@
+ALTER TABLE `estimate_settings` ADD `se_health_insurance_cents` integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE `estimate_settings` ADD `se_retirement_cents` integer DEFAULT 0 NOT NULL;

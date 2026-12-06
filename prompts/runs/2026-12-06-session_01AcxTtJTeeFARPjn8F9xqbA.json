@@ -1,0 +1,229 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtJTeeFARPjn8F9xqbA",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T05:13:40Z",
+  "ended": "2026-12-06T05:22:30Z",
+  "wall_minutes": 54.96,
+  "tokens_in": 5333688,
+  "tokens_out": 24372,
+  "cost_usd": 2.2196,
+  "tool_calls": 58,
+  "task": "re-land stalled PR #21562 (bet #6 plan-PDF stepped-wall finder) on today's main [reland-21562]",
+  "projects": [
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21774",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget exhausted at PR open (reset 06:08 UTC); waited it out",
+    "main was red twice while landing (pay-app-guides nav, then a jobshop title over 70 chars); both fixed by other PRs (#21763, #21779), merged main in each time",
+    "shared GitHub REST budget (15k/h) exhausted three times; about 2 h of the run was waiting on resets"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets lists stalled PRs to re-land but not whether a later main benchmark makes them regress; #21562 merged cleanly in tests yet worsened the real ADU bench that landed after it. A re-land checklist line 'rerun any bench added since the PR' would have caught it sooner."
+    },
+    {
+      "file": "platform/ci/wait_for.py",
+      "issue": "an --until condition that greps land_pr.py output for 'pending' passes when the API is rate limited (no 'pending' in the error text); and it has no --interval flag, which I guessed"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: the change is a parser guard with its measurement written into the venture's own docs (plan-pdf-real-sheet.md, plan-pdf-adu-sheet.md); a separate post would be the thin per-PR post the owner asked to stop.",
+      "did": "Wrote the result into the two plan-PDF docs, ROADMAP and llms.txt",
+      "result": "docs carry the numbers"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md (re-land section)",
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-adu-sheet.md (2026-12-06 section)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 0 workable (all 89 claimed). Ideas inbox empty. Routed ventures/1. Took 'Finish first' stalled bet PR #21562. Running the Escondido ADU bench (landed after #21562) showed the option as written cost recall 99.6->99.4% and +14.2 ft false line; added stepMin and 0.5-4.5 in spacing-difference guards: recall 99.6%, +2.7 ft false line vs main.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "3b213e97-80ab-5d40-840a-4b8ba3709b60",
+    "transcripts": 1,
+    "first": "2026-12-06T05:13:40Z",
+    "last": "2026-12-06T06:08:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 60,
+        "input": 123,
+        "output": 24372,
+        "thinking": 5106,
+        "cache_read": 5248319,
+        "cache_write_5m": 0,
+        "cache_write_1h": 85246,
+        "api_equivalent_usd": 2.2196,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 60,
+      "input": 123,
+      "output": 24372,
+      "thinking": 5106,
+      "cache_read": 5248319,
+      "cache_write_5m": 0,
+      "cache_write_1h": 85246,
+      "api_equivalent_usd": 2.2196,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 58,
+    "tools": {
+      "Bash": 58
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 54.96,
+      "active_minutes": 10.02,
+      "model_minutes": 5.19,
+      "tool_minutes": 4.83,
+      "waiting_on_human_minutes": 44.94,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "shell_other": {
+        "minutes": 2.19,
+        "calls": 13
+      },
+      "reading": {
+        "minutes": 1.37,
+        "calls": 16
+      },
+      "git_pr": {
+        "minutes": 1.2,
+        "calls": 20
+      },
+      "editing": {
+        "minutes": 0.05,
+        "calls": 3
+      },
+      "testing": {
+        "minutes": 0.04,
+        "calls": 3
+      },
+      "ci_wait": {
+        "minutes": 0.01,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "python3": {
+        "minutes": 2.06,
+        "calls": 6,
+        "category": "shell_other"
+      },
+      "stalled_prs.py": {
+        "minutes": 1.01,
+        "calls": 1,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.61,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.19,
+        "calls": 6,
+        "category": "reading"
+      },
+      "git add": {
+        "minutes": 0.14,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py wall-framing-takeoff": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "cp": {
+        "minutes": 0.09,
+        "calls": 4,
+        "category": "shell_other"
+      },
+      "fetch_ref.py claude": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "cat": {
+        "minutes": 0.07,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "promptctl.py route": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "re-land merge, benchmark run, debug and tune two guards, tests and docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 135.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

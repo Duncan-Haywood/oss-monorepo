@@ -1,5 +1,5 @@
 {
-  "id": "P128",
+  "id": "P137",
   "title": "No tool says main is frozen: runs kept building and re-landing through a 91 h merge drought",
   "status": "done",
   "owner": "agent",
@@ -25,5 +25,10 @@
   "source": "process run 2026-12-05 (critique: run-record doc_friction on roadmap_claim.py)",
   "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21708",
   "result": null,
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-06",
+      "note": "Renumbered from P128: P128 also went to the shallow.lock fetch item (PR #21374), merged in parallel; promptctl validate warned."
+    }
+  ]
 }
