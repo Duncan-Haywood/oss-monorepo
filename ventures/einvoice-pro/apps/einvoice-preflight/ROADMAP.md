@@ -29,6 +29,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   same measure: the VAT-category allowance and charge rules (BR-AE/E/G/IC/IG/IP/O/S/Z-03, -04, -06, -07,
   about 36) and BR-CO-25 (BR-CO-20 to -24 are done, entry below), which together would bring EN 16931 to about 185 of 223.
 
+- Lieferschein, Vertrag und Projekt (2026-12-06, e-rechnung-lieferschein): the free edition's UBL and CII readers
+  read BT-16 (Lieferschein), BT-15 (Wareneingang), BT-12 (Vertrag) and BT-11 (Projekt), the viewer shows them, the
+  creator writes them (BT-11 in a UBL credit note as an AdditionalDocumentReference typed 50) and the new INV-090
+  flags one that is empty, a placeholder or over 70 characters; `lieferschein-bench.mjs` measured an empty BT-16
+  passing every official rule. The § 13b creator example now carries its Bauvorhaben in BT-11, not BT-13. INV-090 is
+  in `pro/explain-catalog.mjs` and `-nl.mjs`; not yet ported: this copy's readers (`ubl.mjs`, `cii.mjs`) and
+  `reference.mjs`, so the paid layer never raises INV-090 until they are (its error-code page leaves the row out
+  until then); the Python CLI's readers likewise.
+
 - Allowance and charge reason codes and line periods explained without a model (2026-12-02,
   br-co-allowance-reason-pages): BR-CL-19 (allowance reason, UNCL 5189), BR-CL-20 (charge reason, UNCL 7161)
   and BR-CO-20 (line period with no date) gained free rule pages in EN/DE/FR/NL

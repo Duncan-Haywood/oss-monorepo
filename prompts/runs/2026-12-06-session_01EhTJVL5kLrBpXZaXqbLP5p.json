@@ -1,0 +1,236 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVL5kLrBpXZaXqbLP5p",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T07:14:15Z",
+  "ended": "2026-12-06T07:20:59Z",
+  "wall_minutes": 8.84,
+  "tokens_in": 4808991,
+  "tokens_out": 22092,
+  "cost_usd": 2.0961,
+  "tool_calls": 54,
+  "task": "reland-21636: jobshop-quote ShipAddr on the QuickBooks Online invoice",
+  "projects": [
+    "jobshop-quote",
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21793",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 9,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed PR #21636 as a bet PR to land, but its bill-to half had already landed as PR #21178; the merge conflicted across 16 files before that showed. A check of the PR's claimed ROADMAP gap against main would have flagged it as mostly superseded."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "main's site page check (title-length) was already red from quotedpart-alternative.html, so every jobshop-quote PR fails it until someone fixes it; fixed here."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Re-land by merging main into PR #21636's branch: most of its diff was already on main via PR #21178 and conflicted.",
+      "did": "Aborted the merge and rebuilt only the new part (Online ShipAddr) on main's code in a fresh branch.",
+      "result": "Small, clean diff; tests pass."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No post written: a one-field QuickBooks change on a send that is not yet switched on in the hosted app has no buyer-facing story worth a post, and CLAUDE.md asks for consolidated posts, not one per PR.",
+      "did": "Documented it in docs/QUICKBOOKS.md and the ROADMAP.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/docs/QUICKBOOKS.md (Ship to)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Ship-to entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue had no workable alert (89 claimed), ideas inbox was empty, and the route was ventures. Took the stalled bet #2 PR #21636. Its bill-to half was already on main (PR #21178), so the Online ShipAddr was re-landed from main's code. Also fixed main's red title-length check (quotedpart-alternative). run_venture_tests jobshop-quote payapps: both suites pass (payapps e2e left to CI). The only failure was that pre-existing title check, now passing after the fix (node --test title-length 6/6; jobshop-site 330+13 pass).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "830f8037-1fad-5497-9e50-b66658aa6d34",
+    "transcripts": 1,
+    "first": "2026-12-06T07:14:15Z",
+    "last": "2026-12-06T07:23:05Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 53,
+        "input": 102,
+        "output": 22092,
+        "thinking": 2521,
+        "cache_read": 4720160,
+        "cache_write_5m": 0,
+        "cache_write_1h": 88729,
+        "api_equivalent_usd": 2.0961,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 53,
+      "input": 102,
+      "output": 22092,
+      "thinking": 2521,
+      "cache_read": 4720160,
+      "cache_write_5m": 0,
+      "cache_write_1h": 88729,
+      "api_equivalent_usd": 2.0961,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 54,
+    "tools": {
+      "Bash": 54
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.84,
+      "active_minutes": 8.84,
+      "model_minutes": 3.91,
+      "tool_minutes": 4.93,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 1.89,
+        "calls": 22
+      },
+      "ci_wait": {
+        "minutes": 1.25,
+        "calls": 2
+      },
+      "git_pr": {
+        "minutes": 1.02,
+        "calls": 14
+      },
+      "testing": {
+        "minutes": 0.62,
+        "calls": 6
+      },
+      "building": {
+        "minutes": 0.12,
+        "calls": 2
+      },
+      "shell_other": {
+        "minutes": 0.05,
+        "calls": 6
+      },
+      "editing": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "stalled_prs.py": {
+        "minutes": 1.6,
+        "calls": 2,
+        "category": "reading"
+      },
+      "wait_for.py": {
+        "minutes": 1.25,
+        "calls": 2,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.52,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "pnpm": {
+        "minutes": 0.24,
+        "calls": 2,
+        "category": "testing"
+      },
+      "sed": {
+        "minutes": 0.22,
+        "calls": 9,
+        "category": "reading"
+      },
+      "for": {
+        "minutes": 0.17,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.12,
+        "calls": 7,
+        "category": "reading"
+      },
+      "roadmap_claim.py jobshop-quote": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "fetch_ref.py claude": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "ls": {
+        "minutes": 0.09,
+        "calls": 2,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an engineer reading the qbo-sync port and both QuickBooks paths, adding a field with tests in two copies, and fixing one page title",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 143.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
