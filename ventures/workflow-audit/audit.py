@@ -109,6 +109,11 @@ def run_check(name, root):
 
 
 def relpath(file, root):
+    # A cross-file finding names its files joined by ", " (split concurrency
+    # groups). Resolving that string as one path stacked `.github/workflows/`
+    # once per file and dropped the other names (red team, 2026-11-03).
+    if ", " in str(file):
+        return ", ".join(relpath(part, root) for part in str(file).split(", "))
     try:
         return Path(file).resolve().relative_to(Path(root).resolve()).as_posix()
     except ValueError:
@@ -301,7 +306,7 @@ def render_sarif(findings):
         "level": level[f["severity"]],
         "message": {"text": f"{f['detail']} -- {f['fix']}".strip(" -")},
         "locations": [{"physicalLocation": {
-            "artifactLocation": {"uri": f["file"]},
+            "artifactLocation": {"uri": f["file"].split(", ")[0]},
             "region": {"startLine": f["line"]}}}],
     } for f in findings]
     return json.dumps({

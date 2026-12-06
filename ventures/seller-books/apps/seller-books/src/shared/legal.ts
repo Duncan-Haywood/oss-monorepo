@@ -5,7 +5,9 @@
 // "2026-11-28.3": the Privacy Policy now names Cloudflare Web Analytics (cookieless visit counts the host injects).
 // "2026-11-29": the Privacy Policy says a receipt photo read into the "Add a lot" form is read in the browser,
 // not sent to be read, and uploaded only when kept as the lot's receipt.
-export const POLICY_VERSION = "2026-11-29";
+// "2026-12-06": the Privacy Policy lists the California 540-ES figures an owner or admin saves to the shop and
+// what the estimated-tax calendar link carries; the Terms name California's 540-ES worksheet.
+export const POLICY_VERSION = "2026-12-06";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];
