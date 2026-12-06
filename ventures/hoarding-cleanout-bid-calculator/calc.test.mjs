@@ -54,6 +54,8 @@ test("the change-order rate covers the next yard at the margin", () => {
   const v = base();
   const co = changeOrderPerYd(v);
   assert.ok(co > jobCost(v).perYd * 0.5);
+  // Hand value on the sample job: (cost at +22 yd 11,580.80 - cost 8,927.60) / 22 yd / (1 - 0.30) = 172.29 per cubic yard.
+  assert.equal(co, 172.29);
   assert.ok(co > 0);
 });
 
@@ -89,4 +91,9 @@ test("csv has a header and one row per volume", () => {
   const lines = toCsv(plan(sampleInput())).split("\n");
   assert.equal(lines.length, 6);
   assert.match(lines[0], /^volume_multiple,/);
+});
+
+test("a blank labour rate is refused, not priced at $0", () => {
+  const r = readInput({ ...sampleInput(), laborRate: "" });
+  assert.ok(r.error && /labour cost/.test(r.error));
 });
