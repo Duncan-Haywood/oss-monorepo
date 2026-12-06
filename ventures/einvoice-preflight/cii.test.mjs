@@ -141,3 +141,18 @@ test("document notes (BT-22) are read alongside the payment terms", () => {
   );
   assert.deepEqual(parseCiiInvoice(source).notes, ["Thanks", "Reverse charge — VAT to be accounted for by the recipient"]);
 });
+
+test("BT-26, the reversed invoice's date, is read as an ISO date, and only beside its BT-25", () => {
+  // Red team 2026-12-03: `isoDate(d) && d` kept "20260801" raw, and `original || date`
+  // set a date with no invoice number; neither failed a test. ubl.mjs gates it the same way.
+  const ref = (id) => `</ram:SpecifiedTradeSettlementHeaderMonetarySummation><ram:InvoiceReferencedDocument>${id}`
+    + `<ram:FormattedIssueDateTime><qdt:DateTimeString xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" format="102">20260801</qdt:DateTimeString></ram:FormattedIssueDateTime></ram:InvoiceReferencedDocument>`;
+  const xml = example("cii-invoice.xml").replace("<ram:TypeCode>380</ram:TypeCode>", "<ram:TypeCode>381</ram:TypeCode>");
+  const both = parseCiiInvoice(xml.replace("</ram:SpecifiedTradeSettlementHeaderMonetarySummation>",
+    ref("<ram:IssuerAssignedID>INV-2026-0042</ram:IssuerAssignedID>")));
+  assert.equal(both.original_invoice, "INV-2026-0042");
+  assert.equal(both.original_invoice_date, "2026-08-01");
+  const dateOnly = parseCiiInvoice(xml.replace("</ram:SpecifiedTradeSettlementHeaderMonetarySummation>", ref("")));
+  assert.equal(dateOnly.original_invoice, undefined);
+  assert.equal(dateOnly.original_invoice_date, undefined);
+});

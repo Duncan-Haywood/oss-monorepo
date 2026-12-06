@@ -22,6 +22,9 @@ import { useMemo } from "react";
 import { HoursCell } from "./hours-cell";
 import { MoneyInput } from "./money-input";
 
+/** A week's hours in hundredths: the most a weekly overtime field can hold. */
+const WEEK_HUNDREDTHS = 7 * 2400;
+
 export type IlDraftJob = IlJobInput & { on?: boolean };
 
 interface WorkerView {
@@ -463,7 +466,7 @@ export function IlCtpSection(props: {
                     <HoursCell
                       label="Of the overtime, double-time hours"
                       className="w-20"
-                      max={9999}
+                      max={WEEK_HUNDREDTHS}
                       value={ilr.dtHundredths ?? 0}
                       onChange={(h) => setRow({ dtHundredths: h })}
                     />
@@ -493,7 +496,7 @@ export function IlCtpSection(props: {
                     label={props.days[d]?.label ?? `Day ${d + 1}`}
                   >
                     <HoursCell
-                      label={`Hours on other projects, ${props.days[d]?.label ?? `day ${d + 1}`}`}
+                      label={props.days[d]?.label ?? `Day ${d + 1}`}
                       className="w-16"
                       value={h}
                       onChange={(v) => {
@@ -508,7 +511,7 @@ export function IlCtpSection(props: {
                   <HoursCell
                     label="Of these, overtime"
                     className="w-20"
-                    max={9999}
+                    max={WEEK_HUNDREDTHS}
                     value={il.otherOtHundredths ?? 0}
                     onChange={(h) => set({ otherOtHundredths: h })}
                   />

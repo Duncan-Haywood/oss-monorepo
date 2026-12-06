@@ -19,6 +19,10 @@ describe("hours", () => {
     // Never more than two decimals on a form, even for a share of hours that is not whole hundredths.
     expect(formatHours(2500 / 3)).toBe("8.33");
     expect(formatHours(850.4)).toBe("8.5");
+    // A half hour typed the short way, as foremen do on a phone keypad.
+    expect(parseHours(".5")).toBe(50);
+    expect(parseHours(".25")).toBe(25);
+    expect(parseHours(".")).toBeNull();
     expect(payFor(850, 4_250)).toBe(36_125);
     expect(payFor(1, 50)).toBe(1); // 0.5 cent rounds half up
   });

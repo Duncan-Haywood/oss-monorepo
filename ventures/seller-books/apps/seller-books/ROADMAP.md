@@ -7,6 +7,37 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Empty years on the estimate, Sales and receipts pages (2026-12-06, empty-range-pages): the "Not done" of the
+  empty-range entry below. The quarterly estimate page opened on the calendar year, so from January 1 to the
+  fourth payment's due date (January 15, or the next business day) a seller saw an empty new year instead of
+  the payment due that week. It now opens on last year until that date (`estimateYearOn`,
+  `src/shared/due-dates.ts`), says so in a card with a "Show <this year>" button, and shows the same
+  empty-range card as the P&L when the year on screen holds no dated rows ("Show <year>" for the year that
+  does). The Sales page, which lists the latest sales rather than a year, showed bare table headers to a new
+  shop; it now says "No sales yet" with a link to Imports (or, with the unlinked filter on, that every order
+  is linked). The receipts card on Inventory offers last year when the current year has no stock bought.
+  Tests: `test/unit/estimate-year.test.ts` (January 15, a weekend plus Martin Luther King Jr. Day, the rest
+  of the year), `test/e2e/26-empty-years.spec.ts` (the browser clock set to 2027-01-05). Built without a
+  seller asking (every Next item waits on demand). Not done: the reminder emails and the calendar feed
+  already date the January payment correctly and were not touched; the Inventory page's item list still has
+  no empty-state line.
+
+- Startup costs, section 195 (2026-12-02, reseller-startup-costs): what a new reseller spent before the business
+  began, other than stock and equipment (a course, market research, trips to find suppliers, an opening ad), as
+  one total and the day it began, saved once per shop (`startup_costs`, migration 0032; `GET/PUT/DELETE
+  /api/orgs/:orgId/reports/startup-costs`, editors save, viewers read; in the shop's data export). The Schedule C
+  worksheet (`startupCosts` input, `src/shared/startup-costs.ts`) deducts up to $5,000 the year the business
+  began, less the excess over $50,000, and amortizes the rest ratably over 180 months from that month, each
+  year's share worked from the months elapsed so the 180 shares add up to the cent; both are Part V rows (line 27b from
+  the 2025 form), with a Form 4562 Part VI note in the first year when part is amortized, and the year to date for
+  quarterly estimates counts the months through its last day. A form under Part V on the Schedule C page
+  enters it. Rule quoted from the 2025 Schedule C instructions (Part V, "Business startup costs") and the Form
+  4562 instructions (no statement, irrevocable). The marketing site's `/reseller-startup-costs` page works an
+  invented first year through `buildScheduleC` and a $7,200 case through `startupCostsForYear`. Tests:
+  `test/unit/startup-costs.test.ts`, `test/worker/startup-costs.test.ts`. Built without a seller asking (front
+  door for bet #5). Not done: several dated startup cost rows (one total only); an election out of the
+  deduction (capitalising everything); costs of a business that never began; a vehicle's own depreciation.
+
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`

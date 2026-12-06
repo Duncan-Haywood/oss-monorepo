@@ -2,15 +2,14 @@ import { formatHours, parseHours } from "@shared/certified-payroll";
 import { useEffect, useState } from "react";
 
 /**
- * Hours typed as "8" or "8.5", held as hundredths of an hour (at most `max`, default 24 hours).
- * The typed text is kept while it parses to the value, so "8." stays on screen on the way to "8.5";
- * an input whose value is formatHours(parsed) snaps "8." back to "8" and decimals cannot be typed.
+ * Hours typed as "8" or "8.5", held as hundredths of an hour (at most `max`, default 24 hours). It
+ * keeps the text as typed, so "8." stays on screen until the "5" arrives; a field controlled by the
+ * parsed number re-renders "8." as "8" and a decimal can never be typed.
  */
 export function HoursCell(props: {
   value: number;
   onChange: (h: number) => void;
   label: string;
-  /** Most hundredths accepted: 2400 for one day (the default); a week's total can be more. */
   max?: number;
   className?: string;
 }) {

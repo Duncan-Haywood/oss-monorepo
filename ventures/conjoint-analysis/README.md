@@ -89,6 +89,12 @@ node cli.mjs merge design.csv answers-wide.csv > answers.csv
   repeated level within a task for attributes with 3+ levels, no identical concepts, and a lower
   D-error than pure random draws of the same size.
 
+## Known gaps
+
+From the 2026-12-05 quality audit ([`portfolio/quality/audits/2026-12-05-conjoint-analysis.json`](../../portfolio/quality/audits/2026-12-05-conjoint-analysis.json)):
+
+- The simulator takes any number for a numeric attribute and does not warn outside the tested range: a price of -50 on a $7-13 study gets 100% share. Keep simulated values between the lowest and highest tested level.
+
 ## Disclaimer
 
 **No warranty.** This tool is provided free and as-is, without warranty of any kind, express or
