@@ -1039,6 +1039,18 @@ accepted:
     reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm); the second cross-spawn advisory (argument injection on Windows via backslashes before a double quote), same package and version as the CVE-2026-137199 entry above. trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The flaw is Windows-only; the image is Linux. The fingerprint ties the entry to this digest. Code-scanning alert #2012."
     added: 2026-12-04
   - tool: trivy-image
+    rule: CVE-2026-137197
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 2cb865d89dbdfdac
+    reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm); the third cross-spawn advisory (command injection on Windows when the command is not a plain program name), same package and version as the CVE-2026-137199 and CVE-2026-137198 entries above. trivy-image scans only the FROM ref; the Dockerfile's RUN rm -rf step deletes npm, npx, corepack and yarn before USER, so the shipped image does not contain it, and the server imports only Node built-ins and spawns no processes (self-host/test/dockerfile.test.mjs checks both). The flaw is Windows-only; the image is Linux. The fingerprint ties the entry to this digest and package version. Code-scanning alert #2030."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140229
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: afce6c1e8a750989
+    reason: "tar 7.5.22 (node-tar, fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm; npm uses it to unpack package tarballs, and no other node_modules tree exists in the base). trivy-image scans only the FROM ref; the Dockerfile's RUN rm -rf step deletes npm, npx, corepack and yarn before USER, so the shipped image does not contain it, and the server imports only Node built-ins and never reads archives (self-host/test/dockerfile.test.mjs checks the deletion and the imports). The fingerprint ties the entry to this digest and package version. Code-scanning alert #2031."
+    added: 2026-12-06
+  - tool: trivy-image
     rule: CVE-2026-124709
     path: ventures/photo-nutrition-agent/self-host/Dockerfile
     fingerprint: 0695e66c07cd6571
