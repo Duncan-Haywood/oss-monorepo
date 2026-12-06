@@ -52,7 +52,8 @@ jobs:
         with:
           persist-credentials: false
           # Only what the suite reads: the module and each venture's index.html
-          # and top-level .mjs files (an strace of `node --test` opens nothing
+          # and top-level .mjs files, plus the pay-app guides that
+          # billing-guides.test.mjs links calculators to (an strace of `node --test` opens nothing
           # else under the repo). About 14k files and 165 MB instead of the
           # whole 2.4 GB tree: checkout was 45 s of a 54 s job
           # (docs/history/proposal-ci-sparse-perf-2026-12-03.md). If a test
@@ -63,6 +64,7 @@ jobs:
             /platform/proposal/
             /ventures/*/index.html
             /ventures/*/*.mjs
+            /ventures/pay-app-guides/*.html
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
