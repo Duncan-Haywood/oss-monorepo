@@ -59,7 +59,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Backlog ids: P130 (done, preflight Spec sources check), P133 (done, closed as already shipped; renumbered from P132), P134 (renumbered from P132, owner row; noted merges resumed). Security queue: none to take (89 claimed).",
+  "notes": "Backlog: P130 (closed by PR #21737 in parallel; this PR adds the preflight Spec sources check and a history note), P133/P134 (renumbered and closed on main in parallel; merge took main's). Security queue: none to take (89 claimed).",
   "corrections": [],
   "redteam": null,
   "usage": {

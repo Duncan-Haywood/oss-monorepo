@@ -17,10 +17,10 @@
     "research/CLAUDE.md"
   ],
   "metric": "mean domain score in new audits",
-  "baseline": "2.22; venture READMEs with a Spec sources line: 18 of 1,455 (2026-12-06)",
+  "baseline": "2.22",
   "opened": "2026-11-10",
   "source": "portfolio/quality/reflections/2026-11-10-where-quality-drops-off.md",
-  "pr": "this",
+  "pr": 21737,
   "result": null,
   "history": [
     {
@@ -29,8 +29,11 @@
     },
     {
       "date": "2026-12-06",
-      "note": "Solved with a preflight check rather than more prose, since the prose already existed."
+      "note": "Closed: PRODUCT_PLAYBOOK.md §7 already asks for a README 'Spec sources' line naming the professional and the standard, with a test pinned to a worked example from it. Research half dropped with standalone research (owner, 2026-11-25)."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "PR #21757 adds the check the prose lacked: 18 of 1,455 venture READMEs carried a Spec sources line (grep -li 'spec sources' ventures/*/README.md). node platform/pages/venture-preflight.mjs <slug> now fails a venture the branch adds without it, and notes an existing one missing it or a section naming no test (specSourcesProblem). Metric to watch: share of ventures added after 2026-12-06 with the line."
     }
-  ],
-  "change_shipped": "The 'Spec sources' README line was already asked for in PRODUCT_PLAYBOOK.md §7, but nothing checked it: 18 of 1,455 venture READMEs carried it (grep -li 'spec sources' ventures/*/README.md, 2026-12-06). node platform/pages/venture-preflight.mjs <slug> now fails a venture the branch adds without the line, notes one already on main that lacks it, and notes a Spec sources section that names no test (specSourcesProblem, two tests in venture-preflight.test.mjs)."
+  ]
 }
