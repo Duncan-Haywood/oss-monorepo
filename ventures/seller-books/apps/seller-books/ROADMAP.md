@@ -7,12 +7,37 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- More than one vehicle (2026-12-06, every plan, claim `mileage-log-part-iv-part-2`): mileage trackers and
+  bookkeeping apps all keep more than one car, so a reseller with a car and a sourcing van could not file Part IV
+  from the books. Each trip (typed in, or a whole imported file) names its vehicle, up to five a year; each vehicle
+  has its own Part IV entry and name (`?vehicle=N` on `/reports/vehicle/:year`); the worksheet splits business
+  miles by vehicle, fills the form for the first and lists the rest as a statement with the same lines in the
+  page, CSV, PDF and warnings; the mileage log gains a Vehicle column and each vehicle's miles. One vehicle: no
+  change. Migration `0035_multi_vehicle`. Tests: `test/unit/vehicle-multi.test.ts`,
+  `test/worker/vehicle-multi.test.ts`. Not done: the statement's filing place, checked against the year's
+  instructions (Next).
+
+- Sales page empty card for viewers (2026-12-03, empty-year-hint-sales-inventory; salvaged onto main on
+  2026-12-06): the rest of this branch (the Quarterly estimates hint and the Sales empty card) landed first as
+  empty-range-pages below. What remained: a viewer, who cannot import, was told to "import a report"; the card
+  now says an owner, admin or editor imports, and keeps main's wording and link for editors. Built without a
+  seller asking.
 - P&L statement in the year-end ZIP (2026-12-06, every plan, claim `pnl-csv`): the first "Not done" of the
   pnl-statement-download entry below. "Everything for your preparer" now carries the year's profit and loss
   statement by month as CSV and PDF, byte for byte the single `pnl-statement.csv|pdf` downloads for January 1 to
   December 31, and its README names both with the year's net profit and says the worksheet's lines are the ones
   for the return. Test: `test/worker/year-end.test.ts` (file list, each file equal to its single download, README).
   (This run first built its own `pnl.csv` and dropped it on finding PR #21762 merged the same statement.)
+- Reselling with your spouse front door (2026-12-02, reseller-spouse-business): `/reseller-spouse-business` on
+  the site, for the search a married couple makes once they flip together ("husband and wife reselling business
+  taxes", "qualified joint venture"). Nine sentences quoted word for word from the IRS page "Election for married
+  couples unincorporated businesses" (read 2026-12-02): partnership by default, the three qualified joint venture
+  tests, the split by ownership, no LLC, no EIN needed. One invented $30,000 profit worked both ways through the
+  app's own `selfEmploymentTax` (one Schedule C $4,238.87, two 50/50 Schedule Cs $2,119.43 each), so the page
+  shows the total barely moves and the gain is Social Security credit for both. Linked from the footer and the
+  LLC page's two-owner section. Not done: the app keeps one Schedule C per business, so a qualified joint
+  venture splits the year-end file by hand (an ownership-share setting that prints two Schedule Cs is the
+  product follow-up, if couples ask for it).
 
 - Self-employed health insurance and retirement contributions (2026-12-06, qbi-se-adjustments), closing
   qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which reduce
@@ -184,7 +209,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/worker/getting-started.test.ts` (empty, after an import and a 2019 trip, another shop's span,
   non-member 404), `test/e2e/25-empty-range.spec.ts`. Built without a seller asking (every Next item waits
   on demand). Not done: the Sales, Inventory and Estimated tax pages still open on the current year with no
-  such hint.
+  such hint (Sales and Quarterly estimates since empty-year-hint-sales-inventory, above).
 
 - The QBI loss on the Schedule C worksheet, and kept from viewers (2026-12-01, qbi-loss-on-worksheet), closing
   the entry below's "Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF". The
@@ -753,8 +778,9 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 - Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, if
   sellers ask ("Returned to the store" done 2026-11-30)
-- Mileage log, Part IV part 2: a second vehicle (the form takes one; the rest go on an attached statement or Form
-  4562), with each trip tagged to its vehicle, if sellers ask
+- Mileage log, Part IV part 2b: check the statement's wording and where it is filed against the year's Schedule C
+  and Form 4562 instructions (part 2, up to five vehicles a year with each trip tagged to one, done 2026-12-06,
+  mileage-log-part-iv-part-2: README, "Schedule C Part IV"; irs.gov was unreachable from that session)
 - Lot split by value, part 3: a per-lot note when its split changed after one of its items sold in a year
   the seller has marked filed (`filed-inventory`), if sellers ask
 - Purchase receipts, part 3b (part 2, a receipt photo read in the browser into the "Add a lot" form, done

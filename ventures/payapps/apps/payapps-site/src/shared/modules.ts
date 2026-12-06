@@ -436,11 +436,11 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     "subcontractor-scheduling-software",
     "Job schedule and lookahead",
     "Scheduling software for subcontractors: 3-week lookahead · PayApps",
-    "Your activities per job with crews, dates and what each waits for, a three-week lookahead PDF for the GC's meeting, and every crew across every job.",
+    "Your activities per job with crews and dates, imported from the GC's P6 export or schedule PDF, a three-week lookahead PDF, and every crew across every job.",
     {
       h1: "Your schedule on each job, and the three-week lookahead",
       intro:
-        "List the activities you plan on each job with the crew, the start and finish and the activity each waits for. Move them together when the GC's schedule slips, and print the three-week lookahead for the coordination meeting.",
+        "List the activities you plan on each job with the crew, the start and finish and the activity each waits for, or tick yours from the GC's schedule: its Primavera P6 export (.xer) or the PDF it prints from P6 or Microsoft Project, read in your browser. Move them together when the GC's schedule slips, and print the three-week lookahead for the coordination meeting.",
       plan: EVERY_PLAN,
       guides: [
         {
