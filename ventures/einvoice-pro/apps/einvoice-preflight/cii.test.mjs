@@ -111,3 +111,14 @@ test("a cut-off UBL or CII file is refused with a plain message; the tree itself
   assert.doesNotThrow(() => parseCiiInvoice(cii));
   assert.doesNotThrow(() => parseUblInvoice(ubl));
 });
+
+test("BT-86, the BIC, is read from CII so INV-026 sees a malformed one (bankverbindung-bench.mjs)", async () => {
+  const { generateInvoice } = await import("./generate.mjs");
+  const draft = JSON.parse(example("draft-invoice.json"));
+  const xml = generateInvoice(draft, { format: "cii", profile: "xrechnung" }).xml;
+  const ok = parseCiiInvoice(xml);
+  assert.equal(ok.payment.bic, "BYLADEM1001");
+  assert.ok(!checkInvoice(ok).some((f) => f.rule === "INV-026"));
+  const bad = parseCiiInvoice(xml.replace("<ram:BICID>BYLADEM1001</ram:BICID>", "<ram:BICID>BYLADEM10</ram:BICID>"));
+  assert.ok(checkInvoice(bad).some((f) => f.rule === "INV-026"));
+});

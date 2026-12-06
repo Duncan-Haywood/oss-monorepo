@@ -523,8 +523,9 @@ Every story, by collection and newest first, with its reading time and whether i
 - [The Last Message in the Window](stories/the-last-message-in-the-window.md) (2026-10-21; 13 min read, 18 min audio)
 - [NOTES.md](stories/notes-dot-md.md) (2026-10-20; 13 min read, 20 min audio)
 
-### Little Lamps (116 stories)
+### Little Lamps (117 stories)
 
+- [Elizabeth of the Trinity and the House of God](stories/elizabeth-of-the-trinity-and-the-house-of-god.md) (2026-12-04; 9 min read, text only)
 - [Oswald and the Silver Dish](stories/oswald-and-the-silver-dish.md) (2026-12-03; 10 min read, text only)
 - [Sabbas and the Lion in the Cave](stories/sabbas-and-the-lion-in-the-cave.md) (2026-12-01; 11 min read, text only)
 - [Bridget and the Shell from Santiago](stories/bridget-and-the-shell-from-santiago.md) (2026-11-30; 9 min read, text only)

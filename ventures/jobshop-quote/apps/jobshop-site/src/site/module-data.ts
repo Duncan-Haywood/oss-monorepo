@@ -109,6 +109,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote honing", path: "/how-to-quote-honing" },
       { label: "How to quote gun drilling", path: "/how-to-quote-gun-drilling" },
       { label: "How to quote titanium machining", path: "/how-to-quote-titanium-machining" },
+      { label: "How to quote small-hole EDM", path: "/how-to-quote-small-hole-edm" },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -379,6 +380,7 @@ export const MODULES: readonly ModuleData[] = [
       "\"What price did we win at\": each part's won and lost quotes with every quantity break's unit price",
       "A CSV download of the report",
       "A Customers page: every company you have quoted on one list, with its quotes, open and won value, win rate, newest contact and saved address, searchable, editable in place and downloadable as CSV",
+      'Two spellings of one customer ("Beta Inc" and "Beta Machining") merged on the Customers page, so their quotes, value and win rate count once and share one saved address; your sent quotes keep the name they went out with, and a merge can be undone',
     ],
     limits: [
       'Counted from your own decided quotes only; rows under 5 decided quotes are marked "few"',
@@ -646,7 +648,7 @@ export const MODULES: readonly ModuleData[] = [
       "Refuses what it cannot read for certain: a bare 0.05 for a percentage, $/kg columns, a material price that does not say per lb or per piece, a setup column with no unit",
       'Each finishing step\'s vendor and the customer\'s approval code from "Vendor" and "Supplier code" columns, carried onto the first article\'s Form 2 so nobody retypes them',
       "Cut speeds from your laser or waterjet cut chart, and removal rates and drill feeds per material, from the same kinds of sheet; metric charts converted by exact factors, each conversion shown on the row",
-      'Shop settings from the same workbook, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"',
+      'Shop settings from the same workbook, the email signature and follow-up email template included, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"',
     ],
     limits: [
       "Only an admin can import, and nothing is imported until the preview is confirmed",
