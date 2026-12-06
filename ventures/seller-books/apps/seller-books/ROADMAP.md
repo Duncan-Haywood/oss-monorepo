@@ -12,6 +12,13 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   empty-range-pages below. What remained: a viewer, who cannot import, was told to "import a report"; the card
   now says an owner, admin or editor imports, and keeps main's wording and link for editors. Built without a
   seller asking.
+- P&L statement in the year-end ZIP (2026-12-06, every plan, claim `pnl-csv`): the first "Not done" of the
+  pnl-statement-download entry below. "Everything for your preparer" now carries the year's profit and loss
+  statement by month as CSV and PDF, byte for byte the single `pnl-statement.csv|pdf` downloads for January 1 to
+  December 31, and its README names both with the year's net profit and says the worksheet's lines are the ones
+  for the return. Test: `test/worker/year-end.test.ts` (file list, each file equal to its single download, README).
+  (This run first built its own `pnl.csv` and dropped it on finding PR #21762 merged the same statement.)
+
 - Self-employed health insurance and retirement contributions (2026-12-06, qbi-se-adjustments), closing
   qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which reduce
   line 2) are still not modelled". A reseller who buys their own health cover or puts money in a SEP or solo
@@ -79,7 +86,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/unit/pnl-statement.test.ts` (every column sums to the page's month, the month columns to the total,
   fee kinds, notes, CSV width, PDF pages), `test/worker/pnl-statement.test.ts` (the CSV's totals equal
   `/reports/pnl`, 400s, another shop gets 404). Built without a seller asking (every Next item waits on demand).
-  Not done: the statement in the year-end ZIP; a quarter or year-over-year column layout; accrual basis (the
+  Not done: a quarter or year-over-year column layout; accrual basis (the
   books are cash basis throughout); the empty-state line and the download card have no e2e spec.
 
 - Receipts panel offers the nearest year with stock (2026-12-02, empty-range-other-pages; salvaged onto

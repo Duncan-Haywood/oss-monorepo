@@ -1,0 +1,236 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVNTbnuc873r3n8pptf",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T08:21:18Z",
+  "ended": "2026-12-06T08:34:18Z",
+  "wall_minutes": 13.17,
+  "tokens_in": 12053362,
+  "tokens_out": 96609,
+  "cost_usd": 6.3692,
+  "tool_calls": 156,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21804",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "risk_review blocked an edit to ventures/ids-model-check/samples/bsi-ifc43/LICENSE.md (one sentence calling the venture's licence MIT); reverted, left open"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "25 open round PRs (14 stalled, rounds 82..139) reserve round numbers; sample still drew cleanly but the list is long noise"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/cannabis-280e-tax-calculator/index.html",
+      "why": "auditor proposed rewriting the scheduling FAQ to state medical marijuana is Schedule III since 2026-04-28; the primary source (govinfo.gov) was unreachable from this session",
+      "did": "left the hedged text, listed it as a known gap",
+      "result": "no unverified legal claim shipped; defect stays open"
+    },
+    {
+      "file": "ventures/ids-model-check/samples/bsi-ifc43/LICENSE.md",
+      "why": "licence gate blocks any edit to a LICENSE file",
+      "did": "reverted the one-sentence MIT mention there",
+      "result": "gate clear; that sentence remains"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-06-quality-audit-round-162.md"
+  ],
+  "goal": null,
+  "notes": "seed 2026-12-06-e-0173, round 162. Subjects: ventures/ids-model-check (flagship, no), ventures/cannabis-280e-tax-calculator (no), ventures/cors-misconfig-check (no). Sampled share meeting bar this round 0/2; overall 45/495 (7-12%). Fix PR #21804: 280E breakeven wrong in 2 of 3 modes + 263A FAQ; CORS suffix probe false-danger on dot-anchored allow-lists + JSON-LD probe count; IDS licence claims (MIT vs all rights reserved) with guard test. Spot-checked: 280E breakeven recompute (869000 -> -16170) and CORS probe origin.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "2bf17d2d-9e83-5bd2-a473-5234825f6970",
+    "transcripts": 4,
+    "first": "2026-12-06T08:21:18Z",
+    "last": "2026-12-06T08:34:29Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 153,
+        "input": 314,
+        "output": 96609,
+        "thinking": 24630,
+        "cache_read": 11686234,
+        "cache_write_5m": 278666,
+        "cache_write_1h": 88148,
+        "api_equivalent_usd": 6.3692,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 153,
+      "input": 314,
+      "output": 96609,
+      "thinking": 24630,
+      "cache_read": 11686234,
+      "cache_write_5m": 278666,
+      "cache_write_1h": 88148,
+      "api_equivalent_usd": 6.3692,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 156,
+    "tools": {
+      "Bash": 141,
+      "Agent": 3,
+      "Read": 3,
+      "SubagentHandback": 3,
+      "ToolSearch": 2,
+      "ReadNotifications": 1,
+      "WebFetch": 1,
+      "WebSearch": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.17,
+      "active_minutes": 6.24,
+      "model_minutes": 4.01,
+      "tool_minutes": 2.23,
+      "waiting_on_human_minutes": 6.93,
+      "human_prompts": 7,
+      "stalls": 0,
+      "subagent_minutes": 15.41
+    },
+    "time_by_category": {
+      "shell_other": {
+        "minutes": 0.86,
+        "calls": 5
+      },
+      "reading": {
+        "minutes": 0.61,
+        "calls": 22
+      },
+      "testing": {
+        "minutes": 0.43,
+        "calls": 7
+      },
+      "subagents": {
+        "minutes": 0.22,
+        "calls": 3
+      },
+      "git_pr": {
+        "minutes": 0.21,
+        "calls": 7
+      },
+      "editing": {
+        "minutes": 0.15,
+        "calls": 3
+      },
+      "other": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "web": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "tools_other": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "python3": {
+        "minutes": 0.91,
+        "calls": 5,
+        "category": "shell_other"
+      },
+      "sed": {
+        "minutes": 0.34,
+        "calls": 8,
+        "category": "reading"
+      },
+      "grep": {
+        "minutes": 0.26,
+        "calls": 9,
+        "category": "reading"
+      },
+      "Agent": {
+        "minutes": 0.22,
+        "calls": 3,
+        "category": "subagents"
+      },
+      "wc": {
+        "minutes": 0.17,
+        "calls": 1,
+        "category": "reading"
+      },
+      "git checkout": {
+        "minutes": 0.12,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "cat": {
+        "minutes": 0.1,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "tail": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "editing"
+      },
+      "git add": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "testing"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
