@@ -37,6 +37,8 @@ const FIGURES = {
   priorYearAgi: 162500.75,
   mileageRate: 70,
   qbiLossCarryforward: 1250.5,
+  seHealthInsurance: 8400.25,
+  seRetirement: 6500,
   paid: [1200, 1200.33, 0, 0],
 };
 

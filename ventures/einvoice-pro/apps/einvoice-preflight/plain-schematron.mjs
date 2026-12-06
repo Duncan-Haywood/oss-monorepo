@@ -270,6 +270,50 @@ export function absoluteGroup(context) {
   return (t[rest] === "[" || t[rest] === "/") && topLevelPath(t, rest, t.length);
 }
 
+// A relative context `a:X/b:Y[pred] | c:Z` was wrapped as `//(...)`, which fontoxpath runs
+// from every node in the document. When each union branch is a plain path whose first step
+// is a bare name test (no axis, no predicate), `//(P)` is the union over every node n of
+// n/child::P1/rest, which is (descendant::P1)/rest from the document: the same nodes, in
+// document order, about 7x faster (0.35 ms to 0.05 ms a context on the example invoice; PR #21598,
+// docs/history/einvoice-context-select-perf-2026-12-04.md).
+// Anything else (a predicate on the first step, position() or last() anywhere, an operator
+// or a space outside brackets, an attribute or function first) keeps the `//(...)` form.
+const FIRST_STEP = /^(?:\*|[A-Za-z_][\w.-]*:\*|[A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?)(?=\/|$)/;
+export function descendantContext(context) {
+  const c = context.trim();
+  if (/position\(\)|last\(\)|\(:|\$/.test(c)) return null;
+  // Split on "|" outside brackets and strings; within a branch, outside brackets, only a
+  // path may remain: no space, operator or multiplication.
+  const branches = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i <= c.length; i++) {
+    const ch = c[i];
+    if (quote) { if (ch === quote) quote = ""; continue; }
+    if (ch === "'" || ch === '"') { quote = ch; continue; }
+    if (ch !== undefined && "([{".includes(ch)) { depth++; continue; }
+    if (ch !== undefined && ")]}".includes(ch)) { depth--; continue; }
+    if (depth) continue;
+    if (ch === "|" || ch === undefined) { branches.push(c.slice(start, i).trim()); start = i + 1; }
+  }
+  if (quote || depth) return null;
+  for (const b of branches) {
+    if (!FIRST_STEP.test(b)) return null;
+    let d = 0;
+    let q = "";
+    for (let i = 0; i < b.length; i++) {
+      const ch = b[i];
+      if (q) { if (ch === q) q = ""; continue; }
+      if (ch === "'" || ch === '"') { q = ch; continue; }
+      if ("([{".includes(ch)) d++;
+      else if (")]}".includes(ch)) d--;
+      else if (d === 0 && (/[\s=<>!+,]/.test(ch) || (ch === "*" && !/[/:]/.test(b[i - 1] ?? "/")))) return null;
+    }
+  }
+  return branches.map((b) => `descendant::${b}`).join(" | ");
+}
+
 // The element names a context cannot select anything without: per `|` branch, the
 // prefixed name tests met before the first predicate (a predicate can throw on a node,
 // and an error must still mark the rule skipped). A branch that is not a bare path of
@@ -423,7 +467,7 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
         const context = ws(rule.context);
         let plan = plans.get(context);
         if (plan === undefined) {
-          const select = context.startsWith("/") || absoluteGroup(context) ? context : `//(${context})`;
+          const select = context.startsWith("/") || absoluteGroup(context) ? context : (descendantContext(context) ?? `//(${context})`);
           // The shortcut only when the context compiles: a static error must still throw below.
           const need = requiredNames(rule.context, rules.ns);
           plan = { select, need: need && safely(() => (evaluateXPathToNodes(select, blank(), null, null, xpath), true)) ? need : null };

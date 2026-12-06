@@ -11,7 +11,8 @@ fix is one line: prefix such a cell with an apostrophe, unless it is a plain num
 A file counts as an exporter when it defines `toCsv` or exports a function whose
 name ends in `Csv` (`ratingsCsv`, `reportCsv`, `findingsCsv`...), leaving out
 readers and fixtures (`parse*`, `split*`, `read*`, `load*`, `import*`,
-`sample*`, `example*`). It counts as guarded when
+`sample*`, `example*`, and `*FromCsv`, which builds something from a CSV it
+reads: league-schedule-generator's `blackoutsFromCsv`, 2026-11-23). It counts as guarded when
 it contains a leading-formula-character test (`/^[=`, `/^[=+`, `^[=@]`) or
 names the risk ("formula injection", "CSV injection"), or imports and calls an
 exported guard function from a relative module (since 2026-11-25). On 2026-11-12, 203 of
@@ -68,7 +69,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASELINE = Path(__file__).with_name("csv_formula_guard_baseline.txt")
 EXPORTER = re.compile(
     r"(function\s+toCsv\b|\btoCsv\s*=\s*(\(|function|async)"
-    r"|export\s+(async\s+)?function\s+(?!parse|split|read|load|import|sample|example)[a-z]\w*Csv\s*\()")
+    r"|export\s+(async\s+)?function\s+(?!parse|split|read|load|import|sample|example)[a-z]\w*(?<!From)Csv\s*\()")
 GUARD = re.compile(r"/\^\[=|\^\[=@\]|\^\[=\+|formula[- ]injection|csv[- ]injection|csv-safe:", re.I)
 # The formula test followed by a negated exemption regex: `/^[=+\-@\t\r]/.test(s) && !/^-?\d+$/.test(s)`.
 EXEMPTION = re.compile(r"/\^\[=[^\]]*\]/\.test\([^)]*\)\s*&&\s*!\s*/(\^(?:\\/|[^/])*)/[a-z]*\.test\(")
@@ -88,7 +89,7 @@ FORMULA_TEST = "/^[="
 # (test_split_exporter_matches_the_alternation).
 _EXPORTER_TOCSV = re.compile(r"function\s+toCsv\b|\btoCsv\s*=\s*(\(|function|async)")
 _EXPORTER_EXPORT = re.compile(
-    r"export\s+(async\s+)?function\s+(?!parse|split|read|load|import|sample|example)[a-z]\w*Csv\s*\(")
+    r"export\s+(async\s+)?function\s+(?!parse|split|read|load|import|sample|example)[a-z]\w*(?<!From)Csv\s*\(")
 
 
 def is_exporter(text):
@@ -294,10 +295,27 @@ def _parse_imports(rel, text):
             yield local, parts[0], targets
 
 
+# Comments say a guard is used without using it: `/* cells go through csvCell (csv.mjs) */`
+# once cleared an exporter that never called it (PR #21586). A line comment must start the
+# line or follow whitespace, so a URL's `https://` inside a string is left alone.
+COMMENTS = re.compile(r"/\*.*?\*/|(?:^|(?<=\s))//[^\n]*", re.S)
+_CODE_CACHE = {}
+
+
+def _code(text):
+    """`text` with comments blanked, computed once per file."""
+    key = (len(text), hash(text))
+    if key not in _CODE_CACHE:
+        _CODE_CACHE[key] = COMMENTS.sub(" ", text)
+    return _CODE_CACHE[key]
+
+
 def _called(local, text):
-    """`csvCell(v)`, or passed as a callback: `.map(csvCell)`."""
+    """`csvCell(v)`, or passed as a callback: `.map(csvCell)`, `.forEach(csvCell, x)`,
+    `.flatMap(csvCell)`. Mentions inside comments do not count."""
     n = re.escape(local)
-    return re.search(rf"(?<![\w$.]){n}\s*\(|\.map\(\s*{n}\s*\)", text) is not None
+    return re.search(rf"(?<![\w$.]){n}\s*\(|\.(?:map|forEach|flatMap)\(\s*{n}\s*[),]",
+                     _code(text)) is not None
 
 
 def guard_calls(rel, text, guards_by_module):

@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtJ3YZPXKQ55uEePRL3",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T00:07:08Z",
+  "ended": "2026-12-03T00:26:22Z",
+  "wall_minutes": 19.42,
+  "tokens_in": 11274630,
+  "tokens_out": 96171,
+  "cost_usd": 6.3619,
+  "tool_calls": 144,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21398",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned HTTP 405: required check risk-review never ran. Every pull_request_target run of 'Risk review' and 'Security gate' ends in startup_failure since about 2026-12-02 23:15 UTC (repo-wide, 70 runs), and adversarial-gate has been red since PR #21211; no PR has merged since 2026-12-02 03:26 UTC. Fix-only PR #21402 awaits an owner admin merge; the startup_failure cause looks like a repo/Actions setting this session's REST access cannot read (403 on actions/permissions)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "`git log` under a subject is suggested for 'has it changed since the last audit', but the clone is shallow, so every file shows as added by one recent commit; the chant-forge auditor had to compare code against the prior audit's defects directly."
+    },
+    {
+      "file": "ventures/chant-forge (master-cli.mjs)",
+      "issue": "rerunning the auditor's loudness check from the venture directory left a sig.wav in the tree; easy to commit by accident."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-03-quality-audit-round-128.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 83 alerts, all claimed (exit 3). Ideas inbox empty. Quality mode sample, seed 2026-12-03-a49c, round 128. Subjects: ventures/chant-forge (flagship, meets bar: 3/3/3/2/3/2/2), ventures/skill-manifest-check (2/3/2/2/2/2/2, no), ventures/uk-mortgage-overpayment-calculator (2/3/2/2/3/3/3, no). Sampled share meeting bar: 0 of 2 this round; 43 of 470 overall (Wilson 7-12%). Fix PR: #21398 (same PR) fixes mortgage target-payoff-with-lump (high: 419 vs 266), blank rates read as 0%, GOV.UK wording; skill linter now checks Anthropic's four published name/description field limits (high), claims scoped, opt-in wording, overflow. Spot-checks rerun by the session: mortgage 419 vs hand-worked 266; linter 0 findings on three spec-invalid manifests; chant-forge loudness -8.0 LUFS agreed with ffmpeg ebur128. Chant-forge introit off-final defect logged in its ROADMAP (needs parser change). PR #21398 is green on all 29 check runs that ran and stays open until the gates are restored; it is not merged.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e6eff56a-fccf-54cf-a8b5-2b30cc8a10f3",
+    "transcripts": 4,
+    "first": "2026-12-03T00:07:08Z",
+    "last": "2026-12-03T00:26:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 136,
+        "input": 274,
+        "output": 96171,
+        "thinking": 19693,
+        "cache_read": 10872803,
+        "cache_write_5m": 316533,
+        "cache_write_1h": 85020,
+        "api_equivalent_usd": 6.3619,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 136,
+      "input": 274,
+      "output": 96171,
+      "thinking": 19693,
+      "cache_read": 10872803,
+      "cache_write_5m": 316533,
+      "cache_write_1h": 85020,
+      "api_equivalent_usd": 6.3619,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.964,
+    "tool_calls": 144,
+    "tools": {
+      "Bash": 124,
+      "WebFetch": 7,
+      "Agent": 3,
+      "Read": 3,
+      "SubagentHandback": 3,
+      "Write": 2,
+      "ToolSearch": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 19.42,
+      "active_minutes": 7.01,
+      "model_minutes": 4.61,
+      "tool_minutes": 2.4,
+      "waiting_on_human_minutes": 12.41,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 23.04
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "three independent professional audits (~3h each) plus two small fixes with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 157.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

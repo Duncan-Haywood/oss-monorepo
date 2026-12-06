@@ -249,6 +249,10 @@ describe("cost of nonconforming parts", () => {
   it("reads amounts of money and nothing else", () => {
     expect(parseMoney("1250")).toBe(125000);
     expect(parseMoney("1,250.5")).toBe(125050);
+    // Red-team 2026-12-03: a leading zero group is a decimal comma, not thousands ("€ 0,500" was 500.00).
+    expect(parseMoney("€ 0,500")).toBeNull();
+    expect(parseMoney("012,345")).toBeNull();
+    expect(parseMoney("10,500")).toBe(1050000);
     expect(parseMoney("$1,250.50")).toBe(125050);
     expect(parseMoney("€ 80")).toBe(8000);
     expect(parseMoney("80 USD")).toBe(8000);

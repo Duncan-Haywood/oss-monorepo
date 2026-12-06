@@ -212,6 +212,52 @@ describe("Washington L&I certified payroll XML", () => {
     expect(msgs).toContain("The step's end hours are before its begin hours");
   });
 
+  it("limits at their edges: a 50-letter name, the largest Intent ID and a 1-cent rate pass", () => {
+    const long = "A".repeat(50);
+    const p = payroll();
+    const w0 = p.workers[0];
+    if (!w0) throw new Error("fixture");
+    w0.firstName = long;
+    const firstRow = w0.rows[0];
+    if (firstRow) firstRow.stRateCents = 1;
+    const r = buildWaCpr(p, { ...job, intentId: "4294967295" }, workers, ids);
+    const msgs = r.issues.filter((i) => i.level === "error").map((i) => i.message);
+    expect(msgs.filter((m) => /first name|Intent ID|above zero/.test(m))).toEqual([]);
+    expect(r.xml).toContain(`<firstName>${long}</firstName>`);
+    // One past each limit is an error.
+    w0.firstName = `${long}A`;
+    if (firstRow) firstRow.stRateCents = 0;
+    const bad = buildWaCpr(p, { ...job, intentId: "4294967296" }, workers, ids);
+    const badMsgs = bad.issues.filter((i) => i.level === "error").map((i) => i.message);
+    expect(badMsgs.some((m) => m.includes("50 characters for the first name"))).toBe(true);
+    expect(badMsgs.some((m) => m.includes("Intent ID"))).toBe(true);
+    expect(badMsgs.some((m) => m.includes("above zero"))).toBe(true);
+  });
+
+  it("an apprentice step needs both its begin and its end hours", () => {
+    for (const hours of [
+      { stepBeginHours: 2000, stepEndHours: null },
+      { stepBeginHours: null, stepEndHours: 3000 },
+    ]) {
+      const w2 = { ...workers[1], rows: [{ ...workers[1]?.rows?.[0], ...hours }] };
+      const r = buildWaCpr(payroll(), job, [workers[0] ?? {}, w2], ids);
+      expect(r.xml).toBeNull();
+      expect(r.issues.map((i) => i.message)).toContain(
+        "Enter the step's begin and end hours (whole numbers, from L&I's lookup)",
+      );
+    }
+  });
+
+  it("a row marked double time with no overtime hours files no double-time hours", () => {
+    const w2 = { ...workers[1], rows: [{ ...workers[1]?.rows?.[0], doubleTime: true }] };
+    const r = buildWaCpr(payroll(), job, [workers[0] ?? {}, w2], ids);
+    const t = r.employees[1]?.trades[0];
+    expect(t?.doubletime).toBeNull();
+    expect(t?.doubletimeRateCents).toBeNull();
+    const tom = (r.xml ?? "").slice((r.xml ?? "").indexOf("<firstName>Tom"));
+    expect(tom).not.toMatch(/doubletime/);
+  });
+
   it("a row's own county wins over the job's; a bad county is named", () => {
     const w = {
       ...workers[0],
@@ -385,5 +431,65 @@ describe("Washington L&I certified payroll XML", () => {
       });
       expect(out).toBe("");
     }
+  });
+});
+
+// Guards from the 2026-12-05 red-team run: each failed a seeded mutant that escaped, or a real defect.
+describe("Washington L&I certified payroll XML: edges", () => {
+  it("keeps the file well-formed when a name holds a control character pasted from Word", () => {
+    // Word's soft line break is U+000B; XML 1.0 cannot carry it even escaped, so L&I's parser
+    // would reject the whole upload.
+    const p = payroll();
+    const ana = p.workers[0];
+    if (ana) ana.lastName = "Ortiz\u000bGarcia";
+    const xml = buildWaCpr(p, job, [{ ...workers[0], city: "Tac\u0001oma" }, workers[1]], ids).xml;
+    expect(xml).toContain("<lastName>Ortiz Garcia</lastName>");
+    expect(xml).toContain("<city>Tac oma</city>");
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: the characters under test
+    expect(xml).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/);
+  });
+
+  it("allows L&I's 500 characters of job classification and no more", () => {
+    const at = (n: number) =>
+      buildWaCpr(
+        payroll(),
+        job,
+        [
+          { ...workers[0], rows: [{ trade: "ELEC", jobClass: "x".repeat(n) }, { trade: "ELEC" }] },
+          workers[1],
+        ],
+        ids,
+      ).issues.some((i) => i.message.includes("characters for the job classification"));
+    expect(at(500)).toBe(false);
+    expect(at(501)).toBe(true);
+  });
+
+  it("an 'other' fringe credit of zero leaves no benefit line; one cent is kept", () => {
+    const withCredit = (c: number) => {
+      const p = payroll();
+      const ana = p.workers[0];
+      if (ana) ana.fringeCreditsCents = [1_800, 1_250, c];
+      return buildWaCpr(p, job, workers, ids).xml ?? "";
+    };
+    expect(withCredit(0)).not.toContain("<benefitHourlyName>Tool allowance</benefitHourlyName>");
+    expect(withCredit(1)).toMatch(
+      /<benefitHourlyName>Tool allowance<\/benefitHourlyName>\s*<benefitHourlyAmt>0\.01</,
+    );
+  });
+
+  it("raises no double-time warning on rows paid as marked", () => {
+    // Row 1: overtime at 1.5x, not marked. Row 2: double time at 2x, marked.
+    const r = buildWaCpr(payroll(), job, workers, ids);
+    expect(r.issues.filter((i) => /double/i.test(i.message))).toEqual([]);
+  });
+
+  it("warns when a row marked double time pays overtime under twice the straight rate", () => {
+    const p = payroll();
+    const row = p.workers[0]?.rows[1];
+    if (row) row.otRateCents = 1;
+    const r = buildWaCpr(p, job, workers, ids);
+    expect(
+      r.issues.some((i) => i.level === "warning" && i.message.startsWith("Marked as double time")),
+    ).toBe(true);
   });
 });

@@ -67,11 +67,12 @@ test("each twin has its page rule's context and test in the official UBL and CII
   }
 });
 
-test("BR-CO-21 gets BR-33's text and links BR-33's page", async () => {
+test("BR-CO-21 gets its own page's text and link", async () => {
   const [f] = await explainFindings([{ rule: "BR-CO-21", message: "[BR-CO-21]-Each Document level allowance (BG-20) shall contain a Document level allowance reason (BT-97) or a Document level allowance reason code (BT-98), or both.", fix: "" }], { lang: "fr", llm: null });
   assert.equal(f.explanation.source, "template");
-  assert.deepEqual([f.explanation.title, f.explanation.action], OFFICIAL_TEMPLATES["BR-33"].fr);
-  assert.equal(f.explanation.url, "https://marisstella.app/einvoice-preflight/rules/fr/br-33");
+  assert.equal(OFFICIAL_TEMPLATES["BR-CO-21"].page, undefined);
+  assert.deepEqual([f.explanation.title, f.explanation.action], OFFICIAL_TEMPLATES["BR-CO-21"].fr);
+  assert.equal(f.explanation.url, "https://marisstella.app/einvoice-preflight/rules/fr/br-co-21");
 });
 
 test("each twin's page names the twin in every language", { skip: !existsSync(DATA_DIR) && "free edition not in this checkout" }, () => {

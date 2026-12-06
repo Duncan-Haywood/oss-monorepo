@@ -647,6 +647,62 @@
    "by": "PR #21708 (main_drought.py: MAIN FROZEN line in security_next.py and roadmap_claim.py --bets says what to do while main is frozen)",
    "at": "2026-12-06T02:12:27Z",
    "note": ""
+  },
+  {
+   "file": "platform/ci/stalled_prs.py",
+   "match": "owned path",
+   "verdict": "fixed",
+   "by": "claim/process/stalled-owned",
+   "at": "2026-12-06T04:26:21Z",
+   "note": "stalled_prs.py and orphan_prs.py now list owned-path PRs, marked [owned N]; the ruleset needs no code-owner review"
+  },
+  {
+   "file": "prompt.md",
+   "match": "main is frozen",
+   "verdict": "fixed",
+   "by": "9f67e2c45 (#21419)",
+   "at": "2026-12-06T04:26:22Z",
+   "note": "roadmap_claim --bets and deploy_health print GATES DOWN when the required gates fail to start"
+  },
+  {
+   "file": "prompt.md",
+   "match": "main is frozen|required gates down",
+   "verdict": "fixed",
+   "by": "9f67e2c45 (#21419)",
+   "at": "2026-12-06T04:26:30Z",
+   "note": "roadmap_claim --bets and deploy_health print GATES DOWN when the required gates fail to start"
+  },
+  {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "argparse wants a number",
+   "verdict": "fixed",
+   "by": "PR #21825",
+   "at": "2026-12-06T10:16:32Z",
+   "note": "bare --claim with --slug claims the slug (roadmap-claim-bare-claim)"
+  },
+  {
+   "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs",
+   "match": "(?:footer disclaimer is matched)|the\\ footer\\ disclaimer\\ must\\ contain\\ the\\ literal\\ 'not\\ checked\\ against\\ any\\ code';\\ a",
+   "verdict": "fixed",
+   "by": "generated-file-hints: each footer assertion names the phrase to keep",
+   "at": "2026-12-04T20:59:26Z",
+   "note": ""
+  },
+  {
+   "file": "ventures/einvoice-preflight",
+   "match": "(?:llms-answers.txt and the llms.txt FAQ line are generated)|llms\\-answers\\.txt\\ and\\ the\\ llms\\.txt\\ Answers\\ section\\ are\\ generated\\ \\(node\\ platform/p",
+   "verdict": "fixed",
+   "by": "generated-file-hints: GENERATED_NOTE comment in every generated Answers section",
+   "at": "2026-12-04T20:59:27Z",
+   "note": ""
+  },
+  {
+   "file": "apps/grants/src/client/content/resources/resources.test.ts",
+   "match": "pins the article count",
+   "verdict": "fixed",
+   "by": "file no longer in this repository (apps/grants removed)",
+   "at": "2026-12-04T20:59:28Z",
+   "note": ""
   }
  ]
 }

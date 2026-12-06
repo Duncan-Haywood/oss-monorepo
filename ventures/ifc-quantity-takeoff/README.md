@@ -171,6 +171,15 @@ checked against the engine by `guides.test.mjs`):
   doors, windows, walls) and 42 of 42 notes, plus 14 rooms whose walls
   gained the new door or window
   ([eval/engiworld-archicad-diff-2026-11-23.md](eval/engiworld-archicad-diff-2026-11-23.md)).
+- **Rooms renamed, split, merged or carved** (2026-11-24). A room given a
+  new GlobalId and a new name in the same step is matched by its box and
+  floor area and listed as a name change; one room replaced by several
+  (a new partition) is a "room split", the reverse a "room merged"; and
+  rooms drawn in the floor a kept room lost say "carved from" it. On 45
+  EngiWorld pairs (Archicad gui tasks, Archicad and Revit stages), rooms
+  left as plain "removed" or "added" fell from 63 to 7, each match agreeing
+  with its brief; Archicad loading and saving a Revit file changed nothing
+  ([eval/engiworld-gui-cross-2026-11-24.md](eval/engiworld-gui-cross-2026-11-24.md)).
 - **Faulty units repaired, and said so.** A unit named INCH, FOOT, SQUARE
   FOOT and so on whose declared factor is not that unit (a 2014 Revit export
   declares its inch as 3.6576 m, 144 inches, which makes every volume 3
@@ -508,6 +517,14 @@ room by room, so the takeoff lists every IfcSpace with:
   not cut, but ARK_NUS's 3.09 m classroom glazing over a 2.44 m lowered
   ceiling comes off at 2.44 m (151 deductions on 5 of 12 models cut,
   47.2 m2; the room schedule's CSV gives each room's cut area).
+  Where a room's solid is drawn from its storey's level over a lower floor
+  (eval/floors-below-2026-11-24.md: HouseZ's split-level ground floor, slabs
+  0.51 m down under the Washing Room and the west of the office and hallway),
+  the wall between that slab and the solid is added to the gross wall and
+  the doors and windows standing on it are measured down to it (HouseZ's net
+  wall 292.9 to 307.4 m2; a slab within 25 cm is floor build-up, and a room
+  needs 5% of its plan over the lower floor; 1 room elsewhere in 12 models,
+  ARK_NUS's lift shaft over its pit).
 - A room with no body but a `FootPrint` outline and a `Box` (Revit and
   ArchiCAD both export these) is the outline extruded through the box.
 - Each figure against the stored one (GrossFloorArea then NetFloorArea,

@@ -19,7 +19,8 @@ const buyer = {
 };
 const payment = { iban: "DE02120300000000202051", bic: "BYLADEM1001", account_name: "Muster Software GmbH" };
 const base = (fields = {}) => ({
-  document_type: "invoice", buyer_reference: "KD-4711", order_reference: "", original_invoice: "", original_invoice_date: "",
+  document_type: "invoice", buyer_reference: "KD-4711", order_reference: "", despatch_reference: "", contract_reference: "", project_reference: "",
+  original_invoice: "", original_invoice_date: "",
   prepaid: "0", terms: "Zahlbar innerhalb von 30 Tagen ohne Abzug", delivery_country: "", ...fields,
 });
 
@@ -59,7 +60,7 @@ export const DE_EXAMPLES = {
     seller: { ...seller, name: "Muster Elektro GmbH", contact_name: "Max Muster", endpoint_id: "rechnung@muster-elektro.example", contact_email: "rechnung@muster-elektro.example" },
     buyer: { ...buyer, name: "Bau Beispiel GmbH", vat_id: "DE298765435" },
     payment: { ...payment, account_name: "Muster Elektro GmbH" },
-    fields: base({ number: "RE-2026-031", order_reference: "Bauvorhaben Hafenstraße 8" }),
+    fields: base({ number: "RE-2026-031", project_reference: "Bauvorhaben Hafenstraße 8" }),
     sameDeliveryDate: true,
     lines: [
       { description: "Elektroinstallation 2. OG", quantity: 32, unit: "HUR", unit_price: 68, tax_percent: 0, tax_category: "AE", tax_reason: "Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)" },
@@ -102,6 +103,7 @@ export function draftFor(key, date = "2026-11-02") {
   return {
     document_type: f.document_type, number: f.number, issue_date: date, due_date: "", currency: "EUR",
     buyer_reference: f.buyer_reference, order_reference: f.order_reference, original_invoice: f.original_invoice,
+    despatch_reference: f.despatch_reference, contract_reference: f.contract_reference, project_reference: f.project_reference,
     original_invoice_date: ex.originalDateFromIssue ? date : f.original_invoice_date,
     prepaid: f.prepaid, terms: f.terms, seller: party(ex.seller), buyer: party(ex.buyer),
     lines: ex.lines.map((l) => ({ quantity: 1, unit: "C62", tax_category: "", tax_reason: "", ...l })),
