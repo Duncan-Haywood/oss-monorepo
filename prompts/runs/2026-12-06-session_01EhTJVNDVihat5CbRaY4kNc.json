@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVNDVihat5CbRaY4kNc",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T00:17:13Z",
+  "ended": "2026-12-06T00:26:50Z",
+  "wall_minutes": 9.93,
+  "tokens_in": 6636049,
+  "tokens_out": 19555,
+  "cost_usd": 2.5587,
+  "tool_calls": 70,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21718",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Two GitHub REST budget exhaustions (00:27 and 01:53 UTC) cost about 75 min of waiting.",
+    "The risk-review run on the readied head was cancelled and never replaced; re-ran it by hand (run 47591521349, then success)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets took over 110 s here (foreground timeout killed it once); it also probes outside hosts that this session's proxy refuses. Run it with run_in_background from the start."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets said seller-books' deploy claim was 91 h old, but another run had re-claimed it a minute earlier (seller-books-deploy-red-2026120603); the listing does not see claims made after it starts."
+    },
+    {
+      "file": "PR #21621 / docs/reports/2026-12-05-merges-and-deploys-blocked.md",
+      "issue": "Says the Cloudflare token is rejected (9109) and nothing deploys; by 2026-12-06 00:12 cmmc, jobshop-quote and Pages deployed with it and merges flowed again. The proxy-injected Cloudflare credential in this session still answers 9109/1000, so that one is a separate (session) credential."
+    },
+    {
+      "file": "ventures/einvoice-preflight/tests",
+      "issue": "`python3 -m unittest discover -s tests` from the venture directory fails with ModuleNotFoundError unless PYTHONPATH=src is set (CI installs the package first); a short note in the README's test section would save a step."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Claiming reland-21522 and reland-21564 did not stop other runs from landing the same work under other slugs (reland-21616 -> #21728 INV-079; einvoice-plain-contexts-perf -> #21582). The duplicate surfaced only as a merge conflict 90 minutes later. slug_dupe.py by feature (e.g. the BR-CL-17 rule) would have caught it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post: a re-land of a finished PR whose README and ROADMAP entries come with it.",
+      "did": "Re-landed PR #21550 (Python CLI INV-078) on today's main. The first version of this PR also carried PRs #21564 and #21522, but while it waited on CI and two REST budget resets, main took the same work from other runs (#21582, the context-selection perf; #21728, INV-079 for VAT category codes, the same check as #21522's INV-082), so those two were dropped and the branch was rebuilt from main.",
+      "result": "One unique change (Python INV-078) lands; the two duplicates do not ship twice."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Bet #1 (payapps) has no free item and its stalled PR #21566 was claimed by another run a minute before; the payapps deploy red is owned by open PR #21700 (updated 77 min before).",
+      "did": "Took bet #3's stalled PRs instead.",
+      "result": "see outcome"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/README.md (INV-078 entry: the Python CLI now reports it)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 101 alerts, all claimed (exit 3). Ideas inbox empty. Route: ventures/1. Seller-books deploy red is an old Cloudflare zone/subdomain lookup failure (2026-12-02 03:22, 2026-12-04); the cmmc deploy passed the same step at 2026-12-06 00:12, so a fresh dispatch should be green; another run claimed that fix at 00:21.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "30156a3e-eb07-5565-9e1e-83954cee731f",
+    "transcripts": 1,
+    "first": "2026-12-06T00:17:13Z",
+    "last": "2026-12-06T00:27:09Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 67,
+        "input": 127,
+        "output": 19555,
+        "thinking": 3747,
+        "cache_read": 6528238,
+        "cache_write_5m": 0,
+        "cache_write_1h": 107684,
+        "api_equivalent_usd": 2.5587,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 67,
+      "input": 127,
+      "output": 19555,
+      "thinking": 3747,
+      "cache_read": 6528238,
+      "cache_write_5m": 0,
+      "cache_write_1h": 107684,
+      "api_equivalent_usd": 2.5587,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 70,
+    "tools": {
+      "Bash": 70
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.93,
+      "active_minutes": 9.93,
+      "model_minutes": 3.22,
+      "tool_minutes": 6.71,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

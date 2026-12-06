@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtKarVtvkroicooPqSZ",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T13:07:35Z",
+  "ended": "2026-12-03T13:17:21Z",
+  "wall_minutes": 9.96,
+  "tokens_in": 4994142,
+  "tokens_out": 26725,
+  "cost_usd": 2.3148,
+  "tool_calls": 60,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21477",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says DEPLOY RED and 'Finish first: land a stalled PR', but every pull_request_target gate has failed at startup since 2026-12-02 23:15 UTC, so nothing can land; it cost ~10 min to find PR #21421 (the GATES DOWN banner in PR #21419 has not merged, for the same reason)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': merging is impossible while GitHub blocks pull_request_target (owner ask allow-pull-request-target, PR #21421).",
+      "did": "Opened PR #21477 ready with the work and record, left it unmerged instead of re-pushing to kick gates (per docs/reports/2026-12-03-pull-request-target-blocked-by-default.md on PR #21421).",
+      "result": "Waits on the owner's Actions policy change."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No separate blog post: the deliverable is itself a customer-facing comparison page; a post per PR is discouraged (CLAUDE.md, Writing).",
+      "did": "Page plus ROADMAP Done entry.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site /quotedpart-alternative page; ROADMAP Done entry 'QuotedPart alternative page'"
+  ],
+  "goal": null,
+  "notes": "Security queue: 0 workable. Ideas inbox empty. Routed ventures/1. Repo-wide: no PR has merged since 2026-12-02 03:26 UTC; pull_request_target runs all startup_failure (300+ since 23:15 UTC); already reported to owner by PR #21421 run, so no new notification. Shipped QuotedPart comparison page and corrected QuotedPart's price from $199 (Toolradar) to $399 list / $199 early lock (vendor page).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7b488c27-6ead-5024-870e-142589cd2181",
+    "transcripts": 1,
+    "first": "2026-12-03T13:07:35Z",
+    "last": "2026-12-03T13:17:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 58,
+        "input": 115,
+        "output": 26725,
+        "thinking": 4810,
+        "cache_read": 4893891,
+        "cache_write_5m": 0,
+        "cache_write_1h": 100136,
+        "api_equivalent_usd": 2.3148,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 58,
+      "input": 115,
+      "output": 26725,
+      "thinking": 4810,
+      "cache_read": 4893891,
+      "cache_write_5m": 0,
+      "cache_write_1h": 100136,
+      "api_equivalent_usd": 2.3148,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 60,
+    "tools": {
+      "Bash": 55,
+      "WebFetch": 3,
+      "ToolSearch": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.96,
+      "active_minutes": 9.96,
+      "model_minutes": 5.86,
+      "tool_minutes": 4.1,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "read 3 vendor pages, write a sourced comparison page, tests, fix price in 5 docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 129.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

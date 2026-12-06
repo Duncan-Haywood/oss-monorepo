@@ -142,6 +142,16 @@ class ReworkTest(unittest.TestCase):
         finally:
             subprocess.run(["rm", "-rf", str(clone)], check=False)
 
+    def test_non_utf8_lines_do_not_crash_the_blame(self) -> None:
+        (self.repo / "latin1.txt").write_bytes(b"Gr\xfc\xdfe\n")
+        _git(self.repo, "add", ".")
+        _git(self.repo, "commit", "-qm", "latin-1 file (#8)", when="2026-09-02T00:00:00Z")
+        pr = _git(self.repo, "rev-parse", "HEAD")
+        self.commit("later\n", "after the window", "2026-10-01T00:00:00Z", path="b.py")
+        r = derive.rework(pr, 8, "2026-09-02T00:00:00Z", "main", self.repo,
+                          now=datetime(2026, 10, 16, tzinfo=timezone.utc))
+        self.assertEqual((r["window"], r["lines_added"], r["survival"]), ("closed", 1, 1.0))
+
     def test_excluded_paths(self) -> None:
         self.assertTrue(derive.excluded("gitops/prod/x.yaml"))
         self.assertTrue(derive.excluded("web/package-lock.json"))
