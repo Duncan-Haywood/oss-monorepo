@@ -28,7 +28,7 @@ GREEN = [{"status": "completed", "conclusion": "success"},
          {"status": "completed", "conclusion": "skipped"}]
 
 
-def run(prs, files=None, checks=None, records=None, main=None):
+def run(prs, files=None, checks=None, records=None, main=None, required=()):
     by_n = {p["number"]: p for p in prs}
     by_sha = {p["head"]["sha"]: p for p in prs}
     files = files or {}
@@ -42,7 +42,7 @@ def run(prs, files=None, checks=None, records=None, main=None):
         head_time_of=lambda sha: NOW - dt.timedelta(hours=by_sha[sha]["_quiet"]),
         rules=RULES, now=NOW,
         record_of=None if records is None else lambda path, sha: records[(path, sha)],
-        main_blob=None if main is None else main.get, nap=lambda s: None)
+        main_blob=None if main is None else main.get, nap=lambda s: None, required=required)
 
 
 class ChecksState(unittest.TestCase):
@@ -57,6 +57,26 @@ class ChecksState(unittest.TestCase):
 class Buckets(unittest.TestCase):
     def bucket(self, rows, n):
         return next((r["bucket"] for r in rows if r["number"] == n), None)
+
+    def test_green_without_a_required_gate_is_not_ready(self):
+        # 2026-12-02..05: every pull_request_target run failed at startup, so
+        # risk-review never reported and ~100 PRs listed as "ready" all 405'd.
+        named = [{"name": "ci-policy", "status": "completed", "conclusion": "success"},
+                 {"name": "risk-review", "status": "completed", "conclusion": "success"}]
+        rows = run([pr(1, 5), pr(2, 5), pr(3, 5, mergeable=False)],
+                   checks={"s1": named[:1], "s2": named, "s3": named[:1]},
+                   required=["ci-policy", "risk-review"])
+        self.assertEqual(self.bucket(rows, 1), "gates missing")
+        self.assertEqual(next(r for r in rows if r["number"] == 1)["missing"], ["risk-review"])
+        self.assertEqual(self.bucket(rows, 2), "ready")
+        self.assertEqual(self.bucket(rows, 3), "conflicted", "a conflict still comes first")
+        self.assertIn("missing: risk-review", sp.render(rows))
+
+    def test_required_checks_reads_the_committed_ruleset(self):
+        names = sp.required_checks()
+        self.assertIn("risk-review", names)
+        self.assertIn("security-scan", names)
+        self.assertEqual(sp.required_checks(sp.RULESET.with_name("absent.json")), [])
 
     def test_ready_needs_two_quiet_hours(self):
         rows = run([pr(1, 3), pr(2, 1)])
