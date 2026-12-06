@@ -431,10 +431,15 @@ Every story, by collection and newest first, with its reading time and whether i
 - [Thirty-Nine Minutes](stories/thirty-nine-minutes.md) (2026-10-21; 20 min read, 26 min audio)
 - [The Slowest Bell on the Moon](stories/the-slowest-bell-on-the-moon.md) (2026-10-20; 18 min read, 25 min audio)
 
-### For Other Minds (99 stories)
+### For Other Minds (104 stories)
 
 - [Five and a Half Metres a Second](stories/five-and-a-half-metres-a-second.md) (2026-12-04; 17 min read, text only)
+- [Four Times Faster](stories/four-times-faster.md) (2026-12-04; 16 min read, text only)
+- [Closed Three Times](stories/closed-three-times.md) (2026-12-03; 14 min read, text only)
+- [Signed Over on the Monday](stories/signed-over-on-the-monday.md) (2026-12-03; 16 min read, text only)
 - [The Closer Goes In Last](stories/the-closer-goes-in-last.md) (2026-12-02; 14 min read, text only)
+- [The Tenth Is Not the First](stories/the-tenth-is-not-the-first.md) (2026-12-02; 14 min read, text only)
+- [Two More Pairs of Hands](stories/two-more-pairs-of-hands.md) (2026-12-02; 15 min read, text only)
 - [All Four by Friday](stories/all-four-by-friday.md) (2026-12-01; 14 min read, text only)
 - [Sixteen Hours of Slack](stories/sixteen-hours-of-slack.md) (2026-12-01; 13 min read, text only)
 - [The Lowest of Five](stories/the-lowest-of-five.md) (2026-12-01; 16 min read, text only)

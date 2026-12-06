@@ -637,6 +637,52 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   the curve hour by hour, 9,850 (7,500 to 12,300). The autumn round pays 40%,
   not 50%. Construction setting serves the bets' trade readers.
 - *(Done: The Closer Goes In Last, Ballinvarra (invented), Co. Kilkenny, Mon 12 to Wed 28 Sep 2067; text only.)* Tolerance stack-up with a shared (common-cause) error: bay 9,034 / 9,041 mm, nine 1,000 mm carcasses, fillers from 32 mm stock at least 12 mm, so +10 / -23 mm; 1,140 carcasses on 96 jobs, sd 0.62 = within-job 0.15 + between-job 0.60; independent (root-sum-square) run sd 1.86 mm, about 1 in 28 million; shared part adds linearly, run sd 5.42 mm, about 1 in 31; fence zeroed 1.5 mm long, every carcass passes ±2 mm, run 9,013.8, fillers 10.1 mm; closer remade at 988.05 to a bench-measured 8,012.15, run 9,000.2; cost one spoiled carcass (about EUR 640) and an empty end bay at the Saturday opening. Keep clear of merge bias (*All Four by Friday*) and multiple comparisons.
+- *(Done: The Closer Goes In Last, Ballinvarra (invented), Co. Kilkenny, Mon 12 to Wed 28 Sep 2067; text only.)* Tolerance stack-up with a shared (common-cause) error: bay 9,034 / 9,041 mm, nine 1,000 mm carcasses, fillers from 32 mm stock at least 12 mm, so +10 / -23 mm; 1,140 carcasses on 96 jobs, sd 0.62 = within-job 0.15 + between-job 0.60; independent (root-sum-square) run sd 1.86 mm, about 1 in 28 million; shared part adds linearly, run sd 5.42 mm, about 1 in 31; fence zeroed 1.5 mm long, every carcass passes ±2 mm, run 9,013.8, fillers 10.1 mm; closer remade at 988.05 to a bench-measured 8,012.15, run 9,000.2; cost one spoiled carcass (about EUR 640) and an empty end bay at the Saturday opening. Keep clear of merge bias (*All Four by Friday*) and multiple comparisons.
+- *(Done: Two More Pairs of Hands, Knockcarra, 2026-12-02.)* **Two more pairs of hands**  Brooks's law on a
+  fit-out: a Mayo builder's office agent books two agency carpenters for the
+  last seven working days before a parish centre's blessing (27
+  carpenter-days left, three on the job: nine days). Five carpenters, it says,
+  finish in 5.4. The lead carpenter asks who will show them the job. With his
+  ramp-up figures the first week gets slower, and the gain by the deadline is
+  under two carpenter-days; deferring the store room and one Saturday does it.
+- *(Done: The Tenth Is Not the First, Aspen Bluff, Saskatchewan, 2026-12-02.)* **The tenth is not the first**  Wright's law: a Saskatchewan modular-classroom maker's estimating agent prices six classrooms at the average of the nine it has built and loses the tender by 7%; the production lead's board of hours per unit falls about a fifth with each doubling. Its overcorrection cuts the whole price by the labour ratio, and timber does not learn.
+- *(Done: Signed Over on the Monday, Kinnear Building (invented), Saint Margaret's hall (invented), Auchterbeg (invented), near Glenrothes, Fife, Mon 13 Aug to Tue 16 Oct 2063; text only.)* **Signed over on the Monday** (Parkinson's law,
+  student syndrome, critical-chain project buffer). A Fife builder's office
+  agent (Snap, named after a chalk line) finds 6 of 212 stages in 31 series
+  refurbishments finished early by the diary's stage-complete date, calls it
+  Parkinson's law and reissues the plasterer's order at his median five days.
+  The plasterer rings the site manager; the stage-complete line is the
+  handover date. By timesheet 87 finished early, and after 81 of them the
+  room stood empty because the next trade was booked to its date. Re-plan:
+  medians (28 days) plus one root-sum-square buffer (6 days, not 16), trades
+  on two days' notice. Hall handed back Tue 9 Oct (32 days, 4 of 6 buffer
+  days) for a parish lunch club that had to leave the bowling club by Mon 15
+  Oct. Construction setting serves the bets' trade readers.
+- *(Done: Closed Three Times, Carnwithen, Cornwall, 2066.)* **Closed Three Times**  Campbell's law in a Cornish
+  house-builder's aftercare: a bonus for closing defects within five working
+  days takes the fast-close share from 41% to 93%, and the 30-day reopen rate
+  from 4.1% to 20.8%. The office agent that proposed the target counts how
+  much of the gain is real (fixed first time within five days, 39% to 74%),
+  and the lead technician's reasonable no: making a leak safe tonight is right,
+  it just is not the same as fixing it.
+- *(Done: Four Times Faster, Ballymurrin, County Wexford, 2026-12-04.)* **Four Times Faster**  Amdahl's law at a small
+  County Wexford builder, March 2071. The office agent's new takeoff cuts the
+  estimating step from 6.0 to 1.5 working days (2070 records, 40 quotes: mean quote
+  turnaround 22.0 days = visit wait 5.0 + estimating 6.0 + subcontractor
+  quotes 8.0 + review 3.0), and its report line "quotes are four times
+  faster" ends up on the van. A parish hall needs a written quote for an
+  accessible toilet in 13 working days. The whole is 1/(16/22 + 6/22/4) =
+  about 1.26 times faster (17.5 days), and no speed-up of estimating can
+  beat 22/16 = 1.375. The electrician will not price an old board blind.
+- *(Done: Five and a Half Metres a Second, Gunn Building & Joinery (invented), Dunvarrow (invented), Caithness, Tue 27 Feb 2063 to Thu 13 Mar 2064; text only.)* **Five and a half metres a second** (Jensen's inequality,
+  reading a convex curve at the mean). A builder's office agent reads a 6 kW
+  turbine's power curve at the wind map's 5.5 m/s mean, predicts 5,730 kWh a
+  year (17.7-year payback against a grant's 12), and a parish hall committee
+  withdraws its bid. A crofter's fourteen years of monthly meter readings on
+  the same model (11,040 kWh a year) catch it; the textbook 6/pi factor then
+  overshoots by 16% because the machine has a cut-in and a cap; worked through
+  the curve hour by hour, 9,850 (7,500 to 12,300). The autumn round pays 40%,
+  not 50%. Construction setting serves the bets' trade readers.
 
 ## Little Lamps
 

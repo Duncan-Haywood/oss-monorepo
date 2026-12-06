@@ -169,3 +169,4 @@ hearth-and-horizon | Kirchhoff | a village microgrid junction where the currents
 hearth-and-horizon | Reynolds | a slow irrigation channel that runs clear and smooth until the farmer widens the gate and the flow turns turbulent, scouring the bank it was meant to spare
 hearth-and-horizon | Malus | two polarising films on a greenhouse or chapel window, where turning one by 60 degrees cuts the light to a quarter (cos squared), not to the third the committee guessed by proportion
 hearth-and-horizon | Hooke's law | a church floor's joists that sag in proportion to the load until the Christmas crowd, and the spring scale an engineer uses to find where proportion stops
+for-other-minds | Amdahl's law | a builder's agent makes its own step of the quote four times faster, and the whole quote gets about a quarter faster, because most of the time was other people's
