@@ -133,8 +133,9 @@ class DuplicateKeyError(yaml.YAMLError):
     """A mapping in the document repeats a key."""
 
 
-class _StrictLoader(yaml.SafeLoader):
-    """SafeLoader that rejects duplicate mapping keys rather than keeping the last.
+class _RejectDuplicateKeys:
+    """Mixin for a SafeLoader that rejects duplicate mapping keys rather than
+    keeping the last.
 
     Overriding construct_mapping covers nested mappings too, so a job that
     repeats `permissions:` is caught the same way a top-level repeat is.
@@ -156,12 +157,44 @@ class _StrictLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
+class _StrictLoader(_RejectDuplicateKeys, yaml.SafeLoader):
+    """Pure-Python strict loader: the reference, and the one whose error
+    messages quote the offending line."""
+
+
+# libyaml's parser (CSafeLoader) when PyYAML was built with it, as CI's pip
+# wheel is; the constructor, and so the duplicate-key rule, is the same Python
+# code. Perf, 2026-12-06: the pure-Python scanner was ~90% of this script
+# (153 workflow files parsed four times, 2.6 s of 3.0 s) and the same share of
+# its test suite; libyaml returns equal data for every file in the tree
+# (docs/history/validate-checks-perf-2026-12-06.md).
+_FAST_SAFE = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+class _FastStrictLoader(_RejectDuplicateKeys, _FAST_SAFE):
+    pass
+
+
+def load_yaml(text, strict=False):
+    """yaml.safe_load (or the duplicate-key-rejecting load with strict=True),
+    parsed by libyaml when available.
+
+    On any parse error the text is parsed again by the pure-Python loader, so
+    the result, the exception raised and its message (which quotes the
+    offending line, where libyaml's does not) are the pure-Python loader's.
+    """
+    try:
+        return yaml.load(text, Loader=_FastStrictLoader if strict else _FAST_SAFE)
+    except yaml.YAMLError:
+        return yaml.load(text, Loader=_StrictLoader if strict else yaml.SafeLoader)
+
+
 def check(path, errors):
     def err(msg):
         errors.append(f"{path.relative_to(REPO_ROOT)}: {msg}")
 
     try:
-        data = yaml.load(path.read_text(), Loader=_StrictLoader)
+        data = load_yaml(path.read_text(), strict=True)
     except DuplicateKeyError as exc:
         err(
             f"repeats a mapping key -- {exc}. The later block silently wins, so a "
@@ -553,7 +586,7 @@ def check_unique_names(paths):
     names = {}
     for path in paths:
         try:
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
         except yaml.YAMLError:
             continue
         if not isinstance(data, dict):
@@ -660,7 +693,7 @@ def check_venture_tests_run(paths, ventures_dir=VENTURES_DIR):
     runners = []
     for path in paths:
         try:
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
         except yaml.YAMLError:
             continue  # check() reports the parse failure itself
         if not isinstance(data, dict) or not _runs_js_tests(data):
@@ -745,7 +778,7 @@ def check_no_duplicate_venture_test_workflows(paths):
     errors = []
     for path in paths:
         try:
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
         except yaml.YAMLError:
             continue
         if not isinstance(data, dict):

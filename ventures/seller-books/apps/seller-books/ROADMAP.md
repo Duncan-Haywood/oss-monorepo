@@ -7,6 +7,49 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- California estimate saved to the shop, and in the calendar (2026-12-06, ca-estimate-saved): the first "Not
+  done" of the 540-ES entry below. The California card's figures (the "I live in California all year" box,
+  California AGI and itemized deductions when they differ, dependents, blind/65+ count, last year's California
+  tax and AGI, state withholding, the four 540-ES payments) are saved per shop and year for its owner and
+  admins (`ca_estimate_settings`, migration 0033; `GET/PUT/DELETE /api/orgs/:orgId/reports/estimated-tax/california/:year`;
+  `services/books/ca-estimate-settings.ts`; in the shop's data export), as the federal figures are; an editor
+  or viewer keeps them in the browser, and figures typed before this move to the shop the first time an owner
+  or admin opens the year. The private calendar link (`services/books/estimate-calendar.ts`) lists California's
+  April, June and January dates (no September event: California asks for nothing then) for a year saved with
+  the box ticked, each with what is still to pay worked from the same federal projection and the card's
+  worksheet (`caQuarterFigures`), under its own UID so it never replaces the federal event on the same day;
+  unticking the box takes them out. Tests: `test/worker/ca-estimate-settings.test.ts` (roles, validation,
+  export, the feed's amount against `caEstimate`, unticking), `test/unit/ca-estimate-ics.test.ts`,
+  `src/client/lib/ca-estimate-figures.test.ts`. Built without a seller asking. Not done: the reminder email
+  still carries only the federal amount; FTB 5805 annualization; part-year residents; other states.
+
+- California estimated tax, Form 540-ES (2026-12-05, quarterly-estimated-tax-california-540es): closes the
+  "state estimated tax" gap in the quarterly-estimated-tax-mfs entry for the largest state. California is not
+  the federal schedule: 30% by April 15, 40% by June 15, nothing on September 15, 30% by January 15.
+  `src/shared/ca-estimated-tax.ts` works FTB's own 2026 worksheet for a full-year resident: the 2026 standard
+  deduction ($5,706 / $11,412), tax on the 2025 rate schedules (FTB's printed base plus rate, so it matches
+  FTB's worked example to the cent), $153 personal/blind/senior and $475 dependent exemption credits with the
+  $6-per-$2,500 AGI limitation, the 1% Behavioral Health Services Tax over $1,000,000, the 90% / 100% / 110%
+  safe harbours (prior-year line $150,000, $75,000 separate; this year only at a California AGI of
+  $1,000,000 / $500,000), the $500 / $250 no-payment line, and the due dates moved past weekends and MLK Day.
+  Sources read 2026-12-05 and cited in the file: FTB's 2026 540-ES instructions, its estimated-payments page,
+  the 2025 rate schedules and the 2025 Form 540 and booklet. The estimated-tax page has a "California
+  estimated tax" card (`src/client/routes/ca-estimate-card.tsx`): tick "I live in California all year", type
+  last year's California tax and AGI, withholding and dependents, and it shows each installment, what is
+  still due and the worksheet lines, from the same federal projection. `test/unit/ca-estimated-tax.test.ts`
+  (14 tests). The site's `/quarterly-estimated-tax` has a California section with FTB links. Not done: the
+  California figures stay in the browser (not saved to the shop, so not in the reminder email or calendar
+  feed); FTB 5805 annualization; part-year and nonresident proration; California credits; other states; no
+  e2e spec ticks the box.
+
+- Receipts panel offers the nearest year with stock (2026-12-02, empty-range-other-pages; salvaged onto
+  empty-range-pages on 2026-12-06): the receipts card's "Show <last year>" only helped a shop whose stock was
+  bought last year. `GET /inventory/receipts/proof` now returns `yearsWithStock` (years with an item bought and
+  not returned to the store, this shop only), and an empty year offers the nearest one (`nearestYearWithRows`),
+  added to the year list when it is older than the three listed. `NoBooksCard` is split out of
+  `components/empty-range.tsx`. Tests: the `yearsWithStock` case in `test/worker/purchase-receipts.test.ts` (none,
+  two years, another shop's), `test/e2e/27-receipts-nearest-year.spec.ts`. Built without a seller asking.
+
 - Empty years on the estimate, Sales and receipts pages (2026-12-06, empty-range-pages): the "Not done" of the
   empty-range entry below. The quarterly estimate page opened on the calendar year, so from January 1 to the
   fourth payment's due date (January 15, or the next business day) a seller saw an empty new year instead of
@@ -21,6 +64,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   seller asking (every Next item waits on demand). Not done: the reminder emails and the calendar feed
   already date the January payment correctly and were not touched; the Inventory page's item list still has
   no empty-state line.
+
+- Reseller profit and loss page (2026-12-05, reseller-profit-and-loss): the site's `/reseller-profit-and-loss`
+  lays one invented shop's 2025 out as a P&L (net sales, cost of goods from Part III, fees, labels, supplies,
+  mileage at the 2025 IRS rate, net profit) with each figure's Schedule C line, and sets it against "payouts
+  minus spending" ($1,040 apart: mileage and stock counted when it sells). Site
+  `test/reseller-profit-and-loss.test.mjs` runs the shop through `buildScheduleC` and checks every line the
+  page names; linked from the cost of goods page, in the sitemap and llms.txt. Not done: a link from the app's
+  Profit & loss page to it, and a monthly view of the same shop.
 
 - Startup costs, section 195 (2026-12-02, reseller-startup-costs): what a new reseller spent before the business
   began, other than stock and equipment (a course, market research, trips to find suppliers, an opening ad), as
@@ -601,6 +652,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   what each item should sell for (`services/books/lots.ts`, migration 0018), matching the
   cost-of-goods guide's worked lot to the cent; even until every shared item has a price.
 
+- TCGplayer (2026-12-05, more-sales-platforms-tcgplayer): a column-mapped platform for trading card sellers
+  (docs/IMPORTERS.md, "TCGplayer"), its tax counted as TCGplayer's (it collects in every state with a sales tax),
+  site pages at /platforms/tcgplayer and /tcgplayer-taxes (one invented month with the commission and the
+  per-order $0.30 worked to Schedule C, re-read from the app's fixture), and a link from the free TCGplayer fee
+  calculator. The column suggester now offers "Product Amount" as the item price. Not done: no real Order List
+  export was seen, so there is no fixed importer; TCGplayer Direct fees and the Pro store's own site are not
+  covered.
+
 - Discogs (2026-11-29, discogs-mapped-import): a column-mapped platform for record sellers
   (docs/IMPORTERS.md, "Discogs"), its tax counted as the seller's with a facilitator caveat on the sales tax
   report, and a site page at /platforms/discogs. The column suggester, for every platform, now files a tax on
@@ -620,6 +679,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   1994 or in its 40th year, additions and improvements after business use began, and a second home. Site:
   `/home-office-and-equipment` has a worked Form 8829 example run through the app's function
   (`test/home-office-8829.test.mjs`). Tests: `test/unit/form-8829.test.ts`, `test/worker/home-office-8829.test.ts`.
+
+- Consignment taxes page (2026-12-01, consignment-taxes): the site's `/consignment-taxes` is the front door for
+  the "consignment shop taxes" and "is consignment income taxable" searches, a seller the site had no page for
+  (`grep -i consign` found nothing in either app). It says the sale price is line 1 and the shop's split line 10
+  (the antique mall page's rule, without the booth), that a piece on the shop's rail on December 31 is still
+  closing inventory (Publication 538's possession sentence, as quoted on the book flipping page), and that a piece
+  the shop donates at the end of the period leaves stock with no charitable deduction when bought the same year
+  (Publication 526, as quoted on the unsold-inventory page). An invented 2026 of six pieces at a shop keeping 40%
+  (three sold, one picked up and sold on eBay, one donated, two on the rail) runs through the app's own
+  `buildScheduleC` and `listDonations` (`../seller-books-site/test/consignment-taxes.test.mjs`). Linked from the
+  antique mall page, every footer, llms.txt and the sitemap. No new outside source: irs.gov was refused by the
+  proxy this session. Not done: the consignee side (a seller taking other people's things on consignment) is named
+  and sent to a preparer, with no rule stated, until an IRS source on reporting the owner's share can be read; the
+  app has no "at a consignment shop" location on an item, so the year-end count sheet does not separate them.
 
 ## Next
 
