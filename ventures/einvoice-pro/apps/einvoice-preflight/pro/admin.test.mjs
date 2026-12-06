@@ -117,7 +117,8 @@ for (const name of ["MemoryStore", "SqlStore"]) {
     const names = page.json.items.map((i) => i.orgName);
     assert.ok(names.includes("Kanzlei Alpha") && names.includes("Kanzlei Bravo"));
     // Metadata only: no clients, runs or keys in the answer.
-    assert.doesNotMatch(JSON.stringify(page.json), /Mandant B|epk_/);
+    // An API key starts "epk_"; random base64url ids (acct_nepk_...) can contain it mid-token, so match it only at a token start.
+    assert.doesNotMatch(JSON.stringify(page.json), /Mandant B|(?<![A-Za-z0-9_-])epk_/);
     assert.equal(page.json.items.find((i) => i.orgId === a.id).owner, null);
 
     const audit = await srv().store.adminListAudit(5);
