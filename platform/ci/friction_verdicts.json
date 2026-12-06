@@ -615,6 +615,22 @@
    "by": "finish-first-rotate: Finish first head rotated per session tag",
    "at": "2026-12-05T05:57:53Z",
    "note": ""
+  },
+  {
+   "file": "platform/ci/stalled_prs.py",
+   "match": "timed out reading GitHub|read operation timed out",
+   "verdict": "fixed",
+   "by": "quality-queue-fallback: owner_held_prs.get retries transient failures",
+   "at": "2026-12-06T00:19:54Z",
+   "note": ""
+  },
+  {
+   "file": "portfolio/quality/README.md",
+   "match": "(?:severity high --paid)|Fix\\ mode\\ gives\\ no\\ rule\\ for\\ picking\\ among\\ \\~30\\ medium\\ rows\\ when\\ no\\ high\\ is\\ open;\\ I",
+   "verdict": "fixed",
+   "by": "quality-queue-fallback: queue prints the next severity when empty",
+   "at": "2026-12-06T00:19:56Z",
+   "note": ""
   }
  ]
 }

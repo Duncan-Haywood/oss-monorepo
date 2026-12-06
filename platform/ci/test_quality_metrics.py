@@ -112,6 +112,19 @@ class SignalsTest(unittest.TestCase):
         self.assertEqual([r["what"] for r in rows], ["wrong Section 179 cap"])
         self.assertEqual(len(m.queue([a], "low")), 2)
 
+    def test_empty_queue_hint_names_the_next_severity(self):
+        paid = audit(subject="ventures/paid", _file="2026-11-07-paid.json",
+                     defects=[{"severity": "medium", "what": "unbacked claim on the pricing page"}])
+        free = audit(subject="ventures/free", _file="2026-11-07-free.json",
+                     defects=[{"severity": "low", "what": "unused import"}])
+        hint = m.empty_queue_hint([paid, free], "high", paid=True, paid_set={"ventures/paid"})
+        self.assertIn("1 open at medium", hint)
+        self.assertIn("queue --severity medium --paid", hint)
+        # Nothing paid at any severity: point at the unfiltered queue or another mode.
+        hint = m.empty_queue_hint([free], "high", paid=True, paid_set={"ventures/paid"})
+        self.assertIn("No open defect in a for-profit product; 1 open elsewhere", hint)
+        self.assertIn("reaudit --paid", m.empty_queue_hint([], "high"))
+
     def test_queue_seed_spreads_parallel_sessions(self):
         # Two fix sessions took the same top row the same minute (doc_friction 2026-11-16T16:41).
         subs = [audit(subject=f"ventures/s{i}", _file=f"2026-11-0{i}-s{i}.json",
