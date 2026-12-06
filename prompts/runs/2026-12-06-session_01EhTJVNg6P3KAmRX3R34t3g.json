@@ -32,7 +32,8 @@
   "errors": [
     "git's auto-merge of sitemap.xml put two <loc> in one <url> (durchlaufende-posten + ausfuhrlieferung); caught by run_venture_tests (xrechnung-fehler-page, bledy-ksef-page tests) and fixed",
     "CI red on pro/admin.test.mjs: /epk_/ matched a random account id (acct_nepk_...), a flaky assertion unrelated to the re-land; anchored the key prefix to a token start",
-    "shared GitHub REST budget ran out during the checks wait (reset 10:08 UTC); waited with wait_for.py"
+    "shared GitHub REST budget ran out during the checks wait (reset 10:08 UTC); waited with wait_for.py",
+    "main moved during CI (#21811 Differenzbesteuerung/INV-083, #21807): 9 more conflicts; after resolving, INV-086 correctly fires on 3 margin-scheme variants (VATEX-EU-F on Z, O, S lines), so differenzbesteuerung.test.mjs and its page table were updated to the measured result"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -60,7 +61,7 @@
   "notes": "Security queue: 89 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1 by draw. Re-landed stalled, conflicted PR #21681 (bet #3 e-invoice front door) with main merged; 7 conflicts resolved keeping both sides, llms-answers regenerated.",
   "corrections": [],
   "redteam": null,
-  "verification": "run_venture_tests.py: einvoice-pro ok (3284 tests, 208 skipped: official-rule rows need slimdom/fontoxpath); einvoice-preflight first FAIL (2 sitemap tests, bad auto-merge), after fix ok (3474 tests, 209 skipped), site page checks ok, unwired checks 90/91 pass 1 skipped",
+  "verification": "run_venture_tests.py: einvoice-pro ok (3284 tests, 208 skipped: official-rule rows need slimdom/fontoxpath); einvoice-preflight first FAIL (2 sitemap tests, bad auto-merge), after fix ok (3474 tests, 209 skipped), site page checks ok, unwired checks 90/91 pass 1 skipped; after second main merge: einvoice-preflight ok (3491 tests), einvoice-pro ok (3286 tests)",
   "usage": {
     "measured_by": "prompts/runcost.py v2",
     "session_id": "60ab96cf-23be-5d61-8c4c-fe8c8013ee56",
