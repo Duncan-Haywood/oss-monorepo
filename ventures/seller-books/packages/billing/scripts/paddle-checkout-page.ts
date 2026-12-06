@@ -18,16 +18,20 @@ import {
 } from "../src/paddle-checkout-page.ts";
 import { describeKeyProbe, probePaddleKey } from "../src/paddle-key.ts";
 
+// A flag's value, undefined when the flag is absent, "" when it has no value or the next word is
+// another flag: `--secret-out --apply` once wrote the secret to a file named "--apply".
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
-  return i > 0 ? process.argv[i + 1] : undefined;
+  if (i <= 0) return undefined;
+  const v = process.argv[i + 1];
+  return v === undefined || v.startsWith("--") ? "" : v;
 }
 
 const app = arg("--app") ?? "";
 const appUrl = arg("--app-url") ?? "";
 const apply = process.argv.includes("--apply");
 const out = arg("--token-out");
-if (!/^[a-z][a-z0-9-]{0,31}$/.test(app) || !appUrl) {
+if (!/^[a-z][a-z0-9-]{0,31}$/.test(app) || !appUrl || out === "") {
   console.error(
     "usage: paddle-checkout-page.ts --app ID --app-url URL [--apply] [--token-out FILE]",
   );

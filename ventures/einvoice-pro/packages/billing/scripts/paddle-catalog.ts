@@ -10,15 +10,19 @@ import { PaddleCatalogClient, syncCatalog, validateCatalog } from "../src/paddle
 import { describeKeyProbe, keyProbeOk, probePaddleKey } from "../src/paddle-key.ts";
 import { missingPriceIds } from "../src/price-keys.ts";
 
+// A flag's value, undefined when the flag is absent, "" when it has no value or the next word is
+// another flag: `--secret-out --apply` once wrote the secret to a file named "--apply".
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
-  return i > 0 ? process.argv[i + 1] : undefined;
+  if (i <= 0) return undefined;
+  const v = process.argv[i + 1];
+  return v === undefined || v.startsWith("--") ? "" : v;
 }
 
 const catalogPath = arg("--catalog");
 const apply = process.argv.includes("--apply");
 const out = arg("--price-ids-out");
-if (!catalogPath) {
+if (!catalogPath || out === "") {
   console.error("usage: paddle-catalog.ts --catalog FILE [--apply] [--price-ids-out FILE]");
   process.exit(2);
 }
