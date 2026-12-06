@@ -11,6 +11,8 @@ const SAVED: Saved = {
   priorYearAgi: -2500,
   mileageRate: 0,
   qbiLossCarryforward: 0,
+  seHealthInsurance: 7200,
+  seRetirement: 0,
   paid: [900, 0, 900.25, 0],
 };
 
@@ -24,6 +26,8 @@ describe("estimated-tax figures", () => {
     // A typed zero QBI loss (the return showed none) stays zero, not "from the books".
     expect(typed.qbiLossCarryforward).toBe("0");
     expect(typed.paid).toEqual(["900", "", "900.25", ""]);
+    expect(typed.seHealthInsurance).toBe("7200");
+    expect(typed.seRetirement).toBe("");
     expect(toSaved(typed)).toEqual(SAVED);
   });
 
@@ -40,6 +44,11 @@ describe("estimated-tax figures", () => {
     expect(s.mileageRate).toBeNull();
     expect(s.qbiLossCarryforward).toBeNull();
     expect(s.paid).toEqual([1200, 0, 0, 0]);
+    expect(s.seHealthInsurance).toBe(0);
+    expect(toSaved({ ...EMPTY, seRetirement: "$6,500", seHealthInsurance: "-3" })).toMatchObject({
+      seRetirement: 6500,
+      seHealthInsurance: 0,
+    });
   });
 
   it("reads figures saved before the AGI box as no AGI typed", () => {
