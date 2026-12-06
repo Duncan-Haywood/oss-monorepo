@@ -125,6 +125,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/fulcrum-alternative",
+      label: "Fulcrum alternative",
+      title: `Fulcrum alternative for quoting-first shops · ${SITE_NAME}`,
+      description: `Fulcrum and ${SITE_NAME} side by side from each product's own pages: what each is, price, trial, launch, estimating, AI, accounting and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/proshop-alternative",
       label: "ProShop alternative",
       title: `ProShop alternative for quoting-first shops · ${SITE_NAME}`,
@@ -150,6 +159,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       changefreq: "monthly",
       priority: 0.8,
       lastmod: "2026-12-01",
+    },
+    {
+      path: "/mrpeasy-alternative",
+      label: "MRPeasy alternative",
+      title: `MRPeasy alternative for job shops quoting new parts · ${SITE_NAME}`,
+      description: `MRPeasy and ${SITE_NAME} side by side from each product's own pages: price per user, how a quote is worked out, trial, AI and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-02",
     },
     {
       path: "/machine-shop-hourly-rate",

@@ -1,0 +1,301 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtJ3WpgSUoaKftG7sFM",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T05:19:24Z",
+  "ended": "2026-12-06T05:23:56Z",
+  "wall_minutes": 50.03,
+  "tokens_in": 4668975,
+  "tokens_out": 19037,
+  "cost_usd": 1.9177,
+  "tool_calls": 52,
+  "task": "P133: seeded mutants on a branch's own lines before merge",
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21777",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "platform/security/risk_review.py ok; land_pr.py open hit the shared GitHub REST budget (0 left until 06:08 UTC) and waited"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/backlog/P133-pinned-number-test-and-mutation-before-merge.json",
+      "issue": "change asked to add both steps to the definition of done, but PRODUCT_PLAYBOOK.md section 7 already had the pinned-outside-source and seed-one-bug lines; only the automation was missing"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "roadmap_claim.py takes --claim N and --slug as alternatives; CLAUDE.md's `--claim N` or `--slug <slug>` reads fine, but I passed both (`--slug X --claim`) and got a usage error"
+    },
+    {
+      "file": "platform/ci/main_health.py",
+      "issue": "check_site_fresh fails: live site built 6.9 h ago (commit ca65f168171e); today's merges #21573/#21434 already name an expired Cloudflare token behind red deploys, so not re-filed"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no new post: CLAUDE.md asks for consolidated posts, not one per PR, and a CLI flag on an internal tool is not a customer or SEO topic",
+      "did": "described the change in PRODUCT_PLAYBOOK.md and the PR body",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Backlog: P133 set to done (mutation half shipped as redteam.py campaign --changed; pinned-number half was already in PRODUCT_PLAYBOOK.md). Dogfooded on this branch: 3 mutants on added lines, 1 caught, 2 escapes triaged harmless; found and fixed a pre-existing crash. security_next: none workable (89 claimed). ideas: none.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "prompts/redteam.py",
+        "test": "/usr/local/bin/python3 -m pytest -q -x -p no:cacheprovider test_redteam.py  (in prompts)",
+        "seed": 5,
+        "commit": "0de1a0ceb",
+        "sites": 25,
+        "lines": "added by this branch",
+        "baseline_seconds": 13.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "prompts/redteam.py",
+            "line": 752,
+            "col": 55,
+            "operator": "or-to-and",
+            "before": "start, count = int(m.group(1)), int(m.group(2) or 1)",
+            "after": "start, count = int(m.group(1)), int(m.group(2) and 1)",
+            "line_text": "        start, count = int(m.group(1)), int(m.group(2) or 1)",
+            "caught": true,
+            "seconds": 3.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "prompts/redteam.py",
+            "line": 775,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "n = sum(1 for s in sites(path.read_text(errors=\"replace\"), lang) if s.line in lines)",
+            "after": "n = sum(2 for s in sites(path.read_text(errors=\"replace\"), lang) if s.line in lines)",
+            "line_text": "            n = sum(1 for s in sites(path.read_text(errors=\"replace\"), lang) if s.line in lines)",
+            "caught": false,
+            "seconds": 12.3,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "constant weight in a ranking count; sum(2...) keeps the same order"
+          },
+          {
+            "file": "prompts/redteam.py",
+            "line": 1198,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "for other, _ in found[1:4]:",
+            "after": "for other, _ in found[2:4]:",
+            "line_text": "            for other, _ in found[1:4]:",
+            "caught": false,
+            "seconds": 9.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "only changes how many 'also changed' hints print; no behavior a test should pin"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "prompts/redteam.py",
+        "issue": "campaign without --record crashed in campaign_summary (.get on a Path)",
+        "patched": true,
+        "patched_in": "this PR"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "ed60c458-6194-5216-8434-f6455a5687c7",
+    "transcripts": 1,
+    "first": "2026-12-06T05:19:24Z",
+    "last": "2026-12-06T06:09:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 116,
+        "output": 19037,
+        "thinking": 3617,
+        "cache_read": 4591587,
+        "cache_write_5m": 0,
+        "cache_write_1h": 77272,
+        "api_equivalent_usd": 1.9177,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 116,
+      "output": 19037,
+      "thinking": 3617,
+      "cache_read": 4591587,
+      "cache_write_5m": 0,
+      "cache_write_1h": 77272,
+      "api_equivalent_usd": 1.9177,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 49,
+      "Monitor": 2,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 50.03,
+      "active_minutes": 13.58,
+      "model_minutes": 4.22,
+      "tool_minutes": 9.36,
+      "waiting_on_human_minutes": 36.45,
+      "human_prompts": 6,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 4.2,
+        "calls": 4
+      },
+      "shell_other": {
+        "minutes": 2.65,
+        "calls": 9
+      },
+      "git_pr": {
+        "minutes": 1.23,
+        "calls": 16
+      },
+      "testing": {
+        "minutes": 1.08,
+        "calls": 6
+      },
+      "reading": {
+        "minutes": 0.21,
+        "calls": 12
+      },
+      "editing": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "waiting": {
+        "minutes": 0.01,
+        "calls": 2
+      },
+      "tools_other": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 4.19,
+        "calls": 3,
+        "category": "ci_wait"
+      },
+      "python3": {
+        "minutes": 2.46,
+        "calls": 7,
+        "category": "shell_other"
+      },
+      "git commit": {
+        "minutes": 0.7,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "unittest": {
+        "minutes": 0.58,
+        "calls": 1,
+        "category": "testing"
+      },
+      "promptctl.py validate": {
+        "minutes": 0.48,
+        "calls": 1,
+        "category": "testing"
+      },
+      "security_next.py": {
+        "minutes": 0.17,
+        "calls": 1,
+        "category": "shell_other"
+      },
+      "roadmap_claim.py process": {
+        "minutes": 0.15,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "promptctl.py route": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.11,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "git add": {
+        "minutes": 0.06,
+        "calls": 2,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "tool flag + tests + crash fix, senior engineer estimate",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 156.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
