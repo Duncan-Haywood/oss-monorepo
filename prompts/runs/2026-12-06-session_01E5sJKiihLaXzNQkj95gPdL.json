@@ -56,7 +56,7 @@
     "ventures/payapps/apps/payapps-site catalogue-export/contractor-license-tracking.html (module copy)"
   ],
   "goal": null,
-  "notes": "Security queue empty (89 claimed). No ideas pending. Routed to ventures/1. Bet #1 payapps: no free Next items. Took the remaining 'files' gap in subcontractor compliance documents. Full payapps suite green.",
+  "notes": "Security queue empty (89 claimed). No ideas pending. Routed to ventures/1. Bet #1 payapps: no free Next items. Took the remaining 'files' gap in subcontractor compliance documents. Full payapps suite green. Venture preflight: all payapps checks pass. Its one failure is main's title-length test on jobshop-site quotedpart-alternative.html (73 chars), from PR #21477. Not from this change; open PR #21779 fixes it.",
   "corrections": [],
   "redteam": null,
   "usage": {
