@@ -203,7 +203,6 @@ footer p{margin:.6rem 0}
 <tr><td><code>INV-047</code></td><td>The buyer reference is present but empty, not text, or a placeholder.</td><td>Add the cost-centre or buyer text the buyer asked for, or omit <code>buyer_reference</code>.</td></tr>
 <tr><td><code>INV-048</code></td><td>The purchase-order reference is present but empty, not text, or a placeholder.</td><td>Add the buyer's purchase-order number, or omit <code>order_reference</code>.</td></tr>
 <tr><td><code>INV-049</code></td><td>The purchase-order reference repeats the invoice number, which is what an export does when the buyer's PO was never captured. Accounts payable cannot match it.</td><td>Set it to the buyer's actual purchase-order number, or omit it.</td></tr>
-<tr><td><code>INV-082</code></td><td>A despatch advice (delivery note, BT-16), receiving advice (BT-15), contract (BT-12) or project (BT-11) reference is present but empty, not text, a placeholder or longer than 70 characters. Measured in <code>lieferschein-bench.mjs</code>: an empty delivery note number passes every official XRechnung rule.</td><td>Enter the number as the referenced document shows it, or omit <code>despatch_reference</code>, <code>receiving_reference</code>, <code>contract_reference</code> or <code>project_reference</code>.</td></tr>
 </tbody>
 </table>
 </div>

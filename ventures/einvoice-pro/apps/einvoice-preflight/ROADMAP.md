@@ -14,7 +14,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   flags one that is empty, a placeholder or over 70 characters; `lieferschein-bench.mjs` measured an empty BT-16
   passing every official rule. The § 13b creator example now carries its Bauvorhaben in BT-11, not BT-13. INV-082 is
   in `pro/explain-catalog.mjs` and `-nl.mjs`; not yet ported: this copy's readers (`ubl.mjs`, `cii.mjs`) and
-  `reference.mjs`, so the paid layer never raises INV-082 until they are; the Python CLI's readers likewise.
+  `reference.mjs`, so the paid layer never raises INV-082 until they are (its error-code page leaves the row out
+  until then); the Python CLI's readers likewise.
 
 - Document-level allowances and charges in the paid layer (2026-12-03, pro-allowance-rules): the built-in INV rules fold
   header discounts and surcharges into the net total (INV-014) but never read their VAT category or the stated
