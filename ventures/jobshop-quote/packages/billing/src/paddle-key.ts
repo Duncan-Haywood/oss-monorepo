@@ -185,6 +185,9 @@ async function probeOne(
   };
 }
 
+/** Whether Paddle authenticated the key on this call: allowed, or refused only for a missing permission. */
+const authenticated = (r: ProbeResult) => r.verdict === "allowed" || r.verdict === "forbidden";
+
 export interface KeyProbe {
   shape: PaddleKeyShape;
   /** The environment the key works in: from its prefix, or for a legacy key the one that accepted it. */
@@ -215,7 +218,9 @@ export async function probePaddleKey(
   for (const env of envs) {
     const base = PADDLE_API_BASE[env];
     const first = await probeOne(key, base, wanted[0] ?? CATALOG_CALLS[0], fetchFn);
-    const silent = first.verdict === "unauthenticated" || first.verdict === "unreachable";
+    // Only a 2xx (or a write's 400) or a 403 shows Paddle authenticated the key here; a 401, no answer,
+    // or a 5xx/429 (outage, rate limit) says nothing, so a legacy key goes on to the next environment.
+    const silent = !authenticated(first);
     if (silent && envs.length > 1 && env !== envs[envs.length - 1]) {
       last = { shape, environment: null, baseUrl: null, results: [first] };
       continue;
@@ -223,10 +228,8 @@ export async function probePaddleKey(
     const rest: ProbeResult[] = [];
     for (const c of wanted.slice(1)) rest.push(await probeOne(key, base, c, fetchFn));
     const results = [first, ...rest];
-    // Accepted only on an HTTP answer other than 401: no answer at all is not acceptance.
-    const accepted = results.some(
-      (r) => r.verdict !== "unauthenticated" && r.verdict !== "unreachable",
-    );
+    // Accepted only when some call authenticated: no answer, a 401 or a server error is not acceptance.
+    const accepted = results.some(authenticated);
     return {
       shape,
       environment: accepted ? env : shape.environment,
@@ -261,7 +264,14 @@ export function describeKeyProbe(p: KeyProbe, label = "BILLING_API_KEY"): string
     );
     return lines;
   }
-  if (s.kind === "legacy")
+  const serverErrors =
+    p.results.length > 0 &&
+    p.results.every((r) => r.verdict === "error" || r.verdict === "unreachable");
+  if (serverErrors) {
+    lines.push(
+      "  Paddle answered only with errors (outage or rate limit): nothing is known about the key yet; run it again",
+    );
+  } else if (s.kind === "legacy")
     lines.push(
       p.environment
         ? `  Paddle accepted it on ${p.environment}`
