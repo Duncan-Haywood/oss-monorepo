@@ -896,6 +896,8 @@ bad lot back for credit puts it back on someone else's shelf.</p>
 <a href="/approved-supplier-list-template">approved supplier list</a>, the <a href="/ncr-log-template">NCR log</a> (a suspect
 lot found at receiving is an NCR too) and corrective actions. The Suppliers tab has the Suspect items sheet as a register
 of its own: the same fields, the same ${REPORT_DAYS}-day Report by and the same Check, with a CSV in this sheet's column order.
+Unlike a spreadsheet, it emails your admins 14 and 3 days before an open item's Report by, and once if the date passes with the
+notice or GIDEP report not recorded.
 Attach this workbook as evidence on the 8.1.4 row for the Sources and Screening sheets, and its owner, status and evidence
 show in the gap report. Recording needs the Level 2 + Quality plan${paidOn ? "" : " (not on sale yet)"}; the
 checklist is readable on every plan, and the CMMC Level 1 workspace is free. The workspace does not report to GIDEP or decide

@@ -281,3 +281,54 @@ export function inspectGermanVatRates(invoice) {
   if (Array.isArray(invoice.tax_breakdown)) invoice.tax_breakdown.forEach((row, i) => look(row, `/tax_breakdown/${i}/tax_percent`));
   return findings;
 }
+
+// INV-079 (2026-12-05, an error): a VAT category code EN 16931 does not allow. BR-CL-17 and
+// BR-CL-18 take ten codes from UNCL 5305 (S, Z, E, AE, K, G, O, L, M and B), written in capitals;
+// the rest of UNCL 5305 (AA "lower rate", H "higher rate" and the others) is rejected. Measured by
+// steuersaetze-bench.mjs: the bookshop invoice with the 7 % books coded AA instead of S passed
+// every built-in check and was refused only by the official rules (BR-CL-17, BR-CL-18), which a
+// user without the Schematron installed never sees. Only for EN 16931 documents: the
+// specification identifier (BT-24) starts urn:cen.eu:en16931:2017 and does not say
+// #conformant (Factur-X Extended) or name CIUS-PT, whose own rules accept other codes. Peppol
+// PINT, national formats and JSON drafts with no identifier keep their own lists. One finding
+// per distinct code. It checks the code, not which category a supply takes.
+const EN16931_CATEGORIES = new Set(["S", "Z", "E", "AE", "K", "G", "O", "L", "M", "B"]);
+
+function en16931Document(invoice) {
+  const spec = typeof invoice.specification_id === "string" ? invoice.specification_id.trim() : "";
+  if (!spec.startsWith("urn:cen.eu:en16931:2017")) return false;
+  return !/#conformant/i.test(spec) && !/cius-pt/i.test(spec);
+}
+
+export function inspectVatCategoryCodes(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice) || !en16931Document(invoice)) return [];
+  const seen = new Set();
+  const findings = [];
+  const look = (holder, path) => {
+    if (!holder || typeof holder !== "object" || typeof holder.tax_category !== "string") return;
+    const written = holder.tax_category.trim();
+    if (!written || EN16931_CATEGORIES.has(written) || seen.has(written)) return;
+    seen.add(written);
+    const upper = written.toUpperCase();
+    let message;
+    let fix;
+    if (EN16931_CATEGORIES.has(upper)) {
+      message = `The VAT category code "${written}" is in lower case. EN 16931 compares the code exactly, so the official rules (BR-CL-17, BR-CL-18) reject it although the letter is right.`;
+      fix = `Write the code in capitals: ${upper}.`;
+    } else if (upper === "AA" || upper === "H") {
+      message = `The VAT category code ${written} ("${upper === "AA" ? "lower rate" : "higher rate"}" in UNCL 5305) is not one of the ten codes EN 16931 allows, so the official rules (BR-CL-17, BR-CL-18) reject the file. In EN 16931 a ${upper === "AA" ? "reduced" : "standard or higher"} rate is category S with its own percentage.`;
+      fix = "Use S and keep the rate in the percentage field (for example S with 7 for the German reduced rate), on the line and in its VAT breakdown row.";
+    } else if (/^\d+([.,]\d+)?%?$/.test(written)) {
+      message = `The VAT category code is "${written}", a rate, not a category. EN 16931 allows only S, Z, E, AE, K, G, O, L, M and B, so the official rules (BR-CL-17, BR-CL-18) reject the file.`;
+      fix = "Put the rate in the percentage field and the category letter (S for a standard or reduced rate) in the category code.";
+    } else {
+      message = `The VAT category code "${written}" is not one of the ten codes EN 16931 allows (S, Z, E, AE, K, G, O, L, M, B), so the official rules (BR-CL-17, BR-CL-18) reject the file.`;
+      fix = "Use the EN 16931 letter for the case: S for any standard or reduced rate (with its percentage), Z zero rate, E exempt, AE reverse charge, K intra-EU supply, G export outside the EU, O outside the scope of VAT, L Canary Islands, M Ceuta and Melilla, B Italian split payment. Which one a supply takes is for the seller and their tax adviser.";
+    }
+    findings.push({ rule: "INV-079", message, fix, path });
+  };
+  if (Array.isArray(invoice.lines)) invoice.lines.forEach((line, i) => look(line, `/lines/${i}/tax_category`));
+  if (Array.isArray(invoice.tax_breakdown)) invoice.tax_breakdown.forEach((row, i) => look(row, `/tax_breakdown/${i}/tax_category`));
+  if (Array.isArray(invoice.adjustments)) invoice.adjustments.forEach((row, i) => look(row, `/adjustments/${i}/tax_category`));
+  return findings;
+}
