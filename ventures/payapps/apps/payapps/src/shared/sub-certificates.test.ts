@@ -39,6 +39,11 @@ describe("vendorKey", () => {
     expect(vendorKey("Ace Drywall L.L.C.")).toBe("ace drywall");
     expect(vendorKey("  ace   drywall ")).toBe("ace drywall");
     expect(vendorKey("Smith & Sons Co")).toBe("smith and sons");
+    // Red team 2026-12-02: "Smith & Co." keyed as "smith and", so a certificate from "Smith" read
+    // as a different vendor and the sub showed a false missing-certificate gap.
+    expect(vendorKey("Smith & Co.")).toBe(vendorKey("Smith"));
+    expect(vendorKey("Smith and Company, Inc.")).toBe("smith");
+    expect(vendorKey("Smith & Sons")).not.toBe(vendorKey("Smith"));
   });
   it("strips dotted suffixes and stacked ones, whatever their order", () => {
     // A sub's certificate often carries its full legal name: "Co., L.L.C." or "P.C." must not
@@ -428,6 +433,19 @@ describe("subCertificateGaps with flowed-down requirements", () => {
         p1: [{ ...req, umbrellaCounts: true }],
       }),
     ).toEqual([]);
+  });
+
+  // Red team 2026-12-02: reading an untyped endorsement as shown ("?? true") escaped for primary
+  // and non-contributory; a certificate that never says so must not meet a job that asks for it.
+  it("reads endorsements the certificate does not mention as not shown", () => {
+    const [g] = subCertificateGaps([job("Ace Drywall")], [fullGl, wc], TODAY, {
+      p1: [{ ...GL, waiverOfSubrogation: true, primaryNoncontributory: true }],
+    }) as [SubCertificateGap];
+    expect(g.problem).toBe("short");
+    expect(g.shortfalls).toEqual([
+      "Waiver of subrogation is not shown on the certificate on file; the job's requirements ask for it.",
+      "Primary and non-contributory is not shown on the certificate on file; the job's requirements ask for it.",
+    ]);
   });
 
   it("adds a flowed-down coverage beyond GL and workers' comp as required", () => {
