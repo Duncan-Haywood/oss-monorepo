@@ -18,6 +18,22 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   venture splits the year-end file by hand (an ownership-share setting that prints two Schedule Cs is the
   product follow-up, if couples ask for it).
 
+- California estimate saved to the shop, and in the calendar (2026-12-06, ca-estimate-saved): the first "Not
+  done" of the 540-ES entry below. The California card's figures (the "I live in California all year" box,
+  California AGI and itemized deductions when they differ, dependents, blind/65+ count, last year's California
+  tax and AGI, state withholding, the four 540-ES payments) are saved per shop and year for its owner and
+  admins (`ca_estimate_settings`, migration 0033; `GET/PUT/DELETE /api/orgs/:orgId/reports/estimated-tax/california/:year`;
+  `services/books/ca-estimate-settings.ts`; in the shop's data export), as the federal figures are; an editor
+  or viewer keeps them in the browser, and figures typed before this move to the shop the first time an owner
+  or admin opens the year. The private calendar link (`services/books/estimate-calendar.ts`) lists California's
+  April, June and January dates (no September event: California asks for nothing then) for a year saved with
+  the box ticked, each with what is still to pay worked from the same federal projection and the card's
+  worksheet (`caQuarterFigures`), under its own UID so it never replaces the federal event on the same day;
+  unticking the box takes them out. Tests: `test/worker/ca-estimate-settings.test.ts` (roles, validation,
+  export, the feed's amount against `caEstimate`, unticking), `test/unit/ca-estimate-ics.test.ts`,
+  `src/client/lib/ca-estimate-figures.test.ts`. Built without a seller asking. Not done: the reminder email
+  still carries only the federal amount; FTB 5805 annualization; part-year residents; other states.
+
 - California estimated tax, Form 540-ES (2026-12-05, quarterly-estimated-tax-california-540es): closes the
   "state estimated tax" gap in the quarterly-estimated-tax-mfs entry for the largest state. California is not
   the federal schedule: 30% by April 15, 40% by June 15, nothing on September 15, 30% by January 15.
@@ -83,6 +99,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/unit/startup-costs.test.ts`, `test/worker/startup-costs.test.ts`. Built without a seller asking (front
   door for bet #5). Not done: several dated startup cost rows (one total only); an election out of the
   deduction (capitalising everything); costs of a business that never began; a vehicle's own depreciation.
+
+- A loss year (2026-12-02, reseller-business-loss): when line 31 is negative the worksheet adds line 32 (left
+  unticked, with a note on 32a and 32b from the Instructions for Schedule C (2025), "Line 32") and a warning
+  naming line G, Form 461 and the 26 U.S.C. 183(d) profit presumption (`lossWarning` in `schedule-c.ts`;
+  `test/unit/loss-year.test.ts`). Before, a loss went straight to line 31 with nothing said about the
+  questions the form asks first. Front door: `/reseller-business-loss` on the marketing site ("can a reseller
+  deduct a loss"), its invented first year worked through `buildScheduleC` in
+  `seller-books-site/test/reseller-business-loss.test.mjs`, showing why unsold stock (line 41) is not part
+  of the loss. Not done: the 3-of-5-year presumption counted from the seller's own filed years (the app
+  keeps several years of books, so it could say "profit in 2 of the last 3 years"), if sellers ask.
 
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small

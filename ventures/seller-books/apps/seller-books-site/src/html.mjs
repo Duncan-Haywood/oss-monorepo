@@ -206,6 +206,7 @@ ${stackTables(page.body)}
       <a href="${href("/reseller-llc")}">Do I need an LLC?</a>
       <a href="${href("/reseller-startup-costs")}">Startup costs</a>
       <a href="${href("/reseller-spouse-business")}">Reselling with your spouse</a>
+      <a href="${href("/reseller-business-loss")}">A loss year</a>
       <a href="${href("/quickbooks-for-resellers")}">QuickBooks for resellers</a>
       <a href="${href("/compare")}">Compare</a>
       <a href="${href("/pricing")}">Pricing</a>

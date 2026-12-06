@@ -1757,6 +1757,41 @@ def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]
     return out
 
 
+MERGE_NUM = re.compile(r"\(#(\d+)\)\s*$")
+NAMED_PR = re.compile(r"#(\d+)\b")
+RELAND_WORD = re.compile(r"re-?land", re.I)
+
+
+def landed_on_main(repo: Path, days: int = 3) -> tuple[set[int], set[str]]:
+    """(PR numbers, [slug]s) that squash-merge subjects on origin/main carry from the last `days`.
+
+    2026-12-01/02: "Finish first" listed #21090, a re-land of #21000, 30 minutes after the
+    original session merged #21000 itself; the run that took it found only a duplicate ROADMAP
+    entry left (three records). The search for merged "re-landed" PRs cannot see an original
+    merging under its own title, but main's log can, without a GitHub call.
+    """
+    for ref in ("origin/main", "main"):
+        log = git(str(repo), "log", ref, f"--since={days} days ago", "--format=%s")
+        if log.returncode == 0:
+            subjects = log.stdout.splitlines()
+            nums = {int(m.group(1)) for s in subjects if (m := MERGE_NUM.search(s))}
+            slugs = {t for s in subjects if (t := title_slug(MERGE_NUM.sub("", s)))}
+            return nums, slugs
+    return set(), set()
+
+
+def on_main(row: dict, landed: tuple[set[int], set[str]]) -> int | str | None:
+    """What on main already holds `row`'s work: a PR number its title names, or its [slug]."""
+    nums, slugs = landed
+    # Only a re-land's named number counts: "follow-up to #N" is new work on top of N.
+    for m in (NAMED_PR.finditer(row["title"]) if RELAND_WORD.search(row["title"]) else ()):
+        n = int(m.group(1))
+        if n != row["number"] and n in nums:
+            return n
+    slug = title_slug(row["title"])
+    return slug if slug and slug in slugs else None
+
+
 def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (),
                     max_age: float | None = None) -> list[dict]:
     """Non-draft open PRs naming a bet that have not moved in STALL_S (nor, with `max_age`,
@@ -1770,7 +1805,7 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
 
 
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None, tag: str | None = None) -> int:
+                          claimed: set[int] | None = None, landed=None, tag: str | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1793,10 +1828,21 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     if claimed is None:
         claimed = reland_claims(repo, now) if stalled and live else set()
     taken = [r for r in stalled if r["number"] in claimed]
-    stalled = spread([r for r in stalled if r["number"] not in claimed], tag)
+    stalled = [r for r in stalled if r["number"] not in claimed]
     if taken:
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
+    if landed is None:
+        landed = landed_on_main(repo) if stalled and live else (set(), set())
+    held = [(r, on_main(r, landed)) for r in stalled]
+    done = [(r, h) for r, h in held if h is not None]
+    stalled = [r for r, h in held if h is None]
+    if done:
+        print("(Already on main, not listed: " + ", ".join(
+            f"#{r['number']} ({'#%d merged' % h if isinstance(h, int) else '[%s] merged' % h})"
+            for r, h in done) + "; close them as superseded after `supersede_check.py <pr>`.)")
+    # Spread after the filters, so a run's rotation never lands on a row it hides.
+    stalled = spread(stalled, tag)
     if not stalled:
         if old:
             print(f"({old} bet PR(s) quiet {STALE_S // 3600}+ h: a triage case, not finished work; "
