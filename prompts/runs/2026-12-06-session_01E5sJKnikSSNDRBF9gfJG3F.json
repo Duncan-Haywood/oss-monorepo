@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKnikSSNDRBF9gfJG3F",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T08:17:40Z",
+  "ended": "2026-12-06T08:25:12Z",
+  "wall_minutes": 7.68,
+  "tokens_in": 4584390,
+  "tokens_out": 18091,
+  "cost_usd": 2.0744,
+  "tool_calls": 49,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21811",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks <N>` on #21574/#21605/#21681 said GATE DOWN, 'do not re-land it', but Risk review and Security gate runs were queuing normally on other PRs at 08:20 UTC; the startup_failure was historical on those heads, so the advice was stale and a fresh push (re-land) is the fix."
+    },
+    {
+      "file": "platform/ci/stalled_prs.py",
+      "issue": "Did not list the green einvoice PRs (#21574, #21605, #21681) that roadmap_claim.py --bets named under 'Finish first'; had to query each with land_pr.py checks."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "Its GATE DOWN message says not to re-land; gates were up repo-wide at run time, so re-landing was the only way to fire them on this work.",
+      "did": "Re-landed #21574 from this session's branch with main merged in.",
+      "result": "PR #21811 opened; gates firing on the new head."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: this run re-lands #21574, which already extends docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md with its margin-scheme section.",
+      "did": "Kept that post update through the conflict resolution.",
+      "result": "post section lands with the PR"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (section from #21574)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 alerts all claimed (exit 3). Ideas inbox empty. Re-landed bet #3 front door #21574 (margin-scheme page + INV-083): 15 conflicted files resolved keeping both sides; one measured row updated because main's INV-084 now also fires on the O variant.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "6faf9037-31b8-53f9-b168-52bf06ed6d17",
+    "transcripts": 1,
+    "first": "2026-12-06T08:17:40Z",
+    "last": "2026-12-06T08:25:21Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 49,
+        "input": 95,
+        "output": 18091,
+        "thinking": 4108,
+        "cache_read": 4482331,
+        "cache_write_5m": 0,
+        "cache_write_1h": 101964,
+        "api_equivalent_usd": 2.0744,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 49,
+      "input": 95,
+      "output": 18091,
+      "thinking": 4108,
+      "cache_read": 4482331,
+      "cache_write_5m": 0,
+      "cache_write_1h": 101964,
+      "api_equivalent_usd": 2.0744,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 49
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.68,
+      "active_minutes": 7.68,
+      "model_minutes": 2.77,
+      "tool_minutes": 4.91,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 2.28,
+        "calls": 22
+      },
+      "git_pr": {
+        "minutes": 1.76,
+        "calls": 15
+      },
+      "testing": {
+        "minutes": 0.37,
+        "calls": 3
+      },
+      "shell_other": {
+        "minutes": 0.34,
+        "calls": 4
+      },
+      "ci_wait": {
+        "minutes": 0.12,
+        "calls": 2
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "stalled_prs.py": {
+        "minutes": 2.2,
+        "calls": 3,
+        "category": "reading"
+      },
+      "for": {
+        "minutes": 0.75,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.51,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.34,
+        "calls": 4,
+        "category": "shell_other"
+      },
+      "tail": {
+        "minutes": 0.25,
+        "calls": 2,
+        "category": "testing"
+      },
+      "sed": {
+        "minutes": 0.2,
+        "calls": 7,
+        "category": "git_pr"
+      },
+      "test.mjs": {
+        "minutes": 0.18,
+        "calls": 1,
+        "category": "testing"
+      },
+      "roadmap_claim.py einvoice-preflight": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "fetch_ref.py claude": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git fetch": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "resolving 15 conflicted files across two editions and re-running both test suites",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 96.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

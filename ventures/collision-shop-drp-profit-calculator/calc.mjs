@@ -32,7 +32,8 @@ export function roEconomics(o, kind) {
   const refHrs = safe(o.refinishHrs);
   const labor = bodyHrs * safe(drp ? o.drpBodyRate : o.bodyRate) + refHrs * safe(drp ? o.drpRefinishRate : o.refinishRate);
   const materials = refHrs * safe(drp ? o.drpMaterialsRate : o.materialsRate);
-  const partsList = safe(o.partsCost) * (1 + pct(o.partsMarkupPct));
+  // Markup is not a share of anything, so it is not capped at 100% (a 150% markup is real; quality audit 2026-12-05).
+  const partsList = safe(o.partsCost) * (1 + safe(o.partsMarkupPct) / 100);
   const parts = drp ? partsList * (1 - pct(o.drpPartsDiscountPct)) : partsList;
   const revenue = labor + materials + parts;
   const techPay = (bodyHrs + refHrs) * safe(o.techPayPerHr) * (1 + pct(o.payrollBurdenPct));

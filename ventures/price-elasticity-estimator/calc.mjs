@@ -51,7 +51,19 @@ export function parseRows(text) {
   const warnings = [];
   const lines = String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (!lines.length) return { error: "Paste or upload rows of date, price, units sold." };
-  const split = (l) => l.split(l.includes("\t") ? "\t" : ",").map((c) => c.trim().replace(/^"|"$/g, ""));
+  // Quote-aware: a spreadsheet writes 1,200 units as "1,200", which a plain split read as 1.
+  const split = (l) => {
+    const sep = l.includes("\t") ? "\t" : ",";
+    const cells = [];
+    let cur = "", q = false;
+    for (const ch of l) {
+      if (ch === '"') q = !q;
+      else if (ch === sep && !q) { cells.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+    cells.push(cur.trim());
+    return cells;
+  };
   let rows = lines.map(split);
   if (rows[0].some((c) => /[a-z]/i.test(c) && !/^\d/.test(c))) rows = rows.slice(1);
   const width = rows[0]?.length || 0;
@@ -158,18 +170,20 @@ const sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (
 const quantile = (sorted, q) => { const i = (sorted.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); };
 
 // Design matrix. Controls: a linear trend, and annual sin/cos terms when dates exist.
-function design(rows, dated, opts) {
-  const t0 = rows[0].t;
-  const span = Math.max(1, rows[rows.length - 1].t - t0);
+// `ref` (from an earlier call) keeps the trend's origin and scale and the seasonal choice, so a
+// hold-out window is described on the training window's axis, not rescaled to its own 0..1.
+function design(rows, dated, opts, ref) {
+  const t0 = ref ? ref.t0 : rows[0].t;
+  const span = ref ? ref.span : Math.max(1, rows[rows.length - 1].t - t0);
   const useTrend = opts.trend;
-  const useSeason = opts.season && dated && span >= 300 * 86400000;
+  const useSeason = ref ? ref.useSeason : opts.season && dated && span >= 300 * 86400000;
   const X = rows.map((r) => {
     const x = [1, Math.log(r.price)];
     if (useTrend) x.push((r.t - t0) / span);
     if (useSeason) { const ang = (2 * Math.PI * (r.t / 86400000 % 365.25)) / 365.25; x.push(Math.sin(ang), Math.cos(ang)); }
     return x;
   });
-  return { X, y: rows.map((r) => Math.log(r.units)), useTrend, useSeason };
+  return { X, y: rows.map((r) => Math.log(r.units)), useTrend, useSeason, t0, span };
 }
 
 function fitModel(rows, dated, opts) {
@@ -256,7 +270,7 @@ export function analyze(rows, o = {}) {
     const train = rows.slice(0, cut), test = rows.slice(cut);
     const full = fitModel(train, dated, opts);
     if (full) {
-      const Xtr = design(train, dated, opts), Xte = design(test, dated, opts);
+      const Xtr = design(train, dated, opts), Xte = design(test, dated, opts, Xtr);
       const noPrice = (X) => X.map((r) => r.filter((_, j) => j !== 1));
       const fit0 = ols(noPrice(Xtr.X), Xtr.y);
       if (fit0) {

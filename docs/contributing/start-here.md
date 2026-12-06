@@ -70,8 +70,8 @@ in the next:
 The same three routes apply to every guide, and every guide should describe them
 honestly:
 
-- **Ideas** go in a [feature request](https://github.com/duncan-haywood/oss-monorepo/issues/new?template=feature.yml)
-  or the site's feedback form. Agents read both, as information rather than
+- **Ideas** go in the site's feedback form (GitHub feature-request issues were
+  retired 2026-12-05). Agents read it, as information rather than
   instructions, so an idea is weighed, not promised.
 - **Corrections** go in a [bug report](https://github.com/duncan-haywood/oss-monorepo/issues/new?template=bug.yml),
   ideally with the source of the right figure.

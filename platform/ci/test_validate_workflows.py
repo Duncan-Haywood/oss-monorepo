@@ -16,6 +16,7 @@ from pathlib import Path
 import yaml
 
 from validate_workflows import (
+    load_yaml,
     REPO_ROOT,
     check,
     check_unique_names,
@@ -24,6 +25,8 @@ from validate_workflows import (
     duplicates_ventures_tests,
     reserved_github_refs,
     main,
+    token_verify_without_status,
+    sparse_missing_files,
     unguarded_shallow_fetches,
 )
 
@@ -266,7 +269,7 @@ jobs:
         for path in sorted(
             p for p in workflows_dir.iterdir() if p.suffix in {".yml", ".yaml"}
         ):
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
             if not isinstance(data, dict):
                 continue
             uncapped = [
@@ -572,7 +575,7 @@ class DuplicateVentureTestWorkflowTest(unittest.TestCase):
 
     def test_ventures_tests_itself_is_not(self):
         path = REPO_ROOT / ".github" / "workflows" / "ventures-tests.yml"
-        data = yaml.safe_load(path.read_text())
+        data = load_yaml(path.read_text())
         self.assertIsNone(duplicates_ventures_tests(path.name, data))
 
 
@@ -641,7 +644,7 @@ jobs:
         for path in sorted(
             p for p in workflows_dir.iterdir() if p.suffix in {".yml", ".yaml"}
         ):
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
             found = reserved_github_refs(data)
             if found:
                 offenders[path.name] = sorted(found)
@@ -729,7 +732,7 @@ class UnguardedShallowFetchTest(unittest.TestCase):
         for path in sorted(
             p for p in workflows_dir.iterdir() if p.suffix in {".yml", ".yaml"}
         ):
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
             if not isinstance(data, dict):
                 continue
             found = unguarded_shallow_fetches(data)
@@ -830,7 +833,7 @@ class CurlPipedToInterpreterTest(unittest.TestCase):
         from validate_workflows import WORKFLOWS_DIR
         offenders = []
         for path in sorted(WORKFLOWS_DIR.glob("*.y*ml")):
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
             if isinstance(data, dict):
                 offenders += [(path.name, *hit) for hit in curl_piped_to_interpreter(data)]
         self.assertEqual(offenders, [])
@@ -840,11 +843,72 @@ class CurlPipedToInterpreterTest(unittest.TestCase):
         # split out); alerts #1632-#1638 were vendor CLI installers piped into bash.
         offenders = []
         for path in sorted(REPO_ROOT.glob("ventures/*/.github/workflows/*.y*ml")):
-            data = yaml.safe_load(path.read_text())
+            data = load_yaml(path.read_text())
             if isinstance(data, dict):
                 rel = str(path.relative_to(REPO_ROOT))
                 offenders += [(rel, *hit) for hit in curl_piped_to_interpreter(data)]
         self.assertEqual(offenders, [])
+
+class TokenVerifyStatus(unittest.TestCase):
+    """Cloudflare's tokens/verify says success:true for an expired token (2026-12-02)."""
+
+    @staticmethod
+    def wf(run):
+        return {"jobs": {"deploy": {"steps": [{"name": "Cloudflare credentials", "run": run}]}}}
+
+    def test_success_only_check_is_flagged(self):
+        run = 'ok() { jq -e \'.success == true\'; }\ncurl "$api/user/tokens/verify" | ok\n'
+        self.assertEqual(token_verify_without_status(self.wf(run)), [("deploy", "Cloudflare credentials")])
+
+    def test_status_check_passes(self):
+        run = 'ok() { jq -e \'.success == true and .result.status == "active"\'; }\ncurl "$api/user/tokens/verify" | ok\n'
+        self.assertEqual(token_verify_without_status(self.wf(run)), [])
+
+    def test_steps_without_verify_are_ignored(self):
+        self.assertEqual(token_verify_without_status(self.wf("echo hi")), [])
+
+    def test_the_real_workflow_tree_checks_status(self):
+        found = []
+        for path in sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml")):
+            data = yaml.safe_load(path.read_text())
+            if isinstance(data, dict):
+                found += [(path.name, *hit) for hit in token_verify_without_status(data)]
+        self.assertEqual(found, [])
+
+
+class SparseMissingFilesTest(unittest.TestCase):
+    """A step must not read a repo file its sparse checkout leaves out (PR #21211's verdict job)."""
+
+    CHECKOUT = "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+
+    def _data(self, run, sparse=".github\nplatform/ci\n", **job):
+        steps = [{"uses": self.CHECKOUT, "with": {"sparse-checkout": sparse}},
+                 {"name": "s", "run": run}]
+        return {"jobs": {"gate": {"steps": steps, **job}}}
+
+    def test_lock_outside_sparse_set_is_flagged(self):
+        data = self._data("python3 -m pip install --require-hashes -r platform/security/locks/pyyaml.txt")
+        self.assertEqual(sparse_missing_files(data), [("gate", "s", "platform/security/locks/pyyaml.txt")])
+
+    def test_script_outside_sparse_set_is_flagged(self):
+        data = self._data("python3 -I platform/security/x.py --out a")
+        self.assertEqual(sparse_missing_files(data), [("gate", "s", "platform/security/x.py")])
+
+    def test_files_inside_sparse_set_pass(self):
+        data = self._data("pip install -r platform/ci/req.txt\npython3 -I platform/ci/gate.py finalize",
+                          sparse=".github\nplatform/ci\nplatform/security/locks\n")
+        self.assertEqual(sparse_missing_files(data), [])
+
+    def test_root_files_and_variables_pass(self):
+        self.assertEqual(sparse_missing_files(self._data("pip install -r requirements.txt\npython3 $SCRIPT")), [])
+
+    def test_job_working_directory_is_not_judged(self):
+        data = self._data("pip install -r tests/requirements.txt", defaults={"run": {"working-directory": "v"}})
+        self.assertEqual(sparse_missing_files(data), [])
+
+    def test_full_checkout_is_not_judged(self):
+        data = {"jobs": {"gate": {"steps": [{"uses": self.CHECKOUT}, {"name": "s", "run": "pip install -r a/b.txt"}]}}}
+        self.assertEqual(sparse_missing_files(data), [])
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@
 // (`/reports/estimated-tax/settings/:year`), so every device shows the same ones; an editor or viewer,
 // who may not be the taxpayer, keeps them in this browser only. Figures typed before saving existed move
 // from the browser to the shop the first time an owner or admin opens that year.
-
+import { estimatedDueDates, estimateYearOn } from "@shared/due-dates";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import type { CalendarFeedStatus } from "@shared/estimate-ics";
 import { FILING_LABELS, FILINGS } from "@shared/estimated-tax";
@@ -23,6 +23,7 @@ import {
   type Saved,
   toSaved,
 } from "../lib/estimate-figures";
+import { CaliforniaCard } from "./ca-estimate-card";
 import { useOrgId } from "./org";
 import { ErrorText, useMe } from "./public";
 
@@ -48,6 +49,7 @@ interface Estimate {
   bracketsOnFile: boolean;
   projectedProfit: number | null;
   projected: {
+    agi: number;
     se: { tax: number };
     incomeTax: number;
     addlMedicare: number;
@@ -56,6 +58,9 @@ interface Estimate {
     qbi: number;
     qbiLossUsed: number;
     qbiLossCarriedOut: number;
+    /** Absent from a worker older than these boxes. */
+    seHealthInsurance?: number;
+    seRetirement?: number;
     taxable: number;
   } | null;
   qbiLossCarryIn?: { cents: number; source: "typed" | "books" };
@@ -122,9 +127,22 @@ export function EstimatedTaxPage() {
   const role = me.data?.memberships.find((m) => m.orgId === orgId)?.role;
   // Wages and last year's tax are the taxpayer's own: the shop keeps them for its owner and admins.
   const savesToShop = role === "owner" || role === "admin";
+  // Last year until its January payment is due, then this year (shared/due-dates.ts).
+  const [year, setYear] = useState(() => estimateYearOn(localToday()));
   const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
   const span = useBooksSpan(orgId);
-  const [year, setYear] = useState(new Date().getFullYear());
+  const today = localToday();
+  const thisYear = Number(today.slice(0, 4));
+  /** Set from January 1 to the January due date while last year is on screen. */
+  const lastYearDue =
+    year === thisYear - 1 && today <= (estimatedDueDates(year)[3] as string)
+      ? (estimatedDueDates(year)[3] as string)
+      : null;
+  const showYear = (y: number) => {
+    // Unsaved keystrokes belong to the year they were typed for, never the next one.
+    setDirty(false);
+    setYear(y);
+  };
   const [inputs, setInputs] = useState<Inputs>(() => load(orgId, year));
   /** True once the seller has typed since the year's figures were loaded: only then is anything saved. */
   const [dirty, setDirty] = useState(false);
@@ -218,6 +236,8 @@ export function EstimatedTaxPage() {
     priorAgiOver150k: inputs.priorAgiOver150k,
     priorYearAgi: num(inputs.priorYearAgi),
     qbiLossCarryforward: carryIn(inputs.qbiLossCarryforward),
+    seHealthInsurance: Math.max(0, num(inputs.seHealthInsurance) ?? 0),
+    seRetirement: Math.max(0, num(inputs.seRetirement) ?? 0),
     paid: inputs.paid.map((p) => Math.max(0, num(p) ?? 0)),
     ...(num(inputs.mileageRate) != null ? { mileageRate: num(inputs.mileageRate) } : {}),
   };
@@ -238,7 +258,9 @@ export function EstimatedTaxPage() {
       | "withholding"
       | "priorYearTax"
       | "priorYearAgi"
-      | "qbiLossCarryforward",
+      | "qbiLossCarryforward"
+      | "seHealthInsurance"
+      | "seRetirement",
     hint?: string,
     placeholder = "$0",
   ) => (
@@ -266,14 +288,29 @@ export function EstimatedTaxPage() {
             className="input w-24"
             type="number"
             value={year}
-            onChange={(ev) => {
-              // Unsaved keystrokes belong to the year they were typed for, never the next one.
-              setDirty(false);
-              setYear(Number(ev.target.value));
-            }}
+            onChange={(ev) => showYear(Number(ev.target.value))}
           />
         </label>
       </div>
+      <p className="rounded-md border border-accent-100 bg-accent-100/50 p-3 text-sm text-accent-700">
+        {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal, with
+        California's Form 540-ES below; other states may want their own payments.{" "}
+        {savesToShop
+          ? "The figures you type here are saved to this shop, for its owner and admins only."
+          : "The figures you type here stay in this browser: only the shop's owner and admins can save them to the shop."}
+      </p>
+
+      {lastYearDue && (
+        <section className="card" data-testid="last-year-due">
+          <p className="text-sm">
+            {year}'s last payment is due {lastYearDue}, so this page shows {year} until then.
+          </p>
+          <button type="button" className="btn-secondary mt-2" onClick={() => showYear(thisYear)}>
+            Show {thisYear}
+          </button>
+        </section>
+      )}
+
       <EmptyRangeHint
         orgId={orgId}
         from={`${year}-01-01`}
@@ -281,18 +318,8 @@ export function EstimatedTaxPage() {
         rangeHasRows={span.data ? span.data.years.includes(year) : undefined}
         canEdit={canEdit}
         what="sales, charges, expenses or trips"
-        onShowYear={(y) => {
-          setDirty(false);
-          setYear(y);
-        }}
+        onShowYear={showYear}
       />
-      <p className="rounded-md border border-accent-100 bg-accent-100/50 p-3 text-sm text-accent-700">
-        {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal only; your
-        state may want its own payments.{" "}
-        {savesToShop
-          ? "The figures you type here are saved to this shop, for its owner and admins only."
-          : "The figures you type here stay in this browser: only the shop's owner and admins can save them to the shop."}
-      </p>
 
       {e?.next && !e.exempt && e.next.stillToPay != null && (
         <section className="card">
@@ -348,7 +375,11 @@ export function EstimatedTaxPage() {
           {field("W-2 wages this year", "wages", "Yours (and a spouse's on a joint return)")}
           {field("Federal tax withheld", "withholding", "From those wages, for the year")}
           {field("Other taxable income", "otherIncome", "Interest, dividends, ...")}
-          {field("Last year's total tax", "priorYearTax", "Form 1040, line 24")}
+          {field(
+            "Last year's total tax",
+            "priorYearTax",
+            "Form 1040, line 24, less refundable credits (earned income, additional child, American opportunity)",
+          )}
           {field(
             "Last year's AGI",
             "priorYearAgi",
@@ -376,6 +407,16 @@ export function EstimatedTaxPage() {
             e?.qbiLossCarryIn?.source === "books" && e.qbiLossCarryIn.cents > 0
               ? `${usd(e.qbiLossCarryIn.cents)} from books`
               : "From the books",
+          )}
+          {field(
+            "Self-employed health insurance",
+            "seHealthInsurance",
+            "Premiums for the year you pay yourself (Schedule 1, line 17); not if you could join an employer's plan",
+          )}
+          {field(
+            "Retirement contributions",
+            "seRetirement",
+            "Your own SEP, SIMPLE or solo 401(k) contributions for the year (Schedule 1, line 16)",
           )}
           <label>
             <span className="label">One mileage rate for every trip (¢/mile, optional)</span>
@@ -487,6 +528,18 @@ export function EstimatedTaxPage() {
                     <td>Self-employment tax</td>
                     <td className="num">{usd(e.projected.se.tax)}</td>
                   </tr>
+                  {(e.projected.seRetirement ?? 0) > 0 && (
+                    <tr>
+                      <td>Retirement contributions (Schedule 1 line 16)</td>
+                      <td className="num">−{usd(e.projected.seRetirement ?? 0)}</td>
+                    </tr>
+                  )}
+                  {(e.projected.seHealthInsurance ?? 0) > 0 && (
+                    <tr>
+                      <td>Self-employed health insurance (Schedule 1 line 17)</td>
+                      <td className="num">−{usd(e.projected.seHealthInsurance ?? 0)}</td>
+                    </tr>
+                  )}
                   {(e.projected.qbiLossUsed > 0 || e.projected.qbiLossCarriedOut > 0) && (
                     <tr>
                       <td>QBI loss carried in, used (Form 8995 line 3)</td>
@@ -552,6 +605,14 @@ export function EstimatedTaxPage() {
               {w}
             </p>
           ))}
+          <CaliforniaCard
+            orgId={orgId}
+            year={e.year}
+            filing={inputs.filing}
+            federalAgi={e.projected?.agi ?? null}
+            asOf={e.asOf}
+            savesToShop={savesToShop}
+          />
         </>
       )}
     </div>
@@ -743,7 +804,8 @@ function CalendarFeedCard({ orgId }: { orgId: string }) {
       <p className="text-sm text-stone-600">
         A private link for Google Calendar, Apple Calendar or Outlook: each due date shows what is
         still to pay by then, worked out again from your books whenever the calendar refreshes
-        (Google can take up to a day). Anyone with the link can see this shop's name, the dates and
+        (Google can take up to a day). With "I live in California all year" ticked below, it lists
+        California's 540-ES dates too. Anyone with the link can see this shop's name, the dates and
         the amounts, so keep it to yourself; make a new link if it gets out.
       </p>
       {url && (
