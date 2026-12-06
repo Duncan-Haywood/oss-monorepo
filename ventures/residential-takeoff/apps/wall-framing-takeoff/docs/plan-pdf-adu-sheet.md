@@ -100,7 +100,8 @@ node planpdf-real-bench.mjs prototype_res_small_house_model.pdf   # the VA sheet
 
 - The openings above: a swing arc against a whole wall read as a door in it.
 - A second residential sheet of another drafter's style (LA's standard plans, Santa Ana's), traced the
-  same way, so the bench is not one architect's linework.
+  same way, so the bench is not one architect's linework. Done 2026-12-06: San Diego County's Plan C,
+  `plan-pdf-sdc-sheet.md` (that change leaves this sheet's counts as they were).
 - The false finds: dimension and leader lines (thin, with arrowheads or ticks at their ends) are the
   largest share here.
 
