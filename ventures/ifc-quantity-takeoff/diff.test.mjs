@@ -95,6 +95,52 @@ test("Revit parts in one revision and their host in the next: merged, then split
   assert.equal(other.groups.length, 0);
 });
 
+test("a wall and its own windows are not a group, however the volumes add up", () => {
+  // Lake Kegonsa, export 1 -> 2: a wall given a new GlobalId, its two
+  // windows inside its box; wall + windows summed to the old wall within 1.5%
+  const old = row({ g: "W", cls: "IfcWallStandardCase", v: 1.5125, box: [0, 0, 0, 5, 0.25, 3] });
+  const wall = row({ g: "W2", cls: "IfcWallStandardCase", v: 1.4, box: [0, 0, 0, 5, 0.25, 3] });
+  const w1 = row({ g: "N1", cls: "IfcWindow", v: 0.0674, box: [1, 0, 1, 1.8, 0.2, 2.5] });
+  const w2 = row({ g: "N2", cls: "IfcWindow", v: 0.0674, box: [3, 0, 1, 3.8, 0.2, 2.5] });
+  const d = diffTakeoffs([old], [wall, w1, w2]);
+  assert.equal(d.groups.length, 0);
+  // since main's replaced-in-place step, the wall pairs with its successor;
+  // the windows stay added either way
+  assert.equal(d.summary.replacedInPlace, 1);
+  assert.deepEqual(d.added.map((r) => r.globalId).sort(), ["N1", "N2"]);
+  // the same box with a wall's own two layers beside a window: the layers
+  // are the group, the window stays added
+  const l1 = row({ g: "L1", cls: "IfcWall", v: 0.75, box: [0, 0, 0, 5, 0.12, 3] });
+  const l2 = row({ g: "L2", cls: "IfcWall", v: 0.755, box: [0, 0.12, 0, 5, 0.25, 3] });
+  const e = diffTakeoffs([old], [l1, l2, w1]);
+  assert.equal(e.groups.length, 1);
+  assert.deepEqual(e.groups[0].after.map((r) => r.globalId).sort(), ["L1", "L2"]);
+  assert.deepEqual(e.added.map((r) => r.globalId), ["N1"]);
+});
+
+test("a short wall's layers 2.3% under its volume pair only when they tile its box", () => {
+  // Aalseth Residence, basement wall 2146991: 0.1861 m3; its three parts
+  // 0.0245 + 0.1352 + 0.0222 = 0.1819 m3, their boxes together its box
+  const host = row({ g: "H", cls: "IfcWallStandardCase", v: 0.1861, box: [219.43, 51.46, -2.32, 219.6, 52.59, -0.94] });
+  const parts = [
+    row({ g: "P1", cls: "IfcWall", v: 0.0245, box: [219.43, 51.47, -2.32, 219.49, 52.59, -0.94] }),
+    row({ g: "P2", cls: "IfcWall", v: 0.1352, box: [219.45, 51.46, -2.32, 219.58, 52.58, -0.94] }),
+    row({ g: "P3", cls: "IfcWall", v: 0.0222, box: [219.53, 51.46, -2.32, 219.6, 52.58, -0.94] }),
+  ];
+  const d = diffTakeoffs([host], parts);
+  assert.equal(d.groups.length, 1);
+  assert.equal(d.groups[0].kind, "split");
+  assert.equal(d.added.length + d.removed.length, 0);
+  // one part 6 cm short of the host's end: the boxes no longer make its
+  // box, so 2.3% is too far apart
+  const short = parts.map((p, i) => (i === 2 ? row({ g: "P3", cls: "IfcWall", v: 0.0222, box: [219.53, 51.46, -2.32, 219.54, 52.58, -0.94] }) : p));
+  const s = diffTakeoffs([host], short);
+  assert.equal(s.groups.length, 0);
+  // and past 5% even tiled boxes do not pair
+  const far = diffTakeoffs([row({ g: "H", cls: "IfcWallStandardCase", v: 0.1930, box: host.box })], parts);
+  assert.equal(far.groups.length, 0);
+});
+
 test("Tag matches only when unique in both revisions; geometry matches only one candidate", () => {
   const a = [row({ g: "A1", cls: "IfcDoor", tag: "7", v: 0.1 }), row({ g: "A2", cls: "IfcDoor", tag: "7", v: 0.1 })];
   const b = [row({ g: "B1", cls: "IfcDoor", tag: "7", v: 0.1 }), row({ g: "B2", cls: "IfcDoor", tag: "7", v: 0.1 })];
@@ -359,6 +405,49 @@ test("rooms: added, given a property, resized, and matched under a new GlobalId"
   assert.equal(diffTakeoffs(before.rows, after.rows).rooms, null);
   // a model's rooms against themselves: nothing
   assert.equal(diffRooms(after.rooms, after.rooms).summary.changed, 0);
+});
+
+// Synthetic rooms laid out as EngiWorld's Archicad and Revit tasks draw them
+// (eval/engiworld-gui-cross-2026-11-24.md): a plan box and a measured floor area.
+const room = (globalId, number, box, floorArea, storey = "Ground Floor") => ({ globalId, number, name: null, storey, box, computed: { floorArea }, properties: {} });
+
+test("rooms: renamed under a new GlobalId is matched by geometry and listed as a name change", () => {
+  const A = [room("a1", "UNCLASSIFIED", [0.1, 0.1, 0, 6.85, 3.85, 2.8], 25.31)];
+  const B = [room("b1", "OFFICE", [0.1, 0.1, 0, 6.85, 3.85, 2.8], 25.31)];
+  const d = diffRooms(A, B);
+  assert.deepEqual([d.summary.byGeometry, d.summary.changed, d.summary.added, d.summary.removed], [1, 1, 0, 0]);
+  assert.equal(roomChangeText(d.changed[0]), "number: UNCLASSIFIED -> OFFICE");
+  // the old comparison, for the record: one removed, one added
+  const old = diffRooms(A, B, { roomOverlap: 0, roomGroups: false });
+  assert.deepEqual([old.summary.added, old.summary.removed], [1, 1]);
+  // another storey, or a box that overlaps by less than 90%, is not the same room
+  assert.equal(diffRooms(A, [{ ...B[0], storey: "Level 2" }]).summary.byGeometry, 0);
+  assert.equal(diffRooms(A, [room("b1", "OFFICE", [0.1, 0.1, 0, 5.5, 3.85, 2.8], 20.3)]).summary.byGeometry, 0);
+});
+
+test("rooms: a room split by a partition, two merged, and rooms carved from one that kept its GlobalId", () => {
+  // split: OPEN STUDIO 29.06 m2 -> STUDIO + MEETING 14.06 each (the wall takes the rest)
+  const s = diffRooms([room("a", "OPEN STUDIO", [0.1, 0.1, 0, 7.85, 3.85, 2.8], 29.06)],
+    [room("b", "STUDIO", [0.1, 0.1, 0, 3.85, 3.85, 2.8], 14.06), room("c", "MEETING", [4.1, 0.1, 0, 7.85, 3.85, 2.8], 14.06)]);
+  assert.deepEqual([s.summary.split, s.summary.added, s.summary.removed], [1, 0, 0]);
+  assert.deepEqual(s.groups[0].after.map((r) => r.number).sort(), ["MEETING", "STUDIO"]);
+  // merged: the reverse
+  const m = diffRooms([room("b", "STUDIO", [0.1, 0.1, 0, 3.85, 3.85, 2.8], 14.06), room("c", "MEETING", [4.1, 0.1, 0, 7.85, 3.85, 2.8], 14.06)],
+    [room("a", "OPEN STUDIO", [0.1, 0.1, 0, 7.85, 3.85, 2.8], 29.06)]);
+  assert.deepEqual([m.summary.merged, m.summary.split, m.summary.added, m.summary.removed], [1, 0, 0, 0]);
+  // parts that add up to too little floor are not a split (a room drawn inside a bigger one)
+  const small = diffRooms([room("a", "HALL", [0, 0, 0, 10, 10, 3], 100)], [room("b", "POD 1", [1, 1, 0, 3, 3, 3], 4), room("c", "POD 2", [5, 5, 0, 7, 7, 3], 4)]);
+  assert.deepEqual([small.summary.split, small.summary.added, small.summary.removed], [0, 2, 1]);
+  // carved: Ground Lab keeps its GlobalId, 66.64 -> 47.60 m2; L1-PREP added in the 19.04 m2 it lost
+  const c = diffRooms([room("g", "G01", [0.1, 0.1, 0, 9.9, 6.9, 2.44], 66.64)],
+    [room("g", "01", [0.1, 0.1, 0, 7.1, 6.9, 2.44], 47.6), room("p", "02", [7.1, 0.1, 0, 9.9, 6.9, 2.44], 19.04)]);
+  assert.deepEqual([c.summary.byGlobalId, c.summary.added, c.summary.carvedRooms], [1, 1, 1]);
+  near(c.carved[0].floorAreaLost, 19.04, 1e-9);
+  assert.equal(c.carved[0].rooms[0].number, "02");
+  const csv = changesCsv({ changed: [], unchanged: [], added: [], removed: [], groups: [], rooms: c });
+  assert.match(csv, /room added,,p,IfcSpace,02,,Ground Floor,plan box and floor area,"carved from 01 \(it lost 19\.04 m2/);
+  const csvSplit = changesCsv({ changed: [], unchanged: [], added: [], removed: [], groups: [], rooms: s });
+  assert.equal((csvSplit.match(/room split \(1 into 2\)/g) || []).length, 3);
 });
 
 test("red team 2026-11-26: class change under one GlobalId, the group tolerance is inclusive, a removed room property, unset GlobalIds", () => {

@@ -343,3 +343,19 @@ test("end to end: a bundle with one clean skill and one skill with several probl
   const goodSkill = result.skills[0];
   assert.deepEqual(goodSkill.findings, []);
 });
+
+// Quality round 128 (portfolio/quality/audits/2026-12-03-skill-manifest-check.json):
+// Anthropic's Agent Skills field requirements, which the tool did not check.
+test("published field limits: name length, reserved words, XML tags, description length", () => {
+  const d = "Extracts text and tables from PDF files. Use when the user mentions PDFs or forms.";
+  const spec = (name, desc = d) => lintSkills([`---\nname: ${name}\ndescription: ${desc}\n---\nbody`]).skills[0].findings.filter((f) => f.category === "spec-limit");
+  assert.equal(spec("pdf-processing").length, 0);
+  assert.equal(spec("a".repeat(64)).length, 0);
+  assert.equal(spec("a".repeat(65)).length, 1);
+  assert.equal(spec("claude-pdf-helper").length, 1);
+  assert.equal(spec("anthropic-tools").length, 1);
+  assert.equal(spec("pdf-processing", d + " <b>x</b>").length, 1);
+  assert.equal(spec("pdf-processing", d + " " + "x".repeat(1024 - d.length - 1)).length, 0);
+  assert.equal(spec("pdf-processing", d + " " + "x".repeat(1024 - d.length)).length, 1);
+  assert.equal(spec("pdf-processing", d + " when a < b and c > d").length, 0, "comparison signs are not tags");
+});

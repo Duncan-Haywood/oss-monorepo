@@ -414,7 +414,37 @@ pages"):
 The paid edition gives the same explanations with no AI model behind it, so
 an accountant who gets a `BR-CL-16` from a client's portal reads what to
 change, in their language. Eight code-list rules (`BR-CL-07`, `-08`, `-13`,
-`-15`, `-19`, `-20`, `-21`, `-26`) still have no page.
+`-15`, `-19`, `-20`, `-21`, `-26`) still had no page then; they have one since
+2026-12-05 (below).
+
+## Update, 2026-12-05: the last eight code lists
+
+`BR-CL-07` (the scheme of an invoiced object such as a meter or a project),
+`BR-CL-08` (a note's subject code), `BR-CL-13` (an item classification's
+list), `BR-CL-15` (an item's country of origin), `BR-CL-19` and `-20`
+(allowance and charge reason codes), `BR-CL-21` (an item's standard
+identifier scheme) and `BR-CL-26` (a delivery location's scheme) now have
+pages in all four languages, so every `BR-CL` rule the EN 16931 rules fire
+has one. The code names come from OpenPeppol's published code lists, whose
+lists match the rules' own exactly. Again each claim was checked by
+changing the example invoices and running the official rules:
+
+- **ZZZ works on a freight charge, not on a discount.** "Mutually defined"
+  is in the charge list (UNTDID 7161) and missing from the 19 allowance
+  codes EN 16931 keeps (UNTDID 5189). A discount is `95`; a charge with
+  `95` fails `BR-CL-20`. With no code at all, the reason text alone passes.
+- **Kosovo is 1A, not XK.** Many systems use `XK`; the official list fails
+  it and accepts `1A`. `UK` and `EL` (the Greek VAT prefix) fail too: the
+  codes are `GB` (`XI` for Northern Ireland) and `GR`.
+- **A # in a UBL note can fail the invoice.** UBL has no field for a note's
+  subject, so it is written as `#AAI#` at the start. The rule reads the
+  first two `#` signs anywhere in the note: `Batch #A1B# delivered` fails
+  `BR-CL-08`, while a four-letter code between them is not checked at all.
+- **Names where codes belong.** `CPV` and `UNSPSC` fail as classification
+  lists (the codes are `STI` and `TST`); `GTIN`, `EAN` and `160` fail as an
+  item scheme (it is `0160`), `GLN` and `88` as a delivery location scheme
+  (`0088`). Those two rules check only that the code is on the list, so
+  `0088` also passes as an item's scheme.
 
 ## Update, 2026-12-01: rent and standing invoices (Dauerrechnung)
 
@@ -505,8 +535,9 @@ EN 16931 and XRechnung rules
   built from the articles of the EU VAT Directive and has no German codes.
   `VATEX-DE-4-14` failed `BR-CL-22`, and the checker's own rules said
   nothing about it until this measurement. They now report it as
-  `INV-075`, and when the code is a listed one in lower case or with a
-  space, they name the code it should be. The paid edition explains the rule
+  `INV-075`, and when the code is a listed one with a space inside, they
+  name the code it should be. (Corrected 2026-12-04: a listed code in lower
+  case passes `BR-CL-22`, which compares it in capitals; see below.) The paid edition explains the rule
   in four languages.
 - **A zero rate is not an exemption.** Category `Z` with an exemption reason
   failed `BR-Z-10`. The same line as `Z` with no reason passed, which means
@@ -652,3 +683,39 @@ artefacts, 148 have a written explanation; the next batch is the VAT
 category rules for allowances and charges (BR-S-03, BR-S-04 and their
 siblings). Not tax advice: the pages say what a rule checks and how to make
 the file pass.
+
+## Update, 2026-12-04: used goods under the margin scheme (§ 25a UStG)
+
+Used-car dealers, second-hand shops and antiques and art dealers often pay
+VAT only on their margin. Their invoice shows no VAT, and § 14a Abs. 6 UStG
+asks for a set wording instead: "Gebrauchtgegenstände/Sonderregelung" for
+second-hand goods. EN 16931 has no field for this. The scheme goes under
+category `E` at 0 %, with the wording as the reason and the code
+`VATEX-EU-F` (Peppol rejects that code under any other category,
+`PEPPOL-EN16931-P0109`). We took a dealer's invoice (a used van under the
+margin scheme, new winter wheels at 19 %), changed it sixteen ways and ran
+each file through the official EN 16931 and XRechnung rules
+([page, in German](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-differenzbesteuerung.html);
+`differenz-bench.mjs`):
+
+- **The reverse-charge code passes.** One guide we found online recommends
+  `VATEX-EU-AE`. With category `AE`, the file passed every official rule,
+  although it tells the buyer they owe the VAT. The checker now warns
+  (`INV-083`) when the scheme's wording or code sits under any category
+  other than `E`. With no hint of the scheme in the file, it cannot tell.
+- **The wording is not checked.** "Differenzbesteuert nach § 25a UStG" and
+  "steuerfrei" next to `VATEX-EU-F` both passed. `INV-083` now warns when a
+  German seller gives the code or cites § 25a without the statutory
+  wording. It also warns when the wording and the code name different
+  schemes, such as the works-of-art code on a car.
+- **Showing the margin VAT passes too.** The margin split off as its own
+  19 % line passed every check. It also tells the buyer the dealer's
+  purchase price.
+- **A bug in our own checker.** We had treated a listed code in lower
+  case (`vatex-eu-f`) as an error the official rules reject. They don't:
+  `BR-CL-22` upper-cases the code before it compares. It is now a warning.
+
+Not done: whether the e-invoice mandate covers margin-scheme sales. The
+sources we could read disagree, and the Ministry of Finance's letter and the
+statute sites could not be opened from the session, so the page says that
+instead of answering.

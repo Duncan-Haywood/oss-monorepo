@@ -33,6 +33,7 @@ import {
   MAX_ATTACHMENTS_PER_PAY_APP,
   MAX_ATTACHMENTS_PER_PUNCH_ITEM,
   MAX_ATTACHMENTS_PER_RFI,
+  MAX_ATTACHMENTS_PER_SUB_DOCUMENT,
   MAX_ATTACHMENTS_PER_SUBMITTAL,
   MAX_ATTACHMENTS_PER_TM_TICKET,
   MILLER_NOTICE_CATEGORY_LABELS,
@@ -245,6 +246,14 @@ const HOLDERS = {
       "Keep the document itself with its record: the license card or the board's printout, the " +
       "surety's bonding letter, the EMR letter. A draft pay application offers these files for its " +
       "backup. Files are private to your company.",
+  },
+  subDocument: {
+    labels: COMPANY_DOCUMENT_CATEGORY_LABELS,
+    limit: { max: MAX_ATTACHMENTS_PER_SUB_DOCUMENT, noun: "record" },
+    intro:
+      "Keep the paper itself with its record: the sub's license card or the board's printout, a " +
+      "business license, the signed W-9 if you choose to keep it here. Files are private to your " +
+      "company.",
   },
   submittal: {
     labels: SUBMITTAL_CATEGORY_LABELS,

@@ -3,7 +3,7 @@
 // know Maryland is MD and Maine ME; a typo like "GE" passed the regex and silently turned the lien
 // deadline off. The picker lists the states whose lien deadline PayApps counts first, so the user
 // can see before saving whether the job will get a deadline.
-import { isLienDeadlineState } from "./lien-deadline";
+import { isLienDeadlineState } from "./lien-deadline-states";
 
 export const US_STATES: readonly { code: string; name: string }[] = [
   { code: "AL", name: "Alabama" },

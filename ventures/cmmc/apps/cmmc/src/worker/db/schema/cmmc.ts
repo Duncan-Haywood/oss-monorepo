@@ -19,6 +19,7 @@ import type {
 } from "@shared/controls";
 import type { DocEventKind, DocKind, DocOrigin, DocStatus } from "@shared/document-control";
 import type { ObjectiveResult, PoamStatus } from "@shared/enums";
+import type { FodKind, FodResult } from "@shared/fod-log";
 import type { IrAction, IrContact, IrPhase, IrTestKind } from "@shared/incident-response";
 import type { Affects, ClauseAnswer, IncidentRole, TimelineEntry, Tri } from "@shared/incidents";
 import type { AuditStatus, CaSource, FindingKind } from "@shared/internal-audits";
@@ -34,6 +35,7 @@ import type { OnboardingKind } from "@shared/onboarding-email";
 import type { DepartureKind } from "@shared/personnel";
 import type { QualityStatus } from "@shared/quality";
 import type { MonthlyResult, ObjectiveDirection, ObjectiveFeed } from "@shared/quality-objectives";
+import type { RiskKind, RiskScope, RiskTreatment } from "@shared/risk-register";
 import type { PolicyStatus } from "@shared/security-policies";
 import type { ControlShare, EspData } from "@shared/service-providers";
 import type { InfoFlowed, SupplierLevel, SupplierStatus } from "@shared/suppliers";
@@ -573,6 +575,78 @@ export const suspectReminderSent = sqliteTable(
       .$defaultFn(() => new Date()),
   },
   (t) => [primaryKey({ columns: [t.suspectId, t.reportBy, t.stage] })],
+);
+
+/**
+ * The FOD log (foreign object prevention, AS9100D's addition inside ISO 9001 8.5.4; @shared/fod-log):
+ * one walk, close-out inspection or tool count, or one lost tool or foreign object reported. The area
+ * and the NCR number are kept as written (migration 0039).
+ */
+export const fodCheck = sqliteTable(
+  "fod_check",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    ref: text("ref").notNull(),
+    on: text("on_date").notNull(),
+    kind: text("kind").$type<FodKind>().notNull().default("walk"),
+    area: text("area").notNull(),
+    by: text("checked_by").notNull().default(""),
+    result: text("result").$type<FodResult>().notNull().default("clear"),
+    what: text("what").notNull().default(""),
+    partRef: text("part_ref").notNull().default(""),
+    productAffected: bool("product_affected").notNull().default(false),
+    action: text("action").notNull().default(""),
+    ncrRef: text("ncr_ref").notNull().default(""),
+    resolvedOn: text("resolved_on"),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("fod_check_org_on_idx").on(t.orgId, t.on),
+    uniqueIndex("fod_check_org_ref_idx").on(t.orgId, t.ref),
+  ],
+);
+
+/**
+ * The risk and opportunity register (ISO 9001 6.1; NIST SP 800-171 3.11.1 on Level 2;
+ * @shared/risk-register): one risk or opportunity, scored 1 to 5 for likelihood and impact before
+ * and, optionally, after the action, with its treatment, action, owner and dates and when it was
+ * last assessed. The corrective-action reference is kept as written (migration 0040).
+ */
+export const riskItem = sqliteTable(
+  "risk_item",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    ref: text("ref").notNull(),
+    kind: text("kind").$type<RiskKind>().notNull().default("risk"),
+    scope: text("scope").$type<RiskScope>().notNull().default("quality"),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    area: text("area").notNull().default(""),
+    owner: text("owner").notNull().default(""),
+    likelihood: integer("likelihood").notNull(),
+    impact: integer("impact").notNull(),
+    treatment: text("treatment").$type<RiskTreatment>().notNull().default("reduce"),
+    action: text("action").notNull().default(""),
+    dueOn: text("due_on"),
+    doneOn: text("done_on"),
+    effect: text("effect").notNull().default(""),
+    residualLikelihood: integer("residual_likelihood"),
+    residualImpact: integer("residual_impact"),
+    assessedOn: text("assessed_on").notNull(),
+    reviewMonths: integer("review_months").notNull().default(12),
+    caRef: text("ca_ref").notNull().default(""),
+    closedOn: text("closed_on"),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("risk_item_org_ref_idx").on(t.orgId, t.ref)],
 );
 
 /**

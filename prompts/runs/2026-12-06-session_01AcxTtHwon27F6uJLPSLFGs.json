@@ -1,0 +1,215 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtHwon27F6uJLPSLFGs",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T14:16:28Z",
+  "ended": "2026-12-06T14:30:34Z",
+  "wall_minutes": 14.26,
+  "tokens_in": 11962952,
+  "tokens_out": 98108,
+  "cost_usd": 6.5443,
+  "tool_calls": 146,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21867",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/cloud-session.md / portfolio/quality/README.md",
+      "issue": "Subagent auditors left out the audit file's `round` field because the round number was not in their brief; validate does not require it but rounds use it. Add `round` to the brief template or have validate warn."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-06-quality-audit-round-163.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 72 alerts, all claimed (exit 3). IDEAS empty. Quality mode sample, seed 2026-12-06-f-631c, round 163. Subjects: ventures/xer-schedule-check (flagship), ventures/hoarding-cleanout-bid-calculator, ventures/mobile-detailing-bid-calculator. Sampled share meeting the bar: 0 of 2 (flagship also no); all three verification 2, correctness 3. Spot-checked one recomputation per subject myself (CPLI 0.90; 88 yd / $12,753.71; $314.24). Fixes in PR #21867: hoarding refuses blank labour rate, change-order and sanitising tests (both survivors now caught); detailing $0-wage warning on the target line (checked in Chromium), hourly figures pinned, two wrong page sentences fixed; xer tests pin DCMA points 4, 5 (CS_MSOB), 9 (3 of 4 survivors now caught). Defects marked fixed: hoarding [1], detailing [0,1,3,4]; xer partial, left open in NEXT.md.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "5369141f-65f2-5077-a2ad-bcbb0e711f0e",
+    "transcripts": 4,
+    "first": "2026-12-06T14:16:28Z",
+    "last": "2026-12-06T14:30:44Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 143,
+        "input": 290,
+        "output": 98108,
+        "thinking": 21663,
+        "cache_read": 11564193,
+        "cache_write_5m": 306544,
+        "cache_write_1h": 91925,
+        "api_equivalent_usd": 6.5443,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 143,
+      "input": 290,
+      "output": 98108,
+      "thinking": 21663,
+      "cache_read": 11564193,
+      "cache_write_5m": 306544,
+      "cache_write_1h": 91925,
+      "api_equivalent_usd": 6.5443,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.967,
+    "tool_calls": 146,
+    "tools": {
+      "Bash": 137,
+      "Agent": 3,
+      "SubagentHandback": 3,
+      "Write": 2,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.26,
+      "active_minutes": 6.45,
+      "model_minutes": 4.22,
+      "tool_minutes": 2.23,
+      "waiting_on_human_minutes": 7.82,
+      "human_prompts": 7,
+      "stalls": 0,
+      "subagent_minutes": 18.64
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 1.6,
+        "calls": 23
+      },
+      "testing": {
+        "minutes": 0.3,
+        "calls": 3
+      },
+      "git_pr": {
+        "minutes": 0.26,
+        "calls": 10
+      },
+      "subagents": {
+        "minutes": 0.18,
+        "calls": 3
+      },
+      "editing": {
+        "minutes": 0.08,
+        "calls": 7
+      },
+      "shell_other": {
+        "minutes": 0.01,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "run_venture_tests.py": {
+        "minutes": 0.9,
+        "calls": 1,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.49,
+        "calls": 10,
+        "category": "reading"
+      },
+      "Agent": {
+        "minutes": 0.18,
+        "calls": 3,
+        "category": "subagents"
+      },
+      "node": {
+        "minutes": 0.16,
+        "calls": 4,
+        "category": "reading"
+      },
+      "check_posts.py": {
+        "minutes": 0.15,
+        "calls": 1,
+        "category": "testing"
+      },
+      "git add": {
+        "minutes": 0.08,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "promptctl.py route": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "reading"
+      },
+      "cat": {
+        "minutes": 0.07,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.06,
+        "calls": 2,
+        "category": "shell_other"
+      },
+      "git checkout": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "three expert audits with hand recomputations plus small fixes, ~3h each",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 152.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

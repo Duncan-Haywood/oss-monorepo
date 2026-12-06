@@ -110,6 +110,21 @@ class QualityAuditTest(unittest.TestCase):
         assert len([p for p in later if p["stratum"] == "research"]) == 2
 
 
+    def test_draw_skips_a_flagship_unchanged_since_its_audit(self):
+        old = [audit(subject=f, stratum="flagship", date="2026-11-01") for f in POP["flagship"]]
+        today = dt.date(2026, 11, 13)
+        first = q.draw("x", audits=old, pop=POP, today=today)[0]["subject"]
+        seen = []
+        def unchanged(subject, date):
+            seen.append((subject, date))
+            return subject == first
+        picks = q.draw("x", audits=old, pop=POP, today=today, unchanged=unchanged)
+        assert picks[0]["stratum"] == "flagship" and picks[0]["subject"] != first
+        assert (first, "2026-11-01") in seen
+        # every flagship unchanged: none drawn; a never-audited one is drawn without asking
+        assert all(p["stratum"] != "flagship" for p in q.draw("x", audits=old, pop=POP, today=today, unchanged=lambda s, d: True))
+        assert q.draw("x", audits=[], pop=POP, today=today, unchanged=lambda s, d: True)[0]["stratum"] == "flagship"
+
     def test_draw_skips_subjects_rounds_in_flight_hold(self):
         today = dt.date(2026, 11, 19)
         first = q.draw("2026-11-19-d-0001", audits=[], pop=POP, today=today)
@@ -330,6 +345,18 @@ class ModeNote(unittest.TestCase):
             self.assertIn("docs/posts/<date>-quality-", post)
         for mode in ("fix", "reaudit"):  # consolidated posts: extend first, new file only if none
             self.assertTrue(q.MODE_STEPS[mode][1].startswith("extend the subject's existing post"))
+
+    def test_the_note_carries_each_modes_whole_checklist(self):
+        # Nine runs (2026-11-20..12-01) stitched the claim, audit-file fields and post rule from the README.
+        rc, out = self._with_mode("reaudit", ["sample"])
+        for needed in ("claim <subject> --note reaudit", "prior_defects", "closed_by", "validate",
+                       "extend the subject's existing post"):
+            self.assertIn(needed, out)
+        rc, out = self._with_mode("fix", ["sample"])
+        for needed in ("queue --severity high", "claim <subject>", "fix_prs", "validate"):
+            self.assertIn(needed, out)
+        self.assertLess(out.index("claim <subject>"), out.index("fix_prs"), "claim before code")
+        self.assertEqual(set(q.MODE_CHECKS), set(q.MODE_STEPS))
 
     def test_sample_withholds_the_draw_on_another_modes_day(self):
         # Five quality runs on 2026-11-17 reported the draw-versus-mode clash although a NOTE sat above the draw.
