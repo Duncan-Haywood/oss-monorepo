@@ -4448,8 +4448,8 @@ nothing to copy. No customers yet. Paid plans are dark
   `src/shared/sub-documents.test.ts`, `test/worker/sub-documents.test.ts`. Why: a contractor that
   pays a sub needs its TIN for the 1099-NEC and can owe backup withholding without one, and GCs and
   owners ask that lower tiers be licensed; COI-tracking tools small GCs pay for collect the W-9 and
-  license next to the certificate. Not done, if people ask: files kept with each sub document (a
-  signed W-9 needs the same consent tick as the company's own), the subs' W-9 and license gaps in
+  license next to the certificate. Not done, if people ask: files kept with each sub document (done
+  2026-12-06, "files per record" entry below), the subs' W-9 and license gaps in
   the weekly email (done 2026-12-06, next entry), (the 1099-NEC list from the job costs is done, year-end 1099 list below), and a sourced guide section (irs.gov
   was unreachable from the session).
 - Subcontractors' W-9s and licenses in the weekly email (2026-12-06, every plan,
@@ -4477,8 +4477,33 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/unit/cash-page.test.tsx` (preview). Why: the weekly email is where a contractor sees what
   to collect before the next payment run, and a missing W-9 found in January (1099-NEC season)
   is too late to have asked for it cheaply; COI-tracking tools small GCs pay for send the same
-  reminder. Not done, if people ask: files kept with each sub document, and an .ics reminder for a
-  sub license's expiry.
+  reminder. Not done, if people ask: an .ics reminder for a sub license's expiry (files kept with
+  each sub document done 2026-12-06, next entry).
+- Subcontractors' W-9s and licenses, files per record (2026-12-06, every plan,
+  subcontractor-compliance-documents-sub-document-files): the "files" Not done of the two entries
+  above. Each record in the subs' "W-9s and licenses" section keeps up to 10 files (the sub's
+  license card or the board's printout, a business license, the signed W-9), through the same files
+  panel as the subs' certificates ("Add the file", then "Files (n)"; every member downloads, editors
+  add and delete). A signed W-9 shows the sub's EIN or SSN, so, as for the company's own W-9, its
+  file is kept only by the contractor's choice: the panel explains and asks for a tick first, and
+  the Worker refuses the upload without `keepTaxId=yes`; the typed record still never holds the
+  number, and a record with files cannot be edited into a W-9 (delete the files or add the W-9 as a
+  new record). Same type allow-list, nosniff attachment downloads and the company's one storage
+  limit (`usedBytes` now counts these files). Deleting the record deletes its objects. `files` on
+  each record in the list and on an edit's answer. Endpoints `GET/POST
+  /api/orgs/:orgId/sub-documents/:id/attachments`, `GET/DELETE .../attachments/:fileId`; service
+  `services/sub-document-files.ts`, table `sub_document_files` (migration 0130; in the company
+  export by its `org_id`), keys under `orgs/{orgId}/sub-documents/{documentId}/`; rule
+  `subDocumentFileProblem` in `src/shared/sub-documents.ts`. Privacy policy version 2026-12-06.1
+  names the files. Marketing site's licenses module, the SEO summary and llms.txt updated
+  (catalogue re-exported). Why: a typed record says what a paper claims; the GC's prequalification,
+  the 1099 preparer and the premium auditor ask for the paper itself, and the COI-tracking tools
+  small GCs pay for keep the W-9 and license file next to the certificate. Test:
+  `test/worker/sub-document-files.test.ts` (list, download headers, files on the list and on an
+  edit, W-9 consent and the record still numberless, no edit into a W-9 with files, type and
+  category refusals, the shared storage total, record delete, viewer and editor gates, tenant
+  isolation). Not done, if people ask: offering a sub's files as pay-application backup (the
+  company's own documents do this; GCs ask for the company's papers, rarely its subs').
 - Year-end 1099 list (2026-12-03, every member reads; the costs come from job costing, Crew and up,
   year-end-1099-subs): "Year-end 1099 list" on `/orgs/:orgId/vendors` (Subs and suppliers) sums
   each sub's Subcontract costs for a calendar year across every job, grouped by company on
