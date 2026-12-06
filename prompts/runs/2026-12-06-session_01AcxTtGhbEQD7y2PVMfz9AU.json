@@ -7,17 +7,19 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T07:18:31Z",
   "ended": "2026-12-06T07:27:32Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 50.72,
+  "tokens_in": 7949352,
+  "tokens_out": 28265,
+  "cost_usd": 2.9534,
+  "tool_calls": 80,
   "task": null,
   "projects": [],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21800",
   "repo": null,
   "commits": [],
   "lines_added": null,
@@ -26,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "partial",
+  "outcome": "success",
   "errors": [
     "GitHub REST quota exhausted (0/15000, reset 08:08 UTC) at 07:22 UTC; PR opening deferred until reset"
   ],
@@ -34,7 +36,11 @@
   "doc_friction": [
     {
       "file": "platform/pages/title-length.test.mjs",
-      "issue": "fails on origin/main without this change (a venture title over 70 characters outside the baseline); run_venture_tests.py reports it as a site page check failure for every venture run"
+      "issue": "was red on origin/main (PR #21477's 72-character QuotedPart title), failing every PR's site-builder and venture-test jobs; fixed in this PR"
+    },
+    {
+      "file": "platform/ci/run_workflow_locally.py",
+      "issue": "committing the run record while the background sweep ran voided 17 verdicts; the prompt order (record after PR open) collides with running the sweep in the background before it"
     }
   ],
   "deviations": [
@@ -51,5 +57,178 @@
   "goal": null,
   "notes": "Explore idea: route existing free-tool traffic to the paid bet. XER Schedule Check (PayApps' #2 front door by loads) had no link to PayApps; added a generated CTA on all 19 pages tied to pay-app-guides' launch switch. Also swept the live site after the AWS cutover: 1,355 bet sitemap URLs 200, canonicals match.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "cb54620d-f046-5076-9916-a6874df93fe4",
+    "transcripts": 1,
+    "first": "2026-12-06T07:18:31Z",
+    "last": "2026-12-06T08:09:14Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 81,
+        "input": 163,
+        "output": 28265,
+        "thinking": 5211,
+        "cache_read": 7846932,
+        "cache_write_5m": 0,
+        "cache_write_1h": 102257,
+        "api_equivalent_usd": 2.9534,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 81,
+      "input": 163,
+      "output": 28265,
+      "thinking": 5211,
+      "cache_read": 7846932,
+      "cache_write_5m": 0,
+      "cache_write_1h": 102257,
+      "api_equivalent_usd": 2.9534,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 80,
+    "tools": {
+      "Bash": 77,
+      "Write": 2,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 50.72,
+      "active_minutes": 16.47,
+      "model_minutes": 6.19,
+      "tool_minutes": 10.29,
+      "waiting_on_human_minutes": 34.24,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "testing": {
+        "minutes": 5.13,
+        "calls": 13
+      },
+      "git_pr": {
+        "minutes": 2.91,
+        "calls": 19
+      },
+      "reading": {
+        "minutes": 1.77,
+        "calls": 35
+      },
+      "editing": {
+        "minutes": 0.21,
+        "calls": 4
+      },
+      "shell_other": {
+        "minutes": 0.15,
+        "calls": 3
+      },
+      "building": {
+        "minutes": 0.14,
+        "calls": 3
+      },
+      "ci_wait": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "tools_other": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "node": {
+        "minutes": 4.7,
+        "calls": 1,
+        "category": "testing"
+      },
+      "git diff": {
+        "minutes": 0.91,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.73,
+        "calls": 18,
+        "category": "reading"
+      },
+      "run_venture_tests.py xer-schedule-check": {
+        "minutes": 0.67,
+        "calls": 1,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.57,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git log": {
+        "minutes": 0.53,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "for": {
+        "minutes": 0.36,
+        "calls": 4,
+        "category": "shell_other"
+      },
+      "sed": {
+        "minutes": 0.33,
+        "calls": 8,
+        "category": "git_pr"
+      },
+      "cat": {
+        "minutes": 0.22,
+        "calls": 4,
+        "category": "reading"
+      },
+      "ls": {
+        "minutes": 0.16,
+        "calls": 3,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "live sweep of 1,355 URLs, CTA generator with tests on 19 pages, title fix and re-export",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 101.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
