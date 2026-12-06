@@ -26,6 +26,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   tenant scope). The marketing page's "In the workspace" paragraph says so. Not done: reminder emails for those
   follow-ups (the suspect reminder could count them), and links that open the matched receipt or NCR in its tab.
 
+- Supplier review history (2026-12-03, supplier-review-history, Level 2 + Quality to record, readable on every
+  plan): the supplier review entry's "Not done: a review history (only the latest review is kept; the audit log has
+  each one)". ISO 9001 8.4.1 asks for retained documented information of supplier evaluations, and a registrar asks
+  for last year's as well as this year's; until now recording a review overwrote the last one. Each review is now a
+  `supplier_review` row (migration 0038, which copies each supplier's existing latest review in as its first row);
+  the supplier row keeps the latest by date, so a review from last year typed in late from the paper file never
+  pulls the next review date back, and the same date and decision recorded twice (a double click) is kept once (up
+  to 200 per supplier). `GET /suppliers/:id/performance-reviews` (every member, tenant-scoped, 404 for another
+  org's supplier) and an "All reviews" toggle on the performance table's review cell. Tests:
+  `test/worker/supplier-review.test.ts` (order, late older review, double click, viewer read, tenants) and
+  `Receipts.test.tsx` (the list). Not done: a per-supplier page, review dates in the calendar file (PR #21424),
+  history in the supplier CSV export, editing or deleting a recorded review (the audit log is the correction trail).
 - Suspect parts report dates in the due-dates calendar (2026-12-06, suspect-parts-ics): the suspect parts
   reminders' "Not done: an .ics alarm for the report date". Why: the email goes to admins and owners only, while
   whoever sends the notice may work from a calendar instead, and the workspace's .ics file and
