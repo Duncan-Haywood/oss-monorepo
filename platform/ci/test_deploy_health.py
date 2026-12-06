@@ -45,15 +45,21 @@ class DeployHealthTest(unittest.TestCase):
         (wf / "priv-einvoice-deploy.yml").write_text(DISPATCH)
         (wf / "priv-edge-deploy.yml").write_text(PLATFORM)
         (wf / "deploy-iac-check.yml").write_text(PUSH)  # a check, not a deploy
-        (wf / "priv-portfolio-pages.yml").write_text(PLATFORM)  # the site deploy
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def test_only_push_to_main_deploys_count_with_their_venture(self):
         self.assertEqual(dh.deploy_workflows(self.root),
+                         {"priv-edge-deploy.yml": None, "priv-payapps-deploy.yml": "payapps"})
+
+    def test_the_catalogue_deploy_counts_as_a_platform_deploy(self):
+        # Its file name lacks "deploy"; it failed 25 runs in a row from 2026-12-02 unlisted.
+        (self.root / ".github" / "workflows" / "priv-portfolio-pages.yml").write_text(PUSH)
+        self.assertEqual(dh.deploy_workflows(self.root),
                          {"priv-edge-deploy.yml": None, "priv-payapps-deploy.yml": "payapps",
                           "priv-portfolio-pages.yml": None})
+        self.assertIn("priv-portfolio-pages.yml", dh.deploy_workflows())
 
     def test_streak_counts_reds_from_the_newest_and_skips_cancelled(self):
         runs = [run("failure", "t3"), run("cancelled", "t2"), run("failure", "t1"), run("success", "t0")]
@@ -72,38 +78,55 @@ class DeployHealthTest(unittest.TestCase):
             raise OSError("403 from proxy")
         rows, errors = dh.health(self.root, fetch)
         self.assertEqual(rows, [])
-        self.assertEqual(len(errors), 3)
+        self.assertEqual(len(errors), 2)
         self.assertEqual(dh.red_ventures(self.root, fetch), {})
 
 
-    def test_classify_names_a_rejected_cloudflare_token(self):
-        # Lines from the 2026-12-03 site deploy and the 2026-12-02 cmmc deploy logs.
-        site = "  Authentication error [code: 10000]\n  Invalid access token [code: 9109]\n"
-        cmmc = ("##[warning]Zone marisstella.app is not reachable with this token (needs Zone Read)\n"
-                "##[error]Open Workers & Pages once ... ::error title=No workers.dev subdomain::\n")
-        self.assertIn("CLOUDFLARE_API_TOKEN", dh.classify(site))
-        self.assertIn("both the zone", dh.classify(cmmc))
-        # One empty lookup alone is not the token (a zone the token was never scoped to).
-        self.assertIsNone(dh.classify("##[warning]Zone x.app is not reachable with this token\n"))
-        self.assertIsNone(dh.classify("npm ERR! test failed"))
+class OwnerCauseTest(unittest.TestCase):
+    def runs(self, wf):
+        return [{"id": 7, "conclusion": "failure"}, {"id": 6, "conclusion": "success"}]
 
-    def test_red_cause_reads_the_newest_red_runs_failed_job(self):
-        calls = []
+    def api(self, annotations):
+        def get(url):
+            if url.endswith("/actions/runs/7/jobs"):
+                return {"jobs": [{"id": 1, "conclusion": "success"}, {"id": 2, "conclusion": "failure"}]}
+            if url.endswith("/check-runs/2/annotations"):
+                return annotations
+            raise AssertionError(url)
+        return get
 
-        def get(path):
-            calls.append(path)
-            if path.endswith("/jobs?per_page=100"):
-                return b'{"jobs": [{"id": 1, "conclusion": "success"}, {"id": 2, "conclusion": "failure"}]}'
-            return b"Invalid access token [code: 9109]"
-        runs = [{"id": 9, "conclusion": "cancelled"}, {"id": 8, "conclusion": "failure"}]
-        self.assertIn("CLOUDFLARE_API_TOKEN", dh.red_cause(runs, repo="o/r", get=get))
-        self.assertEqual(calls, ["repos/o/r/actions/runs/8/jobs?per_page=100", "repos/o/r/actions/jobs/2/logs"])
+    def test_a_rejected_token_annotation_is_the_cause(self):
+        ann = [{"annotation_level": "warning", "title": "Cloudflare token check"},
+               {"annotation_level": "failure", "title": "Cloudflare token rejected"}]
+        self.assertEqual(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)),
+                         "Cloudflare token rejected")
 
-    def test_red_cause_is_best_effort(self):
-        def get(path):
-            raise OSError("403")
-        self.assertIsNone(dh.red_cause([{"id": 8, "conclusion": "failure"}], get=get))
-        self.assertIsNone(dh.red_cause([{"id": 8, "conclusion": "success"}], get=get))
+    def test_an_ordinary_failure_or_unreadable_api_has_no_owner_cause(self):
+        ann = [{"annotation_level": "failure", "title": None, "message": "exit code 1"}]
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann),
+                                         get_log=lambda url: "npm ERR! exit code 1\n"))
+
+        def boom(url):
+            raise OSError("proxy")
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=boom))
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=lambda wf: [{"id": 1, "conclusion": "success"}],
+                                         get=boom))
+
+    def test_a_rejected_token_in_the_log_is_the_cause_without_an_annotation(self):
+        # The site deploy runs wrangler with no token check step, so only its log says it.
+        logs = {}
+
+        def get_log(url):
+            logs[url] = True
+            return "\u2718 [ERROR] A request to the Cloudflare API failed.\n  Invalid access token [code: 9109]\n"
+        self.assertEqual(dh.owner_cause("priv-portfolio-pages.yml", fetch=self.runs, get=self.api([]),
+                                        get_log=get_log), "Cloudflare token rejected")
+        self.assertEqual(list(logs), [f"https://api.github.com/repos/{dh.REPO}/actions/jobs/2/logs"])
+
+    def test_an_unreadable_log_has_no_owner_cause(self):
+        def boom(url):
+            raise OSError("no token")
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=self.api([]), get_log=boom))
 
 
 if __name__ == "__main__":

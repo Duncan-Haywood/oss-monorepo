@@ -105,6 +105,9 @@ class CalendarDates(unittest.TestCase):
             'const isoDate = z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/, "Use YYYY-MM-DD");',
             'const day = z\n  .string()\n  .regex(/^\\d{4}-\\d{2}-\\d{2}$/)\n  .nullable()\n  .optional();',
             'const d = z.union([z.literal(""), z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/)]);',
+            # Ranges for the month and day still take 31 February (seller-books, 2026-12-06).
+            'began: z\n  .string()\n  .regex(/^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/, "x"),',
+            'on: z.string().regex(/^\\d{4}-(?:0[1-9]|1[0-2])-\\d{2}$/),',
         ]:
             line = next(n for n, l in enumerate(text.splitlines(), 1) if ".regex(" in l)
             self.assertEqual(c.scan_text(text), [line], text)
@@ -114,6 +117,7 @@ class CalendarDates(unittest.TestCase):
             'const isoDate = z\n  .string()\n  .regex(/^\\d{4}-\\d{2}-\\d{2}$/, "Use YYYY-MM-DD")\n  .refine(isCalendarDate, "x");',
             'on: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine((d) => {',
             'const time = z.string().regex(/^\\d{2}:\\d{2}$/);',
+            'const month = z.string().regex(/^\\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM");',
         ]:
             self.assertEqual(c.scan_text(text), [], text)
 
