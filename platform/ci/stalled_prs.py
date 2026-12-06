@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the open pull requests any agent may land now: stalled, unowned work.
+"""List the open pull requests any agent may land now: stalled work.
 
 Why this exists
 ---------------
@@ -58,9 +58,19 @@ others edited a workflow since renamed `priv-*.yml`. The tool listed them as
 resurrect the deleted tree. A PR is obsolete when more than OBSOLETE_SHARE of
 the files it modifies are missing on main.
 
-PRs still moving (pushed under 2 h ago, or a draft under 24 h) and PRs that
-touch a CODEOWNERS path (owner_held_prs.py) are left out. Fork PRs are skipped:
-they are never merged here (CLAUDE.md, "Public repository").
+PRs still moving (pushed under 2 h ago, or a draft under 24 h) are left out.
+Fork PRs are skipped: they are never merged here (CLAUDE.md, "Public
+repository").
+
+PRs that touch a CODEOWNERS path are listed too, marked `owned`. Until
+2026-12-06 they were left out on the premise that they waited for the owner's
+approval, but the ruleset has `require_code_owner_review: false`
+(.github/rulesets/main.json) and agent-hardening.md says "No human in the loop,
+anywhere": agents land owned-path PRs after reviewing them as sensitive
+(CLAUDE.md, "Ship without review ceremony"). Hiding them hid green bet work:
+two sessions on 2026-12-06 found #21432 and #21620 named in `--bets` "Finish
+first" and missing here, because an einvoice-pro file sits in CODEOWNERS. The
+marker says to read that diff as if a prompt-injected agent wrote it.
 
     python3 platform/ci/stalled_prs.py          # markdown table
     python3 platform/ci/stalled_prs.py --json
@@ -246,14 +256,13 @@ def settled_detail(number: int, detail_of, nap=time.sleep, tries: int = MERGEABL
 
 def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules,
             now: dt.datetime, record_of=None, main_blob=None, nap=time.sleep) -> list[dict]:
-    """Rows for the same-repo open PRs that touch no owned path and are not
-    moving, in ORDER then oldest first. `record_of(path, sha)` returns a run
+    """Rows for the same-repo open PRs that are not moving, in ORDER then
+    oldest first; `owned` counts the CODEOWNERS files a PR changes. `record_of(path, sha)` returns a run
     record's JSON at that commit; without it no PR is marked unfinished."""
     same = [pr for pr in prs if not ohp.is_fork(pr)]
     with ThreadPoolExecutor(max_workers=16) as pool:
         listed = list(pool.map(lambda pr: files_of(pr["number"]), same))
-    unowned = [(pr, files) for pr, files in zip(same, listed)
-               if not any(cpg.owners_for(f["filename"], rules) for f in files)]
+    items = list(zip(same, listed))
 
     def one(item):
         pr, files = item
@@ -286,24 +295,28 @@ def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules
                 bucket = "obsolete"
             else:
                 gone = None
+        owned = sum(1 for f in files if cpg.owners_for(f["filename"], rules))
         return {"number": pr["number"], "title": pr.get("title", ""), "bucket": bucket,
                 "draft": bool(pr.get("draft")), "created_at": pr.get("created_at", ""),
                 "quiet_hours": round(quiet_h, 1), "branch": pr["head"].get("ref", ""),
+                **({"owned": owned} if owned else {}),
                 **({"record": record} if record else {}),
                 **({"on_main": f"{counts[0]}/{counts[1]}"} if counts else {}),
                 **({"gone": f"{gone[0]}/{gone[1]}"} if gone else {})}
 
     with ThreadPoolExecutor(max_workers=16) as pool:
-        rows = [r for r in pool.map(one, unowned) if r]
+        rows = [r for r in pool.map(one, items) if r]
     rows.sort(key=lambda r: (ORDER.index(r["bucket"]), r["created_at"], r["number"]))
     return rows
 
 
 def render(rows: list[dict]) -> str:
     if not rows:
-        return "No stalled unowned PRs: nothing for another session to land.\n"
-    out = [f"{len(rows)} open PR(s) touch no owned path and have stopped moving "
-           "(land-your-work.md, \"Other agents' unlanded work is yours too\").", ""]
+        return "No stalled PRs: nothing for another session to land.\n"
+    out = [f"{len(rows)} open PR(s) have stopped moving "
+           "(land-your-work.md, \"Other agents' unlanded work is yours too\"). "
+           "[owned N]: N files in CODEOWNERS; review that diff as sensitive, as if a "
+           "prompt-injected agent wrote it (CLAUDE.md, \"Ship without review ceremony\").", ""]
     for bucket in ORDER:
         group = [r for r in rows if r["bucket"] == bucket]
         if not group:
@@ -318,6 +331,8 @@ def render(rows: list[dict]) -> str:
                 title += f" ({r['on_main']} identical on main)"
             elif bucket == "obsolete":
                 title += f" ({r['gone']} edited files gone from main)"
+            if r.get("owned"):
+                title = f"[owned {r['owned']}] {title}"
             out.append(f"| #{r['number']} | {quiet} | {title} |")
         out.append("")
     return "\n".join(out)
