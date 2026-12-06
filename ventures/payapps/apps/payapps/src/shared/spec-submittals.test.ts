@@ -278,6 +278,25 @@ describe("helpers", () => {
     expect(titleCase("COMMON WORK RESULTS FOR HVAC")).toBe("Common Work Results for HVAC");
     expect(titleCase("HOLLOW METAL DOORS AND FRAMES")).toBe("Hollow Metal Doors and Frames");
     expect(titleCase("Already Mixed")).toBe("Already Mixed");
+    // Red team 2026-12-05: initialisms are kept only up to four characters, so a longer
+    // capitals-and-digits word reads as a word (the limit had no test).
+    expect(titleCase("TYPE AB12 AND ABC12 PANELS")).toBe("Type AB12 and Abc12 Panels");
+  });
+
+  // Red team 2026-12-05: nothing covered a title printed on the line after "SECTION nn nn nn".
+  it("takes a capitals-only next line as the section title, but never a PART line or body text", () => {
+    const body = `PART 1 - GENERAL
+1.3 ACTION SUBMITTALS
+A. Product Data: For each type of door and frame.
+END OF SECTION 08 11 13`;
+    const titled = readSpecSubmittals(`SECTION 08 11 13\nHOLLOW METAL DOORS AND FRAMES\n${body}`);
+    expect(titled.sections.map((x) => x.title)).toEqual(["Hollow Metal Doors and Frames"]);
+    expect(titled.items[0]?.title).toBe("Hollow Metal Doors and Frames: Product Data");
+    const untitled = readSpecSubmittals(`SECTION 08 11 13\n${body}`);
+    expect(untitled.sections.map((x) => x.title)).toEqual([""]);
+    expect(untitled.items.map((x) => x.label)).toEqual(["Product Data"]);
+    const prose = readSpecSubmittals(`SECTION 08 11 13\nSee the drawings for door types.\n${body}`);
+    expect(prose.sections.map((x) => x.title)).toEqual([""]);
   });
 
   it("types by the item's name, warranty before samples and test reports before certificates", () => {
