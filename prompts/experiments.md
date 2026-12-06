@@ -2257,3 +2257,7 @@ subscription, should a scheduled venture run default to launch work
 - Measure: once ~50 records carry v2 timing, the top sink's minutes per run
   and active minutes per merged PR, before against after each tooling fix.
 - Result: (next review)
+
+## E138: Review 2026-12-06 (reduced pass)
+
+- In progress.
