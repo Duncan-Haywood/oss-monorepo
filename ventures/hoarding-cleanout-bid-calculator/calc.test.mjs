@@ -97,3 +97,10 @@ test("a blank labour rate is refused, not priced at $0", () => {
   const r = readInput({ ...sampleInput(), laborRate: "" });
   assert.ok(r.error && /labour cost/.test(r.error));
 });
+
+test("sanitising hours are area / 100 x minutes / 60", () => {
+  const v = base();
+  // e.g. 400 sq ft at 90 min per 100 sq ft = 4 x 1.5 h = 6 h
+  assert.equal(jobCost({ ...v, sanitizeSqft: 400, sanitizeMinPer100: 90 }).sanitizeHours, 6);
+  assert.equal(jobCost({ ...v, sanitizeSqft: 0 }).sanitizeHours, 0);
+});
