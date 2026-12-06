@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVNKXN4JrgiSXPFbRyt",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T02:12:59Z",
+  "ended": "2026-12-06T02:18:27Z",
+  "wall_minutes": 5.69,
+  "tokens_in": 3538053,
+  "tokens_out": 27653,
+  "cost_usd": 1.8402,
+  "tool_calls": 45,
+  "task": "P131: shared tested input parser",
+  "projects": [
+    "platform/inputs"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21734",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 10,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "--sweep --json crashed on JSON.stringify of a BigInt returned by one venture copy",
+      "fix": "replacer stringifies BigInt and non-finite numbers; copies with no plain-number reading of \"1200\" are named and skipped"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/backlog/P131-shared-input-parser.json",
+      "issue": "'used by the venture template' assumes a calculator template exists; there is none (platform/business-template is a company scaffold), ventures copy each other, so the only adoption lever is the playbook pointer plus the sweep."
+    },
+    {
+      "file": "python3 prompts/promptctl.py backlog",
+      "issue": "It flags the duplicate P128 but not that open PR #21733 or another already renumbers it to P132; I checked open PR file lists by hand to avoid a third fix."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md (step 3, writeups)",
+      "why": "No blog post: internal platform module whose readers are agent runs; platform/inputs/README.md carries the sweep data and the backlog row records it.",
+      "did": "README + backlog history instead of a post",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "platform/inputs/README.md"
+  ],
+  "goal": "Cut input-handling defects (133 of 901 in audits) across paid and free products by giving new work one tested parser",
+  "notes": "Solve mode. Security queue: none to take (101 claimed). Ideas inbox empty. Backlog ids: P131 (done; metric to verify in new audits). First sweep: 128 copies, 85 differ on >=1 case.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "4c2ea2ef-e397-52cf-b4fe-fc4de4538a58",
+    "transcripts": 1,
+    "first": "2026-12-06T02:12:59Z",
+    "last": "2026-12-06T02:18:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 81,
+        "output": 27653,
+        "thinking": 4906,
+        "cache_read": 3463715,
+        "cache_write_5m": 0,
+        "cache_write_1h": 74257,
+        "api_equivalent_usd": 1.8402,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 81,
+      "output": 27653,
+      "thinking": 4906,
+      "cache_read": 3463715,
+      "cache_write_5m": 0,
+      "cache_write_1h": 74257,
+      "api_equivalent_usd": 1.8402,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 41,
+      "Write": 3,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.69,
+      "active_minutes": 5.69,
+      "model_minutes": 4.53,
+      "tool_minutes": 1.16,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 0.54,
+        "calls": 7
+      },
+      "reading": {
+        "minutes": 0.5,
+        "calls": 20
+      },
+      "editing": {
+        "minutes": 0.07,
+        "calls": 9
+      },
+      "testing": {
+        "minutes": 0.03,
+        "calls": 4
+      },
+      "shell_other": {
+        "minutes": 0.02,
+        "calls": 3
+      },
+      "building": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "git status": {
+        "minutes": 0.24,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.22,
+        "calls": 7,
+        "category": "reading"
+      },
+      "ls": {
+        "minutes": 0.21,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py process": {
+        "minutes": 0.13,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "for": {
+        "minutes": 0.07,
+        "calls": 2,
+        "category": "reading"
+      },
+      "promptctl.py route": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.07,
+        "calls": 3
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior JS engineer: parser + tests + sweep script",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 217.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

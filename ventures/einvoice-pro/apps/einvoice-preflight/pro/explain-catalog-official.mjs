@@ -5,9 +5,10 @@
 //
 // One entry per official rule id: `source` (en16931, peppol, xrechnung, brfr) and [title, action]
 // per language the public page exists in (en and fr always; de for all but the French BR-FR rules;
-// nl for the EN 16931 and Peppol rules).
+// nl for the EN 16931 and Peppol rules). `page`, when set, is the rule whose page explains this one
+// (the same test: TWINS in the build script).
 
-/** @type {Record<string, { source: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>} */
+/** @type {Record<string, { source: string, page?: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>} */
 export const OFFICIAL_TEMPLATES = {
  "BR-01": {
   "source": "en16931",
@@ -1073,6 +1074,44 @@ export const OFFICIAL_TEMPLATES = {
    "Schrijf een van de toegestane codes: cbc:DescriptionCode in cac:InvoicePeriod in UBL, ram:DueDateTypeCode in de btw-uitsplitsing in CII. Kent u de datum zelf, geef dan de btw-opeisbaarheidsdatum (BT-7); een factuur mag niet beide bevatten. Is geen van beide van toepassing, laat het element dan weg: de meeste facturen hebben geen van beide nodig."
   ]
  },
+ "BR-CL-07": {
+  "source": "en16931",
+  "en": [
+   "Invoiced object scheme is not a UNTDID 1153 code.",
+   "If the identifier needs no scheme, leave schemeID out: the rule only checks a scheme that is there. Otherwise write the UNTDID 1153 code that names the kind of identifier, in capitals, for example schemeID=\"AEP\" for a project number. Put order and contract numbers in the order reference (BT-13) and the contract reference (BT-12) instead."
+  ],
+  "de": [
+   "Schema der Objektkennung ist kein UNTDID-1153-Code.",
+   "Braucht die Kennung kein Schema, lassen Sie schemeID weg: Die Regel prüft nur ein vorhandenes Schema. Sonst tragen Sie den UNTDID-1153-Code für die Art der Kennung in Großbuchstaben ein, zum Beispiel schemeID=\"AEP\" für eine Projektnummer. Bestell- und Vertragsnummern gehören in die Bestellreferenz (BT-13) und die Vertragsreferenz (BT-12)."
+  ],
+  "fr": [
+   "Schéma de l'identifiant d'objet hors liste UNTDID 1153.",
+   "Si l'identifiant n'a pas besoin de schéma, supprimez schemeID : la règle ne contrôle qu'un schéma présent. Sinon, saisissez en majuscules le code UNTDID 1153 du type d'identifiant, par exemple schemeID=\"AEP\" pour un numéro de projet. Placez les numéros de commande et de contrat dans la référence de commande (BT-13) et la référence de contrat (BT-12)."
+  ],
+  "nl": [
+   "Schema van de objectidentificatie is geen UNTDID 1153-code.",
+   "Heeft de identificatie geen schema nodig, laat schemeID dan weg: de regel controleert alleen een schema dat er staat. Schrijf anders de UNTDID 1153-code voor de soort identificatie in hoofdletters, bijvoorbeeld schemeID=\"AEP\" voor een projectnummer. Zet order- en contractnummers in de orderreferentie (BT-13) en de contractreferentie (BT-12)."
+  ]
+ },
+ "BR-CL-08": {
+  "source": "en16931",
+  "en": [
+   "Invoice note subject code is not a UNTDID 4451 code.",
+   "Write the subject as a UNTDID 4451 code in capitals: at the start of the note between # signs in UBL (#AAI#), in ram:SubjectCode in CII. If the note needs no subject, leave the code out, and in UBL keep two # signs with three characters between them out of the text. Fix the note template in the invoicing software, so the next invoice is right too."
+  ],
+  "de": [
+   "Betreffcode der Bemerkung ist kein UNTDID-4451-Code.",
+   "Schreiben Sie den Betreff als UNTDID-4451-Code in Großbuchstaben: in UBL am Anfang der Bemerkung zwischen #-Zeichen (#AAI#), in CII in ram:SubjectCode. Braucht die Bemerkung keinen Betreff, lassen Sie den Code weg und vermeiden Sie in UBL zwei #-Zeichen mit drei Zeichen dazwischen im Text. Korrigieren Sie die Vorlage für Bemerkungen in der Rechnungssoftware, damit auch die nächste Rechnung stimmt."
+  ],
+  "fr": [
+   "Code objet de la note hors liste UNTDID 4451.",
+   "Indiquez l'objet par un code UNTDID 4451 en majuscules : au début de la note entre # en UBL (#AAI#), dans ram:SubjectCode en CII. Si la note n'a pas besoin d'objet, supprimez le code et, en UBL, évitez dans le texte deux # séparés de trois caractères. Corrigez le modèle de note dans le logiciel de facturation, pour que la prochaine facture soit juste."
+  ],
+  "nl": [
+   "Onderwerpcode van de opmerking is geen UNTDID 4451-code.",
+   "Schrijf het onderwerp als UNTDID 4451-code in hoofdletters: in UBL aan het begin van de opmerking tussen #-tekens (#AAI#), in CII in ram:SubjectCode. Heeft de opmerking geen onderwerp nodig, laat de code dan weg en vermijd in UBL twee #-tekens met drie tekens ertussen in de tekst. Corrigeer het sjabloon voor opmerkingen in de factuursoftware, zodat ook de volgende factuur klopt."
+  ]
+ },
  "BR-CL-10": {
   "source": "en16931",
   "en": [
@@ -1111,6 +1150,25 @@ export const OFFICIAL_TEMPLATES = {
    "Vervang het woord door het ICD-nummer van het register: 0106 voor de KvK, 0208 voor het Belgische ondernemingsnummer, 0002 voor SIREN. Heeft het register geen ICD-code (een Duits Handelsregister-nummer bijvoorbeeld), laat het attribuut schemeID dan weg en houd het nummer zelf. Het btw-nummer hoort in een eigen veld (BT-31, BT-48), niet hier."
   ]
  },
+ "BR-CL-13": {
+  "source": "en16931",
+  "en": [
+   "Item classification list is not a UNTDID 7143 code.",
+   "Replace the name with its UNTDID 7143 code: CPV is STI, UNSPSC is TST, the Harmonised System is HS. For the seller's own product groups use ZZZ, or leave the classification out: it is optional. Fix the export mapping in the invoicing or ERP software, so every invoice carries the code."
+  ],
+  "de": [
+   "Klassifikationsliste des Artikels ist kein UNTDID-7143-Code.",
+   "Ersetzen Sie den Namen durch seinen UNTDID-7143-Code: CPV ist STI, UNSPSC ist TST, das Harmonisierte System ist HS. Für eigene Warengruppen des Verkäufers verwenden Sie ZZZ oder lassen die Klassifikation weg: Sie ist optional. Korrigieren Sie die Exportzuordnung in der Rechnungs- oder ERP-Software, damit jede Rechnung den Code trägt."
+  ],
+  "fr": [
+   "Liste de classification de l'article hors UNTDID 7143.",
+   "Remplacez le nom par son code UNTDID 7143 : le CPV est STI, l'UNSPSC est TST, le Système harmonisé est HS. Pour les familles de produits propres au vendeur, utilisez ZZZ ou supprimez la classification : elle est facultative. Corrigez la correspondance d'export dans le logiciel de facturation ou l'ERP, pour que chaque facture porte le code."
+  ],
+  "nl": [
+   "Classificatielijst van het artikel is geen UNTDID 7143-code.",
+   "Vervang de naam door de UNTDID 7143-code: CPV is STI, UNSPSC is TST, het Geharmoniseerd Systeem is HS. Gebruik voor eigen productgroepen van de verkoper ZZZ, of laat de classificatie weg: ze is optioneel. Corrigeer de exportkoppeling in de factuur- of ERP-software, zodat elke factuur de code draagt."
+  ]
+ },
  "BR-CL-14": {
   "source": "en16931",
   "en": [
@@ -1128,6 +1186,25 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Landcode is geen ISO 3166-1-code.",
    "Zoek de tweeletterige ISO 3166-1-code op van elk land op de factuur. Schrijf die in hoofdletters en zonder spaties in elk landveld: cbc:IdentificationCode in UBL, ram:CountryID in CII. Corrigeer de stamgegevens van uw klanten en leveranciers, zodat ook de volgende factuur klopt."
+  ]
+ },
+ "BR-CL-15": {
+  "source": "en16931",
+  "en": [
+   "Item country of origin is not an ISO 3166-1 code.",
+   "Write the two-letter ISO 3166-1 code in capitals: GB, GR, DE. For Kosovo write 1A, the only Kosovo code the official rules accept. Correct the country table behind the product master data, so every line that names an origin is right."
+  ],
+  "de": [
+   "Ursprungsland des Artikels ist kein ISO-3166-1-Code.",
+   "Tragen Sie den zweistelligen ISO-3166-1-Code in Großbuchstaben ein: GB, GR, DE. Für Kosovo schreiben Sie 1A, den einzigen Kosovo-Code, den die offiziellen Regeln annehmen. Korrigieren Sie die Ländertabelle hinter den Artikelstammdaten, damit jede Position mit Ursprungsland stimmt."
+  ],
+  "fr": [
+   "Pays d'origine de l'article hors ISO 3166-1.",
+   "Saisissez le code ISO 3166-1 à deux lettres en majuscules : GB, GR, DE. Pour le Kosovo, saisissez 1A, le seul code du Kosovo que les règles officielles acceptent. Corrigez la table des pays derrière les fiches articles, pour que chaque ligne qui indique une origine soit juste."
+  ],
+  "nl": [
+   "Land van herkomst van het artikel is geen ISO 3166-1-code.",
+   "Schrijf de tweeletterige ISO 3166-1-code in hoofdletters: GB, GR, DE. Schrijf voor Kosovo 1A, de enige Kosovo-code die de officiële regels aanvaarden. Corrigeer de landentabel achter de artikelgegevens, zodat elke regel met een land van herkomst klopt."
   ]
  },
  "BR-CL-16": {
@@ -1185,6 +1262,63 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Btw-categoriecode is geen van de EN 16931-codes.",
    "Schrijf de letter van de categorie in cbc:ID inside cac:ClassifiedTaxCategory (UBL) or ram:CategoryCode inside ram:ApplicableTradeTax (CII). Geef elk normaal of verlaagd tarief als S met het percentage in het tariefveld, en gebruik Z, E, AE, K, G of O alleen voor die gevallen. Welke categorie op een levering van toepassing is, is een btw-vraag voor de verkoper of zijn adviseur; deze regel controleert alleen dat de code een van de tien is."
+  ]
+ },
+ "BR-CL-19": {
+  "source": "en16931",
+  "en": [
+   "Allowance reason code is not a UNCL 5189 code.",
+   "Put a UNCL 5189 code in cbc:AllowanceChargeReasonCode (UBL) or ram:ReasonCode (CII), for example 95 for a discount. Put the words in the reason text instead: cbc:AllowanceChargeReason (UBL) or ram:Reason (CII). The text alone is enough; the code is optional when the text is there. If the amount is really added to the invoice (freight, packing), it is a charge: set the charge indicator to true and use a charge code (BR-CL-20)."
+  ],
+  "de": [
+   "Grundcode eines Nachlasses ist kein UNCL-5189-Code.",
+   "Tragen Sie einen UNCL-5189-Code in cbc:AllowanceChargeReasonCode (UBL) oder ram:ReasonCode (CII) ein, zum Beispiel 95 für einen Rabatt. Schreiben Sie die Worte stattdessen in den Grundtext: cbc:AllowanceChargeReason (UBL) oder ram:Reason (CII). Der Text allein genügt; der Code ist freiwillig, wenn der Text da ist. Wird der Betrag tatsächlich auf die Rechnung aufgeschlagen (Fracht, Verpackung), ist es ein Zuschlag: Setzen Sie den Indikator auf true und verwenden Sie einen Zuschlagscode (BR-CL-20)."
+  ],
+  "fr": [
+   "Code motif de remise non conforme à l'UNCL 5189.",
+   "Saisissez un code UNCL 5189 dans cbc:AllowanceChargeReasonCode (UBL) ou ram:ReasonCode (CII), par exemple 95 pour une remise. Mettez plutôt les mots dans le texte du motif : cbc:AllowanceChargeReason (UBL) ou ram:Reason (CII). Le texte seul suffit ; le code est facultatif quand le texte est présent. Si le montant s'ajoute réellement à la facture (transport, emballage), c'est un frais : passez l'indicateur à true et utilisez un code de frais (BR-CL-20)."
+  ],
+  "nl": [
+   "Redencode van een korting is geen UNCL 5189-code.",
+   "Zet een UNCL 5189-code in cbc:AllowanceChargeReasonCode (UBL) of ram:ReasonCode (CII), bijvoorbeeld 95 voor een korting. Zet de woorden in de redentekst: cbc:AllowanceChargeReason (UBL) of ram:Reason (CII). De tekst alleen volstaat; de code is optioneel als de tekst er staat. Wordt het bedrag echt bij de factuur opgeteld (vracht, verpakking), dan is het een toeslag: zet de indicator op true en gebruik een toeslagcode (BR-CL-20)."
+  ]
+ },
+ "BR-CL-20": {
+  "source": "en16931",
+  "en": [
+   "Charge reason code is not a UNCL 7161 code.",
+   "Put a UNCL 7161 code in cbc:AllowanceChargeReasonCode (UBL) or ram:ReasonCode (CII), in capitals, for example FC for freight. Put the words in the reason text instead: cbc:AllowanceChargeReason (UBL) or ram:Reason (CII). The text alone is enough; the code is optional when the text is there. If the amount is really taken off the invoice (a discount), it is an allowance: set the charge indicator to false and use an allowance code (BR-CL-19)."
+  ],
+  "de": [
+   "Grundcode eines Zuschlags ist kein UNCL-7161-Code.",
+   "Tragen Sie einen UNCL-7161-Code in Großbuchstaben in cbc:AllowanceChargeReasonCode (UBL) oder ram:ReasonCode (CII) ein, zum Beispiel FC für Fracht. Schreiben Sie die Worte stattdessen in den Grundtext: cbc:AllowanceChargeReason (UBL) oder ram:Reason (CII). Der Text allein genügt; der Code ist freiwillig, wenn der Text da ist. Wird der Betrag tatsächlich von der Rechnung abgezogen (ein Rabatt), ist es ein Nachlass: Setzen Sie den Indikator auf false und verwenden Sie einen Nachlasscode (BR-CL-19)."
+  ],
+  "fr": [
+   "Code motif de frais non conforme à l'UNCL 7161.",
+   "Saisissez un code UNCL 7161 en majuscules dans cbc:AllowanceChargeReasonCode (UBL) ou ram:ReasonCode (CII), par exemple FC pour le transport. Mettez plutôt les mots dans le texte du motif : cbc:AllowanceChargeReason (UBL) ou ram:Reason (CII). Le texte seul suffit ; le code est facultatif quand le texte est présent. Si le montant est réellement déduit de la facture (une remise), c'est une remise : passez l'indicateur à false et utilisez un code de remise (BR-CL-19)."
+  ],
+  "nl": [
+   "Redencode van een toeslag is geen UNCL 7161-code.",
+   "Zet een UNCL 7161-code in hoofdletters in cbc:AllowanceChargeReasonCode (UBL) of ram:ReasonCode (CII), bijvoorbeeld FC voor vracht. Zet de woorden in de redentekst: cbc:AllowanceChargeReason (UBL) of ram:Reason (CII). De tekst alleen volstaat; de code is optioneel als de tekst er staat. Wordt het bedrag echt van de factuur afgetrokken (een korting), dan is het een korting: zet de indicator op false en gebruik een kortingscode (BR-CL-19)."
+  ]
+ },
+ "BR-CL-21": {
+  "source": "en16931",
+  "en": [
+   "Item standard identifier scheme is not an ISO 6523 code.",
+   "For a GTIN write schemeID=\"0160\". For another standard use its four-digit ICD code with the leading zeros; the seller's own article number belongs in the seller's item identifier (BT-155), which takes no scheme. Fix the product export in the invoicing or ERP software, so every line carries the code."
+  ],
+  "de": [
+   "Schema der Standardkennung des Artikels ist kein ISO-6523-Code.",
+   "Für eine GTIN tragen Sie schemeID=\"0160\" ein. Für einen anderen Standard verwenden Sie dessen vierstelligen ICD-Code mit führenden Nullen; die eigene Artikelnummer des Verkäufers gehört in die Artikelkennung des Verkäufers (BT-155), die kein Schema hat. Korrigieren Sie den Artikelexport in der Rechnungs- oder ERP-Software, damit jede Position den Code trägt."
+  ],
+  "fr": [
+   "Schéma de l'identifiant normalisé de l'article hors ISO 6523.",
+   "Pour un GTIN, saisissez schemeID=\"0160\". Pour une autre norme, utilisez son code ICD à quatre chiffres avec les zéros de tête ; la référence article propre au vendeur va dans l'identifiant article du vendeur (BT-155), qui n'a pas de schéma. Corrigez l'export des articles dans le logiciel de facturation ou l'ERP, pour que chaque ligne porte le code."
+  ],
+  "nl": [
+   "Schema van de standaardidentificatie van het artikel is geen ISO 6523-code.",
+   "Schrijf voor een GTIN schemeID=\"0160\". Gebruik voor een andere standaard de viercijferige ICD-code met voorloopnullen; het eigen artikelnummer van de verkoper hoort in de artikelidentificatie van de verkoper (BT-155), die geen schema heeft. Corrigeer de artikelexport in de factuur- of ERP-software, zodat elke regel de code draagt."
   ]
  },
  "BR-CL-22": {
@@ -1261,6 +1395,25 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Schema van het elektronisch adres is geen CEF EAS-code.",
    "Schrijf de EAS-code in het attribuut schemeID van cbc:EndpointID (UBL) of ram:URIID (CII): EM voor een e-mailadres, 0208 voor een Belgisch ondernemingsnummer, 0106 voor een KvK-nummer. Vraag de koper op welk elektronisch adres hij ontvangt; een Peppol-deelnemer geeft zijn Peppol-identificatie. Bewaar het schema samen met het adres in de klantgegevens, zodat de software beide schrijft."
+  ]
+ },
+ "BR-CL-26": {
+  "source": "en16931",
+  "en": [
+   "Delivery location scheme is not an ISO 6523 code.",
+   "For a GLN write schemeID=\"0088\". If the identifier is the buyer's own location number with no standard scheme, leave schemeID out: the rule only checks a scheme that is there. Fix the delivery address data in the invoicing software, so the next invoice is right too."
+  ],
+  "de": [
+   "Schema der Lieferortkennung ist kein ISO-6523-Code.",
+   "Für eine GLN tragen Sie schemeID=\"0088\" ein. Ist die Kennung eine eigene Lieferortnummer des Käufers ohne Standardschema, lassen Sie schemeID weg: Die Regel prüft nur ein vorhandenes Schema. Korrigieren Sie die Lieferadressdaten in der Rechnungssoftware, damit auch die nächste Rechnung stimmt."
+  ],
+  "fr": [
+   "Schéma de l'identifiant du lieu de livraison hors ISO 6523.",
+   "Pour un GLN, saisissez schemeID=\"0088\". Si l'identifiant est un numéro de site propre à l'acheteur sans schéma normalisé, supprimez schemeID : la règle ne contrôle qu'un schéma présent. Corrigez les données d'adresse de livraison dans le logiciel de facturation, pour que la prochaine facture soit juste."
+  ],
+  "nl": [
+   "Schema van de identificatie van de afleverlocatie is geen ISO 6523-code.",
+   "Schrijf voor een GLN schemeID=\"0088\". Is de identificatie een eigen locatienummer van de koper zonder standaardschema, laat schemeID dan weg: de regel controleert alleen een schema dat er staat. Corrigeer de afleveradresgegevens in de factuursoftware, zodat ook de volgende factuur klopt."
   ]
  },
  "BR-CO-03": {
@@ -1508,6 +1661,105 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Een factuurperiode zonder begin- of einddatum.",
    "Vul begin en einde van de dienstperiode in: cac:InvoicePeriod/cbc:StartDate en cbc:EndDate in UBL; ram:BillingSpecifiedPeriod/ram:StartDateTime en ram:EndDateTime in CII. Heeft de factuur geen periode, verwijder dan de lege groep. Zorg dat de einddatum niet vóór de begindatum ligt; dat controleert BR-29."
+  ]
+ },
+ "BR-CO-20": {
+  "source": "en16931",
+  "en": [
+   "An invoice line period has no start or end date.",
+   "Fill cbc:StartDate and/or cbc:EndDate inside the line's cac:InvoicePeriod (UBL), or ram:StartDateTime and/or ram:EndDateTime inside ram:BillingSpecifiedPeriod (CII). If the line has no period, leave the element out entirely rather than sending it empty. When both dates are given, the end must not be before the start (BR-30)."
+  ],
+  "de": [
+   "Ein Abrechnungszeitraum auf Positionsebene hat weder Beginn noch Ende.",
+   "Füllen Sie cbc:StartDate und/oder cbc:EndDate in cac:InvoicePeriod der Position (UBL) oder ram:StartDateTime und/oder ram:EndDateTime in ram:BillingSpecifiedPeriod (CII). Hat die Position keinen Zeitraum, lassen Sie das Element ganz weg, statt es leer zu senden. Sind beide Daten angegeben, darf das Ende nicht vor dem Beginn liegen (BR-30)."
+  ],
+  "fr": [
+   "Une période de facturation de ligne n'a ni date de début ni date de fin.",
+   "Renseignez cbc:StartDate et/ou cbc:EndDate dans le cac:InvoicePeriod de la ligne (UBL), ou ram:StartDateTime et/ou ram:EndDateTime dans ram:BillingSpecifiedPeriod (CII). Si la ligne n'a pas de période, omettez l'élément plutôt que de l'envoyer vide. Quand les deux dates sont données, la fin ne doit pas précéder le début (BR-30)."
+  ],
+  "nl": [
+   "Een factuurregelperiode heeft geen begin- of einddatum.",
+   "Vul cbc:StartDate en/of cbc:EndDate in de cac:InvoicePeriod van de regel (UBL), of ram:StartDateTime en/of ram:EndDateTime in ram:BillingSpecifiedPeriod (CII). Heeft de regel geen periode, laat het element dan helemaal weg in plaats van het leeg te sturen. Staan beide datums er, dan mag het einde niet vóór het begin liggen (BR-30)."
+  ]
+ },
+ "BR-CO-21": {
+  "source": "en16931",
+  "page": "BR-33",
+  "en": [
+   "A document-level allowance has no reason.",
+   "Add cbc:AllowanceChargeReason with a short text, cbc:AllowanceChargeReasonCode with a UNCL 5189 code, or both (UBL); in CII ram:Reason and ram:ReasonCode. When you give both, use a code and text that say the same thing (95 with \"Discount\"). Write a real reason rather than an empty element: an empty one passes this rule but tells the buyer nothing."
+  ],
+  "de": [
+   "Ein Nachlass auf Belegebene hat keinen Grund.",
+   "Ergänzen Sie cbc:AllowanceChargeReason mit einem kurzen Text, cbc:AllowanceChargeReasonCode mit einem Code aus UNCL 5189 oder beides (UBL); in CII ram:Reason und ram:ReasonCode. Wenn Sie beides angeben, sollen Code und Text dasselbe sagen (95 mit \"Rabatt\"). Schreiben Sie einen echten Grund statt eines leeren Elements: Ein leeres besteht diese Regel, sagt dem Käufer aber nichts."
+  ],
+  "fr": [
+   "Une remise au niveau du document n'a pas de motif.",
+   "Ajoutez cbc:AllowanceChargeReason avec un court texte, cbc:AllowanceChargeReasonCode avec un code UNCL 5189, ou les deux (UBL) ; en CII ram:Reason et ram:ReasonCode. Si vous donnez les deux, utilisez un code et un texte qui disent la même chose (95 avec « Remise »). Écrivez un vrai motif plutôt qu'un élément vide : un élément vide passe cette règle mais n'apprend rien à l'acheteur."
+  ],
+  "nl": [
+   "Een korting op documentniveau heeft geen reden.",
+   "Voeg cbc:AllowanceChargeReason met een korte tekst toe, cbc:AllowanceChargeReasonCode met een code uit UNCL 5189, of beide (UBL); in CII ram:Reason en ram:ReasonCode. Geeft u beide, gebruik dan een code en tekst die hetzelfde zeggen (95 met \"Korting\"). Schrijf een echte reden in plaats van een leeg element: een leeg element doorstaat deze regel maar zegt de koper niets."
+  ]
+ },
+ "BR-CO-22": {
+  "source": "en16931",
+  "page": "BR-38",
+  "en": [
+   "A document-level charge has no reason.",
+   "Add cbc:AllowanceChargeReason with a short text, cbc:AllowanceChargeReasonCode with a UNCL 7161 code, or both (UBL); in CII ram:Reason and ram:ReasonCode. When you give both, make them say the same thing (FC with \"Freight\"). Keep allowance codes (UNCL 5189) for allowances and charge codes (UNCL 7161) for charges."
+  ],
+  "de": [
+   "Ein Zuschlag auf Belegebene hat keinen Grund.",
+   "Ergänzen Sie cbc:AllowanceChargeReason mit einem kurzen Text, cbc:AllowanceChargeReasonCode mit einem Code aus UNCL 7161 oder beides (UBL); in CII ram:Reason und ram:ReasonCode. Wenn Sie beides angeben, sollen beide dasselbe sagen (FC mit \"Fracht\"). Verwenden Sie Nachlasscodes (UNCL 5189) für Nachlässe und Zuschlagscodes (UNCL 7161) für Zuschläge."
+  ],
+  "fr": [
+   "Des frais au niveau du document n'ont pas de motif.",
+   "Ajoutez cbc:AllowanceChargeReason avec un court texte, cbc:AllowanceChargeReasonCode avec un code UNCL 7161, ou les deux (UBL) ; en CII ram:Reason et ram:ReasonCode. Si vous donnez les deux, faites-leur dire la même chose (FC avec « Transport »). Gardez les codes de remise (UNCL 5189) pour les remises et les codes de frais (UNCL 7161) pour les frais."
+  ],
+  "nl": [
+   "Een toeslag op documentniveau heeft geen reden.",
+   "Voeg cbc:AllowanceChargeReason met een korte tekst toe, cbc:AllowanceChargeReasonCode met een code uit UNCL 7161, of beide (UBL); in CII ram:Reason en ram:ReasonCode. Geeft u beide, laat ze dan hetzelfde zeggen (FC met \"Vracht\"). Gebruik kortingscodes (UNCL 5189) voor kortingen en toeslagcodes (UNCL 7161) voor toeslagen."
+  ]
+ },
+ "BR-CO-23": {
+  "source": "en16931",
+  "page": "BR-42",
+  "en": [
+   "A line allowance has no reason.",
+   "Add cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode or both inside the line's cac:AllowanceCharge (UBL), or ram:Reason and ram:ReasonCode (CII). Use an allowance code (95 discount, for example) and a text that says the same thing. Write a real reason, not an empty element."
+  ],
+  "de": [
+   "Ein Nachlass auf Positionsebene hat keinen Grund.",
+   "Ergänzen Sie cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode oder beides im cac:AllowanceCharge der Position (UBL) oder ram:Reason und ram:ReasonCode (CII). Verwenden Sie einen Nachlasscode (etwa 95 Rabatt) und einen Text, der dasselbe sagt. Schreiben Sie einen echten Grund, kein leeres Element."
+  ],
+  "fr": [
+   "Une remise de ligne n'a pas de motif.",
+   "Ajoutez cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode ou les deux dans le cac:AllowanceCharge de la ligne (UBL), ou ram:Reason et ram:ReasonCode (CII). Utilisez un code de remise (95 remise, par exemple) et un texte qui dit la même chose. Écrivez un vrai motif, pas un élément vide."
+  ],
+  "nl": [
+   "Een regelkorting heeft geen reden.",
+   "Voeg cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode of beide toe in de cac:AllowanceCharge van de regel (UBL), of ram:Reason en ram:ReasonCode (CII). Gebruik een kortingscode (bijvoorbeeld 95 korting) en een tekst die hetzelfde zegt. Schrijf een echte reden, geen leeg element."
+  ]
+ },
+ "BR-CO-24": {
+  "source": "en16931",
+  "page": "BR-44",
+  "en": [
+   "A line charge has no reason.",
+   "Add cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode or both inside the line's cac:AllowanceCharge (UBL), or ram:Reason and ram:ReasonCode (CII). Use a charge code from UNCL 7161 (ABL packaging, FC freight) and a text that says the same thing. Write a real reason, not an empty element."
+  ],
+  "de": [
+   "Ein Zuschlag auf Positionsebene hat keinen Grund.",
+   "Ergänzen Sie cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode oder beides im cac:AllowanceCharge der Position (UBL) oder ram:Reason und ram:ReasonCode (CII). Verwenden Sie einen Zuschlagscode aus UNCL 7161 (ABL Verpackung, FC Fracht) und einen Text, der dasselbe sagt. Schreiben Sie einen echten Grund, kein leeres Element."
+  ],
+  "fr": [
+   "Des frais de ligne n'ont pas de motif.",
+   "Ajoutez cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode ou les deux dans le cac:AllowanceCharge de la ligne (UBL), ou ram:Reason et ram:ReasonCode (CII). Utilisez un code de frais de l'UNCL 7161 (ABL emballage, FC transport) et un texte qui dit la même chose. Écrivez un vrai motif, pas un élément vide."
+  ],
+  "nl": [
+   "Een regeltoeslag heeft geen reden.",
+   "Voeg cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode of beide toe in de cac:AllowanceCharge van de regel (UBL), of ram:Reason en ram:ReasonCode (CII). Gebruik een toeslagcode uit UNCL 7161 (ABL verpakking, FC vracht) en een tekst die hetzelfde zegt. Schrijf een echte reden, geen leeg element."
   ]
  },
  "BR-CO-26": {
@@ -2114,6 +2366,310 @@ export const OFFICIAL_TEMPLATES = {
    "Pour une livraison ponctuelle, ajouter cbc:ActualDeliveryDate dans cac:Delivery (UBL) ou ram:OccurrenceDateTime dans ram:ActualDeliverySupplyChainEvent (CII). Pour une prestation sur une durée, ajouter cac:InvoicePeriod avec date de début et de fin (UBL) ou ram:BillingSpecifiedPeriod dans ram:ApplicableHeaderTradeSettlement (CII). Si vous préférez des périodes par ligne, en indiquer une sur chaque ligne, pas seulement sur certaines."
   ]
  },
+ "BR-DEC-01": {
+  "source": "en16931",
+  "en": [
+   "Document allowance amount has more than two decimals.",
+   "Round the amount to two decimals (37.0368 becomes 37.04) before writing it. Use the rounded amount everywhere it counts: in the sum (BT-107, checked by BR-CO-11) and in the taxable amount of its VAT category (BT-116). Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Nachlassbetrag (Belegebene) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag vor dem Schreiben auf zwei Nachkommastellen (aus 37.0368 wird 37.04). Verwenden Sie den gerundeten Betrag überall, wo er zählt: in der Summe (BT-107, geprüft von BR-CO-11) und in der Bemessungsgrundlage seiner Steuerkategorie (BT-116). Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant de remise (document) avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales avant de l'écrire (37.0368 devient 37.04). Utilisez le montant arrondi partout où il compte : dans la somme (BT-107, contrôlée par BR-CO-11) et dans la base imposable de sa catégorie de TVA (BT-116). Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Kortingsbedrag (document) heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen voordat u het schrijft (37.0368 wordt 37.04). Gebruik het afgeronde bedrag overal waar het meetelt: in de som (BT-107, gecontroleerd door BR-CO-11) en in het belastbaar bedrag van de btw-categorie (BT-116). Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-02": {
+  "source": "en16931",
+  "en": [
+   "Document allowance base amount has more than two decimals.",
+   "Round the base amount to two decimals (28.875 becomes 28.88). Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Grundbetrag des Nachlasses (Belegebene) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88). Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base de remise (document) avec plus de deux décimales.",
+   "Arrondissez le montant de base à deux décimales (28.875 devient 28.88). Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Basisbedrag korting (document) heeft meer dan twee decimalen.",
+   "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88). Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-05": {
+  "source": "en16931",
+  "en": [
+   "Document charge amount has more than two decimals.",
+   "Round the amount to two decimals (37.0368 becomes 37.04) before writing it. Use the rounded amount everywhere it counts: in the sum (BT-108, checked by BR-CO-12) and in the taxable amount of its VAT category (BT-116). Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Zuschlagsbetrag (Belegebene) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag vor dem Schreiben auf zwei Nachkommastellen (aus 37.0368 wird 37.04). Verwenden Sie den gerundeten Betrag überall, wo er zählt: in der Summe (BT-108, geprüft von BR-CO-12) und in der Bemessungsgrundlage seiner Steuerkategorie (BT-116). Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant des frais (document) avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales avant de l'écrire (37.0368 devient 37.04). Utilisez le montant arrondi partout où il compte : dans la somme (BT-108, contrôlée par BR-CO-12) et dans la base imposable de sa catégorie de TVA (BT-116). Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Toeslagbedrag (document) heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen voordat u het schrijft (37.0368 wordt 37.04). Gebruik het afgeronde bedrag overal waar het meetelt: in de som (BT-108, gecontroleerd door BR-CO-12) en in het belastbaar bedrag van de btw-categorie (BT-116). Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-06": {
+  "source": "en16931",
+  "en": [
+   "Document charge base amount has more than two decimals.",
+   "Round the base amount to two decimals (28.875 becomes 28.88). Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Grundbetrag des Zuschlags (Belegebene) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88). Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base des frais (document) avec plus de deux décimales.",
+   "Arrondissez le montant de base à deux décimales (28.875 devient 28.88). Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Basisbedrag toeslag (document) heeft meer dan twee decimalen.",
+   "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88). Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-09": {
+  "source": "en16931",
+  "en": [
+   "Sum of line net amounts has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Add up the rounded line net amounts (BT-131); the result then has two decimals and BR-CO-10 holds. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Summe der Positionsnettobeträge mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Addieren Sie die gerundeten Positionsnettobeträge (BT-131); das Ergebnis hat dann zwei Nachkommastellen und BR-CO-10 ist erfüllt. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Somme des montants nets de ligne avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Additionnez les montants nets de ligne arrondis (BT-131) ; le résultat a alors deux décimales et BR-CO-10 est respectée. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Som van de nettoregelbedragen heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Tel de afgeronde nettoregelbedragen (BT-131) op; de uitkomst heeft dan twee decimalen en BR-CO-10 klopt. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-10": {
+  "source": "en16931",
+  "en": [
+   "Sum of allowances has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Round each allowance (BT-92) to two decimals first, then add them up; BR-CO-11 compares the two. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Summe der Nachlässe mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Runden Sie zuerst jeden Nachlass (BT-92) auf zwei Nachkommastellen und addieren Sie dann; BR-CO-11 vergleicht beides. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Somme des remises avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Arrondissez d'abord chaque remise (BT-92) à deux décimales, puis additionnez ; BR-CO-11 compare les deux. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Som van de kortingen heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Rond eerst elke korting (BT-92) af op twee decimalen en tel dan op; BR-CO-11 vergelijkt de twee. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-11": {
+  "source": "en16931",
+  "en": [
+   "Sum of charges has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Round each charge (BT-99) to two decimals first, then add them up; BR-CO-12 compares the two. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Summe der Zuschläge mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Runden Sie zuerst jeden Zuschlag (BT-99) auf zwei Nachkommastellen und addieren Sie dann; BR-CO-12 vergleicht beides. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Somme des frais avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Arrondissez d'abord chaque frais (BT-99) à deux décimales, puis additionnez ; BR-CO-12 compare les deux. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Som van de toeslagen heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Rond eerst elke toeslag (BT-99) af op twee decimalen en tel dan op; BR-CO-12 vergelijkt de twee. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-12": {
+  "source": "en16931",
+  "en": [
+   "Total without VAT has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Build it from the rounded figures: BT-106 less BT-107 plus BT-108, which BR-CO-13 checks. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Gesamtbetrag ohne USt mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Bilden Sie ihn aus den gerundeten Werten: BT-106 minus BT-107 plus BT-108, wie BR-CO-13 prüft. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Total hors TVA avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Calculez-le à partir des valeurs arrondies : BT-106 moins BT-107 plus BT-108, ce que contrôle BR-CO-13. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Totaal zonder btw heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Bouw het op uit de afgeronde bedragen: BT-106 min BT-107 plus BT-108, wat BR-CO-13 controleert. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-13": {
+  "source": "en16931",
+  "en": [
+   "Total VAT amount has more than two decimals.",
+   "Round the tax amount of each VAT category (BT-117) to two decimals, then add them up for BT-110; BR-CO-14 checks that sum. Write BT-110 with exactly two decimals in both syntaxes; a UBL file that passes here only because this rule cannot fire still fails UBL-DT-01."
+  ],
+  "de": [
+   "Umsatzsteuer-Gesamtbetrag mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Steuerbetrag jeder Steuerkategorie (BT-117) auf zwei Nachkommastellen und addieren Sie sie dann zu BT-110; BR-CO-14 prüft diese Summe. Schreiben Sie BT-110 in beiden Syntaxen mit genau zwei Nachkommastellen; eine UBL-Datei, die hier nur besteht, weil die Regel nicht anschlagen kann, fällt trotzdem bei UBL-DT-01 durch."
+  ],
+  "fr": [
+   "Total de TVA avec plus de deux décimales.",
+   "Arrondissez le montant de TVA de chaque catégorie (BT-117) à deux décimales, puis additionnez-les pour BT-110 ; BR-CO-14 contrôle cette somme. Écrivez BT-110 avec exactement deux décimales dans les deux syntaxes ; un fichier UBL qui passe ici seulement parce que la règle ne peut pas se déclencher échoue quand même à UBL-DT-01."
+  ],
+  "nl": [
+   "Totaal btw-bedrag heeft meer dan twee decimalen.",
+   "Rond het btw-bedrag van elke categorie (BT-117) af op twee decimalen en tel ze dan op voor BT-110; BR-CO-14 controleert die som. Schrijf BT-110 in beide syntaxen met precies twee decimalen; een UBL-bestand dat hier alleen slaagt omdat de regel niet kan aanslaan, faalt toch op UBL-DT-01."
+  ]
+ },
+ "BR-DEC-14": {
+  "source": "en16931",
+  "en": [
+   "Total with VAT has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Round the VAT per category first, then add: BT-109 plus BT-110, which BR-CO-15 checks. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Gesamtbetrag mit USt mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Runden Sie zuerst die Umsatzsteuer je Kategorie und addieren Sie dann: BT-109 plus BT-110, wie BR-CO-15 prüft. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Total TVA comprise avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Arrondissez d'abord la TVA par catégorie, puis additionnez : BT-109 plus BT-110, ce que contrôle BR-CO-15. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Totaal met btw heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Rond eerst de btw per categorie af en tel dan op: BT-109 plus BT-110, wat BR-CO-15 controleert. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-15": {
+  "source": "en16931",
+  "en": [
+   "VAT total in accounting currency has more than two decimals.",
+   "Round the converted VAT total to two decimals in the accounting currency (45.6482 becomes 45.65). Give it the accounting currency as its currencyID (in UBL a second cac:TaxTotal with only cbc:TaxAmount), and write it with exactly two decimals."
+  ],
+  "de": [
+   "USt-Gesamtbetrag in Buchungswährung mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den umgerechneten Umsatzsteuerbetrag in der Buchungswährung auf zwei Nachkommastellen (aus 45.6482 wird 45.65). Geben Sie ihm die Buchungswährung als currencyID (in UBL ein zweites cac:TaxTotal nur mit cbc:TaxAmount) und schreiben Sie ihn mit genau zwei Nachkommastellen."
+  ],
+  "fr": [
+   "TVA totale en devise comptable avec plus de deux décimales.",
+   "Arrondissez le total de TVA converti à deux décimales dans la devise de comptabilisation (45.6482 devient 45.65). Donnez-lui la devise de comptabilisation comme currencyID (en UBL un second cac:TaxTotal avec seulement cbc:TaxAmount), et écrivez-le avec exactement deux décimales."
+  ],
+  "nl": [
+   "Btw-totaal in boekhoudvaluta heeft meer dan twee decimalen.",
+   "Rond het omgerekende btw-totaal af op twee decimalen in de boekhoudvaluta (45.6482 wordt 45.65). Geef het de boekhoudvaluta als currencyID (in UBL een tweede cac:TaxTotal met alleen cbc:TaxAmount), en schrijf het met precies twee decimalen."
+  ]
+ },
+ "BR-DEC-16": {
+  "source": "en16931",
+  "en": [
+   "Paid amount has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Write the amount actually received, in cents (132.83), the same figure as on the advance payment invoice or the bank statement. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Bereits gezahlter Betrag mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Schreiben Sie den tatsächlich erhaltenen Betrag auf den Cent (132.83), also denselben Wert wie auf der Anzahlungsrechnung oder dem Kontoauszug. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant déjà payé avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Écrivez le montant réellement reçu, au centime (132.83), le même que sur la facture d'acompte ou le relevé bancaire. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Reeds betaald bedrag heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Schrijf het werkelijk ontvangen bedrag op de cent (132.83), hetzelfde als op de voorschotfactuur of het bankafschrift. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-17": {
+  "source": "en16931",
+  "en": [
+   "Rounding amount has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Round the amounts themselves to two decimals; BT-114 is only for rounding the amount due further, for example to 0.05 in cash, so it is whole cents (0.02) or left out. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Rundungsbetrag mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Runden Sie die Beträge selbst auf zwei Nachkommastellen; BT-114 dient nur dazu, den fälligen Betrag weiter zu runden, etwa auf 0.05 bei Barzahlung, und ist daher ein Centbetrag (0.02) oder entfällt. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant d'arrondi avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Arrondissez les montants eux-mêmes à deux décimales ; BT-114 sert seulement à arrondir davantage le montant à payer, par exemple à 0.05 en espèces, il vaut donc des centimes entiers (0.02) ou il est omis. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Afrondingsbedrag heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Rond de bedragen zelf af op twee decimalen; BT-114 is alleen om het te betalen bedrag verder af te ronden, bijvoorbeeld op 0.05 bij contante betaling, dus het is een heel aantal centen (0.02) of het blijft weg. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-18": {
+  "source": "en16931",
+  "en": [
+   "Amount due has more than two decimals.",
+   "Round the amount to two decimals, or drop the trailing zero (200.000 becomes 200.00). Work it out from the rounded figures: BT-112 less BT-113 plus BT-114, which BR-CO-16 checks. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Fälliger Betrag mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen oder streichen Sie die Null am Ende (aus 200.000 wird 200.00). Berechnen Sie ihn aus den gerundeten Werten: BT-112 minus BT-113 plus BT-114, wie BR-CO-16 prüft. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant à payer avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales, ou supprimez le zéro final (200.000 devient 200.00). Calculez-le à partir des valeurs arrondies : BT-112 moins BT-113 plus BT-114, ce que contrôle BR-CO-16. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Te betalen bedrag heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen, of laat de nul aan het eind weg (200.000 wordt 200.00). Bereken het uit de afgeronde bedragen: BT-112 min BT-113 plus BT-114, wat BR-CO-16 controleert. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-19": {
+  "source": "en16931",
+  "en": [
+   "VAT category taxable amount has more than two decimals.",
+   "Round each line net amount (BT-131) and each allowance and charge first, then add up those of the category. The category's own sum rule (for standard rate BR-S-08) then holds as well. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Bemessungsgrundlage je Steuerkategorie mit mehr als zwei Nachkommastellen.",
+   "Runden Sie zuerst jeden Positionsnettobetrag (BT-131) und jeden Nachlass und Zuschlag, und addieren Sie dann die der Kategorie. Dann ist auch die Summenregel der Kategorie erfüllt (beim Normalsatz BR-S-08). Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base imposable par catégorie avec plus de deux décimales.",
+   "Arrondissez d'abord chaque montant net de ligne (BT-131) et chaque remise et frais, puis additionnez ceux de la catégorie. La règle de somme de la catégorie (au taux normal BR-S-08) est alors respectée aussi. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Belastbaar bedrag per categorie heeft meer dan twee decimalen.",
+   "Rond eerst elk nettoregelbedrag (BT-131) en elke korting en toeslag af, en tel dan die van de categorie op. Dan klopt ook de somregel van de categorie (bij normaal tarief BR-S-08). Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-20": {
+  "source": "en16931",
+  "en": [
+   "VAT category tax amount has more than two decimals.",
+   "Work out the VAT once per category, on its taxable amount (BT-116), and round it to two decimals: 48.5051 becomes 48.51. Add the rounded category amounts up for the VAT total (BT-110), which BR-CO-14 checks. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Steuerbetrag je Steuerkategorie mit mehr als zwei Nachkommastellen.",
+   "Berechnen Sie die Umsatzsteuer einmal je Kategorie auf ihre Bemessungsgrundlage (BT-116) und runden Sie auf zwei Nachkommastellen: aus 48.5051 wird 48.51. Addieren Sie die gerundeten Kategoriebeträge zum Umsatzsteuer-Gesamtbetrag (BT-110), wie BR-CO-14 prüft. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant de TVA par catégorie avec plus de deux décimales.",
+   "Calculez la TVA une fois par catégorie, sur sa base imposable (BT-116), et arrondissez-la à deux décimales : 48.5051 devient 48.51. Additionnez les montants arrondis des catégories pour le total de TVA (BT-110), ce que contrôle BR-CO-14. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Btw-bedrag per categorie heeft meer dan twee decimalen.",
+   "Bereken de btw één keer per categorie, over het belastbaar bedrag (BT-116), en rond af op twee decimalen: 48.5051 wordt 48.51. Tel de afgeronde categoriebedragen op voor het btw-totaal (BT-110), wat BR-CO-14 controleert. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
  "BR-DEC-23": {
   "source": "en16931",
   "en": [
@@ -2131,6 +2687,82 @@ export const OFFICIAL_TEMPLATES = {
   "nl": [
    "Nettoregelbedrag heeft meer dan twee decimalen.",
    "Rond elk nettoregelbedrag af op twee decimalen voordat u het schrijft; de eenheidsprijs (BT-146) mag meer decimalen houden. Bouw de documenttotalen en de btw-uitsplitsing op uit de afgeronde regelbedragen, zodat de andere somcontroles blijven slagen. Stel uw export zo in dat alle geldbedragen met precies twee decimalen worden geschreven."
+  ]
+ },
+ "BR-DEC-24": {
+  "source": "en16931",
+  "en": [
+   "Line allowance amount has more than two decimals.",
+   "Round the amount to two decimals (3.08625 becomes 3.09). Take the rounded amount off the line net amount (BT-131), so the line stays consistent: 123.45 less 3.09 is 120.36. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Nachlassbetrag (Position) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen (aus 3.08625 wird 3.09). Ziehen Sie den gerundeten Betrag vom Positionsnettobetrag (BT-131) ab, damit die Position stimmig bleibt: 123.45 minus 3.09 sind 120.36. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant de remise de ligne avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales (3.08625 devient 3.09). Déduisez le montant arrondi du montant net de la ligne (BT-131), pour que la ligne reste cohérente : 123.45 moins 3.09 font 120.36. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Bedrag regelkorting heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen (3.08625 wordt 3.09). Trek het afgeronde bedrag af van het nettoregelbedrag (BT-131), zodat de regel klopt: 123.45 min 3.09 is 120.36. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-25": {
+  "source": "en16931",
+  "en": [
+   "Line allowance base amount has more than two decimals.",
+   "Round the base amount to two decimals (28.875 becomes 28.88). Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Grundbetrag des Nachlasses (Position) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88). Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base de remise de ligne avec plus de deux décimales.",
+   "Arrondissez le montant de base à deux décimales (28.875 devient 28.88). Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Basisbedrag regelkorting heeft meer dan twee decimalen.",
+   "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88). Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-27": {
+  "source": "en16931",
+  "en": [
+   "Line charge amount has more than two decimals.",
+   "Round the amount to two decimals (3.08625 becomes 3.09). Add the rounded amount to the line net amount (BT-131), so the line stays consistent: 123.45 plus 3.09 is 126.54. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Zuschlagsbetrag (Position) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Betrag auf zwei Nachkommastellen (aus 3.08625 wird 3.09). Schlagen Sie den gerundeten Betrag auf den Positionsnettobetrag (BT-131) auf, damit die Position stimmig bleibt: 123.45 plus 3.09 sind 126.54. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Montant des frais de ligne avec plus de deux décimales.",
+   "Arrondissez le montant à deux décimales (3.08625 devient 3.09). Ajoutez le montant arrondi au montant net de la ligne (BT-131), pour que la ligne reste cohérente : 123.45 plus 3.09 font 126.54. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Bedrag regeltoeslag heeft meer dan twee decimalen.",
+   "Rond het bedrag af op twee decimalen (3.08625 wordt 3.09). Tel het afgeronde bedrag op bij het nettoregelbedrag (BT-131), zodat de regel klopt: 123.45 plus 3.09 is 126.54. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
+  ]
+ },
+ "BR-DEC-28": {
+  "source": "en16931",
+  "en": [
+   "Line charge base amount has more than two decimals.",
+   "Round the base amount to two decimals (28.875 becomes 28.88). Work the amount out from the rounded base and round it too: 10 % of 28.88 is 2.89. Set your export to write every monetary amount with exactly two decimals; prices (BT-146, BT-148) may keep more."
+  ],
+  "de": [
+   "Grundbetrag des Zuschlags (Position) mit mehr als zwei Nachkommastellen.",
+   "Runden Sie den Grundbetrag auf zwei Nachkommastellen (aus 28.875 wird 28.88). Berechnen Sie den Betrag aus dem gerundeten Grundbetrag und runden Sie auch ihn: 10 % von 28.88 sind 2.89. Stellen Sie den Export so ein, dass jeder Geldbetrag mit genau zwei Nachkommastellen geschrieben wird; Preise (BT-146, BT-148) dürfen mehr haben."
+  ],
+  "fr": [
+   "Base des frais de ligne avec plus de deux décimales.",
+   "Arrondissez le montant de base à deux décimales (28.875 devient 28.88). Calculez le montant à partir de la base arrondie et arrondissez-le aussi : 10 % de 28.88 font 2.89. Réglez l'export pour écrire chaque montant avec exactement deux décimales ; les prix (BT-146, BT-148) peuvent en garder plus."
+  ],
+  "nl": [
+   "Basisbedrag regeltoeslag heeft meer dan twee decimalen.",
+   "Rond het basisbedrag af op twee decimalen (28.875 wordt 28.88). Bereken het bedrag uit het afgeronde basisbedrag en rond ook dat af: 10 % van 28.88 is 2.89. Stel de export zo in dat elk geldbedrag met precies twee decimalen wordt geschreven; prijzen (BT-146, BT-148) mogen meer hebben."
   ]
  },
  "BR-DEX-01": {

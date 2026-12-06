@@ -79,6 +79,16 @@ class FakeVentures(unittest.TestCase):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(body)
 
+    def test_typescript_files_and_typed_maps_count(self):
+        # Red team 2026-12-06: the CMMC worksheet import (.ts, a Record-typed map) threw on "constructor".
+        typed = ('export const KINDS: Record<\n  string,\n  { label: string; kind?: \"a\" | \"b\" }\n> = {\n  a: { label: "A" },\n};\n'
+                 'const k = KINDS[a.kind] ?? KINDS.other;\n')
+        self.assertEqual(ik.scan_text(typed), [(7, "KINDS[a.kind]")])
+        self.write("v/src/scope.ts", typed)
+        self.write("v/src/view.tsx", typed)
+        self.assertEqual([h[0] for h in ik.scan_slugs(["v"], self.root)],
+                         ["ventures/v/src/scope.ts", "ventures/v/src/view.tsx"])
+
     def test_tests_eval_and_node_modules_are_skipped(self):
         bad = MAP + 'PROPERTY_TYPES[input.propertyType];\n'
         for rel in ("v/calc.test.mjs", "v/eval/run.mjs", "v/node_modules/x/index.js"):
@@ -119,7 +129,11 @@ class TheTree(unittest.TestCase):
         base = ik.read_baseline()
         for entry in [("ventures/cost-segregation-study-calculator/calc.mjs", "PROPERTY_TYPES[input.propertyType]"),
                       ("ventures/freelance-editor-quote-calculator/calc.mjs", "LEVELS[raw.level]"),
-                      ("ventures/clothing-design-studio/duty.mjs", "PRODUCTS[i.product]")]:
+                      ("ventures/clothing-design-studio/duty.mjs", "PRODUCTS[i.product]"),
+                      # red team 2026-12-06
+                      ("ventures/cmmc/apps/cmmc/src/shared/scope-worksheet.ts", "WORKSHEET_KINDS[a.kind]"),
+                      ("ventures/cmmc/apps/cmmc/src/shared/assets-import.ts", "WORKSHEET_KINDS[a.kind]"),
+                      ("ventures/business-vehicle-depreciation-calculator/engine.mjs", "CLASSES[input.vehicleClass]")]:
             self.assertNotIn(entry, base)
 
 
