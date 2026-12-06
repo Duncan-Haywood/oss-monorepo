@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkInvoice, flagDuplicateInvoiceNumbers, roundHalfUpToCents } from "./checks.mjs";
+import { checkInvoice, flagDuplicateInvoiceNumbers, roundHalfUpToCents, wholeUnitTaxAgrees } from "./checks.mjs";
 
 const VALID = {
   invoice_number: "INV-1",
@@ -240,6 +240,52 @@ test("HUF tax total may be rounded to whole forints", () => {
   assert.ok(checkInvoice(invoice).some((e) => e.rule === "INV-018"));
 });
 
+test("HUF credit note rounds its whole-forint tax away from zero, as a positive invoice does", () => {
+  // Red team 2026-12-04: Math.round(-283.5) is -283, so -284 got INV-018 and -283 passed.
+  const huf = (sign, tax) => ({
+    ...clone(VALID),
+    currency: "HUF",
+    lines: [{ description: "Work", quantity: sign, unit_price: 1050, tax_percent: 27, net: sign * 1050 }],
+    totals: { net: sign * 1050, tax, gross: sign * 1050 + tax },
+  });
+  // 27% of 1050 is 283.50.
+  assert.deepEqual(checkInvoice(huf(1, 284)), []);
+  assert.ok(checkInvoice(huf(1, 283)).some((e) => e.rule === "INV-018"));
+  assert.deepEqual(checkInvoice(huf(-1, -284)), []);
+  assert.ok(checkInvoice(huf(-1, -283)).some((e) => e.rule === "INV-018"));
+  assert.equal(wholeUnitTaxAgrees("HUF", -270, -270.27), true);
+  assert.equal(wholeUnitTaxAgrees("HUF", -271, -270.27), false);
+});
+
+test("line findings number lines from 1, as a person counts them", () => {
+  // Red team 2026-12-04: `index - 1` in place of `index + 1` passed every test.
+  const invoice = clone(VALID);
+  invoice.lines = [
+    { ...clone(VALID).lines[0] },
+    { description: "", quantity: "x", unit_price: -1, tax_percent: 101, net: 0 },
+  ];
+  const messages = checkInvoice(invoice).filter((e) => e.path.startsWith("/lines/1")).map((e) => e.message);
+  for (const rule of ["has no description", "quantity is invalid", "unit price is invalid", "tax percentage is invalid"]) {
+    assert.ok(messages.includes(`Line 2 ${rule}.`), `${rule}: ${messages.join(" | ")}`);
+  }
+  invoice.lines = [null];
+  assert.ok(checkInvoice(invoice).some((e) => e.message === "Line 1 is not an object."));
+});
+
+test("rounding helpers are symmetric in sign: a credit note rounds as its invoice does", () => {
+  // Red team 2026-12-04 guard for the class: Math.round on a signed amount rounds
+  // -x.5 toward zero and x.5 away from it. Sweep every half-cent and half-unit tie.
+  for (let i = 0; i < 2000; i += 1) {
+    const halfCent = (2 * i + 1) / 200;
+    assert.equal(roundHalfUpToCents(-halfCent), -roundHalfUpToCents(halfCent), String(halfCent));
+    const halfUnit = i + 0.5;
+    const up = Math.ceil(halfUnit);
+    assert.equal(wholeUnitTaxAgrees("HUF", up, halfUnit), true, String(halfUnit));
+    assert.equal(wholeUnitTaxAgrees("HUF", -up, -halfUnit), true, String(-halfUnit));
+    assert.equal(wholeUnitTaxAgrees("HUF", -up + 1, -halfUnit), false, String(-halfUnit));
+  }
+});
+
 test("whole-unit tax rounding is not accepted outside HUF", () => {
   const invoice = clone(VALID);
   invoice.lines = [{ description: "Work", quantity: 1, unit_price: 1001, tax_percent: 27, net: 1001 }];
@@ -314,4 +360,76 @@ test("prepaid above a gross below one unit is still reported", () => {
     totals: { net: 0.5, tax: 0, gross: 0.5, prepaid: 0.8, due: 0 },
   }).map((e) => e.rule);
   assert.ok(rules.includes("INV-028"));
+});
+
+// Red team 2026-12-06: an unreadable or negative amount due was only caught by the
+// "does not equal" arithmetic check, which needs a valid gross; with the gross also
+// broken, the bad amount due went unreported.
+test("an invalid or negative amount due is reported as invalid, even when the gross is broken too", () => {
+  const due = (totals) => checkInvoice({ ...clone(VALID), totals: { ...VALID.totals, ...totals } })
+    .filter((e) => e.rule === "INV-029");
+  for (const bad of ["abc", -5]) {
+    const found = due({ due: bad });
+    assert.equal(found.length, 1, String(bad));
+    assert.match(found[0].message, /missing or invalid/, String(bad));
+    const withBrokenGross = due({ gross: "x", due: bad });
+    assert.equal(withBrokenGross.length, 1, `gross broken, due ${bad}`);
+    assert.match(withBrokenGross[0].message, /missing or invalid/);
+  }
+});
+
+// Red team 2026-12-06: three escaped mutants and a real defect in checks.mjs.
+test("a 100% tax rate is in range, above 100% is not (INV-011)", () => {
+  const hundred = clone(VALID);
+  hundred.lines[0].tax_percent = 100;
+  hundred.totals = { net: 200, tax: 200, gross: 400 };
+  assert.ok(!checkInvoice(hundred).some((e) => e.rule === "INV-011"));
+  const over = clone(VALID);
+  over.lines[0].tax_percent = 100.5;
+  assert.ok(checkInvoice(over).some((e) => e.rule === "INV-011"));
+});
+
+test("a prepaid amount under one unit still counts against the amount due (INV-029)", () => {
+  const invoice = clone(VALID);
+  invoice.totals.prepaid = 0.5;
+  invoice.totals.due = 237.5;
+  assert.deepEqual(checkInvoice(invoice), []);
+});
+
+test("INV-082 leaves a parsed credit note alone when only its type code (381) says so", () => {
+  const invoice = clone(VALID);
+  invoice.source_format = "ubl";
+  invoice.totals.due = 238;
+  invoice.document_code = "381";
+  assert.ok(!checkInvoice(invoice).some((e) => e.rule === "INV-082"));
+  invoice.document_code = "380";
+  assert.ok(checkInvoice(invoice).some((e) => e.rule === "INV-082"));
+});
+
+test("currency (BT-5) and VAT currency (BT-6) must be on the ISO 4217 list, not only shaped like it", () => {
+  for (const code of ["XYZ", "BGN", "ANG", "HRK"]) {
+    const invoice = clone(VALID);
+    invoice.currency = code;
+    const found = checkInvoice(invoice).find((e) => e.rule === "INV-004");
+    assert.ok(found, code);
+    assert.match(found.message, /ISO 4217/);
+    const bt6 = clone(VALID);
+    bt6.tax_currency = code;
+    bt6.tax_amount_currencies = ["EUR", code];
+    assert.ok(checkInvoice(bt6).some((e) => e.rule === "INV-071"), `BT-6 ${code}`);
+  }
+});
+
+test("the built-in ISO 4217 list matches the official BR-CL-04 and BR-CL-05 lists", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { ISO_4217_CODES } = await import("./currencies.mjs");
+  for (const file of ["plain/en16931-cii.json", "plain/en16931-ubl.json"]) {
+    const text = JSON.stringify(JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8")));
+    for (const rule of ["BR-CL-04", "BR-CL-05"]) {
+      const at = text.indexOf(`${rule}\\",\\"flag`) >= 0 ? text.indexOf(`${rule}\\",\\"flag`) : text.indexOf(`${rule}","flag`);
+      assert.ok(at >= 0, `${file} ${rule}`);
+      const list = text.slice(at, at + 3000).match(/contains\(' ([A-Z ]+) '/)[1].split(" ");
+      assert.deepEqual([...ISO_4217_CODES].sort(), list.sort(), `${file} ${rule}`);
+    }
+  }
 });

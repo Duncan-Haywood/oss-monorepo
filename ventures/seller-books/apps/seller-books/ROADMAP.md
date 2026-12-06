@@ -7,6 +7,106 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sales page empty card for viewers (2026-12-03, empty-year-hint-sales-inventory; salvaged onto main on
+  2026-12-06): the rest of this branch (the Quarterly estimates hint and the Sales empty card) landed first as
+  empty-range-pages below. What remained: a viewer, who cannot import, was told to "import a report"; the card
+  now says an owner, admin or editor imports, and keeps main's wording and link for editors. Built without a
+  seller asking.
+- P&L statement in the year-end ZIP (2026-12-06, every plan, claim `pnl-csv`): the first "Not done" of the
+  pnl-statement-download entry below. "Everything for your preparer" now carries the year's profit and loss
+  statement by month as CSV and PDF, byte for byte the single `pnl-statement.csv|pdf` downloads for January 1 to
+  December 31, and its README names both with the year's net profit and says the worksheet's lines are the ones
+  for the return. Test: `test/worker/year-end.test.ts` (file list, each file equal to its single download, README).
+  (This run first built its own `pnl.csv` and dropped it on finding PR #21762 merged the same statement.)
+- Reselling with your spouse front door (2026-12-02, reseller-spouse-business): `/reseller-spouse-business` on
+  the site, for the search a married couple makes once they flip together ("husband and wife reselling business
+  taxes", "qualified joint venture"). Nine sentences quoted word for word from the IRS page "Election for married
+  couples unincorporated businesses" (read 2026-12-02): partnership by default, the three qualified joint venture
+  tests, the split by ownership, no LLC, no EIN needed. One invented $30,000 profit worked both ways through the
+  app's own `selfEmploymentTax` (one Schedule C $4,238.87, two 50/50 Schedule Cs $2,119.43 each), so the page
+  shows the total barely moves and the gain is Social Security credit for both. Linked from the footer and the
+  LLC page's two-owner section. Not done: the app keeps one Schedule C per business, so a qualified joint
+  venture splits the year-end file by hand (an ownership-share setting that prints two Schedule Cs is the
+  product follow-up, if couples ask for it).
+
+- Self-employed health insurance and retirement contributions (2026-12-06, qbi-se-adjustments), closing
+  qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which reduce
+  line 2) are still not modelled". A reseller who buys their own health cover or puts money in a SEP or solo
+  401(k) had both left out, so the estimate overstated AGI, QBI and the quarterly payments, and the worksheet's
+  Form 8995 line 2 was too high. The estimated-tax page now takes both (two boxes, saved with the year's figures,
+  owner and admin only like the wages; migration 0034). `selfEmployedAdjustments` (shared/estimated-tax.ts)
+  holds retirement to the profit less half SE tax and health insurance to what is left after it (Form 7206's
+  limit, one business, no other earned income); `yearTax` takes them off AGI (Schedule 1 lines 16 and 17) and
+  `qbiOf` off QBI; the projection lists both; a warning says when the profit could not support what was typed.
+  The worksheet's line 2 (page, CSV, PDF) takes the saved amounts off with a note naming them; a viewer's
+  worksheet leaves them out, as it does the wages. Earlier years' saved amounts feed the loss carried in too.
+  Tests: `test/unit/se-adjustments.test.ts` (hand-worked: limits, a loss year, AGI/QBI/taxable on a $50,000
+  shop, the estimate's warnings, line 2's note), `test/worker/se-adjustments.test.ts` (save and read back,
+  line 2 for owner vs viewer, the estimate's AGI and QBI, a negative amount refused), the settings round trip.
+  Built without a seller asking (every Next item waits on demand); the form figures were not re-read this
+  session (no outside hosts reachable). Not done: the plan's own contribution limit is not checked, the
+  annualized periods use the whole year's amounts as if paid evenly, and no e2e spec types the two boxes.
+- California estimate saved to the shop, and in the calendar (2026-12-06, ca-estimate-saved): the first "Not
+  done" of the 540-ES entry below. The California card's figures (the "I live in California all year" box,
+  California AGI and itemized deductions when they differ, dependents, blind/65+ count, last year's California
+  tax and AGI, state withholding, the four 540-ES payments) are saved per shop and year for its owner and
+  admins (`ca_estimate_settings`, migration 0033; `GET/PUT/DELETE /api/orgs/:orgId/reports/estimated-tax/california/:year`;
+  `services/books/ca-estimate-settings.ts`; in the shop's data export), as the federal figures are; an editor
+  or viewer keeps them in the browser, and figures typed before this move to the shop the first time an owner
+  or admin opens the year. The private calendar link (`services/books/estimate-calendar.ts`) lists California's
+  April, June and January dates (no September event: California asks for nothing then) for a year saved with
+  the box ticked, each with what is still to pay worked from the same federal projection and the card's
+  worksheet (`caQuarterFigures`), under its own UID so it never replaces the federal event on the same day;
+  unticking the box takes them out. Tests: `test/worker/ca-estimate-settings.test.ts` (roles, validation,
+  export, the feed's amount against `caEstimate`, unticking), `test/unit/ca-estimate-ics.test.ts`,
+  `src/client/lib/ca-estimate-figures.test.ts`. Built without a seller asking. Not done: the reminder email
+  still carries only the federal amount; FTB 5805 annualization; part-year residents; other states.
+
+- California estimated tax, Form 540-ES (2026-12-05, quarterly-estimated-tax-california-540es): closes the
+  "state estimated tax" gap in the quarterly-estimated-tax-mfs entry for the largest state. California is not
+  the federal schedule: 30% by April 15, 40% by June 15, nothing on September 15, 30% by January 15.
+  `src/shared/ca-estimated-tax.ts` works FTB's own 2026 worksheet for a full-year resident: the 2026 standard
+  deduction ($5,706 / $11,412), tax on the 2025 rate schedules (FTB's printed base plus rate, so it matches
+  FTB's worked example to the cent), $153 personal/blind/senior and $475 dependent exemption credits with the
+  $6-per-$2,500 AGI limitation, the 1% Behavioral Health Services Tax over $1,000,000, the 90% / 100% / 110%
+  safe harbours (prior-year line $150,000, $75,000 separate; this year only at a California AGI of
+  $1,000,000 / $500,000), the $500 / $250 no-payment line, and the due dates moved past weekends and MLK Day.
+  Sources read 2026-12-05 and cited in the file: FTB's 2026 540-ES instructions, its estimated-payments page,
+  the 2025 rate schedules and the 2025 Form 540 and booklet. The estimated-tax page has a "California
+  estimated tax" card (`src/client/routes/ca-estimate-card.tsx`): tick "I live in California all year", type
+  last year's California tax and AGI, withholding and dependents, and it shows each installment, what is
+  still due and the worksheet lines, from the same federal projection. `test/unit/ca-estimated-tax.test.ts`
+  (14 tests). The site's `/quarterly-estimated-tax` has a California section with FTB links. Not done: the
+  California figures stay in the browser (not saved to the shop, so not in the reminder email or calendar
+  feed); FTB 5805 annualization; part-year and nonresident proration; California credits; other states; no
+  e2e spec ticks the box.
+
+- Profit and loss statement by month (2026-12-06, pnl-statement-download): the Profit & loss page showed the
+  figures by month but nothing a seller could hand a lender, a landlord or a preparer who asks for "a P&L", and
+  every bookkeeping product a reseller compares us with exports one. The page now has "Download P&L (PDF)" and
+  "(CSV)": lines down the side (item sales, shipping charged, refunds, net sales; cost of goods, postage, each fee
+  kind when there is more than one, total cost of sales; gross profit; expenses; net profit), one column per month
+  of the chosen range with quiet months as zero, and a total column, then the orders-without-cost and sales-tax
+  notes and the disclaimer (cash basis, not an audited statement, not a tax return). Built from the P&L report
+  alone (`src/worker/services/books/pnl-statement.ts`), so the statement cannot disagree with the page; PDF US
+  Letter landscape, twelve months a page, no timestamp; at most 60 months (`GET /reports/pnl-statement.csv|pdf`).
+  The same card links the site's worked reseller P&L (`/reseller-profit-and-loss`), closing the first "Not done"
+  of that entry below; the site's P&L page now names the download. The Inventory page's item list says "No items
+  yet" with what to do, closing the last "Not done" of the empty-years entry below. Tests:
+  `test/unit/pnl-statement.test.ts` (every column sums to the page's month, the month columns to the total,
+  fee kinds, notes, CSV width, PDF pages), `test/worker/pnl-statement.test.ts` (the CSV's totals equal
+  `/reports/pnl`, 400s, another shop gets 404). Built without a seller asking (every Next item waits on demand).
+  Not done: a quarter or year-over-year column layout; accrual basis (the
+  books are cash basis throughout); the empty-state line and the download card have no e2e spec.
+
+- Receipts panel offers the nearest year with stock (2026-12-02, empty-range-other-pages; salvaged onto
+  empty-range-pages on 2026-12-06): the receipts card's "Show <last year>" only helped a shop whose stock was
+  bought last year. `GET /inventory/receipts/proof` now returns `yearsWithStock` (years with an item bought and
+  not returned to the store, this shop only), and an empty year offers the nearest one (`nearestYearWithRows`),
+  added to the year list when it is older than the three listed. `NoBooksCard` is split out of
+  `components/empty-range.tsx`. Tests: the `yearsWithStock` case in `test/worker/purchase-receipts.test.ts` (none,
+  two years, another shop's), `test/e2e/27-receipts-nearest-year.spec.ts`. Built without a seller asking.
+
 - Empty years on the estimate, Sales and receipts pages (2026-12-06, empty-range-pages): the "Not done" of the
   empty-range entry below. The quarterly estimate page opened on the calendar year, so from January 1 to the
   fourth payment's due date (January 15, or the next business day) a seller saw an empty new year instead of
@@ -19,8 +119,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   Tests: `test/unit/estimate-year.test.ts` (January 15, a weekend plus Martin Luther King Jr. Day, the rest
   of the year), `test/e2e/26-empty-years.spec.ts` (the browser clock set to 2027-01-05). Built without a
   seller asking (every Next item waits on demand). Not done: the reminder emails and the calendar feed
-  already date the January payment correctly and were not touched; the Inventory page's item list still has
-  no empty-state line.
+  already date the January payment correctly and were not touched. (The Inventory page's item list has its
+  empty-state line since 2026-12-06, pnl-statement-download.)
+
+- Reseller profit and loss page (2026-12-05, reseller-profit-and-loss): the site's `/reseller-profit-and-loss`
+  lays one invented shop's 2025 out as a P&L (net sales, cost of goods from Part III, fees, labels, supplies,
+  mileage at the 2025 IRS rate, net profit) with each figure's Schedule C line, and sets it against "payouts
+  minus spending" ($1,040 apart: mileage and stock counted when it sells). Site
+  `test/reseller-profit-and-loss.test.mjs` runs the shop through `buildScheduleC` and checks every line the
+  page names; linked from the cost of goods page, in the sitemap and llms.txt. The app's Profit & loss page links to it
+  since 2026-12-06 (pnl-statement-download). Not done: a monthly view of the same shop.
 
 - Startup costs, section 195 (2026-12-02, reseller-startup-costs): what a new reseller spent before the business
   began, other than stock and equipment (a course, market research, trips to find suppliers, an opening ad), as
@@ -37,6 +145,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/unit/startup-costs.test.ts`, `test/worker/startup-costs.test.ts`. Built without a seller asking (front
   door for bet #5). Not done: several dated startup cost rows (one total only); an election out of the
   deduction (capitalising everything); costs of a business that never began; a vehicle's own depreciation.
+
+- A loss year (2026-12-02, reseller-business-loss): when line 31 is negative the worksheet adds line 32 (left
+  unticked, with a note on 32a and 32b from the Instructions for Schedule C (2025), "Line 32") and a warning
+  naming line G, Form 461 and the 26 U.S.C. 183(d) profit presumption (`lossWarning` in `schedule-c.ts`;
+  `test/unit/loss-year.test.ts`). Before, a loss went straight to line 31 with nothing said about the
+  questions the form asks first. Front door: `/reseller-business-loss` on the marketing site ("can a reseller
+  deduct a loss"), its invented first year worked through `buildScheduleC` in
+  `seller-books-site/test/reseller-business-loss.test.mjs`, showing why unsold stock (line 41) is not part
+  of the loss. Not done: the 3-of-5-year presumption counted from the seller's own filed years (the app
+  keeps several years of books, so it could say "profit in 2 of the last 3 years"), if sellers ask.
 
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
@@ -81,7 +199,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/worker/getting-started.test.ts` (empty, after an import and a 2019 trip, another shop's span,
   non-member 404), `test/e2e/25-empty-range.spec.ts`. Built without a seller asking (every Next item waits
   on demand). Not done: the Sales, Inventory and Estimated tax pages still open on the current year with no
-  such hint.
+  such hint (Sales and Quarterly estimates since empty-year-hint-sales-inventory, above).
 
 - The QBI loss on the Schedule C worksheet, and kept from viewers (2026-12-01, qbi-loss-on-worksheet), closing
   the entry below's "Not done: the QBI loss is not shown on the Schedule C page or the worksheet PDF". The
@@ -600,6 +718,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 - Lot cost split by expected price (2026-11-28, lot-cost-by-value): a lot splits its cost evenly or by
   what each item should sell for (`services/books/lots.ts`, migration 0018), matching the
   cost-of-goods guide's worked lot to the cent; even until every shared item has a price.
+
+- TCGplayer (2026-12-05, more-sales-platforms-tcgplayer): a column-mapped platform for trading card sellers
+  (docs/IMPORTERS.md, "TCGplayer"), its tax counted as TCGplayer's (it collects in every state with a sales tax),
+  site pages at /platforms/tcgplayer and /tcgplayer-taxes (one invented month with the commission and the
+  per-order $0.30 worked to Schedule C, re-read from the app's fixture), and a link from the free TCGplayer fee
+  calculator. The column suggester now offers "Product Amount" as the item price. Not done: no real Order List
+  export was seen, so there is no fixed importer; TCGplayer Direct fees and the Pro store's own site are not
+  covered.
 
 - Discogs (2026-11-29, discogs-mapped-import): a column-mapped platform for record sellers
   (docs/IMPORTERS.md, "Discogs"), its tax counted as the seller's with a facilitator caveat on the sales tax

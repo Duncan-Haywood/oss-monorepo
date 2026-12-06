@@ -16,6 +16,98 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Several ship-to addresses per customer (2026-12-03, every plan, claim `ship-to-addresses`; the
+  customer address entry's "Not done: ... several ship-to addresses per customer"). Why: a shop's
+  customer often takes parts at more than one door (a second plant, a receiving warehouse, the
+  plater the shop drop-ships to), and with one saved ship-to every other delivery was retyped on
+  the slip, where a typo ships to the wrong dock. The Ship to box on the quote's address card and
+  on the Customers page now takes up to 10 addresses, a blank line between them (one holding only
+  spaces counts); the first is the default. The packing slip card shows a **Deliver to** list
+  when more than one is saved, and the PDF link carries `addr=<n>` (from 1); a typed ship-to still
+  wins. A number past the saved list (the customer's addresses edited since the page loaded) is
+  a 409, never another dock. No migration: the `ship_to` column holds the addresses joined by an
+  empty line, so a row saved before reads as one address. Customers CSV joins them with "; ";
+  the list's search reads every one. `parseShipTos`, `formatShipTos`, `readShipTos`,
+  `deliveryLines(address, index)`, `shipToLabel` in `src/shared/customer-address.ts`; `addr` in
+  `parseShipmentQuery`. Tests: `src/shared/customer-address.test.ts` (splitting, round trip, an
+  old row, 11 refused, which address is too long), `src/shared/shipment.test.ts`,
+  `src/shared/customers.test.ts` (search finds a second ship-to), `test/worker/customer-address.test.ts`
+  (saved, default printed, `addr=2` printed under the company, typed wins, `addr=4` 409,
+  `addr=0` 400, 11 refused), `test/worker/customers.test.ts` (list, CSV). The site's certificate
+  of conformance module page says it. Not done: picking which ship-to a quote's QuickBooks
+  invoice carries (`ShipAddr` takes the default, the first; `invoiceShipTo`); a name per address beyond its first line; a browser test of the picker.
+
+- Each customer's payment terms (2026-12-05, every plan, claim `customer-payment-terms`; the
+  Customers page entry's "Not done: customer notes, payment terms or a default contact kept per
+  customer"). Why: a shop bills most customers on its own terms and a few on theirs (a prime on Net
+  60, a walk-in due on receipt), and the invoice cards took one due-days rule from the shop's quote
+  terms, so each exception was retyped on every card or missed; every accounting tool a shop
+  compares us with keeps terms per customer. Opening a customer on the Customers page now has a
+  **Payment terms** field (one line, up to 31 characters as a QuickBooks Terms list name holds,
+  refused rather than cut; blank forgets), saved in `customer_terms` (migration 0066; re-landed 2026-12-06 on top of the customer merge,
+  as PR #21676's branch could no longer merge) under the same key as the addresses. The single QuickBooks card's due days default to the days the terms name
+  ("Net 45" is 45; due on receipt and COD are 0) and its Desktop Terms field is filled with them;
+  in a batch file each such customer's invoices get their own due date and Desktop `TERMS`, the
+  card's for everyone else, and the card names the customers whose terms win. Terms naming no days
+  keep the card's due date. The Customers list shows them and its CSV has a "Payment terms" column.
+  `PUT /api/orgs/:orgId/customers/terms` (estimators; only a quoted company, else 404). Logic
+  `src/shared/customer-terms.ts` (`termsDueDays` split out of `dueDaysFromTerms` in
+  `qbo-invoice.ts`), service `services/customer-terms.ts`. docs/QUICKBOOKS.md, "Each customer's own
+  payment terms". Tests: `src/shared/customer-terms.test.ts`, `test/worker/customer-terms.test.ts`
+  (saved under any spelling, listed, CSV, forgotten; 400/404, viewer 403, other shop; the single
+  card's defaults; the batch CSV due dates and IIF TERMS per customer). No privacy change: a
+  company's payment terms are business terms, not personal data. Not done: the terms on the quote
+  PDF (the shop's quote terms block prints there); the connection's one-click send does not set
+  QuickBooks' own customer terms; customer notes and a default contact; not in a browser test.
+  Merged spellings (`customer_merges`) read and save the terms of the customer they were merged
+  into, falling back to terms saved under their own spelling before the merge, as addresses do.
+- Bill-to on the QuickBooks card (2026-12-06, every plan, claim `qbo-card-bill-to`; the QuickBooks
+  bill-to entry's "Not done: a line on the QuickBooks card saying which address will be used"). Why:
+  the send and the Desktop file put the saved bill-to on the invoice, but the card never said so,
+  so a bookkeeper found out which address went out (or that none did) only from the invoice in
+  QuickBooks. A won quote's card now lists the lines under "Bill to, as the invoice will show it"
+  (or "the QuickBooks Desktop file" with no connection). With no address saved it says QuickBooks
+  will use the one it has and points at the address card below. It also says the Online import CSV
+  carries no address. The lines come from the server (`billTo` on `QuoteQuickBooksDto`, the same
+  `invoiceBillTo` the send uses), so the card cannot disagree with the bill. docs/QUICKBOOKS.md
+  ("Bill to"). Tests: `test/worker/quickbooks.test.ts` ("shows the card the same lines before the
+  send": empty, then the saved lines, then the sent `BillAddr` equal to what the card showed) and
+  `src/client/routes/qbo-bill-to-note.test.ts` (lines, escaping, Desktop wording, none saved). Not
+  done: the batch card's rows do not show each invoice's address; no screenshot. Saving the address
+  card re-reads the QuickBooks card (`customer-address.tsx`), so the line follows a save at once.
+
+- Fulcrum alternative page (2026-12-01, front door, claim `fulcrum-alternative`):
+  https://marisstella.app/jobshop/fulcrum-alternative. Why: Fulcrum (fulcrumpro.com) runs "switch"
+  pages against JobBOSS², ProShop and Global Shop and sells to the same high-mix CNC and sheet metal
+  shops, with no published price and no self-serve trial; a shop that mainly needs faster quotes had no
+  page from us. Every Fulcrum row quotes its FAQ, quoting, integrations, implementation and Archie pages,
+  read 2026-12-01. The integrations row says the page's 48 entries mix live and planned ones, as the
+  page itself does. The page says when Fulcrum is the better buy (one system for the floor, nesting in the
+  quote, a launch team) and that there is no Fulcrum connection. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/fulcrum-alternative"). Not done: a QuotedPart page, a
+  Global Shop page.
+- Merge two spellings of one customer (2026-12-03, every plan to read, estimators to merge, claim
+  `customer-merge`; migration 0065; the Customers page entry's "Not done: renaming or merging two
+  customers spelled differently ('Beta Inc' vs 'Beta Machining')"). Why: the Customers page groups by
+  the typed company, so a shop whose estimators type "Beta Inc" one week and "Beta Machining" the next
+  sees two customers with half the history each: two win rates, two won totals, and an address saved
+  on one that the other's quote PDF never prints. Open either row, pick "Same company as", Merge: the
+  spelling's quotes, value and win rate count under the other customer, which keeps its own name and
+  lists "Also spelled Beta Inc"; the old spelling's quote cards read and save that customer's one
+  address (falling back to an address saved under the old spelling before the merge). No quote is
+  rewritten, so a sent quote's PDF still says what went out, and "Undo merge" puts the spelling back
+  on its own. Merging into a customer that was itself merged goes to the final one, and a customer
+  others were merged into takes them along (`into_key` is always final); merging the other way round
+  is a 409. `customer_merges` (org, from key, into key); `POST`/`DELETE /api/orgs/:orgId/customers/merge`
+  (estimators; 400 the same customer twice or an extra field, 404 a company this shop never quoted
+  or no such merge, 403 viewers; at most 1,000 merges a shop). The CSV gains "Merged from". Logic
+  `resolveMerges` and `customerList` in `src/shared/customers.ts`; `mergeCustomers`, `unmergeCustomer`
+  in `services/customers.ts`; `mergedKey` in `services/customer-addresses.ts`. Tests:
+  `src/shared/customers.test.ts` ("customer merges": counts, naming, address fallback, search, chain,
+  loop), `test/worker/customers.test.ts` (merge, shared address both ways, quote not renamed, CSV,
+  chain, reverse 409, undo, every refusal, roles, tenants). The site's win-rate module page and
+  llms-full.txt say it. Not done: the QuickBooks names and the follow-up/win-loss reports still group
+  by each quote's own spelling; renaming a customer to a spelling no quote uses; a browser test.
 - Clocked cycle times into the saved routing (2026-12-02, every plan, claim `clocked-to-routing`; the
   clocked cycle times entry's "Not done: the clocked times do not yet update the shop's saved
   routings"; bets.md wedge "learning each shop's rates"). Why: "Use clocked cycle times" corrected
@@ -61,6 +153,16 @@ checks the pair. No customers yet.
   never pooled, copy from either won line, viewer 403, another shop 404, 409 with no clocks). The
   site's repeat parts module page says it. Built without a shop asking. Not done: clocked times
   still do not update the shop's saved routings; no e2e spec clicks the new button.
+- Global Shop Solutions alternative page (2026-12-05, front door, claim `global-shop-solutions-alternative`):
+  https://marisstella.app/jobshop/global-shop-solutions-alternative. Why: Global Shop Solutions sells a
+  full job-shop ERP per concurrent user (upfront plus quarterly) with a fast-track implementation of "less
+  than 6 months", and a shop whose real pain is quoting searches for an alternative at that point. Every
+  fact quotes the vendor's own pages (home, about, pricing, estimating and quoting, professional services,
+  integrations, cloud ERP), read 2026-12-05; no price, because the vendor publishes none. It says when the
+  ERP is the better buy (one system, EDI/CRM/bank links, on-premise, a 1976 family firm), that there is no
+  Global Shop Solutions connection, and links /compare and the footer. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/global-shop-solutions-alternative"). Not done: its integrations
+  page lists Paperless Parts, so a page on quoting in front of an existing ERP is a candidate.
 - E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
   https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
   "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the
@@ -114,6 +216,17 @@ checks the pair. No customers yet.
   with no address" box narrows the list to customers with no bill-to saved (their quote PDF prints a
   bare company name), with the search or alone (`filterCustomers(..., noAddressOnly)`; test
   `src/shared/customers.test.ts`).
+- QuotedPart alternative page (2026-12-03, front door, claim `quotedpart-alternative`; the ProShop and
+  E2 pages' "Not done: a QuotedPart page"): https://marisstella.app/jobshop/quotedpart-alternative. Why:
+  QuotedPart is the closest rival (quoting software for machine and sheet metal shops, priced per shop)
+  and the one the plans are anchored on. Every QuotedPart row quotes its home, ERP integrations and
+  security pages, read 2026-12-03. Found while reading: its list price is $399/mo per shop, with $199/mo
+  kept for shops that subscribe by December 31; the `/compare` row, `docs/PRICING.md`, `docs/BILLING.md`,
+  `plans.ts` and bets.md had only the $199 from a Toolradar listing and now cite QuotedPart's page. The
+  page says where QuotedPart is ahead today (12 ERP and accounting connections, an ITAR vault, unlimited
+  users and quotes at one price, the early price lock) and that this app connects to QuickBooks only.
+  Tests: `jobshop-site/test/unit/site.test.ts` ("/quotedpart-alternative"). Not done: re-check the price
+  after December 31 (the early offer may end or change); QuotedPart's per-system "How it works" pages.
 - ProShop alternative page (2026-12-01, front door, claim `proshop-alternative`; the JobBOSS² page's
   "Not done: ProShop and QuotedPart pages"): https://marisstella.app/jobshop/proshop-alternative. Why:
   ProShop sells to the same aerospace, defense and medical machine shops this app quotes for, and a shop
@@ -168,6 +281,22 @@ checks the pair. No customers yet.
   third-party listing and stays there). The page says when JobBOSS² is the better buy (an ERP, accounting
   in one system, an established vendor) and that there is no JobBOSS² connection. Tests:
   `jobshop-site/test/unit/site.test.ts` ("/jobboss-alternative"). Not done: ProShop and QuotedPart pages.
+- Ship-to address on the QuickBooks Online invoice (2026-12-06, every plan, claim `reland-21636`;
+  the bill-to entry's "Not done: the ship-to (`ShipAddr`, IIF `SADDR`)"). Why: the Online invoice's
+  "Ship to" box showed whatever the QuickBooks customer record held, not where the packing slip sent
+  the parts, so a customer with a separate receiving dock got a bill shipped to the wrong place. The
+  one-click send now sets `ShipAddr` (`shipAddr` on `InvoiceInput` and `Invoice` in
+  `packages/qbo-sync`, the same 1 to 5 non-blank lines of 500 characters as `billAddr`, one shared
+  check, read back from QuickBooks; payapps' copy kept identical and sends none) from
+  `invoiceShipTo` (`src/shared/customer-address.ts`): the company over the saved ship-to, else the
+  bill-to, the packing slip's rule; nothing when no address is saved. Re-land of PR #21636, whose
+  bill-to half PR #21178 had already landed: only the ship-to was new, rebuilt on main's code.
+  docs/QUICKBOOKS.md ("Ship to"). Tests: `packages/qbo-sync/test/qbo.test.ts` (ShipAddr sent apart
+  from BillAddr, absent, refused, both read back and blanks dropped), `fake.test.ts`,
+  `src/shared/customer-address.test.ts` (`invoiceShipTo`), `test/worker/quickbooks.test.ts` (saved
+  ship-to sent, cleared ship-to sends the bill-to, none saved sends none). Not done: Desktop IIF
+  `SADDR` (its column names are in no source in the repository and Intuit's pages could not be read
+  from this session); the Online import CSV; not sent to a sandbox company.
 - Bill-to address on the QuickBooks invoices (2026-12-01, every plan, claim `qbo-invoice-bill-to`;
   the customer address entry's "Not done: the bill-to on the QuickBooks invoices"). Why: the saved
   bill-to reached the quote PDF but not the bill, so the bookkeeper retyped it on every invoice (or a
@@ -185,8 +314,8 @@ checks the pair. No customers yet.
   (columns, blanks, escaping, over 5), `test/worker/quickbooks.test.ts` (Online send with 4 and 5
   lines, none saved; single IIF) and `test/worker/quickbooks-batch.test.ts` (one customer with an
   address, one without). Not done: the Online import CSV (Intuit's invoice import column list could not
-  be read from this session, so no address column is guessed); the ship-to (`ShipAddr`, IIF
-  `SADDR`); a line on the QuickBooks card saying which address will be used; not imported into a
+  be read from this session, so no address column is guessed); the ship-to (Online `ShipAddr` done,
+  `reland-21636`, above; not IIF `SADDR`); a line on the QuickBooks card saying which address will be used; not imported into a
   real Desktop file or sent to a sandbox company; Desktop's per-line length (thought to be 41) is
   unchecked.
 - Customer addresses (2026-12-01, every plan, claim `customer-address`; the Desktop terms entry's
@@ -207,6 +336,9 @@ checks the pair. No customers yet.
   module page says it. Tests: `src/shared/customer-address.test.ts`,
   `test/worker/customer-address.test.ts` (saved and read back across quotes, PDF and slip use, typed
   ship-to wins, sent PDF frozen, bad input, viewer, other shop). Not done: the bill-to on the
+  QuickBooks invoices (Online `BillAddr`, the CSV and the Desktop IIF `BADDR` columns); a customer
+  list page to edit addresses without opening a quote; several ship-to addresses per customer (done:
+  `ship-to-addresses`, above).
   QuickBooks invoices (Online `BillAddr` and Desktop IIF `ADDR` done, `qbo-invoice-bill-to`, above; not the CSV); a customer
   list page to edit addresses without opening a quote; several ship-to addresses per customer.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
@@ -267,7 +399,25 @@ checks the pair. No customers yet.
   in `src/shared/follow-up-template.ts`; unit tests (slots, fallbacks) and a worker test (typo
   refused, first then later after one email, fallback to first, then the draft). docs/EMAIL.md, "The
   later template". Not done: both templates and the signature in the settings spreadsheet
-  import/export, and no e2e spec for the save buttons.
+  import/export (landed: the first template and the signature in `settings-sheet-template-signature`,
+  the later template in `settings-sheet-later-template`, both below), and no e2e spec for the save
+  buttons.
+
+- Later follow-up template in the settings sheet (2026-12-06, every plan, admins, claim
+  `settings-sheet-later-template`; closes the rest of the later template entry's "Not done"). Why:
+  the settings CSV and the workbook's "Shop settings" tab carried the signature and the first
+  follow-up template but not the later one, so a shop copying its wording to a second account, or
+  keeping it with its rates, lost the second chase's words. The export now writes **Later follow-up
+  email template** after the first and the import reads it back unchanged (verbatim, cleaned and
+  placeholder-checked by the editor's own schema, so `{contct}` is refused with its name; `(none)`
+  clears it). A follow-up label naming a later chase ("Second follow-up message", "2nd follow up
+  email", "Follow-up again template") reads as the later template; one without ("First follow-up
+  email", "Follow up message") stays the first; "Follow-up days" is still left out with why, now
+  naming both labels. `matchSettingLabel` and `EXPORT_ORDER` in `src/shared/settings-import.ts`;
+  docs/EMAIL.md, "In the settings spreadsheet". Tests: `src/shared/settings-import.test.ts` (labels,
+  read, clean, typo, clear, the round trip), `test/worker/settings-import.test.ts` (both templates
+  and the signature moved between two shops through the sheet). Not done: no e2e spec for the
+  rate card's import of these rows.
 
 - Shop follow-up template (2026-12-01, every plan, claim `quote-follow-up-template`; Next 14, part 3,
   bets.md growth path "quote follow-up"). Why: the follow-up email form drafted the same built-in
@@ -2179,8 +2329,9 @@ checks the pair. No customers yet.
     quote and sent threaded, done 2026-11-28; win rate by follow-ups logged and days to decision on
     the Win/loss page done 2026-12-01, win-rate-by-follow-ups; the shop-level follow-up template, with
     "Save as the shop's template" on the form, done 2026-12-01, quote-follow-up-template; the template
-    and the signature in the settings spreadsheet done 2026-12-06, settings-sheet-template-signature):
-    a second template for later follow-ups, if shops ask.
+    and the signature in the settings spreadsheet done 2026-12-06, settings-sheet-template-signature;
+    the later follow-up template done 2026-12-06, quote-follow-up-later-template, and in the settings
+    spreadsheet, settings-sheet-later-template): more follow-up wording, if shops ask.
 15. Material price lists, part 2 (part 1 done 2026-11-27: price dates, history, the stale-price
     warning, "New price"; "quotes this changes" done 2026-11-27; the supplier's sheet with supplier,
     date, the move per row and the quotes each change touches done 2026-11-27, part 2b): the

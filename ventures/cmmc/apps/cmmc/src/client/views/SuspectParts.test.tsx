@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OrgInfo } from "../lib/types";
-import { SuspectPartsCard, type SuspectResponse } from "./SuspectParts";
+import { type SuspectItem, SuspectPartsCard, type SuspectResponse } from "./SuspectParts";
 
 const info = (quality: boolean, role: OrgInfo["role"] = "owner"): OrgInfo =>
   ({
@@ -91,6 +91,58 @@ describe("SuspectPartsCard", () => {
     expect(screen.getByText("Notice and GIDEP report still to send")).toBeTruthy();
     expect(screen.getByText("2026-11-30")).toBeTruthy();
     expect(screen.getByText("1 need action.")).toBeTruthy();
+  });
+
+  it("lists the receipts and NCRs from the same PO or lot with what to look at", async () => {
+    const first = response.items[0] as SuspectItem;
+    const withRelated: SuspectResponse = {
+      ...response,
+      items: [
+        {
+          ...first,
+          related: {
+            receipts: [
+              {
+                id: "r1",
+                receivedOn: "2026-10-01",
+                poRef: "PO-1",
+                item: "bar",
+                quantity: 10,
+                rejectedQty: 0,
+                ncrRef: "",
+                followUp: "accepted",
+              },
+            ],
+            ncrs: [
+              {
+                id: "n1",
+                ref: "NCR-004",
+                foundOn: "2026-10-02",
+                partNumber: "",
+                open: true,
+                via: "lot",
+              },
+            ],
+            followUps: 2,
+          },
+        },
+      ],
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(withRelated), { status: 200 })),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SuspectPartsCard orgId="org_1" info={info(true)} onUpgrade={() => {}} />
+      </QueryClientProvider>,
+    );
+    const box = await screen.findByTestId("suspect-related");
+    expect(box.textContent).toContain(
+      "Same PO or lot: 1 receipt on this PO (1 accepted in full); NCR-004 open",
+    );
+    expect(box.textContent).toContain("Accepted in full: check where these pieces went");
+    expect(box.textContent).toContain("mentions this lot");
   });
 
   it("records an item with blank dates sent as null and the next number left to the server", async () => {

@@ -55,7 +55,7 @@ async function trialWithEmail(s, email = "Office@Kanzlei.example") {
 test("verify an address, then sign in by email: a new key that works, from a one-time link", async (t) => {
   const s = await serve();
   t.after(s.close);
-  assert.deepEqual((await s.call("GET", "/v1/signin/options")).json, { email: true });
+  assert.deepEqual((await s.call("GET", "/v1/signin/options")).json, { email: true, uploadEmail: false });
   const { key, accountId } = await trialWithEmail(s);
   const acct = await s.call("GET", "/v1/account", { key });
   assert.equal(acct.json.account.email, "office@kanzlei.example");
@@ -169,7 +169,7 @@ test("email sign-in is off without a mailer or APP_URL, and links never use the 
   for (const opts of [{ mailer: null }, { env: {} }, { env: { APP_URL: "not a url" } }]) {
     const s = await serve(opts);
     t.after(s.close);
-    assert.deepEqual((await s.call("GET", "/v1/signin/options")).json, { email: false });
+    assert.deepEqual((await s.call("GET", "/v1/signin/options")).json, { email: false, uploadEmail: false });
     const r = await s.call("POST", "/v1/signin/email", { body: { email: "a@example.com" } });
     assert.equal(r.status, 503);
     assert.equal(r.json.error.code, "email_unavailable");

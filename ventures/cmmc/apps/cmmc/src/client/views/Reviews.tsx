@@ -16,6 +16,7 @@ import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
 import { ObjectivesCard } from "./Objectives";
+import { RiskRegisterCard } from "./RiskRegister";
 
 export interface ReviewItem {
   id: string;
@@ -201,8 +202,14 @@ export function ReviewsView({
                   >
                     {open === r.id ? "Close" : r.status === "draft" && canRecord ? "Edit" : "Open"}
                   </button>
+                  <a
+                    className={btnGhostCls}
+                    href={`/api/orgs/${orgId}/reviews/${r.id}/minutes.docx`}
+                  >
+                    Minutes (Word)
+                  </a>
                   <a className={btnGhostCls} href={`/api/orgs/${orgId}/reviews/${r.id}/minutes.md`}>
-                    Minutes
+                    Markdown
                   </a>
                 </span>
               </li>
@@ -235,6 +242,7 @@ export function ReviewsView({
             />
           );
         })()}
+      <RiskRegisterCard orgId={orgId} info={info} onUpgrade={onUpgrade} />
       <ObjectivesCard orgId={orgId} canRecord={canRecord} />
     </div>
   );

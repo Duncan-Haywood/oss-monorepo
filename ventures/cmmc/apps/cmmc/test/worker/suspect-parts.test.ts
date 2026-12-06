@@ -139,3 +139,88 @@ describe("suspect and counterfeit parts register", () => {
     expect((await list(t)).summary.total).toBe(1);
   });
 });
+
+describe("suspect parts report dates in the due-dates calendar", () => {
+  it("adds one count-only event per open item's report date", async () => {
+    const t = await setupTenant();
+    const a = await json<Item>(add(t, item({ supplier: "Broker Co", lot: "H12345" })), 201);
+    await json(
+      add(t, item({ awareOn: daysAgo(10), notifiedOn: daysAgo(9), gidepOn: daysAgo(9) })),
+      201,
+    );
+    const res = await api(path(t, "/affirmations/calendar.ics"), { as: t.userId });
+    expect(res.status).toBe(200);
+    const ics = (await res.text()).replace(/\r\n /g, "");
+    const reportBy = (await list(t)).items.find((i) => i.id === a.id)?.reportBy ?? "missing";
+    expect(ics).toContain(`DTSTART;VALUE=DATE:${reportBy.replace(/-/g, "")}`);
+    expect(ics).toContain("SUMMARY:Suspect parts report due: 1 item");
+    expect(ics.match(/SUMMARY:Suspect parts report due/g)).toHaveLength(1);
+    for (const secret of ["Broker Co", "H12345", "17-4 PH", "CF-001"])
+      expect(ics).not.toContain(secret);
+  });
+});
+
+describe("suspect parts: receipts and NCRs from the same PO or lot", () => {
+  it("lists them on the register, scoped to the tenant", async () => {
+    const t = await setupTenant();
+    const other = await setupTenant();
+    const supplierFor = async (tt: Tenant) =>
+      json<{ id: string }>(
+        api(path(tt, "/suppliers"), {
+          method: "POST",
+          as: tt.userId,
+          json: { name: "Acme Metals", infoFlowed: "fci", requiredLevel: "l1_self" },
+        }),
+        201,
+      );
+    const receipt = (tt: Tenant, supplierId: string, body: Record<string, unknown>) =>
+      json(
+        api(path(tt, "/supplier-receipts"), {
+          method: "POST",
+          as: tt.userId,
+          json: { supplierId, poRef: "PO 1042", receivedOn: daysAgo(20), quantity: 20, ...body },
+        }),
+        201,
+      );
+    const acme = await supplierFor(t);
+    await receipt(t, acme.id, {});
+    await receipt(t, acme.id, { rejectedQty: 2, ncrRef: "NCR-0001", receivedOn: daysAgo(15) });
+    await receipt(t, acme.id, { poRef: "PO 9999" });
+    await json(
+      api(path(t, "/ncrs"), {
+        method: "POST",
+        as: t.userId,
+        json: {
+          foundOn: daysAgo(15),
+          source: "receiving",
+          partNumber: "17-4 bar",
+          quantity: 2,
+          description: "Heat H7781 does not match the cert",
+          supplier: "Acme Metals",
+        },
+      }),
+      201,
+    );
+    // Another workspace's records on the same PO never show up.
+    const theirs = await supplierFor(other);
+    await receipt(other, theirs.id, {});
+
+    await json(add(t, item({ supplier: "acme metals", poRef: "po 1042", lot: "H7781" })), 201);
+    await json(add(t, item({ poRef: "", lot: "" })), 201);
+    const l = await json<{
+      items: (Item & {
+        related: {
+          receipts: { followUp: string | null }[];
+          ncrs: { ref: string; via: string; open: boolean }[];
+          followUps: number;
+        };
+      })[];
+    }>(api(path(t, "/suspect-parts"), { as: t.userId }));
+    const byRef = Object.fromEntries(l.items.map((i) => [i.ref, i]));
+    const hit = byRef["CF-001"]?.related;
+    expect(hit?.receipts.map((r) => r.followUp)).toEqual(["accepted", null]);
+    expect(hit?.ncrs).toMatchObject([{ ref: "NCR-0001", via: "receipt", open: true }]);
+    expect(hit?.followUps).toBe(2);
+    expect(byRef["CF-002"]?.related).toEqual({ receipts: [], ncrs: [], followUps: 0 });
+  });
+});

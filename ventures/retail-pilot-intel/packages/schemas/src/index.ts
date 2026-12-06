@@ -10,7 +10,8 @@ export type AggregateMetric =
   | "look_in"
   | "pass_by";
 
-export type AggregateSource = "door_cv" | "fixture_cv" | "scanner" | "rfid";
+/** `door_counter`: a beam or thermal counter's own export (packages/edge, `--counter-csv`). */
+export type AggregateSource = "door_cv" | "door_counter" | "fixture_cv" | "scanner" | "rfid";
 
 export interface AggregateEvent {
   event_id: string;

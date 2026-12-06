@@ -80,3 +80,20 @@ test("an open-ended range says '0 or more', not 'between 0 and Infinity'", () =>
   assert.ok(r.errors.includes("Monthly overpayment must be a number, 0 or more."), JSON.stringify(r.errors));
   assert.ok(!r.errors.some((e) => /Infinity/.test(e)));
 });
+
+// Quality round 128 (portfolio/quality/audits/2026-12-03-uk-mortgage-overpayment-calculator.json).
+test("target payoff counts the lump sum (annuity on 180k over 180 months at 4.5% is ~1,377 vs 1,111.66 scheduled)", () => {
+  assert.equal(extraForTarget(200000, 4.5, 300, 180, 20000), 266);
+  assert.equal(compute({ ...SAMPLE, monthly: "0", lump: "20000", targetYears: "15" }).targetExtra, 266);
+  // a lump that already clears the loan by the target needs no overpayment
+  assert.equal(extraForTarget(200000, 4.5, 300, 180, 150000), 0);
+});
+
+test("a blank rate, savings rate or allowance is an error, not 0%", () => {
+  for (const k of ["rate", "savingsRate", "ercPct"]) assert.ok(compute({ ...SAMPLE, [k]: "" }).errors?.length, k);
+});
+
+test("the free allowance boundary: exactly 10% is within it, a pound over is not", () => {
+  assert.equal(compute({ ...SAMPLE, monthly: "0", lump: "20000" }).withinErc, true);
+  assert.equal(compute({ ...SAMPLE, monthly: "0", lump: "20001" }).withinErc, false);
+});

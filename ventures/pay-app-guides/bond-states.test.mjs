@@ -49,7 +49,7 @@ test("the rules modules make no network calls", () => {
 
 // A sub on a public job asks the bond question and the retainage question together, so each state
 // page with a row in RETAINAGE_CAPS carries that row's cap and statute and links its anchor in the
-// 31-state table; a state with no row gets no retainage section (no guessed cap).
+// 33-state table; a state with no row gets no retainage section (no guessed cap).
 test("each state page with a retainage cap row shows it and links the table row, which exists", async () => {
   const m = await import(`./${RULES_JS}`);
   const table = page("retainage-explained.html");
@@ -68,7 +68,7 @@ test("each state page with a retainage cap row shows it and links the table row,
     assert.ok(html.includes(`href="${esc(cap.url)}"`), `${file}: cap statute link`);
     assert.ok(html.includes(`href="${retainageAnchor(code)}"`), `${file}: table anchor`);
     assert.ok(table.includes(`<td role="cell" id="ret-${code.toLowerCase()}" data-label="State">`), `retainage-explained.html has no row #ret-${code.toLowerCase()}`);
-    assert.match(html, new RegExp(`How much retainage can be held on a ${cap.name} public job\\?`), `${file}: FAQ`);
+    assert.match(html, new RegExp(`How much retainage can be held on an? ${cap.name} public job\\?`), `${file}: FAQ`);
   }
   assert.ok(withCap >= 30, `${withCap} state pages carry a cap`);
 });

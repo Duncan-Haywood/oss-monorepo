@@ -184,3 +184,53 @@ test("generic journals CSV carries category and both columns", () => {
 test("parsePayouts on an empty string reports an error and does not throw", () => {
   assert.equal(parsePayouts("").findings[0].severity, "error");
 });
+
+// Quality defect (audit 2026-12-01-sales-export-to-journal-reaudit.json #0): the payout's Amount holds
+// sales tax and shipping, so without the orders export all of it was booked to Sales. Figures below are
+// worked by hand from sampleOrders(): Sept charges #1041-#1043 carry 9.99 + 3.00 + 1.75 tax and 8 + 4 + 0
+// shipping; Oct carries #1044 and #1045 (34.99 + 1.50 tax, 15 shipping) less the full #1042 refund (3.00, 4.00).
+import { sampleOrders, parseOrders, orderSplit } from "./calc.mjs";
+const line = (j, cat) => j.lines.find((l) => l.category === cat);
+test("the orders export moves sales tax to a liability and shipping to income, by month", () => {
+  const r = validate(sampleReport(), { orders: sampleOrders() });
+  const [sept, oct] = r.journals;
+  assert.equal(line(sept, "tax").credit, 1474);
+  assert.equal(line(sept, "delivery").credit, 1200);
+  assert.equal(line(sept, "sales").credit, 12999 + 4900 + 1900 - 1474 - 1200);
+  assert.equal(line(oct, "tax").credit, 3499 + 150 - 300);
+  assert.equal(line(oct, "delivery").credit, 1500 - 400);
+  assert.equal(line(oct, "refunds").debit, 4900 - 300 - 400);
+  assert.equal(line(sept, "tax").account, "Sales Tax Payable");
+  // the split never changes what the bank deposit clears
+  assert.deepEqual(r.journals.map((j) => j.clearing), validate(sampleReport()).journals.map((j) => j.clearing));
+  assert.equal(r.reconciliation[0].agrees, true);
+  assert.ok(r.findings.some((f) => /48\.23 USD sales tax/.test(f.title)));
+});
+test("without an orders export nothing is split (journals unchanged)", () => {
+  const cats = validate(sampleReport()).journals.flatMap((j) => j.lines.map((l) => l.category));
+  assert.equal(cats.includes("tax"), false);
+  assert.equal(cats.includes("delivery"), false);
+});
+test("orders export: line-item rows, quoted line breaks and '#' are read; a charge with no order is named", () => {
+  const { orders, findings } = parseOrders(sampleOrders());
+  assert.equal(findings.length, 0);
+  assert.equal(orders.size, 5);
+  assert.deepEqual(orders.get("1044"), { name: "#1044", total: 44999, tax: 3499, shipping: 1500, line: 5 });
+  const partial = sampleOrders().split("\n").filter((l) => !l.startsWith("#1045")).join("\n");
+  const r = validate(sampleReport(), { orders: partial });
+  assert.ok(r.findings.some((f) => f.severity === "warning" && /1 charge had no order/.test(f.title) && /#1045/.test(f.detail)));
+});
+test("orderSplit: exact on a full charge, pro rata on a partial refund, nothing for fees or unknown orders", () => {
+  const orders = new Map([["1", { total: 10000, tax: 800, shipping: 1000 }]]);
+  assert.deepEqual(orderSplit({ id: "#1", gross: 10000 }, "sales", orders), { tax: 800, shipping: 1000, match: "exact" });
+  assert.deepEqual(orderSplit({ id: "#1", gross: -2500 }, "refunds", orders), { tax: -200, shipping: -250, match: "pro-rata" });
+  // a split-tender order: the card paid 60.00 of 100.00 (gift card the rest), so only 60% of the tax is in this payout
+  assert.deepEqual(orderSplit({ id: "#1", gross: 6000 }, "sales", orders), { tax: 480, shipping: 600, match: "pro-rata" });
+  assert.equal(orderSplit({ id: "#1", gross: -500 }, "fees", orders).tax, 0);
+  assert.equal(orderSplit({ id: "#2", gross: 500 }, "sales", orders).match, "unmatched");
+});
+test("a file that is not an orders export is refused, and the payout still journals", () => {
+  const r = validate(sampleReport(), { orders: "foo,bar\n1,2\n" });
+  assert.ok(r.findings.some((f) => f.severity === "error" && /does not look like a Shopify orders export/.test(f.title)));
+  assert.equal(r.journals.flatMap((j) => j.lines).some((l) => l.category === "tax"), false);
+});

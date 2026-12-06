@@ -125,6 +125,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/fulcrum-alternative",
+      label: "Fulcrum alternative",
+      title: `Fulcrum alternative for quoting-first shops · ${SITE_NAME}`,
+      description: `Fulcrum and ${SITE_NAME} side by side from each product's own pages: what each is, price, trial, launch, estimating, AI, accounting and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/proshop-alternative",
       label: "ProShop alternative",
       title: `ProShop alternative for quoting-first shops · ${SITE_NAME}`,
@@ -134,6 +143,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/quotedpart-alternative",
+      label: "QuotedPart alternative",
+      title: `QuotedPart alternative: two quoting tools compared · ${SITE_NAME}`,
+      description: `QuotedPart and ${SITE_NAME} side by side from each product's own pages: price, trial, drawing reading, ERP connections, ITAR and where data lives.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-03",
+    },
+    {
       path: "/e2-shop-system-alternative",
       label: "E2 Shop System alternative",
       title: `E2 Shop System alternative: where E2 stands · ${SITE_NAME}`,
@@ -141,6 +159,24 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       changefreq: "monthly",
       priority: 0.8,
       lastmod: "2026-12-01",
+    },
+    {
+      path: "/mrpeasy-alternative",
+      label: "MRPeasy alternative",
+      title: `MRPeasy alternative for job shops quoting new parts · ${SITE_NAME}`,
+      description: `MRPeasy and ${SITE_NAME} side by side from each product's own pages: price per user, how a quote is worked out, trial, AI and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-02",
+    },
+    {
+      path: "/global-shop-solutions-alternative",
+      label: "Global Shop Solutions alternative",
+      title: `Global Shop Solutions alternative for quoting · ${SITE_NAME}`,
+      description: `Global Shop Solutions and ${SITE_NAME} side by side from each one's own pages: price, getting started, estimating, AI and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-05",
     },
     {
       path: "/machine-shop-hourly-rate",
@@ -228,6 +264,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote chem film: per part vs per rack · ${SITE_NAME}`,
       description:
         "Quote chem film on aluminum parts: area, parts per rack and load, racking time, each part's share of a load, dip time, lot charges and per-rack price lists.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-bead-blasting",
+      label: "How to quote bead blasting",
+      title: `How to quote bead blasting, masking included · ${SITE_NAME}`,
+      description:
+        "Quote glass bead blasting: nozzle minutes from the area, handling per part, masking bores and threads, lot charges and per-square-inch price lists.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,
@@ -438,6 +484,36 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote titanium machining vs aluminum · ${SITE_NAME}`,
       description:
         "Quote a titanium part from the parts up: bar by weight, removal rate, finishing feed, end mill wear, setup, and why a flat aluminum multiplier underprices.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-small-hole-edm",
+      label: "How to quote small-hole EDM",
+      title: `How to quote small-hole EDM: burn time and tubes · ${SITE_NAME}`,
+      description:
+        "Quote small holes in a hardened part: burn minutes a hole, tube electrode wear, an EDM shop's price a hole and minimum, and where sending out pays.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-stainless-steel-machining",
+      label: "How to quote stainless steel machining",
+      title: `How to quote stainless machining: 303 vs 304 vs 316 · ${SITE_NAME}`,
+      description:
+        "Quote a stainless part: bar by weight, slower cuts, end mill wear, passivation, and the same block priced in 6061, 303, 304 and 316 at three quantities.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-brass-machining",
+      label: "How to quote brass machining",
+      title: `How to quote brass machining: C360 vs 12L14 · ${SITE_NAME}`,
+      description:
+        "Quote a brass turned part: whole bars by the foot, faster lathe minutes, no plating, where brass stops being cheaper than plated steel, and the chips.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,

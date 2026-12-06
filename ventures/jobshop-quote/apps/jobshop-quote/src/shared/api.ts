@@ -1174,11 +1174,12 @@ export interface FollowUpEmailResultDto {
 
 // ---- Customer address (services/customer-addresses.ts, shared/customer-address.ts) ---------------
 
-/** PUT /quotes/:id/customer-address: newline-separated lines; both blank forgets the address. */
+/** PUT /quotes/:id/customer-address: newline-separated lines (a blank line between ship-tos); both blank forgets the address. */
 export const customerAddressSchema = z
   .object({
     billTo: z.string().max(1000),
-    shipTo: z.string().max(1000).default(""),
+    // Up to MAX_SHIP_TOS addresses, a blank line between them.
+    shipTo: z.string().max(4000).default(""),
   })
   .strict();
 
@@ -1293,6 +1294,11 @@ export interface InvoiceBatchItemDto {
   customerCompany: string;
   /** The customer's name as the shop's QuickBooks spells it, when one was typed (null: the company). */
   booksCustomer: string | null;
+  /**
+   * The customer's saved payment terms (Customers page): this invoice takes its due days from them
+   * when they name any, and the Desktop file writes them as its terms, whatever the card says.
+   */
+  paymentTerms: string | null;
   poNumber: string | null;
   decidedAt: string | null;
   /** The invoice total, or null when it cannot be planned without a pick on the quote. */
@@ -1389,12 +1395,23 @@ export interface QuoteQuickBooksDto {
   docNumber: string;
   /** The message printed on the invoice (PO and quote). */
   memo: string;
-  /** Days until due for the import file: "Net N" from the quote terms, 0 for due on receipt or COD, else 30. */
+  /**
+   * Days until due for the import file: from the customer's saved payment terms when they name
+   * days, else "Net N" from the shop's quote terms, 0 for due on receipt or COD, else 30.
+   */
   defaultDueDays: number;
+  /** The customer's saved payment terms (Customers page), the Desktop card's Terms by default. */
+  customerTerms: string | null;
   /** The latest import file this quote went into, if any. */
   inFile: QuickBooksFileExportDto | null;
   /** The customer's name as the shop's QuickBooks spells it, when one was typed (null: the company). */
   booksCustomer: string | null;
+  /**
+   * The bill-to lines the send and the Desktop file will put on the invoice (`invoiceBillTo`): the
+   * quote's company over the saved bill-to. Empty when none is saved, so QuickBooks Online keeps
+   * the customer's own billing address and the Desktop file leaves the box blank.
+   */
+  billTo: string[];
 }
 
 // ---- Billing (docs/BILLING.md) --------------------------------------------------------------------
@@ -1556,6 +1573,23 @@ export const listedCustomerAddressSchema = z
   .object({
     company: z.string().min(1).max(200),
     billTo: z.string().max(1000),
-    shipTo: z.string().max(1000).default(""),
+    // Up to MAX_SHIP_TOS addresses, a blank line between them.
+    shipTo: z.string().max(4000).default(""),
   })
   .strict();
+
+/** PUT /customers/terms: the payment terms of a customer the shop has quoted; blank forgets them. */
+export const listedCustomerTermsSchema = z
+  .object({
+    company: z.string().min(1).max(200),
+    terms: z.string().max(200),
+  })
+  .strict();
+
+/** Merge the customer spelled `from` into `into` on the Customers page (POST /customers/merge). */
+export const customerMergeSchema = z
+  .object({ from: z.string().min(1).max(200), into: z.string().min(1).max(200) })
+  .strict();
+
+/** Undo the merge of the spelling `from` (DELETE /customers/merge). */
+export const customerUnmergeSchema = z.object({ from: z.string().min(1).max(200) }).strict();

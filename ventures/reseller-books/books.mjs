@@ -557,7 +557,7 @@ export function buildBooks(files, { costs = "", feeMode = "auto", openingInvento
 export function soldUnits(details) {
   const out = [];
   const add = (channel, name, keys, units) => { if (units > 0) out.push({ channel: CHANNELS[channel], name: name || keys.find(Boolean) || "", keys: keys.filter(Boolean).map(String), units }); };
-  for (const it of details.ebay?.items || []) add("ebay", it.name, [it.label, it.name, it.itemId], Math.max(0, it.netUnits));
+  for (const it of details.ebay?.items || []) add("ebay", it.name, [it.label, it.name, it.title, it.itemId], Math.max(0, it.netUnits));
   for (const l of details.etsy?.listings || []) add("etsy", l.name, [l.name], Math.max(0, l.netUnits));
   for (const p of details.shopify?.products || []) add("shopify", p.name, [p.sku, p.name], Math.max(0, p.netUnits));
   for (const ch of ["poshmark", "whatnot"]) for (const x of details[ch]?.items || []) add(ch, x.title, [x.sku, x.id, x.title], 1);
@@ -711,7 +711,7 @@ export function summaryText(result) {
   if (inv && !inv.invalid) out.push(`Schedule C Part III (${inv.year}, at cost): opening inventory ${m(inv.line35)}, purchases ${m(inv.line36)}, closing inventory ${m(inv.line41)}, cost of goods sold ${m(inv.line42)}${inv.unmatchedUnits ? ` (${inv.unmatchedUnits} sold unit(s) not in the inventory log)` : ""}.`);
   if (inv && inv.aged && inv.aged.units) out.push(`Stock on hand at ${inv.aged.asOf}: ${inv.aged.units} unit(s), ${m(inv.aged.total)} at cost, average ${inv.aged.avgAgeDays ?? "–"} days since purchase; ${inv.aged.buckets.filter((b) => b.units).map((b) => `${b.label.toLowerCase()} ${m(b.cost)}`).join(", ")}.`);
   if (result.mileage) out.push(`Mileage: ${result.mileage.businessMiles} business miles, car and truck expenses ${m(result.mileage.carTruck)} (standard rate)${t.profitAfterCar === null ? "" : `; profit after the car ${m(t.profitAfterCar)}`}.`);
-  for (const c of result.channels) out.push(`${c.label}: ${c.orders} orders, sales ${m(c.sales)}, kept ${m(c.net)} (${(c.keepRate * 100).toFixed(1)}%)${c.profit === null ? "" : `, profit ${m(c.profit)}`}`);
+  for (const c of result.channels) out.push(`${c.label}: ${c.orders} orders, sales ${m(c.sales)}, kept ${m(c.net)} (${c.keepRate === null ? "–" : `${(c.keepRate * 100).toFixed(1)}%`})${c.profit === null ? "" : `, profit ${m(c.profit)}`}`);
   return out.join("\n");
 }
 

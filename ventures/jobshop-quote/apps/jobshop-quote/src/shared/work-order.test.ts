@@ -21,6 +21,9 @@ describe("nextWorkOrder", () => {
     expect(nextWorkOrder("WO-12")).toBe("1001");
     expect(nextWorkOrder("1".repeat(16))).toBe("1001");
   });
+  it("counts on from the longest number it accepts, 15 digits", () => {
+    expect(nextWorkOrder(`${"0".repeat(14)}7`)).toBe(`${"0".repeat(14)}8`);
+  });
 });
 
 describe("a shop's series", () => {
@@ -61,6 +64,7 @@ describe("a shop's series", () => {
     }
     expect(workOrderStartInput.parse(" 0001 ")).toBe("0001");
     expect(workOrderStartInput.parse("")).toBeNull();
+    expect(workOrderStartInput.parse("1".repeat(15))).toBe("1".repeat(15));
     for (const bad of ["12a", "-5", "1.5", "1".repeat(16)]) {
       expect(workOrderStartInput.safeParse(bad).success, bad).toBe(false);
     }
