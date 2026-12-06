@@ -21,7 +21,7 @@ locals {
   custom_hosts    = concat([var.domain_name], sort(keys(var.host_redirects)))
   aliases         = var.enable_custom_domains ? local.custom_hosts : []
   alias_records   = var.enable_custom_domains && var.manage_alias_records ? toset(local.custom_hosts) : toset([])
-  function_config = jsonencode({ apex = var.domain_name, hostRedirects = var.host_redirects })
+  function_config = jsonencode({ apex = var.domain_name, hostRedirects = var.host_redirects, movedDirs = var.moved_dirs })
   # Each app prefix needs two behaviours: "/grants" and "/grants/*".
   app_behaviors = flatten([
     for k in sort(keys(var.app_origins)) : [
@@ -568,7 +568,7 @@ locals {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = var.publisher.subject
+          "token.actions.githubusercontent.com:sub" = concat([var.publisher.subject], var.publisher.extra_subjects)
         }
       }
     }]

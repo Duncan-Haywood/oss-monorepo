@@ -100,6 +100,9 @@ export function toCashInput(
             tier: p.flTier ?? null,
           }
         : null,
+    flLien: p.flLienRecordedOn
+      ? { recordedOn: p.flLienRecordedOn, servedOn: p.flLienServedOn ?? null }
+      : null,
     lienDeadline: lienOf(projectLienDeadline(b)),
     stateBond:
       p.publicOwner === "state_local" && p.lienState

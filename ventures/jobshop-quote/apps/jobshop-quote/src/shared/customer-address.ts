@@ -49,3 +49,21 @@ export function shipToBlock(
 ): string[] {
   return [company, ...(contact ? [`Attn: ${contact}`] : []), ...lines];
 }
+
+/** The most lines a QuickBooks bill-to holds: Online's `BillAddr.Line1`-`Line5`, Desktop IIF `ADDR1`-`ADDR5`. */
+export const INVOICE_BILL_TO_LINES = 5;
+
+/**
+ * The QuickBooks invoice's bill-to lines: the customer company over the saved bill-to, as the quote
+ * PDF's "Prepared for" prints it; the saved lines alone when the company would make a sixth line.
+ * Empty when no bill-to is saved, so the invoice is written without one and QuickBooks keeps its
+ * own (Online fills in the customer's billing address).
+ */
+export function invoiceBillTo(company: string, billTo: readonly string[]): string[] {
+  if (billTo.length === 0) return [];
+  const name = company.replace(/\s+/g, " ").trim();
+  const withName = name ? [name, ...billTo] : [...billTo];
+  return withName.length <= INVOICE_BILL_TO_LINES
+    ? withName
+    : billTo.slice(0, INVOICE_BILL_TO_LINES);
+}

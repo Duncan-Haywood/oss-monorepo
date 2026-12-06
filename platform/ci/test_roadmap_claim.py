@@ -406,7 +406,8 @@ class ClaimRaceTest(unittest.TestCase):
         # Hermetic: --bets would read the live Actions API (deploy_health.py) for red deploys.
         deploys = mock.patch.object(rc, "print_red_deploys", lambda *a, **k: [])
         stalled = mock.patch.object(rc, "print_stalled_bet_prs", lambda *a, **k: 0)
-        with patch, env, deploys, stalled, contextlib.redirect_stdout(buf):
+        gates = mock.patch.object(rc, "print_gates_down", lambda *a, **k: False)
+        with patch, env, deploys, stalled, gates, contextlib.redirect_stdout(buf):
             code = rc.main([*([app] if app else []), "--repo", str(repo), *argv])
         return code, buf.getvalue()
 
@@ -1277,10 +1278,19 @@ class ClaimRaceTest(unittest.TestCase):
             self.assertIn('Or a gap a past run left: "Not done:" notes in ROADMAP Done entries, by bet: '
                           "#1 payapps 1.", out)
             self.assertIn(":3 (Sample job): not done: a getting-started checklist", out)
-            self.assertNotIn("Front doors are crowded", out)
+            self.assertNotIn("front door is crowded", out)
+            self.assertIn("Fewest front-door PRs: bet #1.", out)
             with mock.patch.object(rc, "CROWDED", 1):
                 _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
-            self.assertIn("Front doors are crowded (the least-worked bet has 1 front-door PRs", out)
+            # Crowded: the product gap leads "Start here" and the page comes last (15 sessions,
+            # 2026-12-01..02, probed for an unclaimed page before taking a gap).
+            start = next(line for line in out.splitlines() if line.startswith("Start here"))
+            self.assertIn("every bet's front door is crowded (the least worked, bet #1, has 1 front-door PRs", start)
+            self.assertIn("start with a product gap", start)
+            self.assertNotIn("Fewest front-door PRs", out)
+            gaps = out.index('Gaps past runs left (start with one): "Not done:" notes')
+            self.assertLess(gaps, out.index("Or a new product item"))
+            self.assertLess(out.index("Or a new product item"), out.index("Or a front-door page"))
 
     def test_stalled_bet_prs_lead_the_listing(self):
         # 2026-11-29: ten finished bet PRs sat open 4-19 h while --bets sent runs to new pages.
@@ -1302,6 +1312,14 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIn("Finish first: 2 open bet PR(s) quiet 2+ h", out)
         self.assertIn("  - #20101 (last moved 19 h ago) wall-framing-takeoff", out)
         self.assertLess(out.index("#20101"), out.index("#20292"))
+        # A session tag rotates the head, so parallel runs do not all take the oldest PR.
+        firsts = set()
+        for tag in ("0", "1", "2", "3"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"20101", "20292"})
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=[]), 0)
@@ -1356,39 +1374,41 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertTrue(rc.RELAND_SLUG.match("reland-21000--2"))
         self.assertFalse(rc.RELAND_SLUG.match("reland-pages"))
 
-    def test_finish_first_spreads_runs_and_sees_merged_twins(self):
-        # 2026-12-01..02: runs collided on the first listed PR (#21200), and #21169 stayed
-        # listed after #21170 ("re-land #21134", not "re-landed") merged its slug.
+    def test_finish_first_hides_work_main_already_holds_and_spreads_the_rest(self):
+        # 2026-12-01/02: #21090 re-landed #21000 and was listed after #21000 merged itself;
+        # and three runs lost reland-<N> claims "0 min" after reading the same first PR.
         rows = rc.parse_pr_rows(
-            "21100\t2026-12-01T10:00:00Z\tfalse\tcmmc (bet #4): a [a-slug]\n"
-            "21101\t2026-12-01T11:00:00Z\tfalse\tcmmc (bet #4): b [b-slug]\n"
-            "21102\t2026-12-01T12:00:00Z\tfalse\tcmmc (bet #4): c [c-slug]\n"
-            "21169\t2026-12-01T13:00:00Z\tfalse\teinvoice-preflight (bet #3): re-land of PR #21134 [facture-ec]\n")
-        now = rc.calendar.timegm((2026, 12, 2, 0, 0, 0, 0, 0, 0))
-
-        def first(tag):
+            "21090\t2026-12-01T15:00:00Z\tfalse\tjobshop-quote (bet #2): re-land PR #21000 picker\n"
+            "21091\t2026-12-01T15:00:00Z\tfalse\tpayapps (bet #1): re-land the lien page [lien-page-reland]\n"
+            "21092\t2026-12-01T15:01:00Z\tfalse\tcmmc (bet #4): follow-up to #21000 [login-banner]\n"
+            "21093\t2026-12-01T15:02:00Z\tfalse\tcmmc (bet #4): offboarding [offboarding]\n"
+            "21094\t2026-12-01T15:03:00Z\tfalse\tcmmc (bet #4): mobile devices [mobile-devices]\n")
+        landed = ({21000, 21050}, {"lien-page"})
+        self.assertEqual(rc.on_main(rows[0], landed), 21000)
+        self.assertEqual(rc.on_main(rows[1], landed), "lien-page")
+        self.assertIsNone(rc.on_main(rows[2], landed))  # not a re-land: names #21000, is new work
+        now = rc.calendar.timegm((2026, 12, 1, 18, 0, 0, 0, 0, 0))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(),
+                                                      landed=landed), 3)
+        out = buf.getvalue()
+        self.assertIn("Already on main, not listed: #21090 (#21000 merged), #21091 ([lien-page] merged)", out)
+        self.assertNotIn("  - #21090", out)
+        firsts = set()
+        for tag in ("0000000000", "0000000001", "0000000002"):
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
-                rc.print_stalled_bet_prs(Path("."), now, rows=rows, tag=tag)
-            return re.search(r"  - #(\d+)", buf.getvalue()).group(1)
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(), landed=landed, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"21092", "21093", "21094"})
 
-        self.assertEqual(first(None), "21100")
-        self.assertEqual(len({first(f"{i:010x}") for i in range(9)}), 3)
-        self.assertEqual(first("0000000004"), first("0000000004"))
-        searched = []
-
-        def fake_run(cmd, **kw):
-            q = next(a for a in cmd if a.startswith("q="))
-            searched.append(q)
-            hit = "21170\t2026-12-01T23:40:00Z\tfalse\teinvoice-preflight (bet #3): re-land #21134 [facture-ec]\n"
-            return mock.Mock(returncode=0, stdout=hit if "facture-ec" in q else "")
-
-        with mock.patch.object(rc, "git", lambda *a, **k: mock.Mock(stdout="https://github.com/o/r.git\n")), \
-                mock.patch.object(rc.subprocess, "run", fake_run):
-            twins = rc.merged_twins(Path("."), rows)
-        self.assertIn("is:merged in:title 21169 OR facture-ec", searched[-1])
-        self.assertEqual([t["number"] for t in twins], [21170])
-        self.assertEqual([r["number"] for r in rc.stalled_bet_prs(rows, now, twins)], [21100, 21101, 21102])
+    def test_landed_on_main_reads_numbers_and_slugs(self):
+        log = mock.Mock(returncode=0, stdout="cmmc: banner [login-banner] (#21002)\n"
+                                              "jobshop: picker [qbo-customer-picker-reland] (#21087)\nno pr here\n")
+        with mock.patch.object(rc, "git", lambda *a, **k: log):
+            self.assertEqual(rc.landed_on_main(Path(".")),
+                             ({21002, 21087}, {"login-banner", "qbo-customer-picker"}))
 
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.
@@ -1475,8 +1495,54 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn(f"{slug}--2", out)
 
+    def test_reland_claims_reads_every_branch_in_one_fetch(self):
+        # 2026-12-06: a fetch per reland branch (129 of them, ~1 s each) ran --bets past the
+        # 120 s foreground timeout. One fetch now reads them all; same slug in two apps is fine.
+        now = time.time()
+        def claim(ref, msg, when):
+            env = dict(os.environ, GIT_AUTHOR_DATE=f"@{int(when)} +0000",
+                       GIT_COMMITTER_DATE=f"@{int(when)} +0000", GIT_AUTHOR_NAME="t",
+                       GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t",
+                       GIT_COMMITTER_EMAIL="t@example.invalid")
+            sha = subprocess.run(["git", "-C", str(self.a), "commit-tree", "HEAD^{tree}", "-p", "HEAD",
+                                  "-m", msg], capture_output=True, text=True, env=env, check=True).stdout.strip()
+            run(self.a, "push", "-q", "origin", f"{sha}:refs/heads/{ref}")
+        claim("claim/payapps/reland-100", "claim reland-100", now - 60)
+        claim("claim/cmmc/reland-100", "claim reland-100", now - 60)
+        claim("claim/payapps/reland-200", "claim reland-200", now - 7 * 3600)  # stale
+        claim("claim/payapps/reland-300--2", rc.RELEASED + "reland-300", now - 60)
+        claim("claim/payapps/reland-400--2", "claim reland-400", now - 60)
+        claim("claim/payapps/other-500", "claim other", now - 60)
+        calls = []
+        real = rc.git
+        def counting(repo, *args, **kw):
+            calls.append(args[0])
+            return real(repo, *args, **kw)
+        with mock.patch.object(rc, "git", counting):
+            self.assertEqual(rc.reland_claims(self.b, now), {100, 400})
+        self.assertEqual(calls.count("fetch"), 1)
+        with mock.patch.object(rc, "git", counting):
+            calls.clear()
+            self.assertEqual(rc.reland_claims(self.b, now), {100, 400})
+        self.assertEqual(calls.count("fetch"), 0)  # already here: no fetch at all
+
 
 class RedDeployTest(unittest.TestCase):
+    def test_gates_down_line_says_no_pr_can_merge(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertTrue(rc.print_gates_down(down=(12, "2026-12-02T22:35:00Z")))
+        out = buf.getvalue()
+        self.assertIn("GATES DOWN", out)
+        self.assertIn("last 12+ PR run(s), since 2026-12-02T22:35:00Z", out)
+        self.assertIn("Do not re-land", out)
+
+    def test_gates_up_prints_nothing(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertFalse(rc.print_gates_down(down=()))
+        self.assertEqual(buf.getvalue(), "")
+
     def test_a_bet_with_a_red_deploy_leads_the_listing(self):
         bets = [(1, "Pay apps", "payapps"), (2, "Quotes", "jobshop-quote")]
         buf = io.StringIO()
@@ -1546,6 +1612,21 @@ class RedDeployTest(unittest.TestCase):
         self.assertIn("`roadmap_claim.py cmmc --slug cmmc-deploy-red-2026113019`", buf.getvalue())
         self.assertEqual(rc.red_claim_slug("cmmc", ""), "cmmc-deploy-red")
         self.assertEqual(rc.deploy_fix_claims("not a time", {"a-deploy": (1, "")}), [])
+
+    def test_an_owner_only_cause_is_an_owner_step_with_no_claim(self):
+        # 2026-12-05: three runs in 25 minutes claimed jobshop-quote's red deploy and found the
+        # repository's Cloudflare token rejected, which only the owner can replace.
+        red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 2, "2026-12-05T22:26:20Z")}
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            ranks = rc.print_red_deploys([(2, "Quotes", "jobshop-quote")], rc.DEFAULT_REPO, red=red,
+                                         open_rows=[], claims=lambda home, app: ({}, {}),
+                                         owner_cause=lambda wf: "Cloudflare token rejected")
+        out = buf.getvalue()
+        self.assertEqual(ranks, [2])
+        self.assertIn('says "Cloudflare token rejected": only the owner can fix that', out)
+        self.assertNotIn("--slug", out)
 
     def test_deploy_fix_prs_needs_both_the_bet_and_a_deploy(self):
         rows = [{"number": 1, "title": "cmmc (bet #4): a new SSP page [ssp]"},

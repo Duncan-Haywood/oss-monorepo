@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import unittest
 import unittest.mock
+from unittest import mock
 from pathlib import Path
 
 import promptctl
@@ -264,6 +265,25 @@ class RouteTest(PromptTestCase):
         a = promptctl.route(self.fx.root, rng=random.Random(3), task="tidy up")
         b = promptctl.route(self.fx.root, rng=random.Random(3))
         self.assertEqual(a["track"], b["track"])
+
+    def test_session_task_reads_the_starting_message_from_the_transcript(self):
+        base = self.fx.root / "projects"
+        (base / "proj").mkdir(parents=True)
+        lines = [
+            {"type": "queue-operation", "content": "ignored"},
+            {"type": "user", "message": {"content": "<system-reminder>context</system-reminder>"}},
+            {"type": "user", "isMeta": True, "message": {"content": "meta"}},
+            {"type": "user", "message": {"content": [
+                {"type": "text", "text": "develop and sell revenue generating products"}]}},
+            {"type": "user", "message": {"content": "a later message"}},
+        ]
+        (base / "proj" / "s1.jsonl").write_text("\n".join(json.dumps(x) for x in lines) + "\n")
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": ""}):
+            task = promptctl.session_task(base)
+        self.assertEqual(task, "develop and sell revenue generating products")
+        self.assertEqual(promptctl.route(self.fx.root, rng=random.Random(0), task=task)["track"],
+                         "ventures")
+        self.assertIsNone(promptctl.session_task(self.fx.root / "missing"))
 
     def test_skip_review_routes_to_work_when_a_review_is_claimed(self):
         for i in range(3):
@@ -784,6 +804,43 @@ class BacklogTest(PromptTestCase):
         env = {"GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main"}
         with unittest.mock.patch.dict(os.environ, env):
             self.assertEqual(promptctl.backlog_files_added(self.fx.root), set())
+
+    def _git_repo_with_origin(self) -> Path:
+        import subprocess
+        origin = self.fx.repo.parent / (self.fx.repo.name + "-origin.git")
+        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(origin)]))
+        run = lambda *a, cwd=self.fx.repo: subprocess.run(a, cwd=cwd, check=True, capture_output=True)  # noqa: E731
+        run("git", "init", "-q", "--bare", str(origin))
+        run("git", "init", "-q")
+        run("git", "remote", "add", "origin", str(origin))
+        return origin
+
+    def test_new_id_claims_past_main_and_existing_claims(self):
+        self.put("P007-a.json", _item("P007"))
+        self.put("P009-b.json", _item("P009"))
+        self._git_repo_with_origin()
+        first = promptctl.claim_backlog_id(self.fx.root)
+        second = promptctl.claim_backlog_id(self.fx.root)  # a parallel run, same main
+        self.assertEqual(first, ("P010", True))
+        self.assertEqual(second, ("P011", True))
+
+    def test_new_id_skips_a_claim_pushed_between_listing_and_push(self):
+        self.put("P001-a.json", _item("P001"))
+        self._git_repo_with_origin()
+        real = promptctl._claimed_backlog_numbers
+        calls = []
+
+        def stale_then_real(repo):
+            calls.append(1)
+            return set() if len(calls) == 1 else real(repo)
+        self.assertTrue(promptctl._push_backlog_claim(self.fx.repo, 2))  # the rival wins P002
+        with mock.patch.object(promptctl, "_claimed_backlog_numbers", stale_then_real):
+            self.assertEqual(promptctl.claim_backlog_id(self.fx.root), ("P003", True))
+
+    def test_new_id_without_origin_returns_main_next_unclaimed(self):
+        self.put("P004-a.json", _item("P004"))
+        with mock.patch.object(promptctl, "_claimed_backlog_numbers", lambda repo: None):
+            self.assertEqual(promptctl.claim_backlog_id(self.fx.root), ("P005", False))
 
 
 class DeviationTest(PromptTestCase):
