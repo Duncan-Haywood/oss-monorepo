@@ -18,20 +18,17 @@ test('wrangler.toml runs the router for exactly the shard, app and moved directo
   for (const binding of Object.values(APP_DIRS)) assert.match(toml, new RegExp(`binding = "${binding}"`));
 });
 
-test('the router 301s a moved directory to the same path under its new name', async () => {
+test('a moved directory maps to the same path under its new name', async () => {
+  // MOVED_DIRS is empty today; the mapping is checked against a sample rename.
+  const dirs = { 'old-shop': 'new-shop' };
+  assert.equal(movedPath('/old-shop/', dirs), '/new-shop/');
+  assert.equal(movedPath('/old-shop', dirs), '/new-shop/');
+  assert.equal(movedPath('/old-shop/jewel.html', dirs), '/new-shop/jewel.html');
+  assert.equal(movedPath('/old-shopx/', dirs), null);
+  // With nothing moved, the router serves every path from its own assets.
   const env = { ASSETS: { fetch: async () => new Response('site') }, SHARD: { fetch: async () => new Response('shard') } };
   const go = async (p) => router.fetch(new Request(`https://marisstella.app${p}`), env);
-  for (const [p, want] of [
-    ['/petal-and-wing/', '/for-leya/'],
-    ['/petal-and-wing', '/for-leya/'],
-    ['/petal-and-wing/shop.html?kind=jewelry', '/for-leya/shop.html?kind=jewelry'],
-  ]) {
-    const res = await go(p);
-    assert.equal(res.status, 301, p);
-    assert.equal(res.headers.get('location'), `${SITE_ORIGIN}${want}`, p);
-  }
-  assert.equal(movedPath('/petal-and-wingx/'), null);
-  assert.equal(await (await go('/for-leya/')).text(), 'site');
+  assert.equal(await (await go('/petal-and-wing/')).text(), 'site');
   // A moved name must not still be served: it would shadow its own redirect.
   for (const [from, to] of Object.entries(MOVED_DIRS)) {
     assert.ok(!SHARD_DIRS.includes(from) && !(from in APP_DIRS), from);
