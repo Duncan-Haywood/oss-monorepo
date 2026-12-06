@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lieferschein in der E-Rechnung: BT-16, Vertrag und Projekt</title>
+<meta name="description" content="Lieferschein-, Vertrags- und Projektnummer in XRechnung (BT-16, BT-12, BT-11): 13 Schreibweisen gemessen; eine leere Lieferscheinnummer besteht jede Regel.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-lieferschein.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lieferschein in der E-Rechnung: BT-16, Vertrag und Projekt">
+<meta property="og:description" content="Lieferschein-, Vertrags- und Projektnummer in XRechnung (BT-16, BT-12, BT-11): 13 Schreibweisen gemessen; eine leere Lieferscheinnummer besteht jede Regel.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-lieferschein.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wo steht die Lieferscheinnummer in einer XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "In der Referenz auf das Lieferavis BT-16: in UBL in cac:DespatchDocumentReference/cbc:ID, in CII in ram:DespatchAdviceReferencedDocument/ram:IssuerAssignedID innerhalb von ram:ApplicableHeaderTradeDelivery. Die Bestellnummer gehört nicht dorthin, sie hat ihr eigenes Feld BT-13."}}, {"@type": "Question", "name": "Muss die Lieferscheinnummer in die E-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Nach den Regeln der XRechnung nicht: BT-16 ist freiwillig, und unsere Beispielrechnung bestand mit und ohne Lieferscheinnummer alle offiziellen Regeln. Gleicht der Kunde Rechnungen mit Lieferscheinen ab, braucht seine Buchhaltung die Nummer in diesem Feld; dann steht das meist in seiner Bestellung oder seinen Einkaufsbedingungen."}}, {"@type": "Question", "name": "Kann ich mehrere Lieferscheine in einer E-Rechnung angeben?", "acceptedAnswer": {"@type": "Answer", "text": "Im Kopf der Rechnung nur einen. Zwei Lieferscheinreferenzen wies in unserer Messung in UBL die offizielle Regel UBL-SR-03 ab; in CII meldete keine Regel etwas, die Software des Kunden liest dort aber in der Regel nur eine. Zwei Nummern in einem Feld bestanden jede Regel, der Kunde findet dann aber keinen der beiden Lieferscheine. Wer mehrere Lieferungen abrechnet, schreibt besser je Lieferschein eine Rechnung oder fragt den Kunden, wie er es haben will."}}, {"@type": "Question", "name": "Wohin gehören Vertragsnummer und Projektnummer?", "acceptedAnswer": {"@type": "Answer", "text": "Die Vertragsnummer in BT-12 (UBL cac:ContractDocumentReference/cbc:ID, CII ram:ContractReferencedDocument/ram:IssuerAssignedID), die Projekt- oder Bauvorhabennummer in BT-11 (UBL cac:ProjectReference/cbc:ID, CII ram:SpecifiedProcuringProject/ram:ID mit einem Namen in ram:Name). In einer UBL-Gutschrift gibt es kein ProjectReference: Dort steht die Projektnummer in cac:AdditionalDocumentReference mit dem DocumentTypeCode 50."}}, {"@type": "Question", "name": "Was ist der Unterschied zwischen Lieferschein und Wareneingang?", "acceptedAnswer": {"@type": "Answer", "text": "Den Lieferschein (BT-16) schreibt der Verkäufer, wenn er liefert. Die Wareneingangsnummer (BT-15) vergibt der Kunde, wenn er die Ware annimmt. Nennt der Kunde Ihnen seine Wareneingangsnummer, gehört sie in BT-15: UBL cac:ReceiptDocumentReference/cbc:ID, CII ram:ReceivingAdviceReferencedDocument/ram:IssuerAssignedID."}}, {"@type": "Question", "name": "Was bedeutet INV-082?", "acceptedAnswer": {"@type": "Answer", "text": "Dieses Werkzeug hat eine Lieferschein-, Wareneingangs-, Vertrags- oder Projektreferenz gefunden, die leer ist, nur aus einem Platzhalter besteht oder länger als 70 Zeichen ist. Eine leere Lieferscheinnummer bestand in unserer Messung alle offiziellen Regeln; INV-082 meldet sie in UBL und in CII. Füllen Sie das Feld mit der Nummer des Dokuments oder lassen Sie es ganz weg."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-bestellnummer.html">Bestellnummer</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a></p>
+<header>
+<h1>Lieferschein in der E-Rechnung: wohin Lieferschein-, Vertrags- und Projektnummer gehören</h1>
+<p class="lede">Großhandel, Bau und Industrie gleichen Rechnungen mit Lieferscheinen, Verträgen und Bauvorhaben ab. In der XRechnung und in ZUGFeRD hat jede dieser Nummern ein eigenes Feld: Lieferschein BT-16, Wareneingang BT-15, Vertrag BT-12, Projekt BT-11. Wir haben 13 Schreibweisen gemessen, in UBL und in CII. Eine leere Lieferscheinnummer besteht jede offizielle Regel, ebenso die Lieferscheinnummer im Feld der Bestellnummer, nur im Freitext oder zwei Nummern in einem Feld. Die offiziellen Regeln greifen nur bei zwei Lieferscheinreferenzen in UBL ein und warnen bei einem Lieferschein in der Rechnungszeile.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung mit Lieferscheinnummer erstellen</a></p>
+</header>
+<section>
+<h2>Die vier Felder für Lieferung, Vertrag und Projekt</h2>
+<ul>
+<li><strong>Lieferschein (BT-16, Referenz auf das Lieferavis):</strong> die Nummer Ihres Lieferscheins. UBL: <code>cac:DespatchDocumentReference/cbc:ID</code>. CII: <code>ram:DespatchAdviceReferencedDocument/ram:IssuerAssignedID</code> in <code>ram:ApplicableHeaderTradeDelivery</code>. Eine je Rechnung.</li>
+<li><strong>Wareneingang (BT-15, Referenz auf die Empfangsbestätigung):</strong> die Nummer, unter der der Kunde die Ware angenommen hat, wenn er sie Ihnen nennt. UBL: <code>cac:ReceiptDocumentReference/cbc:ID</code>. CII: <code>ram:ReceivingAdviceReferencedDocument/ram:IssuerAssignedID</code>, ebenfalls in der Lieferung.</li>
+<li><strong>Vertrag (BT-12, Vertragsreferenz):</strong> die Vertrags- oder Rahmenvertragsnummer. UBL: <code>cac:ContractDocumentReference/cbc:ID</code>. CII: <code>ram:ContractReferencedDocument/ram:IssuerAssignedID</code> in <code>ram:ApplicableHeaderTradeAgreement</code>.</li>
+<li><strong>Projekt (BT-11, Projektreferenz):</strong> die Projekt- oder Bauvorhabennummer. UBL-Rechnung: <code>cac:ProjectReference/cbc:ID</code>; UBL-Gutschrift: <code>cac:AdditionalDocumentReference</code> mit <code>cbc:DocumentTypeCode</code> 50. CII: <code>ram:SpecifiedProcuringProject/ram:ID</code>, dazu ein Name in <code>ram:Name</code>.</li>
+</ul>
+<p>Nicht verwechseln mit der <strong>Bestellnummer (BT-13)</strong> des Kunden (<a href="e-rechnung-bestellnummer.html">Bestellnummer in der E-Rechnung</a>) und mit der <strong>Käuferreferenz (BT-10)</strong>, bei Behörden der Leitweg-ID (<a href="leitweg-id-pruefen.html">Leitweg-ID prüfen</a>).</p>
+<p class="fine">Quelle: die Feldnamen der EN 16931, die Kardinalitätsregeln der offiziellen EN-16931-Schematron-Dateien (UBL-SR-01, -02, -03 und -39: jedes dieser Felder höchstens einmal; UBL-SR-43: Code 50 in der Gutschrift) und die Feldzuordnung, mit der die Leser dieses Werkzeugs UBL und CII einlesen. Ob ein Kunde eine dieser Nummern verlangt, regelt sein Vertrag oder seine Bestellung, nicht das Regelwerk.</p>
+</section>
+<section>
+<h2>Gemessen: welche Schreibweise abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung erzeugt, mit Leitweg-ID <code>04011000-12345-03</code>, Bestellnummer <code>PO-77</code> und Lieferscheinnummer <code>LS-1001</code>. Danach wurde jeweils eine Sache geändert. Jede Datei lief durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und durch die eigenen Prüfungen dieses Werkzeugs. Die Spalten „offizielle Regeln“ nennen nur, was die eigenen Prüfungen nicht schon melden. Dieses Werkzeug ergab in UBL und CII in jeder Zeile dasselbe; die offiziellen Regeln nicht, daher je eine Spalte. Die letzte Zeile gibt es nur in UBL.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Schreibweise</th><th scope="col">offizielle Regeln, UBL</th><th scope="col">offizielle Regeln, CII</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: Lieferscheinnummer in BT-16</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: dazu Wareneingangsnummer des Kunden (BT-15)</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: dazu Vertragsnummer (BT-12)</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: dazu Projektnummer (BT-11)</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: alle vier Referenzen</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>richtig: Gutschrift mit Projektnummer</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Lieferscheinnummer leer</td><td>keine Meldung</td><td>keine Meldung</td><td>abgewiesen: INV-082</td></tr>
+<tr><td>Lieferscheinnummer nur im Freitext (BT-22)</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Lieferscheinnummer als Bestellnummer (BT-13)</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Lieferscheinnummer nur in der Rechnungszeile</td><td>Warnung: UBL-CR-529</td><td>Warnung: CII-SR-173</td><td>keine Meldung</td></tr>
+<tr><td>zwei Lieferscheine in einer Rechnung</td><td>abgewiesen: UBL-SR-03</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>zwei Lieferscheine in einem Feld (LS-1001, LS-1002)</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Gutschrift: Projekt als ProjectReference</td><td>keine Meldung</td><td>–</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 6. Dezember 2026 mit <code>lieferschein-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass der Kunde sie seinem Lieferschein zuordnen kann. Eine Warnung weist die Datei nicht ab. Die XML-Schemaprüfung (XSD), die der Validator der KoSIT vor den Regeln ausführt, lief hier nicht mit.</p>
+<p><strong>Was abgewiesen wird:</strong> zwei Lieferscheinreferenzen in UBL, von der offiziellen Regel UBL-SR-03, und eine leere Lieferscheinnummer, nur von diesem Werkzeug (INV-082). INV-082 gibt es seit dieser Messung; es meldet ebenso eine leere Wareneingangs-, Vertrags- oder Projektreferenz.</p>
+<p><strong>Was nur gewarnt wird:</strong> ein Lieferschein in der Rechnungszeile statt im Kopf. Die EN 16931 kennt dort kein Feld; die offiziellen Regeln warnen (UBL-CR-529, CII-SR-173), weisen aber nicht ab, und die Software des Kunden liest die Nummer dort in der Regel nicht.</p>
+<p><strong>Was keine Regel sieht:</strong> die Lieferscheinnummer im falschen Feld, als Bestellnummer oder nur im Freitext, und zwei Nummern in einem Feld. Für die Regeln ist BT-16 freiwillig; ob es stimmt, prüft erst der Kunde.</p>
+<p><strong>Was weder die Regeln der KoSIT noch dieses Werkzeug melden:</strong> zwei Lieferscheinreferenzen in CII und eine UBL-Gutschrift mit <code>cac:ProjectReference</code>, ein Element, das die UBL-Gutschrift nicht vorsieht. Ob die Schemaprüfung des KoSIT-Validators sie abweist, haben wir hier nicht gemessen. Bei zwei Lieferscheinen las dieses Werkzeug nur den ersten.</p>
+</section>
+<section>
+<h2>Was dieses Werkzeug seit dieser Messung anders macht</h2>
+<ul>
+<li><strong>Der <a href="xrechnung-anzeigen.html">XRechnung-Viewer</a> zeigt die vier Nummern:</strong> Lieferschein, Wareneingang, Vertrag und Projekt stehen jetzt im Kopf der Ansicht neben der Bestellnummer, in UBL und CII. Bisher ließ er sie weg.</li>
+<li><strong>Der <a href="xrechnung-erstellen.html">XRechnung-Ersteller</a> hat Felder für Lieferschein-, Vertrags- und Projektnummer</strong> und schreibt sie in UBL und CII an die Stelle, die die EN 16931 vorsieht, in der UBL-Gutschrift die Projektnummer als Dokumentreferenz mit Code 50.</li>
+<li><strong>Das Beispiel „Bauleistung, Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)“ im Ersteller</strong> trug das Bauvorhaben bisher als Bestellnummer ein, genau die Verwechslung, die diese Seite misst. Es steht jetzt in der Projektreferenz BT-11; dasselbe gilt für das Baustellen-Beispiel des französischen Erstellers.</li>
+</ul>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Jede Nummer in ihr Feld:</strong> Lieferschein in BT-16, Bestellnummer in BT-13, Bauvorhaben in BT-11, Vertrag in BT-12. Die Software des Kunden sucht jede an ihrer Stelle.</li>
+<li><strong>Genau so, wie sie auf dem Dokument steht:</strong> mit Präfix, Bindestrichen und führenden Nullen. Der Abgleich beim Kunden vergleicht oft Zeichen für Zeichen.</li>
+<li><strong>Ein Lieferschein, eine Rechnung:</strong> BT-16 nimmt im Kopf genau eine Nummer auf. Sammelrechnungen über mehrere Lieferscheine vorher mit dem Kunden klären.</li>
+<li><strong>Keine leeren Felder und Platzhalter:</strong> Ein leeres Lieferscheinfeld oder „-“ ist schlechter als kein Feld.</li>
+<li><strong>Vorlage im Rechnungsprogramm prüfen:</strong> Manche Programme drucken die Lieferscheinnummer nur in den Positionstext. Eine Testrechnung durch die Prüfung schicken und im <a href="xrechnung-anzeigen.html">XRechnung-Viewer</a> nachsehen, ob „Lieferschein“ gefüllt ist.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, Referenzen wie Leitweg-ID, Bestell- und Lieferscheinnummer vor dem Versand prüft und die Datei danach erneut prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wo steht die Lieferscheinnummer in einer XRechnung?</h3>
+<p>In der Referenz auf das Lieferavis BT-16: in UBL in cac:DespatchDocumentReference/cbc:ID, in CII in ram:DespatchAdviceReferencedDocument/ram:IssuerAssignedID innerhalb von ram:ApplicableHeaderTradeDelivery. Die Bestellnummer gehört nicht dorthin, sie hat ihr eigenes Feld BT-13.</p>
+<h3>Muss die Lieferscheinnummer in die E-Rechnung?</h3>
+<p>Nach den Regeln der XRechnung nicht: BT-16 ist freiwillig, und unsere Beispielrechnung bestand mit und ohne Lieferscheinnummer alle offiziellen Regeln. Gleicht der Kunde Rechnungen mit Lieferscheinen ab, braucht seine Buchhaltung die Nummer in diesem Feld; dann steht das meist in seiner Bestellung oder seinen Einkaufsbedingungen.</p>
+<h3>Kann ich mehrere Lieferscheine in einer E-Rechnung angeben?</h3>
+<p>Im Kopf der Rechnung nur einen. Zwei Lieferscheinreferenzen wies in unserer Messung in UBL die offizielle Regel UBL-SR-03 ab; in CII meldete keine Regel etwas, die Software des Kunden liest dort aber in der Regel nur eine. Zwei Nummern in einem Feld bestanden jede Regel, der Kunde findet dann aber keinen der beiden Lieferscheine. Wer mehrere Lieferungen abrechnet, schreibt besser je Lieferschein eine Rechnung oder fragt den Kunden, wie er es haben will.</p>
+<h3>Wohin gehören Vertragsnummer und Projektnummer?</h3>
+<p>Die Vertragsnummer in BT-12 (UBL cac:ContractDocumentReference/cbc:ID, CII ram:ContractReferencedDocument/ram:IssuerAssignedID), die Projekt- oder Bauvorhabennummer in BT-11 (UBL cac:ProjectReference/cbc:ID, CII ram:SpecifiedProcuringProject/ram:ID mit einem Namen in ram:Name). In einer UBL-Gutschrift gibt es kein ProjectReference: Dort steht die Projektnummer in cac:AdditionalDocumentReference mit dem DocumentTypeCode 50.</p>
+<h3>Was ist der Unterschied zwischen Lieferschein und Wareneingang?</h3>
+<p>Den Lieferschein (BT-16) schreibt der Verkäufer, wenn er liefert. Die Wareneingangsnummer (BT-15) vergibt der Kunde, wenn er die Ware annimmt. Nennt der Kunde Ihnen seine Wareneingangsnummer, gehört sie in BT-15: UBL cac:ReceiptDocumentReference/cbc:ID, CII ram:ReceivingAdviceReferencedDocument/ram:IssuerAssignedID.</p>
+<h3>Was bedeutet INV-082?</h3>
+<p>Dieses Werkzeug hat eine Lieferschein-, Wareneingangs-, Vertrags- oder Projektreferenz gefunden, die leer ist, nur aus einem Platzhalter besteht oder länger als 70 Zeichen ist. Eine leere Lieferscheinnummer bestand in unserer Messung alle offiziellen Regeln; INV-082 meldet sie in UBL und in CII. Füllen Sie das Feld mit der Nummer des Dokuments oder lassen Sie es ganz weg.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

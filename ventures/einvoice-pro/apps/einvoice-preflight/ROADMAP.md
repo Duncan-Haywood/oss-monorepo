@@ -8,6 +8,14 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Lieferschein, Vertrag und Projekt (2026-12-06, e-rechnung-lieferschein): the free edition's UBL and CII readers
+  read BT-16 (Lieferschein), BT-15 (Wareneingang), BT-12 (Vertrag) and BT-11 (Projekt), the viewer shows them, the
+  creator writes them (BT-11 in a UBL credit note as an AdditionalDocumentReference typed 50) and the new INV-082
+  flags one that is empty, a placeholder or over 70 characters; `lieferschein-bench.mjs` measured an empty BT-16
+  passing every official rule. The § 13b creator example now carries its Bauvorhaben in BT-11, not BT-13. INV-082 is
+  in `pro/explain-catalog.mjs` and `-nl.mjs`; not yet ported: this copy's readers (`ubl.mjs`, `cii.mjs`) and
+  `reference.mjs`, so the paid layer never raises INV-082 until they are; the Python CLI's readers likewise.
+
 - Document-level allowances and charges in the paid layer (2026-12-03, pro-allowance-rules): the built-in INV rules fold
   header discounts and surcharges into the net total (INV-014) but never read their VAT category or the stated
   allowance and charge totals, so a file that failed BR-32, BR-37, BR-CO-11 or BR-CO-12 came back clean unless the
