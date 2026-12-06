@@ -887,6 +887,12 @@ schedule of values, and where that trade usually loses money.
   stored material, the inspection before each pour kept with the pay app,
   bar fabricated to drawings that later changed priced as extra work, and
   retainage asked for by stage instead of at the end of the building.
+- [Piling and deep foundations](https://marisstella.app/pay-app-guides/piling-contractor-billing.html)
+  (added 2026-12-06): rig mobilization on its own line, test piles and load
+  tests billed as each report is submitted, production piles by the foot from
+  the signed pile logs with the overrun shown every month, obstructions
+  noticed in writing before the rig works on them, standby on T&M tickets, and
+  retainage asked for once the caps are poured.
 
 ## What exists now, free
 
