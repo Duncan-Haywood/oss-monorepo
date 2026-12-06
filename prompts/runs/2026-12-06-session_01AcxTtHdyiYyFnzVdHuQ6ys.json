@@ -30,13 +30,22 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "site.test.mjs keeps an allow-list of downloadable files; the new .xlsx failed the broken-link check until it was added (fixed in the same PR)"
+    "site.test.mjs keeps an allow-list of downloadable files; the new .xlsx failed the broken-link check until it was added (fixed in the same PR)",
+    "CI's cmmc job failed on tsc (TS2739 in the new ca-log-import.test.ts: caStage wants id/ref/ownerUserId); run_venture_tests.py cmmc passed locally because vitest strips types without checking them. Fixed in a follow-up commit."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/cmmc/apps/cmmc-site/test/site.test.mjs",
       "issue": "Every new free workbook has to be added by hand to the internal-link allow-list; the build's own files map could feed it instead."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "Reports 'ok cmmc ... incl. 4 pnpm/npm test steps of cmmc-ci.yml', but the CI job also runs tsc --noEmit, so a type error in a test passed locally and failed in CI."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "The shared GitHub REST budget ran out twice during checks --wait (09:03 and 09:38 UTC), which added about an hour before the merge."
     }
   ],
   "deviations": [

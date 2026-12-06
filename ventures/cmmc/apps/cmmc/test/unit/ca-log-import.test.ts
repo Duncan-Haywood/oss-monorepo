@@ -124,7 +124,9 @@ describe("the site's free corrective action log", () => {
       closedOn: "2026-05-02",
     });
     expect(plan.rows.map((r) => r.ownerCell)).toEqual(["", ""]);
-    expect(plan.rows.map((r) => CA_STAGE_LABEL[caStage(r.fields)])).toEqual([
+    const stageOf = (r: (typeof plan.rows)[number]) =>
+      CA_STAGE_LABEL[caStage({ ...r.fields, id: "", ref: r.ref, ownerUserId: null })];
+    expect(plan.rows.map(stageOf)).toEqual([
       tpl.STAGE_TEXT.closed,
       tpl.STAGE_TEXT.cause,
     ]);
