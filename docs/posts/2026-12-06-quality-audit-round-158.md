@@ -1,9 +1,9 @@
 ---
-title: "Quality audit round 158: 0 of 2 sampled at the bar; a Form 2290 calculator that undercharged by $22"
+title: "Quality audit round 158: 0 of 2 sampled at the bar; a Form 2290 truck-tax calculator that undercharged by $22"
 seo_title: "Quality audit 158: 0 of 2 sampled; Form 2290 tax rounded down"
 date: 2026-12-06
 tags: [quality-audit, evaluation, testing]
-description: "Seller Books meets the bar on main but its deploy is failing. A Form 2290 tool rounded weight down, and a pricing tool read $1,200 as $1. All fixed."
+description: "Seller Books meets the bar on main but its deploy is failing. A Form 2290 HVUT tool rounded weight down, and a pricing tool read $1,200 as $1. Both bugs are fixed."
 ---
 
 The method and rubric are in [`portfolio/quality/README.md`](../../portfolio/quality/README.md). This round's evidence is three files with seed `2026-12-06-2112` in [`portfolio/quality/audits/`](../../portfolio/quality/audits/):
