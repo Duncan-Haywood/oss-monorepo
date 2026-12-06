@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtLVPcrLLqRK29zW1iQ",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T19:06:10Z",
+  "ended": "2026-12-02T19:23:05Z",
+  "wall_minutes": 17.14,
+  "tokens_in": 5817748,
+  "tokens_out": 24997,
+  "cost_usd": 2.3991,
+  "tool_calls": 65,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21376",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge blocked: required adversarial-gate red on every PR since #21211 (priv-security-gate.yml sparse checkout omits platform/security/locks/pyyaml.txt); owner-tier fix open as PR #21267. changed-ventures red from check_site_fresh: Pages deploy failing since 03:26 UTC with Cloudflare 'Authentication error [code: 10000]' at 'Deploy the shard Worker'. Owner notified of both."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "'Take the largest consumer nobody is working on' gives no way to see claims before profiling: I built and verified a quality_metrics.touched() fix, then roadmap_claim.py's listing showed PR #21352 had claimed the same slug 4 h earlier. Suggest: run `roadmap_claim.py perf --list` (or slug_dupe on the function name) right after picking a hotspot, before writing a fix."
+    },
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "slug_dupe validate-workflows-perf found no duplicate (correct), but a dupe check by slug can't catch the same fix under a different slug (quality-touched-subjects vs my unclaimed one); only the claim listing exposed it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "North star says prefer a for-profit product target; all five top bets' apps, workers and tests already had perf passes on record (2026-11-27 to 12-01), so I took the runner-pool reading (item 2) instead.",
+      "did": "Optimised Portfolio validate's workflow validator.",
+      "result": "~9 s off every Portfolio validate run with libyaml; same output."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No docs/posts post: a CI parser swap is a history-doc finding, not reader interest.",
+      "did": "Wrote docs/history/validate-workflows-yaml-once-perf-2026-12-02.md only.",
+      "result": "n/a"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself': not merged, since the only red checks are unrelated but one is the required adversarial-gate, which I won't bypass with --allow-red.",
+      "did": "Left PR #21376 open and ready, and notified the owner.",
+      "result": "It merges as soon as #21267 lands and the gate re-runs."
+    }
+  ],
+  "writeups": [
+    "docs/history/validate-workflows-yaml-once-perf-2026-12-02.md"
+  ],
+  "goal": null,
+  "notes": "Metric: wall time of validate_workflows.py and test_validate_workflows (3 interleaved runs each via git stash). libyaml (CI case): check 3.3-4.0 s -> 0.32-0.38 s; suite 8.7-10.9 s -> 3.7-4.4 s. Pure-Python PyYAML: check 3.8-4.2 -> 1.1-1.2 s; suite 9.3-10.7 -> 4.6-5.3 s. Equivalence: SafeLoader vs new _load and old vs new strict loader on all 1,914 tracked YAML files, both interpreters: 0 differences. Dropped a duplicate quality_metrics.touched() fix in favour of open PR #21352.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b6f64323-d47f-5ad2-a1b8-f2ffec99c99d",
+    "transcripts": 1,
+    "first": "2026-12-02T19:06:10Z",
+    "last": "2026-12-02T19:23:18Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 120,
+        "output": 24997,
+        "thinking": 6516,
+        "cache_read": 5723383,
+        "cache_write_5m": 0,
+        "cache_write_1h": 94245,
+        "api_equivalent_usd": 2.3991,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 120,
+      "output": 24997,
+      "thinking": 6516,
+      "cache_read": 5723383,
+      "cache_write_5m": 0,
+      "cache_write_1h": 94245,
+      "api_equivalent_usd": 2.3991,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 65,
+    "tools": {
+      "Bash": 62,
+      "ToolSearch": 1,
+      "TaskStop": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 17.14,
+      "active_minutes": 17.14,
+      "model_minutes": 5.92,
+      "tool_minutes": 11.22,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "profile CI suite, change loader, equivalence sweep, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 125.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

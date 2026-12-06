@@ -1,5 +1,5 @@
 ---
-number: 194
+number: 195
 slug: ebed-melech-and-the-old-rags-let-down-into-the-cistern
 title: Ebed-melech and the Old Rags Let Down into the Cistern
 published: 2026-12-06
