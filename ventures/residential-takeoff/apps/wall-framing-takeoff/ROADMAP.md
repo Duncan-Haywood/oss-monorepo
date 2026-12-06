@@ -855,7 +855,18 @@ the first audit of this paid edition (it met the bar; craft and fitness 2):
 - A floor opening typed with both edges exactly on layout marks keeps those two layout joists as its trimmers, so
   the clear opening between their faces is 1-1/2 in under the typed width (48 in at x = 96 on 16 in centres frames
   46-1/2 in clear); one inch off the marks it frames at 62-1/2 in. Found 2026-12-02 (how-many-joist-hangers);
-  either frame such an opening to the outside of the marks or say so in the floor notes.
+  either frame such an opening to the outside of the marks or say so in the floor notes. **Fixed 2026-12-06**
+  (floor-opening-trimmers, `openingTrimmers` in `floor.mjs`): when the trimmers at or just outside the typed edges
+  leave the clear width under the typed width, the side whose face stands further in moves out to the next joist
+  (48 in at x = 96 on 16 in centres now frames 80 to 144, 62-1/2 in clear); otherwise the pick is unchanged, so a
+  trimmer face still stands up to 3/4 in inside a typed edge but the width always fits. Headers and the subfloor hole
+  follow the trimmers' inside faces (an edge joist's inward ply included), and an opening within 2-1/4 in of the
+  floor's side, which had framed with a trimmer standing in it or crashed, is refused. On the joist-hanger bench's
+  2,548 openings one of the two hanger rules now always matches (was all but 11); the floor-joist, subfloor and
+  adhesive benches did not move (their 42 in stairwells fit as before). Tests: `floor.test.mjs` (hand case and a
+  600-opening seeded sweep), `joist-hanger-bench.test.mjs`; `how-many-joist-hangers.html` and `llms.txt` re-pinned;
+  the payapps vendor copy synced. Not done: the frozen free edition (`ventures/wall-framing-takeoff/floor.mjs`)
+  keeps the old pick and its own page.
 
 ## Known gaps (quality audit 2026-11-19)
 
