@@ -233,7 +233,12 @@ describe("fodCsv", () => {
   });
   it("writes an unknown kind or result as stored, not an Object.prototype member", () => {
     const csv = fodCsv([
-      { ...row({ ref: "FOD-003", on: "2026-11-03" }), kind: "constructor", result: "toString", id: "c" } as never,
+      {
+        ...row({ ref: "FOD-003", on: "2026-11-03" }),
+        kind: "constructor",
+        result: "toString",
+        id: "c",
+      } as never,
     ]);
     const line = csv.trimEnd().split("\r\n")[1];
     expect(line).toContain("FOD-003,2026-11-03,constructor,");
