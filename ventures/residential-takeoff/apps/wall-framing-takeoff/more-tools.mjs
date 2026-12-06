@@ -98,6 +98,7 @@ export const GROUPS = [
     ["subfloor-sheets.html", "Subfloor sheets, counted"],
     ["how-many-tubes-of-subfloor-adhesive.html", "Subfloor adhesive tubes, counted"],
     ["how-many-floor-joists.html", "Floor joists and boards, counted"],
+    ["how-many-deck-boards.html", "Deck boards: rows, waste and the 10% rule"],
     ["how-many-anchor-bolts.html", "Anchor bolts for a sill plate, counted"],
     ["how-many-joist-hangers.html", "Joist hangers for stairwells and decks, counted"],
     ["roof-sheathing-waste-factor.html", "Roof sheathing waste factor, hip vs. gable"],
