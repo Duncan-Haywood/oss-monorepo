@@ -37,7 +37,11 @@ export const SUBSCRIPTION = {
   ],
 };
 
-export const money = (/** @type {number} */ usd) => `$${usd.toLocaleString("en-US")}`;
+export const money = (/** @type {number} */ usd) => {
+  const format = (/** @type {number} */ v) => `$${v.toLocaleString("en-US")}`;
+  const text = format(Math.abs(usd));
+  return usd < 0 && /[1-9]/.test(text) ? `-${text}` : text;
+};
 const range = (/** @type {number[]} */ [lo, hi]) => (lo === hi ? money(lo) : `${money(lo)} to ${money(hi)}`);
 
 /** The price table's rows, exactly as the page prints them. */
