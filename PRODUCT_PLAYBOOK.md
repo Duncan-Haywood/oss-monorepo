@@ -265,6 +265,9 @@ tools for agents. A product's part is:
   to a screen reader is one the assistant can speak.
 - **Recompute on `input`/`change`**, so a value written by voice or by an
   agent updates the result the same way typing does.
+- **Parse with `platform/inputs/parse.mjs`**, not a new copy: "1,200",
+  "$5", a blank, a quoted CSV field and 03/04/2026 are where 133 of 901
+  audit defects sat (P131). `--sweep` lists the copies that differ.
 - **Opt in to anything heavy.** A model, a speech recogniser, a voice: none
   of these loads until the person clicks something that names the download
   size and where their words go. The page without any of it stays fast and
@@ -633,6 +636,9 @@ Ship when every line is true:
       among them), `inherited_keys.py`, the build.mjs section and trades
       sub-group, post front matter, the site's source-scan tests
       (visible FAQ, schema, siblings) and the full build with `check.mjs`.
+      One pass reports every stage: the build runs beside the quick checks,
+      whose problems print first so you can fix them while it finishes
+      (`--fail-fast` stops before the build instead).
 - [ ] CI green, merged, one ledger line in `portfolio/ledger/YYYY-MM.yaml`.
 - [ ] A stranger can reach it without cloning this repo — a public URL or an
       install command. Merged-to-`main` is not deployed. Static products go
