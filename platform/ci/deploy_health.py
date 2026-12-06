@@ -9,7 +9,7 @@ Why: payapps-deploy (bet #1's production) failed on every push to main for 58 me
 checks, and nothing a run reads said the deploy itself was red (run record
 2026-11-28-session_01EhTJVPSrg4DgtmftYeTHLg, doc_friction). The deploy is the only job that
 runs the production checkout, so its failures show up nowhere else. `roadmap_claim.py --bets`
-calls `health()` and leads with any red deploy of a bet, since a fix there ships every
+calls `red_ventures()` and leads with any red deploy of a bet, since a fix there ships every
 feature already merged behind it.
 
 A deploy workflow here is `.github/workflows/priv-*deploy*.yml` triggered by `push` to main; its
@@ -18,16 +18,21 @@ come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
 Exit codes: 0 all green, 1 at least one red, 3 unreadable.
 
-The site deploy (`priv-portfolio-pages.yml`, marisstella.app) counts too, as a platform deploy:
-its name has no "deploy" in it, so the glob missed it, and it failed 24 runs in a row
-(2026-12-02 03:20 to 12-04 21:44 UTC, Cloudflare "Invalid access token [code: 9109]") while
-`--bets` named only the two app deploys that broke the same minute. Six sessions re-landed a
-retry patch for those (PR #21275 to #21447) that could not fix a rejected token.
+A red deploy whose newest failure carries an owner-only annotation (`OWNER_CAUSES`: the
+Cloudflare token rejected or missing, or no workers.dev subdomain readable) is printed as an owner step, not a fix to claim: on
+2026-12-05 three runs in 25 minutes claimed jobshop-quote's red deploy, read the log, found
+the repository's Cloudflare token rejected and released the claim, while the site had not
+deployed since 2026-12-02 (`portfolio/ledger/asks.yaml`, paid-app-deploy-settings (0)).
 
-`shared_outage()` reads that pattern: two or more deploys that went red within an hour of each
-other share a cause outside any one app, and in this repository that has been the Cloudflare
-credential every deploy uses. A rejected credential is the owner's to replace
-(portfolio/ledger/asks.yaml, `cloudflare-token-rejected`), not a code fix.
+The catalogue deploy (`priv-portfolio-pages.yml`, marisstella.app) counts too, as a platform
+deploy (`EXTRA_DEPLOYS`): its file name lacks "deploy", so it failed 25 runs in a row from
+2026-12-02 03:20 UTC while nothing listed it (docs/reports/2026-12-04-cloudflare-token-invalid.md).
+
+`shared_outage()` reads the pattern of that day: two or more deploys that went red within an
+hour of each other share a cause outside any one app (2026-12-02: the site and two bet deploys
+broke the same minute on the shared Cloudflare credential, and six sessions re-landed a retry
+patch, PR #21275 to #21447, that could not fix it). `main()` and `roadmap_claim.py --bets`
+print one SHARED DEPLOY OUTAGE line for it (docs/reports/2026-12-04-shared-deploy-outage.md).
 """
 from __future__ import annotations
 
@@ -44,25 +49,28 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
-SITE = "priv-portfolio-pages.yml"  # the catalogue at marisstella.app; no "deploy" in its name
+# Error annotation titles the deploy workflows emit for a cause only the owner can fix.
+OWNER_CAUSES = ("Cloudflare token rejected", "Missing Cloudflare secrets", "No workers.dev subdomain")
+# Push-to-main workflows that publish production but whose file name lacks "deploy":
+# {file: venture or None}.
+EXTRA_DEPLOYS = {"priv-portfolio-pages.yml": None}
+SITE = "priv-portfolio-pages.yml"  # the catalogue at marisstella.app
 SHARED_WINDOW_S = 3600
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
     """{workflow file name: venture or None} for push-to-main deploy workflows."""
     out: dict[str, str | None] = {}
-    wfs = set((root / ".github" / "workflows").glob("priv-*deploy*.yml"))
-    site = root / ".github" / "workflows" / SITE
-    if site.exists():
-        wfs.add(site)
-    for wf in sorted(wfs):
+    wfdir = root / ".github" / "workflows"
+    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / f for f in EXTRA_DEPLOYS if (wfdir / f).exists()}
+    for wf in sorted(files):
         text = wf.read_text(encoding="utf-8")
         on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)", text, re.M)
         block = on.group(1) if on else ""
         if not re.search(r"^\s+push:", block, re.M) or not re.search(r"branches:.*\bmain\b", block):
             continue
         m = re.search(r"['\"]?ventures/([a-z0-9][a-z0-9-]*)/", block)
-        out[wf.name] = m.group(1) if m else None
+        out[wf.name] = EXTRA_DEPLOYS[wf.name] if wf.name in EXTRA_DEPLOYS else (m.group(1) if m else None)
     return out
 
 
@@ -82,15 +90,40 @@ def streak(runs: list[dict]) -> tuple[str, int, str]:
     return runs[0]["conclusion"], reds, since
 
 
-def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
-               opener=urllib.request.urlopen) -> list[dict]:
-    req = urllib.request.Request(API.format(repo=repo, wf=wf, n=n),
-                                 headers={"Accept": "application/vnd.github+json"})
+def get_json(url: str, timeout: float = 8, opener=urllib.request.urlopen):
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     with opener(req, timeout=timeout) as resp:
-        return json.load(resp).get("workflow_runs", [])
+        return json.load(resp)
+
+
+def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
+               opener=urllib.request.urlopen) -> list[dict]:
+    return get_json(API.format(repo=repo, wf=wf, n=n), timeout, opener).get("workflow_runs", [])
+
+
+def owner_cause(wf: str, repo: str = REPO, fetch=fetch_runs, get=get_json) -> str | None:
+    """The owner-only cause (an `OWNER_CAUSES` annotation title) of wf's newest red run, or None.
+
+    Best effort: three Actions API reads (runs, the run's jobs, a failed job's annotations);
+    any error returns None, so the red deploy is printed as a fix to claim, as before."""
+    try:
+        reds = [r for r in fetch(wf) if r.get("conclusion") in RED]
+        if not reds or not reds[0].get("id"):
+            return None
+        base = f"https://api.github.com/repos/{repo}"
+        jobs = get(f"{base}/actions/runs/{reds[0]['id']}/jobs").get("jobs", [])
+        for job in jobs:
+            if job.get("conclusion") not in RED:
+                continue
+            for a in get(f"{base}/check-runs/{job['id']}/annotations"):
+                if a.get("annotation_level") == "failure" and a.get("title") in OWNER_CAUSES:
+                    return a["title"]
+    except Exception:
+        return None
+    return None
 
 
 def health(root: Path = ROOT, fetch=fetch_runs) -> tuple[list[tuple[str, str | None, str, int, str]], list[str]]:
@@ -144,9 +177,9 @@ def outage_line(rows) -> str:
     site = " including the site (marisstella.app)" if SITE in shared else ""
     return (f"SHARED DEPLOY OUTAGE: {len(shared)} deploys{site} went red within an hour of each other "
             f"({', '.join(shared)}). One cause outside the apps is likelier than {len(shared)} bugs: "
-            "read one failing log for a Cloudflare auth error (code 9109 or 10000) before writing a "
-            "fix; a rejected token is the owner's to replace (asks.yaml `cloudflare-token-rejected`), "
-            "and retries or re-lands cannot fix it.")
+            "read one failing log for a Cloudflare auth error before writing a fix; a rejected or "
+            "expired token is the owner's to replace (portfolio/ledger/asks.yaml), and retries or "
+            "re-lands cannot fix it.")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -164,6 +197,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.red and not n:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
+        cause = owner_cause(wf) if n else None
+        if cause:
+            state += f" (owner step: {cause}; asks.yaml paid-app-deploy-settings)"
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
     line = outage_line(rows)
     if line:

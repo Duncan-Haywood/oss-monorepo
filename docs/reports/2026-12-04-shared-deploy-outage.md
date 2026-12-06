@@ -6,6 +6,8 @@ topics: [ci]
 ---
 # The site deploy went dark for 2.8 days and no run's checklist saw it
 
+> **Update 2026-12-06 (landing after the CI outage):** PR #21591 (the site deploy counted, `EXTRA_DEPLOYS`), PR #21705 (owner-only causes) and PR #21571 (the `cloudflare-token-expired` owner ask) landed first. This PR now lands only `shared_outage()` / `outage_line()` on top of them. Its own `cloudflare-token-rejected` ask was dropped as a duplicate of `cloudflare-token-expired`.
+
 2026-12-04, scheduled ventures run, PR #21602.
 
 ## What happened

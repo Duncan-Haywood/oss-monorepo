@@ -53,6 +53,14 @@ class DeployHealthTest(unittest.TestCase):
         self.assertEqual(dh.deploy_workflows(self.root),
                          {"priv-edge-deploy.yml": None, "priv-payapps-deploy.yml": "payapps"})
 
+    def test_the_catalogue_deploy_counts_as_a_platform_deploy(self):
+        # Its file name lacks "deploy"; it failed 25 runs in a row from 2026-12-02 unlisted.
+        (self.root / ".github" / "workflows" / "priv-portfolio-pages.yml").write_text(PUSH)
+        self.assertEqual(dh.deploy_workflows(self.root),
+                         {"priv-edge-deploy.yml": None, "priv-payapps-deploy.yml": "payapps",
+                          "priv-portfolio-pages.yml": None})
+        self.assertIn("priv-portfolio-pages.yml", dh.deploy_workflows())
+
     def test_streak_counts_reds_from_the_newest_and_skips_cancelled(self):
         runs = [run("failure", "t3"), run("cancelled", "t2"), run("failure", "t1"), run("success", "t0")]
         self.assertEqual(dh.streak(runs), ("failure", 2, "t1"))
@@ -73,11 +81,35 @@ class DeployHealthTest(unittest.TestCase):
         self.assertEqual(len(errors), 2)
         self.assertEqual(dh.red_ventures(self.root, fetch), {})
 
-    def test_the_site_deploy_counts_although_its_name_lacks_deploy(self):
-        (self.root / ".github" / "workflows" / dh.SITE).write_text(
-            "name: pages\non:\n  push:\n    branches: [main]\n  schedule:\n    - cron: '44 */3 * * *'\njobs: {}\n")
-        self.assertIn(dh.SITE, dh.deploy_workflows(self.root))
-        self.assertIsNone(dh.deploy_workflows(self.root)[dh.SITE])
+
+class OwnerCauseTest(unittest.TestCase):
+    def runs(self, wf):
+        return [{"id": 7, "conclusion": "failure"}, {"id": 6, "conclusion": "success"}]
+
+    def api(self, annotations):
+        def get(url):
+            if url.endswith("/actions/runs/7/jobs"):
+                return {"jobs": [{"id": 1, "conclusion": "success"}, {"id": 2, "conclusion": "failure"}]}
+            if url.endswith("/check-runs/2/annotations"):
+                return annotations
+            raise AssertionError(url)
+        return get
+
+    def test_a_rejected_token_annotation_is_the_cause(self):
+        ann = [{"annotation_level": "warning", "title": "Cloudflare token check"},
+               {"annotation_level": "failure", "title": "Cloudflare token rejected"}]
+        self.assertEqual(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)),
+                         "Cloudflare token rejected")
+
+    def test_an_ordinary_failure_or_unreadable_api_has_no_owner_cause(self):
+        ann = [{"annotation_level": "failure", "title": None, "message": "exit code 1"}]
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=self.api(ann)))
+
+        def boom(url):
+            raise OSError("proxy")
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=self.runs, get=boom))
+        self.assertIsNone(dh.owner_cause("w.yml", fetch=lambda wf: [{"id": 1, "conclusion": "success"}],
+                                         get=boom))
 
     def test_reds_that_began_within_an_hour_are_one_shared_outage(self):
         rows = [
@@ -90,7 +122,7 @@ class DeployHealthTest(unittest.TestCase):
                          ["priv-cmmc-deploy.yml", dh.SITE, "priv-seller-books-deploy.yml"])
         line = dh.outage_line(rows)
         self.assertIn("including the site", line)
-        self.assertIn("cloudflare-token-rejected", line)
+        self.assertIn("asks.yaml", line)
 
     def test_one_red_or_reds_days_apart_are_not_an_outage(self):
         one = [("priv-cmmc-deploy.yml", "cmmc", "failure", 3, "2026-12-02T03:25:15Z")]
