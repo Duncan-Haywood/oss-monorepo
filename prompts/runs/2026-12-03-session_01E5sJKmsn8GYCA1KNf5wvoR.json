@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01E5sJKmsn8GYCA1KNf5wvoR",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T05:18:03Z",
+  "ended": "2026-12-03T05:32:04Z",
+  "wall_minutes": 14.24,
+  "tokens_in": 7482996,
+  "tokens_out": 42530,
+  "cost_usd": 3.3369,
+  "tool_calls": 72,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21432",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "My first bench draft set d.note, which the creator ignores (it takes d.notes), so the 'Freitext' variant silently equalled 'ohne Bestellnummer'; caught by reading the generated XML before writing the page.",
+    "First page meta description was 165 characters; description-length.test.mjs caught it."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets took over 120 s (killed at the foreground timeout on the first try) and printed its 'Start here' line only near the end; a second run with a 280 s timeout was needed."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "Merges are blocked repo-wide since 2026-12-02 22:35 (pull_request_target startup_failure, PR #21421), but nothing in prompt.md or --bets on main says so yet; I spent ~10 minutes rediscovering it from check runs before finding PR #21421."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': merging is impossible while the required pull_request_target gates fail to start (owner-only fix, PR #21421 already asked and notified).",
+      "did": "Built and verified the work, opened PR #21432 ready for merge, did not loop on re-runs or re-lands per the PR #21421 note.",
+      "result": "Work waits in the PR; it merges once the owner allows pull_request_target."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "No venture-preflight run: the page is one more file in an existing venture using an existing template, and the site checks it covers (description, og, title, FAQ, llms-answers, css, secondary schema) were run directly.",
+      "did": "Ran the platform/pages checks individually.",
+      "result": "All pass."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-bestellnummer.html (customer page; no separate blog post per the owner's 2026-11-24 'consolidated posts' rule)",
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md Done entry with Not done notes"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (all 89 alerts claimed). Routed ventures/1. Red deploys for bets #4/#5 already have PR #21397 (green, blocked only by the gate outage). Picked bet #3 front door per --bets 'Start here' (fewest front-door PRs). Shipped a German page measuring 13 order-reference forms, and a product fix in both editions' CII reader (empty BT-13 now flagged INV-048 like UBL). Venture tests: einvoice-preflight 3403 and einvoice-pro 3210 pass; site page checks pass after the description fix.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f769036c-7ef7-5bc4-9e82-86bcd20b712e",
+    "transcripts": 1,
+    "first": "2026-12-03T05:18:03Z",
+    "last": "2026-12-03T05:32:17Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 70,
+        "input": 135,
+        "output": 42530,
+        "thinking": 8286,
+        "cache_read": 7356045,
+        "cache_write_5m": 0,
+        "cache_write_1h": 126816,
+        "api_equivalent_usd": 3.3369,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 70,
+      "input": 135,
+      "output": 42530,
+      "thinking": 8286,
+      "cache_read": 7356045,
+      "cache_write_5m": 0,
+      "cache_write_1h": 126816,
+      "api_equivalent_usd": 3.3369,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 72,
+    "tools": {
+      "Bash": 71,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.24,
+      "active_minutes": 14.24,
+      "model_minutes": 6.09,
+      "tool_minutes": 8.15,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a German e-invoicing page with a 13-variant measured bench, a two-edition reader fix and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 119.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

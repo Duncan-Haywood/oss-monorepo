@@ -106,6 +106,9 @@ describe("tmTicketEvents", () => {
     // records it as signed only once it carries both who signed and when.
     expect(tmTicketEvents(ticket(), ticket({ signedName: "Dana Ortiz" }))).toEqual([]);
     expect(tmTicketEvents(ticket(), ticket({ signedOn: "2026-11-24" }))).toEqual([]);
+    // Clearing a half-filled block takes off no signature, since there was none.
+    expect(tmTicketEvents(ticket({ signedName: "Dana Ortiz" }), ticket())).toEqual([]);
+    expect(tmTicketEvents(ticket({ signedOn: "2026-11-24" }), ticket())).toEqual([]);
     // Dropping the date from a signed ticket takes the signature off.
     expect(texts(signed(), signed({ signedOn: null }))).toEqual([
       "T&M 7: signature by Dana Ortiz (Superintendent) dated 2026-11-24 taken off",
