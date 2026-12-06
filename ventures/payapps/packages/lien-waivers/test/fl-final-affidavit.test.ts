@@ -157,4 +157,16 @@ test("parseLienorsDue and formatLienorsDue", () => {
     ]),
     "A: $1.00\nB: $2.00",
   );
+  // One unpaid lienor is still a lienor: the sworn table must not read "None." (red team 2026-12-06).
+  assert.equal(formatLienorsDue([{ name: "Bay Drywall Inc.", amount: "$12,400.00" }]), "Bay Drywall Inc.: $12,400.00");
+});
+
+test("parseLienorsDue refuses a mistyped amount instead of swearing to the tail of it", () => {
+  // Red team 2026-12-06: "$12,400.5" parsed as name "A: $12,400." owed "$5", a sworn understatement.
+  for (const line of ["A: $12,400.5", "B 1.5", "C $1,20", "D 1,2345.00"]) {
+    assert.throws(() => parseLienorsDue(line), RangeError, line);
+  }
+  // A number that belongs to the name, set off by a space, still stays with the name.
+  assert.deepEqual(parseLienorsDue("Lot 12 $500"), [{ name: "Lot 12", amount: "$500" }]);
+  assert.deepEqual(parseLienorsDue("Phase 2 1,200.00"), [{ name: "Phase 2", amount: "$1,200.00" }]);
 });
