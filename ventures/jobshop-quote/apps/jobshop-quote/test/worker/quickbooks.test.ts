@@ -199,6 +199,7 @@ describe("a won quote as a QuickBooks invoice", () => {
     );
     // No bill-to saved: none is sent, so QuickBooks fills in the customer's own.
     expect(invoice?.billAddr).toBeUndefined();
+    expect(invoice?.shipAddr).toBeUndefined();
     expect(invoice?.lines).toEqual([
       expect.objectContaining({
         description: "BRK-1001 Rev B, Motor bracket",
@@ -922,5 +923,49 @@ describe("the saved bill-to on the QuickBooks Online invoice", () => {
       (i) => i.docNumber === sent.invoice?.docNumber,
     );
     expect(invoice?.billAddr).toEqual(before);
+  });
+});
+
+describe("the saved ship-to on the QuickBooks Online invoice", () => {
+  it("sends it as ShipAddr under the company, and ships to the bill-to when none is saved", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    await connect(t);
+    await json(
+      api(t.path(`/quotes/${q.id}/customer-address`), {
+        method: "PUT",
+        as: t.userId,
+        json: {
+          billTo: "12 Mill Road\nSpringfield, OH 45501",
+          shipTo: "Dock 3, 40 Canal Rd\nSpringfield, OH 45502",
+        },
+      }),
+    );
+    const sent = await json<QuoteQuickBooksDto>(send(t, q.id));
+    const books = await booksOf(t);
+    const invoice = [...books.invoices.values()].find(
+      (i) => i.docNumber === sent.invoice?.docNumber,
+    );
+    expect(invoice?.billAddr).toEqual([
+      "Example Robotics LLC",
+      "12 Mill Road",
+      "Springfield, OH 45501",
+    ]);
+    expect(invoice?.shipAddr).toEqual([
+      "Example Robotics LLC",
+      "Dock 3, 40 Canal Rd",
+      "Springfield, OH 45502",
+    ]);
+
+    // The ship-to cleared: the parts go to the bill-to, as the packing slip says.
+    const q2 = await quoteWith(t, [{ partNumber: "BRK-2002", inputs: one([10]) }]);
+    await win(t, q2.id);
+    await saveBillTo(t, q2.id, "12 Mill Road\nSpringfield, OH 45501");
+    const sent2 = await json<QuoteQuickBooksDto>(send(t, q2.id));
+    const invoice2 = [...books.invoices.values()].find(
+      (i) => i.docNumber === sent2.invoice?.docNumber,
+    );
+    expect(invoice2?.shipAddr).toEqual(invoice2?.billAddr);
   });
 });

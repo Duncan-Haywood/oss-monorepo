@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { changeOrderSchema } from "./api/schemas";
 import {
   budgetSplitSum,
   changeOrderBudgetNote,
   changeOrderBudgetTotal,
+  changesBudget,
   parseBudgetEntry,
   planBudgetMoves,
   splitDelta,
@@ -120,6 +122,11 @@ describe("planBudgetMoves", () => {
       skipped: [],
     });
     expect(planBudgetMoves([item("b", 5), item("b", -5)], lines).moves).toEqual([]);
+    // A $0 total whose split names some types at $0 and leaves the rest out moves no type: a
+    // missing type is no change, not a change (red team 2026-12-06: `?? 1` there went unseen).
+    const zeros = { sovLineId: "a", budgetCents: 0, budgetSplit: { material: 0 } };
+    expect(changesBudget(zeros)).toBe(false);
+    expect(planBudgetMoves([zeros], lines)).toEqual({ moves: [], skipped: [] });
   });
 
   it("lets a deduct take a line's budget to exactly $0", () => {
@@ -158,6 +165,23 @@ describe("planBudgetMoves", () => {
     expect(
       planBudgetMoves([{ sovLineId: "a", budgetCents: 0, budgetSplit: tooMuch }], lines).skipped,
     ).toEqual([{ sovLineId: "a", changeCents: 0, reason: "below-zero" }]);
+  });
+});
+
+describe("the change order a budget split comes in on (schema)", () => {
+  const co = (budgetCents: number | null, budgetSplit: Record<string, number> | null) => ({
+    number: "7",
+    description: "Swap fixtures",
+    items: [{ sovLineId: "a", amountCents: 0, budgetCents, budgetSplit }],
+  });
+  const ok = (b: number | null, s: Record<string, number> | null) =>
+    changeOrderSchema.safeParse(co(b, s)).success;
+
+  it("takes a split that adds up to the budget change", () => {
+    expect(ok(50_000, { labor: 20_000, material: 30_000 })).toBe(true);
+    expect(ok(-10_000, { labor: -10_000 })).toBe(true);
+    expect(ok(50_000, { labor: 20_000 })).toBe(false);
+    expect(ok(null, { labor: 0 })).toBe(false);
   });
 });
 

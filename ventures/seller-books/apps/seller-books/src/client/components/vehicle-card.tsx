@@ -1,12 +1,23 @@
 // Schedule C Part IV on the worksheet page: the lines as the worksheet fills them, and the form for what only
 // the seller knows about the vehicle (line 43, the year's total and commuting miles, lines 45 to 47b), saved
 // per tax year (routes/org/reports.ts, "/vehicle/:year"). Business miles (44a) stay the mileage log's.
+// A seller with more than one vehicle (up to MAX_VEHICLES) picks which one to fill in; the second and later go
+// on a statement with the same lines, shown under the form's.
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, orgPath } from "../lib/api";
 import { ErrorText } from "../routes/public";
 
+/** Same as the worker's MAX_VEHICLES (services/books/vehicle.ts). */
+export const MAX_VEHICLES = 5;
+
+export const vehicleLabel = (vehicle: number, name: string | null | undefined) =>
+  name ? `Vehicle ${vehicle} (${name})` : `Vehicle ${vehicle}`;
+
 export interface Vehicle {
+  /** 1 to MAX_VEHICLES; absent on an older response, meaning 1. */
+  vehicle?: number;
+  name?: string | null;
   placedInService: string | null;
   odometerStart: number | null;
   odometerEnd: number | null;
@@ -81,16 +92,118 @@ export function PartIVLines({ lines }: { lines: PartIVLine[] }) {
   );
 }
 
+export interface StatementVehicle {
+  vehicle: number;
+  name: string | null;
+  lines: PartIVLine[];
+}
+
+/** The second and later vehicles' Part IV lines, for a statement attached to the return. */
+export function PartIVStatement({ vehicles }: { vehicles: StatementVehicle[] }) {
+  if (vehicles.length === 0) return null;
+  return (
+    <div className="mt-3" data-testid="part-iv-statement">
+      <h3 className="text-sm font-medium">Statement: other vehicles</h3>
+      <p className="text-xs text-stone-500">
+        Part IV has room for one vehicle, so the first is on the form above and each other vehicle
+        is listed here with the same lines, for a statement attached to the return. Check the year's
+        Schedule C instructions (or ask your preparer) for where it goes, and whether Form 4562 Part
+        V takes the vehicles instead. Line 9 already counts every vehicle's miles.
+      </p>
+      {vehicles.map((v) => (
+        <div key={v.vehicle} className="mt-2">
+          <div className="text-sm">{vehicleLabel(v.vehicle, v.name)}</div>
+          <PartIVLines lines={v.lines} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Picks which vehicle to fill in. Vehicles with a saved entry or with trips get a button; "Add a vehicle"
+ * opens a blank form for the next free number.
+ */
+export function VehiclePicker({
+  orgId,
+  year,
+  saved,
+  driven,
+}: {
+  orgId: string;
+  year: number;
+  saved: Vehicle[];
+  /** Vehicle numbers that have business trips in the year. */
+  driven: number[];
+}) {
+  const known = [...new Set([1, ...saved.map((v) => v.vehicle ?? 1), ...driven])].sort(
+    (a, b) => a - b,
+  );
+  const [extra, setExtra] = useState<number | null>(null);
+  const shown = extra != null && !known.includes(extra) ? [...known, extra] : known;
+  const [picked, setPicked] = useState(1);
+  const current = shown.includes(picked) ? picked : 1;
+  const next = Array.from({ length: MAX_VEHICLES }, (_, i) => i + 1).find(
+    (n) => !shown.includes(n),
+  );
+  const entry = saved.find((v) => (v.vehicle ?? 1) === current) ?? null;
+  return (
+    <div data-testid="vehicle-picker">
+      {(shown.length > 1 || next != null) && (
+        <div className="mt-3 flex flex-wrap gap-2 text-sm" role="tablist">
+          {shown.map((n) => {
+            const name = saved.find((v) => (v.vehicle ?? 1) === n)?.name;
+            return (
+              <button
+                key={n}
+                type="button"
+                role="tab"
+                aria-selected={n === current}
+                className={n === current ? "btn" : "btn-secondary"}
+                onClick={() => setPicked(n)}
+              >
+                {vehicleLabel(n, name)}
+              </button>
+            );
+          })}
+          {next != null && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                setExtra(next);
+                setPicked(next);
+              }}
+            >
+              Add a vehicle
+            </button>
+          )}
+        </div>
+      )}
+      <VehicleForm
+        key={`${year}-${current}-${JSON.stringify(entry)}`}
+        orgId={orgId}
+        year={year}
+        vehicle={current}
+        saved={entry}
+      />
+    </div>
+  );
+}
+
 export function VehicleForm({
   orgId,
   year,
+  vehicle = 1,
   saved,
 }: {
   orgId: string;
   year: number;
+  vehicle?: number;
   saved: Vehicle | null;
 }) {
   const qc = useQueryClient();
+  const [name, setName] = useState(saved?.name ?? "");
   const [pis, setPis] = useState(saved?.placedInService ?? "");
   const [odoStart, setOdoStart] = useState(str(saved?.odometerStart ?? null));
   const [odoEnd, setOdoEnd] = useState(str(saved?.odometerEnd ?? null));
@@ -100,12 +213,17 @@ export function VehicleForm({
   const [another, setAnother] = useState<Answer>(ans(saved?.anotherVehicle ?? null));
   const [evidence, setEvidence] = useState<Answer>(ans(saved?.evidence ?? null));
   const [written, setWritten] = useState<Answer>(ans(saved?.evidenceWritten ?? null));
-  const done = () => qc.invalidateQueries({ queryKey: ["schedule-c", orgId, year] });
+  const done = () => {
+    qc.invalidateQueries({ queryKey: ["schedule-c", orgId, year] });
+    qc.invalidateQueries({ queryKey: ["vehicles", orgId, year] });
+  };
+  const path = orgPath(orgId, `/reports/vehicle/${year}?vehicle=${vehicle}`);
   const save = useMutation({
     mutationFn: () =>
-      api(orgPath(orgId, `/reports/vehicle/${year}`), {
+      api(path, {
         method: "PUT",
         body: {
+          name: name.trim() || null,
           placedInService: pis || null,
           odometerStart: num(odoStart),
           odometerEnd: num(odoEnd),
@@ -120,7 +238,7 @@ export function VehicleForm({
     onSuccess: done,
   });
   const remove = useMutation({
-    mutationFn: () => api(orgPath(orgId, `/reports/vehicle/${year}`), { method: "DELETE" }),
+    mutationFn: () => api(path, { method: "DELETE" }),
     onSuccess: done,
   });
   const s = num(odoStart);
@@ -141,6 +259,16 @@ export function VehicleForm({
         readings at the start and end of the year are the usual way to know the total; write them
         down on January 1.
       </p>
+      <label>
+        <span className="label">Name (optional)</span>
+        <input
+          className="input w-48"
+          maxLength={60}
+          placeholder={`Vehicle ${vehicle}`}
+          value={name}
+          onChange={(ev) => setName(ev.target.value)}
+        />
+      </label>
       <label>
         <span className="label">Line 43: in business use from</span>
         <input
@@ -188,33 +316,33 @@ export function VehicleForm({
         />
       </label>
       <YesNo
-        name={`v45-${year}`}
+        name={`v45-${year}-${vehicle}`}
         label="Line 45: was the vehicle available for personal use during off-duty hours?"
         value={offDuty}
         onChange={setOffDuty}
       />
       <YesNo
-        name={`v46-${year}`}
+        name={`v46-${year}-${vehicle}`}
         label="Line 46: do you (or your spouse) have another vehicle available for personal use?"
         value={another}
         onChange={setAnother}
       />
       <YesNo
-        name={`v47a-${year}`}
+        name={`v47a-${year}-${vehicle}`}
         label="Line 47a: do you have evidence to support the deduction? (A log with each trip's date, purpose and miles is evidence.)"
         value={evidence}
         onChange={setEvidence}
       />
       {evidence === "yes" && (
         <YesNo
-          name={`v47b-${year}`}
+          name={`v47b-${year}-${vehicle}`}
           label="Line 47b: is the evidence written?"
           value={written}
           onChange={setWritten}
         />
       )}
       <button className="btn" type="submit" disabled={save.isPending}>
-        Save vehicle for {year}
+        Save {vehicleLabel(vehicle, null).toLowerCase()} for {year}
       </button>
       {saved && (
         <button

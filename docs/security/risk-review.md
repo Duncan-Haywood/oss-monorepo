@@ -66,7 +66,9 @@ that can push branches and open and merge PRs under the owner's identity.
 **Sensitive files** are everything `.github/CODEOWNERS` lists. CODEOWNERS no
 longer means "owner approval" (the ruleset's `require_code_owner_review` is
 off); it is the list of files that get the closest review, and the post-merge
-audit.
+audit. The review prints each one's reason: the first sentence of the comment
+above its CODEOWNERS line (or of its section's opening comment), so a new
+owned path should carry a one-line comment saying why.
 
 **What is left for a person** is in `python3 portfolio/ledger/decision_queue.py`
 and is limited to account signups, cards and bank details, secret values only

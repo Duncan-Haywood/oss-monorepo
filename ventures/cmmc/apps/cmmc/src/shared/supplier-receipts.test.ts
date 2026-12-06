@@ -16,6 +16,7 @@ import {
   supplierPerformance,
   supplierReviewFacts,
   supplierReviews,
+  supplierReviewsCsv,
   validateReceipt,
   validateReviewPolicy,
   validateSupplierReview,
@@ -351,5 +352,41 @@ describe("supplier review", () => {
     expect(facts.suppliers).toContain(
       "Supplier performance reviews due today: 1 supplier of 1 with deliveries (Acme).",
     );
+  });
+});
+
+describe("supplierReviewsCsv", () => {
+  it("groups by supplier A to Z, newest review first, and guards formula cells", () => {
+    const csv = supplierReviewsCsv([
+      {
+        supplierName: "Hot Spot",
+        reviewedOn: "2026-03-01",
+        note: "Kept",
+        recordedOn: "2026-03-01",
+      },
+      {
+        supplierName: "acme",
+        reviewedOn: "2025-02-10",
+        note: "First approval",
+        recordedOn: "2026-11-30",
+      },
+      {
+        supplierName: "acme",
+        reviewedOn: "2026-02-10",
+        note: '=cmd, "probation"',
+        recordedOn: "2026-02-10",
+      },
+    ]);
+    expect(csv.split("\r\n")).toEqual([
+      "Supplier,Reviewed,Decision,Recorded",
+      `acme,2026-02-10,"'=cmd, ""probation""",2026-02-10`,
+      "acme,2025-02-10,First approval,2026-11-30",
+      "Hot Spot,2026-03-01,Kept,2026-03-01",
+      "",
+    ]);
+  });
+
+  it("is a header alone with no reviews", () => {
+    expect(supplierReviewsCsv([])).toBe("Supplier,Reviewed,Decision,Recorded\r\n");
   });
 });

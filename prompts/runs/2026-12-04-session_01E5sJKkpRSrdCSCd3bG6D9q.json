@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKkpRSrdCSCd3bG6D9q",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T02:18:23Z",
+  "ended": "2026-12-04T02:44:48Z",
+  "wall_minutes": 26.65,
+  "tokens_in": 9099737,
+  "tokens_out": 53254,
+  "cost_usd": 3.8832,
+  "tool_calls": 85,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21527",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First roadmap_claim.py call used `--claim` with no value (argparse error); re-ran with `--slug` only.",
+    "First exactness guard (dyadic prices) never fired because lumber prices are decimal cents (7.72); switched to an integer-cents table.",
+    "First push missed payapps' vendored copy of the takeoff engine; payapps CI's takeoff-vendor-parity test went red. Fixed with apps/payapps/scripts/sync-takeoff.mjs.",
+    "payapps CI then failed test/worker/digest.test.ts 'lists last week's weekdays without a daily report': a date time bomb (the GET /digest preview reads the real clock against fixed November report dates), red for any payapps-touching PR from 2026-12-04. Fixed in this PR with vi.setSystemTime(2026-11-23)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "The item 2 runner-pool reading's top agent-changeable steps (payapps playwright install, Portfolio validate runner tests, einvoice-preflight node --test) were all already in open perf PRs or had 5+ passes; finding unclaimed work took ~10 API calls and a scan of 377 open PR titles. A 'claimed or open' column in ci_profile --steps would save that."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "--times reports stormwater-detention-sizer with 0 perf write-ups although docs/history/stormwater-detention-tests-perf-2026-12-01.md exists (the slug-to-write-up match misses it)."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/engine.mjs",
+      "issue": "engine.mjs is copied into three other places (ventures/wall-framing-takeoff, open-house-plans/wft-engine.mjs via vendor-framing.mjs, payapps vendor/takeoff via sync-takeoff.mjs), and nothing in the file's header lists them. I found payapps' copy only when its CI went red."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No docs/posts/ post: the gain is small (about 0.6 s of CPU per suite run, test time only) and not of interest to a reader; the history write-up carries it.",
+      "did": "docs/history write-up only",
+      "result": "PR carries the agent doc; no post"
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "The per-file and suite numbers are noisy at this size (suite wall 77.5 vs 78.9 s, noise), so I measured the metric as exactStock's summed time over the whole suite with a timing wrapper, plus interleaved per-file runs.",
+      "did": "timing wrapper, two interleaved suite runs each",
+      "result": "5.68 s -> 5.07 s mean, -11%"
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "A perf PR is not the usual place for a payapps test fix, but the date time bomb blocked this PR's required check and every other payapps PR.",
+      "did": "pinned Date in that one test, 14/14 digest tests pass locally",
+      "result": "see PR checks"
+    }
+  ],
+  "writeups": [
+    "docs/history/exact-stock-cents-floor-perf-2026-12-04.md"
+  ],
+  "goal": null,
+  "notes": "Metric: exactStock time summed over the whole residential-takeoff suite (timing wrapper around the export, run_venture_tests.py residential-takeoff --no-unwired, two interleaved runs per side): 5,628/5,738 ms before, 4,952/5,196 ms after (-11%, ~0.6 s CPU per run, 6,887 calls). Per file, five interleaved runs: sheathing-whole-sheets.test.mjs median 2.74 s -> 2.08 s (-24%); engine.test.mjs +2-4% (the floor rarely stops on six-length lumber orders). Pattern visits: 417M -> 136M (whole-sheets), 297M -> 249M (engine). Exactness: 0 differences on 6,751 suite calls (old vs new, JSON + Object.is on cost) and 4,000 random instances; new reference-DP test in both editions, shown to fail on a loosened floor. Small win, test-time only; customer compute unchanged (<1 ms on the sample plan). Security queue: 89 alerts, all claimed (exit 3).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "02d1f78c-462d-5474-9ca9-e12cec3e5474",
+    "transcripts": 1,
+    "first": "2026-12-04T02:18:23Z",
+    "last": "2026-12-04T02:45:01Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 84,
+        "input": 160,
+        "output": 53254,
+        "thinking": 19346,
+        "cache_read": 8971688,
+        "cache_write_5m": 0,
+        "cache_write_1h": 127889,
+        "api_equivalent_usd": 3.8832,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 84,
+      "input": 160,
+      "output": 53254,
+      "thinking": 19346,
+      "cache_read": 8971688,
+      "cache_write_5m": 0,
+      "cache_write_1h": 127889,
+      "api_equivalent_usd": 3.8832,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 85,
+    "tools": {
+      "Bash": 84,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 26.65,
+      "active_minutes": 26.65,
+      "model_minutes": 8.41,
+      "tool_minutes": 18.24,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "profile the suite, design and prove an exact early stop, harness old vs new over the suite, write a reference-DP test, benchmark, write up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 103.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
