@@ -109,6 +109,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote broaching", path: "/how-to-quote-broaching" },
       { label: "How to quote honing", path: "/how-to-quote-honing" },
       { label: "How to quote gun drilling", path: "/how-to-quote-gun-drilling" },
+      { label: "How to quote tapped holes", path: "/how-to-quote-tapping" },
       { label: "How to quote titanium machining", path: "/how-to-quote-titanium-machining" },
       { label: "How to quote small-hole EDM", path: "/how-to-quote-small-hole-edm" },
       {
