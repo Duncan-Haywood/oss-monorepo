@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Erreurs de facture électronique expliquées : BR-FR, EN 16931, Peppol</title>
-<meta name="description" content="Ce que signifient 215 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
+<meta name="description" content="Ce que signifient 218 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/fr/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="Erreurs de facture électronique expliquées : BR-FR, EN 16931, Peppol">
-<meta property="og:description" content="Ce que signifient 215 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
+<meta property="og:description" content="Ce que signifient 218 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"D'où viennent ces identifiants de règles ?","acceptedAnswer":{"@type":"Answer","text":"Des artefacts de validation officiels : le Schematron XRechnung de la KoSIT pour les règles BR-DE, les artefacts de validation EN 16931 du CEN/TC 434 pour les règles BR-, et les règles BIS Billing 3 d'OpenPeppol pour les règles PEPPOL-. Chaque page cite la version et donne le lien."}},{"@type":"Question","name":"Un avertissement est-il un rejet ?","acceptedAnswer":{"@type":"Answer","text":"Non. Dans les référentiels officiels, une règle de gravité avertissement ou information ne rejette pas la facture à elle seule, mais une plateforme destinataire peut être plus stricte. Une erreur (fatal) la rejette."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Erreurs de validation des factures électroniques, expliquées</h1>
-<p>215 règles de validation qui rejettent ou signalent des factures électroniques, chacune avec sa signification, ses causes fréquentes, sa correction et un extrait XML corrigé. Les identifiants et messages viennent des référentiels officiels cités sur chaque page.</p>
+<p>218 règles de validation qui rejettent ou signalent des factures électroniques, chacune avec sa signification, ses causes fréquentes, sa correction et un extrait XML corrigé. Les identifiants et messages viennent des référentiels officiels cités sur chaque page.</p>
 <nav class="langs" aria-label="Autres langues"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -87,6 +87,8 @@
 <li><a href="br-cl-16.html"><strong>BR-CL-16</strong></a>: Code du moyen de paiement non conforme à l'UNTDID 4461</li>
 <li><a href="br-cl-17.html"><strong>BR-CL-17</strong></a>: Code de catégorie de TVA hors des codes de l'EN 16931</li>
 <li><a href="br-cl-18.html"><strong>BR-CL-18</strong></a>: Code de catégorie de TVA hors des codes de l'EN 16931</li>
+<li><a href="br-cl-19.html"><strong>BR-CL-19</strong></a>: Code motif de remise non conforme à l'UNCL 5189</li>
+<li><a href="br-cl-20.html"><strong>BR-CL-20</strong></a>: Code motif de frais non conforme à l'UNCL 7161</li>
 <li><a href="br-cl-22.html"><strong>BR-CL-22</strong></a>: Code du motif d'exonération hors de la liste VATEX</li>
 <li><a href="br-cl-23.html"><strong>BR-CL-23</strong></a>: Unité de mesure hors recommandation UN/ECE 20/21</li>
 <li><a href="br-cl-24.html"><strong>BR-CL-24</strong></a>: Type de pièce jointe hors des six codes MIME admis</li>
@@ -104,6 +106,7 @@
 <li><a href="br-co-17.html"><strong>BR-CO-17</strong></a>: Le montant de TVA de la ventilation ne correspond pas à base × taux</li>
 <li><a href="br-co-18.html"><strong>BR-CO-18</strong></a>: La facture n'a pas de ventilation de TVA</li>
 <li><a href="br-co-19.html"><strong>BR-CO-19</strong></a>: Une période de facturation sans date de début ni de fin</li>
+<li><a href="br-co-20.html"><strong>BR-CO-20</strong></a>: Une période de facturation de ligne n'a ni date de début ni date de fin</li>
 <li><a href="br-co-26.html"><strong>BR-CO-26</strong></a>: Le vendeur n'a ni identifiant, ni numéro d'immatriculation, ni numéro de TVA</li>
 <li><a href="br-dec-23.html"><strong>BR-DEC-23</strong></a>: Montant net de ligne avec plus de deux décimales</li>
 <li><a href="br-e-01.html"><strong>BR-E-01</strong></a>: Les lignes exonérées exigent exactement une ventilation de TVA E</li>

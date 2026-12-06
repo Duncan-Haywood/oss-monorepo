@@ -22,6 +22,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   already date the January payment correctly and were not touched; the Inventory page's item list still has
   no empty-state line.
 
+- Reseller profit and loss page (2026-12-05, reseller-profit-and-loss): the site's `/reseller-profit-and-loss`
+  lays one invented shop's 2025 out as a P&L (net sales, cost of goods from Part III, fees, labels, supplies,
+  mileage at the 2025 IRS rate, net profit) with each figure's Schedule C line, and sets it against "payouts
+  minus spending" ($1,040 apart: mileage and stock counted when it sells). Site
+  `test/reseller-profit-and-loss.test.mjs` runs the shop through `buildScheduleC` and checks every line the
+  page names; linked from the cost of goods page, in the sitemap and llms.txt. Not done: a link from the app's
+  Profit & loss page to it, and a monthly view of the same shop.
+
 - Startup costs, section 195 (2026-12-02, reseller-startup-costs): what a new reseller spent before the business
   began, other than stock and equipment (a course, market research, trips to find suppliers, an opening ad), as
   one total and the day it began, saved once per shop (`startup_costs`, migration 0032; `GET/PUT/DELETE
