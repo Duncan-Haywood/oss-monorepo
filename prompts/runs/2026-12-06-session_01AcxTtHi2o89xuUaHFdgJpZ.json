@@ -423,6 +423,12 @@
         "issue": "Red on main since PR #21782: FOD_KIND_LABEL[r.kind] / FOD_RESULT_LABEL[r.result] are unguarded lookups that platform/ci/test_inherited_keys.py rejects (a 'constructor' kind would print Object's constructor into the CSV). Guarded with Object.hasOwn and a raw-value fallback.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21839"
+      },
+      {
+        "file": "ventures/sales-export-to-journal/engines/adsense.mjs",
+        "issue": "Red on main: PR #21647 fixed AdSense adjustments in youtube-adsense-payout-to-journal but not in the hub's copy, so engines.test.mjs (exact-copy check) failed. Re-copied with copy-engines.mjs.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21839"
       }
     ]
   },
