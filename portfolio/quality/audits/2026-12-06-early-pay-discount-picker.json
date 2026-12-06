@@ -1,0 +1,235 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/early-pay-discount-picker",
+  "stratum": "venture",
+  "seed": "2026-12-06-d-5e95",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 161, see run record",
+  "status": "audited",
+  "professional": "a corporate treasurer / AP manager or CPA who runs weekly pay runs; they check first that the cost of forgoing a 2/10 net 30 discount matches the textbook formula d/(1-d) x 365/(N-D) (Brigham & Ehrhardt), that an invoice is taken only when that rate beats the cost of cash, that the pick under a cash limit is truly optimal (not just rate-ranked), and that edge terms (deadline equals due day, zero discount, blank inputs) are handled visibly",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Recomputed against Brigham & Ehrhardt's cost of forgoing a trade discount (simple, 365-day year) in an independent Python script (python3 /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/indep.py) and compared with calc.mjs (node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/tool.mjs): 2/10 n30 37.24% (tool 37.24), 1/10 n45 10.53% (10.53), 3/7 n30 49.08% (49.08), 0.5/10 n20 18.34% (18.34). Independent itertools brute force over the 8 example invoices, benefit = discount - outlay x 9% x (N-D)/365, cash 15,000: optimum 333.10 with Packaging, Tool rental, Insurance, Fastener, used 13,967.00; tool identical. Highest-rate-first greedy 262.18 and biggest-discount-first 282.68 recomputed, tool identical. Break-even: 0.5/10 n20 (APR 18.34%) taken at 18.0% cost of cash, dropped at 18.5%, as theory says (benefit > 0 iff APR > cost of cash). Day-count is 365 (Brigham's convention; 360 would give 36.73%). EAR (44.59% for 2/10 n30) is not computed or shown. Gaps: a blank or non-numeric cost of cash silently becomes 8% (seen in the browser: result 'nets $344 after your 8% cost of cash').",
+    "completeness": "README features walked in Chromium (node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/pw.cjs): up to 14 invoices (labelled inputs t0..t13; 16 rows -> 14 with 2 warnings in tests), exact set (verified above), per-invoice annual rate, rule comparison table (4 rules, extras +$71/+$50/+$73/+$73), extra cash at 25/50/100% (+$106/+$168/+$311), half/double cost-of-cash re-solve, CSV download (file downloaded, rows match plan). All work. Dead code: `hurdle` computed (calc.mjs:158) and never shown.",
+    "verification": "`node --test` in the subject: 26 pass, 0 fail. Seven mutants via quality_mutate.py: 3 caught (365->360 day count, cash limit x1.05, APR on amount instead of outlay), 4 survived (rate-first rule sort reversed, extra-cash re-solve without the extra, cost-of-cash sensitivity without the factor, due<=dd -> due<dd). The core APR/benefit/solver math is pinned by a brute-force cross-check, but the rule comparison, extra-cash and sensitivity outputs (three of seven README bullets) have no test that pins a value.",
+    "craft": "Read calc.mjs (180 lines), index.html script, usage.mjs, all three test files. Small pure module, subset search clear, CSV formula-injection guarded, HTML escaped. Defects: unused `hurdle` with a misleading comment (calc.mjs:157-158); silent fallback to the 8% default for a blank cost of cash (calc.mjs:39); a past deadline (negative days) gets the 'needs both days' warning (calc.mjs:68) rather than 'the discount deadline has passed'.",
+    "claims": "Checked against code: 'every subset checked' (solve loops 2^n, calc.mjs:91); '2/10 net 30 is about 37%' (37.24); 'Nothing uploaded' (page test bans fetch/XHR/beacon; no network in Playwright run); usage events analysis_run/report_downloaded recorded in localStorage and opt-out removes counters (browser: null counters, opt-out flag '1'); disclaimer in footer and README; 'Not decided' section lists timing, compounding, tax. llms.txt github.io link is rewritten at deploy (served-copy.mjs: no placeholder or retired origin). Weak: page and FAQ (index.html:226, 276) tell the user to compare the extra-cash gain with what the extra cash costs, but the gain is already net of the cost of cash at the entered rate, inviting a double count; the 365-day convention is not stated.",
+    "fitness": "Walked an AP manager's pay run: 8 invoices typed by hand as days-from-today, answer and CSV in seconds. A real pay run hits limits in the first hour: 14-invoice cap (calc.mjs:12) where an AP aging has dozens; no import of an AP/bill-pay export; dates must be converted to days by hand; one simultaneous cash pool although payments on day 7 and day 20 draw on different balances (disclosed); no stretching beyond the due day. Useful for a small business owner with a handful of suppliers, not for a treasurer's run.",
+    "domain": "Method matches the standard: cost of forgoing discount d/(1-d) x 365/(N-D), compared with the firm's cost of capital/line rate; under a cash limit the problem is a 0-1 knapsack and the tool solves it exactly rather than with the textbook greedy-by-rate, and shows how far greedy falls short. Departures: simple not effective annual rate (conventional, but EAR not offered), stretching (paying after net date) not modelled and not listed under 'Not decided', simultaneous cash limit. A CPA would sign it off with those limits stated."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Cost of forgoing 2/10 net 30",
+      "method": "Brigham & Ehrhardt, Financial Management: d/(1-d) x 365/(N-D)",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/tool.mjs",
+      "expected": "37.24% (EAR 44.59%)",
+      "observed": "37.24 (EAR not computed)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Cost of forgoing 1/10 n45 and 3/7 n30",
+      "method": "same formula, independent Python",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/tool.mjs",
+      "expected": "10.53%, 49.08%",
+      "observed": "10.53, 49.08",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Optimal subset for the 8-invoice example, cash 15,000, cost of cash 9%",
+      "method": "independent itertools brute force with benefit = discount - outlay*r*(N-D)/365",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/tool.mjs",
+      "expected": "333.10, {Packaging, Tool rental, Insurance, Fastener}, used 13,967.00",
+      "observed": "333.10, same four, used 13,967.00",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Greedy highest-rate-first and biggest-discount-first benefits",
+      "method": "independent greedy in Python",
+      "command": "python3 /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/indep.py; node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/tool.mjs",
+      "expected": "262.18 and 282.68",
+      "observed": "262.18 and 282.68",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Take/skip break-even: 0.5/10 n20 (APR 18.34%) at 18.0% vs 18.5% cost of cash",
+      "method": "finance rule: take iff cost of forgoing > cost of capital",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/tool.mjs",
+      "expected": "taken at 18.0, skipped at 18.5",
+      "observed": "1 then 0 invoices",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Edge terms: discount days = net days, zero discount, deadline passed (-1)",
+      "method": "by hand: no gain / no discount / cannot take",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/tool.mjs",
+      "expected": "each left out with an accurate warning",
+      "observed": "all left out; deadline-passed row told it 'needs both' days",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Blank cost of cash",
+      "method": "by hand: should be asked for, not assumed",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/pw.cjs",
+      "expected": "a warning",
+      "observed": "silently 8%: 'nets $344 after your 8% cost of cash'",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Example run in Chromium: plan, rules, extra cash, sensitivity, CSV",
+      "method": "Playwright with page.route",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/pw.cjs",
+      "expected": "all sections render, CSV downloads",
+      "observed": "all sections render, CSV rows match plan, no console errors, no horizontal scroll at 390px",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and usage tracking on the page",
+      "method": "Playwright: footer text and localStorage",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/15550034-501c-57fd-8b73-00ae96d5bbfb/scratchpad/epd/pw.cjs",
+      "expected": "No warranty footer; counters recorded; opt-out clears",
+      "observed": "footer present; {analysis_run:1, report_downloaded:1}; after opt-out counters null, flag '1'",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "llms.txt and canonical hosts as served",
+      "method": "node platform/pages/served-copy.mjs",
+      "command": "node platform/pages/served-copy.mjs early-pay-discount-picker",
+      "expected": "no placeholder or retired origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'Compare that with what the extra cash costs you'",
+      "method": "read against benefitOf: gain is already net of cost of cash at r",
+      "command": "grep -n 'Compare that with' ventures/early-pay-discount-picker/index.html",
+      "expected": "wording that says the gain is after the entered cost of cash",
+      "observed": "invites subtracting the cost of cash a second time",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "cd ventures/early-pay-discount-picker && node --test",
+      "expected": "green",
+      "observed": "26 pass, 0 fail",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:45",
+      "change": "(inv.early / 365) -> (inv.early / 360)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:98",
+      "change": "if (used > cash + EPS) -> if (used > cash * 1.05 + EPS)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:78",
+      "change": "const apr = (discount / outlay) -> const apr = (discount / amt)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:128",
+      "change": "rate-first sort items[b].apr - items[a].apr -> items[a].apr - items[b].apr",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:149",
+      "change": "solve(items, shared.cash + add, r) -> solve(items, shared.cash, r)",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:154",
+      "change": "solve(items, shared.cash, r * f) -> solve(items, shared.cash, r)",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:72",
+      "change": "if (due <= dd) -> if (due < dd)",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Rule comparison, extra-cash and cost-of-cash sensitivity outputs are untested: reversing the highest-rate-first sort, dropping the extra cash from the re-solve, dropping the half/double factor and letting due == discount day through all leave 26/26 green",
+      "where": "ventures/early-pay-discount-picker/calc.mjs:128",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "A blank or non-numeric cost of cash silently becomes the 8% default (the example uses 9%), so the plan and net benefit are computed on a rate the user never entered; only the result sentence reveals it",
+      "where": "ventures/early-pay-discount-picker/calc.mjs:39",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "'Compare that with what the extra cash costs you' and the FAQ's 'compare that with what bridging the cash would cost' invite a double count: the extra-cash gain is already net of the cost of cash at the entered rate, so only a cost above that rate (fees, a dearer source) should be compared",
+      "where": "ventures/early-pay-discount-picker/index.html:276",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "medium",
+      "what": "Capped at 14 invoices with hand-typed days-from-today and no AP/bill-pay import; one simultaneous cash pool for payments that fall on different days; an AP manager's real pay run does not fit",
+      "where": "ventures/early-pay-discount-picker/calc.mjs:12",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Stretching payables past the net date and the effective annual rate (44.59% for 2/10 n30) are not modelled or mentioned, and the 365-day convention is not stated on the page",
+      "where": "ventures/early-pay-discount-picker/index.html:231",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "A discount deadline already passed (negative days) gets the warning 'needs both the last day to take the discount and the due day' instead of saying the deadline has passed",
+      "where": "ventures/early-pay-discount-picker/calc.mjs:68",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "`hurdle` is computed and returned but never displayed, and its comment ('the cheapest line of credit that still pays') misdescribes it (the lowest APR in the plan is not the plan's break-even borrowing rate)",
+      "where": "ventures/early-pay-discount-picker/calc.mjs:158",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "The arithmetic is right: every recomputed output (cost of forgoing for four term sets against Brigham & Ehrhardt's formula, the exact optimum and two greedy rules on the example, the take/skip break-even) matched an independent Python computation, and the page renders, downloads CSV, records usage locally and honours opt-out in Chromium. It misses the bar on verification alone: four of seven seeded bugs survived, covering the rule comparison, extra-cash and sensitivity outputs. Smaller issues: a blank cost of cash silently becomes 8%, the extra-cash advice invites double-counting the cost of cash, and the 14-invoice hand-entry design does not fit an AP manager's real pay run."
+}
