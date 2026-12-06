@@ -29,7 +29,10 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "Shared GitHub REST budget exhausted three times (04:34, 05:33, 06:54 UTC); each cost a wait for the hourly reset",
+    "Main moved during the wait and conflicted; resolved with merge_main.mjs (6 conflicts, tests 28/0)"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -57,6 +60,12 @@
       "why": "Session may push only to its own branch, so the re-landed PRs' branches were not updated in place",
       "did": "Carried their commits into claude/ecstatic-volta-vze1ts; GitHub marks each original PR merged when its head lands",
       "result": "pending merge"
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "why": "Portfolio Pages 'test' was red on title-length.test.mjs for ventures/jobshop-quote/apps/jobshop-site/catalogue-export/quotedpart-alternative.html (75-char title from PR #21477, already on main); this PR does not touch that file",
+      "did": "merged with land_pr.py --allow-red test",
+      "result": "pending"
     }
   ],
   "writeups": [],
