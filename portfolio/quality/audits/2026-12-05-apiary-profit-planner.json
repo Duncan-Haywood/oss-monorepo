@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/apiary-profit-planner",
+  "stratum": "venture",
+  "seed": "2026-12-05-m-687d",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a sideline beekeeper (50-300 colonies) who sells jarred and bulk honey, nucs and some pollination, together with the small-farm accountant who does their books; they check first that deadout replacement is costed the way a beekeeper actually does it (the dead colony's boxes and frames are reused, a split needs a queen), that winter/annual loss and yield/price defaults are in line with the Auburn/AIA loss survey and USDA NASS Honey report, that equipment is depreciated over its life, and that payback and break-even include every income line",
+  "scores": {
+    "correctness": 1,
+    "completeness": 3,
+    "verification": 1,
+    "craft": 2,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran calc.mjs through a scratch script (scratchpad apiary/run.mjs) and recomputed by hand. Year 1 at the defaults (10 colonies, 30% loss, 0.6 splits, 15% fail, 50 lb, 40% retail at $12, bulk $4.50): survivors 7, splits 3.57, honey 350 lb, honey revenue 140x12 + 210x4.5 = 2,625, cash costs 750 + 220.50 + 168 + 300 = 1,438.50, depreciation 530, profit 656.50: the arithmetic matches. Hold-steady loss g/(1+g) = 0.51/1.51 = 33.8% matches. Break-even at the defaults 480/113.65 = 4.2 -> 5 matches. But three headline outputs are wrong against beekeeping practice or the tool's own projection: (1) every split kept is charged a full $350 of new boxes and frames even when it fills a deadout's empty hive, so year 1 charges 3.57 x 350 = 1,249.50 where only the net growth 0.57 x 350 = 199.50 needs new gear; over the default 5 years 7,001 is charged against 1,118 of real growth, and the headline flips from 'does not pay back within 5 years' (cumulative -5,472) to paying back in year 5 (+412). (2) breakEvenHives runs one colony with cap Infinity, so no split is ever surplus and nuc revenue is always zero: a 20-colony nuc yard the projection shows earning $2,950 a year (hand-checked: 25 nucs x 220 + 1,350 honey - 3,020.40 cash - 880 depreciation) is told 'Loses money per colony ... more colonies make it worse'. (3) pollination in break-even is min(0.7, pollHives) x fee per colony, so renting a single colony out of ten moves break-even from 5 to 3 colonies (each colony is assumed rented). Reading-plus-running shows the arithmetic is right and the model is wrong on the outputs the page sells (payback, break-even, nucs vs honey); held at 1 because a beekeeper acting on the default payback or a nuc seller acting on break-even would be misled.",
+    "completeness": "Claimed features checked end to end: year-by-year projection (works, 5 rows, cap respected), 10-60% winter-loss sensitivity (works, monotone), honey-only vs nucs vs pollination scenarios (works; under the defaults the yard never reaches the 30 cap, so 'Honey + nucs' equals honey only, which is consistent with the model), break-even colonies (computed, but see correctness), payback (computed), profit per hour and year-one labour line (works), hold-steady loss (works), usage counting with opt-out that deletes counts (usage.mjs setUsageOptOut removes the key; footer says so). No TODO/FIXME, no dead links in the page; README test command 'node --test' works (23 pass).",
+    "verification": "cd ventures/apiary-profit-planner && node --test: 23 pass, 0 fail, 0.07 s. Five seeded mutants via quality_mutate.py: new equipment charged on all splits made instead of kept SURVIVED; 30% re-queening set to 0 SURVIVED; husbandry on survivors instead of start SURVIVED; break-even Math.ceil -> Math.floor SURVIVED; retail share x0.9 caught. The tests assert identities (profit = revenue - cash - depreciation) and the honey/cap arithmetic, but pin no cost line, no break-even value, and no payback year, so 4 of 5 core mutants pass.",
+    "craft": "Read calc.mjs (whole), index.html (whole), calc.test.mjs, page.test.mjs, usage.mjs. Small, pure, readable. Against: hard-coded undisclosed constants inside the model (0.3 re-queen share is disclosed on the page, the 2 hours per split at calc.mjs:46 is not); depreciation of the initial equipment never stops after equipLifeYears (year 15 still charges 530 at a 10-year life) and is based on the current start count, not equipment owned; yearModel accepts negative inputs silently (only project clamps start); break-even re-uses yearModel with cap Infinity, which silently switches off the nuc line.",
+    "claims": "Backed: disclaimer (No warranty, not legal/tax/accounting/financial advice) on page, README and llms.txt; 'nothing uploaded' (page.test.mjs greps no fetch/XHR/beacon; I confirmed); usage events named on the page (plan_run, example_loaded) match record() calls; 'defaults are placeholders, not forecasts' stated; served copy has no placeholder origin (node platform/pages/served-copy.mjs apiary-profit-planner). Not backed: README 'see whether expanding, selling nucs or renting colonies actually pays' while break-even ignores nucs and mis-scales pollination; FAQ/JSON-LD 'Each colony lost must be replaced by a split that needs a queen, equipment' states the model's overcount as fact (a deadout's boxes are reused); 'Not decided' lists insurance while the fixed-cost input is labelled 'Insurance, registration'.",
+    "fitness": "Walked a sideline beekeeper's expansion decision: 10 colonies, 30-colony yard, sell surplus as nucs. The projection is usable for honey; the payback line is pessimistic by the deadout-gear overcount, and a nuc-heavy plan gets a 'loses money per colony' break-even verdict contradicting its own year table. An accountant would also want depreciation that ends with the asset's life and gear tracked as owned; neither is modelled. No paid tier, no saved plans.",
+    "domain": "Compared against: Auburn University / Apiary Inspectors of America US Beekeeping Survey 2024-25 (winter loss 40.2% preliminary, previous record 37.7% in 2018-19; annual loss April-April 55.6%; 2025-26 annual 39.9%); USDA NASS Honey (March 2025): 2024 yield 51.7 lb/colony, price $2.69/lb across co-op, private and retail channels ($2.55 in 2023); 2025 yield 48.0 lb (March 2026). Yield default 50 lb is in line. Loss default 30% is labelled winter loss but the model has no summer loss, so it stands in for an annual loss that the survey puts at 40-56% in the last two years. Bulk price default $4.50 is 67% above NASS's all-channel average, which itself includes retail. Standard beekeeping practice reuses deadout equipment for splits; the model buys new. Re-queening share, split queen cost and depreciation are in the right shape. Nuc ($190) and pollination ($140) defaults plausible but not checked against a published source here."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Year 1 at the defaults: survivors, honey revenue, cash costs, depreciation, profit",
+      "method": "hand computation: 10x0.7=7; 350 lb, 140x12+210x4.5=2,625; husbandry 10x75=750, queens 4.2x35+7x0.3x35=220.50, jars 140x1.2=168, fixed 300 -> 1,438.50; depreciation (3,500+1,800)/10=530; profit 656.50",
+      "command": "node scratchpad/apiary/run.mjs",
+      "expected": "profit 656.50, cash 1,438.50, depreciation 530",
+      "observed": "profit 656.5, cash 1438.5, depreciation 530",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Equipment for splits that refill deadouts (year 1 and 5-year payback at defaults)",
+      "method": "beekeeping practice: a deadout's boxes and frames are cleaned and reused for a split; only net growth (end - start) needs new gear. Hand: year 1 0.57x350=199.50; 5-yr growth 3.194x350=1,117.88 vs 7,001.47 charged; cumulative -5,471.99+7,001.47-1,117.88=+411.60",
+      "command": "node scratchpad/apiary/run.mjs",
+      "expected": "newEquip 199.50, cashProfit 987.00, payback year 5",
+      "observed": "newEquip 1,249.50, cashProfit -63.00, 'does not pay back within 5 years' (cumulative -5,471.99)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Break-even colonies at the defaults",
+      "method": "hand computation for one colony: revenue 262.50 - cash 113.85 - depreciation 35 = 113.65; fixed 300 + 1,800/10 = 480; 480/113.65 = 4.22 -> 5",
+      "command": "node scratchpad/apiary/run.mjs",
+      "expected": "5",
+      "observed": "5",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Break-even for a nuc-selling yard (20 colonies, cap 20, 10% loss, 1.5 splits, 0% fail, $220 nuc, 10 lb honey)",
+      "method": "hand computation of the projection year: 25 nucs x 220 = 5,500 + honey 1,350 = 6,850; cash 1,500+1,134+86.40+300 = 3,020.40; depreciation 880; profit 2,949.60, so break-even must be a finite colony count",
+      "command": "node -e (breakEvenHives and project on those inputs)",
+      "expected": "a finite break-even; year profit 2,949.60",
+      "observed": "project year profit 2,950 but breakEvenHives null, page shows 'Loses money per colony ... more colonies make it worse'",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Break-even with one colony of ten rented for pollination",
+      "method": "one $140 rental across ten colonies is $14 per colony: per-colony profit 127.65, 480/127.65 = 3.76 -> 4",
+      "command": "node scratchpad/apiary/run.mjs (pollHives 1, then 30)",
+      "expected": "4 (and a different answer for 30 rented)",
+      "observed": "3 for pollHives 1 and 3 for pollHives 30: every colony is assumed rented once pollHives >= 1",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Hold-steady winter loss at the defaults",
+      "method": "algebra: (1-L)(1+g)=1, g=0.6x0.85=0.51, L=0.51/1.51=33.8%",
+      "command": "node scratchpad/apiary/run.mjs",
+      "expected": "33.8",
+      "observed": "33.8",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Default honey yield and bulk price against USDA NASS Honey (March 2025)",
+      "method": "NASS: 2024 yield 51.7 lb/colony, all-channel price $2.69/lb (co-op, private and retail); 2025 yield 48.0 lb (March 2026 report)",
+      "command": "grep -n 'honeyLb\\|bulkPrice' ventures/apiary-profit-planner/calc.mjs",
+      "expected": "yield about 48-52 lb; bulk price at or below $2.69",
+      "observed": "yield 50 lb (in line); bulk $4.50 (67% above the all-channel average)",
+      "result": "partial"
+    },
+    {
+      "dimension": "domain",
+      "what": "Default loss rate against the Auburn / Apiary Inspectors of America US Beekeeping Survey",
+      "method": "2024-25: winter 40.2% (prelim), annual 55.6%; 2025-26 annual 39.9%. The model applies one loss per year and has no summer loss, so the input stands for annual loss",
+      "command": "grep -n 'lossPct' ventures/apiary-profit-planner/calc.mjs ventures/apiary-profit-planner/index.html",
+      "expected": "default about 40% and labelled as annual (winter plus summer) loss",
+      "observed": "30%, labelled 'Winter loss'",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "README command",
+      "command": "cd ventures/apiary-profit-planner && node --test",
+      "expected": "green",
+      "observed": "23 pass, 0 fail, 0.07 s",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer, privacy, usage events and opt-out on the page",
+      "method": "read footer; page.test.mjs; usage.mjs setUsageOptOut removes the counter key",
+      "command": "node --test page.test.mjs usage.test.mjs",
+      "expected": "present and matching",
+      "observed": "No warranty / not advice / nothing uploaded present; plan_run and example_loaded named and recorded; opt-out deletes counts",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "README/FAQ: 'see whether selling nucs or renting colonies actually pays'; 'each colony lost must be replaced by a split that needs ... equipment'",
+      "method": "compared against breakEvenHives (nucs off, pollination per colony) and newEquip (deadout gear not reused)",
+      "command": "sed -n '96,102p;43p' ventures/apiary-profit-planner/calc.mjs",
+      "expected": "break-even includes nuc and pollination income as entered; replacement uses deadout gear",
+      "observed": "nuc income zero in break-even; pollination assumed on every colony; replacement charged full new gear",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Served llms.txt, sitemap, robots and canonicals carry the live origin",
+      "method": "deploy rewrite replayed",
+      "command": "node platform/pages/served-copy.mjs apiary-profit-planner",
+      "expected": "no placeholder or retired origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {"where": "calc.mjs:43", "change": "const newEquip = kept * o.hiveEquip; -> const newEquip = made * o.hiveEquip;", "caught": false, "test_cmd": "node --test"},
+    {"where": "calc.mjs:42", "change": "survivors * 0.3 * o.queenCost -> survivors * 0 * o.queenCost", "caught": false, "test_cmd": "node --test"},
+    {"where": "calc.mjs:41", "change": "const husbandry = start * -> const husbandry = survivors *", "caught": false, "test_cmd": "node --test"},
+    {"where": "calc.mjs:101", "change": "return Math.ceil(fixed / per.profit); -> return Math.floor(fixed / per.profit);", "caught": false, "test_cmd": "node --test"},
+    {"where": "calc.mjs:34", "change": "retailLb = honeyLb * share / 100 -> ... * 0.9", "caught": true, "test_cmd": "node --test"}
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Every split kept is charged a full set of new boxes and frames (newEquip = kept x hiveEquip), including splits that refill a deadout's empty hive, whose gear a beekeeper reuses. At the defaults year 1 charges 1,249.50 where net growth needs 199.50; over 5 years 7,001 vs 1,118, and the headline flips from 'does not pay back within 5 years' to payback in year 5. The FAQ repeats the assumption as fact ('replaced by a split that needs a queen, equipment')",
+      "where": "ventures/apiary-profit-planner/calc.mjs:43",
+      "category": "logic-error",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21671"
+    },
+    {
+      "severity": "high",
+      "what": "breakEvenHives models one colony with cap Infinity, so no split is ever surplus and nuc revenue is always zero: a 20-colony nuc yard the projection shows earning 2,950 a year is told 'Loses money per colony ... more colonies make it worse'",
+      "where": "ventures/apiary-profit-planner/calc.mjs:98",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21671"
+    },
+    {
+      "severity": "medium",
+      "what": "Break-even passes the absolute pollHives into a one-colony model, so pollRev = min(0.7, pollHives) x fee: renting 1 colony of 10 gives the same break-even (3) as renting all 30, instead of 4",
+      "where": "ventures/apiary-profit-planner/calc.mjs:98",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21671"
+    },
+    {
+      "severity": "medium",
+      "what": "Default loss 30% is labelled 'Winter loss' but the model has no summer loss, so it stands for annual loss; the Auburn/AIA US Beekeeping Survey puts winter loss at 40.2% (2024-25) and annual loss at 55.6% (2024-25) and 39.9% (2025-26). The default flatters growth and profit",
+      "where": "ventures/apiary-profit-planner/calc.mjs:14",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Default bulk/wholesale price $4.50/lb is 67% above USDA NASS's 2024 average of $2.69/lb, which already includes retail sales (Honey, March 2025); uncited",
+      "where": "ventures/apiary-profit-planner/calc.mjs:15",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Tests pin no cost line, break-even value or payback year: equipment-on-all-splits, no re-queening, husbandry base and break-even rounding mutants all pass 23 green tests",
+      "where": "ventures/apiary-profit-planner/calc.test.mjs:34",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21671"
+    },
+    {
+      "severity": "low",
+      "what": "Depreciation of the initial equipment never ends after equipLifeYears (year 15 still charges 530 at a 10-year life) and is based on the current colony count, not equipment owned",
+      "where": "ventures/apiary-profit-planner/calc.mjs:44",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Splits made in a year carry no mite, feed or supplies cost that year (husbandry is on start colonies only), though new splits usually need the most feeding; frames and boxes leaving with sold nucs are not costed",
+      "where": "ventures/apiary-profit-planner/calc.mjs:41",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Two hours of labour per split is hard-coded and not shown on the page; 'Not decided' lists insurance although the fixed-cost input is labelled 'Insurance, registration'",
+      "where": "ventures/apiary-profit-planner/calc.mjs:46",
+      "category": "overclaim",
+      "origin": "claims"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21671"],
+  "verdict": "The planner's arithmetic is right where I checked it by hand (year-1 profit 656.50, hold-steady loss 33.8%, default break-even 5), its disclaimer, privacy line and usage counting are in place, and its yield default matches USDA NASS. It misses the bar on correctness (1), verification (1) and claims (2): every split that refills a deadout buys new gear, so the default plan's payback is reported as not reached in 5 years when it pays back in year 5; break-even ignores nuc income entirely and assumes every colony is rented once any is; the loss default (30% 'winter') sits below the Auburn/AIA survey's 40% winter and 40-56% annual losses, and the bulk price is 67% above NASS's all-channel average; and 4 of 5 seeded mutants in the cost and break-even logic pass 23 green tests."
+}
