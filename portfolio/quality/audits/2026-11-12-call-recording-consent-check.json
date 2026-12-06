@@ -183,28 +183,32 @@
       "what": "Oregon is classed all-party for phone calls and the note says 'Telephone and other electronic communications require all-party consent'. ORS 165.540(1)(a) needs only one participant's consent for a telecommunication; all-party notice applies to in-person conversations under (1)(c), which the tool explicitly does not cover. It is backwards for the tool's own scope (it errs conservative).",
       "where": "ventures/call-recording-consent-check/engine.mjs:113",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15000"
     },
     {
       "severity": "medium",
       "what": "'Fourteen states and DC' require all-party consent on index.html (FAQ and JSON-LD), the explainer (three places) and the README, contradicting the table (DC one-party, engine.mjs:137), index.html:111 and the 'thirty-six' count.",
       "where": "ventures/call-recording-consent-check/why-call-recording-consent-laws-differ-by-state.html:33",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15000"
     },
     {
       "severity": "medium",
       "what": "Connecticut cites 53a-187 (criminal eavesdropping, one-party) next to 52-570d as if both were all-party, with no note on the civil/criminal split.",
       "where": "ventures/call-recording-consent-check/engine.mjs:67",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15000"
     },
     {
       "severity": "medium",
       "what": "Delaware is classed all-party citing only tit. 11 s.1335 with no ambiguity note, though its wiretap act s.2402(c)(4) is one-party; the pages claim only NV and MI are ambiguous.",
       "where": "ventures/call-recording-consent-check/engine.mjs:69",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21533"
     },
     {
       "severity": "low",
@@ -218,14 +222,16 @@
       "what": "Pennsylvania cites 18 Pa.C.S. 5703 (the prohibition) rather than 5704(4), the all-party consent exception; Hawaii's note cites HRS 711-1111 rather than the wiretap statute HRS 803-42.",
       "where": "ventures/call-recording-consent-check/engine.mjs:120",
       "category": "source-data",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15000"
     },
     {
       "severity": "low",
       "what": "The 'ready-to-read' one-party script contains a developer parenthetical an agent would read aloud, and a company name ending in a period yields 'Acme Inc..'.",
       "where": "ventures/call-recording-consent-check/engine.mjs:234",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21533"
     },
     {
       "severity": "low",
@@ -236,7 +242,8 @@
     }
   ],
   "fix_prs": [
-    "https://github.com/Duncan-Haywood/oss-monorepo/pull/15000"
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/15000",
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21533"
   ],
   "verdict": "A clean, well-scoped, well-disclaimed reference lookup whose CLI and page work as described (76 tests pass, 3 of 4 non-equivalent mutations caught). It does not meet the bar. Oregon, one of the 14 all-party rows, is wrong for the phone calls it covers (ORS 165.540(1)(a) is one-party for telecommunications). Connecticut and Delaware hide real splits a privacy lawyer would flag first. Three pages and the README say 'fourteen states and DC' although the table makes DC one-party. Every error errs conservative, so a user who follows it gets consent they did not strictly need. But the tool presents itself as a citation-grade summary, and on the boundary states it is not one. Statute checks were made from known citations because the network was blocked."
 }

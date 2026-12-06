@@ -149,3 +149,11 @@ test("Oregon phone calls are one-party under ORS 165.540(1)(a); Pennsylvania cit
   assert.match(getRule("Connecticut").note, /one-party/);
   assert.match(getRule("Delaware").note, /2402/);
 });
+
+test("disclosureScript never doubles a period after a company or purpose that ends in one", () => {
+  const script = disclosureScript("all-party", { company: "Acme Inc.", purpose: "training." });
+  assert.doesNotMatch(script, /\.\./);
+  assert.match(script, /with Acme Inc\. This call may be recorded for training\. Do you consent/);
+  assert.equal(disclosureScript("one-party", { purpose: "quality purposes!" }), "This call may be recorded for quality purposes.");
+  assert.match(disclosureScript("all-party", { company: "Acme" }), /with Acme\. This call/);
+});

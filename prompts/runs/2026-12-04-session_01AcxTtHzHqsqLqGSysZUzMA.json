@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtHzHqsqLqGSysZUzMA",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T04:06:02Z",
+  "ended": "2026-12-04T04:12:20Z",
+  "wall_minutes": 6.49,
+  "tokens_in": 3309829,
+  "tokens_out": 16005,
+  "cost_usd": 1.5787,
+  "tool_calls": 40,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21533",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "quality_audit.py queue --severity high took over 120 s in the foreground (moved to background)",
+    "land_pr.py merge returned 405: required risk-review never reported; pull_request_target runs end startup_failure repo-wide since 2026-12-02T22:35Z (owner ask allow-pull-request-target, PR #21421). PR #21533 left open with 29/29 visible checks green."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "Steps 1-5 describe a sample round; on a fix day the prompt's 'notes must carry the seed, subjects, share meeting the bar' fields mostly do not apply."
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "queue --severity high --paid returned 0 rows while 89 highs are open, all on free tools, so the 'prefer paid' guidance has nothing to act on in fix mode."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "checks --wait reported 'green: 29 check runs' while the required risk-review/security-scan/adversarial-gate checks had never started; merge then 405s. PR #21413 (open) would surface this."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "portfolio/quality/README.md",
+      "why": "Left call-recording defect 7 (llms.txt boilerplate) open: it comes from platform/ci/gen_llms_txt.py and is in 1,281 llms.txt files, a repo-wide change outside a fix-mode PR.",
+      "did": "Noted it in the round 44 post as a generator fix.",
+      "result": "defect stays open in queue"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-12-quality-audit-round-44.md (extended)",
+    "docs/posts/2026-11-12-quality-audit-round-52.md (extended)"
+  ],
+  "goal": null,
+  "notes": "Mode fix (seeded draw, 89 highs open). Subjects: ventures/call-recording-consent-check, ventures/ucr-fee-calculator. All 4 high defects had been fixed by PRs #15000 and #15193 but were not marked; re-checked against main via CLI runs and marked fixed_by. New fixes in #21533: ambiguity count on explainer/README, doubled period in script, '1,200' vehicle count, carrier+broker double-count warning and vehicle-count basis note. Tests 77->79 and 36->38. No new audit scores (later round re-audits). Not merged: blocked by the pull_request_target outage, already escalated to the owner; no new notification sent.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d37381f5-b2f0-5cbc-ab8c-ceec161d3fa0",
+    "transcripts": 1,
+    "first": "2026-12-04T04:06:02Z",
+    "last": "2026-12-04T04:12:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 76,
+        "output": 16005,
+        "thinking": 3309,
+        "cache_read": 3233294,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76459,
+        "api_equivalent_usd": 1.5787,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 76,
+      "output": 16005,
+      "thinking": 3309,
+      "cache_read": 3233294,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76459,
+      "api_equivalent_usd": 1.5787,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 40,
+    "tools": {
+      "Bash": 40
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.49,
+      "active_minutes": 6.49,
+      "model_minutes": 3.36,
+      "tool_minutes": 3.13,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "re-checking 14 defects against statutes and code, two small fixes with tests, two post sections",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 190.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

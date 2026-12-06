@@ -144,3 +144,20 @@ test("a quoted registrant name with a comma stays one field (redteam 2026-11-17)
   assert.equal(r.entities[0].name, "Smith Trucking, LLC");
   assert.equal(r.entities[0].n, 12);
 });
+
+test("an unquoted thousands separator in the vehicle count is read as one number", () => {
+  const r = plan({ entities: "A, 1,200\nB, 1,200, freight-forwarder\nC, 12, broker" });
+  assert.equal(r.error, undefined);
+  assert.deepEqual(r.rows.map((x) => x.n), [1200, 1200, 12]);
+  assert.equal(r.rows[0].fee, 54165); // 1,001+ bracket, 2027 table
+  assert.equal(r.rows[1].fee, 54165);
+});
+
+test("one company entered as carrier and broker is warned that the total counts it twice", () => {
+  const r = plan({ entities: "Acme, 8, motor-carrier\nacme, 0, broker\nOther, 3, motor-carrier" });
+  assert.equal(r.total, 333 + 55 + 167);
+  const warn = r.advice.find((a) => /appears on 2 lines/.test(a));
+  assert.ok(warn, r.advice.join("\n"));
+  assert.match(warn, /one UCR fee, in the bracket for its vehicles \(\$333\.00\)/);
+  assert.equal(r.advice.filter((a) => /appears on/.test(a)).length, 1);
+});

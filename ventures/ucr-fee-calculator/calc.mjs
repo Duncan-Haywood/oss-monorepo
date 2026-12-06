@@ -69,6 +69,10 @@ export function parseEntities(text) {
     const line = raw.trim();
     if (!line || line.startsWith("#")) return;
     const p = splitCsvLine(line);
+    // An unquoted thousands separator ("A, 1,200, broker") splits the count into "1" and "200". No type is
+    // three digits, so rejoin 3-digit fields onto a 1-3 digit count (quality audit 2026-11-12, defect 5).
+    while (/^\d{1,3}(,\d{3})*$/.test(p[1] ?? "") && /^\d{3}$/.test(p[2] ?? "")) p.splice(1, 2, `${p[1]},${p[2]}`);
+    if (p[1]) p[1] = p[1].replace(/^(\d{1,3}(?:,\d{3})+)$/, (m) => m.replace(/,/g, ""));
     const digits = (p[1] ?? "").replace(/[ _]/g, "");
     const n = /^\d+$/.test(digits) ? Number(digits) : NaN; // no hex, exponents, signs or decimals
     const type = (p[2] || "motor-carrier").toLowerCase().replace(/\s+/g, "-");
@@ -111,6 +115,18 @@ export function plan(input) {
     else if (r.toNext && r.toNext.headroom === 0) advice.push(`${r.name}: at ${r.n} vehicles you are at the top of the ${r.bracket.min}-${r.bracket.max} bracket; adding one vehicle moves the fee up $${r.toNext.extra.toFixed(2)}.`);
     else if (r.toNext) advice.push(`${r.name}: ${r.toNext.headroom} more vehicle${r.toNext.headroom === 1 ? "" : "s"} fit in this bracket before the fee rises $${r.toNext.extra.toFixed(2)}.`);
     if (r.perVehicle !== null && !r.lowestOnly) advice.push(`${r.name}: that is $${r.perVehicle.toFixed(2)} per vehicle.`);
+  }
+  // One company registered as both a carrier and a broker, forwarder or leasing company pays one UCR fee, in its
+  // vehicle bracket; entering it on two lines counts it twice (quality audit 2026-11-12, defect 3).
+  const byName = new Map();
+  for (const r of rows) {
+    const k = r.name.trim().toLowerCase();
+    byName.set(k, [...(byName.get(k) ?? []), r]);
+  }
+  for (const group of byName.values()) {
+    if (group.length < 2) continue;
+    const top = group.reduce((a, b) => (b.fee > a.fee ? b : a));
+    advice.push(`${group[0].name} appears on ${group.length} lines (${group.map((r) => r.type).join(", ")}). If it is one company with one registration, it pays one UCR fee, in the bracket for its vehicles ($${top.fee.toFixed(2)}), not one per activity: the total above counts it ${group.length} times.`);
   }
   const miles = Number(input.annualMiles);
   if (miles > 0) advice.push(`Spread over ${miles.toLocaleString("en-US")} miles that is about ${(total / miles * 100).toFixed(3)} cents per mile.`);

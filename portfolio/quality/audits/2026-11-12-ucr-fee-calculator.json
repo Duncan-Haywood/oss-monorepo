@@ -195,28 +195,32 @@
    "what": "Default fee table is the 2025/2026 schedule (46/138/276/963/4,592/44,836) but is labelled and cited as the 2027 schedule; FMCSA final rule 2026-17893 (effective 2026-10-01) raised 2027 fees ~20% (55/167/333/1,163/5,548/54,165), so every 2027 filer is under-quoted by about 17%.",
    "where": "ventures/ucr-fee-calculator/calc.mjs:6",
    "category": "source-data",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15193"
   },
   {
    "severity": "high",
    "what": "Page and blog post claim the 2027 amounts were checked on plan.ucr.gov ('Source: UCR Plan, 2027 fee schedule (plan.ucr.gov), As of 2026-11-03'; post says the top two brackets 'moved from $4,588 and $44,797'); the cited amounts are the prior years' and the stated old values match no schedule found.",
    "where": "ventures/ucr-fee-calculator/index.html:46",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15193"
   },
   {
    "severity": "high",
    "what": "Freight forwarders are charged the flat lowest-bracket fee; under 49 U.S.C. 14504a(f)(1) they pay by vehicle count like motor carriers (only brokers and leasing companies are flat). A forwarder with 12 vehicles gets $46 instead of $276 (2026 table). FAQ repeats the error.",
    "where": "ventures/ucr-fee-calculator/calc.mjs:63",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15193"
   },
   {
    "severity": "medium",
    "what": "Vehicle-count basis not modelled or explained: no mention of the MCS-150 count versus the 12-month period ending June 30 of the prior year, the exclusion of intrastate-only vehicles, or that an entity that is both broker and carrier pays one fee by its fleet (entering both lines adds a second fee).",
    "where": "ventures/ucr-fee-calculator/index.html:12",
    "category": "scope-gap",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21533"
   },
   {
    "severity": "medium",
@@ -230,11 +234,14 @@
    "what": "A comma in a vehicle count ('A, 1,200') is split as a field and reported as 'type must be one of ...' rather than a count error; FEE_TABLE_LABEL is exported and unused; hours-of-service CSS rows copied into the page.",
    "where": "ventures/ucr-fee-calculator/calc.mjs:45",
    "category": "input-handling",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21533"
   }
  ],
  "fix_prs": [
-  15193
+  15193,
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15193",
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/21533"
  ],
  "verdict": "The bracket lookup is mechanically right: at all twelve fleet-size edges it reproduces the 2025/2026 UCR schedule exactly, and brokers and leasing companies correctly pay the first-bracket fee. But it presents that table as the 2027 schedule, with a plan.ucr.gov citation dated 2026-11-03, while 2027 registration (open since 2026-10-01) runs on FMCSA's 2026-09-01 final rule, about 20% higher; every 2027 filer is under-quoted (5 trucks: $138 against $167). It also charges freight forwarders the flat fee though the statute brackets them by fleet. The 23 tests pass but pin the author's numbers, and two of seven seeded mutations survived. It does not meet the bar: correctness and claims are 1 and verification 2. Primary regulatory hosts were blocked from this session; reference amounts come from search summaries of plan.ucr.gov and FR 2026-17893 and should be confirmed against the eCFR text before the fix lands."
 }

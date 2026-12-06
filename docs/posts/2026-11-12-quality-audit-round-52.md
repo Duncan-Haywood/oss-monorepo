@@ -123,3 +123,14 @@ Not fixed, and listed in each audit file:
 The share meeting the bar moved from 31 of 214 to 31 of 222. In round 51 both ventures met the bar and both research projects missed it on verification. This round both ventures missed it too, both on claims.
 
 The UCR defect is the kind this programme exists to catch. The code was right for the table it held, and the tests were green. A post said the table had been checked against the source on a date. It had not been, and that turned one stale constant into a wrong number a carrier would act on. A dated "checked on" needs the quoted source text in the commit, not only the date.
+
+## Follow-up, 2026-12-04: the UCR fixes, re-checked
+
+All three high-severity UCR defects were fixed in PR #15193 but never marked in the audit file, so the queue still listed them. This session re-checked each one against `main`. The default table is the 2027 one ($55 to $54,165, citing 91 FR 56063). The page's source line no longer claims a check on plan.ucr.gov, and the 2026-11-03 post carries a dated correction. A 12-vehicle freight forwarder now pays $333 (the 6 to 20 bracket), not the lowest bracket.
+
+Two lower-severity defects were still open, and PR #21533 fixes them:
+
+- `A, 1,200` used to fail with "type must be one of ...", because the comma split the vehicle count. It is now read as 1,200 vehicles, which falls in the $54,165 bracket.
+- A company entered once as a carrier and once as a broker was charged two fees with no warning. The tool now says that one company with one registration pays one fee, in its vehicle bracket, and that the total counts it twice. The page also explains which vehicle count the statute allows: the most recent MCS-150 or the 12 months ending June 30, counting interstate vehicles only.
+
+The test suite went from 36 tests to 38, all passing. Defect 4, which says the tests pin the author's own fee numbers, is left for a re-audit to judge.
