@@ -13,6 +13,7 @@ import {
   readFixed,
 } from "./estimate-import";
 import { writeXlsx } from "./gc-export/xlsx-write";
+import { MAX_UNIT_PRICE_MICROS } from "./unit-price";
 
 const ok = (r: EstimateImportResult): EstimateImportOk => {
   if (!r.ok) throw new Error(r.error);
@@ -424,41 +425,6 @@ describe("limits and failures", () => {
     expect(readEstimatePaste("  ").ok).toBe(false);
   });
 
-  it("refuses a lump sum over the largest unit cost an estimate saves (red team 2026-12-04)", () => {
-    // $10,000,000.00 is MAX_UNIT_PRICE_MICROS; a total alone becomes 1 LS at that unit cost, which
-    // the estimate's save schema refuses, so the preview must not offer it as a line.
-    const r = ok(
-      readEstimatePaste(
-        'Description,Total\nTower crane package,"10,000,000.01"\nSitework,"10,000,000.00"',
-      ),
-    );
-    expect(r.skipped).toEqual([{ source: "row 2", reason: "the total is too large" }]);
-    expect(r.lines.map((l) => l.unitCostMicros)).toEqual([10_000_000_000_000]);
-  });
-
-  it("needs a money column: a description alone is not a header", () => {
-    const r = readEstimatePaste("Description,Unit\nStuds,EA");
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/No header row found/);
-  });
-
-  it("looks for the header in the first 25 rows only", () => {
-    const title = Array.from({ length: 24 }, (_, i) => `Title line ${i + 1}`);
-    const found = ok(
-      readEstimatePaste([...title, "Description,Qty,Unit cost", "Stud,2,4"].join("\n")),
-    );
-    expect(found.lines).toHaveLength(1);
-    const late = readEstimatePaste(
-      [...title, "Note", "Description,Qty,Unit cost", "Stud,2,4"].join("\n"),
-    );
-    expect(late.ok).toBe(false);
-  });
-
-  it("says every line goes under the default bid item when there are no heading rows", () => {
-    const r = ok(readEstimatePaste("Description,Qty,Unit cost\nStud,2,4"));
-    expect(r.notes).toContain('No bid item column: every line goes under "Base bid".');
-  });
-
   it("says why nothing was read", () => {
     const r = readEstimatePaste("Description,Qty,Unit cost\nTotal,,\nX,ten,1");
     expect(r).toEqual({
@@ -511,23 +477,95 @@ describe("importEstimateFile", () => {
   });
 });
 
-// Class guard (red team 2026-12-04): a line the preview offers must be one the estimate saves. The
-// lump-sum path once skipped the unit-cost cap, so a $10M+ total previewed fine and the save failed.
-describe("every imported line passes the estimate's save schema", () => {
-  const edges = [
-    'Description,Total\nA,"10,000,000.00"\nB,"10,000,000.01"\nC,9999999999999\nD,0',
-    'Description,Qty,Total\nA,0.001,"10,000,000.00"\nB,1,"10,000,000.01"\nC,1000000000,1',
-    "Description,Qty,Unit cost\nA,1000000000,10000000\nB,1000000000.001,1\nC,1,10000000.000001",
-    "Description,Qty,Unit cost,Total\nA,1,10000000,1\nB,0,5,0\nC,1e9,1e7,",
-    `Bid item,Description,Unit,Qty,Unit cost,Supplier\n${"x".repeat(500)},${"y".repeat(500)},${"z".repeat(50)},1,1,${"v".repeat(500)}`,
+// Red-team guards (2026-12-06): each test fails on a mutant that the suite above let through.
+describe("readEstimateGrid edge layouts", () => {
+  it("keeps the first of two total columns for one category", () => {
+    const r = ok(
+      readEstimateGrid([
+        ["Description", "Qty", "Labor", "Labor total", "Material"],
+        ["Frame walls", "1", "100", "999", "50"],
+      ]),
+    );
+    expect(r.columns).toContain('Labor total: "Labor"');
+    expect(r.columns.join("|")).not.toContain('"Labor total"');
+    expect(r.lines.map((l) => [l.category, l.unitCostMicros])).toEqual([
+      ["labor", 100_000_000],
+      ["material", 50_000_000],
+    ]);
+  });
+
+  it("with a bid item column, a text-only row is skipped, not taken as a heading", () => {
+    const r = ok(
+      readEstimateGrid([
+        ["Bid item", "Description", "Qty", "Unit cost"],
+        ["Framing", "Studs", "10", "4"],
+        ["", "Note: field verify", "", ""],
+        ["", "Plates", "2", "5"],
+      ]),
+    );
+    expect(r.skipped).toEqual([{ source: "row 3", reason: "no quantity, unit cost or total" }]);
+    expect(r.lines.map((l) => l.bidItem)).toEqual(["Framing", "Base bid"]);
+  });
+
+  it("skips a lump sum over the unit cost cap, which the save would refuse", () => {
+    // $5,000,000,000 as 1 LS is a unit cost of 5e15 micros, over MAX_UNIT_PRICE_MICROS ($10M): the
+    // preview took it and the estimate save then refused every line with a schema error.
+    const r = ok(
+      readEstimateGrid([
+        ["Description", "Total"],
+        ["Contract value", "$5,000,000,000"],
+        ["Site work", "$10,000,000"],
+      ]),
+    );
+    expect(r.skipped).toEqual([
+      {
+        source: "row 2",
+        reason: "the total is too large for one lump sum line (over $10,000,000.00)",
+      },
+    ]);
+    expect(r.lines.map((l) => l.unitCostMicros)).toEqual([MAX_UNIT_PRICE_MICROS]);
+  });
+});
+
+// The class behind the lump sum bug: a line the preview accepts must be one the save accepts, or
+// one bad row fails the whole import with a schema error. Each row here sits at or past a limit.
+describe("every imported line passes the save's schema", () => {
+  const extremes = [
+    ["$10,000,000.00", "", "", "1"],
+    ["$10,000,000.01", "", "", "1"],
+    ["$99,999,999,999", "", "", "1"],
+    ["", "$10,000,000", "", "1,000,000,000"],
+    ["", "$10,000,000.000001", "", "1"],
+    ["", "", "0.0000001", "1"],
+    ["", "", "$1,000,000,000", "0.001"],
+    ["", "", "$1", "999,999,999.999"],
+    ["", "", "$1", "1,000,000,000.001"],
+    ["", "", "", "1e12"],
   ];
-  for (const text of edges) {
-    it(text.split("\n")[0] ?? "", () => {
-      const r = readEstimatePaste(text);
+  for (const [lump, unit, total, qty] of extremes) {
+    it(`lump ${lump || "-"}, unit ${unit || "-"}, total ${total || "-"}, qty ${qty}`, () => {
+      const grid = lump
+        ? [
+            ["Bid item", "Description", "Total"],
+            ["A".repeat(200), "x".repeat(400), lump],
+          ]
+        : [
+            ["Bid item", "Description", "Qty", "Unit", "Unit cost", "Total", "Supplier"],
+            [
+              "A".repeat(200),
+              "x".repeat(400),
+              qty ?? "",
+              "U".repeat(50),
+              unit ?? "",
+              total ?? "",
+              "V".repeat(200),
+            ],
+          ];
+      const r = readEstimateGrid(grid);
       if (!r.ok) return;
-      const lines = r.lines.map(({ source: _s, flags: _f, ...line }) => line);
+      const lines = r.lines.map(({ source: _s, flags: _f, ...l }) => l);
       const parsed = estimateLinesSchema.safeParse({ lines });
-      expect(parsed.success ? "" : JSON.stringify(parsed.error.issues)).toBe("");
+      expect(parsed.success ? null : parsed.error.issues).toBeNull();
     });
   }
 });

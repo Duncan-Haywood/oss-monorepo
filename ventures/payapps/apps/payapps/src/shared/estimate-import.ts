@@ -453,9 +453,12 @@ function costOf(qCell: string, uCell: string, tCell: string, unitCell: string): 
     if (t === null) return { kind: "none" };
     if (u !== null && t.value !== 0 && extendCents(1000, u.value) !== t.value)
       return { kind: "error", reason: "it has a unit cost and a total and no quantity" };
-    // A total alone is 1 LS at that unit cost, so it is held to the same cap as a unit cost.
+    // 1 LS at the total: the unit cost is the total, and it has the same cap as any unit cost.
     if (t.value * 10_000 > MAX_UNIT_PRICE_MICROS)
-      return { kind: "error", reason: "the total is too large" };
+      return {
+        kind: "error",
+        reason: `the total is too large for one lump sum line (over ${usd(MAX_UNIT_PRICE_MICROS / 10_000)})`,
+      };
     return {
       kind: "ok",
       quantityMilli: 1000,

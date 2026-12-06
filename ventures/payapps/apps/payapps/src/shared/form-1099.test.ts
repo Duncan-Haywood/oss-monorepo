@@ -82,6 +82,12 @@ describe("form1099Sheet", () => {
     expect(form1099Sheet(2026, [sum("Ace", 100_000)]).rows[0]?.overThreshold).toBe(false);
     expect(form1099Sheet(2026, [sum("Ace", 200_000)]).rows[0]?.overThreshold).toBe(true);
   });
+  it("reports unnamed subcontract costs as given, zero when none, never negative", () => {
+    // The page warns about costs with no vendor only when this is above zero.
+    expect(form1099Sheet(2026, [sum("Ace", 100_000)]).unnamedSubcontractCents).toBe(0);
+    expect(form1099Sheet(2026, [], 12_345).unnamedSubcontractCents).toBe(12_345);
+    expect(form1099Sheet(2026, [], -500).unnamedSubcontractCents).toBe(0);
+  });
 });
 
 describe("form1099Csv", () => {

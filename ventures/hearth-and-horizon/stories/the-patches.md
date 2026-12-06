@@ -14,7 +14,7 @@ Maura Plunkett had been the mooring master of Saint Aidan's for eleven years, an
 
 "The arithmetic."
 
-"*Pelican* left Walvis Bay at 04:10 yesterday. The distance to you is two thousand five hundred kilometres. At her cruise speed of eighty kilometres an hour that is thirty-one hours and a quarter, so she will be over the island at about 11:20 tomorrow morning, if the wind holds where it is. If she cannot moor, the company's rule is that she turns round. The next flight with a free hold is in nineteen days. Nurse Duarte's stock lasts nine."
+"*Pelican* left Walvis Bay at 04:10 this morning. The distance to you is two thousand five hundred kilometres. At her cruise speed of eighty kilometres an hour that is thirty-one hours and a quarter, so she will be over the island at about 11:20 tomorrow morning, if the wind holds where it is. If she cannot moor, the company's rule is that she turns round. The next flight with a free hold is in nineteen days. Nurse Duarte's stock lasts nine."
 
 Maura looked at the floor. It was a concrete floor, poured by her husband in the year before he died, and it had a crack across it that he had always meant to see to.
 

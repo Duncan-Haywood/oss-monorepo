@@ -142,6 +142,14 @@ describe("mid-job start with the summary sheet", () => {
     expect(notes).not.toMatch(/not found/);
   });
 
+  it("the application number comes from the summary when the continuation sheet has none", async () => {
+    const sheet = await withSummary(g702());
+    sheet.applicationNumber = null;
+    const f = ok(openingFromImport(sheet, job));
+    expect(f.applicationNumber).toBe(7);
+    expect(f.notes.join(" ")).toMatch(/the application number \(7\)/);
+  });
+
   it("5a worked out as line 5 less 5b when the summary has no 5a amount", async () => {
     const f = ok(
       openingFromImport(await withSummary(g702({ 10: ["a.", "10", "% of Completed Work"] })), job),

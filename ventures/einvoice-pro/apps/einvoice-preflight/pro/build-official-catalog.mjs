@@ -22,12 +22,22 @@ export const DATA_DIR = join(HERE, "../../../../einvoice-preflight/rules/data");
 export const OUT = join(HERE, "explain-catalog-official.mjs");
 const LANGS = /** @type {const} */ (["en", "de", "fr", "nl"]);
 
+/**
+ * Official rules whose test is the same as another rule's, on the same context, in both the UBL and
+ * the CII rule sets, so the two always fire together (pro/explain-official.test.mjs checks this
+ * against plain/en16931-*.json). The second id has no page of its own: its explanation is the
+ * first one's, linked to that page, which names the twin.
+ */
+// Empty since 2026-12-06: BR-CO-21..24 (twins of BR-33/38/42/44) now have rule pages of their own.
+/** @type {Record<string, string>} */
+export const TWINS = {};
+
 /** @param {string} s */
 const sentence = (s) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 
 /**
  * @param {string} [dir]
- * @returns {Record<string, { source: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>}
+ * @returns {Record<string, { source: string, page?: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>}
  */
 export function buildCatalog(dir = DATA_DIR) {
   /** @type {any[]} */
@@ -51,7 +61,12 @@ export function buildCatalog(dir = DATA_DIR) {
     }
     out[e.id] = t;
   }
-  return out;
+  for (const [twin, page] of Object.entries(TWINS)) {
+    if (out[twin]) throw new Error(`${twin} has a page of its own; drop it from TWINS`);
+    if (!out[page]) throw new Error(`${twin}'s twin ${page} has no page in ${dir}`);
+    out[twin] = { source: out[page].source, page, ...Object.fromEntries(LANGS.filter((l) => out[page][l]).map((l) => [l, out[page][l]])) };
+  }
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
 /** @param {ReturnType<typeof buildCatalog>} catalog */
@@ -64,9 +79,10 @@ export function renderModule(catalog) {
     "//",
     "// One entry per official rule id: `source` (en16931, peppol, xrechnung, brfr) and [title, action]",
     "// per language the public page exists in (en and fr always; de for all but the French BR-FR rules;",
-    "// nl for the EN 16931 and Peppol rules).",
+    "// nl for the EN 16931 and Peppol rules). `page`, when set, is the rule whose page explains this one",
+    "// (the same test: TWINS in the build script).",
     "",
-    "/** @type {Record<string, { source: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>} */",
+    "/** @type {Record<string, { source: string, page?: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>} */",
     `export const OFFICIAL_TEMPLATES = ${JSON.stringify(catalog, null, 1)};`,
     "",
   ].join("\n");

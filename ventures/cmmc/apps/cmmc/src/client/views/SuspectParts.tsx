@@ -16,12 +16,14 @@ import {
   type SuspectDisposition,
   type SuspectSummary,
 } from "@shared/suspect-parts";
+import { RELATED_FOLLOW_UP, relatedLine, type SuspectRelated } from "@shared/suspect-related";
 import type { SuspectReminderSettings } from "@shared/suspect-reminders";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { SuspectImport } from "./SuspectImport";
 
 export interface SuspectItem {
   id: string;
@@ -47,6 +49,8 @@ export interface SuspectItem {
   reportBy: string;
   check: SuspectCheck;
   checkText: string;
+  /** Receipts and NCRs from the same PO or lot; absent from an older server. */
+  related?: SuspectRelated;
 }
 
 export interface SuspectResponse {
@@ -106,6 +110,7 @@ export function SuspectPartsCard({
   const [form, setForm] = useState<Form>(EMPTY);
   const [editing, setEditing] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
   const data = list.data;
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const reset = () => {
@@ -200,14 +205,33 @@ export function SuspectPartsCard({
     <Card
       title="Suspect and counterfeit parts"
       actions={
-        data && data.items.length > 0 ? (
-          <a className={btnGhostCls} href={`/api/orgs/${orgId}/suspect-parts/export.csv`}>
-            Download CSV
-          </a>
-        ) : undefined
+        <div className="flex flex-wrap gap-2">
+          {canEdit && data && !importing && (
+            <button type="button" className={btnGhostCls} onClick={() => setImporting(true)}>
+              Import a register
+            </button>
+          )}
+          {data && data.items.length > 0 ? (
+            <a className={btnGhostCls} href={`/api/orgs/${orgId}/suspect-parts/export.csv`}>
+              Download CSV
+            </a>
+          ) : null}
+        </div>
       }
     >
       <ErrorText error={list.error} />
+      {importing && data && (
+        <div className="mb-3">
+          <SuspectImport
+            orgId={orgId}
+            today={data.today}
+            canAdd={info.plan.quality}
+            onUpgrade={isAdmin ? onUpgrade : undefined}
+            onImported={refresh}
+            onClose={() => setImporting(false)}
+          />
+        </div>
+      )}
       <p className="mb-3 text-sm text-stone-700">
         Each item you have reason to suspect is counterfeit, from the day you became aware of it:
         where it is quarantined, when you sent written notice and the GIDEP report (FAR 52.246-26
@@ -262,6 +286,7 @@ export function SuspectPartsCard({
                         {[r.supplier, r.poRef].filter(Boolean).join(", ")}
                       </span>
                     )}
+                    {r.related && relatedLine(r.related) && <SameLot related={r.related} />}
                   </td>
                   <td className="pr-2 text-xs whitespace-nowrap">{r.reportBy}</td>
                   <td className={`pr-2 text-xs ${checkCls(r.check)}`}>{r.checkText}</td>
@@ -481,5 +506,42 @@ function SuspectReminderSetting({ orgId }: { orgId: string }) {
       )}
       <ErrorText error={save.error} />
     </div>
+  );
+}
+
+/** The receipts and NCRs from the suspect item's PO or lot, each with the first thing to look at. */
+function SameLot({ related }: { related: SuspectRelated }) {
+  return (
+    <details className="mt-1 text-xs" data-testid="suspect-related">
+      <summary
+        className={`cursor-pointer ${related.followUps ? "text-amber-800" : "text-stone-600"}`}
+      >
+        Same PO or lot: {relatedLine(related)}
+      </summary>
+      <ul className="mt-1 list-disc pl-4 text-stone-600">
+        {related.receipts.map((x) => (
+          <li key={x.id}>
+            Received {x.receivedOn}
+            {x.item && `, ${x.item}`}: {x.quantity} pieces, {x.rejectedQty} rejected
+            {x.ncrRef && `, ${x.ncrRef}`}
+            {x.followUp && (
+              <span className="text-amber-800"> ({RELATED_FOLLOW_UP[x.followUp]})</span>
+            )}
+          </li>
+        ))}
+        {related.ncrs.map((n) => (
+          <li key={n.id}>
+            {n.ref}, found {n.foundOn}
+            {n.partNumber && `, ${n.partNumber}`}:{" "}
+            {n.via === "receipt" ? "named on a receipt from this PO" : "mentions this lot"}
+            {n.open ? (
+              <span className="text-amber-800"> ({RELATED_FOLLOW_UP.ncrOpen})</span>
+            ) : (
+              ", closed"
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

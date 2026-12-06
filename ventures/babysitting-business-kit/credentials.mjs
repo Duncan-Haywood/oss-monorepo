@@ -42,7 +42,7 @@ export function expiryDay(expires) {
 }
 
 export function normalizeCredential(c = {}, id) {
-  const kind = KINDS[c.kind] ? c.kind : "other";
+  const kind = Object.hasOwn(KINDS, c.kind) ? c.kind : "other";
   return {
     id: str(c.id) || id || `cred_${Math.floor(Math.random() * 36 ** 8).toString(36)}`,
     kind,
@@ -171,5 +171,5 @@ export function readiness(desk, today) {
 
 export function normalizeBusiness(b) {
   const x = b && typeof b === "object" && !Array.isArray(b) ? b : {};
-  return { structure: STRUCTURES[x.structure] ? x.structure : "", ein: !!x.ein, bank: !!x.bank, records: !!x.records, drivesKids: !!x.drivesKids, licenseChecked: !!x.licenseChecked };
+  return { structure: Object.hasOwn(STRUCTURES, x.structure) ? x.structure : "", ein: !!x.ein, bank: !!x.bank, records: !!x.records, drivesKids: !!x.drivesKids, licenseChecked: !!x.licenseChecked };
 }
