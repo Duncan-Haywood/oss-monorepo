@@ -7154,7 +7154,11 @@ function mileageDeduction() {
     },
     {
       q: "What if I drive more than one car for the business?",
-      a: `Part IV has room for one vehicle. In ${SITE_NAME} each trip names the car it was driven in (up to five a year), each car gets its own Part IV answers, the first goes on the form and the others are listed with the same lines for a statement attached to the return. Line 9 counts every car's miles. Check the year's Schedule C instructions, or your preparer, for where the statement goes and whether Form 4562 takes the cars instead.`,
+      a: `Part IV has room for one vehicle. In ${SITE_NAME} each trip names the car it was driven in (up to five a year), each car gets its own Part IV answers, the first goes on the form and the others are listed with the same lines for a statement attached to the return. Line 9 counts every car's miles. The Schedule C instructions (line 9) say to attach a statement with the Part IV information for each additional vehicle, which is what the worksheet's statement is.`,
+    },
+    {
+      q: "When do the cars go on Form 4562 instead of Part IV?",
+      a: `When you have to file Form 4562 anyway: Part IV is only for someone claiming car expenses who is not required to file it. Form 4562 is required for depreciation on property placed in service that year, depreciation on listed property, or a section 179 deduction (Schedule C instructions, line 13), so a reseller who bought a camera or shelving over the de minimis limit and depreciates it that year usually files it. The car questions then go on Form 4562 Part V, which has a column for each vehicle. ${SITE_NAME} says so on the worksheet when the year's equipment makes Form 4562 required.`,
     },
     {
       q: "Can I import trips from a mileage tracker app?",
@@ -7246,7 +7250,7 @@ Line 43 (date placed in service for business), 44a business miles, 44b commuting
 
 ## Mileage in ${SITE_NAME}
 
-Trips typed in or imported from a mileage tracker's CSV (business drives only, a purpose required). The worksheet prices each trip at the IRS rate for its date, or at one rate you type in; the year-end mileage log CSV totals to line 9. With the car's details saved for the year, the worksheet fills every Part IV line, works out 44c, and flags blank lines, business miles above the year's total and trips logged before the car went into business use. Up to five vehicles a year: each trip names its vehicle, each vehicle has its own Part IV answers, the first goes on the form and the rest on a statement with the same lines; the mileage log CSV gains a vehicle column.
+Trips typed in or imported from a mileage tracker's CSV (business drives only, a purpose required). The worksheet prices each trip at the IRS rate for its date, or at one rate you type in; the year-end mileage log CSV totals to line 9. With the car's details saved for the year, the worksheet fills every Part IV line, works out 44c, and flags blank lines, business miles above the year's total and trips logged before the car went into business use. Up to five vehicles a year: each trip names its vehicle, each vehicle has its own Part IV answers, the first goes on the form and the rest on a statement with the same lines (the Schedule C instructions ask for one per additional vehicle); the mileage log CSV gains a vehicle column. When the year's equipment depreciation makes Form 4562 required, the worksheet says the vehicles go on Form 4562 Part V instead.
 
 ## Questions
 

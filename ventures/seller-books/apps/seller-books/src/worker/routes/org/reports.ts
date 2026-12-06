@@ -88,6 +88,7 @@ import {
 } from "../../services/books/service";
 import {
   MAX_VEHICLES,
+  PART_IV_STATEMENT_RULE,
   type PartIV,
   type VehiclePartIV,
   vehicleLabel,
@@ -854,6 +855,10 @@ function scheduleCCsvRows(
       l.note ?? "",
     ]),
   );
+  // Where the statement goes, quoted from the Schedule C instructions, above its rows.
+  if (statementRows.length > 0) {
+    statementRows.unshift(["IV statement", "", "Where it goes", "", PART_IV_STATEMENT_RULE]);
+  }
   return [
     [`Schedule C worksheet ${ws.year}`],
     [ws.disclaimer],

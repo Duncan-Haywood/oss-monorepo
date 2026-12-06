@@ -7,6 +7,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Part IV statement and Form 4562 Part V (2026-12-06, every plan, claim `mileage-log-part-iv-part-2b`): the
+  "Not done" of the entry below. Read from irs.gov this time: the 2026 Instructions for Schedule C (dated
+  December 1, 2026; the 2024 and 2025 editions say the same) put the second and later vehicles on "a statement
+  with the information requested in Schedule C, Part IV, for each additional vehicle", and send a seller who must
+  file Form 4562 for any other reason to Form 4562 Part V. The page, CSV and PDF now quote that sentence instead
+  of "check the instructions", and the worksheet warns, with what Part V asks (24a, 24b, Section A columns (a) to
+  (c), Section B with a column per vehicle, from the 2025 Form 4562), when the year's equipment makes Form 4562
+  required: depreciation on equipment placed in service that year, or a section 179 deduction (line 13
+  instructions). Part IV's line labels checked against the 2026 Schedule C: unchanged. The site's mileage page
+  answers "When do the cars go on Form 4562 instead of Part IV?". Tests: `test/unit/vehicle-form4562.test.ts`,
+  two cases in `test/worker/vehicle-multi.test.ts`. Not done: listed property (a camera used partly for personal
+  use also makes Form 4562 required) is not detected, since the app does not know what each piece of equipment
+  is; the worksheet page does not yet move the Part IV card under a "Form 4562 Part V" heading when it applies.
+
 - More than one vehicle (2026-12-06, every plan, claim `mileage-log-part-iv-part-2`): mileage trackers and
   bookkeeping apps all keep more than one car, so a reseller with a car and a sourcing van could not file Part IV
   from the books. Each trip (typed in, or a whole imported file) names its vehicle, up to five a year; each vehicle
@@ -14,8 +28,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   miles by vehicle, fills the form for the first and lists the rest as a statement with the same lines in the
   page, CSV, PDF and warnings; the mileage log gains a Vehicle column and each vehicle's miles. One vehicle: no
   change. Migration `0035_multi_vehicle`. Tests: `test/unit/vehicle-multi.test.ts`,
-  `test/worker/vehicle-multi.test.ts`. Not done: the statement's filing place, checked against the year's
-  instructions (Next).
+  `test/worker/vehicle-multi.test.ts`. The statement's filing place: done in the entry above.
 
 - Sales page empty card for viewers (2026-12-03, empty-year-hint-sales-inventory; salvaged onto main on
   2026-12-06): the rest of this branch (the Quarterly estimates hint and the Sales empty card) landed first as
@@ -778,9 +791,6 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 - Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, if
   sellers ask ("Returned to the store" done 2026-11-30)
-- Mileage log, Part IV part 2b: check the statement's wording and where it is filed against the year's Schedule C
-  and Form 4562 instructions (part 2, up to five vehicles a year with each trip tagged to one, done 2026-12-06,
-  mileage-log-part-iv-part-2: README, "Schedule C Part IV"; irs.gov was unreachable from that session)
 - Lot split by value, part 3: a per-lot note when its split changed after one of its items sold in a year
   the seller has marked filed (`filed-inventory`), if sellers ask
 - Purchase receipts, part 3b (part 2, a receipt photo read in the browser into the "Add a lot" form, done

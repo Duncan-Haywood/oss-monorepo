@@ -106,9 +106,10 @@ export function PartIVStatement({ vehicles }: { vehicles: StatementVehicle[] }) 
       <h3 className="text-sm font-medium">Statement: other vehicles</h3>
       <p className="text-xs text-stone-500">
         Part IV has room for one vehicle, so the first is on the form above and each other vehicle
-        is listed here with the same lines, for a statement attached to the return. Check the year's
-        Schedule C instructions (or ask your preparer) for where it goes, and whether Form 4562 Part
-        V takes the vehicles instead. Line 9 already counts every vehicle's miles.
+        is listed here with the same lines. The Schedule C instructions (line 9) say to attach a
+        statement with the Part IV information for each additional vehicle; print or download this
+        worksheet for it. A seller who must file Form 4562 for another reason gives every vehicle on
+        Form 4562 Part V instead. Line 9 already counts every vehicle's miles.
       </p>
       {vehicles.map((v) => (
         <div key={v.vehicle} className="mt-2">

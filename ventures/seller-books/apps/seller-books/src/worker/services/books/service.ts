@@ -54,7 +54,14 @@ import {
 } from "./schedule-c";
 import { buildStockReport, type StockSaleInput } from "./stock";
 import { splitCents } from "./units";
-import { buildPartIVs, type VehicleEntry, type VehicleInput, type VehiclePartIV } from "./vehicle";
+import {
+  buildPartIVs,
+  form4562Reasons,
+  partIVForm4562Warning,
+  type VehicleEntry,
+  type VehicleInput,
+  type VehiclePartIV,
+} from "./vehicle";
 
 /**
  * The sum of a sale row's itemised fees, as a correlated subquery for a select from `sale`. The columns are
@@ -602,6 +609,14 @@ export async function scheduleCWorksheet(
     VehiclePartIV,
     ...VehiclePartIV[],
   ];
+  // Equipment depreciated this year can make Form 4562 required, which moves the vehicles to its Part V.
+  const partIVForm4562 = form4562Reasons(ws.depreciation, year);
+  const form4562Warning = partIVForm4562Warning(
+    year,
+    partIVForm4562,
+    miles.miles,
+    1 + partIVStatement.length,
+  );
   // Form 8995 lines 2, 3, 4 and 16 for this business: this year's line 31 less the deductible half of
   // self-employment tax (on the saved W-2 wages, for the Social Security wage base), and the loss carried in.
   const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
@@ -634,6 +649,7 @@ export async function scheduleCWorksheet(
       ...carryWarnings,
       ...partIV.warnings,
       ...partIVStatement.flatMap((p) => p.warnings),
+      ...(form4562Warning ? [form4562Warning] : []),
     ],
     form8995,
     mileageRateCents,
@@ -647,6 +663,8 @@ export async function scheduleCWorksheet(
     partIV,
     /** Part IV for the second and later vehicles, for a statement attached to the return. */
     partIVStatement,
+    /** Why Form 4562 is required this year (vehicles then go on its Part V, not Part IV); empty = not. */
+    partIVForm4562,
   };
 }
 
