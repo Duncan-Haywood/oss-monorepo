@@ -2,10 +2,10 @@
 """Tests for orphan_prs: which open PRs any agent may land now.
 
 The list is only useful if it leaves out what land-your-work.md says to leave:
-fork PRs, PRs that touch an owned path (owner_held_prs.py lists those), PRs
-pushed to within the stall threshold (2 h ready, 24 h draft), and PRs whose
-body says they are open on purpose. Get one of those wrong and an agent merges
-work its author is still writing, or a gated change.
+fork PRs, PRs pushed to within the stall threshold (2 h ready, 24 h draft),
+and PRs whose body says they are open on purpose; and mark the ones touching an
+owned path, so their diff gets a sensitive read. Get one of those wrong and an
+agent merges work its author is still writing, or a control-plane change unread.
 """
 
 import datetime as dt
@@ -38,7 +38,7 @@ FILES = {
     2: [f("ventures/b/index.html")],          # ready, idle 1 h: too fresh
     3: [f("ventures/c/index.html")],          # draft, idle 10 h: too fresh
     4: [f("ventures/d/index.html")],          # draft, idle 30 h: orphan, listed
-    5: [f(".github/workflows/x.yml")],        # owned: owner_held_prs's list
+    5: [f(".github/workflows/x.yml")],        # owned: listed, marked (no code-owner review rule)
     6: [f("ventures/e/index.html")],          # fork: never
     7: [f("prompts/runs/r.json")],            # unowned by the later rule: listed
     8: [f("ventures/f/index.html")],          # says parked: listed apart
@@ -69,10 +69,13 @@ class Classify(unittest.TestCase):
         self.by = {r["number"]: r for r in self.rows}
 
     def test_thresholds_owned_and_forks(self):
-        self.assertEqual(sorted(self.by), [1, 4, 7, 8, 9])
+        self.assertEqual(sorted(self.by), [1, 4, 5, 7, 8, 9])
+        self.assertEqual(self.by[5]["owned"], 1)
+        self.assertEqual(self.by[1]["owned"], 0)
+        self.assertIn("(owned 1)", op.render(self.rows))
 
     def test_stalest_first(self):
-        self.assertEqual([r["number"] for r in self.rows], [8, 4, 1, 9, 7])
+        self.assertEqual([r["number"] for r in self.rows], [5, 8, 4, 1, 9, 7])
 
     def test_says_wait_and_on_main(self):
         self.assertTrue(self.by[8]["says_wait"])

@@ -214,6 +214,7 @@
   "waiver WY/conditional-final/statutory": "claimantName customerName ownerName? jobLocation signerName signerTitle signedDate disputedClaimsCents? checkMaker checkAmountCents checkPayee",
   "waiver WY/unconditional-final/statutory": "customerName projectName claimantName signedDate amountPaidCents retainageHeldCents unpaidCents signerTitle",
   "notice FL/claim-of-lien/statutory": "notaryState? notaryCounty? affiant? lienorName lienorAddress contractedWith workDescription propertyCounty propertyDescription owner totalValue amountUnpaid firstFurnishedOn lastFurnishedOn ntoServedOn? ntoServedBy? contractorCopyOn? contractorCopyBy? subcontractorName? subcontractorCopyOn? subcontractorCopyBy?",
+  "notice FL/contractor-final-payment-affidavit/statutory": "notaryCounty? affiant? affiantTitle? contractorName owner finalPaymentAmount lienorsDue",
   "notice GA/affidavit-of-nonpayment/statutory": "county customerName workDescription projectName cityOrTown propertyCounty ownerName propertyDescription waiverDate waiverAmountCents unpaidCents claimantName",
   "notice US/miller-act/notice-of-claim": "noticeDate primeContractor project contractNumber? claimant furnishedTo workDescription? amountClaimed lastDay",
   "notice MS/affidavit-of-nonpayment/statutory": "county customerName workDescription projectName cityOrTown propertyCounty ownerName propertyDescription waiverDate waiverAmountCents claimantName signerName? signerTitle?",
