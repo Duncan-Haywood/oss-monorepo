@@ -145,15 +145,25 @@ const glyphText = (name: string): string | undefined => {
   if (/^[A-Za-z]$/.test(name)) return name;
   const base = name.split(".")[0] ?? name; // "one.oldstyle", "a.sc"
   if (base !== name) return glyphText(base);
+  // The Adobe Glyph List rules: a surrogate or a value past U+10FFFF names no character, and the
+  // file's author can write any name, so such a glyph is unreadable rather than a thrown RangeError
+  // that would end the content stream there and drop the rest of the page.
+  const scalar = (cp: number) => cp <= 0x10ffff && (cp < 0xd800 || cp > 0xdfff);
+  const u = /^u([0-9A-Fa-f]{4,6})$/.exec(name);
+  if (u?.[1]) {
+    const cp = Number.parseInt(u[1], 16);
+    return scalar(cp) ? String.fromCodePoint(cp) : undefined;
+  }
   const uni = /^uni([0-9A-Fa-f]{4})+$/.exec(name);
   if (uni) {
     let s = "";
-    for (let i = 3; i < name.length; i += 4)
-      s += String.fromCharCode(Number.parseInt(name.slice(i, i + 4), 16));
+    for (let i = 3; i < name.length; i += 4) {
+      const cp = Number.parseInt(name.slice(i, i + 4), 16);
+      if (!scalar(cp)) return undefined;
+      s += String.fromCharCode(cp);
+    }
     return s;
   }
-  const u = /^u([0-9A-Fa-f]{4,6})$/.exec(name);
-  if (u?.[1]) return String.fromCodePoint(Number.parseInt(u[1], 16));
   return undefined;
 };
 
