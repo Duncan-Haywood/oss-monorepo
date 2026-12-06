@@ -413,6 +413,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-titanium-machining",
+      label: "How to quote titanium machining",
+      title: `How to quote titanium machining vs aluminum · ${SITE_NAME}`,
+      description:
+        "Quote a titanium part from the parts up: bar by weight, removal rate, finishing feed, end mill wear, setup, and why a flat aluminum multiplier underprices.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-small-hole-edm",
       label: "How to quote small-hole EDM",
       title: `How to quote small-hole EDM: burn time and tubes · ${SITE_NAME}`,
