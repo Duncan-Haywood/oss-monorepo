@@ -223,6 +223,11 @@
     }
 
     function runCalculate() {
+      if (els.magi.value.trim() === "") {
+        els.status.textContent = "Enter your estimated MAGI first: a blank field would show the full $6,000 for any income.";
+        els.magi.focus();
+        return;
+      }
       const filingStatus = els.filingStatus.value;
       const magi = Number(els.magi.value) || 0;
       const result = computeSeniorDeduction({
