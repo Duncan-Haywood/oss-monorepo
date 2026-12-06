@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtL9zogfMvCiTmEFsfY",
+  "track": "process",
+  "prompt_version": 2,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T02:20:59Z",
+  "ended": "2026-12-06T02:26:34Z",
+  "wall_minutes": 5.84,
+  "tokens_in": 3321808,
+  "tokens_out": 22026,
+  "cost_usd": 1.6746,
+  "tool_calls": 44,
+  "task": "Process backlog P129: check for hand-written test counts that overclaim; close P128/P130 already covered by PRODUCT_PLAYBOOK.md \u00a77; renumber duplicate P128 to P132",
+  "projects": [],
+  "pr": 21737,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/backlog/P128-pinned-number-test-and-mutation-before-merge.json",
+      "issue": "Rows relanded from stalled PR #14434 on 2026-12-05 (P128, P130) asked for definition-of-done lines PRODUCT_PLAYBOOK.md \u00a77 already had; promptctl backlog ranked them top of the agent queue. A relanding run should check the change is not already on main before reopening rows."
+    },
+    {
+      "file": "prompts/process/backlog/",
+      "issue": "promptctl backlog reported duplicate id P128 (two files); renumbered the later one to P132."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/backlog/P129-claims-pass-before-merge.json",
+      "why": "The row asked for runtime claims ('about N minutes') to be flagged too; no file backs a runtime, so a check can't tell right from wrong and would only nag.",
+      "did": "Shipped the test-count half only, failing on overclaim (doc number > tests in the named file) rather than any mismatch, so dated log entries stay valid.",
+      "result": "0 false positives on main after skipping loop/parametrized suites and list totals; 7 real overclaims fixed."
+    },
+    {
+      "file": "prompt.md",
+      "why": "goals.md 'Write about the work': no post. This is an internal CI check with no reader outside agents.",
+      "did": "The script docstring and PR body carry the write-up.",
+      "result": null
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Backlog ids: P129 (done), P130 (done, already in playbook), P128->P132 (done, already in playbook). Security queue: none to take (101 claimed). Ideas inbox empty. First run of check_test_counts on main: 25 hits = 18 generated suites + 2 list totals (now skipped) + 7 real (fixed).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "975882cb-ee10-542a-a94b-3a99f3a5ae75",
+    "transcripts": 1,
+    "first": "2026-12-06T02:20:59Z",
+    "last": "2026-12-06T02:26:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 79,
+        "output": 22026,
+        "thinking": 4231,
+        "cache_read": 3248721,
+        "cache_write_5m": 0,
+        "cache_write_1h": 73008,
+        "api_equivalent_usd": 1.6746,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 79,
+      "output": 22026,
+      "thinking": 4231,
+      "cache_read": 3248721,
+      "cache_write_5m": 0,
+      "cache_write_1h": 73008,
+      "api_equivalent_usd": 1.6746,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 44,
+    "tools": {
+      "Bash": 42,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.84,
+      "active_minutes": 5.84,
+      "model_minutes": 4.27,
+      "tool_minutes": 1.57,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 0.6,
+        "calls": 9
+      },
+      "testing": {
+        "minutes": 0.59,
+        "calls": 10
+      },
+      "reading": {
+        "minutes": 0.3,
+        "calls": 17
+      },
+      "editing": {
+        "minutes": 0.08,
+        "calls": 3
+      },
+      "shell_other": {
+        "minutes": 0.05,
+        "calls": 4
+      }
+    },
+    "slow_helpers": {
+      "sed": {
+        "minutes": 0.66,
+        "calls": 6,
+        "category": "reading"
+      },
+      "git ls-files": {
+        "minutes": 0.18,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "mkdir": {
+        "minutes": 0.18,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "cat": {
+        "minutes": 0.12,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "git grep": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "promptctl.py route": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.05,
+        "calls": 4,
+        "category": "shell_other"
+      },
+      "git mv": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "write and tune a regex checker with tests, triage 25 hits, fix 7 docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 119.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

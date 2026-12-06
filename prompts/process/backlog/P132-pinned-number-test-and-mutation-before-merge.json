@@ -1,7 +1,7 @@
 {
-  "id": "P128",
+  "id": "P132",
   "title": "Definition of done: a pinned-number test against an outside source and one seeded mutation before merge",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 3,
   "cost": 2,
@@ -21,12 +21,16 @@
   "baseline": "65% (103 of 158)",
   "opened": "2026-11-10",
   "source": "portfolio/quality/reflections/2026-11-10-where-quality-drops-off.md",
-  "pr": null,
+  "pr": 21737,
   "result": null,
   "history": [
     {
       "date": "2026-12-05",
       "note": "Opened as P066 in PR #14434 (2026-11-10), which stalled in the CI outage; renumbered on landing because P066 has since gone to another item. Evidence is as of 2026-11-10."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "Renumbered P128 -> P132 (P128 is the main-frozen banner). Closed: PRODUCT_PLAYBOOK.md §7 already carries both lines, 'The rules come from a named source, and one test pins it' and 'Seed one bug before you merge' (platform/ci/quality_mutate.py), added after this row was written in PR #14434. Research half dropped with standalone research (owner, 2026-11-25)."
     }
   ]
 }
