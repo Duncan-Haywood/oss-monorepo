@@ -44,7 +44,7 @@ test("no variant is refused by the creator, and the built-in result is the same 
   for (const c of cii) assert.deepEqual(pageCells(c)[1], pageCells(ubl.find((r) => r.label === c.label))[1], `built-in: ${c.label}`);
 });
 
-test("each row's built-in cell is the measured result; only the empty number is flagged, by INV-082", () => {
+test("each row's built-in cell is the measured result; only the empty number is flagged, by INV-090", () => {
   for (const r of ubl) {
     const row = tr(r.label);
     assert.ok(row, `row missing: ${r.label}`);
@@ -52,7 +52,7 @@ test("each row's built-in cell is the measured result; only the empty number is 
   }
   assert.equal(tr(UBL_ONLY)[2], "–");
   const flagged = ubl.filter((r) => pageCells(r)[1] !== "keine Meldung");
-  assert.deepEqual(flagged.map((r) => [r.label, pageCells(r)[1]]), [["Lieferscheinnummer leer", "abgewiesen: INV-082"]]);
+  assert.deepEqual(flagged.map((r) => [r.label, pageCells(r)[1]]), [["Lieferscheinnummer leer", "abgewiesen: INV-090"]]);
 });
 
 test("the official rules, when installed, give what the page says, per syntax", { skip: !official && "slimdom/fontoxpath not installed" }, () => {
@@ -77,13 +77,13 @@ test("the creator writes BT-16, BT-15, BT-12 and BT-11 and both readers read the
       }
       const parsed = (format === "ubl" ? parseUblInvoice : parseCiiInvoice)(made.xml);
       for (const [k, v] of Object.entries(ALL)) assert.equal(parsed[k], v, `${format} ${creditNote ? "credit" : "invoice"} ${k}`);
-      assert.ok(!checkInvoice(parsed).some((f) => f.rule === "INV-082"));
+      assert.ok(!checkInvoice(parsed).some((f) => f.rule === "INV-090"));
     }
   }
 });
 
-test("INV-082: empty, placeholder and over-long references; absent ones stay silent", () => {
-  const ruled = (inv) => checkInvoice(inv).filter((f) => f.rule === "INV-082").map((f) => f.path);
+test("INV-090: empty, placeholder and over-long references; absent ones stay silent", () => {
+  const ruled = (inv) => checkInvoice(inv).filter((f) => f.rule === "INV-090").map((f) => f.path);
   const parsed = parseUblInvoice(generateInvoice(draft(), { format: "ubl", profile: "xrechnung" }).xml);
   assert.deepEqual(ruled(parsed), []);
   assert.deepEqual(ruled({ ...parsed, despatch_reference: "" }), ["/despatch_reference"]);

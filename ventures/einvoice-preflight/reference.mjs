@@ -55,12 +55,12 @@ export function inspectCommercialReferences(invoice) {
       ));
     }
   }
-  // INV-082 (2026-12-06): BT-16 despatch advice (Lieferschein), BT-15 receiving advice, BT-12
+  // INV-090 (2026-12-06): BT-16 despatch advice (Lieferschein), BT-15 receiving advice, BT-12
   // contract and BT-11 project references, present but empty, a placeholder or over 70 characters.
   // lieferschein-bench.mjs measured an empty one passing every official XRechnung rule.
   for (const [field, label] of DOCUMENT_REFERENCES) {
     if (field in invoice) {
-      findings.push(...checkExplicit(invoice[field], "INV-082", `/${field}`, label, `Add ${field} as the referenced document's number, or omit ${field}.`));
+      findings.push(...checkExplicit(invoice[field], "INV-090", `/${field}`, label, `Add ${field} as the referenced document's number, or omit ${field}.`));
     }
   }
   return findings;
@@ -87,7 +87,7 @@ function checkExplicit(value, rule, path, label, omitFix) {
     )];
   }
   if (looksLikePlaceholder(value)) {
-    return [finding(rule, `${label} is a placeholder, not ${rule === "INV-082" ? "a document number" : "a buyer or purchase-order number"}.`, omitFix, path)];
+    return [finding(rule, `${label} is a placeholder, not ${rule === "INV-090" ? "a document number" : "a buyer or purchase-order number"}.`, omitFix, path)];
   }
   return [];
 }

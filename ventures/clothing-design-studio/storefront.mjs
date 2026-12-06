@@ -48,7 +48,7 @@ const money = (n, cur) => `${CURRENCIES[cur] ?? ""}${Number(n).toFixed(2)}${CURR
  */
 export function storefront(designs, options = {}) {
   const warnings = [];
-  const cur = CURRENCIES[options.currency] ? options.currency : "EUR";
+  const cur = Object.hasOwn(CURRENCIES, options.currency) ? options.currency : "EUR";
   const brand = String(options.brand ?? "").trim() || "Your brand";
   if (brand === "Your brand") warnings.push("Set your brand name.");
   const email = validEmail(options.email) ? options.email.trim() : null;
