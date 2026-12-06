@@ -72,6 +72,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -83,13 +85,33 @@ API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 REPO = os.environ.get("GITHUB_REPOSITORY", "duncan-haywood/oss-monorepo")
 
 
-def get(path: str):
+RETRY_WAITS = (2, 6)  # seconds before the 2nd and 3rd attempt
+
+
+def transient(e: Exception) -> bool:
+    """A timeout, a dropped connection or a 5xx: worth one more try. A 4xx (rate limit, not found) is not."""
+    code = getattr(e, "code", None)
+    if code is not None:
+        return code >= 500
+    return isinstance(e, (TimeoutError, ConnectionError, urllib.error.URLError, OSError))
+
+
+def get(path: str, opener=None, sleep=time.sleep):
+    """GET one REST path as JSON, retrying a transient failure twice. stalled_prs.py (which runs ~170 of these)
+    gave up on a single read timeout and two runs on 2026-12-01..02 checked PRs by hand (run-record doc friction)."""
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    with urllib.request.urlopen(urllib.request.Request(f"{API}{path}", headers=headers), timeout=30) as r:
-        return json.load(r)
+    opener = opener or urllib.request.urlopen
+    for attempt in range(len(RETRY_WAITS) + 1):
+        try:
+            with opener(urllib.request.Request(f"{API}{path}", headers=headers), timeout=30) as r:
+                return json.load(r)
+        except Exception as e:
+            if attempt == len(RETRY_WAITS) or not transient(e):
+                raise
+            sleep(RETRY_WAITS[attempt])
 
 
 def unreadable_hint(e: Exception, runner=None) -> str:
