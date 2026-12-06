@@ -19,7 +19,7 @@ unchanged. The webhook, checkout-token and entitlement code is ported from `apps
 | Complimentary| $0      | –       | unlimited (fair use)    | unlimited | $150               | no (operator grant) |
 
 These are the numbers the marketing site's pricing page proposes (`apps/jobshop-site/src/shared/plans.ts`,
-reasoned in its `docs/PRICING.md`): $199 matches QuotedPart's listed price per shop, and the RFQ
+reasoned in its `docs/PRICING.md`): $199 matches QuotedPart's early price per shop (its list price is $399, read 2026-12-03), and the RFQ
 allowances are derived there at a 50% margin. `src/shared/plans.test.ts` fails CI when the app and the
 site disagree, so a price change is made in the site's file first and copied here. They are untested
 hypotheses until the first paying shop.

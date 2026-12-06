@@ -5457,7 +5457,9 @@ test('the About page lede states the device-privacy claim honestly, with any doc
       // the lede is a sentence, and a title carrying its own em-dash tagline
       // makes a two-tool exception list unreadable as two tools.
       const name = toolProseName(x.title);
-      assert.ok(lede.includes(name), `lede has an exception but does not name ${name}: "${lede}"`);
+      // The page is HTML, so a name with an ampersand (Petal & Wing) appears escaped.
+      const escaped = name.replace(/&/g, '&amp;');
+      assert.ok(lede.includes(name) || lede.includes(escaped), `lede has an exception but does not name ${name}: "${lede}"`);
     }
   } else {
     assert.match(lede, /never leave their device/);

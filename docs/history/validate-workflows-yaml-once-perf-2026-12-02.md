@@ -84,3 +84,11 @@ amount before and after.
 5. `run_workflow_locally.load_workflow` already memoises its parses
    (`ci-perf-2026-11-03-workflow-runner-yaml-memo.md`), but on `yaml.SafeLoader`, so libyaml
    would help there too (2.8 s cumulative across its suite under the profiler).
+
+## Landed (2026-12-06)
+
+PR #21742 put the libyaml loader on main first (`load_yaml`, with a pure-Python retry on a
+parse error), so this PR's loader change was dropped in the merge. What it adds on top is the
+parse-once cache: `functools.lru_cache` on `load_yaml`, keyed on the text and `strict`.
+Profiled on main's copy: 616 `load_yaml` calls, 0.45 s of a 1.1 s `main()` under cProfile;
+the cache makes that 154 parses.

@@ -152,7 +152,11 @@ where a stair names them.
   least a width you type. On the example house at 60 in that is 16 at wall ends and 4 beside
   openings, 20 pieces, and a "Hold-downs" budget line.
 - **Plate straps:** none, one or two per top-plate and cap-plate joint, plus the single-top-plate
-  ties the walls already note.
+  ties the walls already note. The joints are the ones the layout already placed, so nothing is
+  re-measured: on the CLI's example ranch (`node cli.mjs --example`, with `"fasteners":
+  {"plateStraps": true}`) that is 8 top-plate and 8 cap-plate joints, 16 straps, re-run on
+  2026-12-05. The budget prices them as a "Plate straps" line from a `plateStrap` price you type,
+  and an installed-hardware labor rate (`laborHoldDown`) covers straps and hold-downs together.
 
 Which walls, openings and joints need hardware, and which model, is the engineer's call. The tool
 counts the rule you type.

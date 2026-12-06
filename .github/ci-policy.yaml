@@ -58,7 +58,8 @@ runners:
     - windows-2022
   # Exact expressions allowed as `runs-on`. `vars.CI_RUNNER` is a repository
   # variable only the owner can set (Settings > Variables); unset, both fall
-  # back to ubuntu-latest. Fork PRs never get it.
+  # back to ubuntu-latest. Fork PRs never get it: a job pull requests can start
+  # must use the first, fork-guarded form (ci_policy_check.fork_runner_problem).
   expressions:
     - "${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}"
     - "${{ vars.CI_RUNNER || 'ubuntu-latest' }}"

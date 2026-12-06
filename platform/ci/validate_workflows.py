@@ -134,14 +134,9 @@ class DuplicateKeyError(yaml.YAMLError):
     """A mapping in the document repeats a key."""
 
 
-# libyaml's parser when this PyYAML has it (CI's wheel does), as in
-# portfolio/router/validate.py: the pure-Python parser was nearly all of this
-# script's 3.6 s and of its unit suite's 9 s (perf, 2026-12-02).
-_BASE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
-
-
-class _StrictLoader(_BASE_LOADER):
-    """SafeLoader that rejects duplicate mapping keys rather than keeping the last.
+class _RejectDuplicateKeys:
+    """Mixin for a SafeLoader that rejects duplicate mapping keys rather than
+    keeping the last.
 
     Overriding construct_mapping covers nested mappings too, so a job that
     repeats `permissions:` is caught the same way a top-level repeat is.
@@ -163,23 +158,41 @@ class _StrictLoader(_BASE_LOADER):
         return super().construct_mapping(node, deep=deep)
 
 
+class _StrictLoader(_RejectDuplicateKeys, yaml.SafeLoader):
+    """Pure-Python strict loader: the reference, and the one whose error
+    messages quote the offending line."""
+
+
+# libyaml's parser (CSafeLoader) when PyYAML was built with it, as CI's pip
+# wheel is; the constructor, and so the duplicate-key rule, is the same Python
+# code. Perf, 2026-12-06: the pure-Python scanner was ~90% of this script
+# (153 workflow files parsed four times, 2.6 s of 3.0 s) and the same share of
+# its test suite; libyaml returns equal data for every file in the tree
+# (docs/history/validate-checks-perf-2026-12-06.md).
+_FAST_SAFE = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+class _FastStrictLoader(_RejectDuplicateKeys, _FAST_SAFE):
+    pass
+
+
 @functools.lru_cache(maxsize=None)
-def _load_strict(text):
-    """The document in `text`, rejecting repeated keys. Cached on the text: main()
-    reads each workflow in four checks, and parsed it four times. Callers only
-    read the result; it is shared."""
-    return yaml.load(text, Loader=_StrictLoader)
+def load_yaml(text, strict=False):
+    """yaml.safe_load (or the duplicate-key-rejecting load with strict=True),
+    parsed by libyaml when available.
 
+    On any parse error the text is parsed again by the pure-Python loader, so
+    the result, the exception raised and its message (which quotes the
+    offending line, where libyaml's does not) are the pure-Python loader's.
 
-def _load(text):
-    """What `yaml.safe_load(text)` returns (a repeated key keeps the last value),
-    from the strict parse when that succeeds: when it does, the two loaders build
-    the same data. Any strict failure (a repeated key, a `<<` merge key, which the
-    strict loader cannot construct) parses again the plain way."""
+    Cached on (text, strict): main() reads each workflow in four checks and
+    parsed it four times (~0.35 s of ~1.1 s, 2026-12-06). Callers only read the
+    result, which is shared between them; a failed parse is not cached.
+    """
     try:
-        return _load_strict(text)
+        return yaml.load(text, Loader=_FastStrictLoader if strict else _FAST_SAFE)
     except yaml.YAMLError:
-        return yaml.load(text, Loader=_BASE_LOADER)
+        return yaml.load(text, Loader=_StrictLoader if strict else yaml.SafeLoader)
 
 
 def check(path, errors):
@@ -187,7 +200,7 @@ def check(path, errors):
         errors.append(f"{path.relative_to(REPO_ROOT)}: {msg}")
 
     try:
-        data = _load_strict(path.read_text())
+        data = load_yaml(path.read_text(), strict=True)
     except DuplicateKeyError as exc:
         err(
             f"repeats a mapping key -- {exc}. The later block silently wins, so a "
@@ -287,6 +300,16 @@ def check(path, errors):
             "(store the response with `resp=$(...)`, then feed `$resp` to the parser)."
         )
 
+    for job, step, missing in sparse_missing_files(data):
+        err(
+            f"job `{job}` step `{step}` reads `{missing}`, which the job's "
+            "sparse checkout does not include, so the step fails with \"No such "
+            "file\" on every run (the adversarial-gate verdict job after PR "
+            "#21211: its PyYAML lock sat outside `.github` and `platform/ci`, and "
+            "every PR's required gate failed). Add the file's directory to "
+            "`sparse-checkout:`."
+        )
+
     for job, step in unguarded_shallow_fetches(data):
         err(
             f"job `{job}` step `{step}` runs `git fetch --depth=...` without first "
@@ -380,6 +403,77 @@ _CURL_PIPE_SHELL = re.compile(
 )
 
 
+# Repo files a `run:` step reads by name: `pip install -r FILE` and
+# `python3 [-I] FILE.py`. Only these two, since a guess at any other word
+# would flag paths that are output, not input.
+_READS_FILE = re.compile(
+    r"(?:(?:^|\s)(?:-r|--requirement)\s+|\bpython3?(?:\s+-[A-Za-z]+)*\s+)"
+    r"([A-Za-z0-9_./-]+)"
+)
+
+
+def _sparse_dirs(step):
+    """The cone-mode directories a root `actions/checkout` step keeps, or None."""
+    uses = step.get("uses")
+    if not (isinstance(uses, str) and uses.startswith("actions/checkout@")):
+        return None
+    opts = step.get("with") or {}
+    if not isinstance(opts, dict) or opts.get("path"):
+        return None
+    sparse = opts.get("sparse-checkout")
+    if not isinstance(sparse, str) or not sparse.strip():
+        return None
+    if str(opts.get("sparse-checkout-cone-mode", True)).lower() == "false":
+        return None
+    return [line.strip().strip("/") for line in sparse.splitlines() if line.strip()]
+
+
+def _default_workdir(node):
+    defaults = node.get("defaults")
+    run = defaults.get("run") if isinstance(defaults, dict) else None
+    return isinstance(run, dict) and bool(run.get("working-directory"))
+
+
+def sparse_missing_files(data):
+    """Every `(job, step, path)` where a step reads a repo file its sparse checkout leaves out.
+
+    Only jobs with exactly one checkout, at the workspace root, in cone mode,
+    and only steps with no `working-directory` (theirs, the job's or the
+    workflow's `defaults.run`). Cone mode always keeps the
+    root's own files, so a path without a `/` is never flagged.
+    """
+    found = []
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict):
+        return found
+    if _default_workdir(data):
+        return found
+    for job_name, body in jobs.items():
+        if not isinstance(body, dict) or not isinstance(body.get("steps"), list):
+            continue
+        if _default_workdir(body):
+            continue
+        steps = [s for s in body["steps"] if isinstance(s, dict)]
+        checkouts = [s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@")]
+        if len(checkouts) != 1:
+            continue
+        dirs = _sparse_dirs(checkouts[0])
+        if dirs is None:
+            continue
+        after = steps[steps.index(checkouts[0]) + 1:]
+        for index, step in enumerate(after):
+            run = step.get("run")
+            if not isinstance(run, str) or step.get("working-directory"):
+                continue
+            for match in _READS_FILE.finditer(re.sub(r"\\\n\s*", " ", run)):
+                path = match.group(1).removeprefix("./")
+                if "/" not in path or path.startswith(("/", "-")):
+                    continue
+                if not any(path == d or path.startswith(d + "/") for d in dirs):
+                    found.append((job_name, step.get("name") or f"#{index + 1}", path))
+    return found
+
+
 def curl_piped_to_interpreter(data):
     """Every `(job, step)` whose `run:` pipes curl/wget into a shell or interpreter.
 
@@ -471,7 +565,7 @@ def check_unique_names(paths):
     names = {}
     for path in paths:
         try:
-            data = _load(path.read_text())
+            data = load_yaml(path.read_text())
         except yaml.YAMLError:
             continue
         if not isinstance(data, dict):
@@ -578,7 +672,7 @@ def check_venture_tests_run(paths, ventures_dir=VENTURES_DIR):
     runners = []
     for path in paths:
         try:
-            data = _load(path.read_text())
+            data = load_yaml(path.read_text())
         except yaml.YAMLError:
             continue  # check() reports the parse failure itself
         if not isinstance(data, dict) or not _runs_js_tests(data):
@@ -663,7 +757,7 @@ def check_no_duplicate_venture_test_workflows(paths):
     errors = []
     for path in paths:
         try:
-            data = _load(path.read_text())
+            data = load_yaml(path.read_text())
         except yaml.YAMLError:
             continue
         if not isinstance(data, dict):
