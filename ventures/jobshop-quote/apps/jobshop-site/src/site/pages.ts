@@ -224,10 +224,10 @@ import {
   pricePowderCoatingExample,
 } from "./powder-coating-example";
 import { PS_READ, PS_ROWS, PS_SOURCES } from "./proshop-alternative";
-import { QP_INTEGRATIONS, QP_PRICE, QP_READ, QP_ROWS, QP_SOURCES } from "./quotedpart-alternative";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, startsFor, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
+import { QP_INTEGRATIONS, QP_PRICE, QP_READ, QP_ROWS, QP_SOURCES } from "./quotedpart-alternative";
 import { RFQ_CHECKS, RFQ_CSV_COLUMNS, RFQ_CSV_FILE, RFQ_SECTIONS } from "./rfq-checklist";
 import {
   dxfMeasures as dxfRouterMeasures,
@@ -1051,7 +1051,8 @@ export const ALTERNATIVES: readonly Alternative[] = [
   {
     name: "QuotedPart",
     kind: "Dedicated quoting software, priced per shop",
-    price: "$399 a month per shop, or $199 kept for as long as you stay if you subscribe by December 31, as listed",
+    price:
+      "$399 a month per shop, or $199 kept for as long as you stay if you subscribe by December 31, as listed",
     source: {
       label: "QuotedPart's home page",
       url: "https://quotedpart.com/",
