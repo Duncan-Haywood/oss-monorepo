@@ -13,6 +13,15 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Family pages on the marketing site (2026-12-06, cmmc-family-pages, front door): 14 pages at
+  `/cmmc-<family>-requirements` (for searches like "CMMC access control requirements" or "NIST 800-171 audit and
+  accountability"), between the Level 2 hub and the 110 requirement pages. Each lists the family's requirements word
+  for word with points, partial credit, POA&M verdict, objectives count and Rev. 3 fate, its totals, the Level 1
+  requirements drawn from it and the free templates that reach into it, all computed from data the site already
+  tests (`apps/cmmc-site/src/family-pages.mjs`, `test/family-pages.test.mjs`). Not done: no per-family evidence
+  checklist beyond the one-line "usually shows" example; templates still missing for a few requirements (PR #21426
+  lists them).
+
 - Supplier review history (2026-12-03, supplier-review-history, Level 2 + Quality to record, readable on every
   plan): the supplier review entry's "Not done: a review history (only the latest review is kept; the audit log has
   each one)". ISO 9001 8.4.1 asks for retained documented information of supplier evaluations, and a registrar asks

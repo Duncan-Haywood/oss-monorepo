@@ -910,5 +910,10 @@ mutant each fail it).
    walls); a cased opening (an empty gap) joined as a door marked to confirm, with a checkbox to
    leave such gaps as two walls, done 2026-11-29 (cased-opening-gap, `planpdf-doors.test.mjs`,
    made-up sheets only); next, if people use it: the door-gap and cased-opening reading counted
-   on a real permit set (how often an empty gap is really two walls that line up).
+   on a real permit set (how often an empty gap is really two walls that line up). A wall that changes thickness with one face flush
+   (a 2x6 run on as a 2x4) found as two walls meeting at the step, done 2026-12-04
+   (planpdf-thickness-step, `stepFaces` in `pairDoubleLines`, `planpdf-step.test.mjs`, made-up sheets only;
+   `docs/plan-pdf-real-sheet.md`); re-landed 2026-12-06 with guards from the Escondido ADU bench
+   (reland-21562: both parts 24 in or more, spacings 0.5 to 4.5 in apart; that sheet 99.6% recall
+   either way, 103.5 vs 100.8 ft of line on no wall).
 
