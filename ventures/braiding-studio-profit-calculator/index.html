@@ -30,9 +30,6 @@
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e6edf5; }
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #46566a; }
-    tr.drive td:first-child { border-left: 4px solid #0b4f9c; }
-    tr.break td:first-child, tr.dwell td:first-child { border-left: 4px solid #b7791f; }
-    tr.off td:first-child, tr.restart td:first-child { border-left: 4px solid #9a3412; }
     .finding { border-bottom: 1px solid #e6edf5; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
     footer { margin-top: 28px; border-top: 1px solid #d5dfeb; padding-top: 16px; }
@@ -108,11 +105,11 @@
   <section class="card">
     <h2>The arithmetic, and what it leaves out</h2>
     <ul>
-      <li>Only appointments that show up earn money or use supplies. A no-show empties the slot, and because you still stand at the chair, your own time for that slot is spread over the cuts that did show.</li>
+      <li>Only appointments that show up earn money or use supplies. A no-show empties the slot, and because you still stand at the chair, your own time for that slot is spread over the appointments that did show.</li>
       <li>A style costs your chair minutes at the hourly figure you type, plus its supplies, plus its share of the chair's weekly fixed cost: rent, equipment spread over the years you will keep it, and other fixed cost.</li>
       <li>Profit per chair hour is what a booked hour is expected to bring in (the price less supplies, plus the retail margin, after no-shows) before fixed cost and before anyone is paid, so it compares services on the thing the chair runs out of.</li>
       <li>An employed braider costs commission on every completed service plus payroll tax and extras on it; you still pay supplies, rent and equipment and you keep the retail margin. A renter pays a flat weekly amount, buys their own supplies and keeps their own retail.</li>
-      <li><strong>Not modelled:</strong> tips, any pay to you beyond the hourly figure, sales tax, card fees, insurance, licenses, advertising, a braider or renter who books fewer clients than you do, vacations and slow weeks, and income tax.</li>
+      <li><strong>Not modelled:</strong> tips, any pay to you beyond the hourly figure, sales tax, card fees, insurance, licenses, advertising, a braider or renter who books fewer clients than you do, minimum wage for an employed braider's hours (check the commission clears it), vacations and slow weeks, and income tax.</li>
     </ul>
   </section>
 
@@ -190,7 +187,7 @@
       if (!last) return;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([toCsv(last)], { type: "text/csv" }));
-      a.download = "braiding studio-chair-week.csv";
+      a.download = "braiding-studio-chair-week.csv";
       a.click();
     });
     $("#optout").addEventListener("click", (event) => { setUsageOptOut(true); event.target.textContent = "Usage counting is off"; event.target.disabled = true; });

@@ -49,6 +49,8 @@ When three unrelated canary hosts are all blocked too, a NO OUTSIDE HOSTS line s
 session reaches no outside source at all, which an item that names no host cannot show.
 A bet whose production deploy on main is red (deploy_health.py, the Actions API) is printed
 first as DEPLOY RED, since nothing merged behind a red deploy is live (--no-probe skips it).
+When the required PR gates fail to start on every recent PR (deploy_health.gates_down), a
+GATES DOWN line follows and "Finish first" is left out, since no re-land could merge.
 """
 from __future__ import annotations
 
@@ -1714,21 +1716,42 @@ def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]
     2026-12-01: two runs re-landed #21000 at once (one merged main into its branch, the other
     re-landed it on its own branch as #21087, which then sat three hours in a starved CI queue
     and landed nothing). A re-land is a claim like any other item: `--slug reland-<N>`.
+
+    One fetch and one log for all of them: a fetch per claim branch (129 of them on
+    2026-12-06, about 1 s each) made `--bets` run past the 120 s foreground timeout, the top
+    live friction report in the 2026-12-06 review.
     """
     ls = git(str(repo), "ls-remote", "origin", f"refs/heads/{PREFIX}*")
     if ls.returncode != 0:
         return set()
-    out: set[int] = set()
+    wanted: dict[str, tuple[str, int]] = {}  # sha -> (ref, PR number)
     for line in ls.stdout.splitlines():
         sha, _, ref = line.partition("\t")
         m = RELAND_SLUG.match(ref.rsplit("/", 1)[-1])
-        if not m or int(m.group(1)) in out:
-            continue
-        git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", f"+{ref}:{CACHE}reland/{m.group(0)}")
-        r = git(str(repo), "log", "-1", "--format=%ct%x09%s", sha)
-        ts, _, msg = r.stdout.strip().partition("\t")
-        if ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
-            out.add(int(m.group(1)))
+        if m:
+            wanted[sha] = (ref, int(m.group(1)))
+    if not wanted:
+        return set()
+    have = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch-check"], capture_output=True,
+                          text=True, input="".join(f"{s}^{{commit}}\n" for s in wanted))
+    missing = [s for s, row in zip(wanted, have.stdout.splitlines()) if row.endswith(" missing")]
+    if have.returncode != 0:
+        missing = list(wanted)
+    specs = [f"+{wanted[s][0]}:{CACHE}reland/{wanted[s][0].split('/', 3)[-1]}" for s in missing]
+    if specs and git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", *specs).returncode:
+        for spec in specs:  # one branch deleted since ls-remote fails the whole batch
+            git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", spec)
+    # --no-walk prints each named commit once; a sha that is still missing (its branch deleted
+    # since ls-remote) makes git stop, so it is retried one by one only then.
+    r = git(str(repo), "log", "--no-walk=unsorted", "--format=%H%x09%ct%x09%s", *wanted)
+    rows = r.stdout.splitlines() if r.returncode == 0 else [
+        git(str(repo), "log", "-1", "--format=%H%x09%ct%x09%s", s).stdout.strip() for s in wanted]
+    out: set[int] = set()
+    for row in rows:
+        sha, _, rest = row.partition("\t")
+        ts, _, msg = rest.partition("\t")
+        if sha in wanted and ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
+            out.add(wanted[sha][1])
     return out
 
 
@@ -1745,7 +1768,7 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
 
 
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None) -> int:
+                          claimed: set[int] | None = None, tag: str | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1754,6 +1777,10 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     record named it ("9+ finished bet front-door PRs sit green but conflicted for 13+ hours.
     Nothing in the routing surfaces those stalled PRs before new work"). A PR that is written
     and verified is the cheapest revenue work there is: it needs a main merge, not a session.
+
+    The oldest few are rotated by this session's tag (`spread`): on 2026-12-02 two records
+    reported "Finish first" naming #21200 to every run, and the reland-21200 claim went to
+    another run 0 min after one of them read it. The rest stay oldest first.
     """
     live = rows is None
     if live:
@@ -1764,7 +1791,7 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     if claimed is None:
         claimed = reland_claims(repo, now) if stalled and live else set()
     taken = [r for r in stalled if r["number"] in claimed]
-    stalled = [r for r in stalled if r["number"] not in claimed]
+    stalled = spread([r for r in stalled if r["number"] not in claimed], tag)
     if taken:
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
@@ -1900,8 +1927,13 @@ def read_claims(home: str, app: str) -> tuple[dict[str, tuple[int, str]], dict[s
 
 def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
                       open_rows: list[dict] | None | bool = True, claims=read_claims,
-                      tag: str | None = None, now: float | None = None) -> list[int]:
+                      tag: str | None = None, now: float | None = None,
+                      owner_cause=None) -> list[int]:
     """Lead with any bet whose production deploy on main is red; returns their ranks.
+
+    A red whose newest failure is an owner-only cause (`deploy_health.owner_cause`, e.g. the
+    Cloudflare token rejected) is printed as an owner step with no claim slug: on 2026-12-05
+    three runs in 25 minutes claimed one such red, read the log and released it.
 
     payapps-deploy failed on every push for 58 merges (~21 h, 2026-11-27/28) while about 50
     runs built features into it, each sent there by this listing (run record
@@ -1918,6 +1950,7 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
         try:
             import deploy_health
             red = deploy_health.red_ventures()
+            owner_cause = owner_cause or deploy_health.owner_cause
         except Exception:
             return []
     ranks = []
@@ -1933,6 +1966,13 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
             line = (f"DEPLOY RED: bet #{rank} {app}: {wf} failed {n} run(s) in a row on main since {since}. "
                     f"Nothing merged since then is live, so fixing it comes before any item below")
             held = []
+            cause = owner_cause(wf) if owner_cause else None
+            if cause:
+                print(line + f". Its newest failure says \"{cause}\": only the owner can fix that "
+                      "(a new repository Cloudflare token, `portfolio/ledger/asks.yaml` "
+                      "paid-app-deploy-settings), so do not claim or re-read it; go on below "
+                      "(`deploy_health.py`).")
+                continue
             if not fixes and claims is not None:
                 info, merged = claims(app_home(app, repo)[0], app)
                 held = deploy_fix_claims(since, info, merged, tag)
@@ -1951,6 +1991,33 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
             print(line + " (`deploy_health.py`; `ci_starvation.py --run <id>` first, "
                   "since a starved run is no failure).")
     return ranks
+
+
+def print_gates_down(down=None) -> bool:
+    """Lead with the required PR gates failing to start; True when they are (best effort).
+
+    2026-12-02 22:35 to 2026-12-03 04:00+ UTC: every `pull_request_target` run of Risk review
+    and Security gate ended `startup_failure`, so no PR could merge, while "Finish first"
+    sent each run to re-land a stalled PR (one deploy fix was re-landed four times, PR #21341
+    to #21397, none mergeable). With the gates down a re-land cannot merge any more than the
+    original, so the caller drops "Finish first" and this line says what still helps.
+    """
+    if down is None:
+        try:
+            import deploy_health
+            down = deploy_health.gates_down()
+        except Exception:
+            return False
+    if not down:
+        return False
+    n, since = down
+    print(f"GATES DOWN: Risk review and Security gate ended startup_failure on their last {n}+ PR "
+          f"run(s), since {since}. Their required checks never report, so no PR can merge until "
+          f"the owner fixes it (an Actions setting: main's workflow files did not change). Do not "
+          f"re-land, rerun or push again to retry: \"Finish first\" is left out while this lasts. "
+          f"Build one item below, open its PR ready, record the run, and leave it to merge after "
+          f"the fix (docs/reports/2026-12-03-merge-gates-down.md).")
+    return True
 
 
 def print_edition_drift(bets: list[tuple[int, str, str]], growth: dict | None = None,
@@ -1993,6 +2060,20 @@ def print_edition_drift(bets: list[tuple[int, str, str]], growth: dict | None = 
         print(f"(edition_drift skipped: {exc})")
 
 
+def main_drought_line() -> str | None:
+    """MAIN FROZEN when nothing has merged for hours (main_drought.py), else None.
+
+    In the 91 h freeze of 2026-12-02..05 this overview still said "re-land this quiet PR",
+    and runs re-landed PRs that no gate would let merge (run records, doc_friction).
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import main_drought
+        return main_drought.check()
+    except Exception:  # noqa: BLE001 - advisory only
+        return None
+
+
 def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, probe: bool = True,
                   tasks_yaml: Path | None = None) -> int:
     """One line per bet: free ungated items and live claims, then the first bet with work free.
@@ -2024,8 +2105,12 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         closed = egress_line()
         if closed:
             print(closed)
+        frozen = main_drought_line()
+        if frozen:
+            print(frozen)
         print_red_deploys(bets, repo, tag=tag)
-        print_stalled_bet_prs(PUBLIC_ROOT, now)
+        if not print_gates_down():
+            print_stalled_bet_prs(PUBLIC_ROOT, now, tag=tag)
     start = None
     launch_start = None
     landed: set[str] | None = None

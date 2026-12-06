@@ -57,6 +57,11 @@ import {
   type PricedMileage,
   priceMileage,
 } from "@shared/reference/mileage-rates";
+import {
+  type StartupCostsInput,
+  type StartupCostsYear,
+  startupCostsForYear,
+} from "@shared/startup-costs";
 import { type DepAsset, type DepResult, depreciationForYear } from "./depreciation";
 import { type Form8829Input, type Form8829Result, form8829 } from "./form-8829";
 
@@ -142,6 +147,12 @@ export interface ScInput {
    * blank and those purchases are named, as before the Form 4562 helper.
    */
   equipmentAssets?: DepAsset[];
+  /**
+   * Business startup costs paid before the business began (section 195; not stock, not equipment), with the
+   * day it began. Given = the first year's deduction and each year's amortization are Part V rows (line 27b
+   * from the 2025 form, 27a before it; startup-costs.ts); omitted or null = none.
+   */
+  startupCosts?: StartupCostsInput | null;
 }
 
 export interface CostAddition {
@@ -247,6 +258,8 @@ export interface ScWorksheet {
   depreciation: DepResult | null;
   /** Items written off as donated in the period (Publication 526); null when there are none. */
   donations: Donations | null;
+  /** Startup costs counted this year (section 195); null when none were entered or none fall in the year. */
+  startupCosts?: StartupCostsYear | null;
   /** Form 8829 when line 30 is by the regular method, with the simplified figure for the same space. */
   form8829?: (Form8829Result & { simplifiedCents: number }) | null;
 }
@@ -597,6 +610,13 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     warnings.push(
       `Line 36 is below zero (minus ${usd(-line36)}): the store gave back ${usd(storeReturns)} in ${y} for stock bought before ${y}, more than the ${usd(purchases - personalUse)} of purchases it comes off. Cost of goods sold (line 42) is still right, since the returned items' cost leaves inventory and the refund comes off it. Tax software may refuse a negative purchases line; ask your preparer where to put the ${usd(-line36)} the refunds exceed purchases by before you file.`,
     );
+  } else if (line36 < 0) {
+    // Stock bought in an earlier year taken for personal use in a year with fewer purchases (red team
+    // 2026-12-05): the same negative line 36, which the warning above did not name because no store refund
+    // caused it.
+    warnings.push(
+      `Line 36 is below zero (minus ${usd(-line36)}): ${usd(personalUse)} of stock was taken for personal use in ${y}, more than the ${usd(purchases)} of purchases it comes off, because some of it was bought before ${y}. Cost of goods sold (line 42) is still right, since that stock leaves inventory without being sold. Tax software may refuse a negative purchases line; ask your preparer where to put the ${usd(-line36)} the personal-use withdrawals exceed purchases by before you file.`,
+    );
   }
   const line40 = opening + line36 + materials + otherCosts;
   const cogs = line40 - closing;
@@ -629,6 +649,16 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   if (car != null) add("9", car);
 
   const get = (l: string) => bucket.get(l) ?? 0;
+  let startup: StartupCostsYear | null = null;
+  if (input.startupCosts && input.startupCosts.totalCents > 0) {
+    const r = startupCostsForYear(input.startupCosts, input.year, Number(end.slice(5, 7)));
+    if (r.totalThisYearCents > 0) startup = r;
+    if (r.firstYear && r.amortizedCents > 0) {
+      warnings.push(
+        `Startup costs of ${usd(r.deductedCents + r.amortizedCents)} are over what can be deducted the year the business began: ${usd(r.deductedCents)} is deducted and ${usd(r.amortizedCents)} is amortized over 180 months from ${input.startupCosts.began.slice(0, 7)}. Amortization that begins this year goes on Form 4562, Part VI, attached to the return.`,
+      );
+    }
+  }
   const otherExpenses: ScLine[] = [
     { line: otherLine, label: "Postage and shipping labels", amountCents: get("27b:postage") },
     {
@@ -642,6 +672,20 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
       amountCents: get("27b:equipment"),
     },
     { line: otherLine, label: "Other", amountCents: get("27b:other") },
+    ...(startup
+      ? [
+          {
+            line: otherLine,
+            label: "Business startup costs deducted (section 195, the year the business began)",
+            amountCents: startup.deductedThisYearCents,
+          },
+          {
+            line: otherLine,
+            label: `Amortization of startup costs (section 195, ${startup.months} of 180 months)`,
+            amountCents: startup.amortizationCents,
+          },
+        ]
+      : []),
   ].filter((l) => l.amountCents !== 0);
   const line27b = otherExpenses.reduce((s, l) => s + (l.amountCents ?? 0), 0);
 
@@ -862,6 +906,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     equipment: eq.deMinimisCount + eq.form4562Count + eq.largeOtherCount > 0 ? eq : null,
     depreciation: dep,
     donations,
+    startupCosts: startup,
     form8829: f8829,
   };
 }
