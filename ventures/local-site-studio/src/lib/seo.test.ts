@@ -144,7 +144,7 @@ describe("homepageMetadata", () => {
 
   it("quotes minBundleSetupPriceUsd(), not a hardcoded figure, so a bundle price change can't leave this Google-snippet/social-unfurl description advertising a stale number", () => {
     const metadata = homepageMetadata();
-    expect(metadata.description).toContain(`pay $${minBundleSetupPriceUsd()}, go live`);
+    expect(metadata.description).toContain(`bundles from $${minBundleSetupPriceUsd()} setup`);
   });
 
   it("sets metadataBase from the configured site URL, required for opengraph-image/twitter-image file-convention images to resolve to an absolute URL instead of a hardcoded localhost fallback", () => {

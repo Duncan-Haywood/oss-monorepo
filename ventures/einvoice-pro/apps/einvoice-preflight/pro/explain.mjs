@@ -3,7 +3,7 @@
 //
 // Order: (1) a deterministic template per rule id (explain-catalog.mjs); (1b) for an official
 // CEN, KoSIT, Peppol or French rule id, the explanation from our public rule page
-// (explain-catalog-official.mjs, 259 rules, linked); (1c) for the EN 16931 syntax-binding rule
+// (explain-catalog-official.mjs, 265 rules, linked); (1c) for the EN 16931 syntax-binding rule
 // families (UBL-CR, CII-SR, CII-DT, UBL-DT, UBL-SR, BR-DEC: about 1,300 ids saying the same thing about
 // different elements), one text per family filled with the name the official message gives
 // (explain-families.mjs); (2) for the long tail (anything without a
