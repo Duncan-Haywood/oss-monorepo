@@ -24,7 +24,7 @@ export function readSettings(f = {}) {
   if (s.members < 1) errors.push("members must be at least 1.");
   if (s.occupancy < 1) errors.push("occupancy must be at least 1 person per room.");
   if (s.merchCogsPct + s.merchCutPct > 100) errors.push("Merch cost plus venue cut cannot exceed 100%.");
-  if (s.agentPct > 100) errors.push("agentPct cannot exceed 100.");
+  if (s.agentPct >= 100) errors.push("agentPct must be below 100.");
   s.target = num(f.target, 0);
   if (!Number.isFinite(s.target)) { errors.push("target must be a number."); s.target = 0; }
   return { settings: s, errors };
@@ -36,6 +36,8 @@ const KEYS = { miles: 1, draw: 1, ticket: 1, merch: 1, cut: 1, nights: 1, other:
 export function parseDeal(tokens) {
   const kind = (tokens[0] || "").toLowerCase();
   const n = (i) => num(tokens[i], NaN);
+  const most = { flat: 2, door: 3, vs: 4 }[kind];
+  if (most && tokens.length > most) return null; // "flat 1 200" must not silently become 1
   if (kind === "flat") { const g = n(1); return Number.isFinite(g) && g >= 0 ? { kind, guarantee: g, pct: 0, expenses: 0 } : null; }
   if (kind === "door") {
     const p = n(1); const e = tokens.length > 2 ? n(2) : 0;
@@ -68,8 +70,10 @@ export function readShows(text) {
         if (!d) { errors.push(`Line ${i + 1} (${name}): deal must be "flat 400", "door 80 600" (percent, expenses) or "vs 400 80 600" (guarantee, percent, expenses).`); bad = true; } else sh.deal = d;
         continue;
       }
+      if (toks.length > 2) { errors.push(`Line ${i + 1} (${name}): ${key} takes one number; got "${toks.slice(1).join(" ")}".`); bad = true; continue; }
       const v = num(toks[1], NaN);
       if (!Number.isFinite(v) || v < 0) { errors.push(`Line ${i + 1} (${name}): ${key} needs a number of 0 or more.`); bad = true; continue; }
+      if (key === "cut" && v > 100) { errors.push(`Line ${i + 1} (${name}): cut is a percent of merch sales and cannot exceed 100.`); bad = true; continue; }
       sh[key] = v;
     }
     if (!bad) shows.push(sh);

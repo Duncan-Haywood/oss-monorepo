@@ -52,7 +52,11 @@ export function CustomerAddressCard({
         method: "PUT",
         body: { billTo, shipTo },
       }),
-    onSuccess: (d) => queryClient.setQueryData(customerAddressKey(orgId, quoteId, company), d),
+    onSuccess: (d) => {
+      queryClient.setQueryData(customerAddressKey(orgId, quoteId, company), d);
+      // The won quote's QuickBooks card prints the bill-to the invoice will carry: re-read it.
+      void queryClient.invalidateQueries({ queryKey: ["quickbooks", orgId, "quote", quoteId] });
+    },
   });
   const dirty =
     !!saved.data &&
