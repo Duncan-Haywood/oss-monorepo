@@ -5,7 +5,7 @@ One tested parser for what people type or upload: amounts, dates and CSV
 2026-11-10 quality audits found 133 of 901 defects in input handling, the
 same few bugs copied from venture to venture (backlog P131).
 
-| Function | What it guarantees |
+| Function | Behaviour (tested in `parse.test.mjs`) |
 |---|---|
 | `parseAmount(text, { decimal, required, percent })` | `"1,200"`, `"$1,200.50"`, `"(50)"`, `"1 200"` read right; `"1,2"`, `"12abc"` and a blank are errors, never 0 or a default |
 | `parseDate(text, order)` | ISO and month-name dates need no order; `03/04/2026` needs `"DMY"` or `"MDY"`, and impossible days are errors |
