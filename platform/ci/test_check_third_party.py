@@ -93,6 +93,30 @@ class ScanFile(unittest.TestCase):
         for text, want in cases:
             self.assertEqual(kinds("a/b.js", text), want, text)
 
+    def test_banner_and_spdx_stems_are_in_every_pattern_they_gate(self):
+        """The `in` prefilters are only sound while each gated pattern contains the stem."""
+        for name, pat in ctp.BANNERS:
+            if name not in ctp.PREFILTERS:
+                self.assertIn(ctp.BANNER_STEM, pat.pattern, name)
+                self.assertFalse(pat.flags & ctp.re.IGNORECASE, name)
+        self.assertTrue(ctp.SPDX.pattern.startswith(ctp.SPDX_STEM))
+        self.assertFalse(ctp.SPDX.flags & ctp.re.IGNORECASE)
+
+    def test_copyright_stem_letters_match_only_ascii_case(self):
+        """`COPYRIGHT_STEM in text.lower()` is sound only while no other code point
+        matches these letters under re.IGNORECASE (i, by contrast, does)."""
+        for ch in ctp.COPYRIGHT_STEM:
+            mates = {chr(cp) for cp in range(0x250) if ctp.re.fullmatch(ch, chr(cp), ctp.re.I)}
+            self.assertEqual(mates, {ch, ch.upper()}, ch)
+
+    def test_banner_on_one_line_of_a_long_bundle_file(self):
+        """The bundle fast path still reports a long line, and banners still scan every line."""
+        code = "var a=function(b){return b?this.c:new d};" * 200
+        self.assertEqual(kinds("x/lib.js", "x\n" + code + "\n"), [("bundle", "line of 8,200 characters")])
+        self.assertEqual(kinds("x/lib.js", "x\n" * 3000), [])
+        got = kinds("x/lib.js", "/* Eclipse Public License */\n" + code + "\n")
+        self.assertEqual(got, [("banner", "EPL"), ("bundle", "line of 8,200 characters")])
+
     def test_prose_is_not_scanned_for_banners(self):
         self.assertEqual(kinds("docs/posts/x.md", "the GNU General Public License says\n"), [])
 
@@ -191,6 +215,18 @@ class Check(unittest.TestCase):
             md = fh.read()
         self.assertIn("| lib | MIT | `vendor/*` |", md)
         self.assertEqual(ctp.main(args), 0)
+
+
+class GlobMatchesAny(unittest.TestCase):
+    def test_agrees_with_fnmatchcase(self):
+        import fnmatch
+        files = ["a/b/c.js", "a/b/d.py", "a/x[1].txt", "ab", "b/c.js", "z"]
+        globs = ["a/*", "a/b/*.py", "a/b/c.js", "a/b/c.jsx", "*.js", "?b", "a/x[[]1].txt",
+                 "a/x[1", "a/[bc]/*", "b/*.py", "", "*", "zz*", "a/b/[!c]*"]
+        sf, tracked = sorted(files), set(files)
+        for g in globs:
+            want = any(fnmatch.fnmatchcase(f, g) for f in files)
+            self.assertEqual(ctp.glob_matches_any(g, sf, tracked), want, g)
 
 
 class Repository(unittest.TestCase):
