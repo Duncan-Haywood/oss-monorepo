@@ -105,7 +105,8 @@ node planpdf-real-bench.mjs prototype_res_small_house_model.pdf   # the VA sheet
   same way, so the bench is not one architect's linework. Done 2026-12-06: San Diego County's Plan C,
   `plan-pdf-sdc-sheet.md` (that change leaves this sheet's counts as they were).
 - The false finds: dimension and leader lines (thin, with arrowheads or ticks at their ends) are the
-  largest share here.
+  largest share here. A filter for them landed 2026-12-06 on made-up sheets (below); re-run this bench
+  with it to count what it removes.
 
 ## 2026-12-06: stepped walls (reland-21562)
 
@@ -158,3 +159,16 @@ Tests: `planpdf-swing.test.mjs` (made-up pages: curve and straight chords, eithe
 drawn 45 degrees open, circles, small, far and half-turn arcs left alone, an arc with its latch off the
 wall, `swings: false`, a bridged door not doubled, a pair of doors as one opening, the takeoff gaining
 the door's header, and the bench's door score).
+
+## 2026-12-06: dimension and leader lines (dimension-leader-lines)
+
+`dimensionLines` (`planpdf.mjs`) now drops, before the pairing, a line that ends in a tick or an
+arrowhead at both ends (a dimension line) or in an arrowhead at either end (a leader). It is tested on
+made-up sheets (`planpdf-dims.test.mjs`): two dimension strings stacked 8 in apart that paired as a
+wall, a dimension line with arrowheads, a leader beside a counter edge, and the cases that must not
+change (a hatched band, corners and tees, a swing arc at a jamb, an extension line in line with a side
+wall's outer face). **Not yet run on this sheet:** the Escondido host refused the session, so the
+103.5 ft of false centre line above is not counted as reduced. Two limits a re-bench should look for:
+a dimension line broken by its text (each piece is ticked at one end only, so it is kept), and a
+leader ending in a dot or with no arrowhead (kept). The keynote leader (14.8 ft) is only caught if
+its arrowhead is drawn as straight strokes.

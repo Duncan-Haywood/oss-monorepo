@@ -930,7 +930,9 @@ mutant each fail it).
    `mergeTwins`). A door read from a swing arc on a whole wall, done 2026-12-06
    (door-swing-arc-whole-wall, `swingArcDoors`, `planpdf-swing.test.mjs`: the ADU sheet's four swing
    doors placed, 0 before; the VA sheet gains 3 and 2 doors, all five real by eye). Next: doors with
-   no arc on a whole wall (bifold, bypass), a second drafter's sheet, and dimension and leader lines (the largest false finds);
+   no arc on a whole wall (bifold, bypass), a second drafter's sheet, and the Escondido re-bench of the dimension and leader
+   filter (dimension-leader-lines, done 2026-12-06 on made-up sheets: `dimensionLines` drops a line
+   ticked or arrowed at both ends, or arrowed at one, before pairing; `planpdf-dims.test.mjs`);
    walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
    (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
    one wall with a door, done 2026-11-29 (door-gap-bridge, `bridgeDoorGaps`, `planpdf-doors.test.mjs`:

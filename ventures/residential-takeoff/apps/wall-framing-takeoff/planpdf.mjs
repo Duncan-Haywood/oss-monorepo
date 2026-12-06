@@ -262,8 +262,8 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * @param {any} page a page from `readPlanPdf`
  * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
  * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
- * @param {{ cased?: boolean, swings?: boolean, capOverhang?: boolean }} [opts] `cased: false` leaves empty gaps as two walls; `swings: false` reads no door from a swing arc beside a whole wall; `capOverhang: false` lets a face run on past the other face's end (a slab edge in line with a wall), for A/B benches only
- * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
+ * @param {{ cased?: boolean, swings?: boolean, capOverhang?: boolean, dimensions?: boolean }} [opts] `cased: false` leaves empty gaps as two walls; `swings: false` reads no door from a swing arc beside a whole wall; `capOverhang: false` lets a face run on past the other face's end (a slab edge in line with a wall), for A/B benches only; `dimensions: false` keeps dimension and leader lines in the pairing (`dimensionLines`, which `dims` counts)
+ * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[], lines: number, filled: number, thickness: number, thin: number, dims: number } | { ok: false, error: string }}
  */
 export function findWalls(page, trace, box, opts = {}) {
   if (!page || !trace) return { ok: false, error: "Open a plan PDF first." };
@@ -293,6 +293,20 @@ export function findWalls(page, trace, box, opts = {}) {
     if (lines.length > MAX_BOX_SEGS) return { ok: false, error: `More than ${MAX_BOX_SEGS} lines in that box; drag a tighter box round one floor plan.` };
   }
   if (!lines.length) return { ok: false, error: "No drawn lines in that box." };
+  // dimension and leader lines go before pairing, so they neither pair with
+  // each other (two dimension strings stacked 8 in apart) nor take a wall's
+  // outer face as a partner
+  let dims = 0;
+  if (opts.dimensions !== false) {
+    const drop = dimensionLines(lines, marks);
+    if (drop.size) {
+      dims = drop.size;
+      const kept = lines.filter((_, i) => !drop.has(i));
+      lines.length = 0;
+      lines.push(...kept);
+      if (!lines.length) return { ok: false, error: "Only dimension and leader lines in that box; drag it round the walls." };
+    }
+  }
   // the face check runs inside the pairing, before a pair is taken, so a pair
   // whose faces are mostly undrawn (a switch symbol beside a wall face) leaves
   // that face free to pair with the wall's real other face
@@ -339,7 +353,100 @@ export function findWalls(page, trace, box, opts = {}) {
     for (const op of w.openings) openings.push({ wall: out.length, kind: op.kind, offset: q(op.offset), width: q(op.width), ...(op.cased ? { cased: /** @type {true} */ (true) } : {}), ...(/** @type {any} */ (op).swing ? { swing: /** @type {true} */ (true) } : {}) });
     out.push(o);
   }
-  return { ok: true, walls: out, openings, lines: lines.length, filled, thickness: r.thickness, thin };
+  return { ok: true, walls: out, openings, lines: lines.length, filled, thickness: r.thickness, thin, dims };
+}
+
+export const TERM_MAX = 18; // grid inches: the longest stroke read as a dimension tick or an arrowhead side
+const END_ZONE = 8; // grid inches: how far in from a line's end a tick may cross it (dimension lines run a little past their extension lines)
+
+/**
+ * What ends a line: a dimension tick (a short stroke at 25 to 65 degrees that
+ * crosses the line, its two ends on opposite sides, within 8 in of the line's
+ * end), an arrowhead (short strokes from the line's end point back along it
+ * at 8 to 35 degrees, at least one on each side: an open arrow's two strokes
+ * or a filled one's two sides), or nothing. Curve pieces are never read as
+ * either, so a door's swing arc at a jamb is not a tick. Grid inches.
+ * @param {{ a: Pt, b: Pt }} l
+ * @param {{ a: Pt, b: Pt, curve: boolean }[]} near short straight marks near the line's ends
+ * @returns {[("tick" | "arrow" | null), ("tick" | "arrow" | null)]} at a, at b
+ */
+export function lineEnds(l, near) {
+  const L = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y);
+  /** @type {[("tick" | "arrow" | null), ("tick" | "arrow" | null)]} */
+  const out = [null, null];
+  if (!(L > 0)) return out;
+  const ux = (l.b.x - l.a.x) / L, uy = (l.b.y - l.a.y) / L;
+  const along = (p) => (p.x - l.a.x) * ux + (p.y - l.a.y) * uy;
+  const off = (p) => -(p.x - l.a.x) * uy + (p.y - l.a.y) * ux;
+  const zone = Math.min(END_ZONE, 0.2 * L);
+  const maxLen = Math.min(TERM_MAX, 0.5 * L);
+  /** @type {[Set<number>, Set<number>]} arrowhead sides seen at each end */
+  const sides = [new Set(), new Set()];
+  for (const m of near) {
+    if (m.curve) continue;
+    const ml = Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y);
+    if (!(ml >= 1) || ml > maxLen) continue;
+    const sin = Math.abs(((m.b.x - m.a.x) * uy - (m.b.y - m.a.y) * ux) / ml);
+    const deg = Math.asin(Math.min(1, sin)) * 180 / Math.PI;
+    const ta = along(m.a), tb = along(m.b), oa = off(m.a), ob = off(m.b);
+    if (deg >= 25 && deg <= 65 && oa * ob < 0 && Math.abs(oa) >= 0.25 && Math.abs(ob) >= 0.25) {
+      const t = ta + (tb - ta) * (oa / (oa - ob)); // where the stroke crosses the line
+      if (t >= -2 && t <= zone) out[0] = "tick";
+      else if (t >= L - zone && t <= L + 2) out[1] = "tick";
+      continue;
+    }
+    if (deg < 8 || deg > 35) continue;
+    // an arrowhead side: one end on the line's end point, the other back along the line
+    /** @type {[Pt, Pt, number][]} */
+    const ways = [[m.a, m.b, ob], [m.b, m.a, oa]];
+    for (const [tip, tail, ot] of ways) {
+      if (Math.hypot(tip.x - l.a.x, tip.y - l.a.y) <= 1 && along(tail) >= 1 && Math.abs(ot) >= 0.25) sides[0].add(Math.sign(ot));
+      else if (Math.hypot(tip.x - l.b.x, tip.y - l.b.y) <= 1 && along(tail) <= L - 1 && Math.abs(ot) >= 0.25) sides[1].add(Math.sign(ot));
+    }
+  }
+  for (const e of [0, 1]) if (sides[e].size === 2) out[e] = "arrow";
+  return out;
+}
+
+/**
+ * The box's lines that are dimension or leader lines, not wall faces: a drawn
+ * line that ends in a tick or an arrowhead at both ends is a dimension line,
+ * and one with an arrowhead at either end is a leader. A wall's face ends at a
+ * corner or a jamb, not at a tick crossing it or an arrow drawn on it, so a
+ * real face is kept. A line with a tick at one end only is kept too: an
+ * extension line, or a dimension line broken by its text. Pieces are not
+ * followed on into collinear ones, because an extension line often runs on
+ * in line with a side wall's outer face, and a run of extension line, face
+ * and extension line ends in ticks at both ends.
+ * On the Escondido ADU sheet these were the largest false finds
+ * (docs/plan-pdf-adu-sheet.md); measured here on made-up sheets only.
+ * @param {{ a: Pt, b: Pt }[]} lines
+ * @param {{ a: Pt, b: Pt, curve: boolean }[]} marks
+ * @returns {Set<number>} indexes into `lines`
+ */
+export function dimensionLines(lines, marks) {
+  const C = 32;
+  const cell = (x, y) => `${Math.floor(x / C)},${Math.floor(y / C)}`;
+  /** @type {Map<string, { a: Pt, b: Pt, curve: boolean }[]>} short straight marks by their middle */
+  const short = new Map();
+  for (const m of marks) {
+    if (m.curve || Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y) > TERM_MAX) continue;
+    const k = cell((m.a.x + m.b.x) / 2, (m.a.y + m.b.y) / 2);
+    const arr = short.get(k);
+    if (arr) arr.push(m); else short.set(k, [m]);
+  }
+  const around = (p) => {
+    const out = [];
+    const cx = Math.floor(p.x / C), cy = Math.floor(p.y / C);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const arr = short.get(`${cx + i},${cy + j}`); if (arr) out.push(...arr); }
+    return out;
+  };
+  const drop = new Set();
+  lines.forEach((l, i) => {
+    const [ea, eb] = lineEnds(l, [...around(l.a), ...around(l.b)]);
+    if (ea === "arrow" || eb === "arrow" || (ea && eb)) drop.add(i);
+  });
+  return drop;
 }
 
 export const GAP_MIN = 18, GAP_MAX = 144; // inches: a closet door to a 12 ft slider or garage door
