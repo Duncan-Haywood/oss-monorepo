@@ -7,19 +7,21 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T01:17:43Z",
   "ended": "2026-12-06T01:33:17Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 50.8,
+  "tokens_in": 7471492,
+  "tokens_out": 28457,
+  "cost_usd": 2.9052,
+  "tool_calls": 73,
   "task": "jobshop-quote (bet #2): email signature and follow-up email template in the settings CSV/workbook import and export [settings-sheet-template-signature]",
   "projects": [
     "jobshop-quote"
   ],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21731",
   "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
@@ -70,5 +72,173 @@
   "goal": null,
   "notes": "Security queue: 101 alerts, all claimed (exit 3). IDEAS.md empty. Route drew ventures/1. First pick (quote-follow-up-second-template) was taken by PR #21428 and a near-duplicate claim, so took the template entry's other Not-done: the template and signature in the settings sheet.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "905542d7-3767-5f02-a88a-8d040ac820b5",
+    "transcripts": 1,
+    "first": "2026-12-06T01:17:43Z",
+    "last": "2026-12-06T02:08:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 72,
+        "input": 141,
+        "output": 28457,
+        "thinking": 5782,
+        "cache_read": 7363505,
+        "cache_write_5m": 0,
+        "cache_write_1h": 107846,
+        "api_equivalent_usd": 2.9052,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 72,
+      "input": 141,
+      "output": 28457,
+      "thinking": 5782,
+      "cache_read": 7363505,
+      "cache_write_5m": 0,
+      "cache_write_1h": 107846,
+      "api_equivalent_usd": 2.9052,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 73,
+    "tools": {
+      "Bash": 72,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 50.8,
+      "active_minutes": 35.08,
+      "model_minutes": 4.28,
+      "tool_minutes": 30.79,
+      "waiting_on_human_minutes": 15.73,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 26.44,
+        "calls": 7
+      },
+      "git_pr": {
+        "minutes": 2.27,
+        "calls": 15
+      },
+      "reading": {
+        "minutes": 1.37,
+        "calls": 35
+      },
+      "shell_other": {
+        "minutes": 0.52,
+        "calls": 9
+      },
+      "building": {
+        "minutes": 0.13,
+        "calls": 2
+      },
+      "testing": {
+        "minutes": 0.09,
+        "calls": 2
+      },
+      "editing": {
+        "minutes": 0.0,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 26.37,
+        "calls": 5,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 1.84,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "stalled_prs.py": {
+        "minutes": 1.15,
+        "calls": 3,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.5,
+        "calls": 8,
+        "category": "shell_other"
+      },
+      "npx": {
+        "minutes": 0.15,
+        "calls": 3,
+        "category": "testing"
+      },
+      "git add": {
+        "minutes": 0.13,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "slug_dupe.py settings-sheet-template-signature": {
+        "minutes": 0.13,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.12,
+        "calls": 10,
+        "category": "reading"
+      },
+      "slug_dupe.py quote-follow-up-second-template": {
+        "minutes": 0.09,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "pnpm": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "building"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 1.84,
+        "calls": 2
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "parser rows, label rules, verbatim reader, 7 tests, site copy: about 3 h for a mid-level engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 103.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
