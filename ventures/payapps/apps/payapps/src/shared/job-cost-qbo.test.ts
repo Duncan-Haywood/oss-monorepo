@@ -4,6 +4,8 @@ import {
   commitmentForPo,
   commitmentKindFor,
   daysBetween,
+  linkLabel,
+  MAX_QBO_COST_WINDOW_DAYS,
   qboCostSource,
   qboPoSource,
   qboTxnLabel,
@@ -26,6 +28,7 @@ describe("suggestCostCategory", () => {
     expect(suggestCostCategory("Job Costs:Subcontracting", null)).toBe("subcontract");
     expect(suggestCostCategory("Subcontracted labor", null)).toBe("subcontract");
     expect(suggestCostCategory("Sub-contracts", null)).toBe("subcontract");
+    expect(suggestCostCategory("Sub-contracted work", null)).toBe("subcontract");
     expect(suggestCostCategory("Field Laborers", null)).toBe("labor");
     // A word that only starts like one is not a subcontract.
     expect(suggestCostCategory("Subscriptions", null)).toBe("other");
@@ -53,6 +56,16 @@ describe("labels and keys", () => {
   it("keys a line by company, type, transaction and line", () => {
     expect(qboCostSource("9130", "Bill", "146", "1")).toBe("9130:Bill:146:1");
     expect(daysBetween("2026-01-01", "2026-12-31")).toBe(364);
+  });
+
+  it("names a class link as a class and a customer link by its name", () => {
+    expect(linkLabel({ by: "class", name: "Riverside" })).toBe("class Riverside");
+    expect(linkLabel({ by: "customer", name: "Acme:Riverside" })).toBe("Acme:Riverside");
+  });
+
+  it("allows a read of two years and a day, and not a day more", () => {
+    expect(daysBetween("2024-01-01", "2026-01-01")).toBeLessThanOrEqual(MAX_QBO_COST_WINDOW_DAYS);
+    expect(daysBetween("2024-01-01", "2026-01-02")).toBeGreaterThan(MAX_QBO_COST_WINDOW_DAYS);
   });
 });
 
