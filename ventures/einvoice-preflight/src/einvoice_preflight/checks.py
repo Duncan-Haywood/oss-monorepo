@@ -20,7 +20,7 @@ from .period import inspect_invoice_period
 from .reference import inspect_commercial_references
 from .remittance import inspect_payment_remittance
 from .de_profile import inspect_german_einvoice_profile
-from .tax import inspect_tax_exemption
+from .tax import inspect_german_vat_rates, inspect_tax_exemption
 from .taxcurrency import inspect_accounting_currency_tax
 from .lineext import inspect_line_extension
 from .terms import inspect_payment_terms
@@ -139,6 +139,9 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
         fail(finding["rule"], finding["message"], finding["fix"], finding["path"])
     for finding in inspect_tax_exemption(invoice):
         fail(finding["rule"], finding["message"], finding["fix"], finding["path"])
+    # INV-078 (a warning, 2026-12-04): a German seller's S rate other than 7 or 19 (tax.py, tax.mjs).
+    for finding in inspect_german_vat_rates(invoice):
+        fail(finding["rule"], finding["message"], finding["fix"], finding["path"], finding["severity"])
     for finding in inspect_accounting_currency_tax(invoice):
         fail(finding["rule"], finding["message"], finding["fix"], finding["path"])
     for finding in inspect_line_extension(invoice):

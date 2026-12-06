@@ -1,3 +1,7 @@
+// RETIRED 2026-12-06: no Worker runs this file any more (the site is on AWS
+// CloudFront; see README.md). It stays because build.test.mjs (APP_DIRS) and
+// page-weight.mjs (SHARD_DIRS) still read its constants, and as the record of
+// the routing that viewer-request.js (platform/aws/modules/static-site) replaced.
 // The site Worker. Cloudflare's free plan deploys at most 20,000 static files
 // per Worker and the site is past that, so it is split in two: this Worker
 // serves most of it from its own assets, and the directories below live in
@@ -45,6 +49,24 @@ export function appBinding(pathname) {
   return null;
 }
 
+/** Top-level directories renamed after launch, old name to new. Requests
+ *  under the old name get a 301 to the same path under the new one, so links
+ *  and search results already pointing there keep working. wrangler.toml's
+ *  run_worker_first lists the old names (split.test.mjs checks), because the
+ *  old paths have no static files left to serve. Empty today: add an entry
+ *  when a directory that has been live is renamed. */
+export const MOVED_DIRS = Object.freeze({});
+
+/** The new path for a request under one of MOVED_DIRS, or null. */
+export function movedPath(pathname, dirs = MOVED_DIRS) {
+  for (const [from, to] of Object.entries(dirs)) {
+    if (pathname === `/${from}` || pathname.startsWith(`/${from}/`)) {
+      return `/${to}${pathname.slice(from.length + 1) || '/'}`;
+    }
+  }
+  return null;
+}
+
 export function inShard(pathname) {
   return SHARD_DIRS.some((d) => pathname === `/${d}` || pathname.startsWith(`/${d}/`));
 }
@@ -55,6 +77,8 @@ export default {
     if (url.hostname === WORKERS_DEV_HOST) {
       return Response.redirect(`${SITE_ORIGIN}${url.pathname}${url.search}`, 301);
     }
+    const moved = movedPath(url.pathname);
+    if (moved) return Response.redirect(`${SITE_ORIGIN}${moved}${url.search}`, 301);
     const app = appBinding(url.pathname);
     if (app && env[app]) return env[app].fetch(request);
     if (inShard(url.pathname)) return env.SHARD.fetch(request);

@@ -151,3 +151,9 @@ test("the shipped sample reconciles with exactly the planted problems", () => {
   assert.match(summaryText(r), /DOES NOT BALANCE/);
   assert.match(summaryText(r), /Not legal or accounting advice/);
 });
+
+test("parseCents refuses a doubled sign instead of cancelling it (red team 2026-12-05)", () => {
+  assert.equal(parseCents("(-5.00)"), null);
+  assert.equal(parseCents("(5.00)"), -500);
+  assert.equal(parseCents("-5.00"), -500);
+});

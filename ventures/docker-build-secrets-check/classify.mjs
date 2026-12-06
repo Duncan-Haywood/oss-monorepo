@@ -103,7 +103,10 @@ export function iterLogicalLines(text) {
 /** Parse an ENV instruction's remainder into [name, value] pairs. Mirrors
  * check.py's parse_env_pairs. */
 export function parseEnvPairs(rest) {
-  const pairs = [...rest.matchAll(ENV_PAIR_RE)];
+  // Docker's rule: the modern form only when the first word has an `=`; `ENV GITHUB_TOKEN ghp_a=b`
+  // is the legacy form whose value holds an `=` (quality audit 2026-12-05). Mirrors check.py.
+  const first = rest.trim().split(/\s+/)[0] || "";
+  const pairs = first.includes("=") ? [...rest.matchAll(ENV_PAIR_RE)] : [];
   if (pairs.length) {
     return pairs.map(([, name, value]) => [name, stripQuotes(value)]);
   }

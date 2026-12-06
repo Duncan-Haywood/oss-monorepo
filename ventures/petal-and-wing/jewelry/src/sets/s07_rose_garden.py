@@ -218,12 +218,14 @@ def build_s07_ring_half_eternity(size=6.0):
     return ring('s07-ring-half-eternity', lay, size, 'slim', w_bot=1.8, w_top=2.2, t_bot=1.5, t_top=1.6)
 
 
-@set_piece('s07-ring-stacker', 'Rosebud Stacker', 'ring', SET, 'Dainty band with one rosebud on two veined leaves.')
+@set_piece('s07-ring-stacker', 'Rosebud Stacker', 'ring', SET, 'Dainty band with one rosebud on two veined leaves, a pink dew drop at each leaf tip.')
 def build_s07_ring_stacker(size=6.0):
     def lay(L):
         bud(L, 0, 0, 90, 0.85, sepals=False)
         rleaf(L, 3.6, 1.6, 0.1, 4, width=1.9)
         rleaf(L, 3.6, -1.6, -0.1, 184, width=1.9)
+        dew(L, 1.5, 5.4, 0.25, 'pink')
+        dew(L, 1.5, -5.4, -0.25, 'pink')
     return ring('s07-ring-stacker', lay, size, 'slim', w_bot=1.6, w_top=1.8, t_bot=1.4, t_top=1.5)
 
 
@@ -234,7 +236,7 @@ def build_s07_ring_bypass(size=6.0):
         L = Layout(); rose(L, 'M', rot=10, seed=8); return union(L.parts), L.seats
     def end_b():
         L = Layout(); bud(L, 0, 0, 0, 1.05)
-        rleaf(L, 4.4, 1.6, -2.0, -50, 1.5, 'pink', 0.6)
+        rleaf(L, 4.4, -1.4, 0.4, 175, 1.5, 'pink', 0.6, width=2.6)
         return union(L.parts), L.seats
     return bypass('s07-ring-bypass', size, end_a, end_b, leaves=False, y_sep=3.2)
 
@@ -270,7 +272,7 @@ def build_s07_cuff_rambler(size=None):
 
 
 @set_piece('s07-bangle-buds', 'Rosebud Bangle', 'bracelet', SET,
-           'Slim closed bangle with eight rosebuds round it, each on a pair of leaves.')
+           'Slim closed bangle with eight rosebuds round it, each on a pair of leaves, pink and white dew drops between.')
 def build_s07_bangle_buds(size=None):
     def lay(L):
         R = SIZES['bangle_inner_d'] / 2 + 1.5 - 0.35
@@ -279,7 +281,10 @@ def build_s07_bangle_buds(size=None):
             bud(L, x, 0, 90 + i * 40, 0.9, sepals=False)
             rleaf(L, 3.4, x + 1.5, 0, 0, width=1.8)
             rleaf(L, 3.4, x - 1.5, 0, 180, width=1.8)
-    return bangle('s07-bangle-buds', lay, w=2.4, t=1.5)
+            xd = x + math.pi * R / 8
+            if xd > math.pi * R: xd -= 2 * math.pi * R
+            dew(L, 1.5, xd, 0, 'pink' if i % 2 else 'white')
+    return bangle('s07-bangle-buds', lay, w=2.8, t=1.6)
 
 
 @set_piece('s07-chain-bracelet', 'Rose Garden Chain Bracelet', 'bracelet', SET,
@@ -325,25 +330,25 @@ def build_s07_studs(size=None):
 
 
 @set_piece('s07-drops', 'Rose Garden Drops', 'earrings', SET,
-           'Rosebud above an open rose with a pink dew-drop leaf, on ear wires (pair).', bom=BOM['drop'], qty=2)
+           'Rosebud above a carved rose with a pink dew-drop leaf, on ear wires (pair).', bom=BOM['drop'], qty=2)
 def build_s07_drops(size=None):
     def lay(L):
-        rose(L, 'L', 0, -3.6, 40, seed=17)
-        bud(L, 0, 3.4, 0, 0.85, sepals=False)
-        rleaf(L, 4.0, 1.2, 0.6, 30, 1.5, 'pink', 0.6)
+        rose(L, 'M', 0, -3.2, 40)
+        bud(L, 0, 2.6, 0, 0.95, sepals=False)
+        rleaf(L, 4.2, 1.0, 0.4, 25, 1.5, 'pink', 0.62, width=2.6)
     return earring('s07-drops', lay, 'drop')
 
 
 # ------------------------------------------------------------------ anklet + tiara
 
 @set_piece('s07-anklet', 'Rosebud Anklet', 'anklet', SET,
-           'Anklet chain with a station of two rosebuds and a dew-drop leaf (9 in chain, 7.5 in ankle).',
+           'Anklet chain with a station of two rosebuds and a pink dew drop (9 in chain, 7.5 in ankle).',
            bom=BOM['anklet'])
 def build_s07_anklet(size=None):
     def lay(L):
-        bud(L, -2.9, 0, 90, 0.85, sepals=False)
-        bud(L, 2.9, 0, 30, 0.85, sepals=False)
-        rleaf(L, 3.6, -0.6, -1.0, -80, 1.5, 'pink', 0.6, width=2.2)
+        bud(L, -2.6, 0, 90, 1.0, sepals=False)
+        bud(L, 2.6, 0, 30, 1.0, sepals=False)
+        dew(L, 1.8, 0, -1.4, 'pink')
     return station('s07-anklet', 'anklet', lay)
 
 

@@ -19,6 +19,7 @@ import { esc, setHTML } from '../assets/layout.js';
 import { formatRange } from './shop.js';
 import { ROUTE_LABELS, optionSummary, loadClient, checkoutHref } from './cart.js';
 import * as usage from '../assets/usage.js';
+import { setDisplay } from '../lib/money.mjs';
 
 export const ORDERS_KEY = 'pw.orders.v1';
 export const MAX_SAVED = 20;
@@ -170,7 +171,7 @@ export function moneyView(order) {
 export function nextAction(order, { checkoutUrl = null, contactEmail = null } = {}) {
   const number = str(order && order.number);
   const contact = contactEmail && EMAIL_RE.test(contactEmail) ? contactEmail : null;
-  const reach = contact ? `email ${contact} with ${number} in the subject line` : 'reply to Für Leya quoting your order number';
+  const reach = contact ? `email ${contact} with ${number} in the subject line` : 'reply to Petal & Wing quoting your order number';
   const apparel = Array.isArray(order && order.lines) && order.lines.some((l) => l && l.kind === 'apparel');
   const pay = checkoutHref(checkoutUrl, number);
   // Atelier pieces get their own in-person fitting; factory pieces are cut from the fit block.
@@ -184,7 +185,7 @@ export function nextAction(order, { checkoutUrl = null, contactEmail = null } = 
       return {
         who: 'you',
         title: 'Waiting for your written quote',
-        text: `Send the order file to Für Leya if you have not yet (${reach}). A maker reviews it and replies with a written quote and lead time. When you accept it, you pay the deposit and work starts.`,
+        text: `Send the order file to Petal & Wing if you have not yet (${reach}). A maker reviews it and replies with a written quote and lead time. When you accept it, you pay the deposit and work starts.`,
         // The deposit is paid only after the client accepts the written quote.
         action: pay ? { label: `Accepted your quote? Pay the deposit (quote ${number} at checkout)`, href: pay } : null,
       };
@@ -205,7 +206,7 @@ export function nextAction(order, { checkoutUrl = null, contactEmail = null } = 
     case 'delivered':
       return { who: 'you', title: 'Delivered', text: `Wear it a little before you decide. Alterations for fit are included; made-to-order pieces cannot be returned for change of mind. To ask for an alteration, ${reach}.` };
     default:
-      return { who: 'maker', title: 'Status unknown', text: 'This order has a status this page does not know. Please contact Für Leya.' };
+      return { who: 'maker', title: 'Status unknown', text: 'This order has a status this page does not know. Please contact Petal & Wing.' };
   }
 }
 
@@ -357,6 +358,7 @@ export async function init(doc = document) {
   const $ = (sel) => doc.querySelector(sel);
   const store = storageOrNull();
   const [raw, config] = await Promise.all([getJSON('data/catalog.json', null), getJSON('config.json', {})]);
+  setDisplay(config);
   const cat = loadCatalog(raw || {});
   const opts = {
     checkoutUrl: typeof config.checkoutUrl === 'string' ? config.checkoutUrl : null,
@@ -411,7 +413,7 @@ export async function init(doc = document) {
     try { text = await file.text(); } catch { showError('That file could not be read.'); return; }
     const { order, problems } = parseOrderFile(text);
     if (!order) {
-      showError(`That file is not a Für Leya order file: ${problems.slice(0, 3).join('; ')}.`);
+      showError(`That file is not a Petal & Wing order file: ${problems.slice(0, 3).join('; ')}.`);
       usage.count('order_status:bad_file');
       return;
     }

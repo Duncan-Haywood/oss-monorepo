@@ -26,10 +26,10 @@ def themes():
     for f in glob.glob(os.path.join(HERE, 'sets', 's*.py')):
         src = open(f).read()
         sid = re.search(r"^SET\s*=\s*'([^']+)'", src, re.M)
-        th = re.search(r"^THEME\s*=\s*'([^']+)'", src, re.M)
+        th = re.search(r"""^THEME\s*=\s*(?:'([^']+)'|"([^"]+)")""", src, re.M)
         doc = re.search(r'^"""(.*?)"""', src, re.S)
         if sid:
-            t[sid.group(1)] = dict(theme=th.group(1) if th else sid.group(1),
+            t[sid.group(1)] = dict(theme=(th.group(1) or th.group(2)) if th else sid.group(1),
                                    description=(doc.group(1).strip().split('\n\n')[0].replace('\n', ' ') if doc else ''))
     return t
 
@@ -82,7 +82,7 @@ def main():
                                  bought_separately=int(single), saving=int(single - p))
         sets.append(dict(id=sid, theme=th.get(sid, {}).get('theme', sid), description=th.get(sid, {}).get('description', ''),
                          pieces=[i['id'] for _, i in members], piece_count=n, set_price=set_price))
-    out = dict(schema=2, brand='Für Leya', collection='Petal & Wing', currency='USD',
+    out = dict(schema=2, brand='Petal & Wing', collection='Petal & Wing', currency='USD',
                cost_basis='Estimated making cost (metal, casting, setting, stones, plating, findings, packaging, shipping, card fees) '
                           'from jewelry/costs.json; price adds the markup shown. Estimates, not quotes.',
                markup_pct=costs.C['markup_pct'], metals=metals,

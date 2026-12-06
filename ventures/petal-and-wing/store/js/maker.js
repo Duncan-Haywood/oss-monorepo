@@ -681,7 +681,7 @@ export async function init(doc = document) {
     try { text = await file.text(); } catch { showError('That file could not be read.'); return; }
     const { order, progress, problems } = parseMakerFile(text);
     if (!order) {
-      showError(`That is not a Für Leya order or maker file: ${problems.slice(0, 3).join('; ')}.`);
+      showError(`That is not a Petal & Wing order or maker file: ${problems.slice(0, 3).join('; ')}.`);
       usage.count('maker:bad_file');
       return;
     }

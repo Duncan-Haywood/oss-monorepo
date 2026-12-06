@@ -125,14 +125,14 @@ def peony_xl(rot=0.0, color='pink'):
     return F.centre(d, 1.0 + 0.43 * d + 1.0, color)
 
 
-def camellia_l(rot=0.0, color='blush'):
+def camellia_l(rot=0.0, color='blush', t=0.95, inset=1.4, grains=True, t_in=0.95, tilt_in=36):
     F = JFlower()
     Lp, Wp = 6.4, 6.2
     BROAD = dict(a=0.5, b=0.22)
-    pts = _s16_edge_points(petal_outline(Lp, Wp, **BROAD), 1.4, 3, 1.85)
-    F.tier(5, Lp, Wp, tilt=9, cup=0.15, cross=0.22, shape=BROAD, rot=rot,
-           rib='edge', stones=pts, colors=('white', 'blush', 'white'))
-    F.tier(5, 3.7, 3.4, tilt=36, cup=0.26, cross=0.5, shape=ROUND, rot=rot + 36, z=0.6)
+    pts = _s16_edge_points(petal_outline(Lp, Wp, **BROAD), inset, 3, 1.85)
+    F.tier(5, Lp, Wp, t=t, tilt=9, cup=0.15, cross=0.22, shape=BROAD, rot=rot,
+           rib='edge', stones=pts, colors=('white', 'blush', 'white'), grains=grains)
+    F.tier(5, 3.7, 3.4, t=t_in, tilt=tilt_in, cup=0.26, cross=0.5, shape=ROUND, rot=rot + 36, z=0.6)
     d = 4.0
     return F.centre(d, 0.6 + 0.43 * d + 1.1, color)
 
@@ -219,7 +219,7 @@ def build_s16_ring_statement(size=6.0):
 def build_s16_ring_cluster(size=6.0):
     def lay(L, G):
         G.put(L, 'L')
-        for i, (x, y) in enumerate([(-6.4, 3.2), (6.4, 3.2), (-6.4, -3.2), (6.4, -3.2)]):
+        for i, (x, y) in enumerate([(-5.8, 3.4), (5.8, 3.4), (-5.8, -3.4), (5.8, -3.4)]):
             G.put(L, 'S', x, y, i * 17, 'blush' if i in (0, 3) else 'white')
     return jring('s16-ring-cluster', lay, size, 'taper', w_top=3.4, t_top=1.8)
 
@@ -269,16 +269,6 @@ def build_s16_ring_bypass(size=6.0):
     p = bypass('s16-ring-bypass', size, end('L', xa, ysep / 2, 'blush'), end('M', xb, -ysep / 2, 'pink'),
                wire_r=wire_r, overlap_deg=ov, y_sep=ysep, color='white', leaves=False)
     return G.seat(p, Wrap(R))
-
-
-@set_piece('s16-ring-garland', 'Jewelled Peony Garland Band', 'ring', SET,
-           'Half band: three peony buds with blush florets between and tiny florets at the ends.')
-def build_s16_ring_garland(size=6.0):
-    def lay(L, G):
-        G.put(L, 'M', 0, 0, 0, 'pink')
-        G.put(L, 'S', -6.2, 0, 10, 'blush'); G.put(L, 'S', 6.2, 0, 40, 'blush')
-        G.put(L, 'M', -12.2, 0, 18, 'white', petal_color='blush'); G.put(L, 'M', 12.2, 0, -18, 'white', petal_color='blush')
-    return jring('s16-ring-garland', lay, size, 'slim', w_top=2.4)
 
 
 # ------------------------------------------------------------------ bracelets (3)
@@ -339,7 +329,7 @@ def build_s16_chain_bracelet(size=None):
            'The full jewelled peony with a camellia below it, on an 18 in chain.', bom=BOM['necklace18'])
 def build_s16_pendant(size=None):
     G = Garden()
-    p = pendant('s16-pendant', flat(G, lambda L, G: (G.put(L, 'XL', 0, 0, 30), G.put(L, 'S', 0, -9.6, 0, 'blush'))))
+    p = pendant('s16-pendant', flat(G, lambda L, G: (G.put(L, 'XL', 0, 0, 30), G.put(L, 'S', 0, -9.0, 0, 'blush'))))
     return G.seat(p, flat_map)
 
 
@@ -364,10 +354,10 @@ def build_s16_studs(size=None):
 
 
 @set_piece('s16-drops', 'Jewelled Camellia Drops', 'earrings', SET,
-           'Drops (pair) on ear wires: a small floret over a jewelled-rim camellia.', bom=BOM['drop'], qty=2)
+           'Drops (pair) on ear wires: a jewelled-rim camellia, each broad petal edged with three stones, round a 4 mm blush centre.', bom=BOM['drop'], qty=2)
 def build_s16_drops(size=None):
     G = Garden()
-    p = earring('s16-drops', flat(G, lambda L, G: (G.put(L, 'L', 0, 0, 18), G.put(L, 'S', 0, 7.6, 0, 'white'))), 'drop')
+    p = earring('s16-drops', flat(G, lambda L, G: G.put(L, 'L', 0, 0, 18, 'blush', t_in=1.4, tilt_in=24, grains=False)), 'drop')
     return G.seat(p, flat_map)
 
 

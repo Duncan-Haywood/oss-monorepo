@@ -298,19 +298,43 @@ class LaunchListTest(unittest.TestCase):
 class ClaimRaceTest(unittest.TestCase):
     """Two clones of one remote: the second claim of an item loses; a stale one is retaken."""
 
+    @classmethod
+    def setUpClass(cls):
+        # The remote and its two clones are built once and copied per test. Building them
+        # in setUp took six git calls per test, 6.7 s of the suite's 17.5 s over 61 tests
+        # (2026-12-02, docs/history/ci-perf-2026-12-02-roadmap-claim-template-repo.md).
+        cls._template = tempfile.TemporaryDirectory()
+        t = Path(cls._template.name)
+        bare, a = t / "origin.git", t / "a"
+        run(t, "init", "-q", "--bare", "-b", "main", str(bare))
+        run(t, "clone", "-q", str(bare), str(a))
+        (a / "apps" / "payapps").mkdir(parents=True)
+        (a / "apps" / "payapps" / "ROADMAP.md").write_text(ROADMAP)
+        run(a, "add", "-A")
+        run(a, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "base")
+        run(a, "push", "-q", "origin", "HEAD:refs/heads/main")
+        run(t, "clone", "-q", str(bare), str(t / "b"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._template.cleanup()
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         t = Path(self.tmp.name)
         bare, self.a, self.b = t / "origin.git", t / "a", t / "b"
         self.bare = bare
-        run(t, "init", "-q", "--bare", "-b", "main", str(bare))
-        run(t, "clone", "-q", str(bare), str(self.a))
-        (self.a / "apps" / "payapps").mkdir(parents=True)
-        (self.a / "apps" / "payapps" / "ROADMAP.md").write_text(ROADMAP)
-        run(self.a, "add", "-A")
-        run(self.a, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "base")
-        run(self.a, "push", "-q", "origin", "HEAD:refs/heads/main")
-        run(t, "clone", "-q", str(bare), str(self.b))
+        src = Path(self._template.name)
+        for name in ("origin.git", "a", "b"):
+            shutil.copytree(src / name, t / name, symlinks=True)
+        # Each clone's origin URL is the template's absolute path: point it at this test's
+        # copy, or a push here would land in the template every later test starts from.
+        for clone in (self.a, self.b):
+            cfg = clone / ".git" / "config"
+            text = cfg.read_text()
+            new = text.replace(str(src / "origin.git"), str(bare))
+            assert new != text and str(src) not in new, f"origin URL not repointed in {cfg}"
+            cfg.write_text(new)
         # No public copy unless a test makes one: the real repository must not leak in.
         self.public = mock.patch.object(rc, "PUBLIC_ROOT", t / "no-public-repo")
         self.public.start()
@@ -382,7 +406,8 @@ class ClaimRaceTest(unittest.TestCase):
         # Hermetic: --bets would read the live Actions API (deploy_health.py) for red deploys.
         deploys = mock.patch.object(rc, "print_red_deploys", lambda *a, **k: [])
         stalled = mock.patch.object(rc, "print_stalled_bet_prs", lambda *a, **k: 0)
-        with patch, env, deploys, stalled, contextlib.redirect_stdout(buf):
+        gates = mock.patch.object(rc, "print_gates_down", lambda *a, **k: False)
+        with patch, env, deploys, stalled, gates, contextlib.redirect_stdout(buf):
             code = rc.main([*([app] if app else []), "--repo", str(repo), *argv])
         return code, buf.getvalue()
 
@@ -1278,6 +1303,14 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIn("Finish first: 2 open bet PR(s) quiet 2+ h", out)
         self.assertIn("  - #20101 (last moved 19 h ago) wall-framing-takeoff", out)
         self.assertLess(out.index("#20101"), out.index("#20292"))
+        # A session tag rotates the head, so parallel runs do not all take the oldest PR.
+        firsts = set()
+        for tag in ("0", "1", "2", "3"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"20101", "20292"})
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=[]), 0)
@@ -1419,6 +1452,21 @@ class ClaimRaceTest(unittest.TestCase):
 
 
 class RedDeployTest(unittest.TestCase):
+    def test_gates_down_line_says_no_pr_can_merge(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertTrue(rc.print_gates_down(down=(12, "2026-12-02T22:35:00Z")))
+        out = buf.getvalue()
+        self.assertIn("GATES DOWN", out)
+        self.assertIn("last 12+ PR run(s), since 2026-12-02T22:35:00Z", out)
+        self.assertIn("Do not re-land", out)
+
+    def test_gates_up_prints_nothing(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertFalse(rc.print_gates_down(down=()))
+        self.assertEqual(buf.getvalue(), "")
+
     def test_a_bet_with_a_red_deploy_leads_the_listing(self):
         bets = [(1, "Pay apps", "payapps"), (2, "Quotes", "jobshop-quote")]
         buf = io.StringIO()
@@ -1488,6 +1536,21 @@ class RedDeployTest(unittest.TestCase):
         self.assertIn("`roadmap_claim.py cmmc --slug cmmc-deploy-red-2026113019`", buf.getvalue())
         self.assertEqual(rc.red_claim_slug("cmmc", ""), "cmmc-deploy-red")
         self.assertEqual(rc.deploy_fix_claims("not a time", {"a-deploy": (1, "")}), [])
+
+    def test_an_owner_only_cause_is_an_owner_step_with_no_claim(self):
+        # 2026-12-05: three runs in 25 minutes claimed jobshop-quote's red deploy and found the
+        # repository's Cloudflare token rejected, which only the owner can replace.
+        red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 2, "2026-12-05T22:26:20Z")}
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            ranks = rc.print_red_deploys([(2, "Quotes", "jobshop-quote")], rc.DEFAULT_REPO, red=red,
+                                         open_rows=[], claims=lambda home, app: ({}, {}),
+                                         owner_cause=lambda wf: "Cloudflare token rejected")
+        out = buf.getvalue()
+        self.assertEqual(ranks, [2])
+        self.assertIn('says "Cloudflare token rejected": only the owner can fix that', out)
+        self.assertNotIn("--slug", out)
 
     def test_deploy_fix_prs_needs_both_the_bet_and_a_deploy(self):
         rows = [{"number": 1, "title": "cmmc (bet #4): a new SSP page [ssp]"},

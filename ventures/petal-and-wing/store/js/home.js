@@ -1,4 +1,4 @@
-// Für Leya landing page (store/index.html).
+// Petal & Wing landing page (store/index.html).
 //
 // Pure helpers are exported (and tested in home.test.mjs); the DOM wiring at
 // the bottom runs only in a browser. It fills four slots in index.html from
@@ -16,6 +16,7 @@ import { lineTotal, cents, DEFAULT_MARKUP, DEFAULT_DEPOSIT_PCT } from '../lib/pr
 import { imageFor, AI_LABEL } from '../lib/images.mjs';
 import { esc, setHTML } from '../assets/layout.js';
 import * as usage from '../assets/usage.js';
+import { setDisplay } from '../lib/money.mjs';
 
 export const EXAMPLE_ID = 'DR-001';
 export const EXAMPLE_ROUTE = 'mtm_factory';
@@ -216,6 +217,7 @@ export async function init(doc = globalThis.document) {
     getJson('config.json').catch(() => null),
     getJson('data/images.json').catch(() => null),
   ]);
+  setDisplay(config || {});
   const cat = loadCatalog(catRaw);
   const env = cat.env;
   const markup = config && typeof config.markup === 'number' ? config.markup : null;

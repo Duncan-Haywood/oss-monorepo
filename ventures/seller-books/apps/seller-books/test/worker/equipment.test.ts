@@ -1,5 +1,5 @@
 // Equipment through the real routes: saved as an expense, split on the worksheet at the de minimis limit
-// (line 27a at $2,500 or less, Form 4562 / line 13 over it) and named that way in the year-end expense list;
+// (line 27b at $2,500 or less, Form 4562 / line 13 over it) and named that way in the year-end expense list;
 // the depreciation choice saved per item (PATCH .../depreciation) and line 13 worked out from it.
 import { describe, expect, it } from "vitest";
 import { api, json, setupTenant } from "./helpers";
@@ -37,7 +37,7 @@ describe("equipment expenses (de minimis safe harbor vs Form 4562)", () => {
       await api(`/api/orgs/${orgId}/reports/expenses.csv?year=2026`, { as: userId })
     ).text();
     expect(csv).toMatch(/Laptop,Equipment,13 \(Form 4562\),2899\.00/);
-    expect(csv).toMatch(/Label printer,Equipment,27a,129\.99/);
+    expect(csv).toMatch(/Label printer,Equipment,27b,129\.99/);
   });
 
   it("saves the depreciation choice and works line 13 out from it", async () => {

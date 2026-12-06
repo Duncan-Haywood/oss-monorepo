@@ -3,7 +3,7 @@
 
     python3 export_web3d.py <slug> [<slug> ...]      # after build.py / jtool.py check <slug>
     python3 export_web3d.py --all                    # every design with an out/<slug>/spec.json
-    options: --tris 20000  --max-kb 400  --no-gems  --out web3d
+    options: --tris 24000  --max-kb 400  --no-gems  --out web3d
 
 Writes web3d/<slug>.glb and web3d/<slug>.anchors.json (see ../AR_TRYON.md for how the store uses them).
 
@@ -188,8 +188,9 @@ def anchors_cad(ptype, mesh, spec, D):
         cx, cy = pad[:, 0].mean(), pad[:, 1].mean()
         A.update(post_point=[float(cx), float(cy), float(lo[2])], post_dir=[0, 0, -1], facing=[0, 0, 1], up=[0, 1, 0],
                  face_size_mm=dict(width=round(float(np.ptp(V[:, 0])), 1), height=round(float(np.ptp(V[:, 1])), 1)),
-                 note='post_point is the back of the solder pad where the stock ear post goes; post_dir points into '
-                      'the ear lobe, facing points out of it.')
+                 note='post_point is the back-most metal at the centre of the solder pad (on s00-studs, the stone '
+                      'seat behind the pad), where the stock ear post goes; post_dir points into the ear lobe, '
+                      'facing points out of it.')
     return A
 
 
@@ -271,12 +272,31 @@ def clean(m):
 
 
 def shade(m, crease_deg):
-    """vertex normals with hard edges above crease_deg (vertices split along creases)."""
+    """per-corner normals with hard edges above crease_deg (auto-smooth, as in Blender): each face corner
+    averages the normals of the faces round its vertex that lie within crease_deg of its own face, weighted by
+    area x corner angle; vertices are then split wherever their corners disagree. (trimesh.graph.smooth_shade
+    smooths whole connected patches instead, which streaks on the sliver triangles CSG output is full of.)"""
     m = clean(m)
     if crease_deg <= 0:
         return _flat(m)
-    s = trimesh.graph.smooth_shade(m, angle=np.radians(crease_deg))
-    return s.vertices, s.faces, s.vertex_normals
+    F, FN = m.faces, m.face_normals
+    w = m.area_faces[:, None] * trimesh.triangles.angles(m.triangles)  # (n, 3) per-corner weight
+    vc, fc = F.ravel(), np.repeat(np.arange(len(F)), 3)
+    wc = w.ravel()
+    order = np.argsort(vc, kind='stable')
+    cnt = np.bincount(vc, minlength=len(m.vertices))
+    start = np.concatenate([[0], np.cumsum(cnt)[:-1]])
+    k = cnt[vc[order]]                                    # group size for each sorted corner
+    a = np.repeat(order, k)                               # corner
+    b = order[np.repeat(start[vc[order]], k) + (np.arange(k.sum()) - np.repeat(np.cumsum(k) - k, k))]
+    ok = np.einsum('ij,ij->i', FN[fc[a]], FN[fc[b]]) >= math.cos(math.radians(crease_deg))
+    acc = np.zeros((len(vc), 3))
+    np.add.at(acc, a[ok], FN[fc[b[ok]]] * wc[b[ok], None])
+    acc = np.where(np.linalg.norm(acc, axis=1, keepdims=True) > 1e-12, acc, FN[fc])
+    CN = acc / np.linalg.norm(acc, axis=1, keepdims=True)
+    key = np.concatenate([vc[:, None], np.round(CN * 1000).astype(np.int64)], 1)
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    return m.vertices[vc[first]], inv.ravel().reshape(-1, 3), CN[first]
 
 
 def _flat(m):
@@ -375,7 +395,7 @@ def build_glb(slug, metal, stones, R, tris, extras_fn):
     return g.to_bytes(slug, extras), extras
 
 
-def export(slug, outdir, tris=20000, gems=True, D=None, max_kb=400):
+def export(slug, outdir, tris=24000, gems=True, D=None, max_kb=400):
     D = D or builder_defaults()
     d = os.path.join(OUT, slug)
     spec = json.load(open(os.path.join(d, 'spec.json')))
@@ -401,7 +421,7 @@ def export(slug, outdir, tris=20000, gems=True, D=None, max_kb=400):
     # size cap: crease splits make bytes per triangle vary (12-22 B), so shrink the budget until it fits
     for _ in range(5):
         data, anchors = build_glb(slug, metal, stones, R, tris, extras_fn)
-        if len(data) <= max_kb * 1024 * 1.03 or tris <= 6000:
+        if len(data) <= max_kb * 1024 or tris <= 6000:
             break
         tris = max(6000, int(tris * max_kb * 1024 / len(data) * 0.95))
     os.makedirs(outdir, exist_ok=True)
@@ -415,7 +435,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('slugs', nargs='*')
     ap.add_argument('--all', action='store_true')
-    ap.add_argument('--tris', type=int, default=20000, help='triangle budget, metal + stones')
+    ap.add_argument('--tris', type=int, default=24000, help='triangle budget, metal + stones')
     ap.add_argument('--max-kb', type=int, default=400, help='GLB size cap; the triangle budget shrinks to meet it')
     ap.add_argument('--no-gems', action='store_true', help='export the no-gems (domed cabochon) variant')
     ap.add_argument('--out', default=os.path.join(HERE, 'web3d'))

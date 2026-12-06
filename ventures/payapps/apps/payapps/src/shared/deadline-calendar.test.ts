@@ -301,6 +301,15 @@ describe("deadlineEvents", () => {
             leadTimeDays: 42,
             reviewDays: 14,
           },
+          // Returned approved: a required-by date on a closed submittal is no deadline.
+          {
+            ...submittal,
+            id: "sub_3",
+            number: 9,
+            revision: 0,
+            returnedOn: "2026-11-28",
+            action: "approved",
+          },
         ],
         punch: [
           {
@@ -426,6 +435,8 @@ describe("icsCalendar", () => {
         .join(""),
     ).toBe(long);
     expect(foldLine("SHORT:x")).toBe("SHORT:x");
+    // 76 octets is one over the limit: folded, not passed through.
+    expect(foldLine(`X:${"a".repeat(74)}`).split("\r\n")).toHaveLength(2);
   });
 
   it("writes all-day events with a stable uid, a URL and an alarm when asked", () => {
