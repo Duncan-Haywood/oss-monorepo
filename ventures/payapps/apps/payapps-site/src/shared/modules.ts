@@ -270,6 +270,10 @@ export const MODULE_PAGES: readonly ModulePage[] = [
       plan: CREW_UP,
       guides: [
         {
+          label: "Free job cost report template (Excel)",
+          path: "/pay-app-guides/job-cost-report-template.html",
+        },
+        {
           label: "Overbilling and underbilling",
           path: "/pay-app-guides/overbilling-underbilling.html",
         },

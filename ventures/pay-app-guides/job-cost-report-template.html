@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b51'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Job Cost Report Template for Contractors (Excel)</title>
+  <meta name="description" content="Free job cost report template (Excel, Google Sheets): budget vs actual by cost code, open POs and subcontracts, cost to complete, projected overrun and profit.">
+  <meta property="og:title" content="Free job cost report template (Excel) for contractors">
+  <meta property="og:description" content="A free .xlsx job cost report with the formulas in: budget vs actual per line, open commitments, cost to complete, estimate at completion, projected overrun, earned revenue and over/under billing.">
+  <link rel="canonical" href="./job-cost-report-template.html">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Free job cost report template (Excel) for contractors", "datePublished": "2026-12-06", "dateModified": "2026-12-06"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a job cost report?", "acceptedAnswer": {"@type": "Answer", "text": "A job cost report sets one job's cost against its budget, line by line: what each schedule-of-values line or cost code was bid at, what it has cost to date, what is still committed on purchase orders and subcontracts, and what it is now expected to cost by the end (the estimate at completion). The difference between that estimate and the budget is the projected overrun or saving, and the job's estimate against its contract is the projected gross profit."}}, {"@type": "Question", "name": "How is the estimate at completion worked out?", "acceptedAnswer": {"@type": "Answer", "text": "Cost to date plus your project manager's cost to complete when one is typed; otherwise the line's budget. Either way it is never less than what the line has already cost plus what is still to be invoiced on its open purchase orders and subcontracts, because that money is already promised. A line over budget with no cost to complete typed is estimated at its cost to date, and the check column says so."}}, {"@type": "Question", "name": "What is the difference between budget left and projected over or under budget?", "acceptedAnswer": {"@type": "Answer", "text": "Budget left is budget minus cost to date: it only tells you what has been spent. Projected over or under budget is the estimate at completion minus the budget: it includes the cost still to come, so a line that has spent 24% of its budget can already be $6,000 over once its open subcontract is counted, as line 4 of the worked example shows."}}, {"@type": "Question", "name": "Why do open commitments matter?", "acceptedAnswer": {"@type": "Answer", "text": "A purchase order or subcontract you have signed is cost you will pay whether or not it has been invoiced yet. A report that only reads invoices shows the line comfortably under budget until the bills arrive. Typing the open amount (committed minus invoiced to date) makes the estimate at completion include it."}}, {"@type": "Question", "name": "How does the report show percent complete and over or under billing?", "acceptedAnswer": {"@type": "Answer", "text": "Percent complete is the job's cost to date divided by its estimate at completion (the cost-to-cost method). Earned revenue is that share of the contract. Billed to date (before retainage) minus earned revenue is overbilled when positive and underbilled when negative, the same figure a WIP schedule carries for the job."}}, {"@type": "Question", "name": "Does the template work in Google Sheets?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Upload the .xlsx to Google Drive and open it with Google Sheets, or open it in Excel or LibreOffice Calc. It contains only ordinary formulas: no macros, no links to other files and no add-ins."}}]}]}</script>
+</head>
+<body>
+<header>
+  <p class="kicker">Pay app guides · <a href="./">schedule of values calculator</a></p>
+  <h1>Free job cost report template for contractors</h1>
+  <p>A free Excel job cost report for one job: one row per schedule-of-values line or cost code, and the formulas fill in the <strong>estimate at completion</strong>, <strong>cost still to come</strong>, <strong>projected over or under budget</strong>, budget left and percent spent beside percent billed, then the job's <strong>percent complete</strong>, <strong>earned revenue</strong>, <strong>over or under billing</strong> and <strong>projected gross profit</strong>. It counts the purchase orders and subcontracts you have signed but not been invoiced on, so a line does not look under budget just because the bills have not arrived.</p>
+  <nav class="guides" aria-label="Guides">
+    <a href="wip-schedule-template.html">WIP schedule template (every job)</a>
+    <a href="overbilling-underbilling.html">Overbilling and underbilling</a>
+    <a href="schedule-of-values-template.html">Pay application (SOV) template</a>
+    <a href="change-order-log.html">Change order log</a>
+  </nav>
+</header>
+<main>
+<section class="card" id="download">
+  <h2>Download</h2>
+  <p><a href="job-cost-report-template.xlsx" download data-event="job_cost_template_downloaded"><strong>Blank job cost report (.xlsx)</strong></a>: 30 cost-code rows, a row for costs on no cost code, totals and a job summary.</p>
+  <p><a href="job-cost-report-example.xlsx" download data-event="job_cost_example_downloaded"><strong>Filled-in example (.xlsx)</strong></a>: the drywall job worked through below.</p>
+  <p class="note">Opens in Excel, Google Sheets (upload to Drive, then open with Sheets) and LibreOffice Calc. Ordinary formulas only: no macros, no links to other files, no add-ins. Prints landscape, one page wide, the header row repeated. Built by <a href="https://github.com/duncan-haywood/oss-monorepo/blob/main/ventures/pay-app-guides/job-cost-template.mjs">open-source code</a> with the same rules as PayApps' job costing; a test runs 2,000 random jobs through both and checks they agree to the cent, and recalculates the example in LibreOffice against every figure on this page. One simplification: a cost to complete typed in the sheet is taken as of the report date.</p>
+</section>
+
+<section class="card">
+  <h2>The columns</h2>
+  <div class="scroll"><table class="stack" role="table">
+    <thead><tr role="row"><th role="columnheader" scope="col">Column</th><th role="columnheader" scope="col">How it is worked out</th></tr></thead>
+    <tbody>
+      <tr role="row"><td role="cell" data-label="Column">Scheduled value</td><td role="cell" data-label="How it is worked out">Yours to type: the line's value on your schedule of values, approved change orders included. A change order gets its own row.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Billed to date</td><td role="cell" data-label="How it is worked out">Yours to type: total completed and stored to date on your last pay application for the line, before retainage.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Cost budget</td><td role="cell" data-label="How it is worked out">Yours to type: what the bid allowed for the line's cost. 0 is allowed; blank means none yet.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Cost to date</td><td role="cell" data-label="How it is worked out">Yours to type: labor, material, equipment and subcontract cost booked to the line through the report date. A credit is a negative figure.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Open commitments</td><td role="cell" data-label="How it is worked out">Yours to type: what is still to be invoiced on the purchase orders and subcontracts issued for the line (committed less invoiced to date).</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Cost to complete</td><td role="cell" data-label="How it is worked out">Optional, yours to type: your project manager's estimate of the cost still to come on the line, as of the report date. Leave it blank and the budget is the estimate.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Estimate at completion</td><td role="cell" data-label="How it is worked out">Cost to date + cost to complete, or the budget when no cost to complete is typed; never less than cost to date, and never less than cost to date + open commitments.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Cost still to come</td><td role="cell" data-label="How it is worked out">Estimate at completion less cost to date.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Projected over / under budget</td><td role="cell" data-label="How it is worked out">Estimate at completion less budget: above zero is a projected overrun.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Budget left, % of budget spent, % billed</td><td role="cell" data-label="How it is worked out">Budget less cost to date; cost to date / budget; billed to date / scheduled value. Read the last two side by side: spent well ahead of billed is a line to look at.</td></tr>
+      <tr role="row"><td role="cell" data-label="Column">Check</td><td role="cell" data-label="How it is worked out">Flags a line with no budget and no cost to complete (the job's totals wait for it), cost to date over budget, open commitments that pass the estimate, and a cost to complete that puts the line over budget.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Costs that belong to no line (permits, dumpsters, a fee nobody budgeted) go on their own row: they count in the job's cost and are added to the estimate at completion as they are, since no budget covers them. The summary under the totals gives percent complete, earned revenue, billed to date, over or under billing, gross profit to date, projected gross profit and margin, the bid budget, the projected overrun and the open commitments.</p>
+</section>
+
+<section class="card" id="example">
+  <h2>Worked example: a drywall job at 31 October</h2>
+  <p>A drywall subcontractor's clinic job, $318,000 of schedule of values (change order 1 included), $221,000 of cost budget, $158,000 billed to date. The figures in the filled-in workbook:</p>
+  <div class="scroll"><table class="stack" role="table">
+    <thead><tr role="row"><th role="columnheader" scope="col">Line</th><th role="columnheader" scope="col">Budget</th><th role="columnheader" scope="col">Cost to date</th><th role="columnheader" scope="col">Open commitments</th><th role="columnheader" scope="col">Cost to complete</th><th role="columnheader" scope="col">Estimate at completion</th><th role="columnheader" scope="col">Over (+) / under (-) budget</th></tr></thead>
+    <tbody>
+      <tr role="row"><td role="cell" data-label="Line">1 Mobilization and layout</td><td role="cell" data-label="Budget">$4,000</td><td role="cell" data-label="Cost to date">$3,800</td><td role="cell" data-label="Open commitments"></td><td role="cell" data-label="Cost to complete"></td><td role="cell" data-label="Estimate at completion">$4,000</td><td role="cell" data-label="Over (+) / under (-) budget">$0</td></tr>
+      <tr role="row"><td role="cell" data-label="Line">2 Metal stud framing</td><td role="cell" data-label="Budget">$70,000</td><td role="cell" data-label="Cost to date">$52,000</td><td role="cell" data-label="Open commitments">$9,000</td><td role="cell" data-label="Cost to complete"></td><td role="cell" data-label="Estimate at completion">$70,000</td><td role="cell" data-label="Over (+) / under (-) budget">$0</td></tr>
+      <tr role="row"><td role="cell" data-label="Line">3 Hang drywall</td><td role="cell" data-label="Budget">$60,000</td><td role="cell" data-label="Cost to date">$33,000</td><td role="cell" data-label="Open commitments"></td><td role="cell" data-label="Cost to complete">$34,000</td><td role="cell" data-label="Estimate at completion">$67,000</td><td role="cell" data-label="Over (+) / under (-) budget">+$7,000</td></tr>
+      <tr role="row"><td role="cell" data-label="Line">4 Tape and finish (sublet)</td><td role="cell" data-label="Budget">$50,000</td><td role="cell" data-label="Cost to date">$12,000</td><td role="cell" data-label="Open commitments">$44,000</td><td role="cell" data-label="Cost to complete"></td><td role="cell" data-label="Estimate at completion">$56,000</td><td role="cell" data-label="Over (+) / under (-) budget">+$6,000</td></tr>
+      <tr role="row"><td role="cell" data-label="Line">5 Acoustical ceilings</td><td role="cell" data-label="Budget">$28,000</td><td role="cell" data-label="Cost to date">$0</td><td role="cell" data-label="Open commitments"></td><td role="cell" data-label="Cost to complete"></td><td role="cell" data-label="Estimate at completion">$28,000</td><td role="cell" data-label="Over (+) / under (-) budget">$0</td></tr>
+      <tr role="row"><td role="cell" data-label="Line">CO-1 Soffit framing</td><td role="cell" data-label="Budget">$9,000</td><td role="cell" data-label="Cost to date">$10,500</td><td role="cell" data-label="Open commitments"></td><td role="cell" data-label="Cost to complete"></td><td role="cell" data-label="Estimate at completion">$10,500</td><td role="cell" data-label="Over (+) / under (-) budget">+$1,500</td></tr>
+      <tr role="row"><td role="cell" data-label="Line">No cost code (dumpsters)</td><td role="cell" data-label="Budget"></td><td role="cell" data-label="Cost to date">$1,200</td><td role="cell" data-label="Open commitments"></td><td role="cell" data-label="Cost to complete"></td><td role="cell" data-label="Estimate at completion">$1,200</td><td role="cell" data-label="Over (+) / under (-) budget"></td></tr>
+      <tr role="row"><td role="cell" data-label="Line"><strong>Job</strong></td><td role="cell" data-label="Budget"><strong>$221,000</strong></td><td role="cell" data-label="Cost to date"><strong>$112,500</strong></td><td role="cell" data-label="Open commitments"><strong>$53,000</strong></td><td role="cell" data-label="Cost to complete"></td><td role="cell" data-label="Estimate at completion"><strong>$236,700</strong></td><td role="cell" data-label="Over (+) / under (-) budget"><strong>+$14,500</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Line 2, framing</strong>, has spent $52,000 of a $70,000 budget and still owes $9,000 on its stud order. $52,000 + $9,000 = $61,000 is under the budget, so the estimate stays at the budget, $70,000: on track.</p>
+  <p><strong>Line 3, hanging</strong>, has spent $33,000 of $60,000, 55% of its budget at 50% billed. The foreman's count says $34,000 of labor and board is still to come, so the estimate is $33,000 + $34,000 = <strong>$67,000, $7,000 over budget</strong>. Budget left still shows $27,000; only the cost to complete shows the overrun.</p>
+  <p><strong>Line 4, tape and finish</strong>, is sublet for $50,000, of which $6,000 is invoiced, so $44,000 is open. With $12,000 spent (the $6,000 invoice plus $6,000 of the company's own touch-up), cost plus commitments is <strong>$56,000, $6,000 over</strong> a budget the line has only spent 24% of. A report that reads invoices alone would show this line $38,000 under budget.</p>
+  <p><strong>Change order 1</strong> has cost $10,500 against a $9,000 budget, so it is over budget by $1,500 and, with no cost to complete typed, is estimated at what it has cost.</p>
+  <p><strong>The job</strong>: estimate at completion $236,700 (the lines' $235,500 plus $1,200 of dumpsters on no line). The lines are <strong>$14,500 over their budgets</strong>, and with the unbudgeted dumpsters the job now expects to spend <strong>$15,700 more than the bid</strong>. Percent complete is $112,500 / $236,700 = 47.5%, so it has earned 47.5% of $318,000, <strong>$151,140.68</strong>. It has billed $158,000, so it is <strong>overbilled $6,859.32</strong>. Gross profit to date is $38,640.68, and the <strong>projected gross profit is $81,300</strong> ($318,000 − $236,700), a 25.6% margin against the 30.5% the bid carried ($318,000 − $221,000 = $97,000).</p>
+</section>
+
+<section class="card">
+  <h2>Using it every week or month</h2>
+  <ol>
+    <li><strong>Set the budget once</strong>, from the estimate you bid, one row per schedule-of-values line. When a change order is approved, add its row with its own budget; do not raise an old line's budget to hide an overrun.</li>
+    <li><strong>Update costs and commitments</strong> on the same date as your pay application, so billed and cost compare like with like. Open commitments go down as the supplier and the lower-tier sub invoice.</li>
+    <li><strong>Ask the foreman or PM for a cost to complete</strong> on every line that is moving, and type it. A line where cost to date plus cost to complete passes the budget is the one to talk about now, while the work is still ahead.</li>
+    <li><strong>Read % of budget spent beside % billed.</strong> Spent well ahead of billed means either the line is under-billed (bill it) or it is losing money (re-estimate it).</li>
+    <li><strong>Carry the job's line to your WIP schedule.</strong> The estimate at completion, cost to date and billed to date here are the three figures the <a href="wip-schedule-template.html">WIP schedule template</a> needs for this job.</li>
+  </ol>
+  <p class="note">General information and arithmetic on your figures, not accounting, tax or bonding advice. Your accountant decides the method (cost to cost is common), how a projected loss is booked and how this reaches your financial statements.</p>
+</section>
+
+<section class="card" id="faq">
+  <h2>Common questions</h2>
+  <h3>What is a job cost report?</h3>
+  <p>A job cost report sets one job's cost against its budget, line by line: what each schedule-of-values line or cost code was bid at, what it has cost to date, what is still committed on purchase orders and subcontracts, and what it is now expected to cost by the end (the estimate at completion). The difference between that estimate and the budget is the projected overrun or saving, and the job's estimate against its contract is the projected gross profit.</p>
+  <h3>How is the estimate at completion worked out?</h3>
+  <p>Cost to date plus your project manager's cost to complete when one is typed; otherwise the line's budget. Either way it is never less than what the line has already cost plus what is still to be invoiced on its open purchase orders and subcontracts, because that money is already promised. A line over budget with no cost to complete typed is estimated at its cost to date, and the check column says so.</p>
+  <h3>What is the difference between budget left and projected over or under budget?</h3>
+  <p>Budget left is budget minus cost to date: it only tells you what has been spent. Projected over or under budget is the estimate at completion minus the budget: it includes the cost still to come, so a line that has spent 24% of its budget can already be $6,000 over once its open subcontract is counted, as line 4 of the worked example shows.</p>
+  <h3>Why do open commitments matter?</h3>
+  <p>A purchase order or subcontract you have signed is cost you will pay whether or not it has been invoiced yet. A report that only reads invoices shows the line comfortably under budget until the bills arrive. Typing the open amount (committed minus invoiced to date) makes the estimate at completion include it.</p>
+  <h3>How does the report show percent complete and over or under billing?</h3>
+  <p>Percent complete is the job's cost to date divided by its estimate at completion (the cost-to-cost method). Earned revenue is that share of the contract. Billed to date (before retainage) minus earned revenue is overbilled when positive and underbilled when negative, the same figure a WIP schedule carries for the job.</p>
+  <h3>Does the template work in Google Sheets?</h3>
+  <p>Yes. Upload the .xlsx to Google Drive and open it with Google Sheets, or open it in Excel or LibreOffice Calc. It contains only ordinary formulas: no macros, no links to other files and no add-ins.</p>
+</section>
+
+<section class="card cta" id="early-access">
+  <h2>A job cost report that keeps itself?</h2>
+  <p>PayApps is hosted pay-app billing for specialty subcontractors. Its job costing keeps this report for every job with the same rules: a budget and cost to complete per schedule-of-values line, costs brought in from QuickBooks Online or typed, purchase orders and subcontracts as commitments, and billed to date read from the pay applications you send. <!-- cta-status: generated by cta.mjs, do not edit by hand -->It is <strong>open now</strong>: pay applications with retainage and change orders, free on one job, no card. Lien waivers, QuickBooks and job costing are in the paid plans, which are not on sale yet. <a href="https://payapps.marisstella.app/?signup&amp;from=pay-app-guides%2Fjob-cost-report-template">Start free in PayApps</a>.<!-- /cta-status --></p>
+</section>
+</main>
+<!-- all-guides: generated by nav.mjs, do not edit by hand -->
+<nav class="all-guides" id="all-guides" aria-label="All pay app tools and guides">
+    <div>
+      <h2>Tools</h2>
+      <ul>
+      <li><a href="./">Schedule of values calculator</a></li>
+      <li><a href="pay-application-checker.html">Pay app checker (this month vs last)</a></li>
+      <li><a href="change-order-log.html">Change order log</a></li>
+      <li><a href="tm-tickets.html">T&amp;M ticket log and CO request</a></li>
+      <li><a href="schedule-of-values-template.html">Free Excel SOV template</a></li>
+      <li><a href="construction-invoice-template.html">Free contractor invoice template (Excel)</a></li>
+      <li><a href="change-order-template.html">Free change order form (Excel)</a></li>
+      <li><a href="wip-schedule-template.html">Free WIP schedule template (Excel)</a></li>
+      <li><a href="job-cost-report-template.html" aria-current="page">Free job cost report template (Excel)</a></li>
+      <li><a href="three-week-lookahead-template.html">Free 3-week lookahead template (Excel)</a></li>
+      <li><a href="front-loading-schedule-of-values.html">Front-loading check (balanced SOV)</a></li>
+      <li><a href="pay-if-paid-clauses.html">Pay-if-paid clause reader</a></li>
+      <li><a href="how-to-write-an-rfi.html">RFI drafter and how to write an RFI</a></li>
+      <li><a href="punch-list.html">Punch list tracker and back-check email</a></li>
+      <li><a href="daily-report-template.html">Daily report template (print, email, CSV)</a></li>
+      <li><a href="submittal-log-template.html">Submittal log template and tracker</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Billing guides</h2>
+      <ul>
+      <li><a href="how-to-fill-out-a-pay-application.html">How to fill out a pay application</a></li>
+      <li><a href="pencil-draw.html">Pencil draw: compare the GC's markup</a></li>
+      <li><a href="change-orders-schedule-of-values.html">Change orders and the SOV</a></li>
+      <li><a href="material-price-escalation.html">Material price escalation calculator</a></li>
+      <li><a href="stored-materials-billing.html">Billing stored materials</a></li>
+      <li><a href="allowance-billing.html">Allowances: bill and reconcile</a></li>
+      <li><a href="mobilization-billing.html">Mobilization: steps and caps calculator</a></li>
+      <li><a href="unit-price-billing.html">Unit-price billing calculator (quantities)</a></li>
+      <li><a href="progress-billing.html">Progress billing and draw schedules</a></li>
+      <li><a href="overbilling-underbilling.html">Overbilling and underbilling</a></li>
+      <li><a href="retainage-explained.html">Retainage explained, with state caps</a></li>
+      <li><a href="retainage-release.html">Getting retainage released</a></li>
+      <li><a href="retainage-in-quickbooks.html">Retainage in QuickBooks</a></li>
+      <li><a href="retainage-tracker.html">Retainage tracker (every job)</a></li>
+      <li><a href="gc-portal-billing.html">Billing in Procore, Textura and GCPay</a></li>
+      <li><a href="pay-application-software-compared.html">Pay app software compared</a></li>
+      <li><a href="coconstruct-alternatives.html">CoConstruct closing: your options</a></li>
+      <li><a href="levelset-alternatives.html">Levelset alternative: service or software</a></li>
+      <li><a href="knowify-alternatives.html">Knowify alternative: billing-only for subs</a></li>
+      <li><a href="contractor-foreman-alternatives.html">Contractor Foreman alternative: pay apps without Pro</a></li>
+      <li><a href="buildertrend-alternatives.html">Buildertrend alternative: subs who bill GCs</a></li>
+      <li><a href="siteline-alternatives.html">Siteline alternative: count your pay app volume</a></li>
+      <li><a href="procore-alternatives.html">Procore alternative for subs: Procore Pay fees</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Getting paid and lien waivers</h2>
+      <ul>
+      <li><a href="prompt-payment-laws.html">Prompt payment laws by state</a></li>
+      <li><a href="conditional-vs-unconditional-lien-waivers.html">Conditional vs unconditional lien waivers</a></li>
+      <li><a href="lien-waiver-forms-by-state.html">Lien waiver forms by state</a></li>
+      <li><a href="lien-waiver-form.html">Free lien waiver form (general, fill in and print)</a></li>
+      <li><a href="california-preliminary-notice.html">California 20-day preliminary notice</a></li>
+      <li><a href="arizona-preliminary-notice.html">Arizona 20-day preliminary notice</a></li>
+      <li><a href="florida-notice-to-owner.html">Florida Notice to Owner (45 days)</a></li>
+      <li><a href="florida-claim-of-lien.html">Florida claim of lien (90 days, statutory form)</a></li>
+      <li><a href="georgia-notice-to-contractor.html">Georgia notice to contractor (30 days)</a></li>
+      <li><a href="michigan-notice-of-furnishing.html">Michigan notice of furnishing (20 days)</a></li>
+      <li><a href="ohio-notice-of-furnishing.html">Ohio notice of furnishing (21 days)</a></li>
+      <li><a href="utah-preliminary-notice.html">Utah preliminary notice (20 days, registry)</a></li>
+      <li><a href="washington-notice-to-owner.html">Washington notice to owner (60-day reach-back)</a></li>
+      <li><a href="oregon-notice-of-right-to-lien.html">Oregon notice of right to a lien (8 business days)</a></li>
+      <li><a href="nevada-notice-of-right-to-lien.html">Nevada notice of right to lien (31-day reach-back)</a></li>
+      <li><a href="texas-lien-notice.html">Texas monthly lien notice deadlines</a></li>
+      <li><a href="north-carolina-notice-to-lien-agent.html">North Carolina notice to lien agent (15 days)</a></li>
+      <li><a href="notice-of-intent-to-lien.html">Notice of intent to lien (CO, MO, ND, WY)</a></li>
+      <li><a href="lien-waiver-log.html">Lien waiver log (given and collected)</a></li>
+      <li><a href="sworn-statement.html">Contractor's sworn statement builder</a></li>
+      <li><a href="final-payment-affidavit.html">Final payment affidavit (G706) exceptions</a></li>
+      <li><a href="paid-short.html">Paid short? Reconcile the check</a></li>
+      <li><a href="construction-backcharges.html">Backcharges: check, answer, dispute</a></li>
+      <li><a href="joint-checks.html">Joint check splitter and split letter</a></li>
+      <li><a href="miller-act-payment-bond-claims.html">Miller Act bond claim deadlines (federal jobs)</a></li>
+      <li><a href="state-payment-bond-claims.html">State public job bond claims (little Miller Acts)</a></li>
+      <li><a href="pay-app-cash-forecast.html">When will I get paid? Cash forecast</a></li>
+      <li><a href="certificate-of-insurance-for-subcontractors.html">Certificates of insurance (COI)</a></li>
+      <li><a href="subcontractor-prequalification.html">Subcontractor prequalification check (TRIR, EMR, bonding)</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Billing by trade</h2>
+      <ul>
+      <li><a href="electrical-contractor-billing.html">Electrical contractors</a></li>
+      <li><a href="mechanical-contractor-billing.html">HVAC, plumbing and mechanical</a></li>
+      <li><a href="drywall-contractor-billing.html">Drywall and framing</a></li>
+      <li><a href="concrete-contractor-billing.html">Concrete (unit-price billing)</a></li>
+      <li><a href="site-work-contractor-billing.html">Site work and excavation (unit prices)</a></li>
+      <li><a href="roofing-contractor-billing.html">Commercial roofing</a></li>
+      <li><a href="masonry-contractor-billing.html">Masonry</a></li>
+      <li><a href="painting-contractor-billing.html">Commercial painting</a></li>
+      <li><a href="finish-carpentry-contractor-billing.html">Millwork and finish carpentry</a></li>
+      <li><a href="flooring-contractor-billing.html">Commercial flooring and tile</a></li>
+      <li><a href="glazing-contractor-billing.html">Glass, glazing and curtain wall</a></li>
+      <li><a href="steel-contractor-billing.html">Structural steel and misc metals</a></li>
+      <li><a href="fire-protection-contractor-billing.html">Fire sprinkler and fire protection</a></li>
+      <li><a href="low-voltage-contractor-billing.html">Low voltage and structured cabling</a></li>
+      <li><a href="framing-contractor-billing.html">Framing (wood and light-gauge)</a></li>
+      <li><a href="plumbing-contractor-billing.html">Plumbing (underground, rough-in, trim)</a></li>
+      <li><a href="insulation-contractor-billing.html">Insulation and firestopping</a></li>
+      <li><a href="landscaping-contractor-billing.html">Landscaping and irrigation</a></li>
+      <li><a href="demolition-contractor-billing.html">Demolition (selective and structural)</a></li>
+      <li><a href="waterproofing-contractor-billing.html">Waterproofing, air barrier and sealants</a></li>
+      <li><a href="paving-contractor-billing.html">Asphalt paving and striping</a></li>
+      <li><a href="stucco-contractor-billing.html">Stucco, EIFS and plaster</a></li>
+      <li><a href="solar-contractor-billing.html">Commercial solar (rooftop, carport)</a></li>
+      <li><a href="elevator-contractor-billing.html">Elevators, escalators and lifts</a></li>
+      <li><a href="specialties-contractor-billing.html">Division 10 specialties (partitions, lockers, signs)</a></li>
+      <li><a href="scaffolding-contractor-billing.html">Scaffolding (erect, rent, dismantle)</a></li>
+      <li><a href="acoustical-ceiling-contractor-billing.html">Acoustical and specialty ceilings</a></li>
+      <li><a href="fencing-contractor-billing.html">Fence (temporary and permanent)</a></li>
+      <li><a href="door-hardware-contractor-billing.html">Doors, frames and hardware</a></li>
+      <li><a href="foodservice-equipment-contractor-billing.html">Foodservice (kitchen) equipment</a></li>
+      <li><a href="fireproofing-contractor-billing.html">Fireproofing (SFRM and intumescent)</a></li>
+      <li><a href="siding-contractor-billing.html">Siding and exterior cladding</a></li>
+      <li><a href="rebar-contractor-billing.html">Rebar (furnish and place)</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Statutory lien waiver forms</h2>
+      <ul>
+      <li><a href="arizona-lien-waiver-forms.html">Arizona</a></li>
+      <li><a href="california-lien-waiver-forms.html">California</a></li>
+      <li><a href="florida-lien-waiver-forms.html">Florida</a></li>
+      <li><a href="georgia-lien-waiver-forms.html">Georgia</a></li>
+      <li><a href="massachusetts-lien-waiver-forms.html">Massachusetts</a></li>
+      <li><a href="michigan-lien-waiver-forms.html">Michigan</a></li>
+      <li><a href="mississippi-lien-waiver-forms.html">Mississippi</a></li>
+      <li><a href="missouri-lien-waiver-forms.html">Missouri</a></li>
+      <li><a href="nevada-lien-waiver-forms.html">Nevada</a></li>
+      <li><a href="texas-lien-waiver-forms.html">Texas</a></li>
+      <li><a href="utah-lien-waiver-forms.html">Utah</a></li>
+      <li><a href="wyoming-lien-waiver-forms.html">Wyoming</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Public job bond claims by state</h2>
+      <ul>
+      <li><a href="alabama-payment-bond-claims.html">Alabama</a></li>
+      <li><a href="alaska-payment-bond-claims.html">Alaska</a></li>
+      <li><a href="arizona-payment-bond-claims.html">Arizona</a></li>
+      <li><a href="arkansas-payment-bond-claims.html">Arkansas</a></li>
+      <li><a href="california-payment-bond-claims.html">California</a></li>
+      <li><a href="colorado-payment-bond-claims.html">Colorado</a></li>
+      <li><a href="connecticut-payment-bond-claims.html">Connecticut</a></li>
+      <li><a href="delaware-payment-bond-claims.html">Delaware</a></li>
+      <li><a href="district-of-columbia-payment-bond-claims.html">District of Columbia</a></li>
+      <li><a href="florida-payment-bond-claims.html">Florida</a></li>
+      <li><a href="hawaii-payment-bond-claims.html">Hawaii</a></li>
+      <li><a href="idaho-payment-bond-claims.html">Idaho</a></li>
+      <li><a href="iowa-payment-bond-claims.html">Iowa</a></li>
+      <li><a href="kansas-payment-bond-claims.html">Kansas</a></li>
+      <li><a href="kentucky-public-job-lien-on-funds.html">Kentucky</a></li>
+      <li><a href="louisiana-payment-bond-claims.html">Louisiana</a></li>
+      <li><a href="maine-payment-bond-claims.html">Maine</a></li>
+      <li><a href="maryland-payment-bond-claims.html">Maryland</a></li>
+      <li><a href="massachusetts-payment-bond-claims.html">Massachusetts</a></li>
+      <li><a href="michigan-payment-bond-claims.html">Michigan</a></li>
+      <li><a href="minnesota-payment-bond-claims.html">Minnesota</a></li>
+      <li><a href="mississippi-payment-bond-claims.html">Mississippi</a></li>
+      <li><a href="missouri-payment-bond-claims.html">Missouri</a></li>
+      <li><a href="montana-payment-bond-claims.html">Montana</a></li>
+      <li><a href="nebraska-payment-bond-claims.html">Nebraska</a></li>
+      <li><a href="nevada-payment-bond-claims.html">Nevada</a></li>
+      <li><a href="new-jersey-payment-bond-claims.html">New Jersey</a></li>
+      <li><a href="new-mexico-payment-bond-claims.html">New Mexico</a></li>
+      <li><a href="new-york-payment-bond-claims.html">New York</a></li>
+      <li><a href="north-carolina-payment-bond-claims.html">North Carolina</a></li>
+      <li><a href="north-dakota-payment-bond-claims.html">North Dakota</a></li>
+      <li><a href="ohio-payment-bond-claims.html">Ohio</a></li>
+      <li><a href="oklahoma-payment-bond-claims.html">Oklahoma</a></li>
+      <li><a href="oregon-payment-bond-claims.html">Oregon</a></li>
+      <li><a href="pennsylvania-payment-bond-claims.html">Pennsylvania</a></li>
+      <li><a href="rhode-island-payment-bond-claims.html">Rhode Island</a></li>
+      <li><a href="south-carolina-payment-bond-claims.html">South Carolina</a></li>
+      <li><a href="south-dakota-payment-bond-claims.html">South Dakota</a></li>
+      <li><a href="texas-payment-bond-claims.html">Texas</a></li>
+      <li><a href="utah-payment-bond-claims.html">Utah</a></li>
+      <li><a href="virginia-payment-bond-claims.html">Virginia</a></li>
+      <li><a href="washington-payment-bond-claims.html">Washington</a></li>
+      <li><a href="west-virginia-payment-bond-claims.html">West Virginia</a></li>
+      <li><a href="wyoming-payment-bond-claims.html">Wyoming</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>En español</h2>
+      <ul>
+      <li><a href="es-como-llenar-una-solicitud-de-pago.html">Cómo llenar una solicitud de pago</a></li>
+      <li><a href="es-renuncia-de-gravamen-condicional-e-incondicional.html">Renuncia de gravamen condicional e incondicional</a></li>
+      </ul>
+    </div>
+</nav>
+<!-- /all-guides -->
+<footer>
+  <p><strong>No warranty.</strong> This template and guide are provided free and as-is, without warranty of any kind, express or implied. They are not legal, tax, accounting, or financial advice, and they do not replace your contract, your accountant, or an attorney. You are responsible for verifying anything you submit. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from their use.</p>
+  <p><strong>Privacy.</strong> No accounts, cookies or analytics vendors. Anonymous counters (<code>guide_job_cost_template_viewed</code>, <code>job_cost_template_downloaded</code>, <code>job_cost_example_downloaded</code>) are kept in local storage on your device only, and Do Not Track switches them off. <button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
+  <p>Free to use and source available under the <a href="LICENSE">FSL-1.1-MIT licence</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional.</p>
+</footer>
+<script type="module">
+  import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
+  record("guide_job_cost_template_viewed");
+  for (const a of document.querySelectorAll("a[data-event]")) a.addEventListener("click", () => record(a.dataset.event));
+  const b = document.getElementById("optout");
+  b.addEventListener("click", () => { setUsageOptOut(true); b.textContent = "Usage counting is off"; b.disabled = true; });
+  if (usageOptedOut()) { b.textContent = "Usage counting is off"; b.disabled = true; }
+</script>
+</body>
+</html>
