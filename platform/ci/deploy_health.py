@@ -13,7 +13,11 @@ calls `red_ventures()` and leads with any red deploy of a bet, since a fix there
 feature already merged behind it.
 
 A deploy workflow here is `.github/workflows/priv-*deploy*.yml` triggered by `push` to main; its
-venture is the `ventures/<name>/**` its push paths name (None for platform deploys). Results
+venture is the `ventures/<name>/**` its push paths name (None for platform deploys).
+Several deploys that went red within a few hours of each other most likely share one cause
+(on 2026-12-02 the site, cmmc and seller-books deploys all lost Cloudflare access within about
+70 minutes, and runs opened per-app retry PRs, #21397 and #21447, that could not fix it):
+`shared_cause()` says so, and the fix is usually the token or the account, an owner step. Results
 come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else anonymous,
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
 It also prints GATES DOWN when the required PR gates (Risk review, Security gate) have
@@ -40,12 +44,14 @@ import re
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
+SHARED_WINDOW_H = 3.0
 # Error annotation titles the deploy workflows emit for a cause only the owner can fix.
 # "Cloudflare token expired" is the title the token check gives an expired token since PR #21571.
 OWNER_CAUSES = ("Cloudflare token rejected", "Cloudflare token expired", "Missing Cloudflare secrets",
@@ -169,6 +175,26 @@ def red_ventures(root: Path = ROOT, fetch=fetch_runs) -> dict[str, tuple[str, in
     return {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
 
 
+def _ts(stamp: str) -> float | None:
+    try:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+    except (AttributeError, ValueError):
+        return None
+
+
+def shared_cause(rows, window_h: float = SHARED_WINDOW_H) -> str:
+    """A note when 2+ deploys went red within `window_h` hours of each other, else ''."""
+    reds = sorted((t, wf) for wf, _, _, n, since in rows if n and (t := _ts(since)) is not None)
+    if len(reds) < 2 or reds[-1][0] - reds[0][0] > window_h * 3600:
+        return ""
+    names = ", ".join(wf for _, wf in reds)
+    return (f"SHARED CAUSE LIKELY: {len(reds)} deploys went red within {window_h:g} h of each other "
+            f"({names}). Read one log's first error before opening a per-app fix: a lost Cloudflare "
+            f"token or account permission (\"Authentication error [code: 10000]\", an empty "
+            f"workers.dev subdomain lookup) is an owner step, so check portfolio/ledger/asks.yaml "
+            f"and flag the owner if it is not there.")
+
+
 GATES = ("priv-risk-review.yml", "priv-security-gate.yml")
 GATE_API = ("https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs"
             "?event=pull_request_target&per_page={n}")
@@ -235,6 +261,9 @@ def main(argv: list[str] | None = None) -> int:
         if cause:
             state += f" (owner step: {cause}; asks.yaml paid-app-deploy-settings)"
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
+    note = shared_cause(rows)
+    if note:
+        print(note)
     down = gates_down()
     if down:
         print(f"GATES DOWN: Risk review and Security gate ended startup_failure on the last {down[0]} "
