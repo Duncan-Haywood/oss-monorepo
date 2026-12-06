@@ -1,11 +1,11 @@
 // A subscribable calendar link for the affirmation due dates: the same file as
-// GET /affirmations/calendar.ics (affirmation dates, policy review dates, training refresher dates, suppliers' current-through dates, controlled documents' review dates, planned internal audits and corrective-action dates), served from /api/calendar/<token>.ics without a session, so a
+// GET /affirmations/calendar.ics (affirmation dates, policy review dates, training refresher dates, suppliers' current-through dates, controlled documents' review dates, planned internal audits and corrective-action dates, open suspect parts' report dates), served from /api/calendar/<token>.ics without a session, so a
 // calendar app can refresh it on its own and a new affirmation moves the dates with no re-download.
 //
 // The token is 32 random bytes; only its SHA-256 is stored, so the link is shown once, when an
 // admin makes it. Resetting replaces the hash (the old link stops at once) and turning it off
 // deletes the row. Anyone holding the link can read the organization's due dates (dates, the
-// eCFR basis, how many people a training date covers, how many suppliers a current-through date covers, how many documents, audits or corrective actions fall on a date; no names, titles or scores), which the page says before an admin makes one.
+// eCFR basis, how many people a training date covers, how many suppliers a current-through date covers, how many documents, audits, corrective actions or suspect parts reports fall on a date; no names, titles, parts, suppliers or scores), which the page says before an admin makes one.
 import {
   CALENDAR_TOKEN_PREFIX,
   type CalendarFeedStatus,
@@ -26,6 +26,7 @@ import { reviewDueDatesFor } from "../management-review";
 import { trainingDueDatesFor } from "../personnel";
 import { policyReviewDates } from "../security-policies";
 import { supplierDueDatesFor } from "../suppliers";
+import { suspectReportDatesFor } from "../suspect-parts";
 import { listAffirmations } from "./index";
 
 /** A fetch is recorded at most this often, so a calendar polling every few minutes costs no writes. */
@@ -138,6 +139,7 @@ export async function calendarForToken(ctx: AppContext, token: string): Promise<
     calibrationDue,
     reviewDue,
     irDue,
+    suspectDue,
   ] = await Promise.all([
     listAffirmations(ctx, row.orgId),
     policyReviewDates(ctx, row.orgId),
@@ -149,6 +151,7 @@ export async function calendarForToken(ctx: AppContext, token: string): Promise<
     calibrationDueDatesFor(ctx, row.orgId),
     reviewDueDatesFor(ctx, row.orgId),
     irDueDatesFor(ctx, row.orgId),
+    suspectReportDatesFor(ctx, row.orgId),
   ]);
   return renderAffirmationCalendar({
     orgId: row.orgId,
@@ -163,6 +166,7 @@ export async function calendarForToken(ctx: AppContext, token: string): Promise<
     calibrationDue,
     reviewDue,
     irDue,
+    suspectDue,
     now,
   });
 }

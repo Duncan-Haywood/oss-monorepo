@@ -18,6 +18,7 @@ can:
 python3 platform/ci/slug_dupe.py <slug-or-keyword>    # refreshes origin/main, then: landed in 14 days? PRs titled with it? branches?
 node platform/pages/surface-budget.mjs --for <slug>   # marketing pages a venture already has
 python3 portfolio/ledger/supersede_check.py <pr>      # before closing a PR as "already on main"
+python3 platform/ci/reland_dupes.py [--close]          # open PRs an open re-land already carries (chains followed); --close shuts SUPERSEDED ones
 ```
 
 - **Before closing a PR in favour of another, check the survivor is still

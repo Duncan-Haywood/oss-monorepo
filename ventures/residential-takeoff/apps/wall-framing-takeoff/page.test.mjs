@@ -14,11 +14,17 @@ const PAGES = readdirSync(new URL("./", import.meta.url)).filter((f) => f.endsWi
 for (const name of PAGES) {
   test(`${name} carries the disclaimer, privacy line and sponsor link`, () => {
     const html = page(name);
-    assert.match(html, /No warranty/);
-    assert.match(html, /not engineering, construction, building-code/i);
-    assert.match(html, /not checked against any (?:span table or )?code/);
-    assert.match(html, /github\.com\/sponsors\/Duncan-Haywood/);
-    assert.match(html, /Not affiliated with any (?:lumberyard|ready-mix plant)/);
+    // The footer lines are matched as phrases, so a page that rewords one for
+    // its own subject fails here: keep these words and add to them, and copy
+    // the footer of a sibling page (e.g. index.html) when starting a new one.
+    const footer = [
+      [/No warranty/, '"No warranty"'],
+      [/not engineering, construction, building-code/i, '"not engineering, construction, building-code ... advice"'],
+      [/not checked against any (?:span table or )?code/, '"not checked against any code" (or "any span table or code"), word for word'],
+      [/github\.com\/sponsors\/Duncan-Haywood/, "the GitHub Sponsors link"],
+      [/Not affiliated with any (?:lumberyard|ready-mix plant)/, '"Not affiliated with any lumberyard" (or "ready-mix plant")'],
+    ];
+    for (const [re, want] of footer) assert.match(html, re, `${name}: the footer disclaimer must keep ${want}; see index.html's footer`);
     assert.match(html, /<html lang="en">/);
     assert.match(html, /<meta name="description" content="[^"]{80,}/);
     assert.match(html, /<link rel="canonical" href="\.\/[\w-]+\.html">/);

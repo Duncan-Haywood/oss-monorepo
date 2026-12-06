@@ -1,7 +1,13 @@
 // Database side of the books: loads tenant rows for the pure P&L / Schedule C builders and keeps lot costs
 // allocated. Every query filters by orgId.
 import type { ExpenseCategory } from "@shared/enums";
-import { PERIODS, qbiOf, SS_WAGE_BASE, selfEmploymentTax } from "@shared/estimated-tax";
+import {
+  PERIODS,
+  qbiOf,
+  SS_WAGE_BASE,
+  selfEmployedAdjustments,
+  selfEmploymentTax,
+} from "@shared/estimated-tax";
 import { buildPricingModels } from "@shared/pricing";
 import { and, eq, gt, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -16,6 +22,7 @@ import {
   platformCharge,
   sale,
   saleFee,
+  startupCosts,
   vehicleYear,
 } from "../../db/schema";
 import { notFound } from "../../lib/errors";
@@ -459,50 +466,60 @@ async function loadScheduleCInput(
 ): Promise<Omit<ScInput, "businessMiles">> {
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
-  const [sales, charges, expenses, itemRows, lots, filedOpeningCents, equipmentAssets, additions] =
-    await Promise.all([
-      loadSales(ctx, orgId, from, to),
-      loadCharges(ctx, orgId, from, to),
-      loadExpenses(ctx, orgId, from, to),
-      ctx.db
-        .select({
-          id: inventoryItem.id,
-          acquiredDate: inventoryItem.acquiredDate,
-          costCents: inventoryItem.costCents,
-          materialsCents: inventoryItem.materialsCents,
-          otherCostsCents: inventoryItem.otherCostsCents,
-          status: inventoryItem.status,
-          disposedDate: inventoryItem.disposedDate,
-          returnSaleId: inventoryItem.returnSaleId,
-          title: inventoryItem.title,
-          sku: inventoryItem.sku,
-          donatedValueCents: inventoryItem.donatedValueCents,
-          storeRefundCents: inventoryItem.storeRefundCents,
-        })
-        .from(inventoryItem)
-        .where(and(eq(inventoryItem.orgId, orgId), lte(inventoryItem.acquiredDate, to))),
-      ctx.db
-        .select()
-        .from(inventoryLot)
-        .where(
-          and(
-            eq(inventoryLot.orgId, orgId),
-            gte(inventoryLot.acquiredDate, from),
-            lte(inventoryLot.acquiredDate, to),
-          ),
+  const [
+    sales,
+    charges,
+    expenses,
+    itemRows,
+    lots,
+    filedOpeningCents,
+    equipmentAssets,
+    additions,
+    startup,
+  ] = await Promise.all([
+    loadSales(ctx, orgId, from, to),
+    loadCharges(ctx, orgId, from, to),
+    loadExpenses(ctx, orgId, from, to),
+    ctx.db
+      .select({
+        id: inventoryItem.id,
+        acquiredDate: inventoryItem.acquiredDate,
+        costCents: inventoryItem.costCents,
+        materialsCents: inventoryItem.materialsCents,
+        otherCostsCents: inventoryItem.otherCostsCents,
+        status: inventoryItem.status,
+        disposedDate: inventoryItem.disposedDate,
+        returnSaleId: inventoryItem.returnSaleId,
+        title: inventoryItem.title,
+        sku: inventoryItem.sku,
+        donatedValueCents: inventoryItem.donatedValueCents,
+        storeRefundCents: inventoryItem.storeRefundCents,
+      })
+      .from(inventoryItem)
+      .where(and(eq(inventoryItem.orgId, orgId), lte(inventoryItem.acquiredDate, to))),
+    ctx.db
+      .select()
+      .from(inventoryLot)
+      .where(
+        and(
+          eq(inventoryLot.orgId, orgId),
+          gte(inventoryLot.acquiredDate, from),
+          lte(inventoryLot.acquiredDate, to),
         ),
-      getFiledInventory(ctx, orgId, year - 1),
-      loadEquipmentAssets(ctx, orgId, to),
-      ctx.db
-        .select({
-          itemId: itemCostAddition.itemId,
-          date: itemCostAddition.date,
-          kind: itemCostAddition.kind,
-          amountCents: itemCostAddition.amountCents,
-        })
-        .from(itemCostAddition)
-        .where(eq(itemCostAddition.orgId, orgId)),
-    ]);
+      ),
+    getFiledInventory(ctx, orgId, year - 1),
+    loadEquipmentAssets(ctx, orgId, to),
+    ctx.db
+      .select({
+        itemId: itemCostAddition.itemId,
+        date: itemCostAddition.date,
+        kind: itemCostAddition.kind,
+        amountCents: itemCostAddition.amountCents,
+      })
+      .from(itemCostAddition)
+      .where(eq(itemCostAddition.orgId, orgId)),
+    getStartupCosts(ctx, orgId),
+  ]);
   // Every dated addition, whatever its date: an item's cost holds them all, and the builder takes out those after
   // the day it counts.
   const byItem = new Map<string, CostAddition[]>();
@@ -549,6 +566,7 @@ async function loadScheduleCInput(
     mileageRateCents,
     filedOpeningCents,
     equipmentAssets,
+    startupCosts: startup,
   };
 }
 
@@ -593,9 +611,19 @@ export async function scheduleCWorksheet(
   const carry = await qbiCarryIn(ctx, orgId, year, settings?.qbiLossCarryforward ?? null, {
     savedFigures,
   });
+  // Self-employed health insurance and retirement contributions saved with the year's figures (owner and
+  // admin only, like the wages) also come off line 2, held to what the profit supports.
+  const se = selfEmploymentTax(profit, SS_WAGE_BASE[year], wages);
+  const adjustments = selfEmployedAdjustments(
+    profit,
+    se,
+    Math.round((settings?.seHealthInsurance ?? 0) * 100),
+    Math.round((settings?.seRetirement ?? 0) * 100),
+  );
   const form8995 = form8995Figures({
     year,
-    qbiCents: qbiOf(profit, selfEmploymentTax(profit, SS_WAGE_BASE[year], wages)),
+    qbiCents: qbiOf(profit, se, adjustments),
+    adjustments,
     carryInCents: carry.cents,
     source: carry.source,
     savedFigures,
@@ -685,8 +713,14 @@ export async function priorQbiLoss(
     const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
     const wages = Math.max(0, Math.round((settings?.wages ?? 0) * 100));
     const se = selfEmploymentTax(profit, SS_WAGE_BASE[y], wages);
+    const adjustments = selfEmployedAdjustments(
+      profit,
+      se,
+      Math.round((settings?.seHealthInsurance ?? 0) * 100),
+      Math.round((settings?.seRetirement ?? 0) * 100),
+    );
     return {
-      qbiCents: qbiOf(profit, se),
+      qbiCents: qbiOf(profit, se, adjustments),
       typedCarryInCents:
         settings?.qbiLossCarryforward == null
           ? null
@@ -942,6 +976,42 @@ export async function putFiledInventory(
       target: [filedInventory.orgId, filedInventory.year],
       set: { closingCents, updatedAt: new Date() },
     });
+}
+
+/** The shop's startup costs (section 195) and the day the business began, or null when none are entered. */
+export async function getStartupCosts(
+  ctx: AppContext,
+  orgId: string,
+): Promise<{ totalCents: number; began: string } | null> {
+  const [row] = await ctx.db
+    .select({ totalCents: startupCosts.totalCents, began: startupCosts.began })
+    .from(startupCosts)
+    .where(eq(startupCosts.orgId, orgId));
+  return row ?? null;
+}
+
+export async function putStartupCosts(
+  ctx: AppContext,
+  orgId: string,
+  totalCents: number,
+  began: string,
+): Promise<void> {
+  await ctx.db
+    .insert(startupCosts)
+    .values({ orgId, totalCents, began })
+    .onConflictDoUpdate({
+      target: [startupCosts.orgId],
+      set: { totalCents, began, updatedAt: new Date() },
+    });
+}
+
+/** Removes the shop's startup costs; false when there were none. */
+export async function deleteStartupCosts(ctx: AppContext, orgId: string) {
+  const res = await ctx.db
+    .delete(startupCosts)
+    .where(eq(startupCosts.orgId, orgId))
+    .returning({ orgId: startupCosts.orgId });
+  return res.length > 0;
 }
 
 /** Removes the year's filed figure; false when there was none. */

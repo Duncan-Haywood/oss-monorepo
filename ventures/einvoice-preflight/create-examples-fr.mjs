@@ -28,7 +28,8 @@ const buyer = {
 };
 const payment = { iban: "FR7630006000011234567890189", bic: "", account_name: "Exemple Conseil SAS" };
 const base = (fields = {}) => ({
-  document_type: "invoice", buyer_reference: "", order_reference: "", original_invoice: "", original_invoice_date: "",
+  document_type: "invoice", buyer_reference: "", order_reference: "", despatch_reference: "", contract_reference: "", project_reference: "",
+  original_invoice: "", original_invoice_date: "",
   prepaid: "0", terms: "Paiement à 30 jours", delivery_country: "", billing_mode: "S1", ...notes, ...fields,
 });
 
@@ -72,7 +73,7 @@ export const FR_EXAMPLES = {
     seller: { ...seller, name: "Exemple Électricité SARL", street: "21 rue des Artisans", postal_code: "33000", city: "Bordeaux", vat_id: "FR48333333334", legal_id: "333333334", endpoint_id: "333333334", contact_email: "factures@exemple-elec.example" },
     buyer: { ...buyer, name: "Bâtiment Exemple SAS", street: "10 quai des Chartrons", postal_code: "33000", city: "Bordeaux", vat_id: "FR50444444442", legal_id: "444444442", endpoint_id: "444444442" },
     payment: { ...payment, account_name: "Exemple Électricité SARL" },
-    fields: base({ number: "F-2026-0330", order_reference: "Chantier 12 quai des Chartrons", billing_mode: "M1" }),
+    fields: base({ number: "F-2026-0330", project_reference: "Chantier 12 quai des Chartrons", billing_mode: "M1" }),
     sameDeliveryDate: true,
     lines: [
       { description: "Installation électrique, 2e étage", quantity: 32, unit: "HUR", unit_price: 55, tax_percent: 0, tax_category: "AE", tax_reason: "Autoliquidation, art. 283, 2 nonies du CGI" },
@@ -116,6 +117,7 @@ export function draftFor(key, date = "2026-11-02") {
   const d = {
     document_type: f.document_type, number: f.number, issue_date: date, due_date: "", currency: "EUR",
     buyer_reference: f.buyer_reference, order_reference: f.order_reference, original_invoice: f.original_invoice,
+    despatch_reference: f.despatch_reference, contract_reference: f.contract_reference, project_reference: f.project_reference,
     original_invoice_date: ex.originalDateFromIssue ? date : f.original_invoice_date,
     prepaid: f.prepaid, terms: f.terms, seller: party(ex.seller), buyer: party(ex.buyer),
     lines: ex.lines.map((l) => ({ quantity: 1, unit: "C62", tax_category: "", tax_reason: "", ...l })),

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { detectKind, buildBooks, sampleFiles, toCsv, summaryText, scheduleWorksheet } from "./books.mjs";
+import { detectKind, buildBooks, sampleFiles, toCsv, summaryText, scheduleWorksheet, soldUnits } from "./books.mjs";
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 0.011, `${msg}: ${a} vs ${b}`);
 
@@ -80,6 +80,15 @@ test("the Schedule C worksheet matches the totals, and labels cost of goods as u
   near(by["Advertising"], -r.total.ads, "line 8");
   assert.equal(by["Cost of goods sold"], null);
   assert.equal(scheduleWorksheet(r.channels, r.total).length, 7);
+});
+
+test("other marketplace deductions go on line 27b (2025 form on), 27a for 2024 and earlier", () => {
+  const r = buildBooks(sampleFiles().files);
+  const line = (rows) => rows.find((x) => x.label === "Other marketplace deductions").line;
+  assert.equal(line(r.schedule), "27b"); // the sample reports are 2026's
+  assert.equal(line(scheduleWorksheet(r.channels, r.total, null, null, 2026)), "27b");
+  assert.equal(line(scheduleWorksheet(r.channels, r.total, null, null, 2024)), "27a");
+  assert.equal(line(scheduleWorksheet(r.channels, r.total)), "27b");
 });
 
 test("CSV and summary exports carry every channel and month", () => {
@@ -186,4 +195,87 @@ test("Whatnot's Seller Weekly Orders Report is recognised, and a refund in a lat
   assert.equal(w.sales, 25);
   near(w.net, 11.77, "net after the 10.00 refund from week 2");
   assert.ok(w.notes.some((n) => /1 Whatnot refund or shipping charge row\(s\), \$5\.00 in all/.test(n)), JSON.stringify(w.notes));
+});
+
+// Red-team run 2026-12-06: guards for mutants that escaped the suite above.
+const SHOPIFY_TX = "Transaction Date,Type,Order,Card Brand,Card Source,Payout Status,Payout Date,Payout ID,Available On,Amount,Fee,Net,Checkout,Payment Method Name,Presentment Amount,Presentment Currency,Currency,Vat";
+const SHOPIFY_ORDERS = "Name,Email,Financial Status,Paid at,Fulfillment Status,Currency,Subtotal,Shipping,Taxes,Total,Discount Code,Discount Amount,Payment Method,Refunded Amount,Lineitem quantity,Lineitem name,Lineitem price,Lineitem sku";
+const txRow = (day, type, order, amount, fee) => `2026-06-0${day} 12:00:00 -0400,${type},${order},visa,online,paid,,7000,2026-06-0${day},${amount.toFixed(2)},${fee.toFixed(2)},${(amount - fee).toFixed(2)},,visa,${amount.toFixed(2)},USD,USD,`;
+
+test("Shopify sales tax: a half-refunded order keeps half its tax, and a sub-dollar order's tax still comes out", () => {
+  const tx = [SHOPIFY_TX, txRow(1, "charge", "#1", 107, 3), txRow(2, "charge", "#2", 53.5, 1.5), txRow(3, "refund", "#2", -26.75, 0), txRow(4, "charge", "#3", 0.8, 0.3)].join("\n");
+  const orders = [
+    SHOPIFY_ORDERS,
+    "#1,a@example.com,paid,2026-06-01 12:00:00 -0400,fulfilled,USD,100.00,0.00,7.00,107.00,,0.00,Shopify Payments,,1,Hat,100.00,H",
+    "#2,a@example.com,partially_refunded,2026-06-02 12:00:00 -0400,fulfilled,USD,50.00,0.00,3.50,53.50,,0.00,Shopify Payments,26.75,1,Cap,50.00,C",
+    "#3,a@example.com,paid,2026-06-04 12:00:00 -0400,fulfilled,USD,0.75,0.00,0.05,0.80,,0.00,Shopify Payments,,1,Sticker,0.75,S",
+  ].join("\n");
+  const c = buildBooks([{ name: "t.csv", text: tx }, { name: "o.csv", text: orders }]).channels[0];
+  // Tax kept: 7.00 + 3.50 x (1 - 26.75/53.50) + 0.05 = 8.80.
+  near(c.sales, 161.3 - 8.8, "sales net of the tax kept");
+  near(c.net, 129.75 - 8.8, "net payout net of the tax kept");
+  assert.ok(c.notes.some((n) => n.startsWith("$8.80 of sales tax")), c.notes.join(" | "));
+});
+
+test("a channel with refunds but no sales: the summary prints no keep rate, and the comparison is not made against itself", () => {
+  const refundOnly = { name: "t.csv", text: [SHOPIFY_TX, txRow(3, "refund", "#2", -26.75, 0)].join("\n") };
+  const r = buildBooks([refundOnly]);
+  const text = summaryText(r);
+  assert.match(text, /refunds -\$26\.75/);
+  assert.match(text, /Shopify: 0 orders, sales \$0\.00, kept -\$26\.75 \(–\)/);
+  assert.doesNotMatch(text, /\(0\.0%\)/);
+  const poshmark = sampleFiles().files[2];
+  const two = buildBooks([poshmark, refundOnly]);
+  assert.equal(two.channels.length, 2);
+  assert.ok(!two.findings.some((f) => /of every sale dollar/.test(f.title)), two.findings.map((f) => f.title).join(" | "));
+});
+
+test("refunds of exactly 5% of sales are not flagged; the finding is for more than 5%", () => {
+  const at = (refund) => buildBooks([{ name: "t.csv", text: [SHOPIFY_TX, txRow(1, "charge", "#1", 100, 3), txRow(2, "refund", "#1", -refund, 0)].join("\n") }]).findings;
+  assert.ok(!at(5).some((f) => /refunds are/.test(f.title)));
+  assert.ok(at(5.5).some((f) => /refunds are 5\.5% of sales/.test(f.title)));
+});
+
+test("findings: advertising is flagged only above 5% of sales, and profit margins are profit over sales", () => {
+  const s = sampleFiles();
+  const r = buildBooks(s.files, { costs: s.costs });
+  for (const c of r.channels) {
+    const flagged = r.findings.some((f) => f.title.startsWith(`${c.label} advertising is`));
+    assert.equal(flagged, c.sales > 0 && -c.ads / c.sales > 0.05, c.label);
+  }
+  const margin = r.findings.find((f) => /of profit per sales dollar/.test(f.title));
+  const costed = r.channels.filter((c) => c.profit !== null).sort((a, b) => b.profit / b.sales - a.profit / a.sales);
+  const cents = (c) => ((c.profit / c.sales) * 100).toFixed(1);
+  assert.equal(margin.title, `After the cost of goods, ${costed[0].label} earns ${cents(costed[0])}¢ of profit per sales dollar and ${costed.at(-1).label} earns ${cents(costed.at(-1))}¢`);
+});
+
+test("clean Depop sample: no row is reported skipped", () => {
+  const r = buildBooks([sampleFiles().files[7]]);
+  assert.ok(!r.channels[0].notes.some((n) => /skipped/.test(n)), r.channels[0].notes.join(" | "));
+});
+
+test("each Mercari sale takes one unit from the inventory log", () => {
+  const s = sampleFiles();
+  const units = soldUnits(buildBooks(s.files, { costs: s.costs }).details).filter((u) => u.channel === "Mercari");
+  assert.ok(units.length > 0);
+  for (const u of units) assert.equal(u.units, 1, u.name);
+});
+
+test("a comma header whose column name holds as many semicolons as the row has commas is still read as commas", () => {
+  assert.equal(detectKind("Fees & Taxes,Net,Memo; ref; id\n1,2,3\n"), "etsy");
+});
+
+test("class guard: no summary or CSV prints NaN, undefined, null or Infinity, for each sample file alone or beside a refund-only channel", () => {
+  const s = sampleFiles();
+  const refundOnly = { name: "refund-only.csv", text: [SHOPIFY_TX, txRow(3, "refund", "#9", -12.34, 0)].join("\n") };
+  const sets = [[refundOnly], s.files, ...s.files.map((f) => [f]), ...s.files.map((f) => [f, refundOnly])];
+  for (const files of sets) {
+    for (const costs of ["", s.costs]) {
+      const r = buildBooks(files, { costs });
+      if (r.invalid) continue;
+      for (const [what, out] of [["summary", summaryText(r)], ["csv", toCsv(r)], ["findings", r.findings.map((f) => `${f.title} ${f.detail}`).join("\n")]]) {
+        assert.doesNotMatch(out, /NaN|undefined|null|Infinity/, `${what} for ${files.map((f) => f.name).join("+")}`);
+      }
+    }
+  }
 });

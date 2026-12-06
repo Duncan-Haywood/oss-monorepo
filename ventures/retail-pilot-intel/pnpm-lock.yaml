@@ -119,6 +119,9 @@ importers:
 
   packages/edge:
     dependencies:
+      '@retail-pilot/pos':
+        specifier: workspace:*
+        version: link:../pos
       '@retail-pilot/schemas':
         specifier: workspace:*
         version: link:../schemas
