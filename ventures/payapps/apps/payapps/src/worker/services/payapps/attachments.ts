@@ -30,6 +30,7 @@ import {
   punchItemFiles,
   rfiFiles,
   subCertificateFiles,
+  subDocumentFiles,
   submittalFiles,
   tmTicketFiles,
   txNoticeFiles,
@@ -105,8 +106,8 @@ async function assertPayApp(ctx: AppContext, orgId: string, projectId: string, p
 
 /**
  * Bytes the company stores: pay-application, change-order, notice, insurance-certificate, RFI,
- * submittal, daily-report, close-out, T&M ticket and company-document files together (one plan
- * limit).
+ * submittal, daily-report, close-out, T&M ticket, company-document, subs' certificate and subs'
+ * W-9/license files together (one plan limit).
  */
 export async function usedBytes(ctx: AppContext, orgId: string) {
   const [
@@ -125,6 +126,7 @@ export async function usedBytes(ctx: AppContext, orgId: string) {
     tx,
     fl,
     subCerts,
+    subDocs,
   ] = await Promise.all([
     ctx.db
       .select({ n: sql<number>`coalesce(sum(${payAppAttachments.sizeBytes}), 0)` })
@@ -201,6 +203,11 @@ export async function usedBytes(ctx: AppContext, orgId: string) {
       .from(subCertificateFiles)
       .where(eq(subCertificateFiles.orgId, orgId))
       .get(),
+    ctx.db
+      .select({ n: sql<number>`coalesce(sum(${subDocumentFiles.sizeBytes}), 0)` })
+      .from(subDocumentFiles)
+      .where(eq(subDocumentFiles.orgId, orgId))
+      .get(),
   ]);
   return (
     Number(apps?.n ?? 0) +
@@ -217,7 +224,8 @@ export async function usedBytes(ctx: AppContext, orgId: string) {
     Number(miller?.n ?? 0) +
     Number(tx?.n ?? 0) +
     Number(fl?.n ?? 0) +
-    Number(subCerts?.n ?? 0)
+    Number(subCerts?.n ?? 0) +
+    Number(subDocs?.n ?? 0)
   );
 }
 

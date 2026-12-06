@@ -515,6 +515,20 @@ describe("buildScheduleC", () => {
       );
     });
 
+    it("warns only when line 29 actually cuts the amount, not when it covers it exactly", () => {
+      const exact = homeOfficeLine30(
+        { officeSqft: 100, homeSqft: null, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+        50000,
+      );
+      expect(exact.fullCents).toBe(50000);
+      expect(exact.cents).toBe(50000);
+      expect(exact.disallowedCents).toBe(0);
+      expect(exact.warnings.join(" ")).not.toMatch(/limited to line 29/);
+      // No months and no profit: nothing to limit, so no "$0.00 not deductible" warning.
+      const none = homeOfficeLine30({ officeSqft: 100, homeSqft: null, months: [] }, 0);
+      expect(none.warnings).toEqual([]);
+    });
+
     it("ignores repeated or out-of-range months and flags an office larger than the home", () => {
       const r = homeOfficeLine30(
         { officeSqft: 300, homeSqft: 200, months: [3, 3, 0, 13, 2.5] },

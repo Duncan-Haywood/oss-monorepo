@@ -26,7 +26,9 @@
 // and close-out transmittals, daily reports and T&M tickets.
 // "2026-12-04.1": the Privacy Policy covers the W-9s and licenses a company records for its own
 // subcontractors (never a W-9's taxpayer identification number).
-export const POLICY_VERSION = "2026-12-04.1";
+// "2026-12-06.1": the Privacy Policy covers files kept with a subcontractor's W-9 or license record
+// (a signed W-9, which shows the sub's taxpayer identification number, only by the company's choice).
+export const POLICY_VERSION = "2026-12-06.1";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];
