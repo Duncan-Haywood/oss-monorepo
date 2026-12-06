@@ -7151,6 +7151,10 @@ function mileageDeduction() {
       a: "The car behind line 9: the date it went into business use (line 43), its business, commuting and other miles for the year (44a to 44c), whether it was available for personal use off duty and whether there is another car for personal use (45, 46), and whether you have written evidence for the deduction (47a, 47b). The other miles are the year's total, from the odometer, less business and commuting miles.",
     },
     {
+      q: "What if I drive more than one car for the business?",
+      a: `Part IV has room for one vehicle. In ${SITE_NAME} each trip names the car it was driven in (up to five a year), each car gets its own Part IV answers, the first goes on the form and the others are listed with the same lines for a statement attached to the return. Line 9 counts every car's miles. Check the year's Schedule C instructions, or your preparer, for where the statement goes and whether Form 4562 takes the cars instead.`,
+    },
+    {
       q: "Can I import trips from a mileage tracker app?",
       a: `Yes. Export your drives as CSV and ${SITE_NAME} reads the business trips, asks for a purpose where one is missing, and leaves personal drives out with the reason. Reading the same file again adds nothing twice.`,
     },
@@ -7200,7 +7204,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
   ])}
   <p>The total is the one people miss: it comes from the odometer, so note the reading on January 1 and again on December 31. A trip log covers the business miles; it does not tell you the rest.</p>
   <h2>Mileage in ${esc(SITE_NAME)}</h2>
-  <p>Type trips in as you go, or import a mileage tracker app's CSV export: business drives come in, personal ones are left out with the reason, and a trip without a purpose waits for one. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> prices each trip at the IRS rate for its date, so 2026's two rates are handled without a spreadsheet, and says which rate covered how many miles. If you'd rather use one rate, type it in and every trip uses it. At year end the mileage log downloads as a CSV, one row per trip with its date, purpose, miles, rate and amount, totalling exactly to line 9. A date the IRS table has no rate for yet is left out of line 9 and named, never guessed. Save the car's details for the year (the date it went into business use, the odometer at each end of the year or the total, commuting miles, the yes-or-no questions) and the worksheet fills every Part IV line, works out line 44c, and says what is still blank or does not add up: more business miles than the car drove, or a trip logged before the car went into business use.</p>
+  <p>Type trips in as you go, or import a mileage tracker app's CSV export: business drives come in, personal ones are left out with the reason, and a trip without a purpose waits for one. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> prices each trip at the IRS rate for its date, so 2026's two rates are handled without a spreadsheet, and says which rate covered how many miles. If you'd rather use one rate, type it in and every trip uses it. At year end the mileage log downloads as a CSV, one row per trip with its date, purpose, miles, rate and amount, totalling exactly to line 9. A date the IRS table has no rate for yet is left out of line 9 and named, never guessed. Save the car's details for the year (the date it went into business use, the odometer at each end of the year or the total, commuting miles, the yes-or-no questions) and the worksheet fills every Part IV line, works out line 44c, and says what is still blank or does not add up: more business miles than the car drove, or a trip logged before the car went into business use. Drive a second car or a van for the business? Add it, pick which car each trip (or each imported file) is for, and the worksheet splits the business miles by car, fills Part IV for the first and lists the others as a statement with the same lines, in the CSV and PDF too; the mileage log gains a vehicle column.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -7240,7 +7244,7 @@ Line 43 (date placed in service for business), 44a business miles, 44b commuting
 
 ## Mileage in ${SITE_NAME}
 
-Trips typed in or imported from a mileage tracker's CSV (business drives only, a purpose required). The worksheet prices each trip at the IRS rate for its date, or at one rate you type in; the year-end mileage log CSV totals to line 9. With the car's details saved for the year, the worksheet fills every Part IV line, works out 44c, and flags blank lines, business miles above the year's total and trips logged before the car went into business use.
+Trips typed in or imported from a mileage tracker's CSV (business drives only, a purpose required). The worksheet prices each trip at the IRS rate for its date, or at one rate you type in; the year-end mileage log CSV totals to line 9. With the car's details saved for the year, the worksheet fills every Part IV line, works out 44c, and flags blank lines, business miles above the year's total and trips logged before the car went into business use. Up to five vehicles a year: each trip names its vehicle, each vehicle has its own Part IV answers, the first goes on the form and the rest on a statement with the same lines; the mileage log CSV gains a vehicle column.
 
 ## Questions
 
