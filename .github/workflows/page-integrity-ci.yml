@@ -62,32 +62,25 @@ jobs:
           # (docs/history/ci-perf-2026-11-27-page-integrity-shallow.md).
           fetch-depth: 1
           filter: blob:none
-          # Sparse and blob-less: the job reads HTML, JS, JSON and YAML under
-          # ventures/, platform/ and portfolio/ (build.mjs imports
-          # portfolio/requests). research/, docs/, prompts/ and binary media
-          # are never read, so they are not fetched: 505 MB on disk instead of
-          # 2.3 GB, identical output (docs/history/ci-perf-2026-11-25-page-sweeps-sparse.md).
-          # A future check that reads a skipped path fails loudly here; add it
-          # to the list rather than dropping the sparse checkout.
+          # Sparse and blob-less, and only what the two steps open: the sweep
+          # (check_pages.mjs) reads every ventures/**/*.html and nothing else,
+          # and the checker tests read platform/webcheck/ (fixtures included)
+          # plus ventures/*/index.html and ventures/*/site/index.html. `/*`
+          # keeps the root files and `!/*/` drops every directory before the
+          # three below are added back: about 5.9k files instead of 46k, and
+          # blob-less checkout costs about 0.7 ms a file
+          # (docs/history/page-integrity-html-only-perf-2026-12-04.md; the
+          # wider list before it: ci-perf-2026-11-25-page-sweeps-sparse.md).
+          # Both steps gave the same output in this tree and the full one. A
+          # future check that reads another path fails loudly here; add it to
+          # the list rather than dropping the sparse checkout.
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
-            !/research/
-            !/docs/
-            !/prompts/
-            !*.mp3
-            !*.mp4
-            !*.gz
-            !*.zip
-            !*.png
-            !*.jpg
-            !*.webp
-            !*.gif
-            !*.ico
-            !*.woff2
-            !*.ttf
-            !*.step
-            !*.stl
+            !/*/
+            /.github/
+            /platform/webcheck/
+            /ventures/**/*.html
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
