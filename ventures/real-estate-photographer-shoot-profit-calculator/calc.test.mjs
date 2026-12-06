@@ -64,3 +64,34 @@ test("blank fields fall back to defaults", () => {
 });
 
 test("money formats", () => assert.equal(money(1234.5), "$1,234.50"));
+
+// Quality round 164 (portfolio/quality/audits/2026-12-06-real-estate-photographer-shoot-profit-calculator.json):
+// an outsourcing photographer who typed 0 own editing minutes saw $45,206 of cost on a $110 shoot.
+test("outsourced add-on editing stays bounded when own editing minutes are zero", () => {
+  const c = estimate({ editInHouse: 0, editMinutesPerPhoto: 0 }).cases[0];
+  // 25 photos x 0.70 + add-on edit minutes (12 x 0.35 + 15 x 0.15 = 6.45) / 2 default min per photo x 0.70
+  const editCash = 25 * 0.7 + 6.45 / 2 * 0.7;
+  const base = 2 * 14 * 0.67 + 4 + (3 * 0.35 + 25 * 0.4) + 191.75 * 0.029;
+  assert.ok(Math.abs(c.cost - (base + editCash)) < 0.01, `cost ${c.cost}`);
+  assert.ok(c.hourly > 0);
+});
+
+test("outsourced add-on editing is priced as photo-equivalents at the service rate", () => {
+  const withEdits = estimate({ editInHouse: 0 }).cases[0].cost;
+  const noEdits = estimate({ editInHouse: 0, droneEditMin: 0, twilightEditMin: 0 }).cases[0].cost;
+  assert.ok(Math.abs(withEdits - noEdits - 6.45 / 2 * 0.7) < 0.01);
+});
+
+test("a tier with no on-site time is rejected rather than shown as infinite pay", () => {
+  assert.match(estimate({ t1ShootMin: 0 }).error, /Tier 1 needs on-site minutes/);
+});
+
+test("default tier 1 matches a hand calculation", () => {
+  const c = estimate({}).cases[0];
+  // 60 drive + 40 + 17.05 add-on on site + 50 + 6.45 add-on editing + 15 admin = 188.5 min
+  assert.equal(c.minutes.total, 188.5);
+  // revenue 110 + 81.75; cost 18.76 mileage + 4 gear + 11.05 add-on cost + 5.56 card fee
+  assert.equal(c.profit, 152.38);
+  assert.equal(c.hourly, 48.5);
+  assert.equal(c.feeForTarget, 114.84);
+});

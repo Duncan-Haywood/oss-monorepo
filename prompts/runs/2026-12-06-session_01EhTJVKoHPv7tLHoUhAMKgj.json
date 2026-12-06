@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVKoHPv7tLHoUhAMKgj",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T16:14:50Z",
+  "ended": "2026-12-06T16:21:12Z",
+  "wall_minutes": 6.52,
+  "tokens_in": 5115760,
+  "tokens_out": 47482,
+  "cost_usd": 3.0772,
+  "tool_calls": 63,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21886",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "Security queue had 80 alerts, all claimed (exit 3); routine, no friction beyond noting it."
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "Auditor agent referenced a session scratchpad script (scratchpad/pw.mjs) in audit commands; the README does not say evidence commands must be reproducible from the repo, so I rewrote the reference by hand."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Step 2 suggests one agent per subject; I audited the smaller photographer calculator myself and delegated only the retirement sequencer, spot-checking its Pub 915 recomputation.",
+      "did": "1 agent + 1 in-session audit",
+      "result": "both audits validated; spot-check matched (22350 44200 5056)"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-06-quality-audit-round-164.md"
+  ],
+  "goal": null,
+  "notes": "Mode sample, seed 2026-12-06-g-4621, round 164. Subjects: ventures/real-estate-photographer-shoot-profit-calculator (2/3/3/2/3/2/2, no bar; high: outsourced editing with 0 own minutes -> $45,206 cost on a $110 shoot), ventures/retirement-withdrawal-sequencer (3/3/2/3/3/2/2, no bar; medium: bracket fill ignored dividends in provisional income). Share meeting the bar: 0 of 2 (cumulative 46/517, Wilson 7-12%). Fix PR: #21886 (both subjects' fixes with regression tests; defects marked fixed_by).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "d721e58f-1fec-5f0f-a09b-f7430ed10972",
+    "transcripts": 2,
+    "first": "2026-12-06T16:14:50Z",
+    "last": "2026-12-06T16:21:21Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 62,
+        "input": 126,
+        "output": 47482,
+        "thinking": 12272,
+        "cache_read": 4940802,
+        "cache_write_5m": 86590,
+        "cache_write_1h": 88242,
+        "api_equivalent_usd": 3.0772,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 62,
+      "input": 126,
+      "output": 47482,
+      "thinking": 12272,
+      "cache_read": 4940802,
+      "cache_write_5m": 86590,
+      "cache_write_1h": 88242,
+      "api_equivalent_usd": 3.0772,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 57,
+      "Write": 2,
+      "Read": 2,
+      "Agent": 1,
+      "SubagentHandback": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.52,
+      "active_minutes": 5.69,
+      "model_minutes": 4.63,
+      "tool_minutes": 1.06,
+      "waiting_on_human_minutes": 0.83,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 3.54
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 0.65,
+        "calls": 23
+      },
+      "git_pr": {
+        "minutes": 0.34,
+        "calls": 8
+      },
+      "testing": {
+        "minutes": 0.05,
+        "calls": 3
+      },
+      "shell_other": {
+        "minutes": 0.01,
+        "calls": 3
+      },
+      "editing": {
+        "minutes": 0.0,
+        "calls": 2
+      },
+      "subagents": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "sed": {
+        "minutes": 0.3,
+        "calls": 6,
+        "category": "reading"
+      },
+      "cat": {
+        "minutes": 0.18,
+        "calls": 4,
+        "category": "reading"
+      },
+      "git add": {
+        "minutes": 0.15,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "check_posts.py docs": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "reading"
+      },
+      "land_pr.py open": {
+        "minutes": 0.06,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "promptctl.py route": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "reading"
+      },
+      "git checkout": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

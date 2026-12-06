@@ -1,0 +1,233 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/real-estate-photographer-shoot-profit-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-06-g-4621",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "an owner-operator real estate photographer who prices listing packages and decides whether to outsource editing (with a small-business bookkeeper's eye on the cost lines)",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 2,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Default tier 1 recomputed by hand from the stated formulas (node -e estimate({})): add-on revenue 100x.35+125x.15+70x.4=81.75, minutes 60+57.05+56.45+15=188.5, cost 18.76+4+11.05+5.56=39.37, profit 152.38, hourly 48.50, fee-for-target (50x3.1417+33.81)/0.971-81.75=114.84: all match. Month profit 237.83x30-450=6684.78 matches. But node -e estimate({editInHouse:0,editMinutesPerPhoto:0}) returns tier-1 cost 45206.87 and hourly -20453.67 on a $110 shoot: outsourced add-on editing divides by Math.max(editMinutesPerPhoto, 0.0001). A photographer who outsources and types 0 own minutes per photo (the natural entry) gets nonsense. Also t1ShootMin/drive/admin 0 with outsourcing gives hourly Infinity, ranked as the best tier. One wrong output on a plausible input caps correctness at 2.",
+    "completeness": "Every README feature runs: per-tier hourly, fee for target, add-on effect, edit-vs-outsource comparison, month at tier mix (all observed in node -e estimate({}) output and in the page wiring). No stubs or TODOs. The paid layer (quote and booking page) is stated as not built.",
+    "verification": "node --test: 20 tests, 20 pass. Mutations via quality_mutate.py: drive x2 removed (caught), fee-for-target sign flip (caught), own-edit cost halved (caught), mileage x2 removed (caught); outsourced add-on edit cash set to 0 survived, which is the code path that held the high defect.",
+    "craft": "calc.mjs (~140 lines) is pure and readable. Defects: divide-by-near-zero guard Math.max(x, 0.0001) instead of a real fallback (calc.mjs:72); the editBreakEven comment promised a photos-per-month break-even the function does not compute; 'Who edits? 1 = you, 0 = a service' is a number input (index.html:77) where a select belongs; monthly averages use per-tier values already rounded to cents/hundredths (outsourcing saving 1091.25 vs 1087.50 unrounded).",
+    "claims": "README and page model sections match calc.mjs line by line (hours, profit, per hour, fee for target, edit vs outsource, not-modelled list). Disclaimer present (index.html:151), privacy line accurately describes local-only usage counting (index.html:153, usage.mjs). One overclaim: the add-on finding said add-ons 'earn only after their extra on-site, editing and direct cost' but the number shown (addonLift) nets direct cost only, not time. llms.txt names the github.io host, which the deploy rewrites (source-only, not filed).",
+    "fitness": "Walked the job 'should I raise my small-condo package and should I outsource': defaults show tier 1 at 48.50/h under a 50 target with fee for target 114.84, and an outsourcing saving. Switching to outsourcing with 0 own minutes (the natural entry) breaks every number. Single average drive for all tiers; no per-tier photo counts for add-ons; no save/export or quote. Usable for in-house editors on the happy path.",
+    "domain": "Compared against how listing photographers price (per-hour of total time incl. drive and editing, per-image outsourced editing at roughly $0.40-$1.50/image, drone and twilight as priced add-ons). Method is sound for in-house editing. Departures: outsourced drone/twilight editing is usually priced per deliverable (a twilight conversion is charged per image, often several dollars), not as own-minutes converted to photo-equivalents; default mileage 0.67/mile is the IRS 2024 standard rate (2025 is 0.70, IRS Notice 2025-5) though it is labelled fuel+wear and editable; self-employment tax not modelled (stated)."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Tier 1 total minutes at defaults",
+      "method": "hand calculation from README model: 2x30 drive + 40 + 17.05 add-on on site + 25x2 + 6.45 add-on edit + 15 admin",
+      "command": "node -e 'import(\"./calc.mjs\").then(m=>console.log(m.estimate({}).cases[0]))'",
+      "expected": "188.5",
+      "observed": "188.5",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Tier 1 profit and per-hour at defaults",
+      "method": "hand calculation: revenue 191.75 less 28x0.67 + 4 + 11.05 + 2.9% of 191.75",
+      "command": "node -e estimate({}).cases[0]",
+      "expected": "profit 152.38, hourly 48.50",
+      "observed": "profit 152.38, hourly 48.5",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Tier 1 fee that reaches 50/h",
+      "method": "algebra: fee = (target x hours + non-fee cost)/(1 - card%) - add-on revenue = (157.08+33.81)/0.971-81.75",
+      "command": "node -e estimate({}).cases[0].feeForTarget",
+      "expected": "114.84",
+      "observed": "114.84",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Month profit at default mix",
+      "method": "hand: 0.25x152.38+0.40x215.49+0.25x288.32+0.10x414.55 = 237.83; x30 - 450",
+      "command": "node -e estimate({}).month",
+      "expected": "6684.78",
+      "observed": "6684.78",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Outsourced editing with 0 own minutes per photo",
+      "method": "hand: 25x0.70 photos plus add-on editing at the service rate should be tens of dollars",
+      "command": "node -e estimate({editInHouse:0,editMinutesPerPhoto:0}).cases[0]",
+      "expected": "cost about 61",
+      "observed": "cost 45206.87, hourly -20453.67",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Outsourcing saving per month",
+      "method": "hand: (2/60x50 - 0.70) x 37.5 avg photos x 30 shoots = 0.9667 x 1125",
+      "command": "node -e estimate({}).findings[2]",
+      "expected": "1087.50",
+      "observed": "1091.25 (saving per photo rounded to 0.97 before multiplying)",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Zero-time tier",
+      "method": "a shoot with no time cannot have a finite rate; expect a validation error",
+      "command": "node -e estimate({driveMinutes:0,adminMinutes:0,t1ShootMin:0,editInHouse:0,droneTakePct:0,twilightTakePct:0,floorplanTakePct:0})",
+      "expected": "error",
+      "observed": "hourly Infinity, reported as best tier",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "node --test",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "20 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and privacy line",
+      "method": "read index.html:151-153 against usage.mjs (localStorage only, opt-out honoured)",
+      "command": "grep -n 'No warranty\\|Everything runs' index.html",
+      "expected": "present and accurate",
+      "observed": "present and accurate",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Add-on finding text vs computed number",
+      "method": "read calc.mjs addonLift: profit difference with/without add-ons (direct cost only)",
+      "command": "node -e estimate({}).findings[3]",
+      "expected": "text says time is not netted",
+      "observed": "text said add-ons earn after extra on-site and editing time",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "README features present",
+      "method": "each README model line mapped to an output field",
+      "command": "node -e estimate({})",
+      "expected": "all present",
+      "observed": "cases, feeForTarget, edit, month, findings all present",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Default mileage rate",
+      "method": "IRS Notice 2025-5: 70 cents/mile for 2025 (67 cents was 2024)",
+      "command": "grep -n mileageCost calc.mjs",
+      "expected": "0.70 or labelled as non-IRS",
+      "observed": "0.67 labelled 'fuel + wear', editable",
+      "result": "partial"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:62",
+      "change": "const driveMin = 2 * o.driveMinutes; -> const driveMin = o.driveMinutes;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:82",
+      "change": "/ (1 - o.paymentFeePct / 100) - addRevenue -> + addRevenue",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:92",
+      "change": "perPhotoOwn x 0.5",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:75",
+      "change": "const mileage = 2 * o.milesOneWay -> o.milesOneWay",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:72",
+      "change": "outsourced add-on edit cash term -> 0",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Outsourced editing with 0 own editing minutes per photo divides add-on edit minutes by 0.0001: tier 1 cost 45,206.87 and hourly -20,453.67 on a $110 shoot",
+      "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:72",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"
+    },
+    {
+      "severity": "medium",
+      "what": "Add-on finding said add-ons earn 'only after their extra on-site, editing and direct cost' but the number nets direct cost only, not time",
+      "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:132",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"
+    },
+    {
+      "severity": "medium",
+      "what": "Outsourced drone/twilight editing priced as own minutes converted to photo-equivalents, not per deliverable as services charge; undocumented in README",
+      "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:72",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "A tier with zero total time yields hourly Infinity, ranked as the best tier, instead of a validation error",
+      "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:79",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"
+    },
+    {
+      "severity": "low",
+      "what": "Monthly outsourcing saving multiplies a per-photo saving already rounded to cents (1091.25 vs 1087.50)",
+      "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:117",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "editBreakEven comment promised a photos-per-month break-even the function does not compute",
+      "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:89",
+      "category": "code-craft",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"
+    },
+    {
+      "severity": "low",
+      "what": "'Who edits? 1 = you, 0 = a service' is a free number input rather than a select",
+      "where": "ventures/real-estate-photographer-shoot-profit-calculator/index.html:77",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Default mileage 0.67/mile is the IRS 2024 rate (2025: 0.70); labelled fuel+wear and editable",
+      "where": "ventures/real-estate-photographer-shoot-profit-calculator/calc.mjs:24",
+      "category": "source-data",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21886"],
+  "verdict": "Does not meet the bar. The in-house editing path is right: four outputs recomputed by hand match to the cent and four of five seeded mutations are caught. But the outsourcing path, which the tool exists to compare, breaks on the most natural entry (0 own editing minutes): one $110 shoot shows $45,206 of cost. That, an add-on finding that claimed time was netted when it was not, and a zero-time Infinity cap correctness and craft at 2. The high, the overclaim, the Infinity case and the comment were fixed in this round's PR with regression tests; scores are before the fix."
+}

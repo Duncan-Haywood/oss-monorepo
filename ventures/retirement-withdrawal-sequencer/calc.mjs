@@ -35,10 +35,10 @@ export const RATES = [0.10, 0.12, 0.22, 0.24, 0.32, 0.35];
 const DIVISORS = {
   72: 27.4, 73: 26.5, 74: 25.5, 75: 24.6, 76: 23.7, 77: 22.9, 78: 22.0, 79: 21.1, 80: 20.2, 81: 19.4, 82: 18.5, 83: 17.7,
   84: 16.8, 85: 16.0, 86: 15.2, 87: 14.4, 88: 13.7, 89: 12.9, 90: 12.2, 91: 11.5, 92: 10.8, 93: 10.1, 94: 9.5, 95: 8.9,
-  96: 8.4, 97: 7.8, 98: 7.3, 99: 6.8, 100: 6.4,
+  96: 8.4, 97: 7.8, 98: 7.3, 99: 6.8, 100: 6.4, 101: 6.0, 102: 5.6, 103: 5.2, 104: 4.9, 105: 4.6,
 };
 
-export const rmdDivisor = (age) => DIVISORS[Math.min(100, Math.max(72, Math.floor(age)))];
+export const rmdDivisor = (age) => DIVISORS[Math.min(105, Math.max(72, Math.floor(age)))];
 
 export const num = (v, d = 1) => {
   const n = Math.round(Number(v) * 10 ** d) / 10 ** d;
@@ -189,7 +189,9 @@ function stepYear(inp, s, age, policy) {
   let draws, convert = 0, t;
   if (policy.kind === "fill") {
     const topOfBracket = BRACKETS[inp.status][RATES.indexOf(policy.ceiling)][0];
-    const pastCeiling = (x) => yearTax({ status: inp.status, age, ordinary: pen + x, ss, stateRate: 0 }).taxableIncome - topOfBracket;
+    // Dividends stack above ordinary income but still raise provisional income, so more Social Security
+    // becomes ordinary taxable income: count them, and compare the ordinary part with the bracket top.
+    const pastCeiling = (x) => yearTax({ status: inp.status, age, ordinary: pen + x, ltcg: div, ss, stateRate: 0 }).ordTaxable - topOfBracket;
     const x = Math.min(s.trad, Math.max(rmd, bisect(pastCeiling, 0, s.trad)));
     const base = taxFor(x, 0, 0);
     const cashFromFixed = ss + pen + div + x - base.tax;
