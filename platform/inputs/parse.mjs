@@ -272,7 +272,11 @@ async function sweep(argv) {
   return failing.length;
 }
 
-if (typeof process !== "undefined" && process.argv && import.meta.url === `file://${process.argv[1]}` && process.argv.includes("--sweep")) {
-  const n = await sweep(process.argv.slice(2));
-  process.exitCode = n && process.argv.includes("--fail") ? 1 : 0;
+if (typeof process !== "undefined" && process.argv?.[1] && process.argv.includes("--sweep")) {
+  // node:url is loaded only here, so a page that vendors this file never asks the browser for it.
+  const { pathToFileURL } = await import("node:url");
+  if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+    const n = await sweep(process.argv.slice(2));
+    process.exitCode = n && process.argv.includes("--fail") ? 1 : 0;
+  }
 }

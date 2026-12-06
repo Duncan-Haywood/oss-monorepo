@@ -97,7 +97,7 @@ test("dates: detecting a column's order", () => {
 });
 
 test("csv: quotes, escapes, line endings, BOM", () => {
-  const r = parseCsv('﻿name,amount\r\n"Smith, J",1200\n"say ""hi""","line\nbreak"\rlast,1');
+  const r = parseCsv('\uFEFFname,amount\r\n"Smith, J",1200\n"say ""hi""","line\nbreak"\rlast,1');
   assert.equal(r.error, null);
   assert.equal(r.delimiter, ",");
   assert.deepEqual(r.rows, [["name", "amount"], ["Smith, J", "1200"], ['say "hi"', "line\nbreak"], ["last", "1"]]);
