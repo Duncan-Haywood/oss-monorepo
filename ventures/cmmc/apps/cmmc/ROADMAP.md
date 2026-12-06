@@ -25,7 +25,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   not rerun, customer rejected, partial with no full FAI named, open, waiting on the customer, current), a table with
   one line per part and revision, a summary (revisions current, first-pass acceptance, rejected characteristics),
   CSV. The app never says a first article is required: the customer's PO clauses decide. `first_article` table
-  (migration 0038), `src/shared/first-articles.ts`, `services/first-articles/index.ts`,
+  (migration 0039), `src/shared/first-articles.ts`, `services/first-articles/index.ts`,
   `client/views/FirstArticles.tsx`; tests in `src/shared/first-articles.test.ts` (hand-worked supersession, checks,
   rules, summary, CSV), `test/worker/first-articles.test.ts` (D1 round trip, numbering, rules, tenants, plan, roles)
   and `FirstArticles.test.tsx`. Not done: a shop-set lapse period that flags a revision whose last first article is
