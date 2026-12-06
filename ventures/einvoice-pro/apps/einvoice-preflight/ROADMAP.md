@@ -78,6 +78,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+  The ES/HU/MC/PT/SM two-slice bank-code cases from the free `bic.test.mjs` followed on 2026-12-02 (PR #21241).
 - Mixed 7 % and 19 % rates and INV-078 (2026-12-02, e-rechnung-mehrere-steuersaetze): the free German front-door
   page `ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html` (one VAT breakdown row per rate; a discount
   or shipping charge on the whole invoice split between the rates; a bookshop invoice changed 14 ways,

@@ -24,6 +24,7 @@ import type { CompanyLowerTierInput } from "./lower-tier-waivers";
 import type { CompanyPunchInput } from "./punch-list";
 import type { CompanyRfiInput } from "./rfi";
 import { type SubCertificateInput, subToChaseText } from "./sub-certificates";
+import { type SubDocumentInput, subDocumentsToChaseText } from "./sub-documents";
 import type { CompanySubmittalInput } from "./submittals";
 import type { CompanyTmTicketInput } from "./tm-tickets";
 
@@ -916,5 +917,132 @@ describe("cashDigest subs' insurance", () => {
     expect(d?.subs[0]?.vendor).toBe("Zed Roofing");
     expect(d?.subs[1]?.problem).toBe("expired");
     expect(d?.subs[7]?.problem).toBe("expiring");
+  });
+});
+
+describe("cashDigest subs' W-9s and licenses", () => {
+  // The report's date is 2026-11-23.
+  const sub = (vendor: string, projectId = "p1") => ({
+    projectId,
+    projectName: `Job ${projectId}`,
+    vendor,
+  });
+  const paper = (over: Partial<SubDocumentInput>): SubDocumentInput => ({
+    id: `d-${Math.random()}`,
+    vendor: "Ace Drywall",
+    kind: "w9",
+    label: null,
+    jurisdiction: null,
+    effectiveOn: null,
+    expiresOn: null,
+    archived: false,
+    ...over,
+  });
+  const digest = (
+    subcontracts: ReturnType<typeof sub>[],
+    documents: SubDocumentInput[],
+    certificates: SubCertificateInput[] = [],
+  ) =>
+    cashDigest(report([]), undefined, [], [], [], [], [], [], [], new Map(), [], [], {
+      subcontracts,
+      certificates,
+      documents,
+    });
+
+  it("sends on an expired or expiring sub license alone, one row a sub", () => {
+    const d = digest(
+      [sub("Ace Drywall, Inc."), sub("ACE DRYWALL LLC", "p2")],
+      [
+        paper({}),
+        paper({
+          kind: "contractor_license",
+          jurisdiction: "CA",
+          label: "C-9",
+          expiresOn: "2026-11-20",
+        }),
+        paper({ kind: "business_license", jurisdiction: "Mesa", expiresOn: "2026-12-10" }),
+      ],
+    );
+    expect(d?.subDocuments).toHaveLength(1);
+    expect(d?.subDocuments[0]?.problem).toBe("expired");
+    expect(d?.subDocuments[0]?.jobs).toEqual(["Job p1", "Job p2"]);
+    expect(subDocumentsToChaseText(d?.subDocuments[0] as never)).toBe(
+      "Ace Drywall, Inc.: CA contractor's license (C-9) expired 2026-11-20; Mesa business license expires 2026-12-10, in 17 days (Job p1, Job p2).",
+    );
+    expect(d?.summary).toContain(
+      "Lower-tier subs' W-9s and licenses to chase: 1 sub, 1 with a license expired.",
+    );
+    expect(d?.moreSubDocuments).toBe(0);
+  });
+
+  it("is quiet when every sub has a W-9 and current licenses", () => {
+    expect(
+      digest(
+        [sub("Ace Drywall")],
+        [paper({}), paper({ kind: "contractor_license", expiresOn: "2027-06-30" })],
+      ),
+    ).toBeNull();
+  });
+
+  it("lists a missing W-9 only once the company keeps any sub document", () => {
+    expect(digest([sub("Ace Drywall"), sub("Bay Paint")], [])).toBeNull();
+    // An archived W-9 still says the company keeps them here.
+    const d = digest(
+      [sub("Ace Drywall"), sub("Bay Paint")],
+      [paper({ archived: true }), paper({ vendor: "Bay Paint" })],
+    );
+    expect(d?.subDocuments.map((s) => s.vendor)).toEqual(["Ace Drywall"]);
+    expect(subDocumentsToChaseText(d?.subDocuments[0] as never)).toBe(
+      "Ace Drywall: no W-9 on file (Job p1).",
+    );
+    expect(d?.summary).toContain(
+      "Lower-tier subs' W-9s and licenses to chase: 1 sub, 1 with no W-9 on file.",
+    );
+  });
+
+  it("keeps the certificates' rule apart: a sub certificate does not make a W-9 missing", () => {
+    const d = digest(
+      [sub("Ace Drywall")],
+      [],
+      [
+        {
+          id: "c1",
+          vendor: "Ace Drywall",
+          kind: "general_liability",
+          projectId: null,
+          expiresOn: "2026-11-20",
+          archived: false,
+        },
+      ],
+    );
+    expect(d?.subs).toHaveLength(1);
+    expect(d?.subDocuments).toEqual([]);
+  });
+
+  it("orders missing, expired, expiring and caps at ten", () => {
+    const vendors = Array.from({ length: 12 }, (_, i) => `Sub ${String(i).padStart(2, "0")}`);
+    const docs = vendors.flatMap((v, i) =>
+      i === 0
+        ? [] // no W-9
+        : [
+            paper({ vendor: v }),
+            paper({
+              vendor: v,
+              kind: "contractor_license",
+              expiresOn: i < 4 ? "2026-12-01" : "2026-11-01",
+            }),
+          ],
+    );
+    const d = digest(
+      vendors.map((v) => sub(v)),
+      docs,
+    );
+    expect(d?.subDocuments).toHaveLength(10);
+    expect(d?.moreSubDocuments).toBe(2);
+    expect(d?.subDocuments[0]?.problem).toBe("missing");
+    expect(d?.subDocuments[1]?.problem).toBe("expired");
+    expect(d?.summary).toContain(
+      "Lower-tier subs' W-9s and licenses to chase: 12 subs, 1 with no W-9 on file and 8 with a license expired.",
+    );
   });
 });

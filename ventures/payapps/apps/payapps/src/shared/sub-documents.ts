@@ -176,8 +176,8 @@ export function subDocumentGaps(
         jobs,
         message:
           st.status === "expired"
-            ? `${vendor}'s ${lowerFirst(name)} expired ${best.expiresOn} (${where}).${upcoming ? ` The renewal on file starts ${upcoming.effectiveOn}.` : ""}`
-            : `${vendor}'s ${lowerFirst(name)} expires ${best.expiresOn}, in ${days} day${days === 1 ? "" : "s"} (${where}).`,
+            ? `${vendor}'s ${inSentence(name, best.kind)} expired ${best.expiresOn} (${where}).${upcoming ? ` The renewal on file starts ${upcoming.effectiveOn}.` : ""}`
+            : `${vendor}'s ${inSentence(name, best.kind)} expires ${best.expiresOn}, in ${days} day${days === 1 ? "" : "s"} (${where}).`,
       });
     }
   }
@@ -189,9 +189,14 @@ export function subDocumentGaps(
   );
 }
 
-function lowerFirst(s: string): string {
-  // "W-9" and a state code ("CA contractor's license") keep their capitals.
-  return /^[A-Z][a-z]/.test(s) ? `${s.charAt(0).toLowerCase()}${s.slice(1)}` : s;
+function inSentence(name: string, kind: SubDocumentKind): string {
+  // The kind's own label ("Contractor's license") is lowered mid-sentence; a state or city leading
+  // the name ("CA", "Mesa") keeps its capital, as does "W-9". An "other" paper's name is the user's
+  // own, lowered only when it reads as a capitalised word ("Prequalification letter", not "OSHA").
+  if (kind === "w9") return name;
+  const lower = `${name.charAt(0).toLowerCase()}${name.slice(1)}`;
+  if (kind === "other") return /^[A-Z][a-z]/.test(name) ? lower : name;
+  return name.startsWith(SUB_DOCUMENT_KIND_LABELS[kind]) ? lower : name;
 }
 
 /**
@@ -258,7 +263,7 @@ export function subDocumentRequestEmail(v: {
   const lines = v.gaps.map((g) =>
     g.kind === "w9"
       ? "- A signed Form W-9 (current revision). It shows your taxpayer identification number, so please send it through a secure upload or by mail rather than as a plain email attachment."
-      : `- A copy of your current ${lowerFirst(g.name)}${g.expiresOn ? ` (the one we have ${g.problem === "expired" ? "expired" : "expires"} ${g.expiresOn})` : ""}`,
+      : `- A copy of your current ${inSentence(g.name, g.kind)}${g.expiresOn ? ` (the one we have ${g.problem === "expired" ? "expired" : "expires"} ${g.expiresOn})` : ""}`,
   );
   const what = w9 && v.gaps.length === 1 ? "W-9" : w9 ? "W-9 and license" : "License";
   return {
@@ -273,4 +278,71 @@ export function subDocumentRequestEmail(v: {
       v.company,
     ].join("\n"),
   };
+}
+
+/** One sub's W-9 and license gaps, as the weekly email lists them. */
+export interface SubDocumentsToChase {
+  vendor: string;
+  /** This sub's gaps, in subDocumentGaps order (missing, expired, expiring). */
+  gaps: SubDocumentGap[];
+  /** The worst problem among them. */
+  problem: SubDocumentProblem;
+  /** The open jobs the sub has a subcontract on. */
+  jobs: string[];
+}
+
+/** Phrases listed per sub in the email before the rest are counted (the certificates' cap). */
+export const MAX_SUB_DOCUMENT_PHRASES = 4;
+
+/**
+ * The gaps grouped one row a sub (names matched as vendorKey does), the subs with a missing W-9
+ * first, then an expired license, then one expiring, then by name. subDocumentGaps already gives
+ * one row per vendor and document, so grouping only gathers a vendor's rows together.
+ */
+export function subDocumentsToChase(gaps: SubDocumentGap[]): SubDocumentsToChase[] {
+  const byVendor = new Map<string, SubDocumentsToChase>();
+  for (const g of gaps) {
+    const key = vendorKey(g.vendor);
+    if (!key) continue;
+    const row = byVendor.get(key);
+    if (!row) {
+      byVendor.set(key, {
+        vendor: g.vendor.trim(),
+        gaps: [g],
+        problem: g.problem,
+        jobs: [...g.jobs],
+      });
+      continue;
+    }
+    row.gaps.push(g);
+    if (PROBLEM_RANK[g.problem] < PROBLEM_RANK[row.problem]) row.problem = g.problem;
+    for (const j of g.jobs) if (!row.jobs.includes(j)) row.jobs.push(j);
+  }
+  for (const row of byVendor.values())
+    row.gaps.sort(
+      (a, b) => PROBLEM_RANK[a.problem] - PROBLEM_RANK[b.problem] || a.name.localeCompare(b.name),
+    );
+  return [...byVendor.values()].sort(
+    (a, b) => PROBLEM_RANK[a.problem] - PROBLEM_RANK[b.problem] || a.vendor.localeCompare(b.vendor),
+  );
+}
+
+/**
+ * "Ace Drywall: no W-9 on file; CA contractor's license expired 2026-11-20 (Mesa Clinic, Oak
+ * Ave)." At most MAX_SUB_DOCUMENT_PHRASES phrases a sub, then "and N more"; the sub's open jobs once
+ * at the end, since every phrase is about the same sub on the same jobs.
+ */
+export function subDocumentsToChaseText(s: SubDocumentsToChase): string {
+  const all = s.gaps.map((g) => {
+    if (g.problem === "missing") return "no W-9 on file";
+    if (g.problem === "expired") return `${inSentence(g.name, g.kind)} expired ${g.expiresOn}`;
+    const days = g.daysLeft ?? 0;
+    const when = days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`;
+    return `${inSentence(g.name, g.kind)} expires ${g.expiresOn}, ${when}`;
+  });
+  const shown = all.slice(0, MAX_SUB_DOCUMENT_PHRASES);
+  const rest = all.length - shown.length;
+  const more = rest > 0 ? `; and ${rest} more` : "";
+  const where = s.jobs.length ? ` (${s.jobs.join(", ")})` : "";
+  return `${s.vendor.trim()}: ${shown.join("; ")}${more}${where}.`;
 }
