@@ -7,6 +7,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Profit & loss download (2026-12-06, every plan, claim `pnl-csv`): the P&L page showed its figures by month
+  and by platform but could not hand them to a bookkeeper, a lender or a spreadsheet; the only downloads behind it
+  were the row-by-row sales ledger and the sales tax report. "Download P&L (CSV)" on the page
+  (`GET /reports/pnl.csv?from&to`, `src/worker/services/books/pnl-csv.ts`) writes a monthly statement: every
+  calendar month of the range as a column (quiet months as zeros; past 36 months, only the active ones) and a
+  Total, the lines item sales, shipping, refunds, revenue, fees, postage, cost of goods, gross profit, other
+  expenses and net profit (costs negative, so each column adds up), order counts, sales tax split by who collected
+  it, fees by kind month by month, and the range by platform with the General row. Every figure is `buildPnl`'s
+  own. Tests: `test/unit/pnl-csv.test.ts` (columns, each column adding up, totals equal the report, tax, fees by
+  kind, General row, long ranges), `test/worker/pnl-csv.test.ts` (totals equal the JSON report, 400 on a
+  reversed range, another shop's member gets 404). Not done: the statement in the year-end ZIP; a PDF of it; the
+  link from the app's P&L page to the site's `/reseller-profit-and-loss` (the app has no site links yet).
+
 - California estimated tax, Form 540-ES (2026-12-05, quarterly-estimated-tax-california-540es): closes the
   "state estimated tax" gap in the quarterly-estimated-tax-mfs entry for the largest state. California is not
   the federal schedule: 30% by April 15, 40% by June 15, nothing on September 15, 30% by January 15.

@@ -327,6 +327,13 @@ export function PnlPage() {
         </label>
         <a
           className="btn-secondary"
+          href={apiUrl(orgPath(orgId, `/reports/pnl.csv?${range}`))}
+          title="This page as a monthly statement: one column per month and a total, then by platform"
+        >
+          Download P&amp;L (CSV)
+        </a>
+        <a
+          className="btn-secondary"
           href={apiUrl(orgPath(orgId, `/reports/sales-ledger.csv?${range}`))}
           title="Every sale, refund and marketplace charge behind these figures, one row each"
         >

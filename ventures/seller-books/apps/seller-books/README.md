@@ -92,7 +92,9 @@ rows, direct refunds), and downloads it as `GET .../reports/sales-tax.csv?from&t
 from. Shopify's orders export has one Taxes column, so tax on Shop-channel orders (which Shopify collects)
 is in it and the report says to take those out. Nothing decides what a state taxes.
 A sales ledger CSV lists every sale, refund and fee behind those figures, one row each, for the seller's records or
-their accountant.
+their accountant. The P&L itself downloads as a monthly statement (`GET .../reports/pnl.csv?from&to`): one column
+per month of the range and a Total, revenue down to net profit with costs negative so each column adds up, orders,
+sales tax by who collected it, fees by kind, and the range by platform, every figure the page's own.
 The same rows also download as QuickBooks Online journal entries: one balanced summary entry per platform
 per month, income and fees on their own accounts and the net on a clearing account per platform, ready for
 QuickBooks' journal-entry import.

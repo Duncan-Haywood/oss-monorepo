@@ -42,6 +42,7 @@ import {
   journalCsvRows,
 } from "../../services/books/journal";
 import { ledgerCsvRows } from "../../services/books/ledger";
+import { pnlCsvRows } from "../../services/books/pnl-csv";
 import {
   purchaseReceiptZipName,
   yearPurchaseReceipts,
@@ -103,6 +104,22 @@ routes.get("/pnl", validate("query", z.object({ from: isoDate, to: isoDate })), 
   const { from, to } = c.req.valid("query");
   if (from > to) throw badRequest("from must be on or before to");
   return c.json(await pnlReport(c.var.ctx, c.var.tenant.orgId, from, to));
+});
+
+// The same P&L as a monthly statement for a spreadsheet, a bookkeeper or a lender (services/books/pnl-csv.ts).
+routes.get("/pnl.csv", validate("query", z.object({ from: isoDate, to: isoDate })), async (c) => {
+  const { from, to } = c.req.valid("query");
+  if (from > to) throw badRequest("from must be on or before to");
+  const pnl = await pnlReport(c.var.ctx, c.var.tenant.orgId, from, to);
+  const rows = pnlCsvRows(pnl, (p) =>
+    p === "general" ? "General" : (PLATFORM_LABELS[p as Platform] ?? p),
+  );
+  return new Response(toCsv(rows), {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename=${csvCell(`profit-and-loss-${from}-to-${to}.csv`)}`,
+    },
+  });
 });
 
 routes.get(
