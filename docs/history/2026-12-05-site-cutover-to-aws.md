@@ -72,8 +72,9 @@ yet.
   domain, `grants-app.marisstella.app` (`app_origins`), and the viewer-request
   function does the `MOVED_DIRS` redirect (`moved_dirs`). Main brought
   `/petal-and-wing/` back as its own pages the same night (#21258), so the
-  stack's default is now empty; the live distribution keeps the redirect
-  (applied with `-var`) until the first `deploy-aws` publish carries those pages. Lesson for the
+  stack's default is now empty; the live distribution kept the redirect
+  (applied with `-var`) until the first `deploy-aws` publish carried those pages
+  (removed 2026-12-06 07:0x UTC). Lesson for the
   paid apps' moves: diff the old router's behaviour, not just the sitemap.
 
 ## What is left
@@ -107,9 +108,11 @@ yet.
   tofu apply -var deploy_role_arn= -var 'allowed_account_ids=["<shared-infra>"]' -var enable_custom_domains=true -var create_github_oidc_provider=true -var 'moved_dirs={"petal-and-wing"="for-leya"}'
   ```
 
-  Once the next `deploy-aws` has published, apply again without the `moved_dirs` var (the
-  default `{}`) so `/petal-and-wing/` serves its own pages, keeping
-  `create_github_oidc_provider=true` on every later apply. If
+  The first CI publish to AWS followed (`5059b96c`, live 2026-12-06 07:01
+  UTC); the stack was then applied without the `moved_dirs` var (the default
+  `{}`), and `/petal-and-wing/` now answers 200 with its own pages. Keep
+  `create_github_oidc_provider=true` on every later apply (drop the
+  `moved_dirs` var). If
   `stacks/github-oidc` is ever applied to shared-infra, import this provider
   into it first (`tofu state rm` here, `tofu import` there): an account holds
   one provider per URL.
