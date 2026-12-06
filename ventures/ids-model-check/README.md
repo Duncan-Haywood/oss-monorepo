@@ -439,7 +439,7 @@ consultant's model checked against it before it is shared. Today the options are
 | BIMcollab Zoom, usBIM.IDS-checker, other vendor tools | free tier or subscription | install or an account, and often an upload of the model |
 | IfcTester (IfcOpenShell) | free, LGPL | Python and a command line, or Bonsai/BlenderBIM |
 | Excel2IDS (buildingSMART community) | free, GPL-3.0 | Windows .exe to turn its Excel template into IDS; no checking, cannot read an IDS back |
-| **IDS Model Check** | free, MIT | a browser tab; or Node for CI |
+| **IDS Model Check** | free to use; source visible, all rights reserved | a browser tab; or Node for CI |
 
 At handover the owner also asks for COBie, the NBIMS-US spreadsheet of rooms,
 products and their maintenance data. Today: Autodesk's free COBie Extension
@@ -2254,6 +2254,20 @@ faster than IfcTester; its point is needing no install.
   report warns.
 
 ## Limitations
+
+Open from the 2026-12-06 quality audit
+([`portfolio/quality/audits/2026-12-06-ids-model-check.json`](../../portfolio/quality/audits/2026-12-06-ids-model-check.json)):
+
+- `ci-cli.mjs` and `cli.mjs --junit` let a failing *optional* specification
+  pass the gate (exit 0, `failures="0"`), while the engine and plain `cli.mjs`
+  report FAIL. In IDS 1.0 optional means no element has to apply; elements
+  that do apply must still meet the requirements. Changing the CI default
+  changes behaviour for existing users, so it is noted here, not changed.
+- The layer-Name material match and the empty-string-is-missing rule are
+  caught only by the network-fetched 334-pair corpus run, not by plain
+  `node --test`.
+- Arguments in the wrong order give "no root element"; `--max-failures abc`
+  and unknown flags are ignored silently.
 
 - The model fill (`--fill`, 2026-11-21) writes property values, quantities and
   unset attributes only, into STEP files only, never computes a quantity from

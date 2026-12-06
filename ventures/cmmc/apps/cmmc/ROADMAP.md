@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Suspect parts: receipts and NCRs from the same PO or lot (2026-12-06, suspect-parts-same-lot, readable on every plan
+  like the register): the reminders' "Not done: the receiving inspection or NCR raised from the same lot", as links
+  first. Why: once a lot is suspect the shop's next question is where else those pieces went, and the register showed
+  the PO as text only, so answering it meant searching the Receiving log and the NCR log by hand. Each register row now
+  lists the receiving-log deliveries on the same PO (case and spaces ignored) from the same supplier (any supplier when
+  the row names none), and the NCRs those deliveries name or that mention the lot (3+ characters, in the part number,
+  job or description, same or blank supplier). A delivery accepted in full is flagged "check where these pieces went",
+  a rejection with no NCR and an open NCR are flagged too; the app never decides a record is affected. Plain matching
+  only, no fuzzy guesses. `src/shared/suspect-related.ts` (pure), wired in `suspectList`; tests
+  `src/shared/suspect-related.test.ts`, `SuspectParts.test.tsx`, `test/worker/suspect-parts.test.ts` (match, flags,
+  tenant scope). The marketing page's "In the workspace" paragraph says so. Not done: reminder emails for those
+  follow-ups (the suspect reminder could count them), and links that open the matched receipt or NCR in its tab.
+
 - Family pages on the marketing site (2026-12-06, cmmc-family-pages, front door): 14 pages at
   `/cmmc-<family>-requirements` (for searches like "CMMC access control requirements" or "NIST 800-171 audit and
   accountability"), between the Level 2 hub and the 110 requirement pages. Each lists the family's requirements word
@@ -43,6 +56,28 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   aware), never the part, lot, supplier or reference. `suspectReportDates` in `src/shared/suspect-reminders.ts`;
   unit tests for the grouping and the event, a worker test that the file carries the date and none of the row's
   text. Not done: reminders for the receiving inspection or NCR raised from the same lot.
+
+- FOD log (2026-12-05, as9100-additions-fod-log, Level 2 + Quality to record, readable on every plan): the
+  record behind the foreign object prevention AS9100D adds inside ISO 9001 8.5.4 (Preservation), the
+  "8.5.4 foreign objects" part of the AS9100 additions item below. Why: an aerospace auditor asks a machine
+  shop to show its FOD walks, tool control and what happened when something was found; shops keep that on
+  a clipboard by the shadow board, and nothing says which cell nobody has walked in a month. A "FOD log"
+  card on the NCRs tab: one row per walk or sweep, close-out inspection, tool count, lost tool or item, or
+  foreign object found in a part or by a customer (number FOD-001 if blank, date, area as the shop names
+  it, who, result clear/found/missing, what, part or job, reached a part, action, NCR number, closed
+  date). The check is the first that applies: still missing, reached a part with no NCR, nothing said
+  about what was done, open, clear, closed; rows needing action list first. Each area (matched ignoring
+  case and spacing) shows its last check and its checks and finds over twelve months, with "Log a check"
+  on the row; an area is flagged after 30 days without a check, which the card says is the app's flag,
+  not the standard's. The form will not save a clear lost item, a clear find in a part, or a clear check
+  that reached a part. CSV export with formula cells guarded. No standard text is quoted (the clause
+  number and heading only, from docs/SOURCES.md's existing "AS9100D" notes). `src/shared/fod-log.ts`,
+  `services/fod-log`, routes `/fod-log`, migration 0039 (`fod_check`), `FodLog.tsx`; tests
+  `src/shared/fod-log.test.ts`, `FodLog.test.tsx`, `test/worker/fod-log.test.ts` (round trip, rules,
+  tenants, plan gate, roles). README and the marketing site's records list say so. Not done: a FOD
+  check linked to the NCR record itself (the number is kept as written), a tool-crib checkout register,
+  a FOD-rate objective fed from the log on the Objectives tab, and an import of an existing FOD
+  spreadsheet, if shops ask.
 
 - Suspect parts reminders (2026-12-06, suspect-parts-reminder, readable on every plan like the register): the
   register's "Not done: a reminder email before the 60 days end". Why: a suspect lot's notice and GIDEP report are
@@ -298,10 +333,6 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   tenants), `Audits.test.tsx`. Not done: a schedule laid out as a month grid (one column per month, an X per
   audit) is refused rather than read (read since 2026-12-01, audit-schedule-month-grid, above); findings from past audits are not imported; no free audit schedule
   template on the marketing site yet (its columns would be the export's).
-
-
-
-
 
 - Quality objectives filled from the gauge list (2026-12-01, objective-from-gauges-suppliers, Level 2 + Quality to set,
   readable on every plan): the first "Not done" of objective-from-ncr-log below. Two more feeds, no migration (`feed`
@@ -1534,7 +1565,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   tag, if shops ask (cost per NCR done 2026-12-01, ncr-cost)
 - ISO 9001, part 3 (the headings checked against the 2015 contents page done 2026-11-26; AS9100D's own
   sub-clauses done 2026-11-29, as9100-additions-part-1): AS9100D, part 2: the additions inside ISO
-  clauses (9.1.2 on-time delivery, 8.5.4 foreign objects and the rest) as notes on the ISO rows, and
+  clauses (9.1.2 on-time delivery, 8.5.4 foreign objects (its log done 2026-12-05, as9100-additions-fod-log) and the rest) as notes on the ISO rows, and
   the three headings that are our description, once a full copy or a source printing them is in hand;
   a first article inspection log (AS9102 forms 1 to 3 per part and revision) and a counterfeit-parts
   register on the 8.1.4 and 8.5.1.3 rows if aerospace shops ask; filter the clause list to "mine" once
