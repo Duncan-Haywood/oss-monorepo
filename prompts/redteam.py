@@ -1211,7 +1211,7 @@ def main(argv: list[str] | None = None) -> int:
         if note:
             print(note, file=sys.stderr)
         camp = campaign(target, args.mutants, seed, timeout=args.timeout, lines=lines)
-        saved = None
+        saved = None  # the whole run record, for the summary's whole-record line
         if args.record:
             try:
                 add_to_record(args.record, camp)
@@ -1220,9 +1220,11 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"could not save to {args.record}: {exc}; the campaign is printed below",
                       file=sys.stderr)
         else:
-            saved = save_campaign(camp)
-            print(f"saved to {saved.relative_to(REPO)}; put it in your run record with "
-                  f"`python3 prompts/redteam.py attach {saved.relative_to(REPO)} "
+            # Before 2026-12-06 this path went into `saved` and campaign_summary crashed on
+            # it (`.get` on a Path) after every campaign run without --record.
+            dest = save_campaign(camp).relative_to(REPO)
+            print(f"saved to {dest}; put it in your run record with "
+                  f"`python3 prompts/redteam.py attach {dest} "
                   "prompts/runs/<your record>.json` (rerun also takes the saved file)", file=sys.stderr)
         print(json.dumps(camp, indent=2))
         for line in campaign_summary(camp, saved):

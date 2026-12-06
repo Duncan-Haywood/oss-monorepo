@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import subprocess
 import tempfile
@@ -512,6 +513,19 @@ class CampaignTest(unittest.TestCase):
         self.assertEqual(redteam.changed_targets(self.repo, base="base"), [])
         with self.assertRaisesRegex(SystemExit, "no merge base"):
             redteam.changed_targets(self.repo, base="no-such-ref")
+
+    def test_campaign_without_record_prints_its_summary(self):
+        camp = {"target": "x.mjs", "seed": 3, "mutants": [
+            {"file": "x.mjs", "line": 1, "operator": "gt-to-ge", "caught": False,
+             "before": "a > b", "after": "a >= b"}]}
+        saved = redteam.REPO / ".redteam" / "campaign-3.json"
+        err = io.StringIO()
+        with mock.patch.object(redteam, "campaign", return_value=camp), \
+                mock.patch.object(redteam, "save_campaign", return_value=saved), \
+                mock.patch.object(redteam, "recover", return_value=[]), \
+                mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", err):
+            self.assertEqual(redteam.main(["campaign", "--target", "prompts/redteam.py"]), 0)
+        self.assertIn("ESCAPED x.mjs:1 gt-to-ge", err.getvalue())
 
     def test_red_baseline_and_dirty_file_are_refused(self):
         self.target.write_text(CALC + "\n")
