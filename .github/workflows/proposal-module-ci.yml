@@ -51,6 +51,18 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          # Only what the suite reads: the module and each venture's index.html
+          # and top-level .mjs files (an strace of `node --test` opens nothing
+          # else under the repo). About 14k files and 165 MB instead of the
+          # whole 2.4 GB tree: checkout was 45 s of a 54 s job
+          # (docs/history/proposal-ci-sparse-perf-2026-12-03.md). If a test
+          # starts reading another file, add its path here.
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /platform/proposal/
+            /ventures/*/index.html
+            /ventures/*/*.mjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
