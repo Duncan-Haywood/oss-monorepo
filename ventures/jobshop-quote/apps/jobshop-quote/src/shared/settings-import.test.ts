@@ -208,7 +208,7 @@ describe("exportSettingsCsv", () => {
     expect(csv.startsWith("\uFEFFSetting,Value\r\n")).toBe(true);
     const s = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
     expect(s.errors).toEqual([]);
-    expect(s.rows).toHaveLength(13);
+    expect(s.rows).toHaveLength(14);
     const plan = planSettingsImport(s.rows, odd);
     expect(plan.patch).toEqual({});
     expect(plan.rows.every((r) => r.changes.length === 0)).toBe(true);
@@ -307,7 +307,7 @@ describe("lead time and terms", () => {
       const csv = exportSettingsCsv(odd);
       const s = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
       expect(s.errors).toEqual([]);
-      expect(s.rows).toHaveLength(13);
+      expect(s.rows).toHaveLength(14);
       expect(planSettingsImport(s.rows, odd).patch).toEqual({});
     }
     expect(exportSettingsCsv(current)).toContain("Quote terms,(none)");
@@ -463,6 +463,11 @@ describe("email signature and follow-up template", () => {
     ["Follow-up email template", "followUpTemplate"],
     ["Follow up message", "followUpTemplate"],
     ["Followup template", "followUpTemplate"],
+    ["First follow-up email", "followUpTemplate"],
+    ["Later follow-up email template", "followUpLaterTemplate"],
+    ["Second follow-up message", "followUpLaterTemplate"],
+    ["2nd follow up email", "followUpLaterTemplate"],
+    ["Follow-up again template", "followUpLaterTemplate"],
   ])("%s -> %s", (label, field) => {
     expect(matchSettingLabel(label)).toEqual({ field });
   });
@@ -526,7 +531,48 @@ describe("email signature and follow-up template", () => {
     expect(plan.errors).toEqual([]);
     expect(plan.patch).toEqual({});
     expect(exportSettingsCsv(current)).toContain(
-      "Email signature,(none)\r\nFollow-up email template,(none)",
+      "Email signature,(none)\r\nFollow-up email template,(none)\r\nLater follow-up email template,(none)",
     );
+  });
+
+  it("reads, cleans, refuses and clears the later template on its own", () => {
+    const s = readSettingsSheet([
+      ["Follow-up email template", "Hi {contact}, any word on {quote}?"],
+      ["Later follow-up email template", "Hi {contact},\n\n  Checking in again on {quote}.  \n\n"],
+    ]);
+    expect(s.errors).toEqual([]);
+    const plan = planSettingsImport(s.rows, current);
+    expect(plan.errors).toEqual([]);
+    expect(plan.patch).toEqual({
+      followUpTemplate: "Hi {contact}, any word on {quote}?",
+      followUpLaterTemplate: "Hi {contact},\n\n  Checking in again on {quote}.",
+    });
+    const typo = planSettingsImport(
+      readSettingsSheet([["Later follow-up email template", "Hi {contct}"]]).rows,
+      current,
+    );
+    expect(typo.patch).toEqual({});
+    expect(typo.errors[0]?.message).toContain("Later follow-up email template");
+    expect(typo.errors[0]?.message).toContain("{contct}");
+    const set = { ...current, followUpLaterTemplate: "Hi again {contact}" };
+    const cleared = readSettingsSheet([["Later follow-up email template", "(none)"]]);
+    expect(planSettingsImport(cleared.rows, set).patch).toEqual({ followUpLaterTemplate: null });
+  });
+
+  it("exports the later template so it reads back unchanged", () => {
+    const set = {
+      ...current,
+      followUpTemplate: "Hi {contact}, any word on {quote}?",
+      followUpLaterTemplate:
+        "Hi {contact},\n\n  Checking in again on {quote}, sent {sent}.\n\n{sender}",
+    };
+    const csv = exportSettingsCsv(set);
+    expect(csv).toContain("Later follow-up email template,");
+    const back = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
+    expect(back.errors).toEqual([]);
+    expect(back.rows.map((r) => r.field)).toContain("followUpLaterTemplate");
+    const plan = planSettingsImport(back.rows, set);
+    expect(plan.errors).toEqual([]);
+    expect(plan.patch).toEqual({});
   });
 });
