@@ -24,8 +24,8 @@
   <h1>How to reduce your Cloudflare Workers, KV and R2 bill: levers ranked by dollar impact</h1>
   <p>A Workers Paid invoice is a flat monthly subscription plus separately metered usage: Worker requests, CPU time, KV reads and writes, and R2 storage and operations. R2 egress is free, so the money moves to operation counts. The useful question is not "how do I spend less" but "which line, changed by how much, saves the most". That is arithmetic you can do before the invoice, from the numbers in your dashboard.</p>
 
-  <h2>1. Cache at the edge so the Worker never runs</h2>
-  <p>Every request that reaches a Worker is billed as a request and as CPU time. Responses that rarely change can be served from the Cache API or the CDN cache instead. Serving 40% of 110M requests from cache removes 44M requests and the CPU time they used.</p>
+  <h2>1. Cache responses, and know what a cache hit still costs</h2>
+  <p>Every request that reaches a Worker is billed as a request and as CPU time. A Worker on a route runs before the cache, so a response it answers from the Cache API is still a billed request: the hit saves only the CPU time the full code path would have used. In the worked example, answering 40% of requests from cache cuts CPU from 530M to 318M ms, about $4 a month, which is why this lever ranks low there. Requests stop costing anything only when the content leaves the Worker's path entirely (static assets, or a route the Worker does not match), so check which of your URLs really need a Worker.</p>
 
   <h2>2. Skip redundant KV writes</h2>
   <p>KV writes cost ten times a read. Writing a value that has not changed, or updating a key on every request, is the fastest way to a surprising line. Compare before you write and batch updates. Of the 11M writes in the worked example, 40% fewer saves about $22 a month, more than any Workers-side change.</p>

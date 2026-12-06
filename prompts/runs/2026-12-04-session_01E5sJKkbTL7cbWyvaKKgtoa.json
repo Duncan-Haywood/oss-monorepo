@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01E5sJKkbTL7cbWyvaKKgtoa",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T13:17:58Z",
+  "ended": "2026-12-04T13:23:40Z",
+  "wall_minutes": 5.86,
+  "tokens_in": 3593523,
+  "tokens_out": 18099,
+  "cost_usd": 1.7494,
+  "tool_calls": 40,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21563",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "CI caught two of my own defects before merge: check_step_grid (deceasedPia min=1 with step=50) and check_money_comma (new parser stripped commas); both fixed in the PR.",
+    "PR #21563 cannot merge: risk-review, security-scan and adversarial-gate never report because every pull_request_target run ends startup_failure since 2026-12-02 22:35 UTC (known: PR #21421, owner ask allow-pull-request-target). land_pr.py merge returned 405. All other 27 checks green."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`queue --severity high --paid` returned 0 rows while 89 highs are open, so the North-star preference for paid products could not apply to fix mode; I took free front-door tools from the unfiltered queue."
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "The 'Check what ships' advice assumes marisstella.app is reachable; developers.cloudflare.com (the vendor source for the cache-billing rule) was not resolvable from this session, so the rule rests on the audit's cited check and the documented Worker-before-cache model, not a fresh read of the pricing page."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' gives no hint that merging has been impossible since 2026-12-02; I spent ~10 tool calls rediscovering the pull_request_target outage that PR #21421 and docs/reports/2026-12-03-pull-request-target-blocked-by-default.md already explain, because neither is on main. land_pr.py checks reported only 'pending codeql' and never named the missing required gates."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "No step says to check for a known repo-wide outage before notifying; I sent the owner a push notification about the gate outage and the Cloudflare token (PRs #21421, #21329/#21434 had already raised both), a duplicate."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Steps 1-5 describe a sample round; today's mode was fix, so I followed the README's fix row instead (as the README says). No new round post; extended the two existing subject posts.",
+      "did": "fix mode on two subjects",
+      "result": "8 defects confirmed closed by older PRs and marked; 3 still-open defects fixed with tests"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-13-quality-audit-round-63.md (2026-12-04 update)",
+    "docs/posts/2026-11-13-quality-audit-round-58.md (2026-12-04 update)"
+  ],
+  "goal": null,
+  "notes": "Mode fix (seed 2026-12-04-5b56, queue order). Subjects: ventures/social-security-survivor-spousal-benefit-calculator (defects 0-5 confirmed closed by PR #15464 via hand recomputation: 2145, 325/1025, 3000; 3 seeded mutations all caught; defect 6 fixed here) and ventures/cloudflare-bill-estimator (defects 0,2,3 confirmed closed by PR #15362; high defect 1, cache lever removing billed requests, $17.44 -> $4.24, still open and fixed here; low defect 6 fixed here). Share meeting the bar: n/a (no scoring in fix mode). Fix PR: #21563. Landing blocked by the pull_request_target outage; PR left open, ready, all non-gate checks green; it merges when the owner allows the event.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b26effb5-d254-53cc-af86-74c5a90f98c5",
+    "transcripts": 1,
+    "first": "2026-12-04T13:17:58Z",
+    "last": "2026-12-04T13:23:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 79,
+        "output": 18099,
+        "thinking": 3007,
+        "cache_read": 3507750,
+        "cache_write_5m": 0,
+        "cache_write_1h": 85694,
+        "api_equivalent_usd": 1.7494,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 79,
+      "output": 18099,
+      "thinking": 3007,
+      "cache_read": 3507750,
+      "cache_write_5m": 0,
+      "cache_write_1h": 85694,
+      "api_equivalent_usd": 1.7494,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 40,
+    "tools": {
+      "Bash": 38,
+      "ToolSearch": 1,
+      "WebFetch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.86,
+      "active_minutes": 5.86,
+      "model_minutes": 2.7,
+      "tool_minutes": 3.16,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "re-checking two SSA/Cloudflare calculators against source rules and fixing three defects with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 171.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

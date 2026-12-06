@@ -75,7 +75,7 @@ export function parse(input) {
   const deceasedClaimAge = deceasedClaimed
     ? num("deceasedClaimAge", "the age (in years, decimals allowed) the deceased spouse started benefits", { min: 62, max: 70 })
     : num("deceasedClaimAge", "the deceased spouse's age at death (in years, decimals allowed)", { min: 18, max: 110 });
-  const survivorFraYears = num("survivorFraYears", "your survivor full retirement age in years (SSA publishes the table; 67 if you were born in 1962 or later)", { min: 60, max: 67 });
+  const survivorFraYears = num("survivorFraYears", "your survivor full retirement age in years, 65 to 67 (SSA publishes the table; 67 if you were born in 1962 or later)", { min: 65, max: 67 }); // SSA survivor FRA table: 65 (born 1939 or earlier) to 67 (1962 or later)
   const planAge = num("planAge", "the age to plan to", { min: 70, max: 105 });
   const spousePia = num("spousePia", "a living spouse's PIA per month in dollars for the spousal-benefit check (0 to skip)", { max: 20000 });
   const spousalClaimAge = num("spousalClaimAge", "the age you would claim the spousal benefit", { min: 62, max: 70 });

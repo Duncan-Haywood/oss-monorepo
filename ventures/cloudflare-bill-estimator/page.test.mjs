@@ -46,3 +46,9 @@ test("index links one hop to the neon, supabase and vercel estimator siblings", 
   const idx = await read("index.html");
   for (const slug of ["neon", "supabase", "vercel"]) assert.match(idx, new RegExp(`href="\\.\\./${slug}-bill-estimator/"`));
 });
+
+test("no page says cached requests skip the Worker or its request charge (quality audit 2026-11-13 defect 1)", async () => {
+  for (const f of ["index.html", "how-to-reduce-your-cloudflare-bill.html", "README.md", "llms.txt"]) {
+    assert.doesNotMatch(await read(f), /without running the Worker|Worker never runs/, f);
+  }
+});
