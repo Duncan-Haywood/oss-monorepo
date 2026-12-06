@@ -22,7 +22,8 @@ read-only and secret-free, and refuses the known ways around that:
   * a step action that is not pinned to a full commit SHA on the allowlist in
     `.github/ci-policy.yaml`;
   * a runner that is not GitHub-hosted (or the owner-set `vars.CI_RUNNER`
-    switch, matched as an exact expression);
+    switch, matched as an exact expression); in any tier, a job that pull
+    requests can start must use the fork-guarded form of that switch;
   * `actions/checkout` without `persist-credentials: false`;
   * a workflow `name:` copied from a `priv-` workflow (`workflow_run`
     triggers match on it) or a job named like a required status check in
@@ -307,6 +308,29 @@ def runner_problem(job: dict, policy: Policy) -> str | None:
     return None
 
 
+PR_TRIGGERS = {"pull_request", "pull_request_target"}
+NOT_ON_PR = re.compile(r"event_name\s*(==\s*'(push|schedule|workflow_dispatch)'|!=\s*'pull_request')")
+
+
+def fork_runner_problem(doc: dict, job: dict) -> str | None:
+    """A job a fork PR can start must not run on the owner's `vars.CI_RUNNER`.
+
+    That switch is how CI moves to self-hosted runners (docs/history/ci-at-scale-2026-12-01.md);
+    a fork PR on one would run a stranger's code on a machine that keeps state
+    between jobs. Use the fork-guarded expression in `.github/ci-policy.yaml`,
+    or keep the job off pull_request events with its `if:`.
+    """
+    runs_on = job.get("runs-on")
+    if not (isinstance(runs_on, str) and "vars.CI_RUNNER" in runs_on and "head.repo.fork" not in runs_on):
+        return None
+    if not PR_TRIGGERS & set(triggers(doc)):
+        return None
+    if NOT_ON_PR.search(str(job.get("if", ""))):
+        return None
+    return ("runs on `vars.CI_RUNNER` for pull_request events without the fork guard; "
+            "a fork PR would reach the owner's runner")
+
+
 def could_report_as(job_id: str, job: dict, check: str) -> bool:
     """Could this job's check run be named `check`? A job's check run is its
     `name:` (expressions evaluated) or, without one, its id. An expression is
@@ -363,6 +387,9 @@ def check_unprivileged(doc: dict, policy: Policy, priv_names: set[str]) -> list[
                 if prob:
                     errs.append(f"{where}: {prob}")
         prob = runner_problem(job, policy)
+        if prob:
+            errs.append(f"{where}: {prob}")
+        prob = fork_runner_problem(doc, job)
         if prob:
             errs.append(f"{where}: {prob}")
 
@@ -539,6 +566,10 @@ def check_privileged(name: str, doc: dict, policy: Policy, rules, priv_names: se
             if str(w).strip().lower() not in priv_names:
                 errs.append(f"workflow_run follows {w!r}, which is not a priv- workflow (its runs are agent-controlled)")
     for job_id, job in jobs.items():
+        if isinstance(job, dict):
+            prob = fork_runner_problem(doc, job)
+            if prob:
+                errs.append(f"jobs.{job_id}: {prob}")
         if isinstance(job, dict) and str(job.get("uses", "")).startswith("./"):
             if not Path(str(job["uses"])).name.startswith(PRIV_PREFIX):
                 errs.append(f"jobs.{job_id}: calls unprivileged workflow {job['uses']} (agents may edit it)")
