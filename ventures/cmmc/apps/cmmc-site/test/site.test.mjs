@@ -18,6 +18,7 @@ import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/
 import { CM_FILE } from "../src/config-management.mjs";
 import { CONTRACT_REVIEW_FILE } from "../src/contract-review.mjs";
 import { COUNTERFEIT_FILE } from "../src/counterfeit-parts.mjs";
+import { CUSTOMER_PROPERTY_FILE } from "../src/customer-property.mjs";
 import { DOC_LIST_FILE } from "../src/document-master-list.mjs";
 import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
 import { IR_PLAN_FILE } from "../src/incident-plan.mjs";
@@ -177,6 +178,7 @@ for (const [mode, launch] of MODES) {
       `/${TEMPLATE_FILE}`,
       `/${SSP_FILE}`,
       `/${GAUGE_LOG_FILE}`,
+      `/${CUSTOMER_PROPERTY_FILE}`,
       `/${NCR_LOG_FILE}`,
       `/${CONTRACT_REVIEW_FILE}`,
       `/${AUDIT_SCHEDULE_FILE}`,
