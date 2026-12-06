@@ -163,6 +163,14 @@ test("index footer links every page", () => {
   for (const p of PAGES.filter((p) => p !== "index")) assert.match(foot, new RegExp(`href="${p}\\.html"`), p);
 });
 
+test("index links the gauge calibration log (the 2026-12-01 audit's scope gap) and llms.txt lists it", () => {
+  const url = "https://marisstella.app/cmmc/gauge-calibration-log-template";
+  const html = read("index");
+  assert.match(html.slice(html.indexOf("<main"), html.indexOf("<footer>")), new RegExp(`<h2><a href="${url}">`));
+  assert.match(html.slice(html.indexOf("<footer>")), new RegExp(`href="${url}"`));
+  assert.ok(readFileSync(new URL("./llms.txt", import.meta.url), "utf8").includes(`(${url})`));
+});
+
 test("affirmation page: every <q> is a recorded quote, DOM from text, keeps nothing by default", async () => {
   const { QUOTES } = await import("./affirm.mjs");
   const html = read("cmmc-affirmation-dates");

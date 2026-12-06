@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVLwEtwsFnY9dF41XbV",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T08:55:57Z",
+  "ended": "2026-12-02T08:59:19Z",
+  "wall_minutes": 3.7,
+  "tokens_in": 1079956,
+  "tokens_out": 5450,
+  "cost_usd": 0.5962,
+  "tool_calls": 18,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21318",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py open returned HTTP 422 because the branch was not pushed yet; it worked after a push",
+    "adversarial-gate red on PR #21318: main's verdict job (since PR #21211) sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt, so every PR fails; the fix PRs (#21267, #21288, #21293) are blocked by the same check. Main has had no merges since 03:26 UTC"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`open` does not push the branch first and fails with a bare 'Validation Failed (HTTP 422)' when the head branch is missing on origin; it could push or name the cause"
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required gate that runs main's copy cannot be fixed through a PR when main's copy is broken. Nothing in the docs says how to get out of that without an admin merge, so four sessions opened duplicate fix PRs"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "No new test: this is a lockfile-only dependency bump, and the osv-scanner scan is the regression check",
+      "did": "ran the venture's full vitest suite (4059 tests) on ws 8.23.1 instead",
+      "result": "all passed"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "A security fix rarely carries a post (security prompt-0)",
+      "did": "no post",
+      "result": null
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Alert #1869 was a stale claim: PR #21172 and #21173 fixed GHSA-37g9-w4hg-h9qr in sibling lockfiles but missed ventures/local-site-studio, where convex pins ws 8.21.0 exactly. Added a ws ^8.23.0 npm override, and the lock now resolves 8.23.1. A scan of all tracked package-lock.json files finds no other ws 8.x below 8.23. PR #21318 is green except adversarial-gate (infrastructure; see errors). Left open for a later run to merge once PR #21267 lands; the owner was notified.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1cac4422-d05c-5c0e-a0f6-a3e9b4464745",
+    "transcripts": 1,
+    "first": "2026-12-02T08:55:57Z",
+    "last": "2026-12-02T08:59:39Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 18,
+        "input": 34,
+        "output": 5450,
+        "thinking": 503,
+        "cache_read": 1045173,
+        "cache_write_5m": 0,
+        "cache_write_1h": 34749,
+        "api_equivalent_usd": 0.5962,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 18,
+      "input": 34,
+      "output": 5450,
+      "thinking": 503,
+      "cache_read": 1045173,
+      "cache_write_5m": 0,
+      "cache_write_1h": 34749,
+      "api_equivalent_usd": 0.5962,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 18,
+    "tools": {
+      "Bash": 18
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.7,
+      "active_minutes": 3.7,
+      "model_minutes": 1.27,
+      "tool_minutes": 2.43,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 0.75,
+      "basis": "find the missed lockfile, add the override, run the suite, open the PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 75.0
+    },
+    "leverage": 125.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -151,6 +151,8 @@ const NONE = /^none\.?$/i;
 const AMOUNT = /^\$?\s?(?:\d{1,3}(?:,\d{3})*|\d+)(?:\.\d{2})?$/;
 const SEPARATOR = /[\s:–—-]/;
 const AMOUNT_OR_SEPARATOR = /[\s:–—\-$\d,.]/;
+/** A character that can sit inside an amount, so an amount never starts straight after one. */
+const DIGIT_PART = /[$\d,.]/;
 
 /**
  * Splits "Bay Drywall Inc.: $12,400.00" into the shortest name and the longest amount at the end,
@@ -164,6 +166,9 @@ function splitTrailingAmount(line: string): { name: string; amount: string } | n
   for (let nameEnd = runStart; nameEnd < line.length; nameEnd++) {
     let amountStart = nameEnd;
     while (amountStart < line.length && SEPARATOR.test(line[amountStart] ?? "")) amountStart++;
+    // No separator between name and amount means a cut inside one number ("$12,400.5" read as "$5").
+    if (amountStart === nameEnd && nameEnd > 0 && DIGIT_PART.test(line[nameEnd - 1] ?? ""))
+      continue;
     const amount = line.slice(amountStart);
     if (amount && AMOUNT.test(amount)) return { name: line.slice(0, nameEnd), amount };
   }
