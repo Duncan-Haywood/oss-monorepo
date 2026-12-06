@@ -277,7 +277,7 @@ export const ENTRY_OVERRIDES = {
   'ai-engineering-academy': 'tools',
   // Custom-order storefront; apparel/ and jewelry/ beside it hold maker
   // specs and CAD, which are not published.
-  'for-leya': 'store',
+  'petal-and-wing': 'store',
 };
 
 // Pages a venture writes from its own engine at build time: generated-pages.mjs.
@@ -4236,7 +4236,7 @@ const CATEGORY_RULES = [
     accent: '#7a3b5e',
     card: 'Clothes and jewelry made for one person, configured in the browser and priced in the open at cost plus a stated markup.',
     blurb: 'Clothes and jewelry made for one person: pick a piece, tailor it, measure from your phone and see an itemised estimate, priced in the open at cost plus a stated markup.',
-    test: (slug) => ['for-leya'].includes(slug),
+    test: (slug) => ['petal-and-wing'].includes(slug),
   },
 ];
 
@@ -8661,7 +8661,6 @@ export function renderFeedbackPage({ surfaces = [], baseUrl, feedbackUrl = SITE_
       <p>${feedbackUrl ? 'If you have a GitHub account, an issue there lets you follow the reply and add screenshots.' : 'Feedback goes to this site\'s public GitHub repository as an issue, which needs a free GitHub account.'}</p>
       <ul>
         <li><a data-fb-issue href="${escapeHtml(`${issueBase}?template=bug.yml`)}">Report a problem</a> (a wrong result, a broken page, something confusing)</li>
-        <li><a data-fb-issue href="${escapeHtml(`${issueBase}?template=feature.yml`)}">Suggest a feature or a new tool</a></li>
         <li><a href="${escapeHtml(`${toRoot}${CUSTOM_DEV_PATH}`)}">Request custom development</a> (ask for a tool to be built for your work, and follow its progress)</li>
       </ul>
       <p>Whatever you send is public. Please leave out names, addresses and anything else private.</p>
@@ -9078,8 +9077,6 @@ export function renderCustomDevelopmentPage({ surfaces = [], baseUrl, requests =
   const title = 'Free custom software for your business';
   const headline = 'Describe your problem and it gets built.';
   const description = 'Free custom software development for businesses: describe the problem, and AI agents build the tool in public. Follow every step here. One condition: it stays MIT licensed.';
-  const issueUrl = `${REPO_URL}/issues/new?template=custom-build.yml`;
-  const listUrl = `${REPO_URL}/issues?q=label%3Acustom-request`;
   const counts = Object.keys(REQUEST_STATUSES).map((s) => [s, requests.filter((r) => r.status === s).length]);
   const rows = [...requests]
     .sort((a, b) => (b.updated || '').localeCompare(a.updated || '') || (a.id || '').localeCompare(b.id || ''))
@@ -9134,7 +9131,6 @@ export function renderCustomDevelopmentPage({ surfaces = [], baseUrl, requests =
   const built = renderRequestShowcase({ requests, surfaces, shots: showcase.shots, toRoot });
   const stages = REQUEST_STAGES.map((s) => `<li class="cd-step"><span class="cd-dot" aria-hidden="true"></span><span class="cd-step-name">${escapeHtml(s)}${requests.length ? ` <small>(${requests.filter((r) => r.status === s).length})</small>` : ''}</span><span class="cd-step-what">${escapeHtml(REQUEST_STATUSES[s])}</span></li>`).join('');
   const feedbackPageUrl = `${toRoot}${FEEDBACK_PATH}`;
-  const ideaUrl = `${REPO_URL}/issues/new?template=idea.yml`;
   // Plain-text answers, shown on the page and repeated as FAQPage data, so
   // what a search result or an assistant quotes is exactly what the page says.
   const faq = [
@@ -9150,13 +9146,10 @@ export function renderCustomDevelopmentPage({ surfaces = [], baseUrl, requests =
     '@type': 'FAQPage',
     mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   };
-  // With the no-account form on the page, the main call to action jumps to it
-  // and GitHub is the alternative; without it, the issue form leads.
-  const cta = form
-    ? `<a class="cd-go" href="#request">Describe your problem</a>
-        <a class="cd-alt" href="${escapeHtml(issueUrl)}">Or open a request on GitHub</a>`
-    : `<a class="cd-go" href="${escapeHtml(issueUrl)}">Describe your problem</a>
-        <a class="cd-alt" href="${escapeHtml(feedbackPageUrl)}">No GitHub account? Use the short form</a>`;
+  // Requests come through the screened site form only: GitHub issue forms
+  // were retired 2026-12-05 (owner: anticipate needs rather than take requests
+  // through a form agents read).
+  const cta = `<a class="cd-go" href="${escapeHtml(form ? '#request' : feedbackPageUrl)}">Describe your problem</a>`;
   return `${customDevHead({ title, description, url, toRoot, baseUrl, extraHead: `<script type="application/ld+json">${jsonLd(faqLd)}</script>` })}
 <body>
   ${renderSiteHeader({ toRoot, current: 'request', crumbs: [{ label: 'Custom development' }] })}
@@ -9190,8 +9183,7 @@ ${built}${form}
 
       <h2>${form ? 'Other ways to ask' : 'How to ask'}</h2>
       <ul>
-        <li><a href="${escapeHtml(issueUrl)}">Open a request on GitHub</a> (a free account) to follow replies and attach sample files.</li>
-        <li>Short on time? The one-box <a href="${escapeHtml(ideaUrl)}">idea form</a>, or the general <a href="${escapeHtml(feedbackPageUrl)}">feedback page</a>.</li>
+        <li>Short on time? The general <a href="${escapeHtml(feedbackPageUrl)}">feedback page</a>.</li>
         <li>Describe the job from the inside: who does it, how, and where today's tools fall short. Real sample material (with private details removed) is the fastest way to move a request forward.</li>
       </ul>
 
@@ -9200,10 +9192,10 @@ ${built ? '' : `      <h2>What has been built this way</h2>
 
       <h2>What you can ask for</h2>
       <ul>
-        <li><strong>A product or tool</strong> for your work: a calculator, a checker, a document reader, a small app. <a href="${escapeHtml(issueUrl)}">GitHub request</a> · <a href="${escapeHtml(`${toRoot}${FEEDBACK_PATH}?type=idea`)}">no-account form</a></li>
+        <li><strong>A product or tool</strong> for your work: a calculator, a checker, a document reader, a small app. <a href="${escapeHtml(`${toRoot}${FEEDBACK_PATH}?type=idea`)}">no-account form</a></li>
         <li><strong>A feature</strong> for a tool already here. Use the form from that tool's footer, so it knows which tool you mean.</li>
-        <li><strong>A research question</strong> you would like investigated with real data, written up openly. <a href="${escapeHtml(`${REPO_URL}/issues/new?template=idea.yml&title=${encodeURIComponent('[research] ')}`)}">GitHub request</a> · <a href="${escapeHtml(`${toRoot}${FEEDBACK_PATH}?type=research`)}">no-account form</a></li>
-        <li><strong>A topic to write about</strong>: a guide, an explainer, a comparison. <a href="${escapeHtml(`${REPO_URL}/issues/new?template=idea.yml&title=${encodeURIComponent('[topic] ')}`)}">GitHub request</a> · <a href="${escapeHtml(`${toRoot}${FEEDBACK_PATH}?type=topic`)}">no-account form</a></li>
+        <li><strong>A research question</strong> you would like investigated with real data, written up openly. <a href="${escapeHtml(`${toRoot}${FEEDBACK_PATH}?type=research`)}">no-account form</a></li>
+        <li><strong>A topic to write about</strong>: a guide, an explainer, a comparison. <a href="${escapeHtml(`${toRoot}${FEEDBACK_PATH}?type=topic`)}">no-account form</a></li>
       </ul>
 
       <h2 id="screening">How requests are screened</h2>
@@ -9223,10 +9215,10 @@ ${built ? '' : `      <h2>What has been built this way</h2>
         <dt>${escapeHtml(q)}</dt>
         <dd>${escapeHtml(a)}</dd>`).join('')}
       </dl>
-      <p class="cd-cta"><a class="cd-go" href="${escapeHtml(form ? '#request' : issueUrl)}">Describe your problem</a></p>
+      <p class="cd-cta"><a class="cd-go" href="${escapeHtml(form ? '#request' : feedbackPageUrl)}">Describe your problem</a></p>
 
       <h2 id="queue">Requests so far</h2>
-      <p>${requests.length} on file${requests.length ? `: ${counts.filter(([, n]) => n).map(([s, n]) => `${n} ${s}`).join(', ')}` : ''}. The list is kept in <a href="${escapeHtml(`${REPO_URL}/blob/main/portfolio/requests/requests.json`)}">one file</a>, so each request's history is that file's history, and this page is rebuilt on every merge. You can also browse <a href="${escapeHtml(listUrl)}">all requests on GitHub</a>.</p>${table}
+      <p>${requests.length} on file${requests.length ? `: ${counts.filter(([, n]) => n).map(([s, n]) => `${n} ${s}`).join(', ')}` : ''}. The list is kept in <a href="${escapeHtml(`${REPO_URL}/blob/main/portfolio/requests/requests.json`)}">one file</a>, so each request's history is that file's history, and this page is rebuilt on every merge.</p>${table}
     </main>
 
     <footer>

@@ -293,6 +293,71 @@ function SellerSalesTax({
   );
 }
 
+/** The site's worked example of a reseller P&L, line by line against Schedule C. */
+const PNL_GUIDE_URL = "https://marisstella.app/seller-books/reseller-profit-and-loss";
+
+/** Months from `from` to `to` inclusive (the statement's column count; the server refuses more than 60). */
+function monthSpan(from: string, to: string): number {
+  const y = (d: string) => Number(d.slice(0, 4));
+  const m = (d: string) => Number(d.slice(5, 7));
+  return (y(to) - y(from)) * 12 + m(to) - m(from) + 1;
+}
+
+/**
+ * The profit and loss statement by month (one column per month and a total) for whoever asks for one: a
+ * lender, a landlord, a preparer. Same figures as this page; routes/org/reports.ts, "pnl-statement".
+ */
+function PnlStatementDownloads({
+  orgId,
+  range,
+  from,
+  to,
+}: {
+  orgId: string;
+  range: string;
+  from: string;
+  to: string;
+}) {
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to;
+  const span = valid ? monthSpan(from, to) : 0;
+  return (
+    <section
+      className="card flex flex-wrap items-center gap-3"
+      aria-label="Profit and loss statement"
+    >
+      <p className="mr-auto max-w-prose text-sm text-stone-600">
+        <span className="font-medium text-stone-800">Profit and loss statement by month.</span>{" "}
+        These figures with one column per month and a total, for a lender, a landlord or your
+        preparer. Cash basis; your own records, not an audited statement.{" "}
+        <a className="underline" href={PNL_GUIDE_URL} target="_blank" rel="noreferrer">
+          How a reseller P&amp;L maps to Schedule C
+        </a>
+        .
+      </p>
+      {valid && span <= 60 ? (
+        <>
+          <a
+            className="btn-secondary"
+            href={apiUrl(orgPath(orgId, `/reports/pnl-statement.pdf?${range}`))}
+          >
+            Download P&amp;L (PDF)
+          </a>
+          <a
+            className="btn-secondary"
+            href={apiUrl(orgPath(orgId, `/reports/pnl-statement.csv?${range}`))}
+          >
+            Download P&amp;L (CSV)
+          </a>
+        </>
+      ) : (
+        <p className="text-sm text-accent-700">
+          Pick a range of at most five years to download the statement.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function PnlPage() {
   const orgId = useOrgId();
   const role = useMe().data?.memberships.find((m) => m.orgId === orgId)?.role;
@@ -333,6 +398,7 @@ export function PnlPage() {
           Download sales ledger (CSV)
         </a>
       </div>
+      <PnlStatementDownloads orgId={orgId} range={range} from={from} to={to} />
       <GettingStartedCard orgId={orgId} canEdit={canEdit} />
       <QuickBooksExport orgId={orgId} from={from} to={to} />
       <ErrorText error={q.error} />

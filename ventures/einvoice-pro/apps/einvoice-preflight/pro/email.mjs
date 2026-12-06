@@ -1,6 +1,6 @@
 // @ts-check
-// Mail port for the paid layer: verification and sign-in links only (transactional, never
-// marketing). Proprietary (see ../LICENSE, part 2). No npm dependencies.
+// Mail port for the paid layer: verification and sign-in links, and a firm's upload link sent to
+// its own client (transactional, never marketing). Proprietary (see ../LICENSE, part 2). No npm dependencies.
 //
 //   EMAIL_PROVIDER=resend + RESEND_API_KEY + EMAIL_FROM   sends through Resend's HTTP API
 //                                                          (the adapter apps/grants already uses)
@@ -10,7 +10,8 @@
 // Header safety (as apps/grants/src/worker/ports/email.ts): one bare address per recipient, and
 // the subject is stripped of CR/LF and other control characters, so a field cannot smuggle a
 // header or a second recipient. Bodies are plain text built from fixed templates; the only
-// variable parts are the firm name (control characters stripped) and the link.
+// variable parts are the firm and client names (control characters stripped), the firm's verified
+// address, a date and the link.
 
 /**
  * @typedef {{ to: string, subject: string, text: string }} MailMessage
@@ -143,15 +144,59 @@ const TEMPLATES = {
       text: "Otwórz ten link i naciśnij przycisk, aby zalogować się do obszaru roboczego e-faktur firmy {firm} (ważny 15 minut, jednorazowy):\n{link}\n\nTakie logowanie tworzy nowy klucz API dla tej przeglądarki. Pozostałe klucze nadal działają.\n\nJeśli nikt z Twojej firmy o to nie prosił, zignoruj tę wiadomość: bez linku nikt się nie zaloguje.",
     },
   },
+  // A firm's upload link, sent to its client from the workspace's upload-link card
+  // (POST /v1/clients/:id/upload-link with `email`). The German, French, Dutch and Polish are the
+  // agent's, not yet read by a native speaker.
+  uploadLink: {
+    en: {
+      subject: "{firm}: a private link to send us your invoices",
+      text: "Hello,\n\n{firm} asks you to send the invoices for {client} through this private link, instead of by email:\n{link}\n\nOpen it and drop your invoice files (XML or PDF e-invoices). Each file is checked against the e-invoice rules, and you see the result straight away. You need no account. The link works until {until}.\n\nKeep this link to yourself: anyone who has it can send files to {firm} in your name. Questions go to {firm} at {contact}, not to this address, which nobody reads.",
+    },
+    de: {
+      subject: "{firm}: ein privater Link für Ihre Rechnungen",
+      text: "Guten Tag,\n\n{firm} bittet Sie, die Rechnungen für {client} über diesen privaten Link zu senden statt per E-Mail:\n{link}\n\nÖffnen Sie ihn und legen Sie Ihre Rechnungsdateien ab (E-Rechnungen als XML oder PDF). Jede Datei wird gegen die E-Rechnungsregeln geprüft, und Sie sehen das Ergebnis sofort. Ein Konto brauchen Sie nicht. Der Link gilt bis {until}.\n\nGeben Sie den Link nicht weiter: Wer ihn hat, kann in Ihrem Namen Dateien an {firm} senden. Fragen richten Sie bitte an {firm} unter {contact}, nicht an diese Adresse, die niemand liest.",
+    },
+    fr: {
+      subject: "{firm} : un lien privé pour nous envoyer vos factures",
+      text: "Bonjour,\n\n{firm} vous demande d'envoyer les factures de {client} par ce lien privé, plutôt que par e-mail :\n{link}\n\nOuvrez-le et déposez vos fichiers de factures (factures électroniques XML ou PDF). Chaque fichier est contrôlé selon les règles de la facture électronique et vous voyez le résultat aussitôt. Aucun compte n'est nécessaire. Le lien fonctionne jusqu'au {until}.\n\nNe partagez pas ce lien : toute personne qui l'a peut envoyer des fichiers à {firm} en votre nom. Pour toute question, écrivez à {firm} à {contact}, pas à cette adresse, que personne ne lit.",
+    },
+    nl: {
+      subject: "{firm}: een privélink om uw facturen te sturen",
+      text: "Goedendag,\n\n{firm} vraagt u de facturen voor {client} via deze privélink te sturen in plaats van per e-mail:\n{link}\n\nOpen de link en zet uw factuurbestanden neer (e-facturen als XML of pdf). Elk bestand wordt gecontroleerd op de e-factuurregels en u ziet de uitkomst meteen. U hebt geen account nodig. De link werkt tot {until}.\n\nDeel deze link niet: iedereen die hem heeft, kan namens u bestanden naar {firm} sturen. Vragen stelt u aan {firm} via {contact}, niet aan dit adres, dat niemand leest.",
+    },
+    pl: {
+      subject: "{firm}: prywatny link do przesyłania faktur",
+      text: "Dzień dobry,\n\n{firm} prosi o przesyłanie faktur dla {client} przez ten prywatny link zamiast e-mailem:\n{link}\n\nOtwórz go i dodaj pliki faktur (e-faktury w XML lub PDF). Każdy plik jest sprawdzany według zasad e-faktur, a wynik widać od razu. Konto nie jest potrzebne. Link działa do {until}.\n\nNie udostępniaj tego linku: każdy, kto go ma, może wysyłać pliki do {firm} w Twoim imieniu. Pytania kieruj do {firm} pod adres {contact}, a nie na ten adres, którego nikt nie czyta.",
+    },
+  },
 };
+
+/** @param {unknown} lang @returns {Lang} */
+const langOf = (lang) => (lang === "de" || lang === "fr" || lang === "nl" || lang === "pl" ? lang : "en");
+
+/**
+ * A firm's upload link for its client, in the client's language (English when unknown). `until` is
+ * the link's last day as YYYY-MM-DD; `contact` the firm's verified sign-in address.
+ * @param {unknown} lang @param {{ firm: string, client: string, link: string, until: string, contact: string }} vars
+ */
+export function uploadLinkMessage(lang, vars) {
+  const tpl = TEMPLATES.uploadLink[langOf(lang)];
+  const fill = (/** @type {string} */ s) =>
+    s.replace(/\{(firm|client|link|until|contact)\}/g, (_, k) => {
+      if (k === "link") return vars.link;
+      if (k === "firm") return oneLine(vars.firm, 120) || "your accountant";
+      if (k === "client") return oneLine(vars.client, 120) || "your company";
+      return oneLine(vars[/** @type {"until" | "contact"} */ (k)], 254);
+    });
+  return { subject: fill(tpl.subject), text: fill(tpl.text) };
+}
 
 /**
  * One of the two fixed messages, in the reader's language (English when unknown).
  * @param {"verify" | "signin"} kind @param {unknown} lang @param {{ firm: string, link: string }} vars
  */
 export function message(kind, lang, vars) {
-  const l = lang === "de" || lang === "fr" || lang === "nl" || lang === "pl" ? lang : "en";
-  const tpl = TEMPLATES[kind][l];
+  const tpl = TEMPLATES[kind][langOf(lang)];
   const firm = oneLine(vars.firm, 200) || "your firm";
   return { subject: tpl.subject, text: tpl.text.replace("{firm}", firm).replace("{link}", vars.link) };
 }

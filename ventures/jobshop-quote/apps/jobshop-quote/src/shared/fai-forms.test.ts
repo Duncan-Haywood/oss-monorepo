@@ -4,7 +4,6 @@ import {
   draftForms,
   type Form2Row,
   form2Key,
-  form2SaveSchema,
   formsCsv,
   keepForm2Entries,
   normSpec,
@@ -14,6 +13,7 @@ import {
   readForm2,
   withRateCardCodes,
 } from "./fai-forms";
+import { form2SaveSchema } from "./fai-forms-schema";
 
 const DRAWING = `DWG NO: BRK-1001 REV B
 MATERIAL: 6061-T6 ALUMINUM PLATE PER AMS 4027

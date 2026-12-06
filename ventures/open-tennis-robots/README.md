@@ -543,6 +543,13 @@ Both items the audit left open are now closed:
   page all know it (`tests/test_host.py` `ResetAtTheMachineTest`,
   `tests/test_remote.py`). Not yet wired on a built machine.
 
+The 2026-11-10 audit
+([`2026-11-10-open-tennis-robots.json`](../../portfolio/quality/audits/2026-11-10-open-tennis-robots.json))
+also found that the firmware timed its watchdog, telemetry and feed gate from
+raw `ticks_ms()`, which wraps after about 12.4 days, so a Pi that went quiet
+near the wrap was never caught. Fixed: `controller.MonoClock`, test
+`test_watchdog_trips_across_the_ticks_wrap`.
+
 ## Safety, warranty, privacy
 
 **No warranty.** This tool is provided free and as-is, without warranty of
