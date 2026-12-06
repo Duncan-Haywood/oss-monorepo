@@ -1,0 +1,550 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVNES2rkkW5h6HXYGJN",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T11:55:46Z",
+  "ended": "2026-12-06T11:56:54Z",
+  "wall_minutes": 12.3,
+  "tokens_in": 6999686,
+  "tokens_out": 31304,
+  "cost_usd": 2.904,
+  "tool_calls": 72,
+  "task": "redteam: payapps (bet #1) change-order cost budgets and weekly digest",
+  "projects": [
+    "payapps",
+    "prompts"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21846",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 3 says triage is only 'equivalent' or 'gap'; a mutant that escaped only because the tool ran the wrong suite fits neither cleanly. Recorded as 'gap' with a note and caught_after_fix from rerun with the corrected suite."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Two red-team runs the same day drew the same payapps target and fixed the same defect (PR #21767 and this one); the campaign's --fresh skip only sees merged records, and the redteam track has no claim step like roadmap_claim.py, so an open red-team PR's target is invisible to the next run."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: the payapps fix is a narrow correctness fix inside an existing feature and the other half is internal tooling; the root CLAUDE.md asks for consolidated posts, not one per PR.",
+      "did": "Explained the behaviour in code comments, tests and the PR body instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Campaign 1 (change-order-budget.ts): 9/10 caught, the escape is equivalent. Campaign 2 (digest.ts): 0/10 as recorded, all due to the redteam.py suite-selection defect; with the corrected Workers-pool suite 4/10 caught, and 6 new assertions in test/worker/digest.test.ts (more-certificates / more-T&M-jobs lines at 0, 1, 2; run counters sent/failed; companiesPerRun) bring it to 10/10 after fix. Guard added (4b): redteam.py now reaches Worker files through their own suites, so future campaigns measure the real catch rate of the paid apps' Worker code; the new test in prompts/test_redteam.py pins the file-read false positive. At merge, main already carried PR #21767, another red-team run's near-identical fix for the change-order $0-reallocation defect; this PR took main's version of those files and keeps the digest tests, the redteam.py fix and the two fixes for checks that were already red on main.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/change-order-budget.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 879701120,
+        "commit": "8c06875d5",
+        "sites": 56,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 74,
+            "col": 10,
+            "operator": "neq-flip",
+            "before": "if (d !== 0) out[c] = d;",
+            "after": "if (d === 0) out[c] = d;",
+            "line_text": "    if (d !== 0) out[c] = d;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 84,
+            "col": 23,
+            "operator": "eq-flip",
+            "before": "return stated.length === 0 ? null : stated.reduce((s, i) => s + (i.budgetCents ?? 0), 0);",
+            "after": "return stated.length !== 0 ? null : stated.reduce((s, i) => s + (i.budgetCents ?? 0), 0);",
+            "line_text": "  return stated.length === 0 ? null : stated.reduce((s, i) => s + (i.budgetCents ?? 0), 0);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 84,
+            "col": 64,
+            "operator": "plus-to-minus",
+            "before": "return stated.length === 0 ? null : stated.reduce((s, i) => s + (i.budgetCents ?? 0), 0);",
+            "after": "return stated.length === 0 ? null : stated.reduce((s, i) => s - (i.budgetCents ?? 0), 0);",
+            "line_text": "  return stated.length === 0 ? null : stated.reduce((s, i) => s + (i.budgetCents ?? 0), 0);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 105,
+            "col": 61,
+            "operator": "const-plus-one",
+            "before": "if (v !== undefined) acc.split[c] = (acc.split[c] ?? 0) + v;",
+            "after": "if (v !== undefined) acc.split[c] = (acc.split[c] ?? 1) + v;",
+            "line_text": "        if (v !== undefined) acc.split[c] = (acc.split[c] ?? 0) + v;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 117,
+            "col": 21,
+            "operator": "eq-flip",
+            "before": "if (change.cents === 0) continue;",
+            "after": "if (change.cents !== 0) continue;",
+            "line_text": "    if (change.cents === 0) continue;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 126,
+            "col": 37,
+            "operator": "and-to-or",
+            "before": "if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "after": "if (change.cents < 0 || (typed || COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "line_text": "      if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 126,
+            "col": 81,
+            "operator": "const-plus-one",
+            "before": "if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "after": "if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 1) < 0))) {",
+            "line_text": "      if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "`typed[c] ?? 1` only replaces an absent type, and both 0 < 0 and 1 < 0 are false, so the below-zero check reads the same for every input."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 126,
+            "col": 86,
+            "operator": "const-plus-one",
+            "before": "if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "after": "if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 1))) {",
+            "line_text": "      if (change.cents < 0 || (typed && COST_CATEGORIES.some((c) => (typed[c] ?? 0) < 0))) {",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 144,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "if (d === undefined) continue;",
+            "after": "if (d !== undefined) continue;",
+            "line_text": "        if (d === undefined) continue;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 176,
+            "col": 30,
+            "operator": "or-to-and",
+            "before": "if (co.budgetCents === null || co.budgetCents === 0) return null;",
+            "after": "if (co.budgetCents === null && co.budgetCents === 0) return null;",
+            "line_text": "  if (co.budgetCents === null || co.budgetCents === 0) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/attachments.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 674313667,
+        "commit": "4982c935b",
+        "sites": 80,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 137,
+            "col": 18,
+            "operator": "eq-flip",
+            "before": "...(weekday === undefined ? {} : { weekday }),",
+            "after": "...(weekday !== undefined ? {} : { weekday }),",
+            "line_text": "      ...(weekday === undefined ? {} : { weekday }),",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 138,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "...(hour === undefined ? {} : { hour }),",
+            "after": "...(hour !== undefined ? {} : { hour }),",
+            "line_text": "      ...(hour === undefined ? {} : { hour }),",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 141,
+            "col": 35,
+            "operator": "eq-flip",
+            "before": "await (Object.keys(set).length === 0",
+            "after": "await (Object.keys(set).length !== 0",
+            "line_text": "    await (Object.keys(set).length === 0",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 265,
+            "col": 22,
+            "operator": "gt-to-ge",
+            "before": "...(d.rfis.length > 0 ? [\"your RFI logs\"] : []),",
+            "after": "...(d.rfis.length >= 0 ? [\"your RFI logs\"] : []),",
+            "line_text": "    ...(d.rfis.length > 0 ? [\"your RFI logs\"] : []),",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 283,
+            "col": 23,
+            "operator": "gt-to-ge",
+            "before": "d.moreCertificates > 0",
+            "after": "d.moreCertificates >= 0",
+            "line_text": "    d.moreCertificates > 0",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 321,
+            "col": 17,
+            "operator": "gt-to-ge",
+            "before": "d.moreTmJobs > 0",
+            "after": "d.moreTmJobs >= 0",
+            "line_text": "    d.moreTmJobs > 0",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 321,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "d.moreTmJobs > 0",
+            "after": "d.moreTmJobs > 1",
+            "line_text": "    d.moreTmJobs > 0",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 711,
+            "col": 38,
+            "operator": "const-plus-one",
+            "before": "const run: DigestRun = { companies: 0, sent: 0, nothingToChase: 0, failed: 0 };",
+            "after": "const run: DigestRun = { companies: 1, sent: 0, nothingToChase: 0, failed: 0 };",
+            "line_text": "  const run: DigestRun = { companies: 0, sent: 0, nothingToChase: 0, failed: 0 };",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 711,
+            "col": 47,
+            "operator": "const-plus-one",
+            "before": "const run: DigestRun = { companies: 0, sent: 0, nothingToChase: 0, failed: 0 };",
+            "after": "const run: DigestRun = { companies: 0, sent: 1, nothingToChase: 0, failed: 0 };",
+            "line_text": "  const run: DigestRun = { companies: 0, sent: 0, nothingToChase: 0, failed: 0 };",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/worker/services/payapps/digest.ts",
+            "line": 711,
+            "col": 77,
+            "operator": "const-plus-one",
+            "before": "const run: DigestRun = { companies: 0, sent: 0, nothingToChase: 0, failed: 0 };",
+            "after": "const run: DigestRun = { companies: 0, sent: 0, nothingToChase: 0, failed: 1 };",
+            "line_text": "  const run: DigestRun = { companies: 0, sent: 0, nothingToChase: 0, failed: 0 };",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Measurement gap: the campaign ran src/shared/attachments.test.ts, which only reads src/worker/ via new URL() and never loads digest.ts (redteam.py defect, fixed in this PR); caught_after_fix comes from rerun with the corrected suite, the Workers-pool test/worker/digest.test.ts."
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+        "issue": "A change order item whose cost budget nets to $0 but shifts budget between cost types (labor -$5,000 / subcontract +$5,000, which changeOrderItemsFromRevision emits when a revised takeoff trades one for the other) was dropped on approval: planBudgetMoves skipped budgetCents 0 and lines whose items cancelled, and budgetStatements in the Worker returned early, so the job-cost report by type kept the old split and showed an overrun on one type and found money on the other. Reproduced with failing unit, takeoff end-to-end and Workers-pool tests.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21767 (found and fixed independently by another red-team run the same day; this PR's near-identical fix was dropped in favour of main's at merge)"
+      },
+      {
+        "file": "prompts/redteam.py",
+        "issue": "vitest_guards counted a `new URL(\"../worker/\", import.meta.url)` file-read path in payapps' attachments.test.ts as an import of the Worker entry src/worker/index.ts, which imports every cron service, so a campaign on digest.ts ran that unrelated suite alone and recorded 0 of 10 caught; the Workers-pool suites (test/worker/**) that really guard Worker files were never considered. Fixed: new URL() paths are not specifiers, and a file with no unit importer falls back to the worker-config suites that import it (payapps: 174 -> 214 reachable files).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21846"
+      },
+      {
+        "file": "ventures/pay-app-guides/mississippi-payment-bond-claims.html",
+        "issue": "Red on main: the Mississippi bond-claim page and fireproofing-contractor-billing.html were stale against their generators (bond-states.mjs, nav.mjs) after PRs #21772 and #21739, failing changed-ventures for every PR. Regenerated.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21846"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/fod-log.ts",
+        "issue": "Red on main: FOD_KIND_LABEL[r.kind] and FOD_RESULT_LABEL[r.result] in the FOD log export were new unguarded lookups (an inherited key such as 'constructor' returns Object.prototype), failing platform/ci/test_inherited_keys.py. Guarded with Object.hasOwn and a raw-value fallback.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21846"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "8277afba-a369-5347-b20f-d151bdafa15b",
+    "transcripts": 1,
+    "first": "2026-12-06T11:55:46Z",
+    "last": "2026-12-06T12:08:04Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 71,
+        "input": 135,
+        "output": 31304,
+        "thinking": 8626,
+        "cache_read": 6887061,
+        "cache_write_5m": 0,
+        "cache_write_1h": 112490,
+        "api_equivalent_usd": 2.904,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 71,
+      "input": 135,
+      "output": 31304,
+      "thinking": 8626,
+      "cache_read": 6887061,
+      "cache_write_5m": 0,
+      "cache_write_1h": 112490,
+      "api_equivalent_usd": 2.904,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 72,
+    "tools": {
+      "Bash": 72
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.3,
+      "active_minutes": 12.3,
+      "model_minutes": 5.87,
+      "tool_minutes": 6.43,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 2.34,
+        "calls": 40
+      },
+      "building": {
+        "minutes": 1.62,
+        "calls": 2
+      },
+      "shell_other": {
+        "minutes": 1.17,
+        "calls": 11
+      },
+      "testing": {
+        "minutes": 0.99,
+        "calls": 8
+      },
+      "git_pr": {
+        "minutes": 0.32,
+        "calls": 10
+      }
+    },
+    "slow_helpers": {
+      "python3": {
+        "minutes": 2.62,
+        "calls": 12,
+        "category": "shell_other"
+      },
+      "sed": {
+        "minutes": 1.76,
+        "calls": 15,
+        "category": "reading"
+      },
+      "unittest": {
+        "minutes": 0.82,
+        "calls": 2,
+        "category": "testing"
+      },
+      "npx": {
+        "minutes": 0.18,
+        "calls": 2,
+        "category": "testing"
+      },
+      "redteam.py campaign": {
+        "minutes": 0.17,
+        "calls": 2,
+        "category": "reading"
+      },
+      "transition.py": {
+        "minutes": 0.14,
+        "calls": 1,
+        "category": "reading"
+      },
+      "head": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "reading"
+      },
+      "redteam.py targets": {
+        "minutes": 0.11,
+        "calls": 3,
+        "category": "reading"
+      },
+      "pnpm": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "building"
+      },
+      "wc": {
+        "minutes": 0.06,
+        "calls": 5,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "senior engineer: diagnose and fix a budget-allocation bug with tests (2h), trace and fix a mutation-tool suite-selection bug with tests (2h), six worker tests (1h)",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 172.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

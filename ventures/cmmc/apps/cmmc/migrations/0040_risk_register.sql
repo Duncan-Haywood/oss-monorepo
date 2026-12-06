@@ -1,0 +1,32 @@
+CREATE TABLE `risk_item` (
+	`id` text PRIMARY KEY NOT NULL,
+	`org_id` text NOT NULL,
+	`ref` text NOT NULL,
+	`kind` text DEFAULT 'risk' NOT NULL,
+	`scope` text DEFAULT 'quality' NOT NULL,
+	`title` text NOT NULL,
+	`description` text DEFAULT '' NOT NULL,
+	`area` text DEFAULT '' NOT NULL,
+	`owner` text DEFAULT '' NOT NULL,
+	`likelihood` integer NOT NULL,
+	`impact` integer NOT NULL,
+	`treatment` text DEFAULT 'reduce' NOT NULL,
+	`action` text DEFAULT '' NOT NULL,
+	`due_on` text,
+	`done_on` text,
+	`effect` text DEFAULT '' NOT NULL,
+	`residual_likelihood` integer,
+	`residual_impact` integer,
+	`assessed_on` text NOT NULL,
+	`review_months` integer DEFAULT 12 NOT NULL,
+	`ca_ref` text DEFAULT '' NOT NULL,
+	`closed_on` text,
+	`notes` text DEFAULT '' NOT NULL,
+	`created_by` text,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`org_id`) REFERENCES `organization`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`created_by`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE set null
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `risk_item_org_ref_idx` ON `risk_item` (`org_id`,`ref`);

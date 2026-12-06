@@ -47,7 +47,7 @@ test("the counts the page states", () => {
   // The FAQ names AC as the most and CM as the next.
   const order = [...n.families].sort((a, b) => b.decisions - a.decisions).map((f) => f.code);
   assert.deepEqual(order.slice(0, 2), ["AC", "CM"]);
-  assert.equal(n.covered, 100);
+  assert.equal(n.covered, 101); // 3.14.3[a] joined the patch log on 2026-12-03
 });
 
 test("the rule: a write-down verb, and each exclusion is a real match with a reason", () => {

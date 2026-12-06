@@ -1,0 +1,241 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtJyAeo4YrigHXJ8EW8",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T09:18:28Z",
+  "ended": "2026-12-06T09:25:48Z",
+  "wall_minutes": 51.17,
+  "tokens_in": 5624095,
+  "tokens_out": 17903,
+  "cost_usd": 2.216,
+  "tool_calls": 60,
+  "task": "re-land PR #21437 (cmmc-site, bet #4 front door): security alerts and advisories (3.14.3) in the free patch log, on today's main [reland-21437]",
+  "projects": [
+    "ventures/cmmc/apps/cmmc-site"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21821",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit (5,000/h, shared across the fleet) hit at 09:21 UTC, reset 10:08: PR open, checks and merge waited ~45 min.",
+    "docs.legis.wisconsin.gov and ilga.gov reset through the agent proxy (ws_closed_mid_exchange); iga.in.gov is a JS app whose text did not render headless here: no primary source for the 10 states still missing a bond-claim page."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed #21442 for re-land, but its rules.test.mjs split collides with the actively updated #21750 (same file, +148 lines, updated a minute earlier); it could say when another listed open PR touches the same files and moved recently."
+    },
+    {
+      "file": "ventures/pay-app-guides/bond-states.mjs",
+      "issue": "The 10 states without a bond page (AR, GA, IL, IN, KY's bond side, MS, NH, TN, VT, WI) are not listed anywhere as a queue; worth a note that WI and IL statute hosts are unreachable from cloud sessions and IN needs a rendered browser."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Released the reland-21442 claim instead of re-landing it: re-splitting rules.test.mjs now would conflict with #21750, which another session was moving at that minute.",
+      "did": "took reland-21437 (green, gates never reported for 3 days) instead",
+      "result": "clean cherry-pick onto main, 381/381 cmmc-site tests pass"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: this is a re-land of finished front-door work whose page (the 3.14.3 requirement page and the patch log template page) is itself the customer-facing write-up."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 72 queued, all claimed (exit 3). IDEAS.md and requests empty. Route: ventures/1. Claimed and released reland-21442 (conflict with live #21750); tried state bond pages (blocked on sources); claimed reland-21437, cherry-picked a341aef7b onto origin/main cleanly, node src/build.mjs wrote 254 files, node --test test/*.test.mjs 381 pass 0 fail (LibreOffice recalculation included). risk_review: nothing blocked; flagged words are template column labels (alert source 'email'), no personal data collected.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "99198619-6ea0-5fde-ae62-87a371c6f103",
+    "transcripts": 1,
+    "first": "2026-12-06T09:18:28Z",
+    "last": "2026-12-06T10:09:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 119,
+        "output": 17903,
+        "thinking": 4012,
+        "cache_read": 5530039,
+        "cache_write_5m": 0,
+        "cache_write_1h": 93937,
+        "api_equivalent_usd": 2.216,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 119,
+      "output": 17903,
+      "thinking": 4012,
+      "cache_read": 5530039,
+      "cache_write_5m": 0,
+      "cache_write_1h": 93937,
+      "api_equivalent_usd": 2.216,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 60,
+    "tools": {
+      "Bash": 56,
+      "Read": 1,
+      "Write": 1,
+      "Edit": 1,
+      "ScheduleWakeup": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 51.17,
+      "active_minutes": 8.96,
+      "model_minutes": 4.34,
+      "tool_minutes": 4.61,
+      "waiting_on_human_minutes": 42.21,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 2.0,
+        "calls": 29
+      },
+      "reading": {
+        "minutes": 1.5,
+        "calls": 19
+      },
+      "testing": {
+        "minutes": 0.51,
+        "calls": 2
+      },
+      "shell_other": {
+        "minutes": 0.43,
+        "calls": 3
+      },
+      "editing": {
+        "minutes": 0.09,
+        "calls": 3
+      },
+      "other": {
+        "minutes": 0.06,
+        "calls": 1
+      },
+      "building": {
+        "minutes": 0.03,
+        "calls": 1
+      },
+      "ci_wait": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "stalled_prs.py": {
+        "minutes": 1.11,
+        "calls": 1,
+        "category": "reading"
+      },
+      "curl": {
+        "minutes": 0.6,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.58,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "test.mjs": {
+        "minutes": 0.51,
+        "calls": 1,
+        "category": "testing"
+      },
+      "cat": {
+        "minutes": 0.18,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py einvoice-preflight": {
+        "minutes": 0.16,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "security_next.py": {
+        "minutes": 0.15,
+        "calls": 1,
+        "category": "shell_other"
+      },
+      "for": {
+        "minutes": 0.15,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "git show": {
+        "minutes": 0.12,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py cmmc-site": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.19,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "re-land review, rebuild and test of an existing PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 45.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

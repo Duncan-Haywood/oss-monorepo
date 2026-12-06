@@ -23,10 +23,11 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the forty-two states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the forty-three states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
+      "AR",
       "AZ",
       "CA",
       "CO",
@@ -79,6 +80,7 @@ describe("state bond claims", () => {
         "2026-12-01",
         "2026-12-03",
         "2026-12-05",
+        "2026-12-06",
       ]).toContain(rule?.checkedOn);
     }
   });
@@ -596,6 +598,30 @@ describe("state bond claims", () => {
     expect(notes).toMatch(/\$25,000/);
     expect(notes).toMatch(/State is paid first/);
     expect(STATE_BOND_RULES.HI?.url).toMatch(/^https:\/\/data\.capitol\.hawaii\.gov\//);
+  });
+
+  it("Arkansas: a sub's sub notifies the contractor and surety within 90 days; the suit waits on final payment or the GC leaving", () => {
+    const ar = checked("AR", "second");
+    // 10 July + 90 days = Thursday 8 October 2026.
+    expect(ar.steps.map((s) => s.citation)).toEqual([
+      "Ark. Code Ann. § 18-44-508(d)",
+      "Ark. Code Ann. § 18-44-508(b)",
+    ]);
+    expect(dueOf(ar, "Ark. Code Ann. § 18-44-508(d)")).toBe("2026-10-08");
+    expect(ar.steps[0]?.act).toMatch(/contractor and its surety/);
+    // One year from final payment or the prime stopping work: neither is a day PayApps knows.
+    const suit = ar.steps[1];
+    expect(suit?.dueOn).toBeNull();
+    expect(suit?.waitsFor).toMatch(/final payment.*stops work, whichever comes first/);
+    // A first-tier sub has no notice to give, only the suit.
+    expect(checked("AR", "first").steps.map((s) => s.citation)).toEqual([
+      "Ark. Code Ann. § 18-44-508(b)",
+    ]);
+    const notes = STATE_BOND_RULES.AR?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/over \$50,000/);
+    expect(notes).toMatch(/third-party proof of delivery/);
+    expect(notes).toMatch(/Act 986 of 2021/);
+    expect(STATE_BOND_RULES.AR?.url).toMatch(/^https:\/\/arkleg\.state\.ar\.us\//);
   });
 
   it("Mississippi: a sub's sub notifies the contractor within 90 days; one year to sue, from your own last day", () => {
