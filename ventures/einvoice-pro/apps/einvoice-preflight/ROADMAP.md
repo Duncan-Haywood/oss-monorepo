@@ -8,6 +8,20 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Allowance and charge reason codes and line periods explained without a model (2026-12-02,
+  br-co-allowance-reason-pages): BR-CL-19 (allowance reason, UNCL 5189), BR-CL-20 (charge reason, UNCL 7161)
+  and BR-CO-20 (line period with no date) gained free rule pages in EN/DE/FR/NL
+  (`ventures/einvoice-preflight/rules/data/en16931-cl.json`, `en16931-d.json`), and BR-CO-21 to -24, which run
+  exactly BR-33/-38/-42/-44's test on the same context, are explained with that page's text and linked to it
+  (`TWINS` in `pro/build-official-catalog.mjs`; `pro/explain.mjs` follows `page`). `pro/explain-catalog-official.mjs`
+  holds 222 ids (was 215). Each page claim is checked under the official rules in UBL and CII (free edition
+  `rules/rules.test.mjs`, "allowance and charge reason-code pages"); `pro/explain-official.test.mjs` compares each
+  twin's context and test with its page rule's in `plain/en16931-ubl.json`, `-cii.json` and `-1.3.8-ubl.json`. Code
+  names come from OpenPeppol's `structure/codelist/UNCL5189.xml` and `UNCL7161.xml` (peppol-bis-invoice-3, master,
+  read 2026-12-02); they showed the BR-33 page's "100 special agreement" was wrong (100 is Special rebate, 64
+  Special agreement), fixed in four languages. Not done: BR-CL-07, -08, -13, -15, -21, -26 have no page; native
+  reads of the DE/FR/NL texts; BR-CO-05 to -08 (always true) are not explained, as they never fire.
+
 - Document-level allowances and charges in the paid layer (2026-12-03, pro-allowance-rules): the built-in INV rules fold
   header discounts and surcharges into the net total (INV-014) but never read their VAT category or the stated
   allowance and charge totals, so a file that failed BR-32, BR-37, BR-CO-11 or BR-CO-12 came back clean unless the
@@ -178,7 +192,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   with no model key now explains them. Each claim is checked on 37 changed example invoices under the official
   rules (free edition `rules/rules.test.mjs`, "code-list pages"): case fails everywhere but BR-CL-22, AA is no EN
   16931 category, SEPA passes BR-CL-10 for the seller only, 35 passes BR-CL-06 in UBL and fails in CII. Not done:
-  BR-CL-07, -08, -13, -15, -19, -20, -21, -26 have no page; native reads of the DE/FR/NL texts.
+  BR-CL-07, -08, -13, -15, ~~-19, -20~~ (2026-12-02, br-co-allowance-reason-pages), -21, -26 have no page; native reads of the DE/FR/NL texts.
 
 - Official rules explained without a model (2026-12-01, official-rule-templates): closes the quality audit's
   medium claims defect (`portfolio/quality/audits/2026-12-01-einvoice-pro.json`: 0 of 154 templates covered
@@ -569,8 +583,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   marked "sent by the client", so the dashboard and summary email count it. Workspace card to create, replace and
   stop a link; the client's page in DE/FR/EN/NL; public requests capped per IP; one 404 for every dead link; the
   Privacy Policy (EN/DE/FR) updated. `pro/upload-link.test.mjs` (6) and the store contract on all four backends.
-  pro/README.md "Client upload links". Not done: native reads of the new strings; the link emailed from the
-  workspace (copied by the firm today). Both pages driven in Chromium (README).
+  pro/README.md "Client upload links". Not done: native reads of the new strings. Both pages driven in Chromium (README).
+
+- Upload link emailed from the workspace (2026-12-05, client-upload-link-email; built, switched off): the card's
+  "Create and email" makes the link and sends it to the client in one step, in the client's language (preset from
+  its country), with the firm's confirmed sign-in address as the contact; 409 without one, 20 a firm per 24 hours,
+  checks before the link is made, `emailed: false` with the link to copy if the send fails, the address never
+  stored. Off unless `UPLOAD_LINK_EMAIL=true`: the client's address makes Resend a sub-processor of Customer
+  Personal Data, and the DPA (4.2) promises 30 days' notice first. `pro/upload-link.test.mjs` (+2), driven in
+  Chromium (German card, on and off). Not done: the Annex III and Privacy Policy entries and the notice, then the
+  switch (pro/README.md, "Emailing the link"); native reads of the email in DE/FR/NL/PL.
 
 ## Must do before a public launch
 
