@@ -294,14 +294,19 @@ function splitLine(line, d) {
   return out;
 }
 
-export function parseDay(s) {
+// `order` is "dmy" or "mdy" for slash dates; without it a first field over 12
+// reads day-first and anything else month-first. parseSpend decides the order
+// once per file (slashOrder), because a row-by-row guess put days 1 to 12 of
+// every month of a DD/MM file in the wrong month (quality audit, round 159).
+export function parseDay(s, order) {
   s = String(s ?? "").trim();
   let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)/);
   let y, mo, d;
   if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
   else if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?!\d)/))) {
     let a = +m[1], b = +m[2]; y = +m[3]; if (y < 100) y += 2000;
-    if (a > 12) { d = a; mo = b; } else { mo = a; d = b; }
+    const dayFirst = order ? order === "dmy" : a > 12;
+    if (dayFirst) { d = a; mo = b; } else { mo = a; d = b; }
   } else return NaN;
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return NaN;
   const t = Date.UTC(y, mo - 1, d);
@@ -320,9 +325,28 @@ function pickColumn(headers, rules, taken = []) {
   return -1;
 }
 
-function money2(s) {
-  const t = String(s ?? "").trim();
+// The slash-date order of a whole column: "dmy" if any first field is over 12,
+// "mdy" if any second field is, null if neither (ISO or ambiguous throughout),
+// "mixed" if both, which no single order can read.
+export function slashOrder(values) {
+  let dmy = false, mdy = false;
+  for (const v of values) {
+    const m = String(v ?? "").trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}(?!\d)/);
+    if (!m) continue;
+    if (+m[1] > 12) dmy = true;
+    if (+m[2] > 12) mdy = true;
+  }
+  return dmy && mdy ? "mixed" : dmy ? "dmy" : mdy ? "mdy" : null;
+}
+
+// A European amount: "1.234,56", "987,65", "1 234,5". With a semicolon
+// delimiter or any such value in the file, every amount is read that way.
+const DECIMAL_COMMA = /^-?[^\d-]*\d{1,3}([. ]\d{3})*,\d{1,2}[^\d]*$/;
+
+function money2(s, decimalComma = false) {
+  let t = String(s ?? "").trim();
   if (t === "") return NaN;
+  if (decimalComma) t = t.replace(/[.\s]/g, "").replace(",", ".");
   return Number(t.replace(/[^0-9.\-()]/g, "").replace(/^\((.*)\)$/, "-$1"));
 }
 
@@ -339,16 +363,21 @@ export function parseSpend(text) {
   if (di < 0 || si < 0 || ri < 0) {
     return { error: `Could not find the columns. Need a date, the ad spend and the revenue, plus a channel column if you have several channels. Found: ${head.join(", ")}.` };
   }
+  const cells = lines.slice(1).map((line) => splitLine(line, d));
+  const order = slashOrder(cells.map((c) => c[di]));
+  if (order === "mixed") {
+    return { error: "The date column mixes day-first (31/01) and month-first (01/31) dates. Export it again with one date format, ideally YYYY-MM-DD." };
+  }
+  const decimalComma = d === ";" || cells.some((c) => DECIMAL_COMMA.test(c[si] ?? "") || DECIMAL_COMMA.test(c[ri] ?? ""));
   const rows = []; let skipped = 0;
-  for (const line of lines.slice(1)) {
-    const c = splitLine(line, d);
-    const day = parseDay(c[di]), spend = money2(c[si]), revenue = money2(c[ri]);
+  for (const c of cells) {
+    const day = parseDay(c[di], order ?? undefined), spend = money2(c[si], decimalComma), revenue = money2(c[ri], decimalComma);
     const channel = ci >= 0 ? (c[ci] ?? "").trim() : "All spend";
     if (!channel || Number.isNaN(day) || !Number.isFinite(spend) || !Number.isFinite(revenue) || spend < 0 || revenue < 0) { skipped++; continue; }
     rows.push({ channel, day, spend, revenue });
   }
   if (rows.length < 8) return { error: "Fewer than eight usable rows were found. Check the date, spend and revenue columns." };
-  return { rows, skipped, columns: { date: head[di], channel: ci >= 0 ? head[ci] : null, spend: head[si], revenue: head[ri] } };
+  return { rows, skipped, dateOrder: order, decimalComma, columns: { date: head[di], channel: ci >= 0 ? head[ci] : null, spend: head[si], revenue: head[ri] } };
 }
 
 // One point per channel per week (daily rows are summed; weeks with no row are absent).

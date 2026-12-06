@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2bffcba7-46fe-451e-a848-78c69945c155",
+  "id": "e9779939-cf8a-4f86-b72c-7d84b5ad22a0",
   "prevId": "4d1766ff-ff0e-4e1c-be79-fbdf550bc0de",
   "tables": {
     "account": {
@@ -2714,8 +2714,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "first_article": {
-      "name": "first_article",
+    "fod_check": {
+      "name": "fod_check",
       "columns": {
         "id": {
           "name": "id",
@@ -2738,51 +2738,12 @@
           "notNull": true,
           "autoincrement": false
         },
-        "part_number": {
-          "name": "part_number",
+        "on_date": {
+          "name": "on_date",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
-        },
-        "part_name": {
-          "name": "part_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
-        },
-        "revision": {
-          "name": "revision",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "serial": {
-          "name": "serial",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
-        },
-        "customer": {
-          "name": "customer",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
-        },
-        "job_ref": {
-          "name": "job_ref",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
         },
         "kind": {
           "name": "kind",
@@ -2790,52 +2751,22 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'full'"
+          "default": "'walk'"
         },
-        "reason": {
-          "name": "reason",
+        "area": {
+          "name": "area",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": "'new_part'"
+          "autoincrement": false
         },
-        "based_on": {
-          "name": "based_on",
+        "checked_by": {
+          "name": "checked_by",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
           "default": "''"
-        },
-        "started_on": {
-          "name": "started_on",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "completed_on": {
-          "name": "completed_on",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "characteristics": {
-          "name": "characteristics",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "rejected_count": {
-          "name": "rejected_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
         },
         "result": {
           "name": "result",
@@ -2843,7 +2774,39 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'open'"
+          "default": "'clear'"
+        },
+        "what": {
+          "name": "what",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "part_ref": {
+          "name": "part_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "product_affected": {
+          "name": "product_affected",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
         },
         "ncr_ref": {
           "name": "ncr_ref",
@@ -2853,28 +2816,12 @@
           "autoincrement": false,
           "default": "''"
         },
-        "approval": {
-          "name": "approval",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'not_required'"
-        },
-        "approved_on": {
-          "name": "approved_on",
+        "resolved_on": {
+          "name": "resolved_on",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "inspector": {
-          "name": "inspector",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
         },
         "notes": {
           "name": "notes",
@@ -2907,17 +2854,16 @@
         }
       },
       "indexes": {
-        "first_article_org_part_idx": {
-          "name": "first_article_org_part_idx",
+        "fod_check_org_on_idx": {
+          "name": "fod_check_org_on_idx",
           "columns": [
             "org_id",
-            "part_number",
-            "revision"
+            "on_date"
           ],
           "isUnique": false
         },
-        "first_article_org_ref_idx": {
-          "name": "first_article_org_ref_idx",
+        "fod_check_org_ref_idx": {
+          "name": "fod_check_org_ref_idx",
           "columns": [
             "org_id",
             "ref"
@@ -2926,9 +2872,9 @@
         }
       },
       "foreignKeys": {
-        "first_article_org_id_organization_id_fk": {
-          "name": "first_article_org_id_organization_id_fk",
-          "tableFrom": "first_article",
+        "fod_check_org_id_organization_id_fk": {
+          "name": "fod_check_org_id_organization_id_fk",
+          "tableFrom": "fod_check",
           "tableTo": "organization",
           "columnsFrom": [
             "org_id"
@@ -2939,9 +2885,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "first_article_created_by_user_id_fk": {
-          "name": "first_article_created_by_user_id_fk",
-          "tableFrom": "first_article",
+        "fod_check_created_by_user_id_fk": {
+          "name": "fod_check_created_by_user_id_fk",
+          "tableFrom": "fod_check",
           "tableTo": "user",
           "columnsFrom": [
             "created_by"

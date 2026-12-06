@@ -1,0 +1,596 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKidgiHzCVusstMtRFQ",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T08:08:50Z",
+  "ended": "2026-12-06T08:09:46Z",
+  "wall_minutes": 5.39,
+  "tokens_in": 3502918,
+  "tokens_out": 15290,
+  "cost_usd": 1.5324,
+  "tool_calls": 46,
+  "task": "redteam: payapps estimate import, job-cost QBO and sub documents",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21803",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 15,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "python3 -m unittest discover -s prompts reported FAILED (errors=2) once right after runcost attach; two reruns were OK, so treated as a flake."
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "vitest swallows console.log from a scratch probe test under the default reporter; I had to write to process.stderr to see output while hunting bugs. A one-line tip would save a few minutes."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: a red-team run whose output is 3 guard tests and a validation fix to an importer has nothing a customer would read; a write-up would be a thin post of the kind CLAUDE.md asks to fold.",
+      "did": "Recorded the findings in this record and the PR body instead.",
+      "result": "No post; the PR body has the numbers."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: estimate-import.test.ts \"every imported line passes the save's schema\" runs boundary rows through readEstimateGrid and estimateLinesSchema. On its first run, without the fix, it caught the lump-sum defect on 2 rows. The same class (a client-side parser that accepts values the zod schema refuses) probably exists in other payapps importers (SOV import, price list); the next run could reuse the pattern there.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/estimate-import.test.ts src/shared/takeoff-handoff-parity.test.ts src/shared/takeoff-revision.test.ts test/unit/estimate-import-supplier.test.tsx test/unit/estimates-page.test.ts test/unit/takeoff-plan-rerun.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 177995498,
+        "commit": "50a167948",
+        "sites": 301,
+        "baseline_seconds": 0.8,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+            "line": 275,
+            "col": 60,
+            "operator": "eq-flip",
+            "before": "if (t === \"\" || t === \"-\" || t === \"\u2013\" || t === \"$-\" || t === \"$ -\") return null;",
+            "after": "if (t === \"\" || t === \"-\" || t === \"\u2013\" || t === \"$-\" || t !== \"$ -\") return null;",
+            "line_text": "  if (t === \"\" || t === \"-\" || t === \"\u2013\" || t === \"$-\" || t === \"$ -\") return null;",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+            "line": 317,
+            "col": 16,
+            "operator": "or-to-and",
+            "before": "if (t === c || t === normalizeHeader(COST_CATEGORY_LABELS[c])) return c;",
+            "after": "if (t === c && t === normalizeHeader(COST_CATEGORY_LABELS[c])) return c;",
+            "line_text": "    if (t === c || t === normalizeHeader(COST_CATEGORY_LABELS[c])) return c;",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "COST_CATEGORY_LABELS[c] normalizes to c itself and CATEGORY_WORDS[c] lists c, so line 318 returns the same category whenever line 317 would; the clause is redundant."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+            "line": 356,
+            "col": 35,
+            "operator": "or-to-and",
+            "before": "if (slot[kind] !== undefined || used.has(i)) continue;",
+            "after": "if (slot[kind] !== undefined && used.has(i)) continue;",
+            "line_text": "      if (slot[kind] !== undefined || used.has(i)) continue;",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test had two total columns for one category (\"Labor\" and \"Labor total\"); added one asserting the first column is kept."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+            "line": 385,
+            "col": 37,
+            "operator": "neq-flip",
+            "before": "const hasText = fields.description !== undefined || fields.bidItem !== undefined;",
+            "after": "const hasText = fields.description === undefined || fields.bidItem !== undefined;",
+            "line_text": "  const hasText = fields.description !== undefined || fields.bidItem !== undefined;",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+            "line": 533,
+            "col": 13,
+            "operator": "const-plus-one",
+            "before": "let over = 0;",
+            "after": "let over = 1;",
+            "line_text": "  let over = 0;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+            "line": 627,
+            "col": 39,
+            "operator": "and-to-or",
+            "before": "if (fields.bidItem === undefined && title && !/^[\\d.,$()\\s-]+$/.test(title)) {",
+            "after": "if (fields.bidItem === undefined || title && !/^[\\d.,$()\\s-]+$/.test(title)) {",
+            "line_text": "      if (fields.bidItem === undefined && title && !/^[\\d.,$()\\s-]+$/.test(title)) {",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test had a text-only row under a sheet with a bid item column; added one asserting it is skipped with its reason, not taken as a heading."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+            "line": 646,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "vendor = rowVendor.slice(0, MAX_VENDOR_LENGTH);",
+            "after": "vendor = rowVendor.slice(1, MAX_VENDOR_LENGTH);",
+            "line_text": "      vendor = rowVendor.slice(0, MAX_VENDOR_LENGTH);",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+            "line": 737,
+            "col": 36,
+            "operator": "and-to-or",
+            "before": "if (fields.category === undefined && Object.keys(byCategory).length === 0)",
+            "after": "if (fields.category === undefined || Object.keys(byCategory).length === 0)",
+            "line_text": "  if (fields.category === undefined && Object.keys(byCategory).length === 0)",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/job-cost-qbo.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 805770586,
+        "commit": "50a167948",
+        "sites": 23,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 50,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "if (exact.length === 1) return exact[0]?.id ?? null;",
+            "after": "if (exact.length === 2) return exact[0]?.id ?? null;",
+            "line_text": "  if (exact.length === 1) return exact[0]?.id ?? null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 51,
+            "col": 33,
+            "operator": "neq-flip",
+            "before": "if (poSource.split(\":\").length !== 3) return null;",
+            "after": "if (poSource.split(\":\").length === 3) return null;",
+            "line_text": "  if (poSource.split(\":\").length !== 3) return null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 54,
+            "col": 24,
+            "operator": "eq-flip",
+            "before": "return onOrder.length === 1 ? (onOrder[0]?.id ?? null) : null;",
+            "after": "return onOrder.length !== 1 ? (onOrder[0]?.id ?? null) : null;",
+            "line_text": "  return onOrder.length === 1 ? (onOrder[0]?.id ?? null) : null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 54,
+            "col": 28,
+            "operator": "const-plus-one",
+            "before": "return onOrder.length === 1 ? (onOrder[0]?.id ?? null) : null;",
+            "after": "return onOrder.length === 2 ? (onOrder[0]?.id ?? null) : null;",
+            "line_text": "  return onOrder.length === 1 ? (onOrder[0]?.id ?? null) : null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 87,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "if (txnType === \"Bill\") return \"Bill\";",
+            "after": "if (txnType !== \"Bill\") return \"Bill\";",
+            "line_text": "  if (txnType === \"Bill\") return \"Bill\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 88,
+            "col": 14,
+            "operator": "eq-flip",
+            "before": "if (txnType === \"VendorCredit\") return \"Vendor credit\";",
+            "after": "if (txnType !== \"VendorCredit\") return \"Vendor credit\";",
+            "line_text": "  if (txnType === \"VendorCredit\") return \"Vendor credit\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 90,
+            "col": 18,
+            "operator": "eq-flip",
+            "before": "if (paymentType === \"CreditCard\") return amountCents < 0 ? \"Card credit\" : \"Card\";",
+            "after": "if (paymentType !== \"CreditCard\") return amountCents < 0 ? \"Card credit\" : \"Card\";",
+            "line_text": "  if (paymentType === \"CreditCard\") return amountCents < 0 ? \"Card credit\" : \"Card\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost-qbo.ts",
+            "line": 98,
+            "col": 86,
+            "operator": "div-to-times",
+            "before": "return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);",
+            "after": "return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) * 86_400_000);",
+            "line_text": "  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/sub-documents.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/sub-documents.test.ts src/shared/cash-digest.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 450794385,
+        "commit": "50a167948",
+        "sites": 64,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sub-documents.ts",
+            "line": 124,
+            "col": 60,
+            "operator": "eq-flip",
+            "before": "const theirs = active.filter((d) => vendorKey(d.vendor) === key);",
+            "after": "const theirs = active.filter((d) => vendorKey(d.vendor) !== key);",
+            "line_text": "    const theirs = active.filter((d) => vendorKey(d.vendor) === key);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sub-documents.ts",
+            "line": 126,
+            "col": 35,
+            "operator": "eq-flip",
+            "before": "if (!theirs.some((d) => d.kind === \"w9\")) {",
+            "after": "if (!theirs.some((d) => d.kind !== \"w9\")) {",
+            "line_text": "    if (!theirs.some((d) => d.kind === \"w9\")) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sub-documents.ts",
+            "line": 152,
+            "col": 8,
+            "operator": "const-plus-one",
+            "before": ")[0];",
+            "after": ")[1];",
+            "line_text": "      )[0];",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sub-documents.ts",
+            "line": 155,
+            "col": 47,
+            "operator": "neq-flip",
+            "before": "if (st.status !== \"expired\" && st.status !== \"expiring\") continue;",
+            "after": "if (st.status !== \"expired\" && st.status === \"expiring\") continue;",
+            "line_text": "      if (st.status !== \"expired\" && st.status !== \"expiring\") continue;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sub-documents.ts",
+            "line": 157,
+            "col": 54,
+            "operator": "gt-to-ge",
+            "before": ".filter((d) => d.effectiveOn && d.effectiveOn > today)",
+            "after": ".filter((d) => d.effectiveOn && d.effectiveOn >= today)",
+            "line_text": "        .filter((d) => d.effectiveOn && d.effectiveOn > today)",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test had a same-day copy that lapses before the current one; added one asserting it does not count as a renewal."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sub-documents.ts",
+            "line": 158,
+            "col": 90,
+            "operator": "const-plus-one",
+            "before": ".sort((a, b) => (a.effectiveOn as string).localeCompare(b.effectiveOn as string))[0];",
+            "after": ".sort((a, b) => (a.effectiveOn as string).localeCompare(b.effectiveOn as string))[1];",
+            "line_text": "        .sort((a, b) => (a.effectiveOn as string).localeCompare(b.effectiveOn as string))[0];",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sub-documents.ts",
+            "line": 215,
+            "col": 53,
+            "operator": "eq-flip",
+            "before": "const job = subcontracts.filter((s) => s.projectId === projectId);",
+            "after": "const job = subcontracts.filter((s) => s.projectId !== projectId);",
+            "line_text": "  const job = subcontracts.filter((s) => s.projectId === projectId);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sub-documents.ts",
+            "line": 241,
+            "col": 45,
+            "operator": "eq-flip",
+            "before": "const expired = gaps.some((g) => g.problem === \"expired\");",
+            "after": "const expired = gaps.some((g) => g.problem !== \"expired\");",
+            "line_text": "  const expired = gaps.some((g) => g.problem === \"expired\");",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/estimate-import.ts",
+        "issue": "A lump-sum row (a total with no quantity) became 1 LS at unitCostMicros = total x 10,000 with no cap check, so a total over $10,000,000 (e.g. \"$5,000,000,000\") previewed as a normal line while estimateLinesSchema caps unitCostMicros at MAX_UNIT_PRICE_MICROS: adding the import made the whole estimate save fail with a schema error. Reproduced with readEstimateGrid([[\"Description\",\"Total\"],[\"x\",\"$5,000,000,000\"]]) -> unitCostMicros 5e15.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "304872fd-4605-506b-9ddc-095abb42399d",
+    "transcripts": 1,
+    "first": "2026-12-06T08:08:50Z",
+    "last": "2026-12-06T08:14:13Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 45,
+        "input": 88,
+        "output": 15290,
+        "thinking": 2924,
+        "cache_read": 3435435,
+        "cache_write_5m": 0,
+        "cache_write_1h": 67395,
+        "api_equivalent_usd": 1.5324,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 45,
+      "input": 88,
+      "output": 15290,
+      "thinking": 2924,
+      "cache_read": 3435435,
+      "cache_write_5m": 0,
+      "cache_write_1h": 67395,
+      "api_equivalent_usd": 1.5324,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 46
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.39,
+      "active_minutes": 5.39,
+      "model_minutes": 2.36,
+      "tool_minutes": 3.02,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "shell_other": {
+        "minutes": 1.02,
+        "calls": 6
+      },
+      "reading": {
+        "minutes": 0.76,
+        "calls": 24
+      },
+      "editing": {
+        "minutes": 0.49,
+        "calls": 4
+      },
+      "testing": {
+        "minutes": 0.44,
+        "calls": 3
+      },
+      "git_pr": {
+        "minutes": 0.25,
+        "calls": 7
+      },
+      "building": {
+        "minutes": 0.07,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "python3": {
+        "minutes": 0.89,
+        "calls": 5,
+        "category": "shell_other"
+      },
+      "sed": {
+        "minutes": 0.41,
+        "calls": 10,
+        "category": "reading"
+      },
+      "for": {
+        "minutes": 0.38,
+        "calls": 2,
+        "category": "reading"
+      },
+      "cat": {
+        "minutes": 0.34,
+        "calls": 5,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.18,
+        "calls": 7,
+        "category": "reading"
+      },
+      "git stash": {
+        "minutes": 0.16,
+        "calls": 1,
+        "category": "testing"
+      },
+      "npx": {
+        "minutes": 0.15,
+        "calls": 2,
+        "category": "testing"
+      },
+      "rm": {
+        "minutes": 0.13,
+        "calls": 1,
+        "category": "shell_other"
+      },
+      "redteam.py campaign": {
+        "minutes": 0.11,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "pnpm": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "building"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
