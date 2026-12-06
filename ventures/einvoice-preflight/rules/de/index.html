@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol</title>
-<meta name="description" content="Was 202 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta name="description" content="Was 224 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/de/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol">
-<meta property="og:description" content="Was 202 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta property="og:description" content="Was 224 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Woher stammen diese Regel-IDs?","acceptedAnswer":{"@type":"Answer","text":"Aus den offiziellen Prüfartefakten: dem XRechnung-Schematron der KoSIT für BR-DE-Regeln, den EN-16931-Validierungsartefakten von CEN/TC 434 für BR-Regeln und den BIS-Billing-3-Regeln von OpenPeppol für PEPPOL-Regeln. Jede Seite nennt die Version und verlinkt sie."}},{"@type":"Question","name":"Ist eine Warnung eine Abweisung?","acceptedAnswer":{"@type":"Answer","text":"Nein. Eine Regel mit dem Schweregrad Warnung oder Hinweis weist die Rechnung in den offiziellen Regelwerken nicht allein ab, eine empfangende Plattform kann aber strenger sein. Ein Fehler (fatal) führt zur Abweisung."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Fehlermeldungen bei E-Rechnungen, erklärt</h1>
-<p>202 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
+<p>224 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
 <nav class="langs" aria-label="Andere Sprachen"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -42,6 +42,9 @@
 <li><a href="br-15.html"><strong>BR-15</strong></a>: Der fällige Zahlungsbetrag fehlt</li>
 <li><a href="br-16.html"><strong>BR-16</strong></a>: Die Rechnung hat keine Rechnungsposition</li>
 <li><a href="br-17.html"><strong>BR-17</strong></a>: Der Zahlungsempfänger hat keinen Namen oder ist der Verkäufer selbst</li>
+<li><a href="br-18.html"><strong>BR-18</strong></a>: Der Fiskalvertreter des Verkäufers hat keinen Namen</li>
+<li><a href="br-19.html"><strong>BR-19</strong></a>: Der Fiskalvertreter des Verkäufers hat keine Anschrift</li>
+<li><a href="br-20.html"><strong>BR-20</strong></a>: Die Anschrift des Fiskalvertreters hat keinen Ländercode</li>
 <li><a href="br-21.html"><strong>BR-21</strong></a>: Einer Rechnungsposition fehlt die Positionsnummer</li>
 <li><a href="br-22.html"><strong>BR-22</strong></a>: Einer Rechnungsposition fehlt die Menge</li>
 <li><a href="br-23.html"><strong>BR-23</strong></a>: Der Menge einer Position fehlt der Einheitencode</li>
@@ -49,6 +52,7 @@
 <li><a href="br-25.html"><strong>BR-25</strong></a>: Einer Rechnungsposition fehlt der Artikelname</li>
 <li><a href="br-26.html"><strong>BR-26</strong></a>: Einer Rechnungsposition fehlt der Nettopreis</li>
 <li><a href="br-27.html"><strong>BR-27</strong></a>: Nettopreis des Artikels ist negativ</li>
+<li><a href="br-28.html"><strong>BR-28</strong></a>: Der Bruttopreis einer Position ist negativ</li>
 <li><a href="br-29.html"><strong>BR-29</strong></a>: Der Abrechnungszeitraum endet, bevor er beginnt</li>
 <li><a href="br-30.html"><strong>BR-30</strong></a>: Der Zeitraum einer Position endet, bevor er beginnt</li>
 <li><a href="br-31.html"><strong>BR-31</strong></a>: Ein Nachlass auf Belegebene hat keinen Betrag</li>
@@ -61,10 +65,19 @@
 <li><a href="br-42.html"><strong>BR-42</strong></a>: Ein Nachlass auf Positionsebene hat keinen Grund</li>
 <li><a href="br-43.html"><strong>BR-43</strong></a>: Ein Zuschlag auf Positionsebene hat keinen Betrag</li>
 <li><a href="br-44.html"><strong>BR-44</strong></a>: Ein Zuschlag auf Positionsebene hat keinen Grund</li>
+<li><a href="br-45.html"><strong>BR-45</strong></a>: Einer Umsatzsteueraufschlüsselung fehlt der Nettobetrag</li>
+<li><a href="br-46.html"><strong>BR-46</strong></a>: Einer Umsatzsteueraufschlüsselung fehlt der Steuerbetrag</li>
+<li><a href="br-47.html"><strong>BR-47</strong></a>: Einer Umsatzsteueraufschlüsselung fehlt der Kategoriecode</li>
 <li><a href="br-48.html"><strong>BR-48</strong></a>: Eine Umsatzsteueraufschlüsselung hat keinen Steuersatz</li>
 <li><a href="br-49.html"><strong>BR-49</strong></a>: Zahlungsanweisungen ohne Code der Zahlungsart</li>
 <li><a href="br-50.html"><strong>BR-50</strong></a>: Überweisung angegeben, aber die Kontonummer ist leer</li>
+<li><a href="br-51.html"><strong>BR-51</strong></a>: Die Rechnung zeigt zu viel einer Kartennummer</li>
+<li><a href="br-52.html"><strong>BR-52</strong></a>: Ein rechnungsbegründendes Dokument hat keine Kennung</li>
+<li><a href="br-53.html"><strong>BR-53</strong></a>: Die Gesamtsteuer in der Steuerwährung fehlt</li>
+<li><a href="br-54.html"><strong>BR-54</strong></a>: Einem Artikelmerkmal fehlt Name oder Wert</li>
 <li><a href="br-55.html"><strong>BR-55</strong></a>: Ein Verweis auf eine vorausgegangene Rechnung hat keine Rechnungsnummer</li>
+<li><a href="br-56.html"><strong>BR-56</strong></a>: Der Fiskalvertreter des Verkäufers hat keine Umsatzsteuer-ID</li>
+<li><a href="br-57.html"><strong>BR-57</strong></a>: Die Lieferanschrift hat keinen Ländercode</li>
 <li><a href="br-61.html"><strong>BR-61</strong></a>: Überweisung ohne Empfängerkonto</li>
 <li><a href="br-62.html"><strong>BR-62</strong></a>: Elektronische Adresse des Verkäufers ohne Schema-Kennung</li>
 <li><a href="br-63.html"><strong>BR-63</strong></a>: Elektronische Adresse des Käufers ohne Schema-Kennung</li>
@@ -93,6 +106,10 @@
 <li><a href="br-cl-25.html"><strong>BR-CL-25</strong></a>: Schema der elektronischen Adresse ist kein CEF-EAS-Code</li>
 <li><a href="br-co-03.html"><strong>BR-CO-03</strong></a>: Steuerdatum und Code des Steuerdatums sind beide angegeben</li>
 <li><a href="br-co-04.html"><strong>BR-CO-04</strong></a>: Einer Rechnungsposition fehlt der Umsatzsteuerkategorie-Code</li>
+<li><a href="br-co-05.html"><strong>BR-CO-05</strong></a>: Code und Text eines Nachlasses auf Belegebene widersprechen sich</li>
+<li><a href="br-co-06.html"><strong>BR-CO-06</strong></a>: Code und Text eines Zuschlags auf Belegebene widersprechen sich</li>
+<li><a href="br-co-07.html"><strong>BR-CO-07</strong></a>: Code und Text eines Positionsnachlasses widersprechen sich</li>
+<li><a href="br-co-08.html"><strong>BR-CO-08</strong></a>: Code und Text eines Positionszuschlags widersprechen sich</li>
 <li><a href="br-co-09.html"><strong>BR-CO-09</strong></a>: USt-IdNr. beginnt nicht mit einem gültigen Ländercode</li>
 <li><a href="br-co-10.html"><strong>BR-CO-10</strong></a>: Summe der Positionsnettobeträge passt nicht zu den Rechnungspositionen</li>
 <li><a href="br-co-11.html"><strong>BR-CO-11</strong></a>: Die Summe der Nachlässe passt nicht zu den Nachlässen auf Belegebene</li>
@@ -104,6 +121,11 @@
 <li><a href="br-co-17.html"><strong>BR-CO-17</strong></a>: Steuerbetrag der Aufschlüsselung passt nicht zu Bemessungsgrundlage mal Steuersatz</li>
 <li><a href="br-co-18.html"><strong>BR-CO-18</strong></a>: Die Rechnung hat keine Umsatzsteuer-Aufschlüsselung</li>
 <li><a href="br-co-19.html"><strong>BR-CO-19</strong></a>: Ein Abrechnungszeitraum ohne Beginn- oder Enddatum</li>
+<li><a href="br-co-20.html"><strong>BR-CO-20</strong></a>: Der Leistungszeitraum einer Position hat weder Beginn noch Ende</li>
+<li><a href="br-co-21.html"><strong>BR-CO-21</strong></a>: Ein Nachlass auf Belegebene hat weder Grund noch Grundcode</li>
+<li><a href="br-co-22.html"><strong>BR-CO-22</strong></a>: Ein Zuschlag auf Belegebene hat weder Grund noch Grundcode</li>
+<li><a href="br-co-23.html"><strong>BR-CO-23</strong></a>: Ein Positionsnachlass hat weder Grund noch Grundcode</li>
+<li><a href="br-co-24.html"><strong>BR-CO-24</strong></a>: Ein Positionszuschlag hat weder Grund noch Grundcode</li>
 <li><a href="br-co-26.html"><strong>BR-CO-26</strong></a>: Verkäufer hat weder Kennung noch Registernummer noch USt-IdNr.</li>
 <li><a href="br-dec-23.html"><strong>BR-DEC-23</strong></a>: Positionsnettobetrag mit mehr als zwei Nachkommastellen</li>
 <li><a href="br-e-01.html"><strong>BR-E-01</strong></a>: Steuerbefreite Positionen brauchen genau einen Aufschlüsselungseintrag E</li>
