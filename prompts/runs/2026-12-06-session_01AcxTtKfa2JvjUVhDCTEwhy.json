@@ -32,7 +32,9 @@
   "review_findings": null,
   "tests_added": 7,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "land_pr.py checks --wait hit the shared GitHub REST rate limit and was stopped at the 30 min background limit; re-waited after reset."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -62,7 +64,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/how-much-does-it-cost-to-frame-a-house.html (customer/SEO page, both editions)"
   ],
   "goal": null,
-  "notes": "Security queue: 72 alerts, all claimed (exit 3). IDEAS.md and requests: none. Route: ventures/1. Both stalled bet PRs already re-landed. Built the cost-to-frame page: worksheet over the counted order (16 board lines, 114 sheets, 3 labour bases), sensitivity and variants tables from cost-to-frame-bench.mjs, pinned by a 7-test file; whole-house-bench.mjs gains roofSquares and orders fields. Clicked in headless Chromium at 390 px: total ties, no overflow, no errors. The page ships no price and says why; a blog post was not written because the page itself is the customer/SEO write-up (CLAUDE.md: consolidated customer pages, not a short post per PR).",
+  "notes": "Security queue: 72 alerts, all claimed (exit 3). IDEAS.md and requests: none. Route: ventures/1. Both stalled bet PRs already re-landed. Built the cost-to-frame page: worksheet over the counted order (16 board lines, 114 sheets, 3 labour bases), sensitivity and variants tables from cost-to-frame-bench.mjs, pinned by a 7-test file; whole-house-bench.mjs gains roofSquares and orders fields. Clicked in headless Chromium at 390 px: total ties, no overflow, no errors. The page ships no price and says why; a blog post was not written because the page itself is the customer/SEO write-up (CLAUDE.md: consolidated customer pages, not a short post per PR). CI: changed-ventures was red from main itself (test_inherited_keys: two unguarded label lookups in ventures/cmmc/apps/cmmc/src/shared/fod-log.ts, landed by #21782); fixed forward here with Object.hasOwn guards, cmmc suite 1994 tests green. page-integrity was a git fetch timeout on the runner.",
   "corrections": [],
   "redteam": null,
   "usage": {
