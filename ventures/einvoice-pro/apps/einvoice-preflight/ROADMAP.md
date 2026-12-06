@@ -34,9 +34,11 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   creator writes them (BT-11 in a UBL credit note as an AdditionalDocumentReference typed 50) and the new INV-090
   flags one that is empty, a placeholder or over 70 characters; `lieferschein-bench.mjs` measured an empty BT-16
   passing every official rule. The § 13b creator example now carries its Bauvorhaben in BT-11, not BT-13. INV-090 is
-  in `pro/explain-catalog.mjs` and `-nl.mjs`; not yet ported: this copy's readers (`ubl.mjs`, `cii.mjs`) and
-  `reference.mjs`, so the paid layer never raises INV-090 until they are (its error-code page leaves the row out
-  until then); the Python CLI's readers likewise.
+  in `pro/explain-catalog.mjs` and `-nl.mjs`. Ported to this copy the same day (port-generate): `ubl.mjs` and
+  `cii.mjs` read the four references, `generate.mjs` writes them, `reference.mjs` raises INV-090, `create.html`
+  has Contract (BT-12) and Project (BT-11) fields beside the delivery note, and the error-code page has the INV-090
+  row (`document-references.test.mjs`). The BT-6 ISO 4217 list check (INV-071, BR-CL-05) came over with it. Not
+  ported: the free viewer (this copy has none) and the Python CLI's readers.
 
 - Allowance and charge reason codes and line periods explained without a model (2026-12-02,
   br-co-allowance-reason-pages): BR-CL-19 (allowance reason, UNCL 5189), BR-CL-20 (charge reason, UNCL 7161)
