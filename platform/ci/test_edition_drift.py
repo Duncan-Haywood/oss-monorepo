@@ -111,12 +111,59 @@ class EditionDrift(unittest.TestCase):
         with redirect_stdout(StringIO()):
             self.assertEqual(ed.main(["--diff", "base"], root=self.root), 0)
 
-    def test_test_files_ignored(self) -> None:
-        (self.free / "engine.test.mjs").write_text("test('a long enough test line to count', () => {});\n")
+    def test_test_files_not_read_as_code_lines(self) -> None:
+        (self.free / "engine.test.mjs").write_text("const fixture = 'a long enough fixture line to count';\n")
         (self.paid / "engine.test.mjs").write_text("\n")
         self.commit()
         with redirect_stdout(StringIO()):
             self.assertEqual(ed.main(["--diff", "base"], root=self.root), 0)
+
+    def shared_tests(self) -> None:
+        """Both editions share a test file; the paid one words a later case its own way."""
+        (self.free / "engine.test.mjs").write_text('test("adds one to a number", () => {});\n')
+        (self.paid / "engine.test.mjs").write_text(
+            'test("adds one to a number", () => {});\n'
+            'test("red team: a reworded title still counts as ported, and more", () => {});\n')
+        self.commit()
+        sh(self.root, "git", "branch", "-f", "base")
+
+    def test_new_test_case_without_paid_twin_is_listed(self) -> None:
+        self.shared_tests()
+        (self.free / "engine.test.mjs").write_text(
+            'test("adds one to a number", () => {});\n'
+            'test("a non-finite input throws instead of returning NaN", () => {});\n'
+            "test(`red team: a reworded title still counts as ported`, () => {});\n")
+        (self.free / "page.test.mjs").write_text('test("a page test the paid edition has no file for", () => {});\n')
+        self.commit()
+        rep = ed.report(self.root, "tool", self.free, self.paid)
+        self.assertEqual(rep["tests"], [{"file": "engine.test.mjs",
+                                         "titles": ["a non-finite input throws instead of returning NaN"]}])
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(ed.main(["--diff", "base"], root=self.root), 1)
+        self.assertIn("new test case(s) the paid twin lacks", out.getvalue())
+        # porting the case in close wording clears it, in the report and the branch check
+        twin = self.paid / "engine.test.mjs"
+        twin.write_text(twin.read_text() + 'test("a non-finite input throws instead of returning NaN!", () => {});\n')
+        self.commit()
+        self.assertEqual(ed.report(self.root, "tool", self.free, self.paid)["tests"], [])
+        with redirect_stdout(StringIO()):
+            self.assertEqual(ed.main(["--diff", "base"], root=self.root), 0)
+
+    def test_removed_test_case_is_not_drift(self) -> None:
+        self.shared_tests()
+        (self.free / "engine.test.mjs").write_text('test("adds one to a number", () => {});\ntest("a short lived case here", () => {});\n')
+        self.commit()
+        (self.free / "engine.test.mjs").write_text('test("adds one to a number", () => {});\n')
+        self.commit()
+        self.assertEqual(ed.report(self.root, "tool", self.free, self.paid)["tests"], [])
+
+    def test_title_present_rules(self) -> None:
+        have = [ed.title_words("nail boxes are priced in the total, their price is checked, and range edges hold")]
+        self.assertTrue(ed.title_present("nail boxes are priced in the total and their price is checked", have))
+        self.assertTrue(ed.title_present("nail boxes are priced in the total", have))
+        self.assertFalse(ed.title_present("nail boxes", [ed.title_words("nail boxes round up to whole boxes")]))
+        self.assertFalse(ed.title_present("a year below 100 is a real date", have))
 
     def head(self) -> str:
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
