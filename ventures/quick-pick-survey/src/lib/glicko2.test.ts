@@ -140,10 +140,12 @@ describe("applyComparison", () => {
   });
 
   it("floors RD so nothing is ever reported as perfectly certain", () => {
-    let state = DEFAULT_GLICKO_STATE;
+    // Low volatility so the loop actually reaches the floor; at the default 0.06 it settles near RD 60 and the
+    // assertion passed with any floor at or below that (quality audit 2026-12-06: MIN_RD 30 -> 60 survived).
+    let state = { rating: 1500, rd: 350, volatility: 0.001 };
     const opponent = { rating: 1500, rd: 30, volatility: 0.06 };
     for (let i = 0; i < 500; i++) state = updateGlicko(state, opponent, i % 2 ? 1 : 0);
-    expect(state.rd).toBeGreaterThanOrEqual(30);
+    expect(state.rd).toBe(30);
   });
 
   it("never produces NaN across a long random run", () => {

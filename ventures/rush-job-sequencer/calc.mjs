@@ -51,7 +51,8 @@ export function cleanItems(items = []) {
       return;
     }
     const dueRaw = String(r.dueIn ?? "").trim();
-    const due = dueRaw === "" ? null : Math.max(0, num(dueRaw, 0));
+    // A negative due time is a job already overdue: lateness counts from then, not from now.
+    const due = dueRaw === "" ? null : Math.max(-10000, num(dueRaw, 0));
     out.push({
       name: name || `Job ${idx + 1}`,
       hours: Math.min(10000, hours),
@@ -154,7 +155,9 @@ export function analyze(rawItems, rawShared) {
   // The job whose presence costs the queue most: re-solve without it.
   const without = n > 1 ? jobs.map((job, i) => {
     const rest = jobs.filter((_, k) => k !== i);
-    return { name: job.name, saving: Math.max(0, plan.total - solve(rest, start).cost) };
+    const saving = Math.max(0, plan.total - solve(rest, start).cost);
+    const own = plan.steps.find((st) => st.index === i)?.cost ?? 0;
+    return { name: job.name, saving, own, onRest: Math.max(0, saving - own) };
   }).sort((a, b) => b.saving - a.saving) : [];
   const costliest = without.length && without[0].saving > 0.5 ? without[0] : null;
 

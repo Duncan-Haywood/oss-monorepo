@@ -184,6 +184,7 @@ describe("FakeAccountingSync", () => {
       docNumber: "Q1001",
       customerMemo: "Your PO 4500123.",
       billAddr: ["Acme Robotics", "1 Dock St"],
+      shipAddr: ["Acme Robotics", "Dock 3, 40 Canal Rd"],
       requestId: "jsq-abc",
       lines: [{ itemId: item.id, amountCents: 5_000, qty: 2, unitPriceCents: 2_500 }],
     };
@@ -193,6 +194,7 @@ describe("FakeAccountingSync", () => {
     assert.equal(sync.invoices.size, 1);
     assert.equal(first.customerMemo, "Your PO 4500123.");
     assert.deepEqual(first.billAddr, ["Acme Robotics", "1 Dock St"]);
+    assert.deepEqual(first.shipAddr, ["Acme Robotics", "Dock 3, 40 Canal Rd"]);
   });
 
   it("returns copies, so callers cannot mutate its state", async () => {
