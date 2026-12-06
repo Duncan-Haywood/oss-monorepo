@@ -223,6 +223,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-chem-film",
+      label: "How to quote chem film",
+      title: `How to quote chem film: per part vs per rack · ${SITE_NAME}`,
+      description:
+        "Quote chem film on aluminum parts: area, parts per rack and load, racking time, each part's share of a load, dip time, lot charges and per-rack price lists.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plating",
       label: "How to quote plating",
       title: `How to quote plating jobs · ${SITE_NAME}`,
