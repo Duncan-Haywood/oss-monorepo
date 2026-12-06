@@ -381,8 +381,18 @@ export function extractTerms(posting, { limit = 40 } = {}) {
 
 function yearsRequired(posting) {
   const re = /(\d{1,2})\s*(?:\+|-\s*\d{1,2}|to\s*\d{1,2})?\s*\+?\s*years?(?:['’]s?)?\s*(?:of\s+)?(?:\w+\s+){0,4}?experience/gi;
-  const hits = [];
-  for (const m of String(posting).matchAll(re)) hits.push(Number(m[1]));
+  // Read the requirement, not the company history: "a family firm with 30 years
+  // of experience" is not a requirement. Prefer hits in sentences or bullets that
+  // read as requirements; fall back to every hit when none do.
+  const cue = /requir|minimum|at least|must|need|qualif|you have|you bring|ideal|^\s*[-•*▪◦]/i;
+  const all = [], wanted = [];
+  for (const part of String(posting).split(/\n|(?<=[.!?])\s+/)) {
+    for (const m of part.matchAll(re)) {
+      all.push(Number(m[1]));
+      if (cue.test(part)) wanted.push(Number(m[1]));
+    }
+  }
+  const hits = wanted.length ? wanted : all;
   return hits.length ? Math.max(...hits) : null;
 }
 
@@ -393,7 +403,8 @@ function yearsClaimed(resume) {
 
 const DEGREES = [
   { id: "doctorate", re: /\b(ph\.?d|doctorate|doctoral)\b/i, rank: 4 },
-  { id: "master", re: /\b(master'?s?|m\.?s\.?c?|mba|m\.?eng)\b/i, rank: 3 },
+  // A degree context only: "Certified Scrum Master", "MS Excel" and "MS Office" are not degrees.
+  { id: "master", re: /\b(master['’]?s\s+(?:degree|of|in)|masters?\s+of|master['’]s\b(?!\s+(?:class|level))|m\.s\.c?\.?|msc|ms\s+(?:degree|in)|mba|m\.?eng)(?![\w])/i, rank: 3 },
   { id: "bachelor", re: /\b(bachelor'?s?|b\.?s\.?c?|b\.?a\.?|undergraduate degree|4-year degree)\b/i, rank: 2 },
   { id: "associate", re: /\b(associate'?s?|a\.?a\.?s?)\s+degree\b/i, rank: 1 },
 ];

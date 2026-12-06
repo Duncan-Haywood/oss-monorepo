@@ -18,6 +18,7 @@ export * from "./quickbooks";
 export * from "./rfis";
 export * from "./schedule";
 export * from "./sub-certificates";
+export * from "./sub-documents";
 export * from "./submittals";
 export * from "./sworn-statements";
 export * from "./timesheets";

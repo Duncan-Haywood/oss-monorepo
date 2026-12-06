@@ -56,16 +56,17 @@ export function validateFloor(f, plan) {
     const n = `Opening ${i + 1}`;
     if (!(o.width >= 12 && o.depth >= 12)) errors.push(`${n} must be at least 1 ft each way.`);
     else if (!(o.x > 0 && o.x + o.width < f.width && o.y >= 12 + DOUBLE && o.y + o.depth <= f.depth - 12 - DOUBLE)) errors.push(`${n} must sit inside the floor, at least 1 ft and a header from each edge.`);
+    else if (!openingTrimmers(joistCentres(f.width, f.spacing), o)) errors.push(`${n} must leave at least 2-1/4 in to each side of the floor for its trimmer joists.`);
     else if (f.beam != null && f.beam > o.y - 6 && f.beam < o.y + o.depth + 6) errors.push(`${n} runs over the beam at ${f.beam} in; move one of them.`);
   }
   // Two openings must not share a trimmer, a header zone or the joist bays between: each one's footprint is its
   // bounding joists (with the doubled trimmer outside them) by its depth plus a header at each end.
   if (!errors.length && (f.openings || []).length > 1) {
     const cs = joistCentres(f.width, f.spacing);
-    const box = (/** @type {{x:number,y:number,width:number,depth:number}} */ o) => ({
-      x0: (cs.filter((c) => c <= o.x + EPS).pop() ?? 0) - DOUBLE, x1: (cs.find((c) => c >= o.x + o.width - EPS) ?? f.width) + DOUBLE,
-      y0: o.y - DOUBLE, y1: o.y + o.depth + DOUBLE,
-    });
+    const box = (/** @type {{x:number,y:number,width:number,depth:number}} */ o) => {
+      const t = /** @type {{left:number,right:number}} */ (openingTrimmers(cs, o));
+      return { x0: t.left - DOUBLE, x1: t.right + DOUBLE, y0: o.y - DOUBLE, y1: o.y + o.depth + DOUBLE };
+    };
     const boxes = (f.openings || []).map(box);
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i], b = boxes[j];
@@ -255,6 +256,34 @@ export function checkPenetrations(size, span, items = [], limits = {}) {
  * every multiple of the spacing, and the right edge joist. A centre closer
  * than a joist width plus a hand to an edge joist is dropped.
  */
+/**
+ * The two joists that frame an opening's sides (its trimmers, each doubled outward, or inward at an edge joist) and
+ * the faces of the clear opening between them. Each trimmer is the layout joist at or just outside the typed edge,
+ * so its face can stand up to 3/4 in inside the typed opening; when that leaves the clear width under the typed
+ * width (both edges on or near layout marks), the side that stands further in moves out to the next joist. Found
+ * 2026-12-02: 48 in at x = 96 on 16 in centres framed 46-1/2 in clear; it now frames 62-1/2 in. Returns null when
+ * the opening is too close to the floor's side for a trimmer (its doubled ply would stand over 3/4 in into it).
+ * @param {number[]} centres @param {{ x: number, width: number }} o
+ */
+export function openingTrimmers(centres, o) {
+  const last = centres.length - 1;
+  const inL = (/** @type {number} */ i) => centres[i] + THICK / 2 + (i === 0 ? THICK : 0);
+  const inR = (/** @type {number} */ i) => centres[i] - THICK / 2 - (i === last ? THICK : 0);
+  let li = -1, ri = -1;
+  for (let i = 0; i <= last; i++) if (centres[i] <= o.x + EPS) li = i;
+  for (let i = last; i >= 0; i--) if (centres[i] >= o.x + o.width - EPS) ri = i;
+  if (li < 0 || ri < 0 || li >= ri) return null;
+  if (inR(ri) - inL(li) < o.width - EPS) {
+    const intoL = inL(li) - o.x, intoR = o.x + o.width - inR(ri);
+    if (intoL >= intoR && li > 0) li--;
+    else if (ri < last) ri++;
+    else if (li > 0) li--;
+    else return null;
+  }
+  if (inL(li) > o.x + THICK / 2 + EPS || inR(ri) < o.x + o.width - THICK / 2 - EPS) return null;
+  return { left: centres[li], right: centres[ri], inL: inL(li), inR: inR(ri) };
+}
+
 export function joistCentres(width, spacing) {
   const out = [THICK / 2];
   for (let c = spacing; c < width - THICK / 2 - THICK - 3; c += spacing) out.push(Math.round(c * 16) / 16);
@@ -301,12 +330,11 @@ export function layoutFloor(f, plan) {
   // is bounded by the joist at or beside each side (the trimmers, doubled on the outer side) and a doubled header
   // at each end; joists between the trimmers become tail joists that stop at the headers.
   const openings = (f.openings || []).map((o) => {
-    const cl = centres.filter((c) => c <= o.x + EPS).pop();
-    const cr = centres.find((c) => c >= o.x + o.width - EPS);
-    return { ...o, left: cl, right: cr, clearWidth: cr - cl - THICK, cut: [o.y - DOUBLE, o.y + o.depth + DOUBLE] };
+    const t = /** @type {{left:number,right:number,inL:number,inR:number}} */ (openingTrimmers(centres, o));
+    return { ...o, left: t.left, right: t.right, clearX: [t.inL, t.inR], clearWidth: t.inR - t.inL, cut: [o.y - DOUBLE, o.y + o.depth + DOUBLE] };
   });
   const headers = [];
-  for (const o of openings) for (const y of [o.y - DOUBLE, o.y + o.depth]) for (let k = 0; k < 2; k++) headers.push({ x: o.left + THICK / 2, y, length: o.right - o.left - THICK, size: f.joist, opening: openings.indexOf(o) });
+  for (const o of openings) for (const y of [o.y - DOUBLE, o.y + o.depth]) for (let k = 0; k < 2; k++) headers.push({ x: o.clearX[0], y, length: o.clearWidth, size: f.joist, opening: openings.indexOf(o) });
   const cutAt = (c) => openings.filter((o) => c > o.left + EPS && c < o.right - EPS);
   /** y-intervals of a span with the openings' header zones removed */
   const runs = (y0, y1, os) => {
@@ -361,7 +389,7 @@ export function layoutFloor(f, plan) {
   const rest = total - nFull * sheet.width;
   for (let k = 0; k < nFull + (rest > EPS ? 1 : 0); k++) courses.push({ y: k * sheet.width, width: k < nFull ? sheet.width : rest });
   const sheetPieces = [];
-  const holes = openings.map((o) => ({ x0: o.left + THICK / 2, x1: o.right - THICK / 2, y0: o.y, y1: o.y + o.depth }));
+  const holes = openings.map((o) => ({ x0: o.clearX[0], x1: o.clearX[1], y0: o.y, y1: o.y + o.depth }));
   courses.forEach((c, k) => {
     // alternate courses start on the joist centre nearest half a sheet in, so joints stagger
     const lead = k % 2 ? centres.filter((x) => x <= sheet.length / 2 + EPS).pop() : 0;
@@ -446,11 +474,21 @@ export function layoutFloor(f, plan) {
   notes.push("Joist size and spacing are your inputs and are not checked against a span table or code; bearing, other hangers and fasteners are not in the takeoff.");
   // Subfloor adhesive (opt-in): one round bead down every joist piece and rim board the sheets sit on. A tube holds
   // oz x 1.8047 cubic inches; a bead of diameter d is pi/4 x d^2 per inch. Doubled joists get one bead, not two; tubes round up.
+  // So the companion ply of a doubled joist (a stairwell trimmer, a joist doubled under a wall) is left out, and a doubled
+  // header is glued once (until 2026-12-03 both plies of each were glued, one or two tubes too many per stairwell).
   /** @type {null | { feet: number, bead: number, tubeOz: number, tubes: number, price?: number }} */
   let adhesive = null;
   if (f.adhesive) {
     const bead = f.adhesiveBead ?? 0.375, tubeOz = f.adhesiveTubeOz ?? 28, waste = f.adhesiveWaste ?? 1.1;
-    const inches = joists.reduce((t, j) => t + j.length, 0) + rims.reduce((t, r) => t + r.length, 0);
+    const headerSeen = new Set();
+    const glued = joists.filter((piece) => {
+      const j = /** @type {{ x: number, y: number, doubled?: boolean, header?: boolean, opening?: number }} */ (piece);
+      if (j.doubled) return false;
+      if (!j.header) return true;
+      const k = `${j.x},${j.y},${j.opening}`;
+      return headerSeen.has(k) ? false : (headerSeen.add(k), true);
+    });
+    const inches = glued.reduce((t, j) => t + j.length, 0) + rims.reduce((t, r) => t + r.length, 0);
     const tubes = inches ? Math.ceil((inches * Math.PI / 4 * bead * bead * waste) / (tubeOz * 1.8047) - 1e-9) : 0;
     adhesive = { feet: inches / 12, bead, tubeOz, tubes, ...(f.adhesivePrice != null ? { price: f.adhesivePrice } : {}) };
     notes.push(`Subfloor adhesive: ${(inches / 12).toFixed(0)} ft of ${bead} in bead, ${tubes} tube${tubes === 1 ? "" : "s"} of ${tubeOz} oz with ${Math.round((waste - 1) * 100)}% waste; the product's own coverage, tongue-and-groove seams and squeeze-out are the installer's.`);

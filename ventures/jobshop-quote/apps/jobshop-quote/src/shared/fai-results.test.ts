@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { draftCharacteristics, form3Csv } from "./fai-characteristics";
-import { addedNumbers, buildRows, faiSaveSchema, judge, readings, summarise } from "./fai-results";
+import { addedNumbers, buildRows, judge, readings, summarise } from "./fai-results";
+import { faiSaveSchema } from "./fai-results-schema";
 
 const dim = { lower: 3.245, upper: 3.255, unit: "in", record: "value" as const };
 const gauge = { lower: null, upper: null, unit: null, record: "accept/reject" as const };

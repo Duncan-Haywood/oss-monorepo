@@ -201,6 +201,8 @@ export const MAX_ATTACHMENTS_PER_CERTIFICATE = 10;
  * letter): a handful per document, renewals usually go on a new record.
  */
 export const MAX_ATTACHMENTS_PER_COMPANY_DOCUMENT = 10;
+/** Files on one subcontractor's W-9 or license record (the signed W-9, the license card). */
+export const MAX_ATTACHMENTS_PER_SUB_DOCUMENT = 10;
 /** Files on one submittal revision (data sheets, drawings, the stamped copy). */
 export const MAX_ATTACHMENTS_PER_SUBMITTAL = 20;
 /** Files on one daily report (a day's photos, tickets and reports). */
@@ -250,16 +252,35 @@ export function cleanFileName(raw: string): string {
   const base = raw.split(/[\\/]/).pop() ?? "";
   const printable = [...base.replace(/\s/g, " ")].filter((ch) => {
     const code = ch.charCodeAt(0);
-    return code >= 0x20 && code !== 0x7f && !'"<>|*?:;'.includes(ch);
+    // A lone surrogate (half an emoji) is one element on its own: encodeURIComponent throws on it,
+    // so a stored name holding one could never be downloaded.
+    const loneSurrogate = ch.length === 1 && code >= 0xd800 && code <= 0xdfff;
+    return code >= 0x20 && code !== 0x7f && !loneSurrogate && !'"<>|*?:;'.includes(ch);
   });
   let s = printable.join("").replace(/\s+/g, " ").trim();
   s = s.replace(/^\.+/, "");
   if (s.length > MAX_FILE_NAME_LENGTH) {
     const ext = extensionOf(s);
     const keep = MAX_FILE_NAME_LENGTH - (ext ? ext.length + 1 : 0);
-    s = `${s.slice(0, keep).trimEnd()}${ext ? `.${ext}` : ""}`;
+    // Cut between characters, never inside an emoji's surrogate pair.
+    const head = s.slice(0, keep).replace(/[\uD800-\uDBFF]$/, "");
+    s = `${head.trimEnd()}${ext ? `.${ext}` : ""}`;
   }
   return s;
+}
+
+/**
+ * The Content-Disposition header for downloading a stored file: always `attachment`, an ASCII
+ * `filename` for old clients and the UTF-8 `filename*`. Lone surrogates are replaced first, so a
+ * name stored before cleanFileName dropped them still downloads instead of throwing URIError.
+ */
+export function attachmentDisposition(fileName: string): string {
+  const wellFormed = fileName.replace(
+    /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,
+    "\uFFFD",
+  );
+  const ascii = wellFormed.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(wellFormed)}`;
 }
 
 /** What the "Take a photo" button asks the phone for: JPEG or PNG, so the photo fits the packet. */
