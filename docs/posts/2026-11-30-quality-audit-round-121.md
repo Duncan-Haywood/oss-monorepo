@@ -155,6 +155,38 @@ The reviewer is a senior design-systems engineer with accessibility expertise. T
 
 **Fixed in this round (README only):** the Limits section now states the picture and contrast loss, and lists the media-query forms the pass does not rewrite. The page counts are now labelled as a build-log figure. The code files are owner-reviewed (`.github/CODEOWNERS`), so the test gap and the picture filter are left for their own PR.
 
+### Fix, 2026-12-02: the seven stricter states are modelled
+
+A fix-mode session encoded the states the audit named. Oregon, Connecticut, Hawaii, DC, Utah, Vermont and New Hampshire now each have their own entry in `calc.mjs` with their own citation. So do Nebraska, Louisiana and North Dakota, which require vacation payout. The tool now models 20 states and DC, up from eleven. Each rule was checked against the statute text or the state labor department's own summary.
+
+The audit's own case now comes out right. An Oregon firing on 2026-11-20 is due 2026-11-23, not on the 2026-12-04 payday. All seven discharge dates were recomputed by hand for that Friday:
+
+| state | rule | due |
+|---|---|---|
+| Oregon | end of the next business day (ORS 652.140(1)) | Mon 2026-11-23 |
+| Connecticut | next business day (CGS 31-71c(a)) | Mon 2026-11-23 |
+| Hawaii | next working day at the latest (HRS 388-3(a)) | Mon 2026-11-23 |
+| DC | the working day after (D.C. Code 32-1303(1)) | Mon 2026-11-23 |
+| Utah | 24 hours (Utah Code 34-28-5) | Sat 2026-11-21 |
+| Vermont | 72 hours (21 V.S.A. 342(c)) | Mon 2026-11-23 |
+| New Hampshire | 72 hours (RSA 275:44) | Mon 2026-11-23 |
+
+Three of the new states set a quit deadline that depends on notice:
+
+- Oregon: 48 hours' notice means pay on the last day. Without it, pay is due in 5 business days or on the next payday, whichever is first.
+- Hawaii: one pay period's notice means pay at quitting.
+- New Hampshire: one pay period's notice means pay within 72 hours.
+
+The page used to ask the notice question only for California. It now asks it for all four states.
+
+**Still not done:**
+
+- Other states still get the fallback, with its warning. The warning now names the stricter ones that remain: Alaska, Missouri, New Mexico and Idaho.
+- Business-day counts skip weekends but not state holidays. The page now says so.
+- The waiting-time penalty (defect 4) is still named for California only.
+
+This score is not raised here. A later re-audit will check the fix.
+
 ## What changed since round 120
 
 The sampled share went from 42 of 454 to 42 of 457. None of this round's three samples met the bar. Verification or claims bound in every one.
