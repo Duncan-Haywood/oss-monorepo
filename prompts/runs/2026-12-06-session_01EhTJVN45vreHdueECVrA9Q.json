@@ -33,6 +33,10 @@
     {
       "what": "GitHub REST hourly budget spent (0 left) mid-run; stalled_prs.py live check and PR open waited for the 05:08 UTC reset",
       "fix": "wait_for.py on rate_limit in background"
+    },
+    {
+      "what": "changed-ventures red on main: pay-app-guides page.test after duplicate re-lands #21741/#21748",
+      "fix": "removed duplicate header link, ran node nav.mjs"
     }
   ],
   "integrity_issues": [],
@@ -56,7 +60,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 89 claimed, 0 workable. Ideas/requests empty. Route process/1 (draw). Backlog: no workable agent row (P130/P129/P132 in open PRs). main_health 370/371 (1 skip). Shipped: stalled_prs.py + orphan_prs.py list owned-path PRs marked [owned N]; 59 tests OK. Verdicts recorded for stalled_prs owned-path friction and prompt.md main-frozen friction (fixed by #21419). No backlog ids touched (P132 duplicate id renumber is in PR #21757). Live stalled_prs: 328 stalled, 168 [owned N] previously hidden; 53 ready.",
+  "notes": "Security queue: 89 claimed, 0 workable. Ideas/requests empty. Route process/1 (draw). Backlog: no workable agent row (P130/P129/P132 in open PRs). main_health 370/371 (1 skip). Shipped: stalled_prs.py + orphan_prs.py list owned-path PRs marked [owned N]; 59 tests OK. Verdicts recorded for stalled_prs owned-path friction and prompt.md main-frozen friction (fixed by #21419). No backlog ids touched (P132 duplicate id renumber is in PR #21757). Live stalled_prs: 328 stalled, 168 [owned N] previously hidden; 53 ready. CI changed-ventures was red from main itself (pay-app-guides: parallel re-lands #21741 and #21748 duplicated a header link; nav blocks stale); fixed forward in this PR, 643/643.",
   "corrections": [],
   "redteam": null,
   "usage": {
