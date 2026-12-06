@@ -149,7 +149,7 @@ export function officialExplanation(finding, lang) {
   const notice = shown
     ? OFFICIAL_NOTICE[lang]
     : `${OFFICIAL_NOTICE[lang]} ${ENGLISH_ONLY_NOTICE[/** @type {Exclude<Lang, "en">} */ (lang)]}`;
-  const url = `${RULE_PAGE_ORIGIN}${pageLang}/${finding.rule.toLowerCase()}`;
+  const url = `${RULE_PAGE_ORIGIN}${pageLang}/${(t.page ?? finding.rule).toLowerCase()}`;
   return { lang, source: "template", title, action, notice, url };
 }
 

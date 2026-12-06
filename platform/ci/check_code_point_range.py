@@ -35,12 +35,16 @@ SKIP_PARTS = {"node_modules", "vendor", "dist", ".git"}
 CALL = re.compile(r"String\.fromCodePoint\(")
 GUARD = re.compile(r"0x10ffff|0x110000|1114111|1114112|\btry\b|codePointAt", re.I)
 LOOKBACK = 6
+# TypeScript too: the paid products (payapps, cmmc, jobshop-quote, ...) are .ts, and until
+# 2026-12-05 this scanned only .js/.mjs, so payapps' PDF font reader threw on a /u110000 glyph
+# name and dropped the rest of the page with no check noticing.
+EXTENSIONS = (".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".tsx")
 MINIFIED = 1000  # a line this long is a bundled library, not our code
 
 
 def is_source(path: Path) -> bool:
     name = path.name
-    if ".test." in name or name.startswith("test_") or name.endswith(".min.js"):
+    if ".test." in name or name.startswith("test_") or name.endswith((".min.js", ".d.ts")):
         return False
     return not (SKIP_PARTS & set(path.parts))
 
@@ -64,7 +68,7 @@ def findings(root: Path = ROOT) -> dict[str, list[int]]:
         base = root / top
         if not base.is_dir():
             continue
-        for path in sorted(list(base.rglob("*.mjs")) + list(base.rglob("*.js"))):
+        for path in sorted(p for ext in EXTENSIONS for p in base.rglob(f"*{ext}")):
             rel = path.relative_to(root)
             if not is_source(rel):
                 continue
