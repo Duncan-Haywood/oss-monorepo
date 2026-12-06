@@ -1,0 +1,223 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVNPG6huDCEhoeL9U2u",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T10:55:33Z",
+  "ended": "2026-12-06T11:01:11Z",
+  "wall_minutes": 5.79,
+  "tokens_in": 4419162,
+  "tokens_out": 18473,
+  "cost_usd": 2.1435,
+  "tool_calls": 44,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21834",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "changed-ventures red on PR #21834: platform/ci/test_inherited_keys.py flagged two unguarded label lookups in ventures/cmmc/.../fod-log.ts that came from main (#21782), not from this PR",
+      "fix": "Fixed forward in this PR with Object.hasOwn guards"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed PR #21559 for re-landing, but reland-21559 had already merged, so the claim exited 4. The stale PR is still open, so it keeps getting listed."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' pointed to wall-framing-takeoff #2, but its remaining parts (door swing arc, dimension leader lines) were claimed within the hour and the third (a second drafter's sheet) needs an outside host. It took about 10 minutes of claim listings across five bets to find a free topic."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The 'Start here' item was fully claimed, and every bet's Next list waits on demand. I took a new growth-path front-door topic on bet #1 (a rebar trade billing page) instead of a less-worked bet's item.",
+      "did": "Claimed --slug rebar-contractor-billing on payapps and built it on the fireproofing page's recipe.",
+      "result": "Landed one front-door page for the top bet in a single short run."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (By trade list extended); no new post: a single trade page belongs in the consolidated customer post (owner, 2026-11-24)"
+  ],
+  "goal": null,
+  "notes": "Security queue had nothing workable (72 claimed). Ideas inbox empty. Ventures route.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "5fbd805b-73bb-55c7-9d7e-c39d8d8a86ba",
+    "transcripts": 1,
+    "first": "2026-12-06T10:55:33Z",
+    "last": "2026-12-06T11:01:20Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 84,
+        "output": 18473,
+        "thinking": 3222,
+        "cache_read": 4304995,
+        "cache_write_5m": 0,
+        "cache_write_1h": 114083,
+        "api_equivalent_usd": 2.1435,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 84,
+      "output": 18473,
+      "thinking": 3222,
+      "cache_read": 4304995,
+      "cache_write_5m": 0,
+      "cache_write_1h": 114083,
+      "api_equivalent_usd": 2.1435,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 44,
+    "tools": {
+      "Bash": 44
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.79,
+      "active_minutes": 5.79,
+      "model_minutes": 3.48,
+      "tool_minutes": 2.31,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 1.37,
+        "calls": 19
+      },
+      "reading": {
+        "minutes": 0.78,
+        "calls": 16
+      },
+      "editing": {
+        "minutes": 0.1,
+        "calls": 1
+      },
+      "shell_other": {
+        "minutes": 0.06,
+        "calls": 5
+      },
+      "testing": {
+        "minutes": 0.03,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "run_venture_tests.py pay-app-guides": {
+        "minutes": 0.6,
+        "calls": 1,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.55,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.2,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py payapps": {
+        "minutes": 0.19,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "for": {
+        "minutes": 0.14,
+        "calls": 2,
+        "category": "shell_other"
+      },
+      "cat": {
+        "minutes": 0.1,
+        "calls": 1,
+        "category": "editing"
+      },
+      "roadmap_claim.py wall-framing-takeoff": {
+        "minutes": 0.09,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "ls": {
+        "minutes": 0.06,
+        "calls": 3,
+        "category": "reading"
+      },
+      "roadmap_claim.py seller-books": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.05,
+        "calls": 4,
+        "category": "shell_other"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "a construction billing writer drafting one trade page with SOV and FAQ and wiring it into the site",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 93.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -51,6 +51,30 @@ export function packPieces(pieces, stock, scarf = 0) {
 }
 
 /**
+ * The baseboard runs a wall's doors leave, in inches. With every door's `offset` known (the
+ * takeoff plan always has it) the runs are the real gaps between doors, so a 36 in door 10 in
+ * from a corner leaves a 10 in piece and one long run, not two equal halves. Before 2026-12-04
+ * the net length was always split evenly over the runs, which packed better than the real
+ * pieces do: the sample house came out 25 baseboard boards where its real runs need 26.
+ * A door list without offsets (a hand-made plan) still splits evenly.
+ * @param {number} length @param {{ width: number, offset?: number }[]} doors
+ */
+export function baseRuns(length, doors) {
+  if (doors.length && doors.every((o) => typeof o.offset === "number" && Number.isFinite(o.offset))) {
+    const runs = []; let x = 0;
+    for (const o of [...doors].sort((a, b) => /** @type {number} */ (a.offset) - /** @type {number} */ (b.offset))) {
+      const start = /** @type {number} */ (o.offset);
+      if (start - x > 1e-9) runs.push(start - x);
+      x = Math.max(x, start + o.width);
+    }
+    if (length - x > 1e-9) runs.push(length - x);
+    return runs;
+  }
+  const net = Math.max(0, length - doors.reduce((s, o) => s + o.width, 0)), n = doors.length + 1;
+  return net > 0 ? Array.from({ length: n }, () => net / n) : [];
+}
+
+/**
  * @param {Trim} d
  * @param {{ walls: { id: string, length: number, sheathed?: boolean, openings?: { kind: string, width: number, height: number, label?: string }[] }[] }} plan
  */
@@ -68,13 +92,9 @@ export function layoutTrim(d, plan) {
     const sides = d.baseSides ?? (interior ? 2 : 1);
     const ops = w.openings || [];
     if (d.base !== false) {
-      const doorW = ops.filter((o) => o.kind === "door").reduce((s, o) => s + o.width, 0);
-      const runs = ops.filter((o) => o.kind === "door").length + 1;
-      const net = Math.max(0, w.length - doorW);
-      for (let s = 0; s < sides; s++) {
-        // net length split evenly over the runs the doors leave; a run longer than the stock splits in packPieces
-        for (let r = 0; r < runs; r++) base.push(net / runs);
-      }
+      const runs = baseRuns(w.length, ops.filter((o) => o.kind === "door"));
+      // a run longer than the stock splits in packPieces
+      for (let s = 0; s < sides; s++) base.push(...runs);
     }
     if (d.casing !== false) for (const o of ops) {
       const faces = interior ? 2 : 1;
