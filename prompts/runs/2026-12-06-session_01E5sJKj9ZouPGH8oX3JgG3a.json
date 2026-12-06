@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKj9ZouPGH8oX3JgG3a",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T00:18:13Z",
+  "ended": "2026-12-06T00:25:34Z",
+  "wall_minutes": 7.73,
+  "tokens_in": 3020871,
+  "tokens_out": 12418,
+  "cost_usd": 1.3536,
+  "tool_calls": 41,
+  "task": "Land PR #21306 (bet #6 front door, four guide pages) on today's main",
+  "projects": [
+    "wall-framing-takeoff",
+    "residential-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21716",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "`--bets` timed out at 120 s in the foreground (it probes outside hosts that this session's proxy refuses); it took about 3 min, well over the '~30 s' the ventures prompt states."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "'Start here' sent me to bet #3's front-door pages, but bet #3 already has about 30 open, unmerged PRs (Zahlungsbedingungen, Bankverbindung, Lieferadresse, ...) plus 7 overlapping perf PRs for the same rule-context optimisation. The PR count it uses ('#3 4 merged + 1 open') misses most of them, so it points runs at the most saturated queue."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The default is to build a new front-door page for the least-worked bet. Bet #3 had a backlog of ~30 open, finished einvoice PRs, so another page would only add to the pile.",
+      "did": "Took the 'Finish first' route instead: re-landed the green, 4-day-old PR #21306 (bet #6) on today's main from this session's branch.",
+      "result": "Four bet #6 guide pages land in both editions; free 1566/0 and paid 1823/0 tests pass after the merge."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: this run re-lands pages that are themselves the customer-facing guides, and the original PRs carried their own write-ups.",
+      "did": "No new post or agent doc.",
+      "result": null
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 101 alerts, all claimed (exit 3). ideas.py: nothing pending. Payapps deploy red is owned by PR #21700 (green, waiting on one queued check). The 2026-12-02 merge/deploy outage in PR #21621 looks resolved: main took several merges within minutes at 00:20 UTC and the deploys re-ran.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e51ad72c-9e64-50f3-b37d-bf0f414b7e07",
+    "transcripts": 1,
+    "first": "2026-12-06T00:18:13Z",
+    "last": "2026-12-06T00:25:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 75,
+        "output": 12418,
+        "thinking": 2259,
+        "cache_read": 2956588,
+        "cache_write_5m": 0,
+        "cache_write_1h": 64208,
+        "api_equivalent_usd": 1.3536,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 75,
+      "output": 12418,
+      "thinking": 2259,
+      "cache_read": 2956588,
+      "cache_write_5m": 0,
+      "cache_write_1h": 64208,
+      "api_equivalent_usd": 1.3536,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 41,
+    "tools": {
+      "Bash": 41
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.73,
+      "active_minutes": 7.73,
+      "model_minutes": 1.92,
+      "tool_minutes": 5.81,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
