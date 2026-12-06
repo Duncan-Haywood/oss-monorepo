@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Suspect parts: receipts and NCRs from the same PO or lot (2026-12-06, suspect-parts-same-lot, readable on every plan
+  like the register): the reminders' "Not done: the receiving inspection or NCR raised from the same lot", as links
+  first. Why: once a lot is suspect the shop's next question is where else those pieces went, and the register showed
+  the PO as text only, so answering it meant searching the Receiving log and the NCR log by hand. Each register row now
+  lists the receiving-log deliveries on the same PO (case and spaces ignored) from the same supplier (any supplier when
+  the row names none), and the NCRs those deliveries name or that mention the lot (3+ characters, in the part number,
+  job or description, same or blank supplier). A delivery accepted in full is flagged "check where these pieces went",
+  a rejection with no NCR and an open NCR are flagged too; the app never decides a record is affected. Plain matching
+  only, no fuzzy guesses. `src/shared/suspect-related.ts` (pure), wired in `suspectList`; tests
+  `src/shared/suspect-related.test.ts`, `SuspectParts.test.tsx`, `test/worker/suspect-parts.test.ts` (match, flags,
+  tenant scope). The marketing page's "In the workspace" paragraph says so. Not done: reminder emails for those
+  follow-ups (the suspect reminder could count them), and links that open the matched receipt or NCR in its tab.
+
 - Suspect parts report dates in the due-dates calendar (2026-12-06, suspect-parts-ics): the suspect parts
   reminders' "Not done: an .ics alarm for the report date". Why: the email goes to admins and owners only, while
   whoever sends the notice may work from a calendar instead, and the workspace's .ics file and
