@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtJGThD2MLt4uKGC3C5",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T19:06:45Z",
+  "ended": "2026-12-05T19:18:06Z",
+  "wall_minutes": 11.67,
+  "tokens_in": 11493553,
+  "tokens_out": 85186,
+  "cost_usd": 5.8296,
+  "tool_calls": 131,
+  "task": "quality round 154 (sample mode)",
+  "projects": [
+    "ventures/str-turnover-crew-planner",
+    "ventures/npm-deployment-evidence"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21680",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "partial",
+  "errors": [
+    "Merge impossible: required checks risk-review and security-scan never report; every pull_request_target run since ~2026-12-02 23:00 UTC ends startup_failure with 0 jobs, and nothing has merged to main since 2026-12-02 03:26 UTC. Owner notified by push notification; docs/reports/2026-12-05-pull-request-target-startup-failure.md."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No step checks that main is moving at all; ~15 quality rounds (141-153) sat ready and blocked for days before a session asked why. A check of the last main merge time in land_pr.py checks would surface a frozen main in the first minute."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes merges are possible; when a required gate cannot start there is no documented path, and unlanded_work.py will keep failing for every run."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Steps 3-5 (merge, unlanded_work.py exit 0) cannot be done: required checks never start (owner-side Actions problem).",
+      "did": "Marked the PR ready, notified the owner, wrote the diagnosis report into the PR, left it to merge once the gate runs.",
+      "result": "PR open and ready, unmerged."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-154.md",
+    "docs/reports/2026-12-05-pull-request-target-startup-failure.md"
+  ],
+  "goal": null,
+  "notes": "Seed 2026-12-05-n-86ab, round 154. Subjects: ventures/str-turnover-crew-planner (c3 co3 v3 cr3 cl2 f2 d2, no), ventures/npm-deployment-evidence (c3 co3 v2 cr2 cl2 f2 d2, no). Share meeting the bar this round: 0 of 2; cumulative 43 of 470 (Wilson 7%-12%, main plus this round only). Fix PR: #21680 (str defects 1-4; npm defects 0 (high overclaim), 3, 5, 6, 7). Spot-checks rerun by me: Downtown Loft margin $41.26 and minimist split-version verdict. Also found and diagnosed the pull_request_target startup_failure freezing main since 2026-12-02.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7a926024-cc58-5399-8475-592903b0edcd",
+    "transcripts": 3,
+    "first": "2026-12-05T19:06:45Z",
+    "last": "2026-12-05T19:18:25Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 128,
+        "input": 251,
+        "output": 85186,
+        "thinking": 19859,
+        "cache_read": 11180422,
+        "cache_write_5m": 204738,
+        "cache_write_1h": 108142,
+        "api_equivalent_usd": 5.8296,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 128,
+      "input": 251,
+      "output": 85186,
+      "thinking": 19859,
+      "cache_read": 11180422,
+      "cache_write_5m": 204738,
+      "cache_write_1h": 108142,
+      "api_equivalent_usd": 5.8296,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 131,
+    "tools": {
+      "Bash": 121,
+      "Write": 4,
+      "Agent": 2,
+      "SubagentHandback": 2,
+      "PushNotification": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.67,
+      "active_minutes": 11.05,
+      "model_minutes": 6.75,
+      "tool_minutes": 4.3,
+      "waiting_on_human_minutes": 0.62,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 9.92
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "two independent product audits with recomputation and mutation testing (~3 h each), fixes with tests (~2 h), CI outage diagnosis and write-up (~2 h)",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 171.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

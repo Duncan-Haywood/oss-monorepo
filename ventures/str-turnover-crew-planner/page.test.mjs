@@ -66,13 +66,18 @@ test("the guide's worked queue matches the engine", async () => {
   assert.equal(three.accepted, 8);
   assert.equal(three.miles.toFixed(1), "107.3");
   assert.equal(money(three.profit - two.profit), "$31.02");
+  // Quality round 154: the third crew's extra driving is stated as a number the engine backs,
+  // and the advice does not charge its working hours twice (the $31.02 is already net of them).
+  assert.equal((three.miles - two.miles).toFixed(1), "54.7");
+  assert.equal(three.accepted - two.accepted, 2);
   const fee = (n) => money(two.declined.find((d) => d.name === n).minPrice);
   assert.equal(fee("Pine Cabin"), "$258.89");
   assert.equal(fee("Harbor 3BR"), "$271.03");
   assert.equal(fee("Ski Chalet"), "$336.11");
   assert.equal(fee("Mill Cottage"), "$208.24");
   const doc = await read(DOCS);
-  for (const s of ["$119.13", "$32.70", "$90.94", "$214.41", "$95.29", "$138.92", "$75.49", "$62.04", "$245.43", "$31.02", "$258.89", "$271.03", "$336.11", "$208.24", "31.4 miles", "52.6 miles", "107.3 miles"]) assert.ok(doc.includes(s), s);
+  for (const s of ["$119.13", "$32.70", "$90.94", "$214.41", "$95.29", "$138.92", "$75.49", "$62.04", "$245.43", "$31.02", "$258.89", "$271.03", "$336.11", "$208.24", "31.4 miles", "52.6 miles", "107.3 miles", "54.7 miles"]) assert.ok(doc.includes(s), s);
+  for (const s of ["most of its day driving", "cost for the hours it works is below", "after the drive and the idle time"]) assert.ok(!doc.includes(s), s);
 });
 
 test("index links to sibling tools", async () => {

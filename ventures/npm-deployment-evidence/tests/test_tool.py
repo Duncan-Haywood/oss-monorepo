@@ -92,5 +92,72 @@ class DeploymentEvidenceTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, 2)
 
 
+    # Quality round 154 (portfolio/quality/audits/2026-12-05-npm-deployment-evidence.json):
+    # two Python mutants survived and no test compared the two engines.
+    PARITY_LOCKFILES = {
+        "mixed": {"lockfileVersion": 3, "packages": {
+            "": {"dependencies": {"app-lib": "^1"}, "devDependencies": {"old": "^1"}},
+            "node_modules/app-lib": {"version": "1.0.0"},
+            "node_modules/minimist": {"version": "1.2.8"},
+            "node_modules/old": {"version": "1.0.0", "dev": True},
+            "node_modules/old/node_modules/minimist": {"version": "0.0.8", "dev": True},
+            "node_modules/jest": {"version": "29.0.0", "dev": True},
+        }},
+        "declared-dev": {"lockfileVersion": 2, "packages": {
+            "": {"dependencies": {"left": "^1"}},
+            "node_modules/left": {"version": "1.0.0", "dev": True},
+        }},
+        "null-root": {"lockfileVersion": 3, "packages": {"": None, "node_modules/q": {"version": "1.0.0", "dev": True}}},
+        "list-deps": {"lockfileVersion": 3, "packages": {
+            "": {"dependencies": ["a"]}, "node_modules/a": {"version": "1.0.0", "dev": True}}},
+    }
+
+    def test_mixed_locations_and_declared_dev_package_are_production(self):
+        with TemporaryDirectory() as directory:
+            surfaces = {}
+            for key in ("mixed", "declared-dev"):
+                path = Path(directory) / f"{key}.json"
+                path.write_text(json.dumps(self.PARITY_LOCKFILES[key]))
+                surfaces.update({row["name"]: row["surface"] for row in build_report(path)["components"]})
+        self.assertEqual(surfaces["minimist"], "production")
+        self.assertEqual(surfaces["jest"], "build-only")
+        self.assertEqual(surfaces["left"], "production")
+
+    def test_malformed_root_entry_is_read_as_no_declared_dependencies(self):
+        with TemporaryDirectory() as directory:
+            for key in ("null-root", "list-deps"):
+                path = Path(directory) / f"{key}.json"
+                path.write_text(json.dumps(self.PARITY_LOCKFILES[key]))
+                rows = build_report(path)["components"]
+                self.assertEqual([row["surface"] for row in rows], ["build-only"], key)
+
+    def test_python_and_browser_engines_agree(self):
+        import shutil
+        import subprocess
+        if not shutil.which("node"):
+            self.skipTest("node not installed")
+        script = (
+            "const E=require(process.argv[1]);const fs=require('fs');"
+            "const r=E.buildReport(fs.readFileSync(process.argv[2],'utf8'),'x');"
+            "console.log(JSON.stringify(r.components.map(c=>[c.name,c.surface])))"
+        )
+        engine = str(Path(__file__).resolve().parents[1] / "evidence.js")
+        with TemporaryDirectory() as directory:
+            for key, lock in self.PARITY_LOCKFILES.items():
+                path = Path(directory) / f"{key}.json"
+                path.write_text(json.dumps(lock))
+                js = json.loads(subprocess.run(["node", "-e", script, engine, str(path)],
+                                               check=True, capture_output=True, text=True).stdout)
+                py = [[row["name"], row["surface"]] for row in build_report(path)["components"]]
+                self.assertEqual(sorted(py), sorted(js), key)
+
+    def test_limitations_do_not_promise_absence_from_the_deployment(self):
+        from npm_deployment_evidence import LIMITATIONS
+        text = " ".join(LIMITATIONS)
+        self.assertNotIn("absent from the deployed", text)
+        self.assertNotIn("Source scanning", text)
+        self.assertIn("--omit=dev", text)
+
+
 if __name__ == "__main__":
     unittest.main()

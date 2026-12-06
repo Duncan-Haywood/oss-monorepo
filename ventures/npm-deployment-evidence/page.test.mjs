@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 
 const page = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 
@@ -78,4 +80,18 @@ test('index links one hop to the repository-branch-hygiene sibling', () => {
     'index must link ../repository-branch-hygiene/ so a crawler reaches that tool in one hop',
   );
   assert.match(siblingHtml, /Repository branch hygiene/i);
+});
+
+// Quality round 154 (portfolio/quality/audits/2026-12-05-npm-deployment-evidence.json):
+// the pages said build-only meant absent from the deployed artifact, which is false for
+// bundled front ends and for images built with plain `npm ci`.
+test("build-only is described as not installed by --omit=dev, with the bundler caveat", () => {
+  const guide = readFileSync(new URL("./which-npm-vulnerabilities-actually-reach-production.html", import.meta.url), "utf8");
+  const { LIMITATIONS } = require("./evidence.js");
+  for (const [name, text] of [["index.html", page], ["guide", guide], ["evidence.js", LIMITATIONS.join(" ")]]) {
+    assert.ok(!/absent from (your|the) deployed/.test(text), name);
+    assert.ok(!text.includes("none of it is shipped"), name);
+    assert.ok(text.includes("--omit=dev"), name);
+  }
+  assert.ok(page.includes("bundled front end"));
 });

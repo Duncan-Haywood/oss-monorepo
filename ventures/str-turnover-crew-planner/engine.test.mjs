@@ -136,6 +136,22 @@ test("a declined job's quoted minimum fee makes the optimizer take it", () => {
   }
 });
 
+// Quality round 154 (portfolio/quality/audits/2026-12-05-str-turnover-crew-planner.json):
+// three seeded bugs survived; these pin the behaviour they changed.
+test("a declined first row still gets its break-even fee", () => {
+  const p = plan(parseJobs("Cheap,60,15,180,10:00,13:00,0,1\nGood,150,15,180,10:00,13:00,0,1"), { crews: 1 });
+  assert.deepEqual(p.declined.map((d) => [d.index, d.name]), [[0, "Cheap"]]);
+  assert.equal(p.declined[0].minPrice, 150);
+});
+
+test("only an exact 'name' header row is skipped, and 24:30 is not a time", () => {
+  const r = parseJobs("Namesake Cottage,150,15,90,10:00,15:00,0,1\nName,fee,supplies,clean_min,checkout,next_checkin,east,north");
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.jobs.map((j) => j.name), ["Namesake Cottage"]);
+  assert.equal(parseClock("24:30"), null);
+  assert.equal(parseClock("24:00"), 1440);
+});
+
 test("a turnover that cannot be reached in its window is declined with no fee", () => {
   const p = plan(parseJobs("Far,500,0,30,11:00,11:40,50,50\nNear,100,10,60,11:00,16:00,1,1"));
   const far = p.declined.find((d) => d.name === "Far");

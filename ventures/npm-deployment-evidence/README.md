@@ -45,6 +45,14 @@ The existing portfolio includes fee calculators, DNS evidence, and Shopify permi
 
 Potential future business model: a hosted or CI-integrated team report with retention and policy annotations, priced per repository after free usage proves repeat demand. No payment, account, or hosted data collection is included now.
 
+## Known gaps
+
+From the 2026-12-05 quality audit ([`portfolio/quality/audits/2026-12-05-npm-deployment-evidence.json`](../../portfolio/quality/audits/2026-12-05-npm-deployment-evidence.json)):
+
+- Verdicts are per package name, not per name@version. A dev-only vulnerable copy (for example minimist@0.0.8 under a devDependency) shows as production when a production copy of the same name exists.
+- Names come from the install path, so an alias install (`node_modules/dev-debug`, really debug@4.3.4) appears under the alias, and a scanner finding for debug@4.3.4 lands on the wrong row.
+- It cannot read `npm audit --json` or other scanner output, so findings are still matched to rows by hand.
+
 ## Privacy
 
 Everything runs locally, in the CLI or in the browser tab. Customer lockfiles and source are never uploaded; there are no accounts, cookies, tracking pixels, or analytics vendors. The optional CLI usage file and the browser's `localStorage` counter each hold only an aggregate event count — never a package name or lockfile content — and the browser counter honors Do Not Track / Global Privacy Control and has a visible opt-out.

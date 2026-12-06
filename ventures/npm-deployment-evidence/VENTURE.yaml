@@ -24,8 +24,9 @@ hypotheses:
       evidence.js ports npm_deployment_evidence.py's classification rules
       (declared-dependency, transitive-production, dev-only-nested,
       multi-location version merge) and evidence.test.js pins the same
-      verdicts the CLI's tests/test_tool.py already covers, so the two
-      surfaces cannot silently diverge. 21/21 node --test passing;
+      verdicts the CLI's tests/test_tool.py already covers; since quality
+      round 154 tests/test_tool.py also runs both engines on shared
+      lockfiles and compares every verdict;
       platform/pages build+check picked it up as product 165/165 with no
       dead links and full FAQPage coverage.
 
