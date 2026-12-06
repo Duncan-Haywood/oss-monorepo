@@ -19,7 +19,8 @@
   "tool_calls": 78,
   "task": "seller-books (bet #5): P&L statement by month as PDF and CSV [pnl-statement-download]",
   "projects": [
-    "seller-books"
+    "seller-books",
+    "pay-app-guides"
   ],
   "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21762",
   "repo": "Duncan-Haywood/oss-monorepo",
@@ -69,7 +70,7 @@
     "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Security queue empty for this run (all claimed); ideas inbox empty; drawn into ventures. Every bet's Next items wait on demand, so I took a table-stakes gap in bet #5: no profit and loss export. Added GET /reports/pnl-statement.csv|pdf (months as columns plus total, built only from buildPnl's report), a download card on the P&L page linking the site's reseller P&L guide, and an empty state for the Inventory item list. 1,536 seller-books tests pass locally. venture-preflight clean (after the uncommitted record was moved aside: its null `pr` failed promptctl validate inside main_health).",
+  "notes": "Security queue empty for this run (all claimed); ideas inbox empty; drawn into ventures. Every bet's Next items wait on demand, so I took a table-stakes gap in bet #5: no profit and loss export. Added GET /reports/pnl-statement.csv|pdf (months as columns plus total, built only from buildPnl's report), a download card on the P&L page linking the site's reseller P&L guide, and an empty state for the Inventory item list. 1,536 seller-books tests pass locally. venture-preflight clean (after the uncommitted record was moved aside: its null `pr` failed promptctl validate inside main_health). CI's changed-ventures was red from main: pay-app-guides finish-carpentry page had a duplicate header link (two re-lands of PR #21312) and nav.mjs not rerun; fixed in this PR after merging main (643/643).",
   "corrections": [],
   "redteam": null,
   "usage": {
