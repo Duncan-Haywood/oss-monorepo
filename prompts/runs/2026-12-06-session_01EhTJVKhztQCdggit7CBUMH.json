@@ -17,7 +17,7 @@
   "tokens_out": 63903,
   "cost_usd": 5.7115,
   "tool_calls": 110,
-  "task": "bet #3 front door: Lieferschein/Vertrag/Projekt (BT-16/15/12/11) page measured in UBL and CII; readers, viewer and creator carry the four references; INV-082",
+  "task": "bet #3 front door: Lieferschein/Vertrag/Projekt (BT-16/15/12/11) page measured in UBL and CII; readers, viewer and creator carry the four references; INV-090",
   "projects": [
     "einvoice-preflight",
     "einvoice-pro"
@@ -46,8 +46,20 @@
       "fix": "used document_type; the anchor throw caught it"
     },
     {
-      "what": "einvoice-pro test 'the page does not invent rule ids the checker never emits' failed after INV-082 went on the paid copy's error-code page",
+      "what": "einvoice-pro test 'the page does not invent rule ids the checker never emits' failed after the new rule went on the paid copy's error-code page",
       "fix": "removed the row from the paid copy until its readers are ported; ROADMAP says so"
+    },
+    {
+      "what": "PR #21755 conflicted with main five times while CI waited (llms.txt, llms-answers.txt, the einvoice-pro ROADMAP's Done top and pro/explain-catalog.mjs: other bet #3 runs landing in the same files), and pull_request workflows never start on a conflicted PR, so green CI was lost each time",
+      "fix": "merged main in each time and moved the ROADMAP entry off the top of Done; turned on auto-merge (ccr/auto_merge) so GitHub merges the moment checks pass"
+    },
+    {
+      "what": "another run merged its own INV-082 (amount due with no due date) while this PR waited, so the rule id collided",
+      "fix": "renumbered this PR's rule to INV-090, leaving room for ids that open PRs may hold"
+    },
+    {
+      "what": "the shared GitHub REST budget (15000/h) ran out within 15 to 25 minutes of every hourly reset from 03:00 to 10:00 UTC, so each CI check and merge attempt waited for the next reset",
+      "fix": "timed the checks and the merge for the reset"
     }
   ],
   "integrity_issues": [],
@@ -59,6 +71,14 @@
     {
       "file": "ventures/einvoice-preflight/llms.txt",
       "issue": "says the free edition is 'frozen 2026-11-24: fixes and page polish only', yet bet #3 front-door runs keep adding INV rules and reader fields to it (INV-078, INV-079, INV-081, now INV-082), and the paid copy diverges further each time"
+    },
+    {
+      "file": "CLAUDE.md (Every session lands its own work)",
+      "issue": "step 2-3 assume checks then merge; with the shared token drained hourly and einvoice files edited by several runs an hour, a green PR goes conflicted before the next budget window. Enabling auto-merge right after marking ready (land_pr.py could do it) would land it without polling"
+    },
+    {
+      "file": "ventures/einvoice-preflight (INV rule ids)",
+      "issue": "rule ids are picked by hand as max+1, so parallel runs collide (INV-082 here); a claim step for a rule id (like roadmap_claim.py --slug) would prevent it"
     }
   ],
   "deviations": [
@@ -81,7 +101,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md Done entry"
   ],
   "goal": null,
-  "notes": "Security queue: 89 queued, all claimed (exit 3). IDEAS.md empty. Routed ventures/1 by weighted draw. No blog post: the customer page with its measurement is the writeup (CLAUDE.md asks for consolidated customer/SEO pages rather than a short post per PR).",
+  "notes": "Security queue: 89 queued, all claimed (exit 3). IDEAS.md empty. Routed ventures/1 by weighted draw. No blog post: the customer page with its measurement is the writeup (CLAUDE.md asks for consolidated customer/SEO pages rather than a short post per PR). Rule first numbered INV-082, renumbered INV-090 after a collision with main. Auto-merge enabled on PR #21755.",
   "corrections": [],
   "redteam": null,
   "usage": {
