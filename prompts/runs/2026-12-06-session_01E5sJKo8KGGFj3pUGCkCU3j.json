@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKo8KGGFj3pUGCkCU3j",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T13:17:42Z",
+  "ended": "2026-12-06T13:24:32Z",
+  "wall_minutes": 51.05,
+  "tokens_in": 7462239,
+  "tokens_out": 22450,
+  "cost_usd": 2.7312,
+  "tool_calls": 76,
+  "task": "payapps (bet #1): \"last emailed\" on estimates [estimate-last-emailed]",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21859",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST budget for the shared token was spent (0 of 15000) from about 13:20 UTC to the 14:08 reset",
+      "impact": "stalled_prs.py and opening the PR waited about 45 minutes; I built the feature locally in the meantime"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "'Finish first' listed #21674 as a stalled PR to re-land, but its reland-21674 slug had already merged; the claim attempt was the first thing to say so. #21677's re-land was claimed a minute before I tried it."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "'Start here' pointed at wall-framing-takeoff #2, but every remaining sub-part of that item (door swing arc, second drafter sheet, dimension and leader lines) already had a live claim, so the pick was not workable."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "No blog post: this is a small table-stakes feature on an existing page, and the owner asked for consolidated posts, not one per PR",
+      "did": "Updated llms.txt and the ROADMAP instead",
+      "result": "Product docs are current; no thin post"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md (demand is the work)",
+      "why": "Every free bet item was claimed or waits on demand, and no outside host was reachable for front-door pages. A competitor-standard 'last emailed' on bids was a small product gap with all its sources in the repository",
+      "did": "Built it on bet #1 with a test",
+      "result": "Landed with typecheck, worker and unit tests green"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 72 alerts, all claimed. Ideas inbox: empty. Routed ventures/1. Re-land candidates #21674 (already merged) and #21677 (claimed by another run) were skipped. Shipped estimates.last_emailed_on (migration 0131), a POST /emailed route, the header and list display, and the llms.txt line.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "e34b9790-222b-5c7f-99cf-da700158f9ce",
+    "transcripts": 1,
+    "first": "2026-12-06T13:17:42Z",
+    "last": "2026-12-06T14:08:45Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 77,
+        "input": 151,
+        "output": 22450,
+        "thinking": 3818,
+        "cache_read": 7360910,
+        "cache_write_5m": 0,
+        "cache_write_1h": 101178,
+        "api_equivalent_usd": 2.7312,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 77,
+      "input": 151,
+      "output": 22450,
+      "thinking": 3818,
+      "cache_read": 7360910,
+      "cache_write_5m": 0,
+      "cache_write_1h": 101178,
+      "api_equivalent_usd": 2.7312,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 76,
+    "tools": {
+      "Bash": 75,
+      "ReadNotifications": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 51.05,
+      "active_minutes": 7.5,
+      "model_minutes": 3.6,
+      "tool_minutes": 3.9,
+      "waiting_on_human_minutes": 43.56,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 2.39,
+        "calls": 44
+      },
+      "git_pr": {
+        "minutes": 1.42,
+        "calls": 16
+      },
+      "shell_other": {
+        "minutes": 0.07,
+        "calls": 7
+      },
+      "testing": {
+        "minutes": 0.06,
+        "calls": 3
+      },
+      "ci_wait": {
+        "minutes": 0.0,
+        "calls": 2
+      },
+      "editing": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "building": {
+        "minutes": 0.0,
+        "calls": 1
+      },
+      "other": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "stalled_prs.py": {
+        "minutes": 2.17,
+        "calls": 4,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.63,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.17,
+        "calls": 11,
+        "category": "git_pr"
+      },
+      "slug_dupe.py estimate-last-emailed": {
+        "minutes": 0.16,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "slug_dupe.py reland-21677": {
+        "minutes": 0.1,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "cat": {
+        "minutes": 0.08,
+        "calls": 9,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.07,
+        "calls": 6,
+        "category": "shell_other"
+      },
+      "git add": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "pnpm": {
+        "minutes": 0.06,
+        "calls": 4,
+        "category": "building"
+      },
+      "rm": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "migration, route, service, client display and a worker test for a small CRUD feature",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 109.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

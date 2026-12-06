@@ -673,6 +673,7 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   accessible toilet in 13 working days. The whole is 1/(16/22 + 6/22/4) =
   about 1.26 times faster (17.5 days), and no speed-up of estimating can
   beat 22/16 = 1.375. The electrician will not price an old board blind.
+- *(Done: None of the Twenty, Oosterbroek (invented), Noord-Brabant, 11 Oct to 11 Nov 2066.)* **None of the Twenty**  Acceptance sampling and the rule of three: a Brabant builder's office agent tests 20 of 700 retrofit cavity-wall ties on a 1930s presbytery, all hold, and its report says "all ties verified". Zero of twenty still allows about one tie in seven to fail, and all twenty were set in the first three days, none in the upper north gable, whose inner leaf was rebuilt in aerated block in 1971. Work out the 95% bound (13.9%), the finite-population bound for 0 of 20 from 75, and the soft-zone tests before drafting.
 
 ## Little Lamps
 

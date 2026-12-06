@@ -96,7 +96,8 @@ fixes the draw for a given set of audits). The flagship is never skipped: the
 least recently audited one is drawn, so the same flagship under every seed is
 the rotation working, not a bug. From 2026-11-10 a flagship audited in the last
 7 days is not drawn (`FLAGSHIP_REAUDIT_DAYS`): daily re-audits of unchanged
-flagships were returning identical scores. `sample` picks the seed and round
+flagships were returning identical scores. From 2026-12-06 `sample` also skips a due flagship
+with no commit under it since its audit (an unknown answer, such as shallow history, keeps it). `sample` picks the seed and round
 number itself: the date, or the date with the first `-b`, `-c` ... suffix no
 audit on disk, on `origin/main` or in an open `quality: round N (seed S)` PR
 title has used, plus a four-character random tail (`2026-11-13-p-17e6`), and

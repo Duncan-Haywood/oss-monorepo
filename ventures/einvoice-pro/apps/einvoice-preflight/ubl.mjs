@@ -869,6 +869,13 @@ function thirdPartyPayments(root) {
   return rows;
 }
 
+const REFERENCE_FIELDS = new Map([
+  ["ProjectReference", "project_reference"],
+  ["ContractDocumentReference", "contract_reference"],
+  ["ReceiptDocumentReference", "receiving_reference"],
+  ["DespatchDocumentReference", "despatch_reference"],
+]);
+
 function commercialReferences(root) {
   const extras = {};
   for (const child of root.children) {
@@ -880,6 +887,13 @@ function commercialReferences(root) {
       const sales = textOf(child, "SalesOrderID", false);
       if (sales && String(extras.order_reference || "").trim().toUpperCase() === "NA") extras.order_reference = sales;
       else if (sales && !String(extras.order_reference || "").trim()) extras.order_reference = sales;
+    } else if (REFERENCE_FIELDS.has(child.name) && !(REFERENCE_FIELDS.get(child.name) in extras)) {
+      // BT-11, BT-12, BT-15, BT-16: the first of each (UBL-SR-01/02/03/39 allow one).
+      extras[REFERENCE_FIELDS.get(child.name)] = textOf(child, "ID", false) || "";
+    } else if (child.name === "AdditionalDocumentReference" && textOf(child, "DocumentTypeCode", false) === "50"
+      && root.name === "CreditNote" && !("project_reference" in extras)) {
+      // A UBL credit note carries BT-11 as a document reference typed 50 (UBL-SR-43).
+      extras.project_reference = textOf(child, "ID", false) || "";
     }
   }
   return extras;

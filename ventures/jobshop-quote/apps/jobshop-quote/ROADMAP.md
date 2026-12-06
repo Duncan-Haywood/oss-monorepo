@@ -16,6 +16,27 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Several ship-to addresses per customer (2026-12-03, every plan, claim `ship-to-addresses`; the
+  customer address entry's "Not done: ... several ship-to addresses per customer"). Why: a shop's
+  customer often takes parts at more than one door (a second plant, a receiving warehouse, the
+  plater the shop drop-ships to), and with one saved ship-to every other delivery was retyped on
+  the slip, where a typo ships to the wrong dock. The Ship to box on the quote's address card and
+  on the Customers page now takes up to 10 addresses, a blank line between them (one holding only
+  spaces counts); the first is the default. The packing slip card shows a **Deliver to** list
+  when more than one is saved, and the PDF link carries `addr=<n>` (from 1); a typed ship-to still
+  wins. A number past the saved list (the customer's addresses edited since the page loaded) is
+  a 409, never another dock. No migration: the `ship_to` column holds the addresses joined by an
+  empty line, so a row saved before reads as one address. Customers CSV joins them with "; ";
+  the list's search reads every one. `parseShipTos`, `formatShipTos`, `readShipTos`,
+  `deliveryLines(address, index)`, `shipToLabel` in `src/shared/customer-address.ts`; `addr` in
+  `parseShipmentQuery`. Tests: `src/shared/customer-address.test.ts` (splitting, round trip, an
+  old row, 11 refused, which address is too long), `src/shared/shipment.test.ts`,
+  `src/shared/customers.test.ts` (search finds a second ship-to), `test/worker/customer-address.test.ts`
+  (saved, default printed, `addr=2` printed under the company, typed wins, `addr=4` 409,
+  `addr=0` 400, 11 refused), `test/worker/customers.test.ts` (list, CSV). The site's certificate
+  of conformance module page says it. Not done: picking which ship-to a quote's QuickBooks
+  invoice carries (`ShipAddr` takes the default, the first; `invoiceShipTo`); a name per address beyond its first line; a browser test of the picker.
+
 - Each customer's payment terms (2026-12-05, every plan, claim `customer-payment-terms`; the
   Customers page entry's "Not done: customer notes, payment terms or a default contact kept per
   customer"). Why: a shop bills most customers on its own terms and a few on theirs (a prime on Net
@@ -132,6 +153,16 @@ checks the pair. No customers yet.
   never pooled, copy from either won line, viewer 403, another shop 404, 409 with no clocks). The
   site's repeat parts module page says it. Built without a shop asking. Not done: clocked times
   still do not update the shop's saved routings; no e2e spec clicks the new button.
+- Global Shop Solutions alternative page (2026-12-05, front door, claim `global-shop-solutions-alternative`):
+  https://marisstella.app/jobshop/global-shop-solutions-alternative. Why: Global Shop Solutions sells a
+  full job-shop ERP per concurrent user (upfront plus quarterly) with a fast-track implementation of "less
+  than 6 months", and a shop whose real pain is quoting searches for an alternative at that point. Every
+  fact quotes the vendor's own pages (home, about, pricing, estimating and quoting, professional services,
+  integrations, cloud ERP), read 2026-12-05; no price, because the vendor publishes none. It says when the
+  ERP is the better buy (one system, EDI/CRM/bank links, on-premise, a 1976 family firm), that there is no
+  Global Shop Solutions connection, and links /compare and the footer. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/global-shop-solutions-alternative"). Not done: its integrations
+  page lists Paperless Parts, so a page on quoting in front of an existing ERP is a candidate.
 - E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
   https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
   "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the
@@ -305,6 +336,9 @@ checks the pair. No customers yet.
   module page says it. Tests: `src/shared/customer-address.test.ts`,
   `test/worker/customer-address.test.ts` (saved and read back across quotes, PDF and slip use, typed
   ship-to wins, sent PDF frozen, bad input, viewer, other shop). Not done: the bill-to on the
+  QuickBooks invoices (Online `BillAddr`, the CSV and the Desktop IIF `BADDR` columns); a customer
+  list page to edit addresses without opening a quote; several ship-to addresses per customer (done:
+  `ship-to-addresses`, above).
   QuickBooks invoices (Online `BillAddr` and Desktop IIF `ADDR` done, `qbo-invoice-bill-to`, above; not the CSV); a customer
   list page to edit addresses without opening a quote; several ship-to addresses per customer.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim

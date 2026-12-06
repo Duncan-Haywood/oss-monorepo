@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVPy5rwyREi61i7t5zd",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T07:55:54Z",
+  "ended": "2026-12-03T08:04:22Z",
+  "wall_minutes": 8.71,
+  "tokens_in": 4747282,
+  "tokens_out": 19268,
+  "cost_usd": 1.9829,
+  "tool_calls": 56,
+  "task": "perf: seller-books-site test suite (bet #5 front door)",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21448",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required risk-review never reported. Every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02 22:35 UTC; no PR has merged repo-wide since 03:26 UTC that day. Diagnosed in open PR #21421 (GitHub blocks pull_request_target by default from 2026-12-02); owner ask allow-pull-request-target already queued. PR #21448 is green on all 28 check runs that start and waits on that setting."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 2 sends runs to the pool reading, whose top non-priv rows (Browser checks, Portfolio validate checkout) were already taken (open PR #21438) or already shown negative (media-sparse checkout, 2026-11-27). Only grepping docs/history for the idea found that; the reading itself does not flag prior attempts."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes the required gates can run; with pull_request_target blocked repo-wide no session can merge, and land_pr.py checks reported 'green' while the required risk-review had never started (PR #21413 addresses the reporting)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post in docs/posts: a formatter-caching speed-up of one test suite does not interest a reader beyond the history doc.",
+      "did": "History doc only (docs/history/seller-books-site-tests-perf-2026-12-03.md).",
+      "result": "Write-up kept where the next perf run looks."
+    }
+  ],
+  "writeups": [
+    "docs/history/seller-books-site-tests-perf-2026-12-03.md"
+  ],
+  "goal": null,
+  "notes": "Metric: seller-books-site `node --test \"test/*.test.mjs\"` time and site build() time. Before/after interleaved on a 4-core container (main's and branch's pages.mjs swapped in turn): build() median of 5 336 -> 203 ms (in-process timer after import); suite wall median of 3 9.06 -> 7.44 s, CPU user+sys 28.1 -> 23.1 s (bash time). Cause: toLocaleString/toLocaleDateString with options build a new Intl formatter per call (CPU profile: dollars/rateDate/usd/shortDate ~1/3 of build self time). Fix: six shared Intl formatters. dist/ byte-identical (diff -r), 365/365 tests pass. Next: xlsx deflate level 9 (~80 ms/build) and one build per test file (43x).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c060f25c-999a-5602-857b-64e70076e0aa",
+    "transcripts": 1,
+    "first": "2026-12-03T07:55:54Z",
+    "last": "2026-12-03T08:04:37Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 106,
+        "output": 19268,
+        "thinking": 4858,
+        "cache_read": 4664146,
+        "cache_write_5m": 0,
+        "cache_write_1h": 83030,
+        "api_equivalent_usd": 1.9829,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 106,
+      "output": 19268,
+      "thinking": 4858,
+      "cache_read": 4664146,
+      "cache_write_5m": 0,
+      "cache_write_1h": 83030,
+      "api_equivalent_usd": 1.9829,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 55,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.71,
+      "active_minutes": 8.71,
+      "model_minutes": 3.4,
+      "tool_minutes": 5.3,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "profile, fix, byte-identical diff and write-up for a senior engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 100.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

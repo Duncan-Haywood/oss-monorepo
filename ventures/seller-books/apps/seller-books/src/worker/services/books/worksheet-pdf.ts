@@ -6,11 +6,17 @@ import { PdfDocument, type PdfPage, wrapText } from "../../lib/pdf";
 import { f8829Text } from "./form-8829";
 import type { Form8995Figures } from "./qbi-carryforward";
 import type { ScLine, ScWorksheet } from "./schedule-c";
-import type { PartIV } from "./vehicle";
+import { type PartIV, type VehiclePartIV, vehicleLabel } from "./vehicle";
 
 export interface WorksheetPdfInput {
   /** `partIV` given = every Part IV line; omitted = line 44a alone. */
-  worksheet: ScWorksheet & { businessMiles: number; partIV?: PartIV; form8995?: Form8995Figures };
+  worksheet: ScWorksheet & {
+    businessMiles: number;
+    partIV?: PartIV;
+    /** The second and later vehicles' Part IV lines, printed as a statement after the form's. */
+    partIVStatement?: VehiclePartIV[];
+    form8995?: Form8995Figures;
+  };
   /** The shop's name, printed under the title. */
   shopName: string;
   /** Cents per mile the seller chose; null when line 9 uses the IRS rate on each trip's date. */
@@ -140,6 +146,18 @@ export function scheduleCPdf(input: WorksheetPdfInput): Uint8Array<ArrayBuffer> 
       amount: ws.businessMiles.toFixed(1),
       note: mileageNote(input.mileageRate),
     });
+  }
+  for (const p of ws.partIVStatement ?? []) {
+    y += 8;
+    section(`Part IV statement  ${vehicleLabel(p.vehicle, p.name)}`);
+    for (const l of p.lines) {
+      row({
+        line: l.line,
+        label: l.label,
+        amount: l.value ?? "",
+        ...(l.note ? { note: l.note } : {}),
+      });
+    }
   }
   if (ws.otherExpenses.length > 0) {
     y += 8;

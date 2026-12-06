@@ -22,8 +22,10 @@ import {
 import {
   type PartIVLine,
   PartIVLines,
+  PartIVStatement,
+  type StatementVehicle,
   type Vehicle,
-  VehicleForm,
+  VehiclePicker,
 } from "../components/vehicle-card";
 import { api, orgPath, usd } from "../lib/api";
 import { apiUrl } from "../lib/base-path";
@@ -63,7 +65,10 @@ interface Worksheet {
   /** Form 8995 lines 2, 3, 4 and 16 for this business (services/books/qbi-carryforward.ts). */
   form8995?: { lines: ScLine[]; source: "typed" | "books"; savedFigures: boolean };
   vehicle: Vehicle | null;
-  partIV: { lines: PartIVLine[] };
+  /** Every vehicle entry saved for the year; absent on an older response. */
+  vehicles?: Vehicle[];
+  partIVStatement?: (StatementVehicle & { trips: number })[];
+  partIV: { lines: PartIVLine[]; vehicle?: number; trips?: number };
   openingInventory: { booksCents: number; filedCents: number | null };
   unlinkedSales: {
     orders: number;
@@ -884,11 +889,14 @@ export function ScheduleCPage() {
                 </tbody>
               </table>
             )}
-            <VehicleForm
-              key={`${year}-${JSON.stringify(ws.vehicle)}`}
+            <PartIVStatement vehicles={ws.partIVStatement ?? []} />
+            <VehiclePicker
               orgId={orgId}
               year={year}
-              saved={ws.vehicle}
+              saved={ws.vehicles ?? (ws.vehicle ? [ws.vehicle] : [])}
+              driven={[ws.partIV, ...(ws.partIVStatement ?? [])]
+                .filter((p) => (p.trips ?? 0) > 0)
+                .map((p) => p.vehicle ?? 1)}
             />
           </section>
           <HomeOfficeCard

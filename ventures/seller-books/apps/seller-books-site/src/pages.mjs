@@ -53,10 +53,24 @@ const IRS_1099K_INSTRUCTIONS = "https://www.irs.gov/instructions/i1099k";
 const BOX_1A_QUOTE =
   "without regard to any adjustments for credits, cash equivalents, discount amounts, fees, refunded amounts, shipping amounts, or any other amounts";
 
+// One formatter per format, made once. `toLocaleString`/`toLocaleDateString` with options build a new
+// Intl formatter on every call (ECMA-402), and the build formats thousands of amounts: these gave
+// the same strings at about a third of the site build's time (docs/history/seller-books-site-tests-perf-2026-12-03.md).
+const COUNT = new Intl.NumberFormat("en-US");
+const MONEY = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const UTC_DATE = (options) => new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
+const RATE_DATE = UTC_DATE({ month: "short", day: "numeric", year: "numeric" });
+const DUE_DATE = UTC_DATE({ weekday: "short", month: "long", day: "numeric", year: "numeric" });
+const MONTH_DAY = UTC_DATE({ month: "short", day: "numeric" });
+const MONTH_NAME = UTC_DATE({ month: "long" });
+
 const list = (items) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
 const mdList = (items) => items.map((i) => `- ${i}`).join("\n");
-const usd = (n) => `$${n.toLocaleString("en-US")}`;
-const num = (n) => n.toLocaleString("en-US");
+const usd = (n) => `$${COUNT.format(n)}`;
+const num = (n) => COUNT.format(n);
 
 /**
  * Stills of the real app (apps/seller-books/test/stills/capture.stills.ts, `pnpm stills` there), taken
@@ -996,8 +1010,7 @@ function storageUnitTaxes() {
   const title = "Storage unit and pallet flipping taxes";
   const description =
     "One price for a whole storage unit, pallet or bin haul: how it becomes a cost per item, why the split moves profit between years, and a unit worked both ways.";
-  const cents = (c) =>
-    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const cents = (c) => `$${MONEY.format(c / 100)}`;
   const ex = STORAGE_UNIT_EXAMPLE;
   const even = storageUnitYear("even", ex);
   const value = storageUnitYear("value", ex);
@@ -1187,8 +1200,7 @@ function tradingCardTaxes() {
   const title = "Sports card and Pokémon card taxes";
   const description =
     "Selling your collection or flipping cards: what is taxable, where it goes, and a hobby box's cost split over its hits and its base cards, worked both ways.";
-  const cents = (c) =>
-    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const cents = (c) => `${c < 0 ? "−" : ""}$${MONEY.format(Math.abs(c) / 100)}`;
   const ex = CARD_BOX_EXAMPLE;
   const even = cardBoxYear("even", ex);
   const value = cardBoxYear("value", ex);
@@ -1450,8 +1462,7 @@ function unsoldInventory() {
   const title = "Unsold, donated or damaged inventory: what to write off";
   const description =
     "Stock that sits unsold, breaks, is donated or kept for yourself: what each does to Schedule C Part III, in the IRS's words, with one invented year worked.";
-  const cents = (c) =>
-    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const cents = (c) => `${c < 0 ? "−" : ""}$${MONEY.format(Math.abs(c) / 100)}`;
   const y = UNSOLD_YEAR;
   const marked = unsoldPartIII();
   const unmarked = unsoldPartIII(UNSOLD_EXAMPLE, y, { marked: false });
@@ -2037,8 +2048,7 @@ function ebayTaxes() {
   const description =
     "Do you pay taxes on eBay sales? What is taxable, when eBay sends a 1099-K, the sales tax eBay collects, and how a Transaction report becomes Schedule C lines.";
   const cents = (c) => `$${(c / 100).toFixed(2)}`;
-  const money = (c) =>
-    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const money = (c) => `$${MONEY.format(c / 100)}`;
   const L = ebayLines();
   const jeans = EBAY_EXAMPLE.orders[0];
   const jeansTotal = jeans.itemCents + jeans.shippingCents + jeans.taxCents;
@@ -6442,8 +6452,7 @@ function etsyTaxes() {
   const description =
     "Do you pay taxes on Etsy sales? What is taxable, when Etsy sends a 1099-K, the sales tax Etsy remits, and how Etsy's two downloads become Schedule C lines.";
   const cents = (c) => `$${(c / 100).toFixed(2)}`;
-  const money = (c) =>
-    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const money = (c) => `$${MONEY.format(c / 100)}`;
   const L = etsyLines();
   const E = ETSY_EXAMPLE;
   const [vase, two] = E.orders;
@@ -6852,7 +6861,7 @@ function pricing() {
 ${freeCard}
 ${cards}
   </div>
-  <p>Shipping more than ${top.orders.toLocaleString("en-US")} orders a month? <a href="mailto:hello@marisstella.app">Email us</a> and we'll talk about it.</p>
+  <p>Shipping more than ${COUNT.format(top.orders)} orders a month? <a href="mailto:hello@marisstella.app">Email us</a> and we'll talk about it.</p>
   <h2>How the limits work</h2>
   <ul>
     <li>An order is one sale on one platform, whatever the number of items in it.</li>
@@ -6870,7 +6879,7 @@ ${lead}${open && !paidOn ? " Paid plans are not on sale yet; nothing is charged.
 ${open ? `\n## Free: $0\n\n${mdList(FREE_INCLUDES)}\n` : ""}
 ${TIERS.map((t) => `## ${t.name}: ${usd(t.monthly)} a month (${usd(t.annual)} a year)\n\n${t.for}. ${t.platforms}.\n\n${mdList(t.includes)}`).join("\n\n")}
 
-More than ${top.orders.toLocaleString("en-US")} orders a month: email hello@marisstella.app. Cancel any time; a full refund within 30 days of the first paid payment (refund policy: ${canonicalUrl("/refunds")}).`;
+More than ${COUNT.format(top.orders)} orders a month: email hello@marisstella.app. Cancel any time; a full refund within 30 days of the first paid payment (refund policy: ${canonicalUrl("/refunds")}).`;
   return {
     path,
     title,
@@ -7082,15 +7091,8 @@ export function mileageLines(ex = MILEAGE_EXAMPLE) {
   };
 }
 
-const dollars = (cents) =>
-  `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const rateDate = (iso) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const dollars = (cents) => `$${MONEY.format(cents / 100)}`;
+const rateDate = (iso) => RATE_DATE.format(new Date(`${iso}T00:00:00Z`));
 
 function mileageDeduction() {
   const path = "/mileage-deduction";
@@ -7151,6 +7153,10 @@ function mileageDeduction() {
       a: "The car behind line 9: the date it went into business use (line 43), its business, commuting and other miles for the year (44a to 44c), whether it was available for personal use off duty and whether there is another car for personal use (45, 46), and whether you have written evidence for the deduction (47a, 47b). The other miles are the year's total, from the odometer, less business and commuting miles.",
     },
     {
+      q: "What if I drive more than one car for the business?",
+      a: `Part IV has room for one vehicle. In ${SITE_NAME} each trip names the car it was driven in (up to five a year), each car gets its own Part IV answers, the first goes on the form and the others are listed with the same lines for a statement attached to the return. Line 9 counts every car's miles. Check the year's Schedule C instructions, or your preparer, for where the statement goes and whether Form 4562 takes the cars instead.`,
+    },
+    {
       q: "Can I import trips from a mileage tracker app?",
       a: `Yes. Export your drives as CSV and ${SITE_NAME} reads the business trips, asks for a purpose where one is missing, and leaves personal drives out with the reason. Reading the same file again adds nothing twice.`,
     },
@@ -7200,7 +7206,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
   ])}
   <p>The total is the one people miss: it comes from the odometer, so note the reading on January 1 and again on December 31. A trip log covers the business miles; it does not tell you the rest.</p>
   <h2>Mileage in ${esc(SITE_NAME)}</h2>
-  <p>Type trips in as you go, or import a mileage tracker app's CSV export: business drives come in, personal ones are left out with the reason, and a trip without a purpose waits for one. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> prices each trip at the IRS rate for its date, so 2026's two rates are handled without a spreadsheet, and says which rate covered how many miles. If you'd rather use one rate, type it in and every trip uses it. At year end the mileage log downloads as a CSV, one row per trip with its date, purpose, miles, rate and amount, totalling exactly to line 9. A date the IRS table has no rate for yet is left out of line 9 and named, never guessed. Save the car's details for the year (the date it went into business use, the odometer at each end of the year or the total, commuting miles, the yes-or-no questions) and the worksheet fills every Part IV line, works out line 44c, and says what is still blank or does not add up: more business miles than the car drove, or a trip logged before the car went into business use.</p>
+  <p>Type trips in as you go, or import a mileage tracker app's CSV export: business drives come in, personal ones are left out with the reason, and a trip without a purpose waits for one. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> prices each trip at the IRS rate for its date, so 2026's two rates are handled without a spreadsheet, and says which rate covered how many miles. If you'd rather use one rate, type it in and every trip uses it. At year end the mileage log downloads as a CSV, one row per trip with its date, purpose, miles, rate and amount, totalling exactly to line 9. A date the IRS table has no rate for yet is left out of line 9 and named, never guessed. Save the car's details for the year (the date it went into business use, the odometer at each end of the year or the total, commuting miles, the yes-or-no questions) and the worksheet fills every Part IV line, works out line 44c, and says what is still blank or does not add up: more business miles than the car drove, or a trip logged before the car went into business use. Drive a second car or a van for the business? Add it, pick which car each trip (or each imported file) is for, and the worksheet splits the business miles by car, fills Part IV for the first and lists the others as a statement with the same lines, in the CSV and PDF too; the mileage log gains a vehicle column.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -7240,7 +7246,7 @@ Line 43 (date placed in service for business), 44a business miles, 44b commuting
 
 ## Mileage in ${SITE_NAME}
 
-Trips typed in or imported from a mileage tracker's CSV (business drives only, a purpose required). The worksheet prices each trip at the IRS rate for its date, or at one rate you type in; the year-end mileage log CSV totals to line 9. With the car's details saved for the year, the worksheet fills every Part IV line, works out 44c, and flags blank lines, business miles above the year's total and trips logged before the car went into business use.
+Trips typed in or imported from a mileage tracker's CSV (business drives only, a purpose required). The worksheet prices each trip at the IRS rate for its date, or at one rate you type in; the year-end mileage log CSV totals to line 9. With the car's details saved for the year, the worksheet fills every Part IV line, works out 44c, and flags blank lines, business miles above the year's total and trips logged before the car went into business use. Up to five vehicles a year: each trip names its vehicle, each vehicle has its own Part IV answers, the first goes on the form and the rest on a statement with the same lines; the mileage log CSV gains a vehicle column.
 
 ## Questions
 
@@ -7313,14 +7319,7 @@ const FTB_ESTIMATED = "https://www.ftb.ca.gov/pay/estimated-tax-payments.html";
 const IRS_SCHEDULE_SE = "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040";
 const IRS_PUB_505 = "https://www.irs.gov/publications/p505";
 const SS_WAGE_BASE_2026 = 184500;
-const dueDate = (iso) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const dueDate = (iso) => DUE_DATE.format(new Date(`${iso}T00:00:00Z`));
 
 // Line 30 (simplified method) and the equipment split, copied from apps/seller-books
 // src/worker/services/books/schedule-c.ts. test/site.test.mjs reads that file and checks these agree, so the
@@ -9110,7 +9109,7 @@ const PLATFORM_NAME = new Map([
 /** "2026-07-12" → "Jul 12" (the example's year), "2025-11-15" → "Nov 15, 2025". */
 const shortDate = (d) => {
   const t = new Date(`${d}T00:00:00Z`);
-  const md = t.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const md = MONTH_DAY.format(t);
   return d.startsWith("2026") ? md : `${md}, ${d.slice(0, 4)}`;
 };
 
@@ -9393,8 +9392,7 @@ export function depositExampleFigures(ex = DEPOSIT_EXAMPLE) {
 }
 
 function depositCheck() {
-  const usdc = (c) =>
-    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const usdc = (c) => `${c < 0 ? "−" : ""}$${MONEY.format(Math.abs(c) / 100)}`;
   const path = "/reconcile-payouts";
   const title = "Reconcile marketplace payouts with your bank deposits";
   const description =
@@ -9403,8 +9401,7 @@ function depositCheck() {
   const f = depositExampleFigures();
   const by = Object.fromEntries(f.platforms.map((p) => [p.platform, p]));
   const { ebay, poshmark, mercari } = by;
-  const monthName = (m) =>
-    new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  const monthName = (m) => MONTH_NAME.format(new Date(`${m}-01T00:00:00Z`));
   const gap = (c) => (c === 0 ? "$0.00" : c > 0 ? `${usdc(c)} short` : `${usdc(-c)} over`);
   const STATUS = {
     matches: "Matches",
@@ -15752,6 +15749,240 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /irs-cp2000-letter: the search a reseller makes when an IRS letter arrives about a 1099-K ("cp2000 1099-k",
+// "irs letter 1099-k reseller", "cp2000 ebay", "irs says I owe tax on my 1099-k"). Every rule is quoted from a
+// page read 2026-12-06: IRS "Understanding your CP2000 series notice", "IRS audits", "Understanding your Form
+// 1099-K" and Publication 556 (09/2013, the edition irs.gov serves). The worked year is invented and labelled
+// so; test/irs-cp2000-letter.test.mjs runs it through the app's own 1099-K check (shared/reconcile-1099k.ts)
+// and Schedule C worksheet (worker/services/books/schedule-c.ts), so the page cannot drift from the app.
+export const CP2000_CHECKED_ON = "2026-12-06";
+export const CP2000_URL = "https://www.irs.gov/individuals/understanding-your-cp2000-notice";
+export const IRS_AUDITS_URL = "https://www.irs.gov/businesses/small-businesses-self-employed/irs-audits";
+export const PUB_556_URL = "https://www.irs.gov/publications/p556";
+export const CP2000_WHY_QUOTE =
+  "The income or payment information we received from third parties, such as employers or financial institutions, doesn't match what you reported on your tax return.";
+export const CP2000_NOT_BILL_QUOTE = "This notice isn’t a bill and your response may be required.";
+export const CP2000_REPLY_QUOTE =
+  "State whether you agree or disagree with the notice and include any supporting documentation.";
+export const CP2000_NO_REPLY_QUOTE =
+  "If you don’t reply or we can’t resolve the discrepancy, we may send another notice and a bill.";
+export const CP2000_UPLOAD_QUOTE = "You can upload photos or scans as JPG, PNG or PDF files.";
+export const AUDIT_BY_MAIL_QUOTE =
+  "Should your account be selected for audit, we will notify you by mail. We won't initiate an audit by telephone.";
+export const PUB_556_SELECTION_QUOTE =
+  "Returns are chosen by computerized screening, by random sample, or by an income document matching program.";
+export const REPORT_ALL_QUOTE =
+  "Whether or not you receive a Form 1099-K, you must still report any income on your tax return.";
+
+/**
+ * One invented seller, one marketplace, the 2025 return. Each month is the same, to keep the sums plain:
+ * every item bought in 2025 sold in 2025, so cost of goods is the year's purchases. The seller typed the
+ * year's payouts (what reached the bank) as gross receipts and left fees and labels off, because the
+ * platform had already kept them.
+ */
+export const CP2000_EXAMPLE = {
+  year: 2025,
+  platform: "ebay",
+  month: {
+    orders: 30,
+    itemCents: 137_500,
+    shippingChargedCents: 14_500,
+    refundCents: 3_500,
+    feeCents: 19_250,
+    labelCents: 12_000,
+  },
+  stockCents: 620_000,
+};
+
+/** The year as filed, as the 1099-K shows it, and as the books show it. Cents throughout. */
+export function cp2000Year(ex = CP2000_EXAMPLE) {
+  const m = ex.month;
+  const x12 = (c) => c * 12;
+  const box1a = x12(m.itemCents + m.shippingChargedCents);
+  const refunds = x12(m.refundCents);
+  const fees = x12(m.feeCents);
+  const labels = x12(m.labelCents);
+  const payouts = box1a - refunds - fees - labels;
+  const cogs = ex.stockCents;
+  const filed = { 1: payouts, 2: 0, 4: cogs, 28: 0, 31: payouts - cogs };
+  const netSales = box1a - refunds;
+  const expenses = fees + labels;
+  const books = {
+    1: box1a,
+    2: refunds,
+    3: netSales,
+    4: cogs,
+    5: netSales - cogs,
+    10: fees,
+    "27b": labels,
+    28: expenses,
+    31: netSales - cogs - expenses,
+  };
+  return {
+    box1a,
+    refunds,
+    fees,
+    labels,
+    payouts,
+    cogs,
+    filed,
+    books,
+    // What the notice starts from: the form's payments against the gross receipts the return showed.
+    gap: box1a - filed[1],
+    profitChange: books[31] - filed[31],
+  };
+}
+
+function irsCp2000Letter() {
+  const path = "/irs-cp2000-letter";
+  const title = "IRS CP2000 letter about a 1099-K";
+  const description =
+    "A CP2000 says your 1099-K doesn't match your return. Why resellers get one, what the IRS asks for, and a year where the gap was refunds, fees and labels.";
+  const ex = CP2000_EXAMPLE;
+  const y = cp2000Year(ex);
+  const usd = (c) =>
+    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const rows = [
+    ["1", "Gross receipts", y.filed[1], y.books[1]],
+    ["2", "Returns and allowances", y.filed[2], y.books[2]],
+    ["4", "Cost of goods sold", y.filed[4], y.books[4]],
+    ["10", "Commissions and fees", 0, y.books[10]],
+    ["27b", "Postage and shipping labels", 0, y.books["27b"]],
+    ["31", "Net profit", y.filed[31], y.books[31]],
+  ]
+    .map(
+      ([n, label, a, b]) =>
+        `        <tr><th scope="row">Line ${n}, ${esc(label)}</th><td>${usd(a)}</td><td>${usd(b)}</td></tr>`,
+    )
+    .join("\n");
+  const faqs = [
+    {
+      q: "Is a CP2000 an audit?",
+      a: `It is a review by mail of one mismatch. The IRS says it is sent because “${CP2000_WHY_QUOTE}” and that “${CP2000_NOT_BILL_QUOTE}” Publication 556 lists matching as one of the ways returns are picked at all: “${PUB_556_SELECTION_QUOTE}”`,
+    },
+    {
+      q: "The letter says I owe tax on my whole 1099-K. Is that right?",
+      a: "The forms the IRS matched carry what buyers paid, not what your stock cost or what the platform kept. If you sold as a business, those costs are yours to show: cost of goods sold, fees, labels. Whether they change what you owe depends on what your return already claimed, which is why the books matter more than the letter's figure.",
+    },
+    {
+      q: "What if I don't answer?",
+      a: `The IRS: “${CP2000_NO_REPLY_QUOTE}” The notice gives a reply date; it can be extended by asking, with the reply options the notice lists.`,
+    },
+    {
+      q: "Someone called saying they are the IRS and I have a 1099-K problem.",
+      a: `The IRS page on audits: “${AUDIT_BY_MAIL_QUOTE}” A CP2000 is a letter too. Check any letter against the notice number and the contact details on irs.gov before you send anything.`,
+    },
+    {
+      q: "I never filed a Schedule C. What now?",
+      a: `Selling as a business means its income goes on a return whether a form came or not: “${REPORT_ALL_QUOTE}” A seller who sold only their own things for less than they paid has a different answer (see personal items, linked above). In either case a tax professional can help with what to send; this page is not tax advice.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A CP2000 is the IRS letter that says the money third parties reported for you does not match your return. For resellers it is nearly always a Form 1099-K from a marketplace or a payment app. It proposes more tax, it has a reply date, and it is usually not as bad as its first page looks, because the 1099-K counts what buyers paid, not what you made.</p>
+  <h2>What the letter is</h2>
+  <p>The IRS page on the notice (<a href="${CP2000_URL}">Understanding your CP2000 series notice</a>): &ldquo;${esc(CP2000_WHY_QUOTE)}&rdquo; And: &ldquo;${esc(CP2000_NOT_BILL_QUOTE)}&rdquo; If a response form is included, &ldquo;${esc(CP2000_REPLY_QUOTE)}&rdquo; Replies can go by upload, fax or post: &ldquo;${esc(CP2000_UPLOAD_QUOTE)}&rdquo;</p>
+  <p>It is not the same as an audit, but it comes from the same place. Publication 556 (<a href="${PUB_556_URL}">Examination of Returns</a>): &ldquo;${esc(PUB_556_SELECTION_QUOTE)}&rdquo; The matching program is the one a 1099-K feeds.</p>
+  <h2>Why resellers get one</h2>
+  <ul>
+    <li><strong>Payouts typed as sales.</strong> The bank deposit is what is left after refunds, fees and labels. The 1099-K's box 1a is before all of them (<a href="${href("/1099-k")}">why the 1099-K is higher than your sales</a>). Typing deposits on line 1 makes the return look short of the form, even when the profit is right.</li>
+    <li><strong>No Schedule C at all.</strong> A seller who thought a small year needed nothing. The IRS: &ldquo;${esc(REPORT_ALL_QUOTE)}&rdquo; (<a href="${IRS_1099K}">Understanding your Form 1099-K</a>).</li>
+    <li><strong>Two forms, one income.</strong> A sale paid by PayPal on a marketplace, or the same account on two platforms, can be counted on two forms; the return counts it once, and the letter needs to see why.</li>
+    <li><strong>Personal things sold.</strong> Old clothes or furniture sold for less than you paid. The form counts them; whether they are income is a separate question (<a href="${href("/personal-items-or-business")}">personal items or business</a>).</li>
+  </ul>
+  <h2>A year where the gap was refunds, fees and labels</h2>
+  <p>An invented seller on one marketplace, the ${ex.year} return. Every month: ${ex.month.orders} orders, ${usd(ex.month.itemCents)} of items and ${usd(ex.month.shippingChargedCents)} of shipping paid by buyers, ${usd(ex.month.refundCents)} refunded, ${usd(ex.month.feeCents)} in fees and ${usd(ex.month.labelCents)} in labels bought through the platform. Stock cost ${usd(y.cogs)}, all sold in the year. Box 1a of the form: ${usd(y.box1a)}. The seller typed the year's payouts, ${usd(y.payouts)}, as gross receipts, and left fees and labels off because the platform had already kept them.</p>
+  <div class="worked">
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Schedule C</th><th scope="col">As filed</th><th scope="col">From the books</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The letter starts from the difference: box 1a of ${usd(y.box1a)} against ${usd(y.filed[1])} of gross receipts, ${usd(y.gap)} the return seems not to show. The books say what it is: ${usd(y.refunds)} of refunds, ${usd(y.fees)} of fees and ${usd(y.labels)} of labels, every cent of the gap. Put on their own lines, the net profit is ${usd(y.books[31])} either way: a change of ${usd(y.profitChange)}.</p>
+  <p>What goes back with the reply is the supporting documentation the response form asks for: the platform's own report for the year, a month-by-month match of the books to the form's boxes 5a to 5l, and the corrected lines. Whether to agree or disagree, and with what, is the seller's call, best made with a tax professional. A seller whose letter shows a real gap (a month never imported, a second account) has a different conversation, and an amended return may be part of it; the IRS page says to check earlier years for the same issue too.</p>
+  <h2>If the letter is about a year you never filed a Schedule C for</h2>
+  <p>Then the letter's starting point is all of box 1a, ${usd(y.box1a)} in the year above, and nothing on the return against it. The costs that bring it down to the books' ${usd(y.books[31])} of net profit are refunds, cost of goods sold, fees and labels: none of them on any form the IRS holds. They are only as good as the records behind them (<a href="${href("/reseller-no-receipts")}">rebuilding cost records without receipts</a>), and self-employment tax applies to the profit (<a href="${href("/self-employment-tax")}">self-employment tax for resellers</a>).</p>
+  <h2>Do not</h2>
+  <ul>
+    <li>Ignore it. &ldquo;${esc(CP2000_NO_REPLY_QUOTE)}&rdquo;</li>
+    <li>Pay first and read later, if the figure looks wrong. The letter is a proposal and asks whether you agree.</li>
+    <li>Send records to a caller or an email. &ldquo;${esc(AUDIT_BY_MAIL_QUOTE)}&rdquo; (<a href="${IRS_AUDITS_URL}">IRS audits</a>)</li>
+    <li>Make receipts now that pretend to be from the time. A dated note saying it is a reconstruction is a record; a fake document is not.</li>
+  </ul>
+  <h2>In ${esc(SITE_NAME)}</h2>
+  <p>The 1099-K check on the Tax page takes box 1a (and boxes 5a to 5l if you type them) for one platform and year, and lays the books next to it three ways: item sales, item sales plus shipping, and both plus the sales tax the platform collected. It names the closest, says whether it is within a dollar or half a percent, lists the refunds the form does not take off, and compares month by month. In the year above, item sales plus shipping meet box 1a exactly. The Schedule C worksheet puts refunds on line 2, fees on line 10 and labels on line 27b from the same imported reports, and the year-end ZIP holds the sales ledger, the worksheet and the receipts in one place to hand to a preparer.</p>
+  <p class="muted">IRS wording read ${esc(CP2000_CHECKED_ON)} from the pages linked above. The seller and the year above are invented.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "cp2000" })}</div>`;
+  const text = `# ${title}
+
+A CP2000 is the IRS letter that says the money third parties reported for you does not match your return. For resellers it is nearly always a Form 1099-K.
+
+## What the letter is
+
+IRS (${CP2000_URL}): "${CP2000_WHY_QUOTE}" "${CP2000_NOT_BILL_QUOTE}" "${CP2000_REPLY_QUOTE}" Publication 556 (${PUB_556_URL}): "${PUB_556_SELECTION_QUOTE}"
+
+## Why resellers get one
+
+${mdList([
+  "Payouts typed as sales: box 1a is before refunds, fees and labels; the deposit is after them.",
+  `No Schedule C at all. IRS (${IRS_1099K}): "${REPORT_ALL_QUOTE}"`,
+  "Two forms counting one income (a marketplace and a payment app).",
+  "Personal things sold for less than they cost: counted on the form, not necessarily income.",
+])}
+
+## A year where the gap was refunds, fees and labels (invented)
+
+${ex.year} return, one marketplace. Box 1a ${usd(y.box1a)}; payouts ${usd(y.payouts)} typed as gross receipts; cost of goods ${usd(y.cogs)}.
+
+${mdList([
+  `As filed: line 1 ${usd(y.filed[1])}, line 4 ${usd(y.filed[4])}, net profit ${usd(y.filed[31])}.`,
+  `From the books: line 1 ${usd(y.books[1])}, line 2 ${usd(y.books[2])}, line 4 ${usd(y.books[4])}, line 10 ${usd(y.books[10])}, line 27b ${usd(y.books["27b"])}, net profit ${usd(y.books[31])}.`,
+  `The gap the letter starts from: ${usd(y.gap)} = refunds ${usd(y.refunds)} + fees ${usd(y.fees)} + labels ${usd(y.labels)}. Net profit change: ${usd(y.profitChange)}.`,
+])}
+
+With no Schedule C filed, the letter starts from all of box 1a; refunds, cost of goods, fees and labels are on no form the IRS holds and are only as good as the records behind them.
+
+## Do not
+
+${mdList([`Ignore it: "${CP2000_NO_REPLY_QUOTE}"`, "Pay a figure that looks wrong before reading it: it is a proposal.", `Send records to a caller: "${AUDIT_BY_MAIL_QUOTE}" (${IRS_AUDITS_URL})`, "Make receipts that pretend to be from the time."])}
+
+## In ${SITE_NAME}
+
+The 1099-K check lays the books next to box 1a three ways (items; items plus shipping; plus sales tax), names the closest, lists refunds and compares months 5a to 5l. The Schedule C worksheet puts refunds on line 2, fees on line 10 and labels on line 27b. Wording read ${CP2000_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "IRS CP2000 letter", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /reseller-returns: the searches resellers make about returns and refunds ("ebay returns taxes", "how to record
 // refunds as a reseller", "returns and allowances schedule c", "returning inventory to the store taxes"). It
 // covers the three kinds of return the app books, each as the app books it (apps/seller-books ROADMAP, Done):
@@ -16148,8 +16379,7 @@ function resellerLlc() {
   const description =
     "What a single-member LLC changes for an eBay, Poshmark or Whatnot seller's taxes (almost nothing federal), what it costs, and what it does not do.";
   const ex = LLC_EXAMPLE;
-  const usd = (c) =>
-    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const usd = (c) => `$${MONEY.format(c / 100)}`;
   const share = ((ex.caAnnualTaxCents / ex.profitCents) * 100).toFixed(0);
   const faqs = [
     {
@@ -17469,6 +17699,7 @@ export function allPages() {
     tradingCardTaxes(),
     unsoldInventory(),
     resellerNoReceipts(),
+    irsCp2000Letter(),
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
     estateSaleFlippingTaxes(),
