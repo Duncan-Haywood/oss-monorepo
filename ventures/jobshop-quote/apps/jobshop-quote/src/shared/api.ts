@@ -1395,6 +1395,12 @@ export interface QuoteQuickBooksDto {
   inFile: QuickBooksFileExportDto | null;
   /** The customer's name as the shop's QuickBooks spells it, when one was typed (null: the company). */
   booksCustomer: string | null;
+  /**
+   * The bill-to lines the send and the Desktop file will put on the invoice (`invoiceBillTo`): the
+   * quote's company over the saved bill-to. Empty when none is saved, so QuickBooks Online keeps
+   * the customer's own billing address and the Desktop file leaves the box blank.
+   */
+  billTo: string[];
 }
 
 // ---- Billing (docs/BILLING.md) --------------------------------------------------------------------
