@@ -47,7 +47,7 @@ jobs:
 
       - name: Checker unit tests
         working-directory: platform/ci
-        run: python3 -m unittest test_ci_policy_check
+        run: python3 -m unittest test_ci_policy_check test_sparse_paths_lint
 
       # -I (isolated) on the step that decides: platform/ci is not put on
       # sys.path, so a module an unowned PR adds there cannot shadow `yaml` or
@@ -55,3 +55,11 @@ jobs:
       # the module; they are not the gate.)
       - name: Unprivileged workflows are read-only and secret-free
         run: python3 -I platform/ci/ci_policy_check.py
+
+      # A sparse job that reads a file outside its sparse set fails on every
+      # run. On 2026-12-02 that happened to the required adversarial-gate job
+      # (pull_request_target, so main's copy runs): every PR, its own fix
+      # included, failed until an admin merged past it. Checked here, in a
+      # `pull_request` workflow, so the PR that makes a job sparse is caught.
+      - name: Sparse jobs check out every file they read
+        run: python3 -I platform/ci/sparse_paths_lint.py

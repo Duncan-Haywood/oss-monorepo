@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVP1UCaS5C5fyoNvsDY",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T05:56:30Z",
+  "ended": "2026-12-02T06:02:49Z",
+  "wall_minutes": 6.54,
+  "tokens_in": 2951946,
+  "tokens_out": 19173,
+  "cost_usd": 1.5112,
+  "tool_calls": 40,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21293",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Main frozen since 03:26 UTC: the required adversarial-gate (pull_request_target, main's copy) fails every PR on a missing sparse-checkout path, so this PR cannot merge without an admin"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets presented PR #21275 (retry Cloudflare lookups) as the deploy-red fix to land; PR #21271 shows the cause is an expired token, so landing #21275 would have shipped a misdiagnosis. --bets also does not detect that main itself cannot take merges (a required check that fails on every PR), which outranks every item it lists"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Routed to ventures, but nothing can merge to main while the required gate is broken, so bet work would only add to the pile of stalled PRs. Did control-plane work instead: notified the owner and added a lint so this deadlock can't recur.",
+      "did": "PushNotification to the owner; PR #21293 with sparse_paths_lint and the one-line gate fix",
+      "result": "PR open; merge blocked until an admin merges past the gate"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No customer post: this is an infra fix. The agent doc is docs/reports/2026-12-02-main-frozen-sparse-gate.md"
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-12-02-main-frozen-sparse-gate.md"
+  ],
+  "goal": null,
+  "notes": "",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "69cc6fc3-ad64-5f35-9500-c81063b06483",
+    "transcripts": 1,
+    "first": "2026-12-02T05:56:30Z",
+    "last": "2026-12-02T06:03:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 39,
+        "input": 75,
+        "output": 19173,
+        "thinking": 4634,
+        "cache_read": 2883020,
+        "cache_write_5m": 0,
+        "cache_write_1h": 68851,
+        "api_equivalent_usd": 1.5112,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 39,
+      "input": 75,
+      "output": 19173,
+      "thinking": 4634,
+      "cache_read": 2883020,
+      "cache_write_5m": 0,
+      "cache_write_1h": 68851,
+      "api_equivalent_usd": 1.5112,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 40,
+    "tools": {
+      "Bash": 39,
+      "PushNotification": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.54,
+      "active_minutes": 6.54,
+      "model_minutes": 3.83,
+      "tool_minutes": 2.71,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "diagnose CI deadlock, write lint + tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 132.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
