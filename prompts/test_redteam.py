@@ -226,6 +226,22 @@ class CampaignTest(unittest.TestCase):
         (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
+        # A whole-tree scan reads each app's test files once (perf 2026-12-02: re-reading
+        # them per source file cost 22 s); outside one, a new importer is seen at once.
+        reads = []
+        real = Path.read_text
+        def counting(p, *a, **k):
+            reads.append(p)
+            return real(p, *a, **k)
+        with mock.patch.object(Path, "read_text", counting), redteam._scan_cache():
+            for name in ("a.ts", "b.ts", "a.ts"):
+                redteam.suite_for(app / "src" / name, self.repo)
+        tests_read = [p for p in reads if ".test." in p.name]
+        self.assertEqual(len(tests_read), len(set(tests_read)))
+        self.assertIsNone(redteam._SCAN_CACHE)
+        (unit / "i.test.ts").write_text('import { b } from "@src/b";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-2:],
+                         ["test/unit/b.test.ts", "test/unit/i.test.ts"])
 
     def test_vitest_suite_reached_through_a_barrel_guards_the_file(self):
         # payapps' sov-import tests import from "." (index.ts re-exports schedule.ts);
@@ -448,6 +464,28 @@ class CampaignTest(unittest.TestCase):
         while _running(child) and time.monotonic() < deadline:
             time.sleep(0.02)
         self.assertFalse(_running(child))
+
+    def test_a_hard_kill_mid_mutant_is_recovered(self):
+        # Simulate SIGKILL: the mutant is on disk and no `finally` ran.
+        original = self.target.read_bytes()
+        site = redteam.sites(CALC, "js")[0]
+        redteam._mutate(self.target, original, redteam.apply(CALC, site), self.repo)
+        self.assertNotEqual(self.target.read_text(), CALC)
+        self.assertEqual(redteam.recover(self.repo), ["ventures/demo/calc.mjs"])
+        self.assertEqual(self.target.read_text(), CALC)
+        self.assertEqual(redteam.recover(self.repo), [])
+
+    def test_unrecorded_campaign_is_saved_and_attachable(self):
+        camp = redteam.campaign(self.target, 3, seed=7, repo=self.repo)
+        saved = redteam.save_campaign(camp, repo=self.repo)
+        self.assertEqual(saved.name, "campaign-7.json")
+        record = self.repo / "run.json"
+        record.write_text(json.dumps({"redteam": None}))
+        self.assertEqual(redteam.attach(saved, record), 1)
+        self.assertEqual(json.loads(record.read_text())["redteam"]["campaigns"][0]["seed"], 7)
+        rec = redteam.rerun(saved, repo=self.repo)  # rerun takes the saved file too
+        self.assertIn("campaigns", rec["redteam"])
+        self.assertFalse(any((self.repo / ".redteam" / "backup").iterdir()))
 
     def test_red_baseline_and_dirty_file_are_refused(self):
         self.target.write_text(CALC + "\n")

@@ -96,6 +96,8 @@ export const XRECHNUNG_RULES = {
   "XR-014": "No time of supply: no delivery date (BT-72), invoicing period (BG-14) or period on every line (BG-26) (warning).",
   "XR-015": "Seller has a tax number but no VAT ID, seller identifier or legal registration (BR-CO-26).",
   "XR-016": "Seller or buyer address has no street or PO box line (BT-35, BT-50) (warning).",
+  "XR-017": "Deliver-to address (BG-15) has no city or postal code (BR-DE-10, -11).",
+  "XR-018": "Deliver-to address (BG-15) has no country, or a country that is not a 2-letter ISO code (BR-57, BR-CL-14).",
 };
 
 /** A buyer reference that is a valid Leitweg-ID once a label is dropped or its separators
@@ -390,6 +392,32 @@ export function inspectXrechnungProfile(invoice) {
         ),
         severity: "warning",
       });
+    }
+  }
+
+  // BG-15, the deliver-to address, e.g. a building site. KoSIT's Schematron refuses one with no city
+  // or post code (BR-DE-10, BR-DE-11) and EN 16931 one with no country or a country that is not an
+  // ISO 3166 code (BR-57, BR-CL-14); before 2026-12-05 none of the six forms of that mistake measured
+  // by lieferadresse-bench.mjs got a finding from the built-in rules.
+  const deliverTo = isObject(invoice.delivery_address) ? invoice.delivery_address : null;
+  if (deliverTo) {
+    const gaps = ["city", "postal_code"].filter((key) => !str(deliverTo[key]));
+    if (gaps.length) {
+      findings.push(finding(
+        "XR-017",
+        `Deliver-to address has no ${gaps.map((g) => g.replace("_", " ")).join(" and ")} (BR-DE-${gaps.length === 2 ? "10, -11" : gaps[0] === "city" ? "10" : "11"}).`,
+        "Give the deliver-to city (BT-77) and post code (BT-78) in separate fields, e.g. 21335 and Lüneburg, not \"21335 Lüneburg\" in the city.",
+        "/delivery_address",
+      ));
+    }
+    const country = str(deliverTo.country);
+    if (!/^[A-Z]{2}$/.test(country)) {
+      findings.push(finding(
+        "XR-018",
+        country ? `Deliver-to country "${country}" is not a 2-letter ISO 3166 code (BR-CL-14).` : "Deliver-to address has no country code (BR-57).",
+        "Give the deliver-to country (BT-80) as its 2-letter ISO code, e.g. DE, AT or FR.",
+        "/delivery_address/country",
+      ));
     }
   }
 
