@@ -31,7 +31,9 @@
   "review_findings": null,
   "tests_added": 0,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "main's tree was red on title-length (QuotedPart page) and on jobshop-site biome lint while this PR waited; fixed forward here, then took main's own title fix when it landed"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +43,14 @@
     {
       "file": "ventures/wall-framing-takeoff/more-tools.mjs",
       "issue": "The mirror's copy differs from the app's on main (no LEGAL_PAGES set), so the mirror is not an exact mirror. Harmless here because the mirror has no legal pages."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.mjs",
+      "issue": "Every page carries a generated copy of the nav, so any new page on main conflicts with every open PR in about 160 files. This PR re-conflicted three times while waiting about an hour for CI each time. Each time it was resolved by taking main's side and running more-tools.mjs --write. A merge driver or a build-time include would end this."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "The shared GitHub REST budget ran out four times in this run (resets at :08 each hour), adding about 2 h of waiting."
     }
   ],
   "deviations": [
