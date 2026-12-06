@@ -33,6 +33,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib.util
 import json
 import os
@@ -256,6 +257,48 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
 
 VENTURE_SCAN = (".mjs", ".js", ".cjs", ".ts", ".html")
 
+# Per-directory indexes while a whole-tree scan runs: `targets` asks about every tracked
+# file, and rebuilding a venture's (or a vitest app's) index for each one made the scan
+# take over ten minutes and cost 22 of the prompts suite's 41 s (perf 2026-12-02). None
+# outside such a scan, so a campaign always reads the files as they are now.
+_SCAN_CACHE: dict[tuple[str, Path], Any] | None = None
+
+
+@contextlib.contextmanager
+def _scan_cache():
+    global _SCAN_CACHE
+    outer = _SCAN_CACHE
+    if outer is None:
+        _SCAN_CACHE = {}
+    try:
+        yield
+    finally:
+        _SCAN_CACHE = outer
+
+
+# A reference to a file is its basename right after a quote or a slash and right before a
+# quote, `?` or `#` (imports, readFileSync, script tags). Every such run in a text, read once,
+# answers "does this text name X?" for each X by a set lookup.
+REF_STOPS = "\"'`/?#"
+REF_TOKEN = re.compile(r"""(?<=["'`/])([^"'`/?#]+)(?=["'`?#])""")
+
+
+def _venture_refs(vdir: Path) -> tuple[list[Path], dict[str, set[Path]], dict[Path, str]]:
+    """(files, {referenced name: files naming it}, {file: text}) for one venture."""
+    if _SCAN_CACHE is not None and ("venture", vdir) in _SCAN_CACHE:
+        return _SCAN_CACHE[("venture", vdir)]
+    files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
+             and "node_modules" not in f.parts]
+    texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in files}
+    named: dict[str, set[Path]] = {}
+    for f, text in texts.items():
+        for token in set(REF_TOKEN.findall(text)):
+            named.setdefault(token, set()).add(f)
+    out = (files, named, texts)
+    if _SCAN_CACHE is not None:
+        _SCAN_CACHE[("venture", vdir)] = out
+    return out
+
 
 def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
     """The venture's *.test.mjs files that reach `path`, directly or through other files.
@@ -268,16 +311,18 @@ def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
     imports, readFileSync, script tags), which over-includes rather than misses; an empty
     result, or one that is every suite anyway, falls back to the glob.
     """
-    files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
-             and "node_modules" not in f.parts]
-    texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in files}
+    files, named, texts = _venture_refs(vdir)
     tests = {f for f in files if f.name.endswith(".test.mjs")}
     reached, frontier, hit = {path}, [path], set()
     while frontier:
         name = frontier.pop().name
-        ref = re.compile(r"""["'`/]""" + re.escape(name) + r"""["'`?#]""")
-        for f, text in texts.items():
-            if f in reached or not ref.search(text):
+        if any(c in REF_STOPS for c in name):
+            ref = re.compile(r"""["'`/]""" + re.escape(name) + r"""["'`?#]""")
+            naming = {f for f, text in texts.items() if ref.search(text)}
+        else:
+            naming = named.get(name, set())
+        for f in naming:
+            if f in reached:
                 continue
             reached.add(f)
             if f in tests:
@@ -364,6 +409,58 @@ SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+|\.{1,2})["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
 
 
+def _app_guard_index(app: Path) -> tuple[list[tuple[Path, frozenset[str]]], list[tuple[str, frozenset[str]]]]:
+    """Each unit test file of `app` in scan order, with every path its specifiers
+    resolve to (as resolved, with the script extension dropped, and as a directory's
+    index), and the same for each barrel (src/**/index.ts), keyed by its own path."""
+    if _SCAN_CACHE is not None and ("vitest", app) in _SCAN_CACHE:
+        return _SCAN_CACHE[("vitest", app)]
+    aliases: dict[str, Path] = {}
+    try:
+        text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
+        aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
+    except OSError:
+        pass
+
+    def resolved(test: Path, spec: str) -> str | None:
+        if spec.startswith("."):
+            return (test.parent / spec).resolve().as_posix()
+        name, _, rest = spec.partition("/")
+        if name not in aliases or not rest:
+            return None
+        return (aliases[name] / rest).resolve().as_posix()
+
+    index: list[tuple[Path, frozenset[str]]] = []
+    for root in ("src", "test/unit"):
+        for t in sorted((app / root).rglob("*.test.ts*")):
+            if t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
+                    or "node_modules" in t.parts:
+                continue
+            body = t.read_text(encoding="utf-8", errors="replace")
+            keys: set[str] = set()
+            for spec in set(SPECIFIER.findall(body)):
+                if (got := resolved(t, spec)) is not None:
+                    # `from "."` or `from "./sov-import"` is the directory's index.ts.
+                    keys.update((got, TS_EXT.sub("", got), f"{got}/index"))
+            index.append((t, frozenset(keys)))
+    # Barrels (src/**/index.ts) with the same keys, so a test that imports one
+    # guards whatever it re-exports.
+    barrels: list[tuple[str, frozenset[str]]] = []
+    src_root = app / "src"
+    for b in sorted(src_root.rglob("index.ts")) if src_root.is_dir() else []:
+        if "node_modules" in b.parts:
+            continue
+        keys = set()
+        for spec in set(SPECIFIER.findall(b.read_text(encoding="utf-8", errors="replace"))):
+            if (got := resolved(b, spec)) is not None:
+                keys.update((got, TS_EXT.sub("", got), f"{got}/index"))
+        barrels.append((TS_EXT.sub("", b.resolve().as_posix()), frozenset(keys)))
+    out = (index, barrels)
+    if _SCAN_CACHE is not None:
+        _SCAN_CACHE[("vitest", app)] = out
+    return out
+
+
 def vitest_guards(path: Path, app: Path) -> list[Path]:
     """Unit test files (the sibling first) that import `path`, by relative path or alias.
 
@@ -374,58 +471,23 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
     tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
     config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
     runs, whatever directory it sits in."""
-    aliases: dict[str, Path] = {}
-    try:
-        text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
-        aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
-    except OSError:
-        pass
-    def resolves_to(src: Path, spec: str, want: str) -> bool:
-        if spec.startswith("."):
-            base = (src.parent / spec).resolve()
-        else:
-            name, _, rest = spec.partition("/")
-            if name not in aliases or not rest:
-                return False
-            base = (aliases[name] / rest).resolve()
-        got = base.as_posix()
-        # `from "."` or `from "./sov-import"` is the directory's index.ts.
-        return TS_EXT.sub("", got) == want or got == want or f"{got}/index" == want
-
     # A test that imports a barrel (`from "."`, an index.ts that re-exports the
     # file) guards the file too: payapps' sov-import tests all import from ".",
     # so a campaign on schedule.ts ran 3 of its 8 suites and scored 38% when the
     # rest catch most of what escaped (red team 2026-12-02). Barrels count to
     # any depth: an index.ts that re-exports an index.ts that re-exports the file.
-    wants = {TS_EXT.sub("", path.resolve().as_posix())}
-    src_root = app / "src"
-    barrels = sorted(src_root.rglob("index.ts")) if src_root.is_dir() else []
-    barrels = [b for b in barrels if "node_modules" not in b.parts and b.resolve() != path.resolve()]
+    index, barrels = _app_guard_index(app)
+    me = TS_EXT.sub("", path.resolve().as_posix())
+    wants = {me}
     grew = True
     while grew:
         grew = False
-        for b in barrels:
-            key = TS_EXT.sub("", b.resolve().as_posix())
-            if key in wants:
-                continue
-            specs = SPECIFIER.findall(b.read_text(encoding="utf-8", errors="replace"))
-            if any(resolves_to(b, s, w) for s in specs for w in wants):
+        for key, keys in barrels:
+            if key not in wants and key != me and keys & wants:
                 wants.add(key)
                 grew = True
-
-    def resolves(test: Path, spec: str) -> bool:
-        return any(resolves_to(test, spec, w) for w in wants)
-
     sibling = path.with_name(path.stem + ".test.ts")
-    found: list[Path] = []
-    for root in ("src", "test/unit"):
-        for t in sorted((app / root).rglob("*.test.ts*")):
-            if t == sibling or t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
-                    or "node_modules" in t.parts:
-                continue
-            body = t.read_text(encoding="utf-8", errors="replace")
-            if any(resolves(t, s) for s in SPECIFIER.findall(body)):
-                found.append(t)
+    found = [t for t, keys in index if t != sibling and keys & wants]
     return ([sibling] if sibling.is_file() else []) + found
 
 
@@ -456,10 +518,11 @@ def _tracked_under(repo: Path, under: str | None) -> list[str]:
 def uninstalled_apps(repo: Path = REPO, under: str | None = None) -> dict[Path, int]:
     """{app dir: files out of reach} for vitest apps under `under` with no node_modules."""
     gaps: dict[Path, int] = {}
-    for rel in _tracked_under(repo, under):
-        path = repo / rel
-        if path.is_file() and (app := vitest_gap(path, repo)) is not None:
-            gaps[app] = gaps.get(app, 0) + 1
+    with _scan_cache():
+        for rel in _tracked_under(repo, under):
+            path = repo / rel
+            if path.is_file() and (app := vitest_gap(path, repo)) is not None:
+                gaps[app] = gaps.get(app, 0) + 1
     return gaps
 
 
@@ -469,10 +532,11 @@ def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
     A path that is neither is read as a name prefix, so `ventures/x/salestax` lists
     salestax-rules.mjs and salestaxreturn.mjs (three doc_friction reports, 2026-11-25/26)."""
     out = []
-    for rel in _tracked_under(repo, under):
-        path = repo / rel
-        if path.is_file() and suite_for(path, repo) is not None:
-            out.append(path)
+    with _scan_cache():
+        for rel in _tracked_under(repo, under):
+            path = repo / rel
+            if path.is_file() and suite_for(path, repo) is not None:
+                out.append(path)
     return out
 
 
