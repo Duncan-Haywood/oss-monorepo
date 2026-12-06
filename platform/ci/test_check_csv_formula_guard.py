@@ -38,6 +38,9 @@ class CsvFormulaGuard(unittest.TestCase):
         self.assertTrue(g.is_exporter("export async function reportCsv(r) {"))
         for reader in ("parseCsv", "splitCsvLine", "readCsv", "sampleCsv", "exampleCsv", "loadCsv", "importCsv"):
             self.assertFalse(g.is_exporter(f"export function {reader}(text) {{"), reader)
+        # 2026-11-23: blackoutsFromCsv reads a sign-up sheet's CSV; it writes no cell.
+        self.assertFalse(g.is_exporter("export function blackoutsFromCsv(csv, teams) {"))
+        self.assertTrue(g.is_exporter("export function fromCsvToReportCsv(r) {"), "only a name ending FromCsv reads")
         self.assertFalse(g.is_exporter("function ratingsCsv(rows) {"), "unexported helpers stay out")
         self.assertFalse(g.is_guarded(UNGUARDED))
         self.assertTrue(g.is_guarded(GUARDED))
@@ -128,6 +131,20 @@ class CsvFormulaGuard(unittest.TestCase):
                      "// CSV-injection", "// csv-safe: importer-only", "// CSV-SAFE: x", "unsafe: true", "injection"):
             self.assertEqual(g.is_guarded(text), g.GUARD.search(text) is not None, text)
 
+    def test_a_guard_named_only_in_a_comment_does_not_count(self):
+        # PR #21586: a comment naming the guard once cleared an exporter that never called it.
+        guard = GUARDED.replace("const q", "export const csvCell")
+        imp = 'import { csvCell } from "./csv.mjs";\n'
+        d = self.tree({
+            "ventures/a/csv.mjs": guard,
+            "ventures/a/mapped.mjs": imp + UNGUARDED + "rows.map((r) => r.map(csvCell).join(','));\n",
+            "ventures/a/each.mjs": imp + UNGUARDED + "cells.flatMap(csvCell);\n",
+            "ventures/a/commented.mjs": imp + "/** cells go through csvCell (csv.mjs) */\n" + UNGUARDED
+            + "// csvCell(x) would guard this\n",
+            "ventures/a/url.mjs": imp + UNGUARDED + 'const u = "https://x.test/"; csvCell(u);\n',
+        })
+        self.assertEqual(g.scan(d), ["ventures/a/commented.mjs"])
+
     def test_stale_baseline_entry_fails_so_the_list_shrinks(self):
         d = self.tree({"ventures/a/calc.mjs": GUARDED}, "ventures/a/calc.mjs\n")
         code, out = self.run_main(d)
@@ -213,7 +230,8 @@ class GuardShape(unittest.TestCase):
                  "xtoCsv = () => 1", "import { toCsv } from './calc.mjs';", "export function ratingsCsv(r) {}",
                  "export async function reportCsv (r) {}", "export function parseCsv(t) {}",
                  "export function sampleCsv() {}", "export function Csv() {}", "export function findingsCsvRows() {}",
-                 "export\n  function\tstandingsCsv(\n", "export default function aCsv() {}"]
+                 "export\n  function\tstandingsCsv(\n", "export default function aCsv() {}",
+                 "export function blackoutsFromCsv(c) {}", "export function FromCsv() {}"]
         for text in cases:
             self.assertEqual(g.is_exporter(text), g.EXPORTER.search(text) is not None, text)
 

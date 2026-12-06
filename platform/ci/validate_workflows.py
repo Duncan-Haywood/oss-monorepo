@@ -115,6 +115,7 @@ about, one paragraph above where it is described):
 
 Usage: python3 platform/ci/validate_workflows.py
 """
+import functools
 import re
 import sys
 from pathlib import Path
@@ -175,6 +176,7 @@ class _FastStrictLoader(_RejectDuplicateKeys, _FAST_SAFE):
     pass
 
 
+@functools.lru_cache(maxsize=None)
 def load_yaml(text, strict=False):
     """yaml.safe_load (or the duplicate-key-rejecting load with strict=True),
     parsed by libyaml when available.
@@ -182,6 +184,10 @@ def load_yaml(text, strict=False):
     On any parse error the text is parsed again by the pure-Python loader, so
     the result, the exception raised and its message (which quotes the
     offending line, where libyaml's does not) are the pure-Python loader's.
+
+    Cached on (text, strict): main() reads each workflow in four checks and
+    parsed it four times (~0.35 s of ~1.1 s, 2026-12-06). Callers only read the
+    result, which is shared between them; a failed parse is not cached.
     """
     try:
         return yaml.load(text, Loader=_FastStrictLoader if strict else _FAST_SAFE)
@@ -292,6 +298,16 @@ def check(path, errors):
             "or hijacked server then runs code on the runner. Download into a "
             "variable or file first, then parse or verify it in a second command "
             "(store the response with `resp=$(...)`, then feed `$resp` to the parser)."
+        )
+
+    for job, step in token_verify_without_status(data):
+        err(
+            f"job `{job}` step `{step}` calls Cloudflare's `tokens/verify` but never "
+            "reads `.result.status`. Cloudflare answers `success: true` for an "
+            "expired or disabled token too, so a check on `.success` alone passes "
+            "and the deploy fails later on a misleading empty lookup (2026-12-02: "
+            "four re-land PRs chased that as a blip). Require "
+            "`.success == true and .result.status == \"active\"`."
         )
 
     for job, step, missing in sparse_missing_files(data):
@@ -491,6 +507,23 @@ def curl_piped_to_interpreter(data):
             if not isinstance(run, str):
                 continue
             if _CURL_PIPE_SHELL.search(re.sub(r"\\\n\s*", " ", run)):
+                found.append((job_name, step.get("name") or f"#{index + 1}"))
+    return found
+
+
+def token_verify_without_status(data):
+    """Every `(job, step)` whose `run:` calls `tokens/verify` with no `.result.status` check."""
+    found = []
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict):
+        return found
+    for job_name, body in jobs.items():
+        steps = body.get("steps") if isinstance(body, dict) else None
+        if not isinstance(steps, list):
+            continue
+        for index, step in enumerate(steps):
+            run = step.get("run") if isinstance(step, dict) else None
+            if isinstance(run, str) and "tokens/verify" in run and ".result.status" not in run:
                 found.append((job_name, step.get("name") or f"#{index + 1}"))
     return found
 

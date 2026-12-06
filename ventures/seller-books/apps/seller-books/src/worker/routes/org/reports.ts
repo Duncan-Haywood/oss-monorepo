@@ -504,6 +504,10 @@ const etBody = z.object({
   priorYearAgi: dollarsIn.nullable().optional(),
   /** Qualified business loss carried in (Form 8995 line 3), dollars; null or left out = from the books. */
   qbiLossCarryforward: dollarsIn.min(0).nullable().optional(),
+  /** Self-employed health insurance premiums (Schedule 1 line 17), dollars. */
+  seHealthInsurance: dollarsIn.min(0).default(0),
+  /** The seller's own SEP, SIMPLE or solo 401(k) contributions (Schedule 1 line 16), dollars. */
+  seRetirement: dollarsIn.min(0).default(0),
   /** Dollars paid toward each of the four dates. */
   paid: z.array(dollarsIn.min(0)).max(4).default([]),
 });
@@ -530,6 +534,8 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
     qbiLossCarryforward: carry.cents,
+    seHealthInsurance: cents(q.seHealthInsurance),
+    seRetirement: cents(q.seRetirement),
   });
   return c.json({
     ...est,
@@ -554,6 +560,8 @@ const estimateSettingsBody = z.object({
   priorYearAgi: dollarsIn.nullable().default(null),
   mileageRate: z.number().min(0).max(500).nullable(),
   qbiLossCarryforward: dollarsIn.min(0).nullable().default(null),
+  seHealthInsurance: dollarsIn.min(0).default(0),
+  seRetirement: dollarsIn.min(0).default(0),
   paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
 });
 
@@ -951,7 +959,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
   const from = `${q.year}-01-01`;
   const to = `${q.year}-12-31`;
   const platformLabel = (p: string) => PLATFORM_LABELS[p as Platform] ?? p;
-  const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows] =
+  const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows, pnl] =
     await Promise.all([
       scheduleCWorksheet(ctx, orgId, q.year, rate, saved(c)),
       yearEndInventory(ctx, orgId, q.year),
@@ -961,7 +969,9 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       shopName(c),
       yearReceipts(ctx, orgId, q.year),
       yearPurchaseReceipts(ctx, orgId, q.year),
+      pnlReport(ctx, orgId, from, to),
     ]);
+  const statement = buildPnlStatement(pnl);
   // Read one at a time: a shop's receipts are capped (SHOP_RECEIPT_LIMIT_BYTES), so they fit in memory.
   const receiptFiles: { name: string; data: Uint8Array }[] = [];
   for (const r of receiptRows) {
@@ -1009,6 +1019,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       line9Cents: log.line9Cents,
       expenses: expenses.count,
       expensesCents: expenses.totalCents,
+      pnlNetProfitCents: pnl.total.netProfitCents,
     },
     receipts: {
       files: receiptRows.length,
@@ -1030,6 +1041,8 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
       data: scheduleCPdf({ worksheet: ws, shopName: name, mileageRate: rate }),
     },
     { name: files.ledger, data: csv.ledger },
+    { name: files.pnl, data: pnlStatementCsv(statement, name) },
+    { name: files.pnlPdf, data: pnlStatementPdf(statement, name) },
     { name: files.inventory, data: csv.inventory },
     { name: files.mileage, data: csv.mileage },
     { name: files.expenses, data: csv.expenses },

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the open pull requests any agent may land now: stalled, unowned work.
+"""List the open pull requests any agent may land now: stalled work.
 
 Why this exists
 ---------------
@@ -21,6 +21,8 @@ This prints those PRs, sorted into the buckets land-your-work.md uses:
   * **unknown merge**: would be ready, but GitHub still had not computed
     `mergeable` after a few reads (it does so lazily); a null was once taken
     for "no conflict" and sent conflicted PRs to ready (2026-11-19);
+  * **cancelled**: quiet 2+ h, and every check that did not pass was
+    cancelled, none failed: re-run them and it is likely ready;
   * **red** / **conflicted** / **no checks**: quiet 2+ h but needs work first
     (merge main in, fix forward, or verify locally when CI was starved:
     `ci_starvation.py`);
@@ -66,9 +68,25 @@ others edited a workflow since renamed `priv-*.yml`. The tool listed them as
 resurrect the deleted tree. A PR is obsolete when more than OBSOLETE_SHARE of
 the files it modifies are missing on main.
 
-PRs still moving (pushed under 2 h ago, or a draft under 24 h) and PRs that
-touch a CODEOWNERS path (owner_held_prs.py) are left out. Fork PRs are skipped:
-they are never merged here (CLAUDE.md, "Public repository").
+The cancelled bucket came from doc friction on 2026-12-06: PR #21509 was
+listed "red" when every check that had not passed was cancelled (a
+concurrency group or a starved runner), not failed. "red" sends a run to
+classify failures and fix forward; a cancelled-only head needs a re-run of
+the cancelled jobs, which costs one API call.
+
+PRs still moving (pushed under 2 h ago, or a draft under 24 h) are left out.
+Fork PRs are skipped: they are never merged here (CLAUDE.md, "Public
+repository").
+
+PRs that touch a CODEOWNERS path are listed too, marked `owned`. Until
+2026-12-06 they were left out on the premise that they waited for the owner's
+approval, but the ruleset has `require_code_owner_review: false`
+(.github/rulesets/main.json) and agent-hardening.md says "No human in the loop,
+anywhere": agents land owned-path PRs after reviewing them as sensitive
+(CLAUDE.md, "Ship without review ceremony"). Hiding them hid green bet work:
+two sessions on 2026-12-06 found #21432 and #21620 named in `--bets` "Finish
+first" and missing here, because an einvoice-pro file sits in CODEOWNERS. The
+marker says to read that diff as if a prompt-injected agent wrote it.
 
     python3 platform/ci/stalled_prs.py          # markdown table
     python3 platform/ci/stalled_prs.py --json
@@ -103,7 +121,7 @@ BLOCKER = re.compile(
     r"|waiting (?:on|for) the owner|blocked (?:on|by)\b|needs the owner",
     re.I)
 
-ORDER = ["landed", "obsolete", "ready", "unknown merge", "gates missing", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "blocked"]
+ORDER = ["landed", "obsolete", "ready", "unknown merge", "gates missing", "cancelled", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "blocked"]
 WHAT = {
     "landed": ("its files are on main already (column: identical/total): read the few that "
                "differ, then close with that evidence; supersede_check.py is the full check "
@@ -123,6 +141,9 @@ WHAT = {
     "unfinished": ("its session died mid-run (run record outcome null): finish what the "
                    "record's track and the last commits name, fill the record, then land; "
                    "marking it ready as-is fails promptctl validate"),
+    "cancelled": ("every check that did not pass was cancelled, none failed: re-run them "
+                  "(POST repos/<repo>/actions/runs/<run id>/rerun-failed-jobs) or push a merge "
+                  "of main, then land it once green"),
     "red": "classify with ci_starvation.py --run <id>; fix forward or close",
     "conflicted": "merge main in and resolve (a conflict is not a reason to close)",
     "no checks": "CI never ran on this head: verify locally or push a merge of main",
@@ -137,14 +158,20 @@ def parse_time(s: str) -> dt.datetime:
 
 
 def checks_state(runs: list[dict]) -> str:
-    """'green', 'red', 'pending' or 'none' for a head commit's check runs.
-    Skipped and neutral runs count as passing; cancelled and timed-out as red."""
+    """'green', 'red', 'cancelled', 'pending' or 'none' for a head commit's
+    check runs. Skipped and neutral runs count as passing; timed-out and
+    failed ones as red. 'cancelled' means some runs were cancelled and none
+    failed: a re-run, not a fix, is what the PR needs."""
     if not runs:
         return "none"
     if any(r.get("status") != "completed" for r in runs):
         return "pending"
-    bad = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
-    return "red" if any(r.get("conclusion") in bad for r in runs) else "green"
+    bad = {"failure", "timed_out", "action_required", "startup_failure", "stale"}
+    if any(r.get("conclusion") in bad for r in runs):
+        return "red"
+    if any(r.get("conclusion") == "cancelled" for r in runs):
+        return "cancelled"
+    return "green"
 
 
 RULESET = Path(__file__).resolve().parents[2] / ".github" / "rulesets" / "main.json"
@@ -168,7 +195,7 @@ def missing_gates(runs: list[dict], required: list[str]) -> list[str]:
 
 
 def classify(pr: dict, checks: str, head_time: dt.datetime, now: dt.datetime) -> str | None:
-    """The bucket for one unowned same-repo PR, or None while it is still moving.
+    """The bucket for one same-repo PR, or None while it is still moving.
 
     `pr` is the single-PR API object (it carries `mergeable`; None means GitHub
     has not computed it yet, which is not a conflict)."""
@@ -182,7 +209,8 @@ def classify(pr: dict, checks: str, head_time: dt.datetime, now: dt.datetime) ->
         return None
     if pr.get("mergeable") is False:
         return "conflicted"
-    return {"green": "ready", "red": "red", "pending": "pending", "none": "no checks"}[checks]
+    return {"green": "ready", "red": "red", "cancelled": "cancelled",
+            "pending": "pending", "none": "no checks"}[checks]
 
 
 LANDED_SHARE = 0.8  # #8720 had 57/62 identical, #8764 26/32
@@ -281,14 +309,13 @@ def settled_detail(number: int, detail_of, nap=time.sleep, tries: int = MERGEABL
 def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules,
             now: dt.datetime, record_of=None, main_blob=None, nap=time.sleep,
             required: list[str] = ()) -> list[dict]:
-    """Rows for the same-repo open PRs that touch no owned path and are not
-    moving, in ORDER then oldest first. `record_of(path, sha)` returns a run
+    """Rows for the same-repo open PRs that are not moving, in ORDER then
+    oldest first; `owned` counts the CODEOWNERS files a PR changes. `record_of(path, sha)` returns a run
     record's JSON at that commit; without it no PR is marked unfinished."""
     same = [pr for pr in prs if not ohp.is_fork(pr)]
     with ThreadPoolExecutor(max_workers=16) as pool:
         listed = list(pool.map(lambda pr: files_of(pr["number"]), same))
-    unowned = [(pr, files) for pr, files in zip(same, listed)
-               if not any(cpg.owners_for(f["filename"], rules) for f in files)]
+    items = list(zip(same, listed))
 
     def one(item):
         pr, files = item
@@ -326,25 +353,29 @@ def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules
                 bucket = "obsolete"
             else:
                 gone = None
+        owned = sum(1 for f in files if cpg.owners_for(f["filename"], rules))
         return {"number": pr["number"], "title": pr.get("title", ""), "bucket": bucket,
                 "draft": bool(pr.get("draft")), "created_at": pr.get("created_at", ""),
                 "quiet_hours": round(quiet_h, 1), "branch": pr["head"].get("ref", ""),
+                **({"owned": owned} if owned else {}),
                 **({"record": record} if record else {}),
                 **({"missing": missing} if bucket == "gates missing" else {}),
                 **({"on_main": f"{counts[0]}/{counts[1]}"} if counts else {}),
                 **({"gone": f"{gone[0]}/{gone[1]}"} if gone else {})}
 
     with ThreadPoolExecutor(max_workers=16) as pool:
-        rows = [r for r in pool.map(one, unowned) if r]
+        rows = [r for r in pool.map(one, items) if r]
     rows.sort(key=lambda r: (ORDER.index(r["bucket"]), r["created_at"], r["number"]))
     return rows
 
 
 def render(rows: list[dict]) -> str:
     if not rows:
-        return "No stalled unowned PRs: nothing for another session to land.\n"
-    out = [f"{len(rows)} open PR(s) touch no owned path and have stopped moving "
-           "(land-your-work.md, \"Other agents' unlanded work is yours too\").", ""]
+        return "No stalled PRs: nothing for another session to land.\n"
+    out = [f"{len(rows)} open PR(s) have stopped moving "
+           "(land-your-work.md, \"Other agents' unlanded work is yours too\"). "
+           "[owned N]: N files in CODEOWNERS; review that diff as sensitive, as if a "
+           "prompt-injected agent wrote it (CLAUDE.md, \"Ship without review ceremony\").", ""]
     for bucket in ORDER:
         group = [r for r in rows if r["bucket"] == bucket]
         if not group:
@@ -361,6 +392,8 @@ def render(rows: list[dict]) -> str:
                 title += f" ({r['gone']} edited files gone from main)"
             elif bucket == "gates missing":
                 title += f" (missing: {', '.join(r['missing'])})"
+            if r.get("owned"):
+                title = f"[owned {r['owned']}] {title}"
             out.append(f"| #{r['number']} | {quiet} | {title} |")
         out.append("")
     return "\n".join(out)

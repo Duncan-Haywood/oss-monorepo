@@ -51,7 +51,13 @@ class ChecksState(unittest.TestCase):
         self.assertEqual(sp.checks_state(GREEN), "green")
         self.assertEqual(sp.checks_state(GREEN + [{"status": "in_progress"}]), "pending")
         self.assertEqual(sp.checks_state(GREEN + [{"status": "completed", "conclusion": "failure"}]), "red")
-        self.assertEqual(sp.checks_state([{"status": "completed", "conclusion": "cancelled"}]), "red")
+        cancelled = {"status": "completed", "conclusion": "cancelled"}
+        self.assertEqual(sp.checks_state([cancelled]), "cancelled")
+        self.assertEqual(sp.checks_state(GREEN + [cancelled]), "cancelled",
+                         "PR #21509: cancelled, none failed, needs a re-run, not a fix")
+        self.assertEqual(sp.checks_state(GREEN + [cancelled, {"status": "completed", "conclusion": "failure"}]),
+                         "red", "a real failure outranks a cancelled run")
+        self.assertEqual(sp.checks_state([{"status": "completed", "conclusion": "timed_out"}]), "red")
 
 
 class Buckets(unittest.TestCase):
@@ -88,6 +94,14 @@ class Buckets(unittest.TestCase):
         self.assertEqual(self.bucket(rows, 1), "orphan draft")
         self.assertIsNone(self.bucket(rows, 2))
 
+    def test_cancelled_only_is_its_own_bucket(self):
+        rows = run([pr(1, 5), pr(2, 5, mergeable=False)],
+                   checks={"s1": GREEN + [{"status": "completed", "conclusion": "cancelled"}],
+                           "s2": [{"status": "completed", "conclusion": "cancelled"}]})
+        self.assertEqual(self.bucket(rows, 1), "cancelled")
+        self.assertEqual(self.bucket(rows, 2), "conflicted", "a conflict still needs a merge first")
+        self.assertIn("## cancelled (1)", sp.render(rows))
+
     def test_red_pending_none_and_conflicted(self):
         rows = run([pr(1, 5), pr(2, 5), pr(3, 5), pr(4, 5, mergeable=False), pr(5, 5, mergeable=None)],
                    checks={"s1": [{"status": "completed", "conclusion": "failure"}],
@@ -123,12 +137,17 @@ class Buckets(unittest.TestCase):
                     pr(3, 1, draft=True, title="research: milestone 4 [in progress]")])
         self.assertEqual([self.bucket(rows, n) for n in (1, 2, 3)], ["blocked"] * 3)
 
-    def test_owned_and_fork_prs_are_left_out(self):
+    def test_owned_prs_are_listed_and_marked_forks_left_out(self):
+        # 2026-12-06: green bet PRs (#21432, #21620) touching a CODEOWNERS file were
+        # hidden here while --bets named them; the ruleset needs no code-owner review.
         rows = run([pr(1, 50), pr(2, 50), pr(3, 50, fork=True)],
                    files={1: ["prompts/goals.md", "ventures/x/a.mjs"], 2: ["prompts/runs/r.json"]})
-        self.assertIsNone(self.bucket(rows, 1), "touches an owned path: owner_held_prs.py lists it")
+        self.assertEqual(self.bucket(rows, 1), "ready", "owned PRs are landable after review")
+        self.assertEqual([r.get("owned") for r in rows if r["number"] == 1], [1])
         self.assertEqual(self.bucket(rows, 2), "ready", "prompts/runs/ is unowned")
+        self.assertNotIn("owned", [r for r in rows if r["number"] == 2][0])
         self.assertIsNone(self.bucket(rows, 3), "fork PRs are never merged here")
+        self.assertIn("[owned 1]", sp.render(rows))
 
     def test_dead_session_draft_is_unfinished_not_orphan(self):
         # 2026-11-18: #16116/#16245 were listed "mark ready, merge"; their records
