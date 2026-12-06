@@ -1447,7 +1447,32 @@ class ClaimRaceTest(unittest.TestCase):
                                               "jobshop: picker [qbo-customer-picker-reland] (#21087)\nno pr here\n")
         with mock.patch.object(rc, "git", lambda *a, **k: log):
             self.assertEqual(rc.landed_on_main(Path(".")),
-                             ({21002, 21087}, {"login-banner", "qbo-customer-picker"}))
+                             ({21002, 21087}, {"login-banner", "qbo-customer-picker"}, {}))
+
+    def test_a_merged_reland_hides_the_pr_it_relanded(self):
+        # 2026-12-06: #21605, #21674, #21678 led "Finish first" after their re-lands merged.
+        log = mock.Mock(returncode=0, stdout=(
+            "jobshop-site (bet #2 front door): stainless, re-land of PR #21678 [reland-21678] (#21794)\n"
+            "einvoice (bet #3): Sammelrechnung [reland-21605] (#21810)\n"
+            "cmmc (bet #4): follow-up to #21500 [banner-2] (#21811)\n"))
+        with mock.patch.object(rc, "git", lambda *a, **k: log):
+            landed = rc.landed_on_main(Path("."))
+        self.assertEqual(landed[2], {21678: 21794, 21605: 21810})  # a follow-up is not a re-land
+        rows = rc.parse_pr_rows(
+            "21678\t2026-12-05T20:00:00Z\tfalse\tjobshop-site (bet #2 front door): stainless [how-to-quote-stainless]\n"
+            "21605\t2026-12-05T20:00:00Z\tfalse\teinvoice-preflight (bet #3 front door): Sammelrechnung [e-rechnung-sammelrechnung]\n"
+            "21500\t2026-12-05T20:00:00Z\tfalse\tcmmc (bet #4): login banner [banner]\n")
+        self.assertEqual(rc.on_main(rows[0], landed), 21794)
+        self.assertEqual(rc.on_main(rows[1], landed), 21810)
+        self.assertIsNone(rc.on_main(rows[2], landed))
+        now = rc.calendar.timegm((2026, 12, 6, 12, 0, 0, 0, 0, 0))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(),
+                                                      landed=landed, overlaps={}), 1)
+        out = buf.getvalue()
+        self.assertIn("#21678 (#21794 merged), #21605 (#21810 merged)", out)
+        self.assertIn("  - #21500", out)
 
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.

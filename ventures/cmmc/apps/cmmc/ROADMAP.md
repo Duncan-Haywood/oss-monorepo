@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Supplier review history as one CSV (2026-12-06, supplier-review-history-csv, readable on every plan): the
+  supplier review history entry's "Not done: history in the supplier CSV export". Why: a registrar auditing ISO
+  9001 8.4.1 or AS9100D 8.4.1.1 c asks for the record of supplier evaluations across all suppliers and years,
+  and until now it could be read only one supplier at a time on screen. "Download every review (CSV)" under the
+  pass marks returns `supplier-reviews.csv` (`GET /suppliers/performance-reviews/export.csv`, every member,
+  tenant-scoped): Supplier, Reviewed, Decision, Recorded, grouped by supplier A to Z and newest review first,
+  with the UTC day each review was typed in, so a review entered late from a paper file shows as such; formula
+  cells guarded. It is a separate file, not columns on the flow-down `suppliers-cmmc-flowdown.csv`, whose one
+  row per supplier other tools read. `supplierReviewsCsv` in `src/shared/supplier-receipts.ts`. Tests: the
+  `supplierReviewsCsv` cases in `src/shared/supplier-receipts.test.ts` (order, formula guard, empty), the CSV
+  case in `test/worker/supplier-review.test.ts` (a viewer downloads it, another org's review is absent) and the
+  link in `Receipts.test.tsx`. Built without a shop asking (every Next item waits on demand). Not done: a
+  per-supplier page; the reviews in a zipped audit pack.
 - Suspect parts: receipts and NCRs from the same PO or lot (2026-12-06, suspect-parts-same-lot, readable on every plan
   like the register): the reminders' "Not done: the receiving inspection or NCR raised from the same lot", as links
   first. Why: once a lot is suspect the shop's next question is where else those pieces went, and the register showed
@@ -658,6 +671,11 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   Linked from home and the eight SI pages (L1 and L2); kept as evidence, no import. Test:
   `apps/cmmc-site/test/patch-antivirus-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: an import of a
   Microsoft Defender or Intune device export into the Protection sheet, and flaws tracked inside the app.
+  Security alerts added 2026-12-03 (security-alert-log): Alerts and Sources sheets for NIST SP 800-171 3.14.3 (Level 2
+  only, one of the 9 requirement pages with no template link listed in PR #21426), three Settings rows (act within 7
+  days, check a hand-read source every 7, a subscription quiet after 60: our defaults), Summary rows and a verdict
+  step; the 3.14.3 page now links the file. LibreOffice recalculates 10 alert and 8 source rows. Not done: no real
+  shop's alert feed tried, and nothing in the app reads the sheets (kept as evidence).
 - User access list template (2026-11-30, user-access-list-template, marketing site): `/cmmc-user-access-list-template`
   and a free `cmmc-user-access-list-template.xlsx` for AC.L1-b.1.i, AC.L1-b.1.ii, IA.L1-b.1.v and IA.L1-b.1.vi
   (NIST SP 800-171 3.1.1, 3.1.2, 3.5.1, 3.5.2): an Accounts sheet (person or process, system, username, kind,
