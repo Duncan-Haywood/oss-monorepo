@@ -413,7 +413,7 @@ export const FEATURES: readonly Feature[] = [
     body: "Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.",
     bullets: [
       "The change-order log per job, with approval dates",
-      "Type what the change adds to your cost next to its price: when the GC approves it, the line's job-cost budget moves by that amount (by labor, material and the rest when it came from a revised takeoff), so new scope is not reported as an overrun",
+      "Type what the change adds to your cost next to its price: when the GC approves it, the line's job-cost budget moves by that amount (by labor, material and the rest, typed per cost type or carried from a revised takeoff), so new scope is not reported as an overrun",
     ],
     shot: SHOT_CHANGE_ORDER,
   },

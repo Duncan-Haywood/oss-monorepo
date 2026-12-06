@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01E5sJKjsWhf259XPLfGK9qH",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T07:18:00Z",
+  "ended": "2026-12-02T07:26:48Z",
+  "wall_minutes": 9.1,
+  "tokens_in": 6670101,
+  "tokens_out": 24720,
+  "cost_usd": 2.6687,
+  "tool_calls": 68,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21311",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "Main has been frozen since about 03:26 UTC: the required adversarial-gate check runs main's copy of priv-security-gate.yml, whose sparse checkout leaves out platform/security/locks/pyyaml.txt (from PR #21211). Every PR fails it, including the four fix PRs (#21267, #21288, #21293, #21303). Nothing in the startup path (security_next, roadmap_claim --bets, stalled_prs) says main is frozen. I learned it only by reading a failed job log, after --bets had pointed at 20 'stalled' bet PRs that were really blocked by the gate."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' sent me to bet #5's front door, but seller-books-site already has 93 pages covering nearly every search topic. The 'fewest front-door PRs' heuristic does not count pages that already exist."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "Did not take the suggested bet #5 front-door page: the site is saturated, and the remaining gaps need outside sources the proxy refuses. Took a payapps (bet #1) ROADMAP 'Not done' gap instead, which needs no outside source.",
+      "did": "change-order-budget-split feature",
+      "result": "PR #21311 green locally (unit, worker, e2e); its merge waits on the frozen adversarial-gate"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Could not merge: the required adversarial-gate fails on every PR until the owner admin-merges a gate fix (PR #21267). I did not bypass the gate. The PR is left ready, to merge once main unfreezes.",
+      "did": "left PR #21311 open and ready",
+      "result": null
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No post: a one-form feature, and consolidated posts are preferred over a post per PR. The marketing page's change-order section and llms-full.txt were updated instead.",
+      "did": "marketing copy only",
+      "result": null
+    }
+  ],
+  "writeups": [
+    "ventures/payapps/apps/payapps-site catalogue-export (change-order-tracking, features, llms-full) updated; no new post"
+  ],
+  "goal": null,
+  "notes": "Security queue: 21 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Built change-order-budget-split for payapps. Tests: unit 234 files / 2374 passed; worker change-order-budget 4 passed; tsc clean; e2e 04-second-month passed in 1.5m with the new split steps.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "36034937-136c-5432-923f-2d5c483dbd3a",
+    "transcripts": 1,
+    "first": "2026-12-02T07:18:00Z",
+    "last": "2026-12-02T07:27:06Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 67,
+        "input": 128,
+        "output": 24720,
+        "thinking": 5292,
+        "cache_read": 6562308,
+        "cache_write_5m": 0,
+        "cache_write_1h": 107665,
+        "api_equivalent_usd": 2.6687,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 67,
+      "input": 128,
+      "output": 24720,
+      "thinking": 5292,
+      "cache_read": 6562308,
+      "cache_write_5m": 0,
+      "cache_write_1h": 107665,
+      "api_equivalent_usd": 2.6687,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 68,
+    "tools": {
+      "Bash": 68
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.1,
+      "active_minutes": 9.1,
+      "model_minutes": 3.8,
+      "tool_minutes": 5.3,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a PM-facing form field set with a parser, tests and e2e extension, by a mid-level engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 112.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

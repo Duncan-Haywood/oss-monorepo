@@ -58,8 +58,17 @@ test("second pay application carries the first, a change order and stored materi
   await cos.getByRole("combobox", { name: "Line adjusted" }).selectOption("new");
   await cos.getByRole("textbox", { name: "Item", exact: true }).fill("3");
   await cos.getByRole("textbox", { name: "Amount ($)" }).fill("8,000");
+  // Its cost split by type, the budget box left blank: the change order states their sum.
+  await cos.getByRole("button", { name: "Split by cost type" }).click();
+  await cos
+    .getByRole("textbox", { name: "Labor budget change in dollars (optional)" })
+    .fill("2,500");
+  await cos
+    .getByRole("textbox", { name: "Material budget change in dollars (optional)" })
+    .fill("3,500");
   await cos.getByRole("button", { name: "Add change order" }).click();
   await expect(cos.getByRole("cell", { name: "$8,000.00", exact: true })).toBeVisible();
+  await expect(cos).toContainText("cost budget +$6,000.00 when approved");
   await cos.getByRole("button", { name: "Approve" }).click();
   await expect(cos).toContainText(/approved \d{4}-\d{2}-\d{2}/);
   await expect(cos).toContainText(/bills from \d{4}-\d{2}-\d{2}, after the submitted period/);
