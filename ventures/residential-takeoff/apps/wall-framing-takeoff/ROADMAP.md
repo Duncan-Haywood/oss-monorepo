@@ -174,8 +174,10 @@ in order:
    CLI's `--material-list` for a plan JSON as one pure function (CSV equal to the CLI's on seven plans
    covering every listed section, `planlist.test.mjs`; the CLI now imports `normalise` from it), and
    payapps keeps a plan on an estimate and re-runs it in the browser on a copy of these modules
-   (`apps/payapps/scripts/sync-takeoff.mjs`, held to this source by its parity test). Still to do: the
-   plan edited inside the suite instead of re-chosen as a file, and on the won job's own page.
+   (`apps/payapps/scripts/sync-takeoff.mjs`, held to this source by its parity test). The plan edited inside the
+   suite, **done 2026-12-02** (takeoff-plan-edit): walls, windows and doors, stud spacing and length in a
+   form on the estimate, or the JSON, checked by a re-run before it is kept (payapps ROADMAP). Still to do:
+   the plan on the won job's own page.
 4. **Tenant rules.** Every stored plan, export and price list is per org
    (`c.var.tenant.orgId`, R2 keys under `orgs/{orgId}/`), with a cross-tenant test, as
    apps/grants does.
@@ -910,5 +912,10 @@ mutant each fail it).
    walls); a cased opening (an empty gap) joined as a door marked to confirm, with a checkbox to
    leave such gaps as two walls, done 2026-11-29 (cased-opening-gap, `planpdf-doors.test.mjs`,
    made-up sheets only); next, if people use it: the door-gap and cased-opening reading counted
-   on a real permit set (how often an empty gap is really two walls that line up).
+   on a real permit set (how often an empty gap is really two walls that line up). A wall that changes thickness with one face flush
+   (a 2x6 run on as a 2x4) found as two walls meeting at the step, done 2026-12-04
+   (planpdf-thickness-step, `stepFaces` in `pairDoubleLines`, `planpdf-step.test.mjs`, made-up sheets only;
+   `docs/plan-pdf-real-sheet.md`); re-landed 2026-12-06 with guards from the Escondido ADU bench
+   (reland-21562: both parts 24 in or more, spacings 0.5 to 4.5 in apart; that sheet 99.6% recall
+   either way, 103.5 vs 100.8 ft of line on no wall).
 
