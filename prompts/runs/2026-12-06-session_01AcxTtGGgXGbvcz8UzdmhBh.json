@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtGGgXGbvcz8UzdmhBh",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T13:23:23Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "Re-land stalled PR #21677 (jobshop-site Global Shop Solutions alternative page, bet #2 front door)",
+  "projects": [
+    "jobshop-site"
+  ],
+  "pr": null,
+  "repo": "duncan-haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "land_pr.py open refused: the shared GitHub token's hourly REST budget was spent (0 left)",
+      "fix": "waited for the reset with wait_for.py in the background, then reopened"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed #21677 as a candidate without saying it was conflicted (mergeable_state dirty across 83 files, 78 of them generated catalogue-export HTML); a hint to take main's export and regenerate would have saved several minutes"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "why": "The explore slot invites a new idea, but a finished, verified bet #2 front-door page had sat unmerged 19 h; landing it brings a paying subscriber closer sooner than starting something new",
+      "did": "Re-landed PR #21677 from this branch (merge main, resolve, regenerate the export, re-verify, spot-check one vendor fact live)",
+      "result": "merged with the same checks as any PR"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: a re-land of another run's page adds no new data or finding worth a write-up, and the owner asked for consolidated posts, not one per PR",
+      "did": "no post",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Explore run spent on 'finish first': re-landing a stalled, conflicted bet PR. Conflicts were two whole functions interleaved by git in pages.ts; resolved by taking main's file and re-inserting the PR's added blocks at explicit anchors, then regenerating catalogue-export rather than hand-merging it.",
+  "corrections": [],
+  "redteam": null
+}
