@@ -68,9 +68,14 @@ export function QualityView({
       <Card
         title="ISO 9001:2015 self-check"
         actions={
-          <a className={btnGhostCls} href={`/api/orgs/${orgId}/quality/report`}>
-            Download gap report
-          </a>
+          <span className="flex flex-wrap gap-2">
+            <a className={btnGhostCls} href={`/api/orgs/${orgId}/quality/report.docx`}>
+              Download gap report (Word)
+            </a>
+            <a className={btnGhostCls} href={`/api/orgs/${orgId}/quality/report`}>
+              Markdown
+            </a>
+          </span>
         }
       >
         <p className="text-sm text-stone-700">

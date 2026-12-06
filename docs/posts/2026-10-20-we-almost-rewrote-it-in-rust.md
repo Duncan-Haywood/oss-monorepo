@@ -508,6 +508,20 @@ byte-identical, and every workbook unzips to exactly the same XML as before.
 Notes:
 [`docs/history/cmmc-site-xlsx-deflate-perf-2026-12-05.md`](/docs/history/cmmc-site-xlsx-deflate-perf-2026-12-05.md).
 
+## 2026-12-06: the ordinary rules, asked as one search
+
+After the absolute selections above ran once, the ordinary relative ones,
+such as "each invoice line's tax category", still ran from every element of
+the invoice. Each of those is the same as one search down the document from
+the top, which returns the same elements in the same order. Rewriting the
+1,566 selections that have that plain shape, and leaving every other shape
+alone, took one check of a sample Peppol credit note from 61 to 48 ms, the
+same note with 200 lines from 2.0 to 1.8 s, and the rules test file from
+about 26 to 23 seconds. Every rewritten selection gave the same elements as
+before on all 97 sample files (151,902 comparisons), and the checker's output
+on those files is byte-identical. Notes:
+[`docs/history/einvoice-context-select-perf-2026-12-04.md`](/docs/history/einvoice-context-select-perf-2026-12-04.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
