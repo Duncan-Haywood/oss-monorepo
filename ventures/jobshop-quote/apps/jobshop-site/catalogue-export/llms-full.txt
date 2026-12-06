@@ -489,6 +489,9 @@ Job Shop Quote side by side, from QuotedPart's own pages, and where it is ahead 
 Still on E2? Where E2 stands, from
 ECI's own pages, and what to weigh before moving to JobBOSS² or anything else.
 
+Looking at MRPeasy? MRPeasy and
+Job Shop Quote side by side, from MRPeasy's own pages, with what its per-user plans cost a small shop.
+
 Product names belong to their owners. Maris Stella Labs LLC is not affiliated with any of them.
 Descriptions are from each product's public listings and may be out of date; tell us at
 hello@marisstella.app if one is wrong and we will fix it.
@@ -1203,6 +1206,144 @@ hello@marisstella.app if anything is wrong and we will
 fix it.
 
 ### Quote last month's RFQs from your E2 rates
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## MRPeasy alternative
+
+Source: https://marisstella.app/jobshop/mrpeasy-alternative
+
+Compare
+
+## An MRPeasy alternative for job shops quoting one-off drawings
+
+MRPeasy is MRP and inventory software for small manufacturers, priced per user and
+published on its site. It prices an order from the item's bill of materials, routing and purchase
+terms, which suits shops that make the same products again and again. Job Shop Quote prices a new
+drawing from your machines' rates with nothing set up first, and carries a won quote onto the floor.
+Here is how they differ, from each product's own pages.
+
+### Side by side
+
+MRPeasy's column is from its public pages, read 2026-12-02; each row
+names the page. Vendors change what they offer, so check with them before you decide.
+
+MRPeasyJob Shop Quote
+
+What it is
+“AI-powered MRP software for small manufacturers”, “ideal for companies with 10–200 employees”: production planning, inventory, sales, workforce, procurement and finances in one system.(MRPeasy's home page, read 2026-12-02)
+Quoting software for job shops that carries a won quote onto the floor: a work order number, a job traveler, the shop's load and quoted lead times, a packing slip, a certificate of conformance and an AS9102 Form 3 draft. No inventory, MRP, purchasing or accounting.
+
+Price
+Published, per user per month, billed monthly: Starter $49, Professional $69, Enterprise $99, Unlimited $149 (at least 2 users); from the 11th user, $79 per 10 users. Annual billing gives one month free. “No contracts. No module-based pricing.”(its pricing page, read 2026-12-02)
+Published: free for up to 40 RFQs a month with no card; paid plans from $199 a month (not on sale yet), sized by RFQs quoted, not by users.
+
+Trying it
+A free trial of “15 + 15 days”, no obligation and no credit card required.(its pricing page, read 2026-12-02)
+A free plan with no time limit for up to 40 RFQs a month. Load your rates from a spreadsheet, or start from a sample rate card, and quote the same day.
+
+How a price is worked out
+Inside a customer order, “Estimate costs and dates” simulates the manufacturing orders and purchases for each item and adds your markup. It needs the item's BOM, routing and purchase terms: when they are missing, the manual says, “the costs or dates cannot be calculated”.(its user manual, Customer Order Details, read 2026-12-02)
+From the part itself: material, set-up and cycle time on your machines' rates, outside services, quantity breaks, minimums and markups, every line shown. A one-off drawing does not need an item, BOM or routing set up first.
+
+Quotes and orders
+Estimate production costs and lead times, send quotes, and track customer orders “from quotation to delivery”; markups, discounts and price lists per customer; pre-filled PDF quotes and invoices.(its manufacturing CRM page, read 2026-12-02)
+A quote PDF priced line by line from your rate card, follow-up reminders and a win/loss page. A won quote gets a work order number and a traveler.
+
+AI
+Mr. Peasy, an AI assistant “trained to provide instant answers to any MRPeasy-related question”, free on MRPeasy.com.(its pricing page, read 2026-12-02)
+AI reading is not switched on yet. Fixed rules read labelled lines and parts tables, each value shown with the line it came from; you enter the rest. Measures STEP, IGES and STL solids and DXF flat patterns.
+
+Connections
+18 listed on the page, among them QuickBooks Online, Shopify, Xero, Zapier.(its technology partners page, read 2026-12-02)
+QuickBooks: a won quote as an Online import CSV or a Desktop IIF file today; a direct QuickBooks Online connection is built and switches on once Intuit approves it. No MRP or ERP connection.
+
+### What 3 users cost on MRPeasy
+
+MRPeasy charges per user. For a shop where 3 people log in (say the owner, an estimator and a lead
+on the floor), the published prices, billed monthly, come to:
+
+3 users × the per-user price on MRPeasy's
+pricing page, read 2026-12-02,
+before tax. Annual billing takes off one month.
+PlanPer user3 users a month
+
+Starter$49$147Professional$69$207Enterprise$99$297Unlimited$149$447
+
+That buys a whole MRP system, not just quotes, so it is not a like-for-like price. Job Shop Quote's plans
+are on the pricing page, sized by RFQs rather than
+users; paid plans are not on sale yet.
+
+### When MRPeasy is the better choice
+
+- You make the same products again and again. Once an item has a BOM and a routing,
+MRPeasy prices a repeat order and its lead time from them, books stock and raises the manufacturing and
+purchase orders. Job Shop Quote has no inventory or purchasing.
+
+- You need MRP, stock and accounting in one place. Production planning, lot
+traceability, procurement and finances are MRPeasy's job. Job Shop Quote has none of those.
+
+- You sell online as well. MRPeasy lists Shopify, WooCommerce, Amazon and other
+store connections. Job Shop Quote has none.
+
+- You want a vendor with years of customers behind it. MRPeasy's home page says more
+than 2,400 manufacturers use it. Job Shop Quote is new, and we won't pretend otherwise.
+
+### When Job Shop Quote may fit better
+
+- Most RFQs are new drawings. A job shop that quotes parts it has never made would
+have to create an item, a BOM and a routing before MRPeasy can estimate it, even for a quote it may
+not win. Job Shop Quote prices the part from material, set-up, cycle time and your rates, with nothing
+to set up first.
+
+- Quoting is the bottleneck, and the rest works. If jobs run fine on paper
+travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part.
+
+- You want to start this week. Your
+rate spreadsheet imports from
+Excel or CSV with a preview of every row, and the free plan takes 40 RFQs a month with no card
+and no trial clock.
+
+- You still want the paperwork after the win. A won quote gets a work order
+number, a job traveler, the shop's
+load and lead times, a packing slip,
+a certificate of
+conformance, a first
+article draft and a QuickBooks
+invoice file.
+
+- You run MRPeasy already and only want faster quotes. Price in Job Shop Quote and
+enter the won job in MRPeasy. There is no MRPeasy connection, so that step is by hand; say so before
+you count on it.
+
+### Questions to ask before buying MRP software for a job shop
+
+- How do we quote a drawing we have never made: what has to exist in the system before it gives a
+price?
+
+- How many people need a login, and what does that cost once the shop grows?
+
+- Which of our problems does it fix in the first month: quoting, scheduling or stock?
+
+- Can we export our items, routings, rates and quote history if we leave?
+
+- If quoting is the main pain, is there a smaller tool that fixes that first?
+
+Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS² and ProShop among them, with
+their published prices: machine shop quoting software
+compared. Before any tool can quote well it needs your real rates:
+how to work out a machine shop hourly
+rate.
+
+MRPeasy is a trademark of its owner. Maris Stella Labs LLC is not affiliated with MRPeasy,
+and this page is not endorsed by it. Its column quotes or summarises MRPeasy's public pages on the date
+given and may be out of date; tell us at
+hello@marisstella.app if anything is wrong and we will
+fix it.
+
+### Quote last month's RFQs and compare
 
 The Early access plan is free and needs no card.
 
@@ -2750,6 +2891,199 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote bead blasting
+
+Source: https://marisstella.app/jobshop/how-to-quote-bead-blasting
+
+Guide
+
+## How to quote bead blasting
+
+Bead blasting looks like it should be priced by the square inch: the nozzle has to
+pass over every face, so a bigger part takes longer. That holds only while the nozzle is most of
+the work. Getting each part in and out of the cabinet, plugging the bores and threads that must stay
+bright, and the media check and certificate that cost the same for 10 parts as for
+500 do not care about area. Here is the method, a worked example at
+10, 100 and 500 aluminium blocks blasted all over
+and with their holes masked, and what a flat per-square-inch list would have charged for the same
+work.
+
+### The method in seven steps
+
+- Read the drawing and order for what changes the price. The finish it asks for
+(a media and a look, or a roughness to hit), which faces are blasted, which features must stay
+bright (threads, bores, sealing faces, datum surfaces), whether a sample or a finish standard
+decides the look, a certificate of conformance, and packaging that keeps the finish from being
+marked. A finish named only as "bead blast" is a question to the customer, not a guess.
+
+- Work out the blasted area. Every face the nozzle has to cover, less what is
+masked. Area drives the minutes at the nozzle and the media used.
+
+- Time the nozzle from a coverage rate you have measured. Blast a test part and
+time it: the square inches a minute your operator covers to an even finish, with your cabinet,
+media and pressure. The blasted area ÷ that rate is the nozzle's minutes a part.
+
+- Add the handling. Putting a part through the cabinet door, turning it to reach
+every face and taking it out costs the same for a small part as a big one. On small parts it can be
+most of the cabinet time.
+
+- Price the masking as its own work. Plugs, caps and tape cost money per part,
+and pushing them in and pulling them out is bench time per part, often as long as the blasting.
+Cutting tape and setting up the first part is a setup.
+
+- Charge the once-per-job work once, and allow for re-blasts. The media check
+and test coupon, the first-part look and the certificate are per job or per lot. Parts with a
+patchy finish or a missed edge are blasted again, so plan the parts started.
+
+- Add a lot charge, quote every quantity and check the result per square inch.
+Repeat the sum at each break and set the price per square inch it comes to beside your list before
+you send it.
+
+### A worked example
+
+Customer-supplied machined 6061 aluminium blocks, 4 × 3 ×
+1.5 in, glass bead blasted to a satin finish on every face, quoted two ways: blasted
+all over, and with four tapped holes and a bore plugged so they stay bright.
+Every number here is made up to show the arithmetic; they are not typical coverage
+rates, handling times, media costs, finishers' prices, rates or allowances for any media, pressure,
+specification, cabinet, region or trade, and nothing here says which finish or masking a part needs.
+Use your own. The only geometry is a block's six faces.
+
+- Area: 2 × (4 × 3 + 4 ×
+1.5 + 3 × 1.5) is 45 sq in a
+block. Masked, 1.5 sq in is under the plugs, so the nozzle covers
+43.5.
+
+- Degrease and wipe at the Bench at
+$55.00 an hour: 0.3 min a part. Masked, plugging the holes
+adds 1.5 min a part (1.8 min in all) and
+15 min once to set up the first part.
+
+- The cabinet, blast cabinet at
+$65.00 an hour: at 30 sq in a minute the nozzle takes
+1.50 min on 45 sq in, plus
+0.5 min to get the part in, turned and out: 2 min a part
+(1.95 masked). The media check and test coupon are 10 min
+once per job.
+
+- Blow off, look over and bag at the Bench:
+0.4 min a part, and 5 min for the first part once
+per job.
+
+- Media, plugs and certificate: glass bead and filters at
+$0.30 a sq ft blasted is $0.09 a part;
+5 plugs at $0.12 are $0.60 a
+part when masked; the certificate of conformance is $15.00 a lot. All are marked
+up 20%.
+
+- Re-blasts: 2% of the parts started, so
+10, 100 and 500 are priced on 11,
+103 and 511 started.
+
+- Markup and lot charge: none on labor (the shop rates are taken to hold the margin
+already); a $95.00 minimum per line as the lot charge.
+
+Blasted all over, at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 blocks100 blocks500 blocks
+
+Parts started11103511Setup (masking, media check, first part)$15.41$15.41$15.41Run time$30.89$289.27$1,435.07Media, plugs and certificate$15.90$24.00$60.00Cost$62.20$328.68$1,510.48Markup$3.18$4.80$12.00Lot charge (line minimum)$29.62$0.00$0.00Price each$9.50$3.34$3.05Line total$95.00$334.00$1,525.00
+
+Four tapped holes and a bore plugged: the same blocks with plugging, plugs and pulling the masking added.
+Line10 blocks100 blocks500 blocks
+
+Parts started11103511Setup (masking, media check, first part)$29.16$29.16$29.16Run time$45.42$425.31$2,110.01Media, plugs and certificate$21.90$84.00$360.00Cost$96.48$538.47$2,499.17Markup$4.38$16.80$72.00Lot charge (line minimum)$0.00$0.00$0.00Price each$10.09$5.56$5.15Line total$100.90$556.00$2,575.00
+
+Then set each quote beside a flat price list of $0.07 a square inch with a
+$95.00 lot minimum (made up too), the kind of list that is quoted from the
+part's size alone:
+
+Square inches shipped (blocks × 45 sq in), the flat list's charge, and each quote per square inch against the list.
+BlocksSq inFlat listAll over, a sq inMasked, a sq in
+10450$95.0021.11¢ ($0.00 more than the list)22.42¢ ($5.90 more than the list)1004,500$315.007.42¢ ($19.00 more than the list)12.36¢ ($241.00 more than the list)50022,500$1,575.006.78¢ ($50.00 less than the list)11.44¢ ($1,000.00 more than the list)
+
+What the tables show:
+
+- Masking is the price, not the blasting. At 500 blocks
+the masked order is $2,575.00 against $1,525.00 blasted all
+over, $5.15 a part against $3.05, though the nozzle covers less area. Plugging
+and pulling the masking takes 1.5 min a part, longer than the nozzle's
+1.45, and the plugs cost more than the media.
+
+- A flat per-square-inch list cannot see the masking. It charges both orders
+the same $1,575.00 at 500: $50.00
+more than the quote for the plain blocks, and $1,000.00 short on the masked
+ones, below their $2,499.17 cost. Ask what stays bright, and price masking per
+feature on top of any list.
+
+- Handling is a quarter of the cabinet here. Of the 2 min a
+block spends in the cabinet, 0.5 min is getting it in and out
+(25%). Halve the part's area and the nozzle time halves, the handling
+does not: per square inch, small parts cost more to blast.
+
+- The small lot is all fixed cost. 10 plain blocks cost
+$62.20, so the $95.00 minimum adds
+$29.62: $95.00,
+21.11¢ a square inch against 6.78¢
+at 500. Masked, the setups and plugs carry it past the minimum to
+$100.90, $5.90 more than the list's minimum.
+
+- Media is pennies; the minutes are the cost. Glass bead and filters are
+$0.09 a part, against $2.81
+of station time a part at 500 blasted all over.
+
+### Mistakes that lose money on jobs you win
+
+- One price per square inch for every part. Area sets the nozzle's minutes, but
+not the handling, the masking or the lot's paperwork. Check the list against the minutes.
+
+- Not asking what stays bright. Threads, bores and sealing faces plugged or taped
+can double the price; quote masking per feature.
+
+- Guessing the coverage rate. Time a test part on your own cabinet with the
+customer's media and finish, and keep the figure with the quote.
+
+- No allowance for re-blasts. A patchy face or a missed edge goes back in the
+cabinet; plan the parts started.
+
+- No lot charge. Ten parts need the same media check, first-part look and
+certificate as five hundred.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure surface area, time a nozzle or count masking plugs: you work out the
+area, the minutes at the nozzle and the handling, and type them in. Each quote line then carries the
+customer's parts as customer-supplied material (no material charge), one operation per station at that
+station's rate (bench and blast cabinet), the masking setup, the media check and the first-part look as
+setups charged once per quantity break, media and plugs as extras per part and the certificate as an
+extra per lot, the allowance for re-blasts as fallout, so the station minutes are priced on the parts
+started, and the line minimum as the lot charge. Both tables are priced to the cent the app gives for
+the same inputs, checked by a test in its code. The per-square-inch check is yours. You can
+see how a quote is built.
+
+For blasting sent out to a finisher with a lot minimum rather than done in house, see
+how to quote outside
+processing; for the burrs before the blast,
+how to quote deburring; for the
+anodize that often follows a bead-blasted finish,
+how to quote anodizing; for the
+machined parts before they are blasted,
+how to quote a CNC machining
+job; for lot charges in general,
+machine shop minimum charges;
+for your rates, how to work out a
+shop hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what a finish specification requires or which finish
+or masking a part needs, and the coverage rates, handling times, media costs, prices and rates in it
+are made up. Check every quote before you send it.
+
+### Quote your next bead blasting job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote plating
 
 Source: https://marisstella.app/jobshop/how-to-quote-plating
@@ -3367,7 +3701,8 @@ with no current, how to quote chem
 film; for the parts before they are anodized,
 how to quote a CNC machining
 job and how to quote
-deburring; for small parts plated in a barrel and priced per hundred,
+deburring; for a bead-blasted satin finish before the anodize,
+how to quote bead blasting; for small parts plated in a barrel and priced per hundred,
 how to quote plating; for coating in your own powder line,
 how to quote powder coating;
 for lot charges in general, machine
@@ -5466,6 +5801,7 @@ built.
 
 The machining itself: how to quote
 a CNC machining job; finishing after the burrs are off:
+how to quote bead blasting,
 how to quote anodizing and
 how to quote outside
 processing; stamped parts tumbled after the press:
@@ -8618,7 +8954,9 @@ how to quote passivation; for black
 oxide in bulk baskets, on your own line or as a finisher:
 how to quote black oxide; for chem
 film on racked aluminum parts, on your own line or as a finisher:
-how to quote chem film; for what goes on the quote you send, the
+how to quote chem film; for
+glass bead blasting in a cabinet, masked or not:
+how to quote bead blasting; for what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -10489,6 +10827,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote plating
 - How to quote passivation
 - How to quote black oxide
+- How to quote bead blasting
 - How to quote chem film
 - How to quote cylindrical grinding
 - How to quote deburring
@@ -11323,6 +11662,7 @@ Start free
 - The due date from "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download
 - No costs, rates, markups or operations in the file: the same facts the customer's PDF prints
 - For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item, income account and payment terms names, with its due date and the customer's saved bill-to address, balanced to the cent and saved in the Windows encoding Desktop reads
+- Shows the bill-to the invoice will carry before you send or download it, or says that none is saved and QuickBooks will use the address it has
 - A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines
 - Remembers which won quotes already went into a file, and when: the quote log leaves them unticked next week, so a customer is not invoiced twice
 - Remembers how your books spell each customer ("Example Robotics, LLC" for the quote's "Example Robotics"): typed once, used in every later file, so QuickBooks does not add a duplicate customer
