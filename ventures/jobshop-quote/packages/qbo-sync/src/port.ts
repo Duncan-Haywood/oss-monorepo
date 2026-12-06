@@ -133,6 +133,12 @@ export interface InvoiceInput extends TransactionTracking {
    */
   billAddr?: string[];
   /**
+   * The invoice's own ship-to address (QuickBooks `ShipAddr`, `Line1` to `Line5`), printed in the
+   * invoice's "Ship to" box. Omitted, QuickBooks fills in the customer's own shipping address. The
+   * same limits as `billAddr`.
+   */
+  shipAddr?: string[];
+  /**
    * The message printed on the customer's copy of the invoice (QuickBooks `CustomerMemo`, "Message
    * displayed on invoice"). At most 1,000 characters.
    */
@@ -164,6 +170,8 @@ export interface Invoice {
   billEmail?: string;
   /** The bill-to lines (`BillAddr.Line1` to `Line5`), when the invoice has any. */
   billAddr?: string[];
+  /** The ship-to lines (`ShipAddr.Line1` to `Line5`), when the invoice has any. */
+  shipAddr?: string[];
   customerMemo?: string;
   classId?: string;
   locationId?: string;
@@ -432,25 +440,29 @@ export const CUSTOMER_MEMO_MAX = 1000;
 export const BILL_ADDR_MAX_LINES = 5;
 export const BILL_ADDR_LINE_MAX = 500;
 
+/** A QuickBooks `PhysicalAddress` as lines: 1 to 5, each one non-blank line of at most 500 characters. */
+function validateAddressLines(field: string, lines: string[] | undefined): void {
+  if (lines === undefined) return;
+  if (lines.length === 0 || lines.length > BILL_ADDR_MAX_LINES) {
+    throw new AccountingValidationError(`${field} must have 1 to ${BILL_ADDR_MAX_LINES} lines`);
+  }
+  for (const l of lines) {
+    if (!l.trim() || l.length > BILL_ADDR_LINE_MAX || /[\r\n]/.test(l)) {
+      throw new AccountingValidationError(
+        `each ${field} line must be one non-blank line of at most ${BILL_ADDR_LINE_MAX} characters`,
+      );
+    }
+  }
+}
+
 export function validateInvoiceInput(input: InvoiceInput): void {
   if (!input.customerId) throw new AccountingValidationError("customerId is required");
   validateTracking(input, input.lines);
   if (input.billEmail !== undefined && !isSingleEmailAddress(input.billEmail)) {
     throw new AccountingValidationError("billEmail must be one email address");
   }
-  if (input.billAddr !== undefined) {
-    const lines = input.billAddr;
-    if (lines.length === 0 || lines.length > BILL_ADDR_MAX_LINES) {
-      throw new AccountingValidationError(`billAddr must have 1 to ${BILL_ADDR_MAX_LINES} lines`);
-    }
-    for (const l of lines) {
-      if (!l.trim() || l.length > BILL_ADDR_LINE_MAX || /[\r\n]/.test(l)) {
-        throw new AccountingValidationError(
-          `each billAddr line must be one non-blank line of at most ${BILL_ADDR_LINE_MAX} characters`,
-        );
-      }
-    }
-  }
+  validateAddressLines("billAddr", input.billAddr);
+  validateAddressLines("shipAddr", input.shipAddr);
   if (input.customerMemo !== undefined && input.customerMemo.length > CUSTOMER_MEMO_MAX) {
     throw new AccountingValidationError(
       `customerMemo must be at most ${CUSTOMER_MEMO_MAX} characters`,
