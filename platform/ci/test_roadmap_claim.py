@@ -1302,6 +1302,14 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIn("Finish first: 2 open bet PR(s) quiet 2+ h", out)
         self.assertIn("  - #20101 (last moved 19 h ago) wall-framing-takeoff", out)
         self.assertLess(out.index("#20101"), out.index("#20292"))
+        # A session tag rotates the head, so parallel runs do not all take the oldest PR.
+        firsts = set()
+        for tag in ("0", "1", "2", "3"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"20101", "20292"})
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=[]), 0)
@@ -1512,6 +1520,21 @@ class RedDeployTest(unittest.TestCase):
         self.assertIn("`roadmap_claim.py cmmc --slug cmmc-deploy-red-2026113019`", buf.getvalue())
         self.assertEqual(rc.red_claim_slug("cmmc", ""), "cmmc-deploy-red")
         self.assertEqual(rc.deploy_fix_claims("not a time", {"a-deploy": (1, "")}), [])
+
+    def test_an_owner_only_cause_is_an_owner_step_with_no_claim(self):
+        # 2026-12-05: three runs in 25 minutes claimed jobshop-quote's red deploy and found the
+        # repository's Cloudflare token rejected, which only the owner can replace.
+        red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 2, "2026-12-05T22:26:20Z")}
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            ranks = rc.print_red_deploys([(2, "Quotes", "jobshop-quote")], rc.DEFAULT_REPO, red=red,
+                                         open_rows=[], claims=lambda home, app: ({}, {}),
+                                         owner_cause=lambda wf: "Cloudflare token rejected")
+        out = buf.getvalue()
+        self.assertEqual(ranks, [2])
+        self.assertIn('says "Cloudflare token rejected": only the owner can fix that', out)
+        self.assertNotIn("--slug", out)
 
     def test_deploy_fix_prs_needs_both_the_bet_and_a_deploy(self):
         rows = [{"number": 1, "title": "cmmc (bet #4): a new SSP page [ssp]"},
