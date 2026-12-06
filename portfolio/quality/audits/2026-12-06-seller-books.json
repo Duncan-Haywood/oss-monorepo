@@ -1,0 +1,245 @@
+{
+  "date": "2026-12-06",
+  "subject": "ventures/seller-books",
+  "stratum": "flagship",
+  "seed": "2026-12-06-2112",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a CPA or enrolled agent who prepares Schedule C and quarterly 1040-ES estimates for online resellers (eBay, Poshmark, Mercari); first checks: line 1 gross versus 1099-K, Part III, the line Part V lands on, and the safe-harbour figure the client is told to pay",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Ran the shipped code on inputs I chose and recomputed by hand from sources the author did not write. yearTax(2025, single, $60,000 profit): SE 55,410 x 15.3% = 8,477.73, half 4,238.87, AGI 55,761.13, std 15,750 (OBBBA), QBI capped at 20% of 40,011.13 = 8,002.23, taxable 32,008.90, tax 1,192.50 + 2,410.07 = 3,602.57, total 12,080.30: the app printed 1208030 cents. Prior-year safe harbour (IRC 6654(d)(1)(C)): $9,000 last-year tax with AGI $150,000.00 -> 9,000 (100%), $150,000.01 -> 9,900 (110%), MFS AGI $80,000 -> 9,900 and MFS AGI exactly $75,000 with the checkbox ticked -> 9,000 (typed AGI wins), quarters 2,250 / 2,475; with $20,000 last-year tax and AGI $200,000 the required payment is min(22,000, 0.9 x 12,080.30 = 10,872.27) = 10,872.27 (Form 2210 line 9). Schedule C for an invented 2025 shop: line 1 162.00, line 2 30.00 (a 50.00 refund less a 20.00 claim credited back, the new eBay treatment), Part III 30 + 65 - 45 = 50.00 with a 2026 purchase excluded, line 9 100 mi x 70c = 70.00 (IR-2024-312), 24b 50% of 60 = 30.00, 27b 9.00 postage + 24.00 software + 2,500.00 equipment at the de minimis limit = 2,533.00 with $2,500.01 sent to Form 4562 (Notice 2015-82). Every figure matched. The 2024-and-earlier '27a' label could not be checked against the form (irs.gov blocked from this session), so that row is partial.",
+    "completeness": "Checked the three features changed since the 2026-11-28 re-audit: line 27b by year (worksheet, year-end CSV), eBay Claim / Payment dispute rows (to-buyer = refund, to-seller = negative return), prior-year AGI typed as an amount (saved per shop and year, migration 0031, read by reminders and calendar). All work in the code and tests. The 2026-11-26 and 11-28 defects are still closed (unit-matching, unlinked-units warning, per-date mileage, 1099-K tie-out, returns to stock, eBay '--' order id), and the two mutants that survived on 2026-11-28 (in_stock filter, oldest-first order) are now caught. But the deploy is behind main: the last two runs of priv-seller-books-deploy.yml (1a685c636 on 2026-12-02 and 6aa46378f on 2026-12-04) failed at 'Resolve URL', so the line-27b fix and the eBay claim treatment are not in the live app. Gaps the worksheet states: line 6 other income, line 16 interest (no category).",
+    "verification": "pnpm test:unit: 66 files, 685 tests pass. pnpm test:worker: 51 files, 242 tests pass. node --test test/*.test.mjs in seller-books-site: 365 pass. tsc --noEmit clean. Eight seeded mutants via quality_mutate.py (private copy): AGI > to >=, MFS limit moved to MFJ, 27a/27b year cut moved to 2025, eBay credit test net > 0 to > 4500, QBI taxable-income cap removed, store.ts in_stock filter removed, oldest-first order removed: all caught. One survived: the $1,000 exemption boundary (< to <=, estimated-tax.ts:566). A further mutant (orderBy desc) was discarded as invalid (desc not imported).",
+    "craft": "Read src/shared/estimated-tax.ts (780 lines), src/worker/services/books/schedule-c.ts (867), importers/ebay.ts, importers/store.ts, routes/org/reports.ts (zod: dollarsIn finite, +/-1e9; negative AGI allowed, correct). Integer cents throughout, sources cited inline with read dates, typed AGI vs checkbox precedence explicit and reported (priorPercentFrom). Weak spots: seller-books-site/src/pages.mjs is 15,856 lines of page bodies in one module; schedule-c.ts carries a 50-line header comment that is close to a spec. No dead code or silent fallbacks found in the changed paths.",
+    "claims": "README:207 says 'live on the Free plan since 2026-11-27, deployed on every merge to main': a deploy did succeed (2026-12-02 02:22Z), but the last two runs failed, and VENTURE.yaml:11 and :29 still say 'not deployed yet' / production: null. Site copy checked: the 110% rule with $75,000 MFS (pages.mjs:7392, 7439) and the 27b note (pages.mjs:15600) match the code and IRC 6654(d)(1)(C); 1099-K federal rule $20,000 and 200 transactions, OBBBA retroactive (form-1099k.ts:33), matches. Worksheet and estimate carry 'not tax advice' disclaimers. The estimate page's own field label 'Last year's total tax, Form 1040, line 24' is a claim about the form that departs from the rule (domain).",
+    "fitness": "A reseller can import eBay reports, cost items and lots, log mileage and get a Schedule C worksheet and quarterly estimates a preparer can check line by line, with the limits stated. Held at 2 because what a user reaches today is not main: the deploy has failed since 2026-12-02, so the live worksheet still prints 'line 27a' for 2025 other expenses (the energy-efficient-buildings line on the 2025 form, per the author's own report) and books eBay claims credited to the seller as a second refund. Paid plans are dark.",
+    "domain": "Matches Schedule C instructions and Pub 334 on lines 1, 2, Part III, 9, 24b and the de minimis safe harbour; 2025/2026 brackets, standard deductions and SS bases match Rev. Procs. 2024-40 / 2025-32 and SSA; 6654(d)(1)(C) 110% line and the MFS $75,000 line keyed to the current year's status are right; 1099-K threshold right. Departs: the prior-year tax for the safe harbour is asked as Form 1040 line 24, but 'tax' for IRC 6654 is net of refundable credits (6654(f); Form 2210 line 8 and the 1040-ES worksheet subtract EIC, ACTC, AOTC), so a seller who had refundable credits is told to pay more than the safe harbour needs and shown a larger penalty. The prior-year harbour's conditions (12-month prior year, a return filed; 6654(e)(2) zero-liability exception) are not stated."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "2025 single, $60,000 Schedule C profit, no wages: total federal tax (income + SE)",
+      "method": "by hand: Schedule SE 92.35% x 15.3%, Rev. Proc. 2024-40 brackets, $15,750 standard deduction (OBBBA), IRC 199A 20% capped at taxable income",
+      "command": "vitest run --config <scratch>/vitest.rc.config.ts (a probe file outside the tree that imports the shipped yearTax, estimate and buildScheduleC through the app's own aliases): yearTax(6000000, {year:2025, filing:'single'})",
+      "expected": "12,080.30 (SE 8,477.73; income tax 3,602.57; QBI 8,002.23; taxable 32,008.90)",
+      "observed": "total 1208030, se.tax 847773, incomeTax 360257, qbiDeduction 800223, taxable 3200890",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "110% prior-year rule at the $150,000 boundary",
+      "method": "IRC 6654(d)(1)(C)(i): 110% when prior AGI 'exceeds' $150,000",
+      "command": "vitest run --config <scratch>/vitest.rc.config.ts (a probe file outside the tree that imports the shipped yearTax, estimate and buildScheduleC through the app's own aliases): estimate({priorYearTax:900000, priorYearAgi:15000000 | 15000001})",
+      "expected": "9,000 (100%) at $150,000.00; 9,900 (110%) at $150,000.01; quarters 2,250 / 2,475",
+      "observed": "prior 900000 / 990000, priorPercent 100 / 110, regularInstallment 225000 / 247500",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "MFS line of $75,000 and typed AGI overriding the checkbox",
+      "method": "IRC 6654(d)(1)(C)(ii), keyed to a separate return for the year being estimated",
+      "command": "vitest run --config <scratch>/vitest.rc.config.ts (a probe file outside the tree that imports the shipped yearTax, estimate and buildScheduleC through the app's own aliases): filing mfs, AGI 80,000 (box off) and 75,000 (box on)",
+      "expected": "110% at 80,000; 100% at exactly 75,000 despite the checkbox",
+      "observed": "990000 (110, from agi); 900000 (100, from agi), agiLimit 7500000",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Required annual payment is the smaller of 90% current and 110% prior",
+      "method": "Form 2210 line 9 / IRC 6654(d)(1)(B)",
+      "command": "vitest run --config <scratch>/vitest.rc.config.ts (a probe file outside the tree that imports the shipped yearTax, estimate and buildScheduleC through the app's own aliases): priorYearTax 2,000,000c, AGI $200,000, current total 12,080.30",
+      "expected": "min(22,000.00, 10,872.27) = 10,872.27; quarter 2,718.07",
+      "observed": "current90 1087227, prior 2200000, required 1087227, quarter 271807",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Schedule C 2025 worksheet for an invented shop (two orders, refund, eBay claim credited back, labels, meals, two equipment buys, 100 business miles, opening stock, a 2026 purchase)",
+      "method": "by hand from Schedule C instructions, Pub 334 Part III, IR-2024-312 (70c), Notice 2015-82 ($2,500 de minimis)",
+      "command": "vitest run --config <scratch>/vitest.rc.config.ts (a probe file outside the tree that imports the shipped yearTax, estimate and buildScheduleC through the app's own aliases): buildScheduleC({year:2025, ...})",
+      "expected": "L1 162.00, L2 30.00, L4 50.00 (35 30 + 36 65 - 41 45), L9 70.00, L24b 30.00, L27b 2,533.00, Form 4562 note for 2,500.01",
+      "observed": "L1 16200, L2 3000, L4 5000, L9 7000, L24b 3000, L27b 253300, L13 note '1 equipment purchase over $2500.00, $2500.01'",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Federal 1099-K reporting threshold",
+      "method": "IRC 6050W(e) as amended by the One Big Beautiful Bill Act: over $20,000 and over 200 transactions, retroactive",
+      "command": "grep -n rule src/shared/reference/form-1099k.ts",
+      "expected": "$20,000 and 200 transactions, no $600/$2,500/$5,000 phase-in",
+      "observed": "form-1099k.ts:33 'Over $20,000 in gross payments AND over 200 transactions'; :35 retroactive note",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Prior-year tax the safe harbour asks for",
+      "method": "IRC 6654(f) (tax less credits other than sec. 31); Form 2210 line 8 and 1040-ES worksheet line 12b subtract refundable credits",
+      "command": "grep -n 'line 24' src/shared/estimated-tax.ts src/client/routes/estimated-tax.tsx",
+      "expected": "Form 1040 line 24 less refundable credits (lines 27-29 etc.), or a note to subtract them",
+      "observed": "estimated-tax.tsx:334 field 'Last year's total tax' hint 'Form 1040, line 24'; estimated-tax.ts:408, 562 same; no refundable-credit note",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "Other expenses line by form year (27b from 2025, 27a for 2024 and earlier)",
+      "method": "Schedule C forms; irs.gov blocked from this session (proxy 403, DNS refused), so only the 2025/2026 placement could be checked against my own reading of the 2025 form",
+      "command": "grep -n otherExpensesLine src/worker/services/books/schedule-c.ts; probe printed line '27b' for 2025",
+      "expected": "27b for 2025 and 2026; 2024 placement unverified",
+      "observed": "schedule-c.ts:343 year <= 2024 ? '27a' : '27b'; worksheet note names Form 7205 on 27a",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "Full test suites",
+      "method": "run",
+      "command": "pnpm test:unit; pnpm test:worker; node --test test/*.test.mjs (site); pnpm typecheck",
+      "expected": "green",
+      "observed": "685/685, 242/242, 365/365, tsc clean",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "2026-11-28 surviving mutants (in_stock filter, oldest-first order) now caught",
+      "method": "quality_mutate.py on store.ts:169 and :173 against the worker suite",
+      "command": "bash -c 'cd apps/seller-books && node_modules/.bin/vitest run --config vitest.worker.config.ts'",
+      "expected": "both caught (cogs-matching.test.ts:226)",
+      "observed": "both CAUGHT",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Main's changes reach the live app",
+      "method": "gh api actions runs for priv-seller-books-deploy.yml",
+      "command": "gh api repos/.../actions/workflows/priv-seller-books-deploy.yml/runs?per_page=3",
+      "expected": "latest runs succeed",
+      "observed": "2026-12-04 6aa46378f failure, 2026-12-02 1a685c636 failure (both at step 'Resolve URL'); last success 2026-12-02 02:22Z",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Deployment status stated consistently",
+      "method": "compare README:207 with VENTURE.yaml:11, :29",
+      "command": "grep -n 'live on\\|production\\|not deployed' README.md VENTURE.yaml",
+      "expected": "one status",
+      "observed": "README 'live on the Free plan since 2026-11-27'; VENTURE.yaml 'not deployed yet', production: null",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Site copy on the 110% rule and line 27b matches code",
+      "method": "read pages.mjs:7392, 7439, 15600 against estimated-tax.ts:491 and schedule-c.ts:343",
+      "command": "grep -n -o '.{120}110%.{160}' src/pages.mjs",
+      "expected": "same thresholds and line",
+      "observed": "$150,000 / $75,000 MFS, IRC 6654(d)(1)(C); 27b from 2025 with Form 7205 on 27a",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "apps/seller-books/src/shared/estimated-tax.ts:503",
+      "change": "agi > priorAgiLimit(...) -> agi >= priorAgiLimit(...)",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/seller-books && node_modules/.bin/vitest run --config vitest.unit.config.ts'"
+    },
+    {
+      "where": "apps/seller-books/src/shared/estimated-tax.ts:492",
+      "change": "filing === \"mfs\" ? D(75_000) -> filing === \"mfj\" ? D(75_000)",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/seller-books && node_modules/.bin/vitest run --config vitest.unit.config.ts'"
+    },
+    {
+      "where": "apps/seller-books/src/worker/services/books/schedule-c.ts:343",
+      "change": "year <= 2024 ? \"27a\" -> year <= 2025 ? \"27a\"",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/seller-books && node_modules/.bin/vitest run --config vitest.unit.config.ts'"
+    },
+    {
+      "where": "apps/seller-books/src/worker/services/importers/ebay.ts:120",
+      "change": "net > 0 -> net > 4500 (claim credited to seller)",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/seller-books && node_modules/.bin/vitest run --config vitest.unit.config.ts'"
+    },
+    {
+      "where": "apps/seller-books/src/shared/estimated-tax.ts:345",
+      "change": "QBI min(..., 0.2 x taxable) cap removed",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/seller-books && node_modules/.bin/vitest run --config vitest.unit.config.ts'"
+    },
+    {
+      "where": "apps/seller-books/src/shared/estimated-tax.ts:566",
+      "change": "projected.total - withholding < D(1000) -> <= D(1000)",
+      "caught": false,
+      "test_cmd": "bash -c 'cd apps/seller-books && node_modules/.bin/vitest run --config vitest.unit.config.ts'"
+    },
+    {
+      "where": "apps/seller-books/src/worker/services/importers/store.ts:169",
+      "change": "in_stock status filter removed",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/seller-books && node_modules/.bin/vitest run --config vitest.worker.config.ts'"
+    },
+    {
+      "where": "apps/seller-books/src/worker/services/importers/store.ts:173",
+      "change": ".orderBy(inventoryItem.acquiredDate) removed",
+      "caught": true,
+      "test_cmd": "bash -c 'cd apps/seller-books && node_modules/.bin/vitest run --config vitest.worker.config.ts'"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "The prior-year safe harbour takes 'last year's total tax' as Form 1040 line 24, but the tax IRC 6654 compares is net of refundable credits (6654(f); Form 2210 line 8 and the 1040-ES worksheet subtract the earned income, additional child and American opportunity credits). A seller who had refundable credits last year is told a larger required payment and shown a larger Form 2210 penalty than the rule gives; nothing tells them to subtract the credits.",
+      "where": "ventures/seller-books/apps/seller-books/src/client/routes/estimated-tax.tsx:334",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21711"
+    },
+    {
+      "severity": "medium",
+      "what": "The production deploy has failed since 2026-12-02 (runs for 1a685c636 and 6aa46378f, step 'Resolve URL'), so the live app lags main: its 2025 worksheet still labels other expenses line 27a (the Form 7205 line on the 2025 form) and books eBay claims credited to the seller as a second refund. Nothing in the venture's docs says the live app is behind.",
+      "where": ".github/workflows/priv-seller-books-deploy.yml:138",
+      "category": "repo-hygiene",
+      "origin": "build"
+    },
+    {
+      "severity": "low",
+      "what": "VENTURE.yaml still says 'not deployed yet' with production: null while the app README says it has been live on the Free plan since 2026-11-27.",
+      "where": "ventures/seller-books/VENTURE.yaml:29",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "low",
+      "what": "The $1,000 no-estimates-required boundary (IRC 6654(e)(1), 'less than $1,000') is untested: changing < to <= leaves all 685 unit tests green.",
+      "where": "ventures/seller-books/apps/seller-books/src/shared/estimated-tax.ts:566",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21711"
+    },
+    {
+      "severity": "low",
+      "what": "The prior-year safe harbour is offered without its conditions (a 12-month prior year with a return filed, IRC 6654(d)(1)(B)(ii)) or the zero-prior-liability exception (6654(e)(2)), which a preparer checks first for a new seller.",
+      "where": "ventures/seller-books/apps/seller-books/src/shared/estimated-tax.ts:556",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "No expense category maps to Schedule C line 16 (interest; 16a/16b/16c on the 2026 form), so business card or vehicle-loan interest can only be filed as 'other' on line 27b.",
+      "where": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts:347",
+      "category": "scope-gap",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21711"],
+  "verdict": "Meets the bar on the code as it is on main (correctness 3, claims 3, verification 3; median 3) and finished against what it claims (completeness 3); fitness stays 2 because the live app is not main. Every output I recomputed matched to the cent: 2025 tax on $60,000 of profit (12,080.30), the 110% prior-year line at $150,000.00 vs $150,000.01 and at $75,000 filing separately, the smaller-of rule (10,872.27), and a hand-built 2025 Schedule C (lines 1, 2, Part III, 9, 24b, 27b, the $2,500 de minimis cut). Tests pass (685 unit, 242 worker, 365 site) and caught 7 of 8 seeded mutants, including the two that survived on 2026-11-28; the $1,000 exemption boundary survived. The worst finding is a domain one: the safe harbour asks for last year's Form 1040 line 24, but IRC 6654 uses tax net of refundable credits, so a seller who had the EIC or child credit is told to pay more and shown a bigger penalty than the rule gives. Second, the deploy has failed since 2026-12-02, so the line-27b fix and the eBay claim treatment are not live. The 2024-and-earlier '27a' label could not be checked against the form from this session."
+}
