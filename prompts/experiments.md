@@ -2238,4 +2238,54 @@ subscription, should a scheduled venture run default to launch work
 - Not done (reduced pass): audit, drift report, a new candidate.
 - Metric: friction reports of polling spending the REST budget (7 in this
   window); compare at the next review.
+- Result (E138): helped, on a short window. Records from 2026-11-28 to
+  12-01 named a rate-limit 403 around polling or `checks` in 45 of 1,237
+  (3.6%); since 12-02, 1 of 101, and that one is a false match. Only 101
+  records: main was frozen 2026-12-02 to 12-05 by the gate outage.
+
+## E137: The review track fixes development tooling, aimed by measured time sinks (2026-12-05)
+
+- Change: `runcost.py` v2 records where each run's tool time went
+  (`time_by_category`, `slow_helpers`, `waste`) and `runcost.py sinks` ranks it
+  across recent records. `prompts/README.md` ("What the review track may
+  change") gains a row for development tooling (`platform/ci/*` helpers, test
+  setup). The same "Fix the top time sink" step went into both review prompts
+  (champion 1 and candidate 2), so the A/B between them stays fair. Owner,
+  2026-12-05: the self-improvement loop should optimize the development
+  process, not only prompt wording.
+- Why: the loop measured cost and rework per run but could change only
+  prompts and docs; nothing said which part of a run's time to fix. In the 14
+  days to 2026-12-05, 2,632 measured runs made 143,475 Bash calls, none timed
+  by kind.
+- Measure: once ~50 records carry v2 timing, the top sink's minutes per run
+  and active minutes per merged PR, before against after each tooling fix.
+- Result (E138): too few runs. `runcost.py sinks` saw 3 of 2,692 records
+  with v2 timing; its top helper (`roadmap_claim.py`, 1.14 min a call)
+  matches the top live friction report, fixed in E138.
+
+## E138: Review 2026-12-06 (reduced pass)
+
+- Routed by `review_when_due` (137 merged runs since E136). Security queue
+  101 alerts, all claimed; ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (12,532 rows).
+- Change (step 5, `platform/ci/roadmap_claim.py`): the top live friction
+  (five records, 2026-12-04 to 12-06, against `ventures/prompt-1.md` and
+  `roadmap_claim.py`) is `--bets` running past the 120 s foreground timeout
+  while the prompt says "about 30 s"; `runcost.py sinks` ranks the same
+  helper slowest (1.14 min a call). cProfile: 136 of 222 s went to
+  `reland_claims`, one `git fetch` per `claim/*/reland-*` branch (129 of
+  them), refetching ones already present. It now checks which commits are
+  missing, fetches those in one call (one by one only if the batch fails)
+  and reads them with one `git log --no-walk`. `--bets` measured 222 s
+  before, 51 s after, in the same container. New test
+  `test_reland_claims_reads_every_branch_in_one_fetch` (87 of 87 pass).
+  `ventures/prompt-1.md` now says "about a minute". The rest is
+  `merged_claims` (38 s): next candidate.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate, leaked-work
+  count. Open quality round PRs (34, rounds 34 to 157) were reported in
+  four records; a quality or process run's cleanup.
+- Metric: friction reports that `--bets` is slow or timed out (5 in the
+  three days before); compare at the next review.
 - Result: (next review)

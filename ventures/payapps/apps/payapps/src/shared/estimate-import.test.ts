@@ -23,6 +23,7 @@ describe("readFixed", () => {
     expect(readFixed("1,200", 3)).toEqual({ value: 1_200_000, rounded: false });
     expect(readFixed("$145.50", 6)).toEqual({ value: 145_500_000, rounded: false });
     expect(readFixed("(12)", 2)).toEqual({ value: -1200, rounded: false });
+    expect(readFixed("(-12)", 2)).toMatch(/two minus signs/);
     expect(readFixed("12.500000000000002", 3)).toEqual({ value: 12_500, rounded: false });
     expect(readFixed("0.3333", 3)).toEqual({ value: 333, rounded: true });
     expect(readFixed("1.5E-2", 6)).toEqual({ value: 15_000, rounded: false });
@@ -238,6 +239,45 @@ describe("the takeoff's material list", () => {
       ),
     );
     expect(other.lines).toHaveLength(2);
+  });
+
+  it("keeps a dormer piece with no board long enough, flagged as a special order", () => {
+    // materiallist.mjs writes this row when no board in the plan's stock list is long enough.
+    const cut = ok(
+      readEstimatePaste(
+        `${csv}\nDormer,2x8 ridge board,2x8,"22' 6""",1,pcs,"cut length: no 2x8 board in the stock list is long enough, so no board is counted",`,
+      ),
+    );
+    expect(cut.lines).toHaveLength(3);
+    const l = cut.lines[2];
+    expect([l?.bidItem, l?.description, l?.quantityMilli, l?.unitCostMicros]).toEqual([
+      "Dormer",
+      "2x8 ridge board 2x8 22' 6\"",
+      1_000,
+      0,
+    ]);
+    expect(l?.flags).toContain(
+      "special order: no board in the takeoff's stock list is this long; price a longer board or an engineered member",
+    );
+    expect(cut.notes).toContain(
+      "1 dormer piece is longer than every board in the takeoff's stock list and comes in at $0 as a special order: price a longer board or an engineered member before sending the proposal.",
+    );
+    // Counted once, as a special order, not again in the generic "no unit cost" note.
+    expect(cut.notes.some((n) => /no unit cost/.test(n))).toBe(false);
+  });
+
+  it("does not flag a priced cut-length row, or a cut-length note in a sheet that is not the takeoff's", () => {
+    const priced = ok(
+      readEstimatePaste(
+        `${csv.split("\n")[0]}\nDormer,2x8 ridge board,2x8,"22' 6""",1,pcs,"cut length: no board",61.20`,
+      ),
+    );
+    expect(priced.lines[0]?.flags.some((f) => /special order/.test(f))).toBe(false);
+    const other = ok(
+      readEstimatePaste("Item,Qty,Unit,Note\nridge board,1,pcs,cut length: no board"),
+    );
+    expect(other.lines[0]?.flags.some((f) => /special order/.test(f))).toBe(false);
+    expect(other.notes.some((n) => /no unit cost/.test(n))).toBe(true);
   });
 
   it("carries the warning into the notes and leaves it off the lines", () => {

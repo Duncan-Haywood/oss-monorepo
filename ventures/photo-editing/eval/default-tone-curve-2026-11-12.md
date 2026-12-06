@@ -69,7 +69,7 @@ A profile's own curve, including a straight line, always wins. `--no-tone-curve`
 
 ## 4. Tests
 
-`tests/test_default_tone_curve.py`, 12 tests (11 without the environment variable): knots
+`tests/test_default_tone_curve.py`, 10 tests (one needs the environment variable): knots
 valid and table non-decreasing; landmarks 0.01/0.05/0.18/0.5/0.9 within 6e-4; renders for
 auto (Adobe and non-Adobe copyright), always and never, against the plain render toned by hand
 within 0.004 linear; profile curve and straight line win; after a hue/saturation map; off
