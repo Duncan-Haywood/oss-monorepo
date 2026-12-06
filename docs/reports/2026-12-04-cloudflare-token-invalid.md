@@ -1,4 +1,6 @@
 ---
+
+> **Update 2026-12-06 (landing after the CI outage):** PR #21705 (owner-only causes in `deploy_health.py` and `roadmap_claim.py`), PR #21641 (Cloudflare errors logged in the deploy workflows) and PR #21571 (the `cloudflare-token-expired` owner ask, which found the token had *expired*, not been revoked) landed first and carry most of this PR. What this PR still lands: `priv-portfolio-pages.yml` now counts as a deploy in `deploy_health.py` (`EXTRA_DEPLOYS`).
 kind: analysis
 topics: [hosting]
 date: 2026-12-04

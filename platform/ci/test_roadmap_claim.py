@@ -1302,6 +1302,14 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIn("Finish first: 2 open bet PR(s) quiet 2+ h", out)
         self.assertIn("  - #20101 (last moved 19 h ago) wall-framing-takeoff", out)
         self.assertLess(out.index("#20101"), out.index("#20292"))
+        # A session tag rotates the head, so parallel runs do not all take the oldest PR.
+        firsts = set()
+        for tag in ("0", "1", "2", "3"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"20101", "20292"})
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=[]), 0)
@@ -1454,23 +1462,6 @@ class RedDeployTest(unittest.TestCase):
         self.assertIn("DEPLOY RED: bet #2 jobshop-quote: priv-jobshop-quote-deploy.yml failed 4 run(s)",
                       buf.getvalue())
 
-    def test_an_owner_step_cause_says_not_to_open_a_fix(self):
-        # 2026-12-02..04: six PRs re-landed a lookup retry for a revoked Cloudflare token.
-        red = {"cmmc": ("priv-cmmc-deploy.yml", 3, "2026-12-02T03:25:15Z", "Cloudflare rejects it")}
-        buf = io.StringIO()
-        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
-                contextlib.redirect_stdout(buf):
-            ranks = rc.print_red_deploys([(4, "CMMC", "cmmc")], rc.DEFAULT_REPO, red=red,
-                                         open_rows=[{"number": 21447, "updated": 0, "draft": False,
-                                                     "title": "cmmc (bet #4): deploy red retry [x]"}],
-                                         claims=None)
-        out = buf.getvalue()
-        self.assertEqual(ranks, [4])
-        self.assertIn("DEPLOY RED (owner step): bet #4 cmmc", out)
-        self.assertIn("Cause: Cloudflare rejects it. Do not open or re-land a code fix", out)
-        self.assertNotIn("#21447", out)
-        self.assertNotIn("comes before any item below", out)
-
     def test_an_open_fix_pr_is_named_next_to_the_red_deploy(self):
         bets = [(1, "Pay apps", "payapps"), (4, "CMMC", "cmmc")]
         red = {"cmmc": ("priv-cmmc-deploy.yml", 3, "2026-11-30T19:00:00Z")}
@@ -1529,6 +1520,21 @@ class RedDeployTest(unittest.TestCase):
         self.assertIn("`roadmap_claim.py cmmc --slug cmmc-deploy-red-2026113019`", buf.getvalue())
         self.assertEqual(rc.red_claim_slug("cmmc", ""), "cmmc-deploy-red")
         self.assertEqual(rc.deploy_fix_claims("not a time", {"a-deploy": (1, "")}), [])
+
+    def test_an_owner_only_cause_is_an_owner_step_with_no_claim(self):
+        # 2026-12-05: three runs in 25 minutes claimed jobshop-quote's red deploy and found the
+        # repository's Cloudflare token rejected, which only the owner can replace.
+        red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 2, "2026-12-05T22:26:20Z")}
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            ranks = rc.print_red_deploys([(2, "Quotes", "jobshop-quote")], rc.DEFAULT_REPO, red=red,
+                                         open_rows=[], claims=lambda home, app: ({}, {}),
+                                         owner_cause=lambda wf: "Cloudflare token rejected")
+        out = buf.getvalue()
+        self.assertEqual(ranks, [2])
+        self.assertIn('says "Cloudflare token rejected": only the owner can fix that', out)
+        self.assertNotIn("--slug", out)
 
     def test_deploy_fix_prs_needs_both_the_bet_and_a_deploy(self):
         rows = [{"number": 1, "title": "cmmc (bet #4): a new SSP page [ssp]"},

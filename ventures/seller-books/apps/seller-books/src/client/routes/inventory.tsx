@@ -118,7 +118,17 @@ function PurchaseProof({ orgId }: { orgId: string }) {
         covers every item in it, or to an item bought on its own.
       </p>
       {p && p.items === 0 && (
-        <p className="text-sm text-stone-600">No stock bought in {p.year} is in the books.</p>
+        <p className="text-sm text-stone-600">
+          No stock bought in {p.year} is in the books.
+          {p.year === new Date().getFullYear() && (
+            <>
+              {" "}
+              <button type="button" className="underline" onClick={() => setYear(p.year - 1)}>
+                Show {p.year - 1}
+              </button>
+            </>
+          )}
+        </p>
       )}
       {p && p.items > 0 && (
         <>

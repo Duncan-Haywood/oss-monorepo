@@ -113,39 +113,6 @@
 
 decisions:
 
-- id: cloudflare-token-invalid
-  asks: []
-  prs: [21591]
-  gates: deployment
-  exposure: credential
-  opened: "2026-12-04"
-  action: >-
-    Re-issue the repository secret `CLOUDFLARE_API_TOKEN` (Settings -> Secrets
-    and variables -> Actions). Since 2026-12-02 03:20 UTC Cloudflare answers
-    every call with it "Invalid access token [code: 9109]", so it was revoked,
-    rolled or expired. The new token needs what the old one had: Account ->
-    Workers Scripts, D1 and R2 Storage Edit; Zone -> Zone Read, DNS Edit and
-    Workers Routes Edit on marisstella.app. Then re-run the last
-    `priv-portfolio-pages` run (or wait for the 3-hourly schedule). Setting
-    `CLOUDFLARE_MINTER_TOKEN` instead (platform/ci/cloudflare_mint/README.md)
-    also works for the jobs that use the minter.
-  unlocks:
-    - >-
-      marisstella.app updates again: the catalogue deploy failed 25 runs in a
-      row from 2026-12-02 02:48 UTC (run 47400922455, "Deploy the shard
-      Worker"), so nothing merged since is live.
-    - >-
-      Bet #4 (cmmc) and bet #5 (seller-books) production deploys go green
-      (runs 47331583285, 47331586588); payapps, jobshop-quote and
-      einvoice-pro would fail the same way on their next merge.
-  blocked_by: []
-  note: >-
-    Added 2026-12-04 by a ventures run. Agents cannot read or set secrets.
-    Six PRs (#21275, #21341, #21350, #21384, #21397, #21447) retried the
-    Cloudflare lookups instead; a retry cannot revive a revoked token.
-    `deploy_health.py` now prints this cause, and `roadmap_claim.py --bets`
-    tells runs not to open a fix. Remove the row once a deploy is green.
-
 - id: payout-rail
   asks: [2]
   prs: []
@@ -264,8 +231,11 @@ decisions:
     DNSSEC and the registrar, then the nameservers; (9) retire Cloudflare;
     (10) apply .github/rulesets/main.json with an admin token so the merge
     gate is required before CI starts applying.
-    Steps 1-4 take about an hour and reach the turnover point: after that CI
-    applies every stack on merge. Do not create an AWS Organization or
+    Status 2026-12-05 (owner's status.sh run, recorded in the runbook's
+    "Owner checklist" table): steps 1-4 are done. Do not ask for them
+    again. Next for the owner: step 5. Steps 6-9 wait until an agent says
+    they are due; step 10 can be done any time. Steps 1-4 took about an hour
+    and reached the turnover point: after that CI applies every stack on merge. Do not create an AWS Organization or
     enable Identity Center before step 3's first apply. This one row covers
     every AWS step; do not add others.
   unlocks:
@@ -305,7 +275,20 @@ decisions:
   exposure: credential
   opened: "2026-11-27"
   action: >-
-    Two settings that agents cannot supply. (1) Add Account -> Workers R2
+    First, and blocking every Cloudflare deploy: (0) replace the repository's
+    `CLOUDFLARE_API_TOKEN`. Since 2026-12-02 03:13 UTC every site deploy
+    (`priv-portfolio-pages.yml`, first run 46797790978, latest 47576895472)
+    fails with "Authentication error [code: 10000]" on the Workers services
+    API, so nothing merged since 2026-12-02 02:13 is on marisstella.app. On
+    2026-12-02 and 12-04 the cmmc and seller-books deploys passed the token
+    check but failed "No workers.dev subdomain" (the token no longer reads
+    the account's Workers settings), and on 2026-12-05 the jobshop-quote
+    deploy (run 47576908724) found the token rejected outright by both
+    `/user/tokens/verify` and `/accounts/<id>/tokens/verify`. Create a new
+    token (Workers Scripts, D1, R2 Storage and Workers AI edit; Zone Read,
+    DNS and Workers Routes edit) and save it
+    as `CLOUDFLARE_API_TOKEN`; that also covers (1). Then two settings that
+    agents cannot supply. (1) Add Account -> Workers R2
     Storage -> Edit to the repository's `CLOUDFLARE_API_TOKEN`. PayApps' first
     deploy (run 45947552522) was refused on R2, so it is live without
     attachments, and Job Shop Quote (bet #2) cannot deploy at all without R2,
@@ -326,9 +309,39 @@ decisions:
       (backup packets, RFI files, daily-report photos).
   blocked_by: []
   note: >-
-    Added 2026-11-27 by the jobshop-quote deploy-workflow-port run. Remove (1)
+    (0) added 2026-12-05 by the jobshop-quote-deploy-red-2026120522 run; remove
+    it once `deploy_health.py` shows a green site deploy. Added 2026-11-27 by
+    the jobshop-quote deploy-workflow-port run. Remove (1)
     once a deploy summary reports R2 on, and (2) once the secret is set or
     declined.
+
+- id: cloudflare-token-expired
+  asks: []
+  prs: [21571]
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-04"
+  action: >-
+    The repository's `CLOUDFLARE_API_TOKEN` expired at 2026-12-02 03:00 UTC
+    (Cloudflare's own verify: status "expired", not_before 01:00, so a 2 h
+    token). The site and every paid app's deploy have been red since: last
+    good deploy 02:27, first failure 03:21. It is not a scope problem and a
+    retry does not help. Create a token with the same permissions (the
+    `paid-app-deploy-settings` row lists them; the site needs Workers Scripts
+    Edit) and no short expiry, store it as the `CLOUDFLARE_API_TOKEN` secret,
+    and reconnect the agent sessions' Cloudflare connector, which holds the
+    same expired token. Keep the AWS cutover's short-lived token
+    (`platform/aws/cutover/README.md`) separate from this one.
+  unlocks:
+    - >-
+      https://marisstella.app/ and the cmmc, seller-books and payapps deploys
+      go green on the next merge or scheduled run (once merges flow again).
+  blocked_by: []
+  note: >-
+    Added 2026-12-04 by the cloudflare-token-expired run, which also made the
+    deploy workflows' token check require status "active" so an expired
+    token fails with this cause instead of a misleading later error. Remove
+    once a deploy succeeds. Supersedes the scope diagnosis in PR #21329.
 
 - id: einvoice-provider-identification
   asks: []

@@ -45,6 +45,14 @@ print one part). Then make the numbers true before you trust them:
 - **Count leaked work.** Branches or pull requests a recorded run pushed that
   were not on `main` 24 hours later. Set `merged: false` on their records.
   Then land or close each one, per `land-your-work.md`.
+- **Fix the top time sink.** `python3 prompts/runcost.py sinks` ranks where
+  runs' tool time went (category, slowest helpers, failed and repeated calls).
+  Read a few runs behind the top sink, then ship one fix to the tooling or
+  workflow behind it (a `platform/ci/*` helper, test setup, a slow default),
+  logged in `experiments.md` with the sink's minutes before; the next review
+  compares (`prompts/README.md`, "What the review track may change"). Never
+  shrink or skip a required check to save time. Until records carry runcost
+  v2 timing (`runs_timed` 0), say so and skip.
 
 ## 2. Audit
 
