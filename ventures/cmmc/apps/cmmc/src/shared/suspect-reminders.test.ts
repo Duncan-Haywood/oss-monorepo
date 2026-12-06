@@ -6,6 +6,7 @@ import {
   oldestAwareInStage,
   type SuspectReminderRow,
   suspectReminderStage,
+  suspectReportDates,
 } from "./suspect-reminders";
 
 const row = (over: Partial<SuspectReminderRow> = {}): SuspectReminderRow => ({
@@ -79,5 +80,32 @@ describe("dueSuspectReminders", () => {
     expect(oldestAwareInStage("2026-12-31")).toBe("2026-10-02");
     const edge = row({ awareOn: oldestAwareInStage("2026-12-31") });
     expect(dueSuspectReminders([edge], "2026-12-31")[0]?.daysLeft).toBe(-30);
+  });
+});
+
+describe("suspectReportDates", () => {
+  it("counts open items still to report per report date, oldest first", () => {
+    const dates = suspectReportDates([
+      row({ id: "a", awareOn: "2026-11-01" }),
+      row({ id: "b", awareOn: "2026-11-01", notifiedOn: "2026-11-05" }), // GIDEP still to send
+      row({ id: "c", awareOn: "2026-10-01" }),
+      row({ id: "d", awareOn: "2026-10-15", closedOn: "2026-11-01" }),
+      row({ id: "e", awareOn: "2026-10-15", authentic: "yes" }),
+      row({
+        id: "f",
+        awareOn: "2026-10-20",
+        notifiedOn: "2026-10-21",
+        noGidepReason: "prime reports",
+      }),
+      row({ id: "g", awareOn: "2026-10-2x" }),
+    ]);
+    expect(dates).toEqual([
+      { due: "2026-11-30", items: 1 },
+      { due: "2026-12-31", items: 2 },
+    ]);
+  });
+
+  it("is empty when nothing is open", () => {
+    expect(suspectReportDates([])).toEqual([]);
   });
 });

@@ -17,6 +17,7 @@ import {
   suspectSummary,
   validateSuspect,
 } from "@shared/suspect-parts";
+import { suspectReportDates } from "@shared/suspect-reminders";
 import { and, desc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { suspectPart } from "../../db/schema";
@@ -88,6 +89,11 @@ export async function suspectList(ctx: AppContext, orgId: string) {
     summary: suspectSummary(all, on),
     items,
   };
+}
+
+/** Open items' report dates with a count per date, for the due-dates calendar (no part or supplier). */
+export async function suspectReportDatesFor(ctx: AppContext, orgId: string) {
+  return suspectReportDates(await rows(ctx, orgId));
 }
 
 export async function suspectCsvFor(ctx: AppContext, orgId: string) {

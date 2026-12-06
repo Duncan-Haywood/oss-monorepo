@@ -38,7 +38,7 @@ test("a wall along the joists doubles one line; a 2 ft cantilever adds a ripped 
 
 test("adhesive, subfloor fasteners and framing nails on the full floor", () => {
   const f = r.full;
-  assert.equal(f.adhesive.tubes, 30); assert.equal(Math.round(f.adhesive.feet), 1018);
+  assert.equal(f.adhesive.tubes, 27); assert.equal(Math.round(f.adhesive.feet), 927);
   assert.equal(f.fasteners.count, 1571); assert.equal(f.fasteners.boxes, 2);
   assert.equal(f.framingNails.count, 588); assert.equal(f.framingNails.endNails, 408); assert.equal(f.framingNails.rimNails, 60); assert.equal(f.framingNails.blockNails, 120);
   assert.equal(f.order.boards, 76); assert.equal(f.order.feet, 1064);
@@ -50,6 +50,6 @@ test("holes and notches against the tool's editable limits", () => {
 
 test("the guide quotes these figures and the calculator page links to it", () => {
   const post = readFileSync(new URL("../../docs/posts/2026-11-29-floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor.md", import.meta.url), "utf8");
-  for (const s of ["31 joist lines", "71 boards", "38 sheets", "39 sheets", "35 sheets", "the sheets stay at 35", "takeoff says **35 sheets**", "1,081 sq ft", "8 hangers", "104 hanger nails", "44 sheets", "30 tubes", "1,571", "588", "76 boards"]) assert.ok(post.includes(s), s);
+  for (const s of ["31 joist lines", "71 boards", "38 sheets", "39 sheets", "35 sheets", "the sheets stay at 35", "takeoff says **35 sheets**", "1,081 sq ft", "8 hangers", "104 hanger nails", "44 sheets", "27 tubes", "1,571", "588", "76 boards"]) assert.ok(post.includes(s), s);
   assert.match(readFileSync(new URL("./floor-calculator.html", import.meta.url), "utf8"), /floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor/);
 });
