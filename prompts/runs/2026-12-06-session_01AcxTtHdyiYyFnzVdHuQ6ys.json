@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "site.test.mjs keeps an allow-list of downloadable files; the new .xlsx failed the broken-link check until it was added (fixed in the same PR)",
-    "CI's cmmc job failed on tsc (TS2739 in the new ca-log-import.test.ts: caStage wants id/ref/ownerUserId); run_venture_tests.py cmmc passed locally because vitest strips types without checking them. Fixed in a follow-up commit."
+    "CI's cmmc job failed on tsc (TS2739 in the new ca-log-import.test.ts: caStage wants id/ref/ownerUserId); run_venture_tests.py cmmc passed locally because vitest strips types without checking them. Fixed in a follow-up commit.",
+    "The tsc fix commit was not biome-formatted (my check command printed nothing and I took that as clean); CI's lint failed and a format commit fixed it."
   ],
   "integrity_issues": [],
   "doc_friction": [
