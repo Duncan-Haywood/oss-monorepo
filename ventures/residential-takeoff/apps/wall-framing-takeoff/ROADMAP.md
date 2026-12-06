@@ -904,7 +904,9 @@ mutant each fail it).
    wall against a hand-traced ground truth, done 2026-12-05 (residential-plan-wall-bench,
    `docs/plan-pdf-adu-sheet.md`: recall 99.6%, each exterior wall's three copies merged into one by
    `mergeTwins`). Next: a door read from a swing arc against a whole wall (one of six doors joined on
-   that sheet), a second drafter's sheet, and dimension and leader lines (the largest false finds);
+   that sheet), a second drafter's sheet, and the Escondido re-bench of the dimension and leader
+   filter (dimension-leader-lines, done 2026-12-06 on made-up sheets: `dimensionLines` drops a line
+   ticked or arrowed at both ends, or arrowed at one, before pairing; `planpdf-dims.test.mjs`);
    walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
    (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
    one wall with a door, done 2026-11-29 (door-gap-bridge, `bridgeDoorGaps`, `planpdf-doors.test.mjs`:

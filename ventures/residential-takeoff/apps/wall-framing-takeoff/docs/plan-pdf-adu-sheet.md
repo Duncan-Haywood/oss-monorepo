@@ -102,7 +102,8 @@ node planpdf-real-bench.mjs prototype_res_small_house_model.pdf   # the VA sheet
 - A second residential sheet of another drafter's style (LA's standard plans, Santa Ana's), traced the
   same way, so the bench is not one architect's linework.
 - The false finds: dimension and leader lines (thin, with arrowheads or ticks at their ends) are the
-  largest share here.
+  largest share here. A filter for them landed 2026-12-06 on made-up sheets (below); re-run this bench
+  with it to count what it removes.
 
 ## 2026-12-06: stepped walls (reland-21562)
 
@@ -111,3 +112,16 @@ on this sheet on 2026-12-06. Without its guards it cost recall (99.6% -> 99.4%) 
 false centre line. With the guards (both parts at least 24 in, spacings 0.5 to 4.5 in apart) this sheet
 reads 30 walls, recall 99.6%, 103.5 ft on no wall (was 100.8 ft). The sheet has no flush step, so this
 measures only the option's cost here, not what it finds.
+
+## 2026-12-06: dimension and leader lines (dimension-leader-lines)
+
+`dimensionLines` (`planpdf.mjs`) now drops, before the pairing, a line that ends in a tick or an
+arrowhead at both ends (a dimension line) or in an arrowhead at either end (a leader). It is tested on
+made-up sheets (`planpdf-dims.test.mjs`): two dimension strings stacked 8 in apart that paired as a
+wall, a dimension line with arrowheads, a leader beside a counter edge, and the cases that must not
+change (a hatched band, corners and tees, a swing arc at a jamb, an extension line in line with a side
+wall's outer face). **Not yet run on this sheet:** the Escondido host refused the session, so the
+103.5 ft of false centre line above is not counted as reduced. Two limits a re-bench should look for:
+a dimension line broken by its text (each piece is ticked at one end only, so it is kept), and a
+leader ending in a dot or with no arrowhead (kept). The keynote leader (14.8 ft) is only caught if
+its arrowhead is drawn as straight strokes.
