@@ -224,6 +224,7 @@ export function planUnderlay(page) {
   return { ok: true, svg, trace: underlayTrace(page, scale), uv: snapPoints(page), scale, scanned: false, clipped };
 }
 
+const RETURN_MIN = 12; // inches: the shortest wall piece kept, and only as a return bridged across a door gap
 const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as too dense to pair
 
 /**
@@ -250,7 +251,10 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * confirm), and, on a wall drawn whole through its doorway, where a door's
  * swing arc has its hinge and latch on the wall (`swingArcDoors`, marked
  * `swing: true`); `openings` lists those, by index into `walls`. `lines` counts the face lines read and
- * `filled` those that came from fills. A pair whose faces are drawn along
+ * `filled` those that came from fills. A pair 1 to 2 ft long is kept only as a
+ * return: one end on a found wall, a found wall of its thickness in line a door's
+ * width away, and the gap between them bridged (a closet's 2 ft return beside a
+ * bypass door; docs/plan-pdf-sdc-sheet.md). A pair whose faces are drawn along
  * less than 30% of its length on either side is turned down (`faceCover`)
  * while pairing, so its lines stay free to pair with the right partner, and
  * `thin` counts those turned down that were 2 ft or longer (one line may be
@@ -314,11 +318,29 @@ export function findWalls(page, trace, box, opts = {}) {
   };
   const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, capOverhang: true, stepFaces: true, accept });
   // pairDoubleLines puts its paired centre lines first, then the unpaired runs
-  const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: /** @type {any} */ (s).thickness ?? r.thickness }))
-    .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
+  const paired = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: /** @type {any} */ (s).thickness ?? r.thickness }));
+  const plen = (/** @type {{ a: Pt, b: Pt }} */ w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+  const walls = paired.filter((w) => plen(w) >= 24);
   mergeTwins(walls);
   joinEnds(walls);
-  const bridged = bridgeDoorGaps(walls, marks, r.thickness, { cased: opts.cased !== false });
+  // a return: a pair 1 to 2 ft long (a closet's 2 ft return beside a bypass
+  // door) is kept only when one of its ends lands on a wall already found and
+  // a door gap then joins it to a wall in line; any other short pair is a
+  // jamb, a text mask or casework, and stays dropped
+  // a door gap's width from a wall of the same thickness (within an inch) in
+  // line with it. Walls are bridged among themselves first, so a return that
+  // is not joined never stands in another opening's way.
+  const cased = opts.cased !== false;
+  const first = bridgeDoorGaps(walls, marks, r.thickness, { cased });
+  const found = first.length;
+  /** @type {any[]} */
+  const all = [...first];
+  for (const w of paired) if (plen(w) >= RETURN_MIN && plen(w) < 24) all.push({ ...w, ret: true, openings: [] });
+  const attached = joinEnds(all, found);
+  const returns = all.slice(found).filter((w, k) => attached.has(found + k) && first.some((v) => facesAcrossGap(w, v)));
+  const bridged = returns.length
+    ? bridgeDoorGaps([...first, ...returns], marks, r.thickness, { cased }).filter((w) => !(/** @type {any} */ (w).ret && !w.openings.length))
+    : first;
   if (opts.swings !== false) swingArcDoors(bridged, marks);
   const q = (v) => Math.round(v * 16) / 16;
   /** @type {{ wall: number, kind: "door" | "window", offset: number, width: number, cased?: true, swing?: true }[]} */
@@ -476,7 +498,7 @@ export function bridgeDoorGaps(walls, marks, thickness, opts = {}) {
     const ta = w.a.x * dx + w.a.y * dy, tb = w.b.x * dx + w.b.y * dy;
     g.items.push(ta <= tb ? { i, t0: ta, t1: tb, p0: w.a, p1: w.b } : { i, t0: tb, t1: ta, p0: w.b, p1: w.a });
   });
-  const result = walls.map((w) => ({ ...w, openings: /** @type {{ kind: "door" | "window", offset: number, width: number, cased?: true }[]} */ ([]) }));
+  const result = walls.map((w) => ({ ...w, openings: /** @type {{ kind: "door" | "window", offset: number, width: number, cased?: true }[]} */ ([...(/** @type {any} */ (w).openings || [])]) }));
   const gone = new Set();
   for (const g of groups) {
     if (g.items.length < 2) continue;
@@ -545,6 +567,27 @@ export function bridgeDoorGaps(walls, marks, thickness, opts = {}) {
     }
   }
   return result.filter((_, i) => !gone.has(i));
+}
+
+/**
+ * Whether wall `w` lies in line with wall `v` (within half a degree and an
+ * inch of its centre line), is within an inch of its thickness, and the gap
+ * between their ends along that line is a door's width (`GAP_MIN` to
+ * `GAP_MAX`): the test a short return must pass before it may be bridged.
+ * @param {{ a: Pt, b: Pt, thickness: number }} w @param {{ a: Pt, b: Pt, thickness: number }} v
+ */
+function facesAcrossGap(w, v) {
+  if (Math.abs(w.thickness - v.thickness) > 1) return false;
+  const L = Math.hypot(v.b.x - v.a.x, v.b.y - v.a.y), l = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+  if (!(L > 0) || !(l > 0)) return false;
+  const ux = (v.b.x - v.a.x) / L, uy = (v.b.y - v.a.y) / L;
+  if (Math.abs(ux * (w.b.y - w.a.y) - uy * (w.b.x - w.a.x)) / l > Math.sin(0.5 * Math.PI / 180)) return false;
+  const across = (/** @type {Pt} */ p) => Math.abs((p.x - v.a.x) * -uy + (p.y - v.a.y) * ux);
+  if (across(w.a) > 1 || across(w.b) > 1) return false;
+  const along = (/** @type {Pt} */ p) => (p.x - v.a.x) * ux + (p.y - v.a.y) * uy;
+  const lo = Math.min(along(w.a), along(w.b)), hi = Math.max(along(w.a), along(w.b));
+  const gap = lo >= L ? lo - L : hi <= 0 ? -hi : -1;
+  return gap >= GAP_MIN && gap <= GAP_MAX;
 }
 
 export const SWING_MIN = 18, SWING_MAX = 48; // inches: one door leaf, a closet door to a 4 ft door
@@ -836,12 +879,22 @@ export function mergeTwins(walls) {
 }
 
 const STUB = 24; // inches an end may run past a crossing wall and still be cut back to it
-function joinEnds(walls) {
+/**
+ * Carries each wall end that stops short of (or runs a little past) a crossing
+ * wall onto that wall's centre line. With `first` above 0 only the ends of
+ * walls from `first` on move, and only onto walls before it (a short return
+ * onto the walls already found, never the other way round). Returns the
+ * indices of the walls with an end carried.
+ * @param {{ a: Pt, b: Pt, thickness: number }[]} walls
+ * @param {number} [first]
+ */
+function joinEnds(walls, first = 0) {
   const orig = walls.map((w) => ({ a: { ...w.a }, b: { ...w.b } }));
-  for (let i = 0; i < walls.length; i++) for (const end of /** @type {const} */ (["a", "b"])) {
+  const moved = new Set();
+  for (let i = first; i < walls.length; i++) for (const end of /** @type {const} */ (["a", "b"])) {
     const A = orig[i], E = A[end];
     let best = null, bestD = Infinity;
-    for (let j = 0; j < orig.length; j++) {
+    for (let j = 0; j < (first > 0 ? first : orig.length); j++) {
       if (j === i) continue;
       const B = orig[j];
       const d1 = { x: A.b.x - A.a.x, y: A.b.y - A.a.y }, d2 = { x: B.b.x - B.a.x, y: B.b.y - B.a.y };
@@ -860,6 +913,7 @@ function joinEnds(walls) {
       if (s < -reach || s > l2 + reach) continue;
       if (dE < bestD) { bestD = dE; best = P; }
     }
-    if (best) walls[i][end] = best;
+    if (best) { walls[i][end] = best; moved.add(i); }
   }
+  return moved;
 }

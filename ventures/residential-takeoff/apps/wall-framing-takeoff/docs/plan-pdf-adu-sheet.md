@@ -102,7 +102,8 @@ node planpdf-real-bench.mjs prototype_res_small_house_model.pdf   # the VA sheet
 - The doors with no arc: a bifold (two short leaves at an angle) or a bypass pair (two leaves along the
   wall) on a whole wall.
 - A second residential sheet of another drafter's style (LA's standard plans, Santa Ana's), traced the
-  same way, so the bench is not one architect's linework.
+  same way, so the bench is not one architect's linework. Done 2026-12-06: San Diego County's Plan C,
+  `plan-pdf-sdc-sheet.md` (that change leaves this sheet's counts as they were).
 - The false finds: dimension and leader lines (thin, with arrowheads or ticks at their ends) are the
   largest share here. A filter for them landed 2026-12-06 on made-up sheets (below); re-run this bench
   with it to count what it removes.
