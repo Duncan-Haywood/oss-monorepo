@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVMwWJQEQNqeovUYjz7",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T12:56:13Z",
+  "ended": "2026-12-03T13:06:01Z",
+  "wall_minutes": 11.16,
+  "tokens_in": 7900502,
+  "tokens_out": 27905,
+  "cost_usd": 3.0804,
+  "tool_calls": 74,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21475",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge blocked: every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02T22:33Z, so required checks never report; no PR has merged since 2026-12-02 03:26 UTC (owner ask in PR #21421, itself unmergeable).",
+    "run_venture_tests.py --changed failed payapps: takeoff-vendor-parity (payapps vendors ventilation.mjs byte for byte); fixed with node apps/payapps/scripts/sync-takeoff.mjs, parity test passes."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' and land_pr.py merge cannot be followed while the required gates fail to start; the ask that explains it (PR #21421, docs/reports/2026-12-03-pull-request-target-blocked-by-default.md) is not on main, so each run rediscovers the outage (this one spent ~5 min on it)."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets printed DEPLOY RED and 'Finish first' with 68 PRs to re-land, but no GATES DOWN line (PR #21419 adds it, also unmergeable), steering toward re-lands that cannot merge."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation.mjs",
+      "issue": "No header line says payapps vendors this module (sync-takeoff.mjs); found only when the payapps parity test failed."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Merge yourself is impossible while the gates fail to start; left PR #21475 open and ready instead of re-landing or bypassing gates.",
+      "did": "opened PR, ready for review, unmerged",
+      "result": "waits on the owner's Actions event policy"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: a small engine slice whose figures are already on how-many-roof-vents.html; owner asked for consolidated posts, not one per PR.",
+      "did": "ROADMAP entries in both editions instead",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md (box-vents entry)",
+    "ventures/wall-framing-takeoff/ROADMAP.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: none workable (89 all claimed). Ideas inbox empty. Routed ventures/1. Took bet #6 'Not done' gap: box vents counted by ventilation.mjs, both editions, plus a budget '48 ft pieces' unit bug fix.",
+  "corrections": [],
+  "redteam": null,
+  "verification": "node --test ventilation, ventilation-fuzz, budget, text-numbers in both editions pass; roof-vents-bench.test 5/5; page ventilation tests pass; payapps takeoff-vendor-parity passes after sync; run_venture_tests --changed: site page checks, typecheck, unwired checks ok.",
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "be867d14-01ff-59d9-8887-88366320e32d",
+    "transcripts": 1,
+    "first": "2026-12-03T12:56:13Z",
+    "last": "2026-12-03T13:07:23Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 73,
+        "input": 142,
+        "output": 27905,
+        "thinking": 5412,
+        "cache_read": 7779629,
+        "cache_write_5m": 0,
+        "cache_write_1h": 120731,
+        "api_equivalent_usd": 3.0804,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 73,
+      "input": 142,
+      "output": 27905,
+      "thinking": 5412,
+      "cache_read": 7779629,
+      "cache_write_5m": 0,
+      "cache_write_1h": 120731,
+      "api_equivalent_usd": 3.0804,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 74,
+    "tools": {
+      "Bash": 73,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.16,
+      "active_minutes": 11.16,
+      "model_minutes": 4.36,
+      "tool_minutes": 6.81,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "engine option, tests in two editions, page field, bench rewire",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 97.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

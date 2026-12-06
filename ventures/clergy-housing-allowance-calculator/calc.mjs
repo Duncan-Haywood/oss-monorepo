@@ -1,7 +1,7 @@
 // Minister's housing allowance (IRC section 107). Pure arithmetic over what the user types in. For a minister who owns or rents a home,
 // the income-tax exclusion is the LEAST of three numbers: the amount the church designated in advance, the housing costs actually
 // paid, and the fair rental value of the home (furnished, with utilities). The exclusion never touches self-employment tax: a minister
-// pays SE tax on wages plus the housing exclusion. A minister in a church-owned parsonage excludes its fair rental value instead.
+// pays SE tax on wages plus the full housing allowance (IRS Pub 517), not only the excluded part. A minister in a church-owned parsonage excludes its fair rental value instead.
 
 export const MODES = ["own", "rent", "parsonage"];
 const round2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
@@ -85,7 +85,10 @@ export function plan(input) {
   const taxRate = (fed + state) / 100;
   const incomeTaxSaved = round2(excluded * taxRate);
   const missedTax = round2(missed * taxRate);
-  const seEarnings = Math.max(wages + excluded - bizExpenses, 0);
+  // Pub 517: net earnings from self-employment include the whole housing allowance (excluded and taxable parts) or, for a
+  // parsonage, its fair rental value plus any utility allowance paid, less unreimbursed ministry expenses.
+  const housingForSE = mode === "parsonage" ? frv + designated : designated;
+  const seEarnings = Math.max(wages + housingForSE - bizExpenses, 0);
   const seWith = seTax(seEarnings, wageBase);
   const seOnHousing = round2(seWith - seTax(Math.max(wages - bizExpenses, 0), wageBase));
   const monthly = (x) => round2(x / 12);
@@ -100,7 +103,7 @@ export function plan(input) {
     if (taxableExcess > 0) advice.push(`${usd(taxableExcess)} of the designation is above what the home actually costs or rents for, so it is taxable wages. Lower the designation next year, or keep better records if the costs are real.`);
     if (limiter === "rental" && expenses > frv) advice.push(`Your costs (${usd(expenses)}) exceed the home's fair rental value (${usd(frv)}), which caps the exclusion. The extra ${usd(round2(expenses - frv))} is not excludable.`);
   }
-  advice.push(`Self-employment tax is not reduced by the allowance. On ${usd(round2(seEarnings))} of wages plus excluded housing you owe about ${usd(seWith)} (${usd(seOnHousing)} of it caused by the housing exclusion). Ministers are usually treated as self-employed for Social Security and Medicare even when the church issues a W-2.`);
+  advice.push(`Self-employment tax is not reduced by the allowance. On ${usd(round2(seEarnings))} of salary plus the housing allowance you owe about ${usd(seWith)} (${usd(seOnHousing)} of it on the housing allowance). Ministers are usually treated as self-employed for Social Security and Medicare even when the church issues a W-2.`);
   advice.push(`Suggested designation for next year: ${usd(recommended)} (${usd(monthly(recommended))} a month), your expected costs plus a ${cushion}% cushion, capped at fair rental value for an owned or rented home.`);
   return {
     mode, items, expenses, frv, designated, excluded, taxableExcess, missed, missedTax, limiter, recommended,

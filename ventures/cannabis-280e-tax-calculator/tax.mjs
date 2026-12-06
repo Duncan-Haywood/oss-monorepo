@@ -50,7 +50,13 @@ export function estimate(input) {
     taxPctOfReceipts: receipts > 0 ? cents((totalTax / receipts) * 100) : null,
     owesTaxWhileLosingMoney: trueNet <= 0 && totalTax > 0,
     // Opex at which after-tax cash is exactly zero (no reclassification).
-    maxOpexBeforeCashNegative: cents(grossProfit * (1 - (fedRate + (applies && stateConforms ? stateRate : 0)))),
+    // 280E with a conforming state: cash = GP - opex - GP*(f+s), so opex = GP*(1-f-s).
+    // 280E federally, state allows deductions: cash = (GP-opex)*(1-s) - GP*f,
+    // so opex = GP - GP*f/(1-s). No 280E: cash = (GP-opex)*(1-f-s), so opex = GP.
+    maxOpexBeforeCashNegative: cents(
+      !applies ? grossProfit
+        : stateConforms ? grossProfit * (1 - fedRate - stateRate)
+        : grossProfit - (grossProfit * fedRate) / (1 - stateRate)),
     savingPer1000Reclassified: applies ? cents(1000 * (fedRate + (stateConforms ? stateRate : 0))) : 0,
   };
   return out;

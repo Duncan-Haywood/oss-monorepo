@@ -13,6 +13,32 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Supplier review history as one CSV (2026-12-06, supplier-review-history-csv, readable on every plan): the
+  supplier review history entry's "Not done: history in the supplier CSV export". Why: a registrar auditing ISO
+  9001 8.4.1 or AS9100D 8.4.1.1 c asks for the record of supplier evaluations across all suppliers and years,
+  and until now it could be read only one supplier at a time on screen. "Download every review (CSV)" under the
+  pass marks returns `supplier-reviews.csv` (`GET /suppliers/performance-reviews/export.csv`, every member,
+  tenant-scoped): Supplier, Reviewed, Decision, Recorded, grouped by supplier A to Z and newest review first,
+  with the UTC day each review was typed in, so a review entered late from a paper file shows as such; formula
+  cells guarded. It is a separate file, not columns on the flow-down `suppliers-cmmc-flowdown.csv`, whose one
+  row per supplier other tools read. `supplierReviewsCsv` in `src/shared/supplier-receipts.ts`. Tests: the
+  `supplierReviewsCsv` cases in `src/shared/supplier-receipts.test.ts` (order, formula guard, empty), the CSV
+  case in `test/worker/supplier-review.test.ts` (a viewer downloads it, another org's review is absent) and the
+  link in `Receipts.test.tsx`. Built without a shop asking (every Next item waits on demand). Not done: a
+  per-supplier page; the reviews in a zipped audit pack.
+- Suspect parts: receipts and NCRs from the same PO or lot (2026-12-06, suspect-parts-same-lot, readable on every plan
+  like the register): the reminders' "Not done: the receiving inspection or NCR raised from the same lot", as links
+  first. Why: once a lot is suspect the shop's next question is where else those pieces went, and the register showed
+  the PO as text only, so answering it meant searching the Receiving log and the NCR log by hand. Each register row now
+  lists the receiving-log deliveries on the same PO (case and spaces ignored) from the same supplier (any supplier when
+  the row names none), and the NCRs those deliveries name or that mention the lot (3+ characters, in the part number,
+  job or description, same or blank supplier). A delivery accepted in full is flagged "check where these pieces went",
+  a rejection with no NCR and an open NCR are flagged too; the app never decides a record is affected. Plain matching
+  only, no fuzzy guesses. `src/shared/suspect-related.ts` (pure), wired in `suspectList`; tests
+  `src/shared/suspect-related.test.ts`, `SuspectParts.test.tsx`, `test/worker/suspect-parts.test.ts` (match, flags,
+  tenant scope). The marketing page's "In the workspace" paragraph says so. Not done: reminder emails for those
+  follow-ups (the suspect reminder could count them), and links that open the matched receipt or NCR in its tab.
+
 - Family pages on the marketing site (2026-12-06, cmmc-family-pages, front door): 14 pages at
   `/cmmc-<family>-requirements` (for searches like "CMMC access control requirements" or "NIST 800-171 audit and
   accountability"), between the Level 2 hub and the 110 requirement pages. Each lists the family's requirements word
@@ -338,10 +364,6 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   tenants), `Audits.test.tsx`. Not done: a schedule laid out as a month grid (one column per month, an X per
   audit) is refused rather than read (read since 2026-12-01, audit-schedule-month-grid, above); findings from past audits are not imported; no free audit schedule
   template on the marketing site yet (its columns would be the export's).
-
-
-
-
 
 - Quality objectives filled from the gauge list (2026-12-01, objective-from-gauges-suppliers, Level 2 + Quality to set,
   readable on every plan): the first "Not done" of objective-from-ncr-log below. Two more feeds, no migration (`feed`
