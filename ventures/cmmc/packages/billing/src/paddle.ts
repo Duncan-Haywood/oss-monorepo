@@ -141,7 +141,10 @@ export async function verifyPaddleSignature(
     throw new WebhookSignatureError("Malformed Paddle-Signature header");
   }
   const nowSec = Math.floor((opts.nowMs ?? Date.now()) / 1000);
-  if (Math.abs(nowSec - Number(ts)) > (opts.toleranceSeconds ?? 300)) {
+  const tolerance = opts.toleranceSeconds ?? 300;
+  // Written as "not within" so a NaN clock or tolerance, or an infinite one, rejects instead of
+  // switching the replay window off (`x > NaN` is false).
+  if (!(Number.isFinite(tolerance) && Math.abs(nowSec - Number(ts)) <= tolerance)) {
     throw new WebhookSignatureError("Stale webhook timestamp");
   }
   const expected = await hmacSha256Hex(secret, `${ts}:${body}`);
