@@ -14,7 +14,7 @@
   "proprietary": [
     {
       "venture": "payapps",
-      "source_lines": 185204,
+      "source_lines": 188219,
       "track": "proprietary",
       "why": "flagship #1: the depth people pay for",
       "model": "subscription",
@@ -25,7 +25,7 @@
     },
     {
       "venture": "jobshop-quote",
-      "source_lines": 134863,
+      "source_lines": 140425,
       "track": "proprietary",
       "why": "flagship #2: the depth people pay for",
       "model": "subscription",
@@ -38,7 +38,7 @@
     },
     {
       "venture": "einvoice-preflight",
-      "source_lines": 40924,
+      "source_lines": 41494,
       "track": "proprietary",
       "why": "flagship #3: the depth people pay for",
       "model": "subscription",
@@ -57,7 +57,7 @@
     },
     {
       "venture": "cmmc",
-      "source_lines": 113258,
+      "source_lines": 117449,
       "track": "proprietary",
       "why": "flagship #4: the depth people pay for",
       "model": "subscription",
@@ -68,7 +68,7 @@
     },
     {
       "venture": "seller-books",
-      "source_lines": 77740,
+      "source_lines": 81759,
       "track": "proprietary",
       "why": "flagship #5: the depth people pay for",
       "model": "subscription",
@@ -79,7 +79,7 @@
     },
     {
       "venture": "wall-framing-takeoff",
-      "source_lines": 19361,
+      "source_lines": 19379,
       "track": "proprietary",
       "why": "flagship #6: the depth people pay for",
       "model": "one-off",
@@ -95,7 +95,7 @@
     },
     {
       "venture": "ai-bookkeeper",
-      "source_lines": 18456,
+      "source_lines": 18465,
       "track": "proprietary",
       "why": "flagship #8: the depth people pay for",
       "model": "subscription",
@@ -196,7 +196,7 @@
     },
     {
       "venture": "local-site-studio",
-      "source_lines": 97025,
+      "source_lines": 97107,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
@@ -207,7 +207,7 @@
     },
     {
       "venture": "einvoice-pro",
-      "source_lines": 61174,
+      "source_lines": 62837,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
@@ -221,19 +221,21 @@
       "move_order": 17
     },
     {
-      "venture": "for-leya",
-      "source_lines": 31455,
+      "venture": "petal-and-wing",
+      "source_lines": 41329,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "one-off",
       "model_why": "runs in the user's browser or machine; no per-user cost to serve",
-      "third_party_licences": [],
+      "third_party_licences": [
+        "ventures/petal-and-wing/store/vendor/three/LICENSE"
+      ],
       "moved": null,
       "move_order": 18
     },
     {
       "venture": "residential-takeoff",
-      "source_lines": 27236,
+      "source_lines": 27384,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
@@ -257,7 +259,7 @@
     },
     {
       "venture": "shed-designer",
-      "source_lines": 20687,
+      "source_lines": 20697,
       "track": "proprietary",
       "why": "has a paid model in models.yaml",
       "model": "subscription",
@@ -268,7 +270,7 @@
     },
     {
       "venture": "print-atelier",
-      "source_lines": 19420,
+      "source_lines": 19455,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
@@ -292,7 +294,7 @@
     },
     {
       "venture": "pay-app-guides",
-      "source_lines": 13208,
+      "source_lines": 13709,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "one-off",
@@ -303,7 +305,7 @@
     },
     {
       "venture": "babysitting-business-kit",
-      "source_lines": 11067,
+      "source_lines": 11096,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
@@ -314,7 +316,7 @@
     },
     {
       "venture": "machine-shop-guides",
-      "source_lines": 9386,
+      "source_lines": 9388,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
@@ -349,7 +351,7 @@
     },
     {
       "venture": "sales-export-to-journal",
-      "source_lines": 6717,
+      "source_lines": 6741,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "one-off",

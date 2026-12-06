@@ -70,6 +70,18 @@ describe("equipment and the de minimis safe harbor", () => {
     expect(w).toMatch(/taxpayer identification number/);
   });
 
+  it("asks for the election for a single small equipment purchase too", () => {
+    const ws = buildScheduleC({
+      ...base,
+      expenses: [{ date: "2026-02-01", category: "equipment", amountCents: 12_999 }],
+    });
+    expect(ws.equipment).toMatchObject({ deMinimisCount: 1, deMinimisCents: 12_999 });
+    const w = ws.warnings.find((x) => x.includes(DE_MINIMIS_ELECTION_TITLE));
+    expect(w).toMatch(
+      /^1 equipment purchase of \$2500\.00 or less \(\$129\.99 in all\) is on line 27b/,
+    );
+  });
+
   it("leaves equipment over the limit for Form 4562, out of lines 28 to 31", () => {
     const ws = buildScheduleC({
       ...base,

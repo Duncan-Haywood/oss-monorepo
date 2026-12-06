@@ -195,6 +195,8 @@ describe("opening balance from the last continuation sheet", () => {
     expect(readDate("10/31/2026")).toBe("2026-10-31");
     expect(readDate("46326")).toBe("2026-10-31"); // Excel serial day
     expect(readDate("2/30/2026")).toBeNull();
+    expect(readDate("2026-13-01")).toBeNull(); // month 13 is not January of the next year
+    expect(readDate("0099-12-31")).toBeNull(); // a two-digit year is not 1999
     expect(readDate("7")).toBeNull();
     expect(readDate("October")).toBeNull();
   });
@@ -298,6 +300,8 @@ describe("the public template's filled example (test/fixtures/README.md)", () =>
     ]);
     expect(lineRetainage(12_345, 0, 1000, 1000)).toBe(1_235); // $12.345 rounds half up to $12.35
     expect(lineRetainage(-12_345, 0, 1000, 1000)).toBe(-1_235); // deductive change order
+    expect(lineRetainage(4_999, 0, 1, 0)).toBe(0); // 0.4999 of a cent rounds down
+    expect(lineRetainage(5_000, 0, 1, 0)).toBe(1); // half a cent rounds up
     expect(lineRetainage(100_000, 50_000, 500, 1000)).toBe(10_000);
   });
 });

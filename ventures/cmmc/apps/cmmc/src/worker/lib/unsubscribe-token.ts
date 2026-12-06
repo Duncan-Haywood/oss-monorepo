@@ -6,11 +6,12 @@
 // expires: RFC 8058 asks that an unsubscribe link keep working, and all it can do is stop an email.
 // Verification goes through crypto.subtle.verify, which compares in constant time.
 
-export type UnsubscribeList = "affirmation_reminders" | "getting_started";
+export type UnsubscribeList = "affirmation_reminders" | "getting_started" | "suspect_reminders";
 // A link for one list never verifies for the other: the label is part of the signed message.
 const LABELS: Record<UnsubscribeList, string> = {
   affirmation_reminders: "cmmc:affirmation-reminders-unsubscribe:v1",
   getting_started: "cmmc:getting-started-unsubscribe:v1",
+  suspect_reminders: "cmmc:suspect-reminders-unsubscribe:v1",
 };
 const enc = new TextEncoder();
 

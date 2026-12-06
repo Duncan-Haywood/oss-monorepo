@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { buildProblem, localOnlyFiles, localOnlySummary, splitLocalOnly, changedPostPaths, checkProblems, COUNT_CHECKS, countProblem, inheritedKeysProblem, launchedProblems, notListedNote, placementProblems, PRODUCT_SITE_MODULES, productSites, postProblem, routerProblem, SITE_BUILD_TESTS, siteTestFiles, siteTestProblem, touchesRouterInputs, treeCheckArgs, treeCheckProblem } from './venture-preflight.mjs';
+import { spawnSync } from 'node:child_process';
+import { buildProblem, startBuild, localOnlyFiles, localOnlySummary, splitLocalOnly, changedPostPaths, checkProblems, COUNT_CHECKS, countProblem, inheritedKeysProblem, launchedProblems, notListedNote, placementProblems, PRODUCT_SITE_MODULES, productSites, postProblem, routerProblem, SITE_BUILD_TESTS, siteTestFiles, siteTestProblem, specSourcesProblem, touchesRouterInputs, treeCheckArgs, treeCheckProblem } from './venture-preflight.mjs';
 
 async function fixture(launched) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pf-'));
@@ -204,6 +205,26 @@ test('localOnlySummary groups local-only files by their first two directory leve
   assert.equal(localOnlySummary(files, 'v', 1), 'Where: eval/IDS/ (835), +2 more.');
 });
 
+test('startBuild runs beside synchronous steps and returns spawnSync-shaped output', async () => {
+  // A child that writes ~1 MB (far past a 64 KB pipe) while the parent sits
+  // in spawnSync: with piped output it would stall until the parent drained it.
+  const script = "process.stdout.write('x'.repeat(1 << 20)); process.stderr.write('warn'); process.exit(3)";
+  const started = Date.now();
+  const { done } = startBuild(null, ['-e', script]);
+  spawnSync('node', ['-e', 'setTimeout(() => {}, 1500)']);
+  const r = await done;
+  assert.equal(r.status, 3);
+  assert.equal(r.stdout.length, 1 << 20);
+  assert.equal(r.stderr, 'warn');
+  assert.ok(Date.now() - started < 10000);
+  assert.match(buildProblem(r), /build\.mjs failed:\nwarn/);
+});
+
+test('startBuild reports a clean exit as status 0', async () => {
+  const r = await startBuild(null, ['-e', "console.log('built')"]).done;
+  assert.deepEqual([r.status, r.stdout.trim(), r.stderr], [0, 'built', '']);
+});
+
 test('notListedNote names the app\'s own CI workflow when it has one, else the venture runner', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'preflight-note-'));
   await fs.mkdir(path.join(root, '.github', 'workflows'), { recursive: true });
@@ -248,4 +269,23 @@ test('productSites maps each served product site to its venture, and build.mjs b
   // A new product-site module (platform/pages/*-site.mjs) must join the list, or its app's preflight skips the build.
   const modules = (await fs.readdir(dir)).filter((f) => /-site\.mjs$/.test(f));
   for (const f of modules) assert.ok(PRODUCT_SITE_MODULES.some(([m]) => m === f), `${f} is missing from PRODUCT_SITE_MODULES`);
+});
+
+test('specSourcesProblem fails a new venture without Spec sources and only notes an existing one', () => {
+  const bare = '# Tool\n\nDoes things.\n';
+  assert.match(specSourcesProblem('t', bare, true).failure, /has no Spec sources/);
+  assert.equal(specSourcesProblem('t', bare, false).failure, null);
+  assert.match(specSourcesProblem('t', bare, false).note, /PRODUCT_PLAYBOOK\.md §7/);
+  assert.match(specSourcesProblem('t', null, true).failure, /README\.md is missing/);
+  assert.deepEqual(specSourcesProblem('t', null, false), { failure: null, note: null });
+});
+
+test('specSourcesProblem accepts a section naming a test, or none, and notes one with no test', () => {
+  const ok = '# T\n\n## Spec sources\n\nIRS Pub 946 table A-1; a CPA signs off. `calc.test.mjs` pins example 2.\n\n## Use\n';
+  assert.deepEqual(specSourcesProblem('t', ok, true), { failure: null, note: null });
+  assert.deepEqual(specSourcesProblem('t', 'Spec sources: none, no domain rules (a game).\n', true), { failure: null, note: null });
+  const noTest = '# T\n\n## Spec sources\n\n- W3C CSP Level 3\n\n## Usage\n\nnode --test\n';
+  const r = specSourcesProblem('t', noTest, true);
+  assert.equal(r.failure, null);
+  assert.match(r.note, /names no test/);
 });

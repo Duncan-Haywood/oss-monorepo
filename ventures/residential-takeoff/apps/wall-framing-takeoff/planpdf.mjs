@@ -296,10 +296,11 @@ export function findWalls(page, trace, box, opts = {}) {
     if (Math.hypot(c.b.x - c.a.x, c.b.y - c.a.y) >= 24) thin++;
     return false;
   };
-  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, capOverhang: true, accept });
+  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, capOverhang: true, stepFaces: true, accept });
   // pairDoubleLines puts its paired centre lines first, then the unpaired runs
-  const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: r.thickness }))
+  const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: /** @type {any} */ (s).thickness ?? r.thickness }))
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
+  mergeTwins(walls);
   joinEnds(walls);
   const bridged = bridgeDoorGaps(walls, marks, r.thickness, { cased: opts.cased !== false });
   const q = (v) => Math.round(v * 16) / 16;
@@ -528,6 +529,54 @@ function maskedFills(page) {
  * less than 2 ft is cut back too: the sketch is there to correct.
  * @param {{ a: Pt, b: Pt, thickness: number }[]} walls changed in place
  */
+/**
+ * One wall per wall. A real exterior wall is drawn with more than two parallel
+ * lines (finish, sheathing, the stud's faces, a hatched band's edges), and
+ * each pair of them comes out of the pairing as its own centre line, under an
+ * inch from the others: on the Escondido ADU sheet (`planpdf-adu-bench.mjs`)
+ * every exterior wall came in three times. Two centre lines under 3 in apart
+ * (`TWIN_MAX`, and under the walls' thickness) are one wall, since no two real
+ * walls stand that close. The limit is not the whole thickness: a plumbing
+ * chase (two thin walls with a gap) pairs once across both and once as one
+ * thin wall about 4 in off, and those are two walls to frame (the VA sheet,
+ * `planpdf-real-bench.mjs`). So a shorter wall within 2 degrees of parallel to
+ * a longer one, both its ends that near the longer's line, and at least half
+ * its length alongside it, is folded into the longer: the longer keeps its
+ * line and is stretched to cover the shorter's ends.
+ * @param {{ a: Pt, b: Pt, thickness: number }[]} walls changed in place
+ */
+export const TWIN_MAX = 3; // inches: no two real walls' centre lines are this close (a 2x3 and its finish is about 3-1/2 in)
+export function mergeTwins(walls) {
+  const L = (w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+  const order = walls.map((w, i) => ({ w, i, l: L(w) })).sort((p, q) => q.l - p.l || p.i - q.i);
+  /** @type {{ w: { a: Pt, b: Pt, thickness: number }, i: number }[]} */
+  const kept = [];
+  for (const { w, i, l } of order) {
+    let into = null;
+    for (const k of kept) {
+      const K = k.w, KL = L(K);
+      if (!(KL > 0) || !(l > 0)) continue;
+      const ux = (K.b.x - K.a.x) / KL, uy = (K.b.y - K.a.y) / KL;
+      if (Math.abs(ux * (w.b.y - w.a.y) - uy * (w.b.x - w.a.x)) / l > Math.sin(2 * Math.PI / 180)) continue;
+      const reach = Math.min(TWIN_MAX, Math.max(K.thickness, w.thickness));
+      const perp = (p) => Math.abs((p.x - K.a.x) * -uy + (p.y - K.a.y) * ux);
+      if (perp(w.a) >= reach || perp(w.b) >= reach) continue;
+      const s = (p) => (p.x - K.a.x) * ux + (p.y - K.a.y) * uy;
+      const lo = Math.min(s(w.a), s(w.b)), hi = Math.max(s(w.a), s(w.b));
+      if (Math.min(hi, KL) - Math.max(lo, 0) < 0.5 * l) continue;
+      const a0 = Math.min(lo, 0), a1 = Math.max(hi, KL);
+      const A = { ...K.a };
+      K.a = { x: A.x + ux * a0, y: A.y + uy * a0 };
+      K.b = { x: A.x + ux * a1, y: A.y + uy * a1 };
+      into = k;
+      break;
+    }
+    if (!into) kept.push({ w, i });
+  }
+  kept.sort((p, q) => p.i - q.i);
+  walls.splice(0, walls.length, ...kept.map((k) => k.w));
+}
+
 const STUB = 24; // inches an end may run past a crossing wall and still be cut back to it
 function joinEnds(walls) {
   const orig = walls.map((w) => ({ a: { ...w.a }, b: { ...w.b } }));

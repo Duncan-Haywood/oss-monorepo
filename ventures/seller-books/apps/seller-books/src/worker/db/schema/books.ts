@@ -486,6 +486,23 @@ export const filedInventory = sqliteTable(
 );
 
 /**
+ * Business startup costs (section 195) the seller paid before the business began, as one total, and the day
+ * it began. Not stock (Part III) and not equipment. The worksheet deducts up to $5,000 the year it began and
+ * amortizes the rest over 180 months from that month (shared/startup-costs.ts). One row per shop.
+ */
+export const startupCosts = sqliteTable(
+  "startup_costs",
+  {
+    orgId: orgId(),
+    totalCents: integer("total_cents").notNull(),
+    /** YYYY-MM-DD. */
+    began: text("began").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("startup_costs_org_idx").on(t.orgId)],
+);
+
+/**
  * The seller's own figures for the quarterly estimated-tax page (routes/org/reports.ts, "estimated-tax"):
  * what the books cannot know (filing status, W-2 wages and withholding, other income, last year's tax)
  * and the estimated payments sent toward each of the year's four due dates. Saved so the page shows the
@@ -502,7 +519,7 @@ export const estimateSettings = sqliteTable(
     /** May be negative (a loss elsewhere). */
     otherIncomeCents: cents("other_income_cents").notNull(),
     withholdingCents: cents("withholding_cents").notNull(),
-    /** Form 1040 line 24 for the year before; null when not entered. */
+    /** Form 1040 line 24 less refundable credits (IRC 6654(f)) for the year before; null when not entered. */
     priorYearTaxCents: cents("prior_year_tax_cents"),
     priorAgiOver150k: bool("prior_agi_over_150k").notNull(),
     /** Form 1040 line 11 for the year before; null when not entered (the checkbox above then decides). */
@@ -514,6 +531,10 @@ export const estimateSettings = sqliteTable(
      * it; null = worked out from the shop's earlier books (services/books/qbi-carryforward.ts).
      */
     qbiLossCarryforwardCents: cents("qbi_loss_carryforward_cents"),
+    /** Self-employed health insurance premiums for the year (Schedule 1 line 17, Form 7206), as typed. */
+    seHealthInsuranceCents: cents("se_health_insurance_cents").notNull().default(0),
+    /** The seller's own SEP, SIMPLE or solo 401(k) contributions for the year (Schedule 1 line 16). */
+    seRetirementCents: cents("se_retirement_cents").notNull().default(0),
     /** Estimated payments sent toward the April, June, September and January due dates. */
     paidQ1Cents: cents("paid_q1_cents").notNull(),
     paidQ2Cents: cents("paid_q2_cents").notNull(),
@@ -522,6 +543,38 @@ export const estimateSettings = sqliteTable(
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("estimate_settings_org_year_idx").on(t.orgId, t.year)],
+);
+
+/**
+ * The California 540-ES figures on the estimated-tax page (shared/ca-estimated-tax.ts), per shop and tax
+ * year, for the same owner and admins as the federal ones above: what the books cannot know (California AGI
+ * when it differs, itemized deductions, exemptions, last year's California tax and AGI, state withholding)
+ * and the 540-ES payments sent toward each of the four dates. `resident` is the page's "I live in
+ * California all year" box: unticking it keeps the figures but leaves California out of the calendar feed.
+ */
+export const caEstimateSettings = sqliteTable(
+  "ca_estimate_settings",
+  {
+    orgId: orgId(),
+    year: integer("year").notNull(),
+    resident: bool("resident").notNull(),
+    /** Null: the same as the federal AGI the books project. */
+    caAgiCents: cents("ca_agi_cents"),
+    /** Null: the standard deduction. */
+    itemizedCents: cents("itemized_cents"),
+    dependents: integer("dependents").notNull(),
+    /** Blind and 65-or-older exemptions. */
+    extraPersonal: integer("extra_personal").notNull(),
+    priorYearTaxCents: cents("prior_year_tax_cents"),
+    priorYearAgiCents: cents("prior_year_agi_cents"),
+    withholdingCents: cents("withholding_cents").notNull(),
+    paidQ1Cents: cents("paid_q1_cents").notNull(),
+    paidQ2Cents: cents("paid_q2_cents").notNull(),
+    paidQ3Cents: cents("paid_q3_cents").notNull(),
+    paidQ4Cents: cents("paid_q4_cents").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("ca_estimate_settings_org_year_idx").on(t.orgId, t.year)],
 );
 
 /**

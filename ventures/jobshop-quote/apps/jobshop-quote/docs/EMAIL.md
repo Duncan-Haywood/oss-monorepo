@@ -301,6 +301,21 @@ Tests: `test/worker/quote-expiry-reminder.test.ts`.
   Any other `{...}` is refused when the template is saved (400, naming it). Admins can also save the
   message on the form as the template: this quote's facts are turned back into placeholders. The
   estimator always edits and sends; nothing goes out from the template alone.
+- **The later template (2026-12-06):** a second box on the rate card
+  (`shop_settings.follow_up_later_template`, migration 0064) holds the starting message for the
+  second and later follow-up emails on a quote, the ones the built-in draft words "checking in
+  again". The form picks the slot from the follow-up emails already sent for the quote
+  (`followUpTemplateSlot`): none sent is "first", any sent is "later". A later follow-up with no
+  later template uses the first template, so a shop with one template sees no change; with neither,
+  the built-in draft. "Save as" on the form writes the slot this follow-up is in and says which.
+  Follow-ups logged without an email (a phone call) do not move the slot, matching the draft.
+- **In the settings spreadsheet (2026-12-06):** the rate card's settings export writes the email
+  signature and both templates as rows (`Email signature`, `Follow-up email template`, `Later
+  follow-up email template`), and the import reads them back unchanged, so a shop can keep its
+  wording with its rates or copy it to a second account. A follow-up label naming a later chase
+  ("Second follow-up message", "Follow-up again template") goes to the later template; a placeholder
+  typo is refused on import with its name, as on the rate card; `(none)` clears one
+  (`src/shared/settings-import.ts`).
 - **Threading:** a reply to the last email sent for the quote. Subject `Re: <that email's subject>`
   (`Following up: Quote Q-1001 from <shop>` when nothing was emailed from the app). References: the
   RFQ's thread when the follow-up goes back to the RFQ's sender (`quoteEmailThread`), then each

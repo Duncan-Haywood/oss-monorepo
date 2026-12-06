@@ -282,14 +282,17 @@ export function readMoney(
   const t = clean(s);
   if (t === "" || t === "-" || t === "–" || t === "$ -" || t === "$-") return { cents: 0 };
   let neg = false;
-  let x = t;
+  // Excel's Accounting format puts the sign outside the parentheses: "$ (1,234.50)".
+  let x = t.replace(/^\$\s*(?=\()/, "");
   if (/^\(.*\)$/.test(x)) {
     neg = true;
     x = x.slice(1, -1);
   }
   x = x.replace(/[$\s]/g, "").replace(/^usd/i, "");
   if (x.startsWith("-")) {
-    neg = !neg;
+    // "(-500)" is malformed, not a double negative that turns a deduct line into an add.
+    if (neg) return { error: `has two minus signs ("${t.slice(0, 30)}")` };
+    neg = true;
     x = x.slice(1);
   }
   if (decimalComma && /^\d{1,3}(\.\d{3})+$/.test(x)) x = x.split(".").join("");
