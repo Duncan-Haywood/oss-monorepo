@@ -1,9 +1,11 @@
 // Customers. Mounted under /api/orgs/:orgId behind requireOrg("viewer"): any member reads the list
-// and its CSV; estimators save a customer's address and merge two spellings of one customer.
+// and its CSV; estimators save a customer's address and payment terms, and merge two spellings of
+// one customer.
 import {
   customerMergeSchema,
   customerUnmergeSchema,
   listedCustomerAddressSchema,
+  listedCustomerTermsSchema,
 } from "@shared/api";
 import { Hono } from "hono";
 import { validate } from "../../lib/validate";
@@ -13,6 +15,7 @@ import {
   listCustomers,
   mergeCustomers,
   saveListedCustomerAddress,
+  saveListedCustomerTerms,
   unmergeCustomer,
 } from "../../services/customers";
 import type { AppEnv } from "../../types";
@@ -45,6 +48,16 @@ export const customerRoutes = new Hono<AppEnv>()
           c.req.valid("json"),
         ),
       ),
+  )
+  .put("/terms", requireRole("estimator"), validate("json", listedCustomerTermsSchema), async (c) =>
+    c.json(
+      await saveListedCustomerTerms(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.var.tenant.userId,
+        c.req.valid("json"),
+      ),
+    ),
   )
   .post("/merge", requireRole("estimator"), validate("json", customerMergeSchema), async (c) =>
     c.json(
