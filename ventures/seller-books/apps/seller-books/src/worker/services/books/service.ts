@@ -1,7 +1,13 @@
 // Database side of the books: loads tenant rows for the pure P&L / Schedule C builders and keeps lot costs
 // allocated. Every query filters by orgId.
 import type { ExpenseCategory } from "@shared/enums";
-import { PERIODS, qbiOf, SS_WAGE_BASE, selfEmploymentTax } from "@shared/estimated-tax";
+import {
+  PERIODS,
+  qbiOf,
+  SS_WAGE_BASE,
+  selfEmployedAdjustments,
+  selfEmploymentTax,
+} from "@shared/estimated-tax";
 import { buildPricingModels } from "@shared/pricing";
 import { and, eq, gt, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -16,6 +22,7 @@ import {
   platformCharge,
   sale,
   saleFee,
+  startupCosts,
   vehicleYear,
 } from "../../db/schema";
 import { notFound } from "../../lib/errors";
@@ -47,7 +54,7 @@ import {
 } from "./schedule-c";
 import { buildStockReport, type StockSaleInput } from "./stock";
 import { splitCents } from "./units";
-import { buildPartIV, type VehicleInput } from "./vehicle";
+import { buildPartIVs, type VehicleEntry, type VehicleInput, type VehiclePartIV } from "./vehicle";
 
 /**
  * The sum of a sale row's itemised fees, as a correlated subquery for a select from `sale`. The columns are
@@ -429,6 +436,7 @@ export async function businessMiles(ctx: AppContext, orgId: string, from: string
       date: mileageTrip.date,
       milesTenths: mileageTrip.milesTenths,
       roundTrip: mileageTrip.roundTrip,
+      vehicle: mileageTrip.vehicle,
     })
     .from(mileageTrip)
     .where(
@@ -441,6 +449,7 @@ export async function businessMiles(ctx: AppContext, orgId: string, from: string
     byTrip: trips.map((t) => ({
       date: t.date,
       miles: (t.milesTenths * (t.roundTrip ? 2 : 1)) / 10,
+      vehicle: t.vehicle,
     })),
   };
 }
@@ -459,50 +468,60 @@ async function loadScheduleCInput(
 ): Promise<Omit<ScInput, "businessMiles">> {
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
-  const [sales, charges, expenses, itemRows, lots, filedOpeningCents, equipmentAssets, additions] =
-    await Promise.all([
-      loadSales(ctx, orgId, from, to),
-      loadCharges(ctx, orgId, from, to),
-      loadExpenses(ctx, orgId, from, to),
-      ctx.db
-        .select({
-          id: inventoryItem.id,
-          acquiredDate: inventoryItem.acquiredDate,
-          costCents: inventoryItem.costCents,
-          materialsCents: inventoryItem.materialsCents,
-          otherCostsCents: inventoryItem.otherCostsCents,
-          status: inventoryItem.status,
-          disposedDate: inventoryItem.disposedDate,
-          returnSaleId: inventoryItem.returnSaleId,
-          title: inventoryItem.title,
-          sku: inventoryItem.sku,
-          donatedValueCents: inventoryItem.donatedValueCents,
-          storeRefundCents: inventoryItem.storeRefundCents,
-        })
-        .from(inventoryItem)
-        .where(and(eq(inventoryItem.orgId, orgId), lte(inventoryItem.acquiredDate, to))),
-      ctx.db
-        .select()
-        .from(inventoryLot)
-        .where(
-          and(
-            eq(inventoryLot.orgId, orgId),
-            gte(inventoryLot.acquiredDate, from),
-            lte(inventoryLot.acquiredDate, to),
-          ),
+  const [
+    sales,
+    charges,
+    expenses,
+    itemRows,
+    lots,
+    filedOpeningCents,
+    equipmentAssets,
+    additions,
+    startup,
+  ] = await Promise.all([
+    loadSales(ctx, orgId, from, to),
+    loadCharges(ctx, orgId, from, to),
+    loadExpenses(ctx, orgId, from, to),
+    ctx.db
+      .select({
+        id: inventoryItem.id,
+        acquiredDate: inventoryItem.acquiredDate,
+        costCents: inventoryItem.costCents,
+        materialsCents: inventoryItem.materialsCents,
+        otherCostsCents: inventoryItem.otherCostsCents,
+        status: inventoryItem.status,
+        disposedDate: inventoryItem.disposedDate,
+        returnSaleId: inventoryItem.returnSaleId,
+        title: inventoryItem.title,
+        sku: inventoryItem.sku,
+        donatedValueCents: inventoryItem.donatedValueCents,
+        storeRefundCents: inventoryItem.storeRefundCents,
+      })
+      .from(inventoryItem)
+      .where(and(eq(inventoryItem.orgId, orgId), lte(inventoryItem.acquiredDate, to))),
+    ctx.db
+      .select()
+      .from(inventoryLot)
+      .where(
+        and(
+          eq(inventoryLot.orgId, orgId),
+          gte(inventoryLot.acquiredDate, from),
+          lte(inventoryLot.acquiredDate, to),
         ),
-      getFiledInventory(ctx, orgId, year - 1),
-      loadEquipmentAssets(ctx, orgId, to),
-      ctx.db
-        .select({
-          itemId: itemCostAddition.itemId,
-          date: itemCostAddition.date,
-          kind: itemCostAddition.kind,
-          amountCents: itemCostAddition.amountCents,
-        })
-        .from(itemCostAddition)
-        .where(eq(itemCostAddition.orgId, orgId)),
-    ]);
+      ),
+    getFiledInventory(ctx, orgId, year - 1),
+    loadEquipmentAssets(ctx, orgId, to),
+    ctx.db
+      .select({
+        itemId: itemCostAddition.itemId,
+        date: itemCostAddition.date,
+        kind: itemCostAddition.kind,
+        amountCents: itemCostAddition.amountCents,
+      })
+      .from(itemCostAddition)
+      .where(eq(itemCostAddition.orgId, orgId)),
+    getStartupCosts(ctx, orgId),
+  ]);
   // Every dated addition, whatever its date: an item's cost holds them all, and the builder takes out those after
   // the day it counts.
   const byItem = new Map<string, CostAddition[]>();
@@ -549,6 +568,7 @@ async function loadScheduleCInput(
     mileageRateCents,
     filedOpeningCents,
     equipmentAssets,
+    startupCosts: startup,
   };
 }
 
@@ -560,11 +580,11 @@ export async function scheduleCWorksheet(
   /** False below admin: the Form 8995 figures leave out the saved wages and typed carry-ins. */
   { savedFigures = true }: { savedFigures?: boolean } = {},
 ) {
-  const [input, miles, home, vehicle, priorForm8829, settings] = await Promise.all([
+  const [input, miles, home, vehicles, priorForm8829, settings] = await Promise.all([
     loadScheduleCInput(ctx, orgId, year, mileageRateCents),
     businessMiles(ctx, orgId, `${year}-01-01`, `${year}-12-31`),
     getHomeOffice(ctx, orgId, year),
-    getVehicle(ctx, orgId, year),
+    listVehicles(ctx, orgId, year),
     priorForm8829Carryover(ctx, orgId, year),
     savedFigures ? getEstimateSettings(ctx, orgId, year) : null,
   ]);
@@ -577,15 +597,11 @@ export async function scheduleCWorksheet(
   const carryWarnings = priorForm8829
     ? carryoverWarnings(year, home?.regular, home != null, priorForm8829)
     : [];
-  const firstTrip = miles.byTrip.reduce<string | null>(
-    (min, t) => (min == null || t.date < min ? t.date : min),
-    null,
-  );
-  const partIV = buildPartIV(year, vehicle, {
-    businessMiles: miles.miles,
-    trips: miles.trips,
-    firstTrip,
-  });
+  // Part IV for each vehicle driven: the first on the form, the rest on the statement (vehicle.ts).
+  const [partIV, ...partIVStatement] = buildPartIVs(year, vehicles, miles.byTrip) as [
+    VehiclePartIV,
+    ...VehiclePartIV[],
+  ];
   // Form 8995 lines 2, 3, 4 and 16 for this business: this year's line 31 less the deductible half of
   // self-employment tax (on the saved W-2 wages, for the Social Security wage base), and the loss carried in.
   const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
@@ -593,9 +609,19 @@ export async function scheduleCWorksheet(
   const carry = await qbiCarryIn(ctx, orgId, year, settings?.qbiLossCarryforward ?? null, {
     savedFigures,
   });
+  // Self-employed health insurance and retirement contributions saved with the year's figures (owner and
+  // admin only, like the wages) also come off line 2, held to what the profit supports.
+  const se = selfEmploymentTax(profit, SS_WAGE_BASE[year], wages);
+  const adjustments = selfEmployedAdjustments(
+    profit,
+    se,
+    Math.round((settings?.seHealthInsurance ?? 0) * 100),
+    Math.round((settings?.seRetirement ?? 0) * 100),
+  );
   const form8995 = form8995Figures({
     year,
-    qbiCents: qbiOf(profit, selfEmploymentTax(profit, SS_WAGE_BASE[year], wages)),
+    qbiCents: qbiOf(profit, se, adjustments),
+    adjustments,
     carryInCents: carry.cents,
     source: carry.source,
     savedFigures,
@@ -603,15 +629,24 @@ export async function scheduleCWorksheet(
   });
   return {
     ...ws,
-    warnings: [...ws.warnings, ...carryWarnings, ...partIV.warnings],
+    warnings: [
+      ...ws.warnings,
+      ...carryWarnings,
+      ...partIV.warnings,
+      ...partIVStatement.flatMap((p) => p.warnings),
+    ],
     form8995,
     mileageRateCents,
     businessMiles: miles.miles,
     homeOffice: home,
     /** An earlier year's Form 8829 lines 43 and 44 for this year's lines 25 and 31; null = none. */
     priorForm8829,
-    vehicle,
+    /** Vehicle 1's entry, kept for clients that know one vehicle; `vehicles` has them all. */
+    vehicle: vehicles.find((v) => v.vehicle === 1) ?? null,
+    vehicles,
     partIV,
+    /** Part IV for the second and later vehicles, for a statement attached to the return. */
+    partIVStatement,
   };
 }
 
@@ -685,8 +720,14 @@ export async function priorQbiLoss(
     const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
     const wages = Math.max(0, Math.round((settings?.wages ?? 0) * 100));
     const se = selfEmploymentTax(profit, SS_WAGE_BASE[y], wages);
+    const adjustments = selfEmployedAdjustments(
+      profit,
+      se,
+      Math.round((settings?.seHealthInsurance ?? 0) * 100),
+      Math.round((settings?.seRetirement ?? 0) * 100),
+    );
     return {
-      qbiCents: qbiOf(profit, se),
+      qbiCents: qbiOf(profit, se, adjustments),
       typedCarryInCents:
         settings?.qbiLossCarryforward == null
           ? null
@@ -736,18 +777,10 @@ export async function qbiCarryIn(
 const fromTenths = (n: number | null) => (n == null ? null : n / 10);
 const toTenths = (n: number | null) => (n == null ? null : Math.round(n * 10));
 
-/** The seller's vehicle entry for `year` (Schedule C Part IV), or null when none is saved. */
-export async function getVehicle(
-  ctx: AppContext,
-  orgId: string,
-  year: number,
-): Promise<VehicleInput | null> {
-  const [row] = await ctx.db
-    .select()
-    .from(vehicleYear)
-    .where(and(eq(vehicleYear.orgId, orgId), eq(vehicleYear.year, year)));
-  if (!row) return null;
+function vehicleEntry(row: typeof vehicleYear.$inferSelect): VehicleEntry {
   return {
+    vehicle: row.vehicle,
+    name: row.name,
     placedInService: row.placedInService,
     odometerStart: fromTenths(row.odometerStartTenths),
     odometerEnd: fromTenths(row.odometerEndTenths),
@@ -760,13 +793,49 @@ export async function getVehicle(
   };
 }
 
+/** Every vehicle entry saved for `year` (Schedule C Part IV), lowest number first. */
+export async function listVehicles(
+  ctx: AppContext,
+  orgId: string,
+  year: number,
+): Promise<VehicleEntry[]> {
+  const rows = await ctx.db
+    .select()
+    .from(vehicleYear)
+    .where(and(eq(vehicleYear.orgId, orgId), eq(vehicleYear.year, year)))
+    .orderBy(vehicleYear.vehicle);
+  return rows.map(vehicleEntry);
+}
+
+/** The seller's entry for one vehicle (1 by default) in `year`, or null when none is saved. */
+export async function getVehicle(
+  ctx: AppContext,
+  orgId: string,
+  year: number,
+  vehicle = 1,
+): Promise<VehicleEntry | null> {
+  const [row] = await ctx.db
+    .select()
+    .from(vehicleYear)
+    .where(
+      and(
+        eq(vehicleYear.orgId, orgId),
+        eq(vehicleYear.year, year),
+        eq(vehicleYear.vehicle, vehicle),
+      ),
+    );
+  return row ? vehicleEntry(row) : null;
+}
+
 export async function putVehicle(
   ctx: AppContext,
   orgId: string,
   year: number,
-  v: VehicleInput,
+  v: VehicleInput & { name?: string | null },
+  vehicle = 1,
 ): Promise<void> {
   const values = {
+    name: v.name ?? null,
     placedInService: v.placedInService,
     odometerStartTenths: toTenths(v.odometerStart),
     odometerEndTenths: toTenths(v.odometerEnd),
@@ -780,18 +849,24 @@ export async function putVehicle(
   };
   await ctx.db
     .insert(vehicleYear)
-    .values({ orgId, year, ...values })
+    .values({ orgId, year, vehicle, ...values })
     .onConflictDoUpdate({
-      target: [vehicleYear.orgId, vehicleYear.year],
+      target: [vehicleYear.orgId, vehicleYear.year, vehicleYear.vehicle],
       set: { ...values, updatedAt: new Date() },
     });
 }
 
-/** Removes the year's vehicle entry; false when there was none. */
-export async function deleteVehicle(ctx: AppContext, orgId: string, year: number) {
+/** Removes one vehicle's entry for the year (its trips stay); false when there was none. */
+export async function deleteVehicle(ctx: AppContext, orgId: string, year: number, vehicle = 1) {
   const res = await ctx.db
     .delete(vehicleYear)
-    .where(and(eq(vehicleYear.orgId, orgId), eq(vehicleYear.year, year)))
+    .where(
+      and(
+        eq(vehicleYear.orgId, orgId),
+        eq(vehicleYear.year, year),
+        eq(vehicleYear.vehicle, vehicle),
+      ),
+    )
     .returning({ year: vehicleYear.year });
   return res.length > 0;
 }
@@ -827,6 +902,7 @@ export async function yearEndTrips(ctx: AppContext, orgId: string, year: number)
       endPlace: mileageTrip.endPlace,
       milesTenths: mileageTrip.milesTenths,
       roundTrip: mileageTrip.roundTrip,
+      vehicle: mileageTrip.vehicle,
     })
     .from(mileageTrip)
     .where(
@@ -942,6 +1018,42 @@ export async function putFiledInventory(
       target: [filedInventory.orgId, filedInventory.year],
       set: { closingCents, updatedAt: new Date() },
     });
+}
+
+/** The shop's startup costs (section 195) and the day the business began, or null when none are entered. */
+export async function getStartupCosts(
+  ctx: AppContext,
+  orgId: string,
+): Promise<{ totalCents: number; began: string } | null> {
+  const [row] = await ctx.db
+    .select({ totalCents: startupCosts.totalCents, began: startupCosts.began })
+    .from(startupCosts)
+    .where(eq(startupCosts.orgId, orgId));
+  return row ?? null;
+}
+
+export async function putStartupCosts(
+  ctx: AppContext,
+  orgId: string,
+  totalCents: number,
+  began: string,
+): Promise<void> {
+  await ctx.db
+    .insert(startupCosts)
+    .values({ orgId, totalCents, began })
+    .onConflictDoUpdate({
+      target: [startupCosts.orgId],
+      set: { totalCents, began, updatedAt: new Date() },
+    });
+}
+
+/** Removes the shop's startup costs; false when there were none. */
+export async function deleteStartupCosts(ctx: AppContext, orgId: string) {
+  const res = await ctx.db
+    .delete(startupCosts)
+    .where(eq(startupCosts.orgId, orgId))
+    .returning({ orgId: startupCosts.orgId });
+  return res.length > 0;
 }
 
 /** Removes the year's filed figure; false when there was none. */

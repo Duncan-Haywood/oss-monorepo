@@ -12,6 +12,7 @@ import { Fragment, useState } from "react";
 import { ExpenseReceipts } from "../components/expense-receipts";
 import { MileageImport } from "../components/mileage-import";
 import { StatementImport } from "../components/statement-import";
+import { type Vehicle, vehicleLabel } from "../components/vehicle-card";
 import { api, dollarsToCents, orgPath, today, usd } from "../lib/api";
 import { count } from "../lib/count";
 import { useOrgId } from "./org";
@@ -25,6 +26,8 @@ interface Trip {
   endPlace: string | null;
   milesTenths: number;
   roundTrip: boolean;
+  /** Which of the year's vehicles; absent on an older response, meaning 1. */
+  vehicle?: number;
 }
 
 export function MileagePage() {
@@ -38,6 +41,24 @@ export function MileagePage() {
         orgPath(orgId, `/mileage?from=${year}-01-01&to=${year}-12-31&limit=500`),
       ),
   });
+  // The year's vehicles (Schedule C Part IV). With two or more, each new or imported trip names one.
+  const vehicles = useQuery({
+    queryKey: ["vehicles", orgId, year],
+    queryFn: () =>
+      api<{ vehicles: Vehicle[] }>(orgPath(orgId, `/reports/vehicle/${year}`)).then(
+        (r) => r.vehicles ?? [],
+      ),
+  });
+  const choices = [
+    ...new Set([
+      1,
+      ...(vehicles.data ?? []).map((v) => v.vehicle ?? 1),
+      ...(trips.data?.items ?? []).map((r) => r.vehicle ?? 1),
+    ]),
+  ].sort((a, b) => a - b);
+  const nameOf = (n: number) => (vehicles.data ?? []).find((v) => (v.vehicle ?? 1) === n)?.name;
+  const many = choices.length > 1;
+  const [vehicle, setVehicle] = useState(1);
   const [t, setT] = useState({
     date: today(),
     purpose: "",
@@ -53,6 +74,7 @@ export function MileagePage() {
         body: {
           ...t,
           miles: Number(t.miles),
+          vehicle,
           startPlace: t.startPlace || null,
           endPlace: t.endPlace || null,
         },
@@ -73,7 +95,29 @@ export function MileagePage() {
         Log business trips when you make them: sourcing runs, post office drops, supply shopping.
         Record the date, purpose and miles; the IRS expects a contemporaneous record.
       </p>
-      <MileageImport orgId={orgId} />
+      {many ? (
+        <label className="card flex flex-wrap items-center gap-2 text-sm">
+          <span>Trips you add or import below are for</span>
+          <select
+            className="input w-auto"
+            value={vehicle}
+            onChange={(e) => setVehicle(Number(e.target.value))}
+            data-testid="trip-vehicle"
+          >
+            {choices.map((n) => (
+              <option key={n} value={n}>
+                {vehicleLabel(n, nameOf(n))}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <p className="text-xs text-stone-500">
+          Drive more than one vehicle for the business? Add the second one under Part IV on the
+          Schedule C page, and each trip can then name its vehicle.
+        </p>
+      )}
+      <MileageImport orgId={orgId} vehicle={vehicle} />
       <form
         className="card grid gap-2 md:grid-cols-6"
         onSubmit={(e) => {
@@ -140,6 +184,7 @@ export function MileagePage() {
               <th>Purpose</th>
               <th>Route</th>
               <th className="num">Miles</th>
+              {many && <th>Vehicle</th>}
               <th />
             </tr>
           </thead>
@@ -153,6 +198,7 @@ export function MileagePage() {
                   {(r.milesTenths / 10).toFixed(1)}
                   {r.roundTrip && " ×2"}
                 </td>
+                {many && <td>{vehicleLabel(r.vehicle ?? 1, nameOf(r.vehicle ?? 1))}</td>}
                 <td>
                   <button
                     type="button"

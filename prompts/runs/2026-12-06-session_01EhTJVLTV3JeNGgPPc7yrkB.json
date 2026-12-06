@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVLTV3JeNGgPPc7yrkB",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T10:55:55Z",
+  "ended": "2026-12-06T11:06:33Z",
+  "wall_minutes": 10.82,
+  "tokens_in": 5103473,
+  "tokens_out": 28055,
+  "cost_usd": 2.471,
+  "tool_calls": 53,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21836",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Start here' named wall-framing-takeoff item #2 as free, but its remaining sub-parts were either claimed by other runs 36-40 min earlier (door swing arc, dimension leaders) or need an outside plan PDF the proxy refuses; reading the long item text to learn that took several minutes."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed PR #21559 for re-landing although its reland-21559 claim is already merged (it showed under 'Merged claims' in the app listing)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new blog post: the fix changes an existing front-door page (how-many-joist-hangers.html) whose figures and explanation were re-pinned; a separate short post would be the per-PR post the owner asked to stop.",
+      "did": "Updated the existing page, llms.txt, README and ROADMAP instead.",
+      "result": "Page and bench tests pass."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took a ROADMAP 'Known gaps' correctness fix rather than the Next item #2 that --bets suggested, since its free sub-parts were claimed or needed unreachable hosts.",
+      "did": "Claimed floor-opening-trimmers and fixed it with tests.",
+      "result": "Merged-ready PR, all 1862 venture tests green."
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-joist-hangers.html (updated)",
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md (gap marked fixed)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (72 claimed). First rule tried (trimmer face never inside the typed opening) added a bay to any stair within 3/4 in of a mark and moved four benches; replaced with the narrower rule (only when clear < typed), which moved only the joist-hanger page.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "b35ae19c-2a18-5ffa-8bc1-5972a6501d25",
+    "transcripts": 1,
+    "first": "2026-12-06T10:55:55Z",
+    "last": "2026-12-06T11:06:44Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 101,
+        "output": 28055,
+        "thinking": 8745,
+        "cache_read": 4989416,
+        "cache_write_5m": 0,
+        "cache_write_1h": 113956,
+        "api_equivalent_usd": 2.471,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 101,
+      "output": 28055,
+      "thinking": 8745,
+      "cache_read": 4989416,
+      "cache_write_5m": 0,
+      "cache_write_1h": 113956,
+      "api_equivalent_usd": 2.471,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 53
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.82,
+      "active_minutes": 10.82,
+      "model_minutes": 5.08,
+      "tool_minutes": 5.74,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 2.53,
+        "calls": 33
+      },
+      "testing": {
+        "minutes": 1.84,
+        "calls": 5
+      },
+      "git_pr": {
+        "minutes": 0.86,
+        "calls": 8
+      },
+      "shell_other": {
+        "minutes": 0.49,
+        "calls": 5
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "run_venture_tests.py residential-takeoff": {
+        "minutes": 1.06,
+        "calls": 1,
+        "category": "reading"
+      },
+      "sync-takeoff.mjs": {
+        "minutes": 1.0,
+        "calls": 1,
+        "category": "reading"
+      },
+      "git stash": {
+        "minutes": 0.92,
+        "calls": 1,
+        "category": "testing"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.53,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "for": {
+        "minutes": 0.5,
+        "calls": 2,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.49,
+        "calls": 5,
+        "category": "shell_other"
+      },
+      "node": {
+        "minutes": 0.43,
+        "calls": 1,
+        "category": "testing"
+      },
+      "sed": {
+        "minutes": 0.2,
+        "calls": 10,
+        "category": "reading"
+      },
+      "git checkout": {
+        "minutes": 0.14,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.05,
+        "calls": 8,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.03,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

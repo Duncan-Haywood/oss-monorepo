@@ -68,6 +68,12 @@ describe("applyBps", () => {
     expect(applyBps(1_000_000, 0)).toBe(0);
     expect(applyBps(1_000_000, 10_000)).toBe(1_000_000);
   });
+
+  it("stays exact to the cent past 2**53 (red team 2026-12-03)", () => {
+    // 5,360,371,744,489 x 8,591 / 10,000 = 4,605,095,365,690.4999, but the double product reads .5 and rounded up a cent.
+    expect(applyBps(5_360_371_744_489, 8591)).toBe(4_605_095_365_690);
+    expect(applyBps(-5_360_371_744_489, 8591)).toBe(-4_605_095_365_690);
+  });
 });
 
 describe("computeApplications", () => {
@@ -389,6 +395,16 @@ describe("mid-job start (opening application)", () => {
     const w = a2?.warnings.find((x) => x.code === "opening_retainage_differs");
     expect(w?.message).toContain("held $2,500.00");
     expect(w?.message).toContain("If the rate is now lower");
+    // No line carried over at its own rate, so the warning names only the application's rate.
+    expect(w?.message).not.toContain("each line's own rate");
+  });
+
+  it("names each line's own rate in the warning when a carried-over line has one (red team 2026-12-03)", () => {
+    const own = openedSov.map((l) => (l.id === "L1" ? { ...l, retainagePctBps: 500 } : l));
+    const higher = { ...opening, retainageHeldCents: 250_000 };
+    const [a2] = computeApplications({ ...project, opening: higher }, own, [co1], [p2]);
+    const w = a2?.warnings.find((x) => x.code === "opening_retainage_differs");
+    expect(w?.message).toContain("10% (and each line's own rate)");
   });
 
   it("does not check retainage when the old figure was not given", () => {

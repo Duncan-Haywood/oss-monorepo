@@ -39,6 +39,48 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          # Sparse and blob-less: a full checkout was 52s of a 68s median job
+          # (ci_profile, 2026-12-03). The hub and its page imports read every
+          # venture's top-level files, research/*/README.md and docs/posts/,
+          # but no venture subdirectory, no media, nothing in prompts/ or the
+          # rest of docs/ (strace of all three steps, 2026-12-03). Shipped
+          # tools stay whole so their hashes see every file, and
+          # ventures/*/src/ stays because pypi-packages.mjs discover() asks
+          # whether it exists. docs/history/distribution-versions-ci-perf-2026-12-03.md
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/research/*/*/
+            !/docs/*/
+            /docs/posts/
+            !/prompts/
+            !/ventures/*/*/
+            /ventures/*/src/
+            !/ventures/*/*.test.mjs
+            !/ventures/*/sitemap.xml
+            !/ventures/*/robots.txt
+            !*.mp3
+            !*.mp4
+            !*.wav
+            !*.png
+            !*.jpg
+            !*.jpeg
+            !*.gif
+            !*.webp
+            !*.gz
+            !*.zip
+            !*.pdf
+            !*.stl
+            !*.step
+            !*.jsonl
+            /ventures/*-check/
+            /ventures/devsec-toolkit/
+            /ventures/flaky-test-finder/
+            /ventures/llm-spend-guard/
+            /ventures/llms-txt-generator/
+            /portfolio/distribution/
+            /platform/distribution/
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'

@@ -153,7 +153,10 @@ function formPdf(
         return null;
     }
   };
+  // A signature line advances SIG_STEP: SIG_RISE down to its baseline, the rest below it. `height`
+  // and `firstLines` reserve the same step, so the reserve cannot drift from what prints.
   const SIG_STEP = 24;
+  const SIG_RISE = 16;
   const height = (b: Block): number => {
     if (b.type === "signature") return b.lines.length * SIG_STEP + 8 + 2;
     if (b.type === "spacer") return 12;
@@ -195,11 +198,11 @@ function formPdf(
         case "signature":
           for (const l of b.lines) {
             ensure(SIG_STEP + 2);
-            y += 16;
+            y += SIG_RISE;
             page.text(M, y, `${l.label}:`, { size: BODY, font: "bold" });
             page.line(M + 110, y + 2, M + 360, y + 2);
             if (l.value) page.text(M + 114, y - 1, l.value, { size: BODY });
-            y += 8;
+            y += SIG_STEP - SIG_RISE;
           }
           y += 8;
           break;

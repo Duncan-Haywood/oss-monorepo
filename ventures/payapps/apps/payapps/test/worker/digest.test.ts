@@ -3,11 +3,12 @@
 
 import { env } from "cloudflare:workers";
 import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
+import type { CashDigest } from "@shared/cash-digest";
 import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
-import { sendWeeklyDigests } from "@worker/services/payapps/digest";
+import { digestEmail, previewDigest, sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
 
 /** A job with application #1 sent on 2026-01-31 under 30-day terms: past due by any later date. */
@@ -515,6 +516,99 @@ describe("weekly digest", () => {
     expect(mailTo(b, owner.email)).toHaveLength(1);
   });
 
+  it("mails a company whose sub has no W-9 or a lapsed license, escaped, never another company's", async () => {
+    const { orgId, userId: as, user: owner } = await setupTenant("owner");
+    await grantPlan(orgId, "crew", "active");
+    await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
+    const p = await call<ProjectDto>(`/api/orgs/${orgId}/projects`, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { name: "Mesa <Clinic>", gcName: "Copper State", originalContractSumCents: 10_000_000 },
+    });
+    for (const vendor of ["Ace <Drywall>, Inc.", "Bay Paint"]) {
+      await call(`/api/orgs/${orgId}/projects/${p.id}/job-cost/commitments`, {
+        method: "POST",
+        as,
+        expect: 201,
+        json: {
+          sovLineId: null,
+          kind: "subcontract",
+          category: "subcontract",
+          vendor,
+          committedOn: "2026-10-01",
+          amountCents: 1_000_000,
+        },
+      });
+    }
+    const add = (json: Record<string, unknown>) =>
+      call(`/api/orgs/${orgId}/sub-documents`, { method: "POST", as, expect: 201, json });
+    await add({ vendor: "Ace <Drywall>", kind: "w9", effectiveOn: "2026-01-05" });
+    await add({
+      vendor: "Ace <Drywall>",
+      kind: "contractor_license",
+      jurisdiction: "CA",
+      label: "C-9",
+      expiresOn: "2026-11-20",
+    });
+
+    const before = testFakes.email.sent.length;
+    await sendWeeklyDigests(at("2026-11-23"));
+    const mine = mailTo(before, owner.email);
+    expect(mine).toHaveLength(1);
+    const m = mine[0];
+    expect(m?.text).toContain("from your subs' W-9s and licenses as of 2026-11-23");
+    expect(m?.text).toContain(
+      "- Lower-tier subs' W-9s and licenses to chase: 2 subs, 1 with no W-9 on file and 1 with a license expired.",
+    );
+    expect(m?.text).toContain("Subs' W-9s and licenses to chase");
+    expect(m?.text).toContain("  - Bay Paint: no W-9 on file (Mesa <Clinic>).");
+    expect(m?.text).toContain(
+      "  - Ace <Drywall>, Inc.: CA contractor's license (C-9) expired 2026-11-20 (Mesa <Clinic>).",
+    );
+    expect(m?.text).toContain(
+      `  W-9s and licenses: http://localhost:5173/orgs/${orgId}/sub-insurance#sub-documents`,
+    );
+    expect(m?.html).toContain("Ace &lt;Drywall&gt;, Inc.");
+    expect(m?.html).not.toContain("<Drywall>");
+    expect(m?.html).not.toContain("<Clinic>");
+    expect(m?.html).toContain(
+      `/orgs/${orgId}/sub-insurance#sub-documents">Open the W-9s and licenses</a>`,
+    );
+
+    // Another company with subcontracts but no sub documents gets no email about them.
+    const other = await setupTenant("owner");
+    await grantPlan(other.orgId, "crew", "active");
+    await call(`/api/orgs/${other.orgId}/digest`, {
+      method: "PUT",
+      as: other.userId,
+      json: { enabled: true },
+    });
+    const q = await call<ProjectDto>(`/api/orgs/${other.orgId}/projects`, {
+      method: "POST",
+      as: other.userId,
+      expect: 201,
+      json: { name: "Other job", gcName: "GC", originalContractSumCents: 1_000_000 },
+    });
+    await call(`/api/orgs/${other.orgId}/projects/${q.id}/job-cost/commitments`, {
+      method: "POST",
+      as: other.userId,
+      expect: 201,
+      json: {
+        sovLineId: null,
+        kind: "subcontract",
+        category: "subcontract",
+        vendor: "Ace <Drywall>, Inc.",
+        committedOn: "2026-10-01",
+        amountCents: 1_000_000,
+      },
+    });
+    const b = testFakes.email.sent.length;
+    await sendWeeklyDigests(at("2026-11-30"));
+    expect(mailTo(b, other.user.email)).toHaveLength(0);
+    expect(mailTo(b, owner.email)).toHaveLength(1);
+  });
+
   it("mails overdue RFIs across active jobs, linked to each job's log, escaped", async () => {
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await grantPlan(orgId);
@@ -678,6 +772,13 @@ describe("weekly digest", () => {
   });
 
   it("lists last week's weekdays without a daily report on active jobs, never alone", async () => {
+    // The preview reads the real clock; the fixture's reports are dated the week before 2026-11-23,
+    // so pin Date there (the test went red once those dates were more than two weeks old).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-23T13:00:00Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await grantPlan(orgId);
     await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
@@ -711,15 +812,14 @@ describe("weekly digest", () => {
 
     // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
     // every weekday.
-    const quiet = await call<{ preview: unknown }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(quiet.preview).toBeNull();
+    // The preview is pinned to the week the test's report dates sit in; through the route it
+    // would read the real clock, and "last week" stopped containing 2026-11-18 on 2026-11-30.
+    expect(await previewDigest(at("2026-11-23"), orgId)).toBeNull();
 
     // With money to chase, the email goes out and lists the missing days.
     await lateJob(orgId, as, "Clinic TI");
-    const preview = await call<{
-      preview: { dailyGaps: { projectId: string; days: string[] }[] };
-    }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
+    const preview = await previewDigest(at("2026-11-23"), orgId);
+    expect(preview?.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
     let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);
@@ -785,14 +885,107 @@ describe("weekly digest", () => {
     });
     const run = await sendWeeklyDigests(failing);
     expect(run.failed).toBeGreaterThanOrEqual(1);
+    expect(run.sent).toBe(0);
     const [row] = await testDb()
       .select()
       .from(cashDigestSubscriptions)
       .where(and(eq(cashDigestSubscriptions.orgId, orgId), eq(cashDigestSubscriptions.userId, as)));
     expect(row?.lastSentOn).toBeNull();
     const before = testFakes.email.sent.length;
-    await sendWeeklyDigests(at("2026-11-23"));
+    const retry = await sendWeeklyDigests(at("2026-11-23"));
     expect(mailTo(before, owner.email)).toHaveLength(1);
+    expect(retry.sent).toBeGreaterThanOrEqual(1);
+    expect(retry.failed).toBe(0);
+  });
+
+  it("takes at most companiesPerRun companies a run, counting each one it takes", async () => {
+    const owners = [];
+    for (let i = 0; i < 2; i++) {
+      const t = await setupTenant("owner");
+      await grantPlan(t.orgId);
+      await lateJob(t.orgId, t.userId, `Capped job ${i}`);
+      await call(`/api/orgs/${t.orgId}/digest`, {
+        method: "PUT",
+        as: t.userId,
+        json: { enabled: true },
+      });
+      owners.push(t.user.email);
+    }
+    // Every earlier test's company is due too on a fresh Monday: take one company only.
+    const before = testFakes.email.sent.length;
+    const run = await sendWeeklyDigests(at("2027-03-01"), { companiesPerRun: 1 });
+    expect(run.companies).toBe(1);
+    expect(testFakes.email.sent.length - before).toBe(run.sent);
+    expect(run.sent + run.nothingToChase + run.failed).toBeGreaterThanOrEqual(1);
+  });
+
+  it("says how many more certificates and T&M jobs the cap left out, and nothing at none", () => {
+    const d: CashDigest = {
+      asOf: "2026-11-23",
+      summary: [],
+      jobs: [],
+      moreJobs: 0,
+      followUps: 0,
+      certificates: [
+        {
+          id: "c1",
+          name: "General liability",
+          expiresOn: "2026-11-20",
+          status: "expired",
+          daysLeft: -3,
+        },
+      ],
+      moreCertificates: 0,
+      documents: [],
+      moreDocuments: 0,
+      rfis: [],
+      moreRfis: 0,
+      submittals: [],
+      moreSubmittals: 0,
+      tmJobs: [
+        {
+          projectId: "p1",
+          projectName: "Clinic TI",
+          projectNumber: null,
+          gcName: "Harbor Builders",
+          tickets: [3],
+          pricedCents: 120_000,
+          unpriced: 0,
+          oldestWorkDate: "2026-11-10",
+          daysOld: 13,
+        },
+      ],
+      moreTmJobs: 0,
+      lowerTier: [],
+      moreLowerTier: 0,
+      dailyGaps: [],
+      moreDailyGaps: 0,
+      punchJobs: [],
+      morePunchJobs: 0,
+      closeoutJobs: [],
+      moreCloseoutJobs: 0,
+      subs: [],
+      moreSubs: 0,
+      subDocuments: [],
+      moreSubDocuments: 0,
+    };
+    const mail = (over: Partial<CashDigest>) =>
+      digestEmail(
+        { ...d, ...over },
+        { orgId: "o1", orgName: "Volt Electric", userName: "Sam" },
+        { APP_URL: "https://app.example" },
+      );
+    const none = mail({});
+    expect(none.text).toContain("General liability");
+    expect(none.text).toContain("Clinic TI");
+    expect(none.text).not.toMatch(/more certificates? to renew|more jobs? ha(s|ve) signed/);
+    expect(none.html).not.toMatch(/more certificates? to renew|more jobs? ha(s|ve) signed/);
+    const one = mail({ moreCertificates: 1, moreTmJobs: 1 });
+    expect(one.text).toContain("1 more certificate to renew on the insurance page.");
+    expect(one.text).toContain("1 more job has signed T&M tickets to bill on the projects page.");
+    const two = mail({ moreCertificates: 2, moreTmJobs: 2 });
+    expect(two.text).toContain("2 more certificates to renew");
+    expect(two.text).toContain("2 more jobs have signed T&M tickets");
   });
 
   it("carries a signed one-click unsubscribe link that stops only that member's email", async () => {

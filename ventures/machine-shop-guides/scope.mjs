@@ -74,7 +74,9 @@ export const KINDS = [
   { id: "paper", label: "Paper prints and travelers (not an IT asset; track how they are handled)" },
   { id: "other", label: "Something else" },
 ];
-const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k]));
+// Null prototype: a hand-edited file's kind "constructor" or "toString" must not find
+// Object.prototype's member (the CMMC workspace imports these files; red team 2026-12-06).
+const KIND = Object.assign(Object.create(null), Object.fromEntries(KINDS.map((k) => [k.id, k])));
 
 const CUI_ANSWERS = ["unknown", "yes", "can", "cannot"]; // does it handle CUI on purpose / could it / separated
 const ESP_DATA = ["unknown", "cui", "spd", "neither"];
@@ -99,7 +101,7 @@ export function normaliseScope(raw) {
   s.enclave = str(raw.enclave);
   const list = Array.isArray(raw.assets) ? raw.assets.slice(0, 500) : [];
   s.assets = list.filter((a) => a && typeof a === "object").map((a) => {
-    const kind = KIND[a.kind] ? a.kind : "other";
+    const kind = Object.hasOwn(KIND, a.kind) ? a.kind : "other";
     return {
       name: str(a.name, 200), kind, owner: str(a.owner, 200), location: str(a.location, 200),
       cui: pick(a.cui, CUI_ANSWERS, "unknown"), fci: pick(a.fci, ["unknown", "yes", "no"], "unknown"),

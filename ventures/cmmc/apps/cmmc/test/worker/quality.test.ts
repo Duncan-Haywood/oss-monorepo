@@ -2,6 +2,7 @@
 // requirements, the plan gate, the report, and tenant isolation.
 import type { QualityChecklistResponse } from "@shared/quality";
 import { describe, expect, it } from "vitest";
+import { expectDocx } from "./docx-download";
 import { addToOrg, api, createTestUser, setupTenant } from "./helpers";
 
 type Tenant = Awaited<ReturnType<typeof setupTenant>>;
@@ -158,6 +159,11 @@ describe("ISO 9001 checklist", () => {
     expect(res.headers.get("Content-Disposition")).toContain("iso-9001-self-check.md");
     const md = await res.text();
     expect(md).toContain("# ISO 9001:2015 self-check: Acme Machining");
+    await expectDocx(
+      await api(path(t, "/quality/report.docx"), { as: t.userId }),
+      "iso-9001-self-check.docx",
+      ["ISO 9001:2015 self-check: Acme Machining", "NCR | CAR forms drafted"],
+    );
     expect(md).toContain("It is not a certification");
     expect(md).toContain("Open items: 10.2");
     // A pipe in the notes cannot break the table.

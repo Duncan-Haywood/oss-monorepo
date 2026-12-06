@@ -158,7 +158,7 @@ export function handler(state, save, env = process.env, now = Date.now, fetchImp
       try { fields = /json/.test(req.headers["content-type"] || "") ? JSON.parse(raw) : Object.fromEntries(new URLSearchParams(raw)); } catch { fields = {}; }
       const thanks = page("Thank you!", `<p>Your message was sent. ${esc(state.desk.profile.name)} will get back to you soon.</p><p><a href="/site/">Back</a></p>`);
       if (fields.website) return send(200, thanks); // the honeypot: bots fill it, people never see it
-      if (!String(fields.name || "").trim() || !String(fields.contact || "").trim()) return send(400, page("Almost", `<p>Please include your name and a phone number or email.</p><p><a href="/site">Back</a></p>`));
+      if (!String(fields.name || "").trim() || !String(fields.contact || fields.email || fields.phone || "").trim()) return send(400, page("Almost", `<p>Please include your name and a phone number or email.</p><p><a href="/site">Back</a></p>`));
       const lead = creditReferral(leadFromForm(fields, today, newId("lead")), state.desk);
       const sc = scoreLead(lead, state.desk.profile);
       state.desk.leads.push(lead);

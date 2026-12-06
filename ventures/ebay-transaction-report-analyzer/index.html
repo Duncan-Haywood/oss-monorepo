@@ -163,7 +163,7 @@
         s.profit !== null ? line("Profit", s.profit, true) : "",
       ].join("");
       $("#items").innerHTML = r.items.length ? r.items.map((k) => {
-        const v = costs[k.name] ?? costs[k.label] ?? costs[k.itemId];
+        const v = k.unitCost ?? undefined;
         return `<tr><th scope="row">${esc(k.name)}</th><td class="n">${k.units}</td><td class="n">${k.unitsRefunded}${k.units ? " (" + pct(k.refundRate, 0) + ")" : ""}</td><td class="n">${money(k.gross)}</td><td class="n">${money(k.net)}</td>`
           + `<td class="n"><input class="cost" data-name="${esc(k.name)}" inputmode="decimal" aria-label="Unit cost for ${esc(k.name)}" value="${v === undefined ? "" : v}"></td>`
           + `<td class="n${k.profit !== null && k.profit < 0 ? " neg" : ""}">${k.profit === null ? "–" : money(k.profit)}</td><td class="n">${k.margin === null ? "–" : pct(k.margin)}</td></tr>`;
@@ -211,7 +211,7 @@
       if (!last || last.invalid) return;
       const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
       const head = "item,item_id,units,units_in_refunded_orders,buyers_paid,you_kept,unit_cost,profit";
-      const body = last.items.map((k) => [q(k.name), q(k.itemId), k.units, k.unitsRefunded, k.gross.toFixed(2), k.net.toFixed(2), costs[k.name] ?? "", k.profit === null ? "" : k.profit.toFixed(2)].join(","));
+      const body = last.items.map((k) => [q(k.name), q(k.itemId), k.units, k.unitsRefunded, k.gross.toFixed(2), k.net.toFixed(2), k.unitCost ?? "", k.profit === null ? "" : k.profit.toFixed(2)].join(","));
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([[head].concat(body).join("\n")], { type: "text/csv" }));
       a.download = "profit-by-item.csv";

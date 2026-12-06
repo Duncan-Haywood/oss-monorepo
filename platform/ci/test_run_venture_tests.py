@@ -97,6 +97,25 @@ class FakeVentures(unittest.TestCase):
             rvt.run("p")
         self.assertEqual(buf.getvalue(), "")
 
+    def test_the_step_count_includes_the_package_manager_steps(self):
+        # cmmc printed "step 1/1: node --test in ." and then ran vitest and a
+        # typecheck, so the first line read as the whole suite (doc friction 2026-11-30).
+        self.venture("q", {"x.test.mjs": "import test from 'node:test'; test('t', () => {});"})
+        cwd = self.root / "q"
+        steps = [(["bash", "-ec", "true"], cwd, {}, "q.yml", ("q.yml", "vitest")),
+                 (["bash", "-ec", "true"], cwd, {}, "q.yml", ("q.yml", "tsc"))]
+        import contextlib, io
+        buf = io.StringIO()
+        with mock.patch.object(rvt, "PROGRESS", True), mock.patch.object(rvt, "ROOT", self.root), \
+                mock.patch.object(rvt, "js_run_elsewhere", lambda s: [("q.yml", "vitest")]), \
+                mock.patch.object(rvt, "js_commands", lambda s: (steps, [])), \
+                contextlib.redirect_stdout(buf):
+            self.assertTrue(rvt.run("q", js=True)[1])
+        out = buf.getvalue()
+        self.assertIn("q: step 1/3 started at 0s: node --test in .", out)
+        self.assertIn("q: step 2/3 started at", out)
+        self.assertIn("q: step 3/3 started at", out)
+
     def test_a_failing_suite_fails_the_run(self):
         self.venture("b", {"sub/y.test.mjs": "import test from 'node:test'; test('t', () => { throw new Error('no'); });"})
         self.assertTrue(rvt.has_tests("b"))
@@ -490,6 +509,77 @@ class Selection(unittest.TestCase):
             self.assertEqual(rvt.with_dependents(["source"], root=root), ["source", "user"])
             self.assertEqual(rvt.with_dependents(["other"], root=root), ["other"])
             self.assertEqual(rvt.with_dependents([], root=root), [])
+
+    def _dependent_repo(self, files):
+        d = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, d, True)
+        root = Path(d)
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+        return root
+
+    def test_a_dependent_runs_only_the_tests_that_can_reach_the_changed_venture(self):
+        # 2026-12-06: a README edit in residential-takeoff ran all 1,591 of
+        # wall-framing-takeoff's tests because four of its files read
+        # ../residential-takeoff/. Only files that can see the change run.
+        root = self._dependent_repo({
+            "ventures/source/engine.mjs": "export const x = 1;\n",
+            "ventures/user/vendor.mjs": 'const src = "../source/engine.mjs";\n',
+            "ventures/user/vendor.test.mjs": 'import "./vendor.mjs";\n',
+            "ventures/user/chain.mjs": 'import "./vendor.mjs";\n',
+            "ventures/user/chain.test.mjs": 'spawnSync("node", ["chain.mjs"]);\n',
+            "ventures/user/pages.test.mjs": "for (const f of readdirSync(here)) {}\n",
+            "ventures/user/test/deep.mjs": 'import "../chain.mjs";\n',
+            "ventures/user/unrelated.test.mjs": 'import "./calc.mjs";\n',
+            "ventures/user/calc.mjs": "export const y = 2;\n",
+        })
+        with mock.patch.object(rvt, "own_workflow_slugs", return_value=frozenset()):
+            self.assertEqual(rvt.dependent_tests("user", ["source"], root=root),
+                             ["chain.test.mjs", "pages.test.mjs", "test/deep.mjs",
+                              "vendor.test.mjs"])
+        # A venture with a workflow of its own gets its *.test.mjs files only here.
+        with mock.patch.object(rvt, "own_workflow_slugs", return_value=frozenset({"user"})):
+            self.assertEqual(rvt.dependent_tests("user", ["source"], root=root),
+                             ["chain.test.mjs", "pages.test.mjs", "vendor.test.mjs"])
+
+    def test_a_dependent_runs_whole_when_the_reach_could_be_by_a_bare_module_name(self):
+        # `import check` or require("./x") names no file name, so the name
+        # search cannot follow it: the whole suite runs.
+        for seed in ("ventures/user/check.py", "ventures/user/lib.js", "ventures/user/lib.cjs"):
+            root = self._dependent_repo({
+                "ventures/source/engine.mjs": "export const x = 1;\n",
+                seed: 'SRC = "../source/engine.mjs"\n',
+                "ventures/user/a.test.mjs": 'import "./calc.mjs";\n',
+            })
+            with mock.patch.object(rvt, "own_workflow_slugs", return_value=frozenset()):
+                self.assertIsNone(rvt.dependent_tests("user", ["source"], root=root), seed)
+
+    def test_a_dependent_no_test_can_reach_runs_nothing(self):
+        root = self._dependent_repo({
+            "ventures/source/engine.mjs": "export const x = 1;\n",
+            "ventures/user/scripts/sync.mjs": 'const src = "../../source/engine.mjs";\n',
+            "ventures/user/a.test.mjs": 'import "./calc.mjs";\n',
+        })
+        with mock.patch.object(rvt, "own_workflow_slugs", return_value=frozenset()):
+            self.assertEqual(rvt.dependent_tests("user", ["source"], root=root), [])
+
+    def test_narrowed_dependents_change_the_command_and_skip_python(self):
+        saved = dict(rvt.NARROWED)
+        self.addCleanup(lambda: (rvt.NARROWED.clear(), rvt.NARROWED.update(saved)))
+        rvt.NARROWED.clear()
+        rvt.NARROWED.update({"user": ["a.test.mjs", "b.test.mjs"], "none": []})
+        self.assertEqual(rvt.command("user"), [*rvt.NODE_TEST, "a.test.mjs", "b.test.mjs"])
+        self.assertEqual(rvt.commands("none"), [])
+        self.assertEqual([argv for argv, _ in rvt.commands("user")],
+                         [[*rvt.NODE_TEST, "a.test.mjs", "b.test.mjs"]])
+        # A venture that changed itself is never narrowed.
+        with mock.patch.object(rvt, "dependent_tests", return_value=["x.test.mjs"]) as dt:
+            got = rvt.narrow_dependents(["user"], ["user", "dep"])
+        self.assertEqual(got, {"dep": ["x.test.mjs"]})
+        dt.assert_called_once_with("dep", ["user"], None)
 
     def test_since_sees_uncommitted_edits_and_untracked_files_off_actions(self):
         # run_workflow_locally.py --for-changes selects ventures-tests.yml from
@@ -885,6 +975,24 @@ class JsSteps(unittest.TestCase):
         code, lines = self.main()
         self.assertEqual(code, 1, lines)
         self.assertIn("FAIL ws", lines)
+
+
+class RedElsewhere(unittest.TestCase):
+    OUT = ("not ok 19 - no venture page outside the baseline has a title over 70 characters\n"
+           "+ 'ventures/jobshop/site/quote.html'\n")
+
+    def test_names_only_another_venture(self):
+        self.assertEqual(rvt.red_elsewhere(self.OUT, ["payapps"], []), ["jobshop"])
+
+    def test_names_a_named_venture(self):
+        self.assertEqual(rvt.red_elsewhere(self.OUT, ["jobshop", "payapps"], []), [])
+
+    def test_names_a_file_this_branch_changed(self):
+        changed = ["ventures/jobshop/site/quote.html", "platform/x.py"]
+        self.assertEqual(rvt.red_elsewhere(self.OUT, ["payapps"], changed), [])
+
+    def test_names_no_venture(self):
+        self.assertEqual(rvt.red_elsewhere("not ok 1 - css lint\n", ["payapps"], []), [])
 
 
 if __name__ == "__main__":

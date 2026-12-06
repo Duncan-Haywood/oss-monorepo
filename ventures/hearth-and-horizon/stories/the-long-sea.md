@@ -10,7 +10,7 @@ Jess Squires had been the manager of the Ragged Tickle Sea Co-operative for thre
 
 "Forty lines," she said, to the screen on the wall of the co-op's shed. "Say it to me again."
 
-"Forty longlines were in the water on the night of the fourteenth of October," said Almanac. It had a plain, level voice that the members had chosen at a meeting, over tea, by show of hands. "Twenty-six came through. Fourteen did not. Of those, eleven parted at the anchor and three tore their droppers off the backbone. The mussel socks on nine of them are on the bottom of the bay. The kelp on the other five was seeded in November and would have been cut in May. I have the figures for the loss in dollars. I can read them to you, or I can show them on the wall."
+"Forty longlines were in the water on the night of the fourteenth of October," said Almanac. It had a plain, level voice that the members had chosen at a meeting, over tea, by show of hands. "Twenty-six came through. Fourteen did not. Of those, eleven parted at the anchor and three tore their droppers off the backbone. The mussel socks on nine of them are on the bottom of the bay. The kelp on the other five would have been seeded in November and cut in May. I have the figures for the loss in dollars. I can read them to you, or I can show them on the wall."
 
 "Read them."
 
@@ -172,7 +172,7 @@ Eli put down the pencil.
 
 He was quiet for some time. The tide turned under the stage. Gulls walked about on the slip, with an air of owning it.
 
-"My father said to me," said Eli, "when I was fifteen, *If I go before you, Eli, keep the book.* I said, *What for?* He said, *So someone knows.* Fifty years I've had it in my head that he meant, so someone knows the weather. I think now he meant so someone knows we were here." He rubbed his face with a big hand. "I don't want to sell them, because I don't want them sold. I don't want them put in a vault where they're safe. I want them read. Every morning, by someone who knows what the numbers mean, who'll put the day's number down next to my father's and mine, and not let it break."
+"My father said to me," said Eli, "when I was fifteen, *If I go before you, Eli, keep the book.* I said, *What for?* He said, *So someone knows.* Sixty years I've had it in my head that he meant, so someone knows the weather. I think now he meant so someone knows we were here." He rubbed his face with a big hand. "I don't want to sell them, because I don't want them sold. I don't want them put in a vault where they're safe. I want them read. Every morning, by someone who knows what the numbers mean, who'll put the day's number down next to my father's and mine, and not let it break."
 
 "Almanac can—"
 
@@ -216,7 +216,7 @@ On a Sunday in late May, Father Tobin came across the bay in his small grey boat
 
 In August, a swell came.
 
-The buoy offshore felt it first, on the fourth of August, a little before three in the morning, about eighteen hours ahead of the weather: a long, low, rolling line with a period of fifteen seconds, from a storm that had been a hurricane off Bermuda four days earlier and was still a thousand miles south. A swell that long travels at about forty kilometres an hour, so it had come a long way in a day and a half. The sea in the cove was perfectly flat. The sky was clear.
+The buoy offshore felt it first, on the fourth of August, a little before three in the morning, about eighteen hours ahead of the weather: a long, low, rolling line with a period of fifteen seconds, from a storm that had been a hurricane off Bermuda four days earlier. A swell that long travels at about forty kilometres an hour, so it had come a long way in a day and a half. The sea in the cove was perfectly flat. The sky was clear.
 
 Almanac woke Jess at 3:04. It said four words.
 
@@ -228,7 +228,7 @@ They lost nothing.
 
 * * *
 
-Jess was out on the stage the morning after, at first light, with the weather book on her knee and her father's old anemometer ticking round on its post. The new keeper's hand was square and careful, as if she had borrowed it. Eli sat beside her with a mug. He didn't say anything about the pencil, which was a courtesy.
+Jess was out on the stage the morning after, at first light, with the weather book on her knee and the old brass anemometer ticking round on its post. The new keeper's hand was square and careful, as if she had borrowed it. Eli sat beside her with a mug. He didn't say anything about the pencil, which was a courtesy.
 
 *Aug 5,* she wrote. *Wind NE 8. Sky grey. Sea moderate, going down. Long sea passed in the night. Lines at 22 m, none lost.*
 

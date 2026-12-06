@@ -107,6 +107,60 @@ describe("the application summary sheet (G702)", () => {
     ).toBeNull();
   });
 
+  it("a label and its amount typed in one cell are read ('Total retainage: $5,000.00')", () => {
+    const s = findSummary([
+      {
+        name: "Summary",
+        grid: [
+          ["Total completed and stored to date: $50,000.00"],
+          ["Total retainage: $5,000.00"],
+          ["Total earned less retainage: 45,000.00"],
+          ["Current payment due: (1,000.00)"],
+          ["Retainage: 10%"],
+        ],
+      },
+    ]);
+    expect(s?.amounts.line4).toBe(5_000_000);
+    expect(s?.amounts.line5).toBe(500_000);
+    expect(s?.amounts.line6).toBe(4_500_000);
+    expect(s?.amounts.line8).toBe(-100_000);
+    expect(s?.sources.line5).toBe("cell A2");
+    expect(s?.errors).toEqual([]);
+  });
+
+  it("a bare 'Retainage' row holding the rate (10) is not $10.00 of retainage, and the total below it is read", () => {
+    const s = findSummary([
+      {
+        name: "Summary",
+        grid: [
+          ["Retainage", "10"],
+          ["Total completed and stored to date", "139125.25"],
+          ["Total retainage", "13912.53"],
+        ],
+      },
+    ]);
+    expect(s?.amounts.line5).toBe(1_391_253);
+    expect(s?.sources.line5).toBe("cell B3");
+    // A "Total retainage" of whole dollars is still dollars, even when small.
+    expect(findSummary([{ name: "S", grid: [["Total retainage", "50"]] }])?.amounts.line5).toBe(
+      5_000,
+    );
+  });
+
+  it("application no. 1 in the combined 'application no. / period to' label is read; two equal sheets keep the first", () => {
+    const sheet = (name: string): { name: string; grid: Grid } => ({
+      name,
+      grid: [
+        ["Application no. / period to", "1 / 2026-10-31"],
+        ["Total retainage", "500.00"],
+      ],
+    });
+    const s = findSummary([sheet("First"), sheet("Second")]);
+    expect(s?.applicationNumber).toBe(1);
+    expect(s?.periodTo).toBe("2026-10-31");
+    expect(s?.sheet).toBe("First");
+  });
+
   it("an uncalculated amount is an error naming the cell, not $0.00", () => {
     const s = findSummary([
       { name: "Summary", grid: [["5. Retainage", "", "#UNCALCULATED", "Column J total."]] },
@@ -140,6 +194,14 @@ describe("mid-job start with the summary sheet", () => {
     );
     expect(notes).not.toMatch(/Line 5a is left blank/);
     expect(notes).not.toMatch(/not found/);
+  });
+
+  it("the application number comes from the summary when the continuation sheet has none", async () => {
+    const sheet = await withSummary(g702());
+    sheet.applicationNumber = null;
+    const f = ok(openingFromImport(sheet, job));
+    expect(f.applicationNumber).toBe(7);
+    expect(f.notes.join(" ")).toMatch(/the application number \(7\)/);
   });
 
   it("5a worked out as line 5 less 5b when the summary has no 5a amount", async () => {

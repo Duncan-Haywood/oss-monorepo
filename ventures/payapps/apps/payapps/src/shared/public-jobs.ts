@@ -5,19 +5,19 @@
 //    dates PayApps counts here: the 90-day notice a second-tier claimant gives the prime, and the
 //    one-year limit on the suit. They take the lien deadline's place on the job page, the cash page
 //    and the weekly email. State and local jobs have each state's own bond law ("little Miller
-//    Act"): there it shows no lien date, and lists the bond claim steps in the forty states
+//    Act"): there it shows no lien date, and lists the bond claim steps in the forty-three states
 //    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
 //    the job page. Kentucky is the exception: a lien on the funds the public body owes the
 //    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
 // 2. Retainage caps. Many states cap the retainage a public owner may hold. The job's rates are
-//    checked against the cap in the 31 states the public guide lists.
+//    checked against the cap in the 33 states the public guide lists.
 //
 // Sources. Miller Act rules ported from ventures/pay-app-guides/millerbond.mjs (40 U.S.C. 3131 and
 // 3133 read on govinfo.gov and law.cornell.edu on 2026-11-25; J.W. Bateson Co. v. United States,
 // 434 U.S. 586 (1978)). Retainage caps from the table in
-// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 31
-// states"), read on each legislature's own site on 2026-11-24, 2026-11-25 and 2026-11-28 (the
-// 2026-11-28 rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
+// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 33
+// states"), read on each legislature's own site on 2026-11-24, 2026-11-25, 2026-11-28 and 2026-12-02 (the
+// 2026-11-28 and 2026-12-02 rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
 // rows were re-read from the statute page itself. Statutes change and have exceptions not modeled
 // here: every result carries its citation and link, and the panel says it is not legal advice.
 //
@@ -329,6 +329,16 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     flowsDown: true,
     notes: "Formerly RSMo 34.057 (transferred 2022).",
   },
+  MT: {
+    name: "Montana",
+    citation: "Mont. Code Ann. \u00a7 18-2-316",
+    url: "https://archive.legmt.gov/bills/MCA/title_0180/chapter_0020/part_0030/section_0160/0180-0020-0030-0160.html",
+    cap: "5% if the contractor is performing by the terms of the contract",
+    capBps: 500,
+    flowsDown: true,
+    notes:
+      "Covers construction contracts of the state and its agencies, counties, cities and school districts. Private jobs: the same 5% cap and flow-down in \u00a7 28-2-2110, with retainage released on final acceptance of each separately priced portion of the work.",
+  },
   NC: {
     name: "North Carolina",
     citation: "N.C. Gen. Stat. § 143-134.1",
@@ -351,6 +361,19 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     flowsDown: false,
     notes:
       "At 95% complete the governing body may pay up to 95% of what it has retained; the rest is paid when the architect or engineer approves. Retained money may be invested for the contractor's benefit. An estimate unpaid more than 30 days after approval earns interest (\u00a7 48-01.2-14).",
+  },
+  NE: {
+    name: "Nebraska",
+    citation: "Neb. Rev. Stat. \u00a7 45-1204(1)",
+    url: "https://nebraskalegislature.gov/laws/statutes.php?statute=45-1204",
+    cap: "10%, and no more than 5% of each later progress payment once the work is 50% complete",
+    capBps: 1000,
+    lowerBps: 500,
+    lowerWhen:
+      "once the scope of work is 50% complete, if the work follows the contract and the contractor or subcontractor gives satisfactory and reasonable assurances of continued performance and financial responsibility",
+    flowsDown: true,
+    notes:
+      "The Nebraska Construction Prompt Pay Act covers political subdivisions and private owners, not State of Nebraska contracts or state-paid federal-aid and state-aid projects (\u00a7 45-1202), nor homes of up to four units (\u00a7 45-1207). Retainage is released within 45 days after substantial completion, and a sub's within 10 days after the contractor receives it (\u00a7 45-1203(3)).",
   },
   NJ: {
     name: "New Jersey",
@@ -1125,6 +1148,32 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
       "The payment bond is required on construction contracts over $25,000, for 100% of the price, unless the policy board's rules say otherwise (§ 103D-324(a)). If it cannot pay every claim, the State is paid first and claimants share the rest pro rata (§ 103D-324(d)). Anyone may get a certified copy of the bond from the State for the cost of copying and postage (§ 103D-325(b)).",
     ],
   },
+  MS: {
+    name: "Mississippi",
+    law: "Miss. Code Ann. §§ 31-5-51, 31-5-53",
+    url: "https://billstatus.ls.state.ms.us/documents/2024/pdf/HB/1000-1099/HB1060PS.pdf",
+    checkedOn: "2026-12-05",
+    remoteTier:
+      'Mississippi\'s bond protects only "Subcontractors and material suppliers of the contractor", "Sub-subcontractors and material suppliers of those subcontractors" and laborers on the site (§ 31-5-51(4)). If you contracted further down the chain than a sub of the GC\'s own sub, the bond does not reach you on its face, and a construction attorney can say.',
+    notes: [
+      "A suit may be brought once you are unpaid 90 days after your last day, for the amount due and unpaid when you sue, provided the public authority or its architect or engineers approved the work where approval is required, or are withholding it because of the contractor's unreasonable acts (§ 31-5-51(2)). If the amount is subject to conditions in your contract, the suit is put on hold until they are met.",
+      "Only a claimant in contract with a subcontractor, and not with the contractor, gives the notice: written, to the contractor within 90 days from your last day, stating with substantial accuracy the amount claimed and who you worked for. Deliver it in person or mail it certified, return receipt requested, to the contractor or the surety at any place it keeps an office or does business; without it you cannot sue (§ 31-5-51(3)).",
+      'The suit limit is one year after your own last day, "and not later" (§ 31-5-53(b)), brought in the county where the contract or part of it was performed, or where the principal or the surety can be served (§ 31-5-53(c)).',
+      "Text read from the Legislature's own bill texts, which reprint each section in full: § 31-5-51 in 2024 House Bill 1060 and § 31-5-53 in 2004 House Bill 1581 (as sent to the Governor). A later amendment to either section would not show there; the bond threshold in § 31-5-51(5) was the subject of that 2024 bill, so ask the public body whether your contract carries a payment bond.",
+    ],
+  },
+  AR: {
+    name: "Arkansas",
+    law: "Ark. Code Ann. §§ 18-44-503, 18-44-508",
+    url: "https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2021R%2FPublic%2FACT986.pdf",
+    checkedOn: "2026-12-06",
+    notes: [
+      "A payment bond for the full contract sum is required on a public construction contract over $50,000 let by the State, a county, a city, a school district or another local taxing unit, and it covers all claims for labor and materials necessary or used for the contract, including equipment rental, testing fees and fuel (§ 18-44-503(a), (b)).",
+      "Only a claimant with no contract, express or implied, with the contractor that furnished the bond gives the notice: written, to the contractor and its surety within 90 days after your last day, stating the amount claimed and who you worked for. Serve it by any means that gives written third-party proof of delivery to the contractor's residence or any place it keeps an office or does business, or as the rules of civil procedure allow for serving process (§ 18-44-508(d)).",
+      "The suit limit is one year from the final payment on the contract or the day the prime contractor on the bond stops work on it, whichever comes first (§ 18-44-508(b)), days PayApps does not know. Ask the public body when final payment is made, and do not wait for it if the GC has left the job. The suit may not be brought outside Arkansas (§ 18-44-508(e)).",
+      "Text read from Act 986 of 2021 (House Bill 1855) on the Arkansas Legislature's site, which rewrote these sections and struck the old one-year-from-final-payment limit in § 22-9-403 so that public bonds follow § 18-44-508. It is the latest amendment found; a 2023 or 2025 change would not show there.",
+    ],
+  },
   NM: {
     name: "New Mexico",
     law: "NMSA 1978, §§ 13-4-18, 13-4-19",
@@ -1137,6 +1186,22 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
       "The suit limit is one year after the date of final settlement of the contract, the date the public body sets in its final closing and settlement with the contractor (§ 13-4-19(D)), a day PayApps does not know. On an affidavit that you supplied work and were not paid, the public body gives you a certified copy of the bond and contract and, once settled, a certified statement of the settlement date (§ 13-4-19(E)): ask for it.",
       "The payment bond is required on construction contracts over $25,000, for 100% of the price, though the purchasing office may lower it to no less than 50% before bids are sought (§ 13-4-18(A), (C)); under $25,000 it is the public body's choice (§ 13-4-18(E)). If the bond cannot pay every claim in full, claimants share pro rata (§ 13-4-19(C)).",
       "The annotations to the official compilation report that the New Mexico Supreme Court applies the Act to third-tier suppliers (State ex rel. W.M. Carroll & Co. v. K.L. House Constr. Co., 1982-NMSC-150), and that sums due are set by your contract with the party you dealt with (§ 13-4-19(B)).",
+    ],
+  },
+  CT: {
+    name: "Connecticut",
+    law: "C.G.S. \u00a7\u00a7 49-41, 49-41a, 49-42",
+    url: "https://www.cga.ct.gov/current/pub/chap_847.htm#sec_49-42",
+    checkedOn: "2026-12-03",
+    notes: [
+      "Everyone the bond covers, first-tier subs included, serves the notice of claim on the surety that issued the bond, with a copy to the contractor named as its principal, within 180 days after your last day of work or materials (\u00a7 49-42(a)(1)). A claimant in contract with a subcontractor but not with the contractor has the same right on giving that notice (\u00a7 49-42(a)(2)).",
+      "You may serve it once you are unpaid 60 days after the payment date \u00a7 49-41a(a) sets (the prime pays within 30 days after the public body pays it for work on a requisition), or, for work or materials on no requisition or estimate, 60 days after you supplied them (\u00a7 49-42(a)(1)). PayApps does not know the public body's payment date, so it dates only the 180-day limit.",
+      "The notice states with substantial accuracy the amount claimed and who you worked for, and gives a detailed description of the bonded project. Serve it by registered or certified mail, postage prepaid, to any office where the surety and the principal do business, or in any way civil process may be served (\u00a7 49-42(a)(1)). A \u00a7 49-41a(c) notice to the party that owes you, if it says all that, counts when a copy reaches the surety and the principal in time.",
+      "Retainage has its own clock: the notice is due 180 days after the retainage payment date \u00a7 49-41a(a) sets, and a suit only for retainage within one year after that retainage was due (\u00a7 49-42(a)(1), (b)). PayApps dates both steps from your last day; check the retainage dates against when the public body paid the prime.",
+      "Within 90 days after the notice the surety must pay the claim, or the part not in good faith dispute, and serve you a notice denying the rest. If it does not, it owes your reasonable attorneys' fees and costs incurred after that to recover what is found due (\u00a7 49-42(a)(1)).",
+      "If the surety denies the claim, the suit is brought in your own name in the Superior Court for the judicial district where the contract was to be performed, within one year after your last day (\u00a7 49-42(a)(2), (b)). The judgment awards the prevailing party costs and interest at your contract's rate, or the \u00a7 37-3a rate if it names none, from the date the notice was served (\u00a7 49-42(a)(2)).",
+      "Separately, the prime must pay a sub within 30 days after the public body pays it, and each sub its own subs within 30 days after it is paid. If not, your claim sent by registered or certified mail starts interest at 1% a month ten days after it is received, and you may demand the amount be put in an interest-bearing escrow account in a Connecticut bank (\u00a7 49-41a(a), (c)).",
+      "The payment bond is required on state and municipal contracts over $100,000, in the amount of the contract (\u00a7 49-41(a)). If a political subdivision fails to get the bond, you have the same right of action against it as against a surety (\u00a7 49-41(d)). Rented or leased equipment and machinery count as materials (\u00a7 49-42(c)).",
     ],
   },
 };
@@ -2227,6 +2292,56 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
           "the final settlement of the prime contract",
         ),
       ];
+    case "MS":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the contractor written notice of your claim, in person or by certified mail, return receipt requested",
+            citation: "Miss. Code Ann. § 31-5-51(3)",
+            rule: `within 90 days from ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond",
+            citation: "Miss. Code Ann. § 31-5-53(b)",
+            rule: `within one year after ${LAST}`,
+          },
+          L,
+          addOneYear,
+          LAST,
+        ),
+      ];
+    case "AR":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the contractor and its surety written notice of your claim, with third-party proof of delivery",
+            citation: "Ark. Code Ann. § 18-44-508(d)",
+            rule: `within 90 days after ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond against the surety, in Arkansas",
+            citation: "Ark. Code Ann. § 18-44-508(b)",
+            rule: "within one year from the final payment on the prime contract or the day the prime contractor stops work, whichever comes first",
+          },
+          null,
+          null,
+          "the final payment on the prime contract or the day the prime contractor stops work, whichever comes first",
+        ),
+      ];
     case "NM":
       return [
         step(
@@ -2250,6 +2365,31 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
           null,
           null,
           "the final settlement of the prime contract",
+        ),
+      ];
+    case "CT":
+      return [
+        step(
+          {
+            who: "all",
+            act: "Serve a notice of claim on the surety, with a copy to the contractor named as principal in the bond, by registered or certified mail",
+            citation: "C.G.S. \u00a7 49-42(a)(1)",
+            rule: `not later than 180 days after ${LAST} (retainage: 180 days after its payment date)`,
+          },
+          L,
+          days(180),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "If the surety denies the claim, bring suit on the payment bond in the Superior Court for the judicial district where the contract was to be performed",
+            citation: "C.G.S. \u00a7 49-42(b)",
+            rule: `within one year after ${LAST} (a suit only for retainage: one year after the retainage was due)`,
+          },
+          L,
+          addOneYear,
+          LAST,
         ),
       ];
     case "HI":

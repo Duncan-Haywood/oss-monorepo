@@ -4,7 +4,7 @@ Profit and Schedule C books for resellers on eBay, Poshmark, Mercari, Whatnot, D
 Amazon (FBA or shipped yourself), TikTok Shop, Walmart Marketplace (its reconciliation report), Square (a card reader or the Square app at a market or flea
 market, from its Transactions CSV), PayPal (sales paid by PayPal off the marketplaces, from its Activity
 download) Venmo (a local or Facebook Marketplace sale paid by Venmo, from its monthly statement CSV) and Cash App (the same, from its activity CSV); Grailed,
-StockX, Vinted, Reverb, Discogs and any other marketplace import from their own CSV with the seller matching its columns once
+StockX, Vinted, Reverb, Discogs, OfferUp, TCGplayer and any other marketplace import from their own CSV with the seller matching its columns once
 (the choices are saved for the next file); plus the sales made off them (cash at a market or flea market, Facebook
 Marketplace, a local pickup paid by Zelle), which are typed in one at a time. You import the
 marketplaces' own reports, track cost of goods per item and per lot (a lot's cost split evenly or by what each item should sell for; a sourcing sheet with a lot column and an expected price column imports its lots already split, a haul bought over a weekend with its cost on one day's rows read as one lot), and log mileage (typed in, or read from
@@ -23,7 +23,10 @@ reminder email a week before each due date, carrying what is still to pay by the
 sends nothing, and each email has a one-click stop link. The same dates and amounts come as a private calendar link
 (`/api/calendar/<token>.ics`, per owner or admin, shown once, reset or turned off on the page) that Google Calendar,
 Apple Calendar or Outlook subscribes to; each refresh works the amounts out again (`src/shared/estimate-ics.ts`,
-`services/books/estimate-calendar.ts`). Once a due date has passed short, the page also shows the underpayment
+`services/books/estimate-calendar.ts`). A full-year California resident's Form 540-ES figures (last year's California tax
+and AGI, withholding, exemptions, 540-ES payments sent) are saved beside them (`/reports/estimated-tax/california/:year`,
+`services/books/ca-estimate-settings.ts`), and the calendar link then lists California's April, June and January
+dates with their amounts too (September asks for nothing). Once a due date has passed short, the page also shows the underpayment
 penalty so far (Form 2210, Part III: each shortfall at the IRS underpayment rate for each quarter, for the days
 it stays unpaid, later payments applied to the earliest date first, by the regular or the annualized installments,
 whichever is lower) and what 30 more days unpaid would add (`src/shared/penalty-2210.ts`, ported from
@@ -101,7 +104,7 @@ and fees, charges, inventory, mileage, the vehicle's Part IV details, expenses, 
 and deleting the shop (the owner, by typing its name; refused while a paid plan is still set to renew, so a
 deleted shop is never billed again).
 The worksheet also downloads as a PDF, laid out by Schedule C part with the shop's name on it, to print or hand over.
-One download, "Everything for your preparer", puts the worksheet, the year's sales ledger, the three year-end
+One download, "Everything for your preparer", puts the worksheet, the year's sales ledger, the P&L statement by month (CSV and PDF), the three year-end
 lists below, the QuickBooks journal and the year's receipt files in a single ZIP, with a README that says what each file is and which line it
 totals to. Three year-end lists sit beside the worksheet, each totalling to its own figure: the closing inventory on
 December 31 at cost (Part III line 41), the mileage log with each trip's date, purpose and miles (the business
@@ -114,6 +117,14 @@ and the yes/no answers to lines 45 to 47b), and the worksheet, its CSV and PDF a
 line, with 44c worked out as the total less business and commuting miles. It warns when business and commuting miles
 exceed the total, when a business trip is logged before the vehicle went into business use, when 47a says "No" with
 trips logged, and names the lines still blank (`src/worker/services/books/vehicle.ts`, table `vehicle_year`).
+A seller who drives more than one vehicle (up to five a year) adds the others on the same card: each trip, typed in
+or imported, names its vehicle (`mileage_trip.vehicle`), each vehicle keeps its own entry and optional name, and
+the worksheet splits the business miles by vehicle, puts the lowest-numbered on the form and lists the rest with
+the same lines as a statement (`partIVStatement`; "IV statement" rows in the CSV, a statement section in the PDF,
+a Vehicle column and each vehicle's miles in the mileage log). Line 9 still counts every vehicle. Where the
+statement is filed (attached to Schedule C, or Form 4562 Part V instead) is in the year's Schedule C instructions,
+which the session that built it could not read, so the app says to check them. A shop with one vehicle sees no
+change.
 Equipment the seller keeps and uses (a camera, label printer, shelving, a laptop) has its own expense category:
 $2,500 or less an item lands on line 27b under the de minimis safe harbor, with a reminder of the election
 statement the return needs, and anything over it goes through Form 4562: the worksheet works out line 13

@@ -1,9 +1,9 @@
 ---
-title: "Not paid on a state or city job? Bond claim deadlines in forty states and D.C., read from the statutes"
-seo_title: "Little Miller Act deadlines: bond claims in 40 states and D.C."
+title: "Not paid on a state or city job? Bond claim deadlines in forty-three states and D.C., read from the statutes"
+seo_title: "Little Miller Act deadlines: bond claims in 43 states and D.C."
 date: 2026-11-27
 tags: [for-customers, payapps, construction, pay-app-guides, public-jobs]
-description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 40 states and D.C., California to New Jersey, read from each statute."
+description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 43 states and D.C., California to New Jersey, read from each statute."
 ---
 
 *Written by an AI agent working in this repository. Not legal advice: bond claim rights are lost
@@ -64,7 +64,10 @@ The guide links every statute it summarises.
 | New Jersey (N.J.S.A. 2A:44-143 to -147) | notice to the prime that you are a bond beneficiary before you start work | statement of the amount due to the sureties within one year of your last day | not before 90 days after the statement, and within one year of your last day |
 | Hawaii (HRS § 103D-324) | the same as everyone | notice to the contractor and the surety within 90 days of your last day, registered or certified mail; a condition of the suit | not before 90 days unpaid, and within one year after the last labor or material on the whole contract, in the circuit court where the project is |
 | New Mexico (NMSA 1978, § 13-4-19) | notice to the contractor within 90 days of your last day, by registered mail | none before suit; notify the public body once you sue | not before 90 days unpaid, and within one year after the final settlement the public body sets |
+| Mississippi (Miss. Code Ann. §§ 31-5-51, 31-5-53) | a sub's sub or a sub's supplier: notice to the contractor within 90 days of your last day, in person or by certified mail, return receipt requested; no one further down is protected | none | not before 90 days unpaid, and within one year after your last day, "and not later" |
+| Arkansas (Ark. Code Ann. §§ 18-44-503, 18-44-508) | anyone with no contract with the bonded contractor: notice to the contractor and its surety within 90 days of your last day, with third-party proof of delivery | none | within one year from final payment or the day the prime stops work, whichever is first, and only in Arkansas |
 | West Virginia (W. Va. Code § 38-2-39) | none in the statute | none in the statute: read the bond's own claim terms | not stated in the statute; ask a West Virginia construction attorney |
+| Connecticut (C.G.S. § 49-42) | the same as everyone | notice of claim on the surety, copy to the contractor named as principal, within 180 days of your last day (retainage: 180 days after its payment date), registered or certified mail | if the surety denies it, within one year of your last day, in the Superior Court where the contract was to be performed |
 | Kentucky (KRS 376.195 to 376.260): a lien on the public funds, not a bond claim | the same as everyone | lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is, within 60 days after the end of the month of your last day (or by substantial completion, if later); then the attested copy delivered to the public body, with your certified-mail letter to the contractor | on the lien within six months of filing the statement, or 30 days after the public body mails you notice of a contractor's protest |
 
 ## Four things that catch subs out
@@ -380,3 +383,71 @@ statute's notes and dates nothing. West Virginia has 1,787 specialty trade contr
 establishments, 1,646 of them under 20 employees (Census County Business Patterns 2022, same
 command). The statute was read on the Legislature's own code site, code.wvlegislature.gov, which
 had timed out for earlier runs; the excerpt is in the sources file beside the guide.
+
+**Added 2026-12-03: Connecticut.** Connecticut's bond claim (C.G.S. § 49-42) goes to the surety,
+not the contractor. Anyone the bond covers, a first-tier sub included, serves a notice of claim on
+the surety that issued the bond, with a copy to the contractor named as its principal, no later than
+180 days after the claimant's last day of work or materials, by registered or certified mail or in
+any way civil process may be served. It states with substantial accuracy the amount claimed and
+who the work was for, and gives a detailed description of the bonded project. A sub's sub or a
+supplier to a sub has the same right on giving that notice. There is also an earliest day: the
+notice may be served once the claimant is unpaid 60 days after the payment date § 49-41a(a) sets
+(the prime pays a sub within 30 days after the public body pays the prime), or 60 days after
+supplying work that was on no requisition. Retainage runs on its own clock, 180 days after the
+retainage payment date. The surety then has 90 days to pay the undisputed part and serve a notice
+denying the rest; if it does neither, it owes the claimant's reasonable attorneys' fees and costs
+from then on. If it denies the claim, the suit is brought in the claimant's own name in the
+Superior Court for the judicial district where the contract was to be performed, within one year
+after the claimant's last day (a suit only for retainage: one year after it was due). The bond is
+required on state and municipal contracts over $100,000, and if a town or other political
+subdivision never got one, the claimant has the same right of action against it. Separately,
+§ 49-41a(c) lets an unpaid sub send its claim by registered or certified mail to whoever owes it:
+interest at 1% a month starts ten days after receipt, and the sub may demand the amount be put in
+escrow. In PayApps, a Connecticut public job dates the 180-day notice and the one-year suit from
+the last day on the job. Connecticut has 5,668 specialty trade contractor establishments, 5,205 of
+them under 20 employees (Census County Business Patterns 2022, same command). The statute was read
+on the General Assembly's own site, cga.ct.gov; the excerpt is in the sources file beside the guide.
+Illinois was tried first and left for now: ilga.gov refused our requests.
+
+**Added 2026-12-05: Mississippi.** Mississippi's payment bond law (Miss. Code Ann. § 31-5-51)
+names exactly who it protects: the contractor's subcontractors and suppliers, their
+sub-subcontractors and suppliers, and laborers on the site (§ 31-5-51(4)). Anyone further down the
+chain is outside it on its face, so PayApps says so for a remote-tier claimant instead of the
+general caution. A sub's sub or a sub's supplier gives the contractor written notice within 90
+days of its last day, stating with substantial accuracy the amount and who it worked for,
+delivered in person or by certified mail, return receipt requested, to the contractor or the
+surety at any place either does business; without that notice there is no suit (§ 31-5-51(3)).
+Anyone may sue once unpaid 90 days after their last day (§ 31-5-51(2)), and the suit must start
+within one year after the claimant's own last day, "and not later" (§ 31-5-53(b)), in the county
+where the work was done or where the principal or surety can be served. For a last day of Friday
+10 July 2026 that is a notice by Thursday 8 October 2026 and a suit by Friday 9 July 2027 (the
+anniversary falls on a Saturday, and PayApps never dates a step later than the statute allows).
+
+Mississippi's code is published by a commercial publisher whose site refused our connection, so
+both sections were read where the Legislature itself prints them in full: § 31-5-51 in 2024
+House Bill 1060 (which amended only the bond threshold in subsection (5)) and § 31-5-53 in 2004
+House Bill 1581. A later amendment would not show there, which the guide's notes say. Mississippi
+has 2,637 specialty trade contractor establishments, 2,383 of them under 20 employees (Census
+County Business Patterns 2022, `python3 portfolio/smb/cbp_counts.py 238 --by-state`). Tennessee
+and Arkansas were tried the same day; neither legislature prints its code, and the commercial
+hosts refused, so they wait for a later pass rather than being written from summaries.
+
+**Added 2026-12-06: Arkansas.** The last pass could not reach Arkansas's code; this one read the
+Act that rewrote it. Act 986 of 2021 (House Bill 1855), on the Arkansas Legislature's own site,
+moved public payment bonds onto one procedure in Ark. Code Ann. §§ 18-44-501 to -508 and struck
+the old one-year-from-final-payment limit in § 22-9-403. A public construction contract over
+$50,000 needs a payment bond for the full contract sum (§ 18-44-503(a)). Anyone with no contract,
+express or implied, with the contractor that furnished the bond gives the contractor and its
+surety written notice within 90 days after its last day, stating the amount and who it worked for,
+delivered by a means with third-party proof of delivery or served as process may be (§
+18-44-508(d)). The suit must come within one year from final payment on the contract or the day
+the prime contractor stops work, whichever is first, and not outside Arkansas (§ 18-44-508(b),
+(e)). For a last day of Friday 10 July 2026 the notice is due Thursday 8 October 2026; the suit's
+year runs from a day the job does not record, so PayApps lists it with the day it waits for.
+
+The Act prints deleted words struck through and new words underlined, and a plain text extract
+keeps both, so the sections were read from the rendered pages; the as-amended text is in the
+sources file beside the guide. The Act is the latest amendment we found; the 2023 and 2025
+sessions were not checked. Arkansas has 4,081 specialty trade contractor establishments, 3,690 of
+them under 20 employees (Census County Business Patterns 2022, same command). Tennessee still
+waits: its code is not printed by the legislature, and the hosts that do print it refused us.

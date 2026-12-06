@@ -23,13 +23,15 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the forty states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the forty-three states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
+      "AR",
       "AZ",
       "CA",
       "CO",
+      "CT",
       "DC",
       "DE",
       "FL",
@@ -45,6 +47,7 @@ describe("state bond claims", () => {
       "MI",
       "MN",
       "MO",
+      "MS",
       "MT",
       "NC",
       "ND",
@@ -70,7 +73,15 @@ describe("state bond claims", () => {
     for (const s of STATE_BOND_STATES) {
       const rule = STATE_BOND_RULES[s];
       expect(rule?.url).toMatch(/^https:\/\//);
-      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01"]).toContain(rule?.checkedOn);
+      expect([
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-12-01",
+        "2026-12-03",
+        "2026-12-05",
+        "2026-12-06",
+      ]).toContain(rule?.checkedOn);
     }
   });
 
@@ -542,6 +553,37 @@ describe("state bond claims", () => {
     expect(notes).toMatch(/§ 5-22-1\(e\)/);
   });
 
+  it("Connecticut: everyone serves the surety (copy to the principal) within 180 days; one year to sue", () => {
+    for (const tier of ["first", "second", "remote", null] as const) {
+      const ct = checked("CT", tier);
+      // 10 July + 180 days = Wednesday 6 January 2027. One year on, 10 July 2027, is a Saturday, so
+      // Friday 9 July 2027.
+      expect(ct.steps.map((s) => s.citation)).toEqual([
+        "C.G.S. § 49-42(a)(1)",
+        "C.G.S. § 49-42(b)",
+      ]);
+      expect(dueOf(ct, "C.G.S. § 49-42(a)(1)")).toBe("2027-01-06");
+      expect(ct.steps[0]?.statutoryOn).toBe("2027-01-06");
+      expect(dueOf(ct, "C.G.S. § 49-42(b)")).toBe("2027-07-09");
+      expect(ct.steps[1]?.statutoryOn).toBe("2027-07-10");
+      expect(ct.steps.every((s) => s.who === "all")).toBe(true);
+    }
+    const ct = checked("CT", "first");
+    expect(ct.steps[0]?.act).toMatch(
+      /on the surety, with a copy to the contractor named as principal/,
+    );
+    expect(ct.steps[0]?.rule).toMatch(/retainage: 180 days after its payment date/);
+    expect(ct.steps[1]?.act).toMatch(/Superior Court/);
+    const notes = STATE_BOND_RULES.CT?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/first-tier subs included/);
+    expect(notes).toMatch(/unpaid 60 days after the payment date/);
+    expect(notes).toMatch(/Within 90 days after the notice the surety must pay/);
+    expect(notes).toMatch(/1% a month ten days after it is received/);
+    expect(notes).toMatch(/\$100,000/);
+    expect(notes).toMatch(/§ 49-41\(d\)/);
+    expect(STATE_BOND_RULES.CT?.url).toMatch(/^https:\/\/www\.cga\.ct\.gov\//);
+  });
+
   it("Hawaii: everyone notifies the contractor and surety within 90 days; one year to sue, from your own last day", () => {
     const hi = checked("HI", "first");
     // 10 July + 90 days = Thursday 8 October 2026. One year on, 10 July 2027, is a Saturday, so
@@ -556,6 +598,55 @@ describe("state bond claims", () => {
     expect(notes).toMatch(/\$25,000/);
     expect(notes).toMatch(/State is paid first/);
     expect(STATE_BOND_RULES.HI?.url).toMatch(/^https:\/\/data\.capitol\.hawaii\.gov\//);
+  });
+
+  it("Arkansas: a sub's sub notifies the contractor and surety within 90 days; the suit waits on final payment or the GC leaving", () => {
+    const ar = checked("AR", "second");
+    // 10 July + 90 days = Thursday 8 October 2026.
+    expect(ar.steps.map((s) => s.citation)).toEqual([
+      "Ark. Code Ann. § 18-44-508(d)",
+      "Ark. Code Ann. § 18-44-508(b)",
+    ]);
+    expect(dueOf(ar, "Ark. Code Ann. § 18-44-508(d)")).toBe("2026-10-08");
+    expect(ar.steps[0]?.act).toMatch(/contractor and its surety/);
+    // One year from final payment or the prime stopping work: neither is a day PayApps knows.
+    const suit = ar.steps[1];
+    expect(suit?.dueOn).toBeNull();
+    expect(suit?.waitsFor).toMatch(/final payment.*stops work, whichever comes first/);
+    // A first-tier sub has no notice to give, only the suit.
+    expect(checked("AR", "first").steps.map((s) => s.citation)).toEqual([
+      "Ark. Code Ann. § 18-44-508(b)",
+    ]);
+    const notes = STATE_BOND_RULES.AR?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/over \$50,000/);
+    expect(notes).toMatch(/third-party proof of delivery/);
+    expect(notes).toMatch(/Act 986 of 2021/);
+    expect(STATE_BOND_RULES.AR?.url).toMatch(/^https:\/\/arkleg\.state\.ar\.us\//);
+  });
+
+  it("Mississippi: a sub's sub notifies the contractor within 90 days; one year to sue, from your own last day", () => {
+    const ms = checked("MS", "second");
+    // 10 July + 90 days = Thursday 8 October 2026. One year on, 10 July 2027, is a Saturday, so
+    // Friday 9 July 2027.
+    expect(ms.steps.map((s) => s.citation)).toEqual([
+      "Miss. Code Ann. § 31-5-51(3)",
+      "Miss. Code Ann. § 31-5-53(b)",
+    ]);
+    expect(dueOf(ms, "Miss. Code Ann. § 31-5-51(3)")).toBe("2026-10-08");
+    expect(dueOf(ms, "Miss. Code Ann. § 31-5-53(b)")).toBe("2027-07-09");
+    expect(ms.steps[0]?.act).toMatch(/certified mail, return receipt requested/);
+    // A first-tier sub has no notice to give, only the suit.
+    expect(checked("MS", "first").steps.map((s) => s.citation)).toEqual([
+      "Miss. Code Ann. § 31-5-53(b)",
+    ]);
+    // Below a sub's sub, the statute's own list of protected persons stops.
+    expect(checked("MS", "remote").notes.join(" ")).toMatch(
+      /Sub-subcontractors and material suppliers of those subcontractors/,
+    );
+    const notes = STATE_BOND_RULES.MS?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/unpaid 90 days after your last day/);
+    expect(notes).toMatch(/and not later/);
+    expect(STATE_BOND_RULES.MS?.url).toMatch(/^https:\/\/billstatus\.ls\.state\.ms\.us\//);
   });
 
   it("Rhode Island: 90-day notice for a sub's sub, two years to sue", () => {

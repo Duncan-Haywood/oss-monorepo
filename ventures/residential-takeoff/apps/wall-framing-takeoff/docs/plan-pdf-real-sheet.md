@@ -96,7 +96,8 @@ marker, and garage shelving on page 43. The sketch is still a draft to check aga
   pair (the switch symbol on page 47) cannot use up a real wall's face.~~ Done 2026-11-29
   (pairing-face-check, below).
 - ~~Slab edges carried on from an exterior wall: stop a merged face run where the other face ends.~~
-  Done on made-up sheets 2026-11-30 (slab-edge-face-stop, below); not re-benched.
+  Done on made-up sheets 2026-11-30 (slab-edge-face-stop, below); re-benched on this sheet and judged
+  by eye 2026-12-06 (slab-edge-real-rebench, below).
 - A residential permit set, ideally a CC-licensed or public-domain house, when one is reachable, to
   count recall wall by wall against a hand-traced ground truth.
 
@@ -204,7 +205,97 @@ sheet was not re-benched: wbdg.org answered 403 through the session's proxy on 2
 `node planpdf-real-bench.mjs` is run again. `planpdf-pairing.test.mjs`'s wall, whose outer face runs
 40 in past the inner face's end, now starts 6 in past the inner face rather than 20 in.
 
-**Still open:** a wall that changes thickness with one face flush (one long face, two shorter faces at
+**Still open** (closed 2026-12-04, below): a wall that changes thickness with one face flush (one long face, two shorter faces at
 different spacings) pairs the long face once, so the thinner part is still missed; the stopped-off
 remainder of the face is not offered to the pairing again, because on `planpdf-pairing.test.mjs`'s page
 that remainder paired with the dashed run and passed the face check.
+
+## Follow-up, 2026-12-04 (planpdf-thickness-step): a wall that changes thickness with one face flush
+
+A 2x6 plumbing wall run on as a 2x4, or an exterior wall furred out for part of its length, is drawn as
+one long face and two shorter faces at two spacings on the same side. The pairing used each face once, so
+the long face went to one part (the cap stopped it there) and the other part was missed.
+
+**The change:** `pairDoubleLines` takes `stepFaces` (with `capOverhang`; `findWalls` sets both, the DXF
+import neither). A face already paired may pair again when the new partner is on **the same side** as its
+first one and the new pair, once capped, overlaps what the face has used by no more than the two spacings
+plus an inch (the caps leave each pair its spacing past the step). A partner on the other side is never
+taken, since a face has a wall on one side only: that is what kept the stopped-off remainder out of the
+pairing before (the dashed run in `planpdf-pairing.test.mjs`), and that test still passes unchanged. Where
+one face holds two pairs, both centre lines end at the step, halfway between the partners' facing ends,
+so the length is counted once. Each wall found now carries its own pair's thickness rather than the mean
+(it sets how far `joinEnds` reaches).
+
+**Measured:** made-up sheets only (`planpdf-step.test.mjs`): a 20 ft wall 6.5 in thick for 10 ft and 4.5 in
+for the rest gives two walls, 120 in each, on their own centre lines, meeting at the step (240 in in all;
+before, one 123.25 in wall); the same with faces drawn either way; a building with one stepped wall joins
+every corner; a line outside the face along the remainder is not taken; two full-length lines on the same
+side are not both taken. On 500 seeded plans with one wall thickness (and 2,000 in a scratch run) the
+pairing's output is identical with and without `stepFaces`. The real sheets were not re-run: wbdg.org
+answered 403 through the session's proxy on 2026-12-04. Neither VA plan is known to have a flush step,
+so the counts there are expected to hold; that is unchecked.
+
+**Re-landed 2026-12-06 (reland-21562), with three guards from the first residential sheet.** The change
+waited two days unmerged, and meanwhile `planpdf-adu-bench.mjs` (Escondido ADU Plan 1, scored wall by
+wall, `plan-pdf-adu-sheet.md`) landed. On that sheet the option as written made things worse: 30 -> 34
+walls, recall 99.6% -> 99.4%, and centre line on no wall 100.8 -> 115.0 ft. The extra pairs were short
+stretches (door jambs, hatch lines; a 12 in span passes the overlap test trivially), partners at the
+same spacing as the first, and jumps from a 3 in to a 12 in "wall" across layered finish lines. A second
+pair on a face is now taken only when (1) each part runs at least `stepMin` (24 in) past the other and
+(2) the two spacings differ by 0.5 to 4.5 in (furring up to 2x4 -> 2x8). Re-measured: 30 walls, recall
+99.6% (139.6 of 140.2 ft), 103.5 ft on no wall. The 2.7 ft left over comes from two second pairs on the
+rear exterior wall, where the finish lines sit 8 to 11 in off the outer face along different stretches
+and look like a 2x4 -> 2x6 step. Telling those apart needs the short jog line a real step draws; not done.
+The made-up stepped-wall tests pass unchanged, and three new ones cover the guards.
+
+**Still open:** a step with **neither** face flush (both faces jog) is two walls drawn apart and was found
+before; a step whose two partner faces overlap along the wall (a counter edge inside a thin wall's face)
+is decided by the greedy order, most overlap first.
+
+
+## Re-bench, 2026-12-06 (slab-edge-real-rebench): the slab-edge cap judged on this sheet
+
+The cap from 2026-11-30 (`capOverhang`) had only been measured on made-up sheets: wbdg.org refused
+that session, and the 2026-12-05 counts (145 and 147 walls) were never looked at. This run fetched the
+same copy (sha256 matches `SHA256` in the bench) and compared `findWalls` with the cap on and off on
+both pages. `findWalls` now takes `capOverhang: false` for exactly this, and the bench prints the
+difference: `node planpdf-real-bench.mjs --compare cap <pdf>` (`--compare swings` and
+`--compare cased` work the same way for the other two switches).
+
+| Page | Cap off | Cap on (main) | Walls only one side finds |
+|---|---|---|---|
+| 43 (with garage) | 145 walls, 2,016 ft | 146 walls, 1,968 ft | 32 off, 33 on |
+| 47 (no garage) | 149 walls, 2,009 ft | 149 walls, 1,824 ft | 21 off, 21 on |
+
+Most of the walls "only one side finds" are the same wall with one end moved. The cap mostly cuts
+line, not walls: 48 ft and 185 ft less centre line. Each find that changed by more than 2 ft was drawn
+over a 300 dpi render (`pdftoppm -r 300`, cap-off walls in red under cap-on walls in blue) and the
+ones that looked doubtful were cropped from the raw render with no overlay and judged by eye.
+
+**What the cap took away, and whether it should have:**
+
+| What | Page 43 | Page 47 | Right to drop? |
+|---|---|---|---|
+| Patio slab edges carried on from the top and left exterior walls (the "3 slab finds per page" in the first table) | -209 in, -212 in, and the patio's inner edge stub | -206 in, -209 in | yes: slab, not wall |
+| Entry slab edge carried on along the bottom exterior wall past the building's corner | (line kept, see below) | -479 in | yes |
+| A "wall" paired from the building's outer face and the entry slab's edge line just below it (staff lounge to soiled) | no | -444 in (506 to 62 in) | yes: the real wall above is found on its own |
+| Fill edges over the open dining room, top and bottom (no wall drawn; the counters stop the face) | -162 in, -156 in | the same, about -150 in each | yes |
+| Foyer's top edge, open to the corridor (only the fill edge is drawn from about x 1,380 in) | -164 in | -164 in | yes |
+| Receiving's right side, a single thin line with no second face (the delivery side) | no | -194 in | yes: not drawn as a wall |
+| The garden's thin double band along the entry (a thin double line drawn across the garden's edge) | -70 in | no | **no**: this is a drawn element and the cap cut it short |
+| Ends moved 2 to 36 in where a joint re-snapped (TLTs, kitchen, pantry, Resident 12) | about 15 walls | about 8 walls | mostly neutral |
+
+On page 43 the bottom exterior wall comes out as two walls meeting at x 1,304 in (where the entry slab
+starts) instead of one from x 920 in, and the garage's right wall as two walls meeting at y 1,449 in;
+the wall count goes up by one for that reason.
+
+**Verdict:** the cap does what it was built for on a real sheet. Every slab-edge find in the first
+table is gone, and the other line it removes is, with one exception, fill edges and single lines that
+were never walls. The one real loss is 70 in off the garden's thin band on page 43. Net, about 42 ft (page 43)
+and 185 ft (page 47) of false centre line are gone for under 6 ft of real line lost.
+
+**Not judged:** the 62 in that is left of the staff-lounge pairing on page 47 is a window's sill line
+paired with the slab edge, a false find the cap does not reach; the left 100 in or so of the foyer's
+top edge on page 43 (about x 1,280 to 1,380 in) was not cropped. This is one reader's visual audit, as
+before, not a hand-labelled ground truth, and recall is still not counted wall by wall on this sheet
+(the ADU sheet in `plan-pdf-adu-sheet.md` is where that count lives).
