@@ -18,6 +18,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   December 31, and its README names both with the year's net profit and says the worksheet's lines are the ones
   for the return. Test: `test/worker/year-end.test.ts` (file list, each file equal to its single download, README).
   (This run first built its own `pnl.csv` and dropped it on finding PR #21762 merged the same statement.)
+- Reselling with your spouse front door (2026-12-02, reseller-spouse-business): `/reseller-spouse-business` on
+  the site, for the search a married couple makes once they flip together ("husband and wife reselling business
+  taxes", "qualified joint venture"). Nine sentences quoted word for word from the IRS page "Election for married
+  couples unincorporated businesses" (read 2026-12-02): partnership by default, the three qualified joint venture
+  tests, the split by ownership, no LLC, no EIN needed. One invented $30,000 profit worked both ways through the
+  app's own `selfEmploymentTax` (one Schedule C $4,238.87, two 50/50 Schedule Cs $2,119.43 each), so the page
+  shows the total barely moves and the gain is Social Security credit for both. Linked from the footer and the
+  LLC page's two-owner section. Not done: the app keeps one Schedule C per business, so a qualified joint
+  venture splits the year-end file by hand (an ownership-share setting that prints two Schedule Cs is the
+  product follow-up, if couples ask for it).
 
 - Self-employed health insurance and retirement contributions (2026-12-06, qbi-se-adjustments), closing
   qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which reduce
