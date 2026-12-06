@@ -181,7 +181,8 @@
    "what": "The main page describes a double round robin only as mirrored ('repeats the rounds with every venue swapped', 'is mirrored so each pair plays once at each home') beside its own 'Play the return leg in reverse order' checkbox, which gives 2(n-2) breaks instead of 3(n-2)",
    "where": "ventures/league-schedule-generator/index.html:411",
    "category": "stale-docs",
-   "origin": "maintenance"
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"
   },
   {
    "severity": "low",
@@ -191,6 +192,6 @@
    "origin": "implementation"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"],
  "verdict": "Flagship round 161. No change to the subject since the 2026-11-28 re-audit. Of its 3 defects, 2 stay closed and 1 (README size) is open. The core engines check out against sources the author did not write: the circle method gives N-1 rounds, each pair once, one bye per team in odd leagues, de Werra's n-2 breaks for even n and 0 for odd at every size from 2 to 20; doubles give 3(n-2) mirrored and 2(n-2) reversed; the llms.txt worked example matches exactly; an exhaustive enumeration of K6 confirms the 42 non-cyclic and 60 cyclic carry-over minima; a hand table matches standings with head to head. 1030 of 1030 tests pass. All 6 seeded bugs count as caught, but the one that inverts the blackout fit's break tie-break fails no assertion: the suite only times out at 900 s. A browser walk with a coach's blackout gives a clean season, a CSV and no errors. It meets the bar and is finished; the gaps are a medium test gap in blackout handling and two low documentation items."
 }

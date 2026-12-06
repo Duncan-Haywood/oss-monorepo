@@ -182,14 +182,16 @@
       "what": "Costliest-job result says removal 'would save $1,095 of lateness cost on the rest' and the FAQ/JSON-LD calls it 'the job whose presence is hurting the others most', but the saving includes the removed job's own penalty ($960 of $1,095 on the example); only $135 falls on the rest",
       "where": "ventures/rush-job-sequencer/index.html:275",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"
     },
     {
       "severity": "medium",
       "what": "A negative due time (job already overdue) is clamped to 0 with no warning, so lateness and per-hour cost are understated (due -3, 2 h, $10/h: $20 instead of $50)",
       "where": "ventures/rush-job-sequencer/calc.mjs:54",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"
     },
     {
       "severity": "medium",
@@ -220,6 +222,6 @@
       "origin": "implementation"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"],
   "verdict": "The core is right: the subset DP gives the exact minimum total lateness cost, matching an independent permutation brute force on the 8-job example ($1,890, same order) and the textbook rules on instances where they are provably optimal (Moore-Hodgson 3 tardy, Smith's WSPT 176, SPT 42, EDD 0). The page works end to end with disclaimer and local usage counting. It misses the bar on claims and verification: the 'turn this job down' result says the saving falls on the rest of the queue when most of it is the removed job's own penalty, already-overdue jobs are silently clamped to due 0, and the capacity, sensitivity and density-rule outputs survive seeded mutations. For a job-shop planner it is a single-bench tool without a working-hours calendar."
 }

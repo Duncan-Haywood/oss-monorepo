@@ -185,21 +185,24 @@
       "what": "Rule comparison, extra-cash and cost-of-cash sensitivity outputs are untested: reversing the highest-rate-first sort, dropping the extra cash from the re-solve, dropping the half/double factor and letting due == discount day through all leave 26/26 green",
       "where": "ventures/early-pay-discount-picker/calc.mjs:128",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"
     },
     {
       "severity": "medium",
       "what": "A blank or non-numeric cost of cash silently becomes the 8% default (the example uses 9%), so the plan and net benefit are computed on a rate the user never entered; only the result sentence reveals it",
       "where": "ventures/early-pay-discount-picker/calc.mjs:39",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"
     },
     {
       "severity": "low",
       "what": "'Compare that with what the extra cash costs you' and the FAQ's 'compare that with what bridging the cash would cost' invite a double count: the extra-cash gain is already net of the cost of cash at the entered rate, so only a cost above that rate (fees, a dearer source) should be compared",
       "where": "ventures/early-pay-discount-picker/index.html:276",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"
     },
     {
       "severity": "medium",
@@ -230,6 +233,6 @@
       "origin": "implementation"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21802"],
   "verdict": "The arithmetic is right: every recomputed output (cost of forgoing for four term sets against Brigham & Ehrhardt's formula, the exact optimum and two greedy rules on the example, the take/skip break-even) matched an independent Python computation, and the page renders, downloads CSV, records usage locally and honours opt-out in Chromium. It misses the bar on verification alone: four of seven seeded bugs survived, covering the rule comparison, extra-cash and sensitivity outputs. Smaller issues: a blank cost of cash silently becomes 8%, the extra-cash advice invites double-counting the cost of cash, and the 14-invoice hand-entry design does not fit an AP manager's real pay run."
 }
