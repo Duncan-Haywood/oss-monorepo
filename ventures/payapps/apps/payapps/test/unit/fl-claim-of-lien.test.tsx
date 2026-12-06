@@ -2,7 +2,8 @@
 // The Florida claim of lien draft (src/client/components/fl-claim-of-lien.tsx): it shows the prefill
 // and the record-by day, prints exactly what the form shows when Print is pressed (a typed legal
 // description included, blank fields left out), and says so when no Notice to Owner is recorded or
-// the last day furnished is not saved. Off the Crew plan it offers the upgrade instead.
+// the last day furnished is not saved. Off the Crew plan it offers the upgrade instead. The claim as
+// recorded is saved with its book and page and the day served, and shows the 15-day serve-by day.
 import type { FlClaimOfLienDto } from "@shared/api/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -45,6 +46,7 @@ const draft: FlClaimOfLienDto = {
   lastFurnishedOn: "2026-09-18",
   recordBy: "2026-12-17",
   ownerNoticeServed: true,
+  recorded: null,
 };
 
 // Unit test files share a worker and its window (isolate: false), so the download's anchor click is
@@ -121,4 +123,46 @@ it("off the Crew plan, offers the plan instead of the form", async () => {
     await screen.findByText(/comes with lien waivers and notices in the Crew plan/),
   ).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /draft the claim of lien/i })).toBeNull();
+});
+
+it("saves the claim as recorded and shows the 15-day serve-by day until it is served", async () => {
+  const fetchMock = setup({
+    ...draft,
+    recorded: {
+      recordedOn: "2026-12-10",
+      recording: "OR Book 1234, Page 567",
+      servedOn: null,
+      serveBy: "2026-12-25",
+    },
+  });
+  expect(await screen.findByTestId("fl-lien-recorded-status")).toHaveTextContent(
+    /Recorded 2026-12-10 \(OR Book 1234, Page 567\)\. Serve it on the owner by 2026-12-25/,
+  );
+  expect(screen.getByLabelText(/Day recorded by the clerk/)).toHaveValue("2026-12-10");
+  fireEvent.change(screen.getByLabelText(/Day served on the owner/), {
+    target: { value: "2026-12-12" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /save the recording/i }));
+  await waitFor(() =>
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/recorded"))).toBe(true),
+  );
+  const call = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/recorded")) as unknown as [
+    string,
+    RequestInit,
+  ];
+  expect(call[1].method).toBe("PUT");
+  expect(JSON.parse(String(call[1].body))).toEqual({
+    recordedOn: "2026-12-10",
+    recording: "OR Book 1234, Page 567",
+    servedOn: "2026-12-12",
+  });
+});
+
+it("before recording, says so and keeps Save off until a day is entered", async () => {
+  setup();
+  expect(await screen.findByTestId("fl-lien-recorded-status")).toHaveTextContent(
+    /Not recorded yet/,
+  );
+  expect(screen.getByRole("button", { name: /save the recording/i })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: /^clear$/i })).toBeNull();
 });

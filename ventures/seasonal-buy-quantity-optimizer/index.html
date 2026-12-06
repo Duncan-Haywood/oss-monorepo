@@ -185,7 +185,7 @@
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const val = (id, dflt) => { const t = $(id).value.trim(); return t === "" ? dflt : Number(t); };
+    const val = (id, dflt) => { const t = $(id).value.trim(); return t === "" ? dflt : Number(t.replace(/[$€£,%\s]/g, "")); };
     let last = null;
 
     function setMode(m) { $("#history-box").hidden = m !== "history"; $("#range-box").hidden = m !== "range"; }
