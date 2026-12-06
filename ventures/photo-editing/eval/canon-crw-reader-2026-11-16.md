@@ -97,7 +97,7 @@ frames, and the reader's time is under the develop's.
 
 ## Tests
 
-`tests/test_crw.py` (16 tests): an encoder writes a known sensor through Canon's coding into a
+`tests/test_crw.py` (15 tests): an encoder writes a known sensor through Canon's coding into a
 small CIFF file; every sensel decodes exactly on all three tree pairs, 10-bit and with low bits,
 with a 4-row last group as on the 10D; the tags, the preset balance by index, no balance record,
 the rotation, an odd picture corner, the four-colour refusal, a corrupt stream, `parse_raw`, the

@@ -1108,6 +1108,7 @@ async function loadDrawing(ctx: AppContext, orgId: string, rfqId: string, fileId
  * number the file name carries, or its only part. Refused when no text was read from the file.
  * Once results are saved on the first article screen, the CSV carries them and each row's verdict.
  */
+// csv-safe: form3Csv (shared/fai-characteristics.ts) quotes and defuses every cell it writes.
 export async function characteristicsCsv(
   ctx: AppContext,
   orgId: string,

@@ -1,7 +1,7 @@
 {
   "id": "P129",
   "title": "Definition of done: every claim on the page and README points at the file that backs it; no hand-written test counts or runtimes",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 3,
   "cost": 2,
@@ -20,12 +20,16 @@
   "baseline": "68% (89 of 130)",
   "opened": "2026-11-10",
   "source": "portfolio/quality/reflections/2026-11-10-where-quality-drops-off.md",
-  "pr": null,
+  "pr": 21737,
   "result": null,
   "history": [
     {
       "date": "2026-12-05",
       "note": "Opened as P067 in PR #14434 (2026-11-10), which stalled in the CI outage; renumbered on landing because P067 has since gone to another item. Evidence is as of 2026-11-10."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "platform/ci/check_test_counts.py (run on PRs by unwired_checks.py) fails a doc under ventures/ or research/ that says a named test file holds more tests than it does, or cites one that is gone. First run: 25 hits, 18 of them from loop- or parametrize-generated suites and 2 from totals over a list (both now skipped), 7 real, fixed in the same PR. The runtime half ('about N minutes') was left out: there is no file to check it against. The prose half (link every number to its backing) is already the 'Every claim on them is one a file backs' line in PRODUCT_PLAYBOOK.md §7."
     }
   ]
 }
