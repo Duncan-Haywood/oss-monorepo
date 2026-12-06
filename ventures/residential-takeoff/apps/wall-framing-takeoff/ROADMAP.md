@@ -111,6 +111,15 @@ in order:
    "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
    labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
    gable-end truss clips (both left to the engineer, listed beside the count).
+   Subfloor adhesive tubes: **front door 2026-12-03** (how-many-tubes-of-subfloor-adhesive).
+   `how-many-tubes-of-subfloor-adhesive.html` (both editions): the floor engine's `adhesive` count on the eight
+   subfloor-sheets floors at 16 and 24 in, 28 and 10 oz tubes, 3/8 and 1/4 in beads: 22 to 46 tubes of 28 oz at
+   16 in (one per 38.6 to 41.7 sq ft, 1.3 sheets per tube), 0.68 to 0.71 times that at 24 in, a stairwell the
+   same or one fewer (`subfloor-adhesive-bench.mjs`, pinned by its test). Also fixed in `floor.mjs` (both
+   editions and the payapps vendor copy): the count glued both plies of every doubled trimmer, joist doubled under
+   a wall and stair header, against its own "doubled joists get one bead" rule, so a stairwell added 1 or 2 tubes.
+   Not done: an adhesive field in the floor calculator's form (it takes `"adhesive": true` in the JSON) and a
+   maker's coverage figure (no outside host reachable from the session).
    Anchor bolts: **front door 2026-12-03** (how-many-anchor-bolts). `how-many-anchor-bolts.html` (both
    editions): the foundation takeoff's `anchorBolts` count (each wall's sill cut into equal pieces no longer than
    the board, a bolt within 12 in of each piece end, the rest at most 6 ft apart, two minimum) on four houses: 30,

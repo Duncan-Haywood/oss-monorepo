@@ -57,6 +57,9 @@ describe("startup costs (section 195)", () => {
     expect((await put(userId, orgId, { total: -1, began: "2026-04-15" })).status).toBe(400);
     expect((await put(userId, orgId, { total: 10, began: "April 2026" })).status).toBe(400);
     expect((await put(userId, orgId, { total: 10, began: "2026-13-01" })).status).toBe(400);
+    // A day the calendar does not have is refused like every other date field (schemas.ts isoDate).
+    expect((await put(userId, orgId, { total: 10, began: "2026-02-31" })).status).toBe(400);
+    expect((await put(userId, orgId, { total: 10, began: "0026-04-15" })).status).toBe(400);
     expect((await put(userId, orgId, { total: 10 })).status).toBe(400);
   });
 
