@@ -120,3 +120,14 @@ test("a CII legal registration ID (BT-30) with no schemeID maps to an empty sche
   const bare = parseCiiInvoice(xml.replace('<ram:ID schemeID="0106">12345678</ram:ID>', "<ram:ID>12345678</ram:ID>"));
   assert.deepEqual(bare.supplier.legal_id, { id: "12345678", scheme: "" });
 });
+
+test("BT-86, the BIC, is read from CII so INV-026 sees a malformed one (bankverbindung-bench.mjs)", async () => {
+  const { generateInvoice } = await import("./generate.mjs");
+  const draft = JSON.parse(example("draft-invoice.json"));
+  const xml = generateInvoice(draft, { format: "cii", profile: "xrechnung" }).xml;
+  const ok = parseCiiInvoice(xml);
+  assert.equal(ok.payment.bic, "BYLADEM1001");
+  assert.ok(!checkInvoice(ok).some((f) => f.rule === "INV-026"));
+  const bad = parseCiiInvoice(xml.replace("<ram:BICID>BYLADEM1001</ram:BICID>", "<ram:BICID>BYLADEM10</ram:BICID>"));
+  assert.ok(checkInvoice(bad).some((f) => f.rule === "INV-026"));
+});

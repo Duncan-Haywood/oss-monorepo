@@ -31,6 +31,11 @@
 //
 // The next ISO 9001 management review (9.3) and the due dates of open actions from final reviews go
 // in the same way: one event per kind and date with a count, never an action's text or owner.
+//
+// Suspect and counterfeit parts' report dates (FAR 52.246-26 (b)(2) and (b)(4), where flowed down:
+// written notice and a GIDEP report within 60 days of becoming aware) go in the same way: one event
+// per date with the number of open items still to report, never the part, lot, supplier or reference.
+// The window is only 60 days, so their alarms are 14 and 3 days ahead, the email reminder's stages.
 
 import { type AffirmationSchedule, addDays, DUE_SOON_DAYS } from "./affirmation";
 import type { CalibrationDueDate } from "./calibration";
@@ -41,9 +46,13 @@ import type { QualityDueDate, QualityDueKind } from "./internal-audits";
 import type { ReviewDueDate, ReviewDueKind } from "./management-review";
 import { TRAINING_INFO, type TrainingDueDate } from "./personnel";
 import type { SupplierDueDate } from "./suppliers";
+import type { SuspectReportDate } from "./suspect-reminders";
 
 /** Days before each due date a calendar alarm fires: the dashboard's amber window, then a week. */
 export const CALENDAR_ALARM_DAYS = [DUE_SOON_DAYS, 7] as const;
+
+/** Suspect parts' report dates come only 60 days after the day aware: the email's 14 and 3 days. */
+export const SUSPECT_ALARM_DAYS = [14, 3] as const;
 
 const PLANNING_NOTE =
   "A planning aid computed from the affirmations recorded in the CMMC Workspace, not a determination of your CMMC status. The workspace does not submit anything to SPRS: the affirming official does.";
@@ -150,6 +159,9 @@ const IR_NOTE: Record<IrDueKind, string> = {
     "The due date of actions from incident response tests that are not yet marked done. The Incidents tab lists which actions and who owns them.",
 };
 
+const SUSPECT_NOTE =
+  "The day written notice and a GIDEP report are due for suspect or counterfeit items still open on the Suspect and counterfeit parts card of the Suppliers tab: 60 days from the day the shop became aware, as FAR 52.246-26 (b)(2) and (b)(4) set where the clause is in your contract or flowed down to it. The card lists which items and what is still to send. Record the notice date, the GIDEP date or the reason the report is not yours to make there. The clause and your contract govern.";
+
 const irSummary = (kind: IrDueKind, n: number) =>
   kind === "test"
     ? "Incident response test due"
@@ -190,6 +202,8 @@ export interface CalendarInput {
   reviewDue?: readonly ReviewDueDate[];
   /** The next incident response test, the DIBNet certificate's expiry and open test actions. */
   irDue?: readonly IrDueDate[];
+  /** Open suspect items' report dates, grouped (suspect-reminders.suspectReportDates). */
+  suspectDue?: readonly SuspectReportDate[];
   now: Date;
 }
 
@@ -207,6 +221,7 @@ export function renderAffirmationCalendar({
   calibrationDue = [],
   reviewDue = [],
   irDue = [],
+  suspectDue = [],
   now,
 }: CalendarInput): string {
   const stamp = icsStamp(now);
@@ -218,7 +233,13 @@ export function renderAffirmationCalendar({
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeText(`CMMC due dates: ${orgName}`)}`,
   ];
-  const event = (uid: string, due: string, summary: string, description: string) => {
+  const event = (
+    uid: string,
+    due: string,
+    summary: string,
+    description: string,
+    alarmDays: readonly number[] = CALENDAR_ALARM_DAYS,
+  ) => {
     lines.push(
       "BEGIN:VEVENT",
       `UID:${uid}@cmmc-workspace`,
@@ -229,7 +250,7 @@ export function renderAffirmationCalendar({
       `DESCRIPTION:${escapeText(description)}`,
       "TRANSP:TRANSPARENT",
     );
-    for (const days of CALENDAR_ALARM_DAYS) {
+    for (const days of alarmDays) {
       lines.push(
         "BEGIN:VALARM",
         "ACTION:DISPLAY",
@@ -337,6 +358,16 @@ export function renderAffirmationCalendar({
       d.due,
       irSummary(d.kind, d.count),
       IR_NOTE[d.kind],
+    );
+  }
+  for (const d of suspectDue) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.due) || d.items < 1) continue;
+    event(
+      `cmmc-${uidPart(orgId)}-suspect-${icsDate(d.due)}`,
+      d.due,
+      `Suspect parts report due: ${d.items} ${d.items === 1 ? "item" : "items"}`,
+      SUSPECT_NOTE,
+      SUSPECT_ALARM_DAYS,
     );
   }
   lines.push("END:VCALENDAR");
