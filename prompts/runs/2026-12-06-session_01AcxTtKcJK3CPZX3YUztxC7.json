@@ -27,11 +27,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 2,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "After merging main, changed-ventures went red on pay-app-guides (bond-states.test.mjs, page.test.mjs): the Arkansas bond page and the siding billing page, from two parallel PRs, were each missing from the other's generated nav. Fixed forward in this PR by rerunning node bond-states.mjs && node nav.mjs.",
+    "First merge attempt hit the shared GitHub REST rate limit (reset 16:08 UTC), then 405 'Base branch was modified'; merged main in and re-ran checks."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
