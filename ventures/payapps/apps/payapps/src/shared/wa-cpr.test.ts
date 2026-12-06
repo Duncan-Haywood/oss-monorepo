@@ -288,6 +288,60 @@ describe("Washington L&I certified payroll XML", () => {
     ).toBe(true);
   });
 
+  it("checks each row's rates once, and warns about double time only where it fits", () => {
+    const base = payroll();
+    const ana = base.workers[0];
+    const r0 = ana?.rows[0];
+    if (!ana || !r0) throw new Error("fixture");
+    const row = (over: Partial<typeof r0>) => ({ ...ana, rows: [{ ...r0, ...over }] });
+    const wa1 = { ...workers[0], rows: [{ trade: "ELEC" }] };
+    const wa1dt = { ...workers[0], rows: [{ trade: "ELEC", doubleTime: true }] };
+    const run = (w: typeof ana, wa: WaWorkerInput) =>
+      buildWaCpr({ ...base, workers: [w] }, job, [wa], [ids[0]]).issues.map((i) => i.message);
+    // Overtime hours with no overtime rate: L&I's own message, not only the federal one.
+    expect(run(row({ otRateCents: 0 }), wa1)).toContain(
+      "Enter the overtime rate for the overtime hours",
+    );
+    // Time and a half on an ordinary row: no double-time warning either way.
+    const plain = run(row({}), wa1);
+    expect(plain.some((m) => /double/i.test(m))).toBe(false);
+    // Marked double time at 1.5x: warned.
+    expect(run(row({}), wa1dt).some((m) => m.includes("under twice the straight rate"))).toBe(true);
+    // No straight rate at all: that error, not a guess that the overtime is double.
+    const noSt = run(row({ stRateCents: 0, otRateCents: 0 }), wa1);
+    expect(noSt).toContain("L&I needs a straight-time rate above zero");
+    expect(noSt.some((m) => m.includes("double the straight rate"))).toBe(false);
+  });
+
+  it("passes the federal checks through, but not the full-SSN one or the statement reminders", () => {
+    const base = payroll();
+    const ana = base.workers[0];
+    if (!ana) throw new Error("fixture");
+    const r = buildWaCpr(
+      { ...base, workers: [{ ...ana, idNo: "123-45-6789", taxCents: 9_000_000 }] },
+      job,
+      [workers[0] ?? {}],
+      [ids[0]],
+    );
+    const msgs = r.issues.map((i) => i.message);
+    expect(msgs).toContain("Deductions are more than gross pay");
+    expect(msgs.some((m) => m.includes("full Social Security number. DOL"))).toBe(false);
+    expect(r.issues.some((i) => i.where === "Statement")).toBe(false);
+  });
+
+  it("leaves out an other deduction of zero", () => {
+    const base = payroll();
+    const ana = base.workers[0];
+    if (!ana) throw new Error("fixture");
+    const r = buildWaCpr(
+      { ...base, workers: [{ ...ana, otherCents: 0 }, ...base.workers.slice(1)] },
+      job,
+      workers,
+      ids,
+    );
+    expect(r.xml).not.toContain("<deductionName>");
+  });
+
   // Red-team 2026-12-06: four mutants on these lines escaped the tests above.
   it("accepts Intent ID 1 and rejects 0 and anything past L&I's maximum", () => {
     const intentErr = (intentId: string) =>
@@ -345,6 +399,7 @@ describe("Washington L&I certified payroll XML", () => {
     expect(guessWaBenefitType("Vacation/holiday")).toBe("vacation");
     expect(guessWaBenefitType("JATC training")).toBe("training");
     expect(waCprFileName("12 345", "2026-08-01")).toBe("wa-cpr-12345-2026-08-01.xml");
+    expect(waCprFileName("1020304", "2026-08-01")).toBe("wa-cpr-1020304-2026-08-01.xml");
     expect(waNextWeek(workers[0] ?? {}).address1).toBe("88 S 9th St");
   });
 
@@ -376,5 +431,65 @@ describe("Washington L&I certified payroll XML", () => {
       });
       expect(out).toBe("");
     }
+  });
+});
+
+// Guards from the 2026-12-05 red-team run: each failed a seeded mutant that escaped, or a real defect.
+describe("Washington L&I certified payroll XML: edges", () => {
+  it("keeps the file well-formed when a name holds a control character pasted from Word", () => {
+    // Word's soft line break is U+000B; XML 1.0 cannot carry it even escaped, so L&I's parser
+    // would reject the whole upload.
+    const p = payroll();
+    const ana = p.workers[0];
+    if (ana) ana.lastName = "Ortiz\u000bGarcia";
+    const xml = buildWaCpr(p, job, [{ ...workers[0], city: "Tac\u0001oma" }, workers[1]], ids).xml;
+    expect(xml).toContain("<lastName>Ortiz Garcia</lastName>");
+    expect(xml).toContain("<city>Tac oma</city>");
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: the characters under test
+    expect(xml).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/);
+  });
+
+  it("allows L&I's 500 characters of job classification and no more", () => {
+    const at = (n: number) =>
+      buildWaCpr(
+        payroll(),
+        job,
+        [
+          { ...workers[0], rows: [{ trade: "ELEC", jobClass: "x".repeat(n) }, { trade: "ELEC" }] },
+          workers[1],
+        ],
+        ids,
+      ).issues.some((i) => i.message.includes("characters for the job classification"));
+    expect(at(500)).toBe(false);
+    expect(at(501)).toBe(true);
+  });
+
+  it("an 'other' fringe credit of zero leaves no benefit line; one cent is kept", () => {
+    const withCredit = (c: number) => {
+      const p = payroll();
+      const ana = p.workers[0];
+      if (ana) ana.fringeCreditsCents = [1_800, 1_250, c];
+      return buildWaCpr(p, job, workers, ids).xml ?? "";
+    };
+    expect(withCredit(0)).not.toContain("<benefitHourlyName>Tool allowance</benefitHourlyName>");
+    expect(withCredit(1)).toMatch(
+      /<benefitHourlyName>Tool allowance<\/benefitHourlyName>\s*<benefitHourlyAmt>0\.01</,
+    );
+  });
+
+  it("raises no double-time warning on rows paid as marked", () => {
+    // Row 1: overtime at 1.5x, not marked. Row 2: double time at 2x, marked.
+    const r = buildWaCpr(payroll(), job, workers, ids);
+    expect(r.issues.filter((i) => /double/i.test(i.message))).toEqual([]);
+  });
+
+  it("warns when a row marked double time pays overtime under twice the straight rate", () => {
+    const p = payroll();
+    const row = p.workers[0]?.rows[1];
+    if (row) row.otRateCents = 1;
+    const r = buildWaCpr(p, job, workers, ids);
+    expect(
+      r.issues.some((i) => i.level === "warning" && i.message.startsWith("Marked as double time")),
+    ).toBe(true);
   });
 });

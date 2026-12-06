@@ -12,6 +12,9 @@
 // So is Reverb (its sales tax information page and help centre, docs/IMPORTERS.md, "Reverb"), and OfferUp on
 // shipped sales, the only OfferUp sales a matched file holds: its in-person sales carry no OfferUp tax and are
 // typed in as direct sales (OfferUp's "Understanding sales tax" help article, docs/IMPORTERS.md, "OfferUp").
+// TCGplayer calculates, collects and remits the tax on marketplace orders shipped to the states that require
+// it, which its help centre gives as every state with a sales tax (docs/IMPORTERS.md, "TCGplayer"), so its
+// tax is the marketplace's, like Reverb's.
 // Discogs is mixed: it collects as the marketplace facilitator in the states where it qualifies, and the
 // tax a seller sets for the other states goes to the seller (its PayPal Payments Solution FAQ, docs/IMPORTERS.md,
 // "Discogs"). A matched file may hold both, so Discogs counts as the seller's, with a caveat, like Shopify.

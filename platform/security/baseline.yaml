@@ -21,6 +21,18 @@ accepted:
     reason: "libssl3 and libcrypto3 3.5.9-r1 in the digest-pinned nginx:1.30-alpine-slim base every static venture builds from (upstream has not rebuilt the tag; the registry still serves the same digest on 2026-12-01). trivy-image scans only the FROM ref, but each of these Dockerfiles runs apk upgrade --no-cache right after FROM, which installs Alpine's fixed 3.5.9-r2 before anything runs; platform/deploy/test_scaffold_static_deploy.py keeps the step in every nginx Dockerfile and in the scaffold. The images serve static files only and nginx has no QUIC listener configured. Alerts #1857, #1858."
     added: 2026-12-01
   - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/*/Dockerfile
+    fingerprint: e04739f803d8e7ed
+    reason: "libcrypto3 3.5.9-r1 in the digest-pinned nginx:1.30-alpine-slim base every static venture builds from (Docker Hub still serves the same digest for the tag on 2026-12-02). trivy-image scans only the FROM ref, but each of these Dockerfiles runs apk upgrade --no-cache right after FROM, and Alpine 3.22, 3.23 and 3.24 main all carry the fixed 3.5.10-r0 (APKINDEX checked 2026-12-02), so the built image ships the fix; platform/deploy/test_scaffold_static_deploy.py keeps that step in every nginx Dockerfile and the scaffold. The fingerprint ties the entry to this base digest and package version, so a new base or a later CVE is scanned afresh. The images serve static files and configure no QUIC listener. Alerts #1882, #1883."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/*/Dockerfile
+    fingerprint: f90b9ccdade412f4
+    reason: "libssl3 3.5.9-r1 in the digest-pinned nginx:1.30-alpine-slim base every static venture builds from (Docker Hub still serves the same digest for the tag on 2026-12-02). trivy-image scans only the FROM ref, but each of these Dockerfiles runs apk upgrade --no-cache right after FROM, and Alpine 3.22, 3.23 and 3.24 main all carry the fixed 3.5.10-r0 (APKINDEX checked 2026-12-02), so the built image ships the fix; platform/deploy/test_scaffold_static_deploy.py keeps that step in every nginx Dockerfile and the scaffold. The fingerprint ties the entry to this base digest and package version, so a new base or a later CVE is scanned afresh. The images serve static files and configure no QUIC listener. Alerts #1882, #1883."
+    added: 2026-12-02
+  - tool: trivy-image
     rule: CVE-2026-102276
     path: ventures/einvoice-pro/apps/einvoice-preflight/Dockerfile*
     reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm); the build stage runs npm only to install saxon-js and its peers, and the runtime stage deletes npm, npx, corepack and yarn, so the shipped image does not contain it (that step is added to both Dockerfiles by PR #19635). The same base is already on main in ventures/einvoice-preflight/Dockerfile."
@@ -890,6 +902,18 @@ accepted:
     reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the second cross-spawn advisory (argument injection on Windows via backslashes before a double quote), same package and version as the CVE-2026-137199 entry above. Windows-only; this is a Linux image. trivy-image scans only the FROM ref, and the Dockerfile deletes npm, npx and corepack after installing the agent CLIs, so the image that runs does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). The fingerprint ties the entry to this package version. Code-scanning alert #2013."
     added: 2026-12-04
   - tool: trivy-image
+    rule: CVE-2026-137197
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: 90ff2c4edea4ee31
+    reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm, npm 10.9.9; checked in the amd64 image's node layer on 2026-12-06); the third cross-spawn advisory (command injection on Windows when the command is not a plain program path), same package and version as the CVE-2026-137199 and CVE-2026-137198 entries above. Windows-only; this is a Linux image. trivy-image scans only the FROM ref, and the Dockerfile deletes npm, npx and corepack after installing the agent CLIs, so the image that runs does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). The fingerprint ties the entry to this package version. Code-scanning alert #2032."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140229
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "tar (node-tar) 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm/node_modules/tar, npm 10.9.9; it is the only copy in the image's node layer, checked 2026-12-06). npm is used only at build time to install the agent CLIs from the registry, then the Dockerfile deletes npm, npx and corepack, so the image that runs does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). The fix is node-tar 8, which npm 10 does not bundle, so no in-image upgrade exists. The fingerprint ties the entry to this package version. Code-scanning alert #2033."
+    added: 2026-12-06
+  - tool: trivy-image
     rule: CVE-2026-33671
     path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
     reason: "picomatch 4.0.3 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
@@ -956,6 +980,16 @@ accepted:
     path: ventures/trial-converter/Dockerfile
     reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm); the flaw is argument injection on Windows only, and this is a Linux image. trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and spawns no processes (dockerfile.test.mjs checks the deletion and the imports). Alert #2011."
     added: 2026-12-04
+  - tool: trivy-image
+    rule: CVE-2026-137197
+    path: ventures/trial-converter/Dockerfile
+    reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm); the flaw is command injection on Windows only, and this is a Linux image. trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and spawns no processes (dockerfile.test.mjs checks the deletion and the imports). Alert #2028; same package as the CVE-2026-137198 entry above."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140229
+    path: ventures/trial-converter/Dockerfile
+    reason: "tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine (npm 10.9 bundles node-gyp 11, which depends on tar ^7.4.3; npm's own tar is 6.x). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins and unpacks no archives (dockerfile.test.mjs checks the deletion and the imports). Alert #2029."
+    added: 2026-12-06
   - tool: trivy-image
     rule: CVE-2026-48815
     path: ventures/trial-converter/Dockerfile
@@ -1039,6 +1073,18 @@ accepted:
     reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm); the second cross-spawn advisory (argument injection on Windows via backslashes before a double quote), same package and version as the CVE-2026-137199 entry above. trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The flaw is Windows-only; the image is Linux. The fingerprint ties the entry to this digest. Code-scanning alert #2012."
     added: 2026-12-04
   - tool: trivy-image
+    rule: CVE-2026-137197
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 2cb865d89dbdfdac
+    reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm); the third cross-spawn advisory (command injection on Windows when the command is not a plain program name), same package and version as the CVE-2026-137199 and CVE-2026-137198 entries above. trivy-image scans only the FROM ref; the Dockerfile's RUN rm -rf step deletes npm, npx, corepack and yarn before USER, so the shipped image does not contain it, and the server imports only Node built-ins and spawns no processes (self-host/test/dockerfile.test.mjs checks both). The flaw is Windows-only; the image is Linux. The fingerprint ties the entry to this digest and package version. Code-scanning alert #2030."
+    added: 2026-12-06
+  - tool: trivy-image
+    rule: CVE-2026-140229
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: afce6c1e8a750989
+    reason: "tar 7.5.22 (node-tar, fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm; npm uses it to unpack package tarballs, and no other node_modules tree exists in the base). trivy-image scans only the FROM ref; the Dockerfile's RUN rm -rf step deletes npm, npx, corepack and yarn before USER, so the shipped image does not contain it, and the server imports only Node built-ins and never reads archives (self-host/test/dockerfile.test.mjs checks the deletion and the imports). The fingerprint ties the entry to this digest and package version. Code-scanning alert #2031."
+    added: 2026-12-06
+  - tool: trivy-image
     rule: CVE-2026-124709
     path: ventures/photo-nutrition-agent/self-host/Dockerfile
     fingerprint: 0695e66c07cd6571
@@ -1050,6 +1096,24 @@ accepted:
     fingerprint: 0923904952bec245
     reason: "libssl3 3.5.9-r0 (OpenSSL QUIC stream memory-leak DoS) in node:22-alpine@sha256:1314fb30. trivy-image scans only the FROM ref, and on 2026-12-01 no node:22-alpine or alpine:3.24 tag shipped the fix; the Dockerfile runs apk upgrade --no-cache before USER, which installs Alpine 3.24's fixed 3.5.9-r2 into the built image (self-host/test/dockerfile.test.mjs checks the step). The fingerprint ties the entry to this digest. Fixed in PR #21084; code-scanning alert #1862."
     added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 0695e66c07cd6571
+    reason: "libcrypto3 3.5.9-r0 (OpenSSL QUIC frame-queueing DoS) in node:22-alpine@sha256:1314fb30. trivy-image scans only the FROM ref, and on 2026-12-02 Docker Hub still served that digest for node:22-alpine; Alpine 3.24 main has carried 3.5.10-r0 since before the scan, and the Dockerfile's apk upgrade line now also asks for libcrypto3 and libssl3 at 3.5.10-r0 or newer, so the build fails rather than ship the old package (self-host/test/dockerfile.test.mjs checks the floor). The fingerprint ties the entry to this digest. Code-scanning alert #1887."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 0923904952bec245
+    reason: "libssl3 3.5.9-r0 (OpenSSL QUIC frame-queueing DoS) in node:22-alpine@sha256:1314fb30. trivy-image scans only the FROM ref, and on 2026-12-02 Docker Hub still served that digest for node:22-alpine; Alpine 3.24 main has carried 3.5.10-r0 since before the scan, and the Dockerfile's apk upgrade line now also asks for libcrypto3 and libssl3 at 3.5.10-r0 or newer, so the build fails rather than ship the old package (self-host/test/dockerfile.test.mjs checks the floor). The fingerprint ties the entry to this digest. Code-scanning alert #1888."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140252
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: afce6c1e8a750989
+    reason: "tar 7.5.22 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile deletes npm, npx, corepack and yarn before USER, so the shipped image does not contain it, and the server imports only Node built-ins and never unpacks archives (self-host/test/dockerfile.test.mjs checks both). The fingerprint ties the entry to this digest. Code-scanning alert #1889."
+    added: 2026-12-02
   - tool: trivy-image
     rule: CVE-2026-124709
     path: platform/counter/deploy/Dockerfile.caddy
@@ -1109,4 +1173,42 @@ accepted:
     path: platform/counter/deploy/Dockerfile.caddy
     fingerprint: 1bab8db5d7702452
     reason: "libssl3 3.5.9-r0 (OpenSSL QUIC frame-queueing denial of service, fixed in 3.5.10-r0) in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-02). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the flaw needs an OpenSSL QUIC endpoint, which the build does not run. Code-scanning alert #1881."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/trial-converter/Dockerfile
+    fingerprint: 83736b3e6a300f96
+    reason: "libcrypto3 3.5.9-r0 (OpenSSL unbounded QUIC frame queueing DoS) in the node:22-alpine base. trivy-image scans only the FROM ref; the Dockerfile's first RUN is apk upgrade --no-cache, and Alpine 3.24 main served libcrypto3 3.5.10-r0 (the fixed version) on 2026-12-02 (APKINDEX checked), so the built image carries the fix (dockerfile.test.mjs keeps the step first). server.mjs serves over node:http only and opens no QUIC endpoint. The fingerprint ties the entry to the 3.5.9-r0 package, so a base still shipping a different vulnerable build is re-reported. Code-scanning alert #1884."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-107494
+    path: ventures/trial-converter/Dockerfile
+    fingerprint: 024b043d038da3c5
+    reason: "libssl3 3.5.9-r0 (OpenSSL unbounded QUIC frame queueing DoS) in the node:22-alpine base. trivy-image scans only the FROM ref; the Dockerfile's first RUN is apk upgrade --no-cache, and Alpine 3.24 main served libssl3 3.5.10-r0 (the fixed version) on 2026-12-02 (APKINDEX checked), so the built image carries the fix (dockerfile.test.mjs keeps the step first). server.mjs serves over node:http only and opens no QUIC endpoint. The fingerprint ties the entry to the 3.5.9-r0 package. Code-scanning alert #1885."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140252
+    path: ventures/trial-converter/Dockerfile
+    fingerprint: 4b0ae20f80e21f21
+    reason: "tar 7.5.22 (node-tar UnpackSync hang) inside the package managers node:22-alpine bundles under /usr/local/lib/node_modules. trivy-image scans only the FROM ref; the Dockerfile's second RUN deletes npm, npx, corepack and yarn with their node_modules, so the shipped image does not contain it, and every copied module imports only node: built-ins (dockerfile.test.mjs checks both). The server never unpacks tar archives. Code-scanning alert #1886."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-32882
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "libheif1 1.15.1-1+deb12u1 in the node:22-bookworm base image (denial of service and information disclosure); trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 1.15.1-1+deb12u2 before anything runs; tests/test_agent_runner.py keeps that step. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), runs no network service and decodes no HEIF/AVIF images. Same accepted pattern as PR #20616. Code-scanning alert #1890."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-84384
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "libheif1 1.15.1-1+deb12u1 in the node:22-bookworm base image (unbounded memory on crafted files); trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 1.15.1-1+deb12u2 before anything runs; tests/test_agent_runner.py keeps that step. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), runs no network service and decodes no HEIF/AVIF images. Same accepted pattern as PR #20616. Code-scanning alert #1891."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-84447
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "libheif1 1.15.1-1+deb12u1 in the node:22-bookworm base image (denial of service on crafted files); trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 1.15.1-1+deb12u2 before anything runs; tests/test_agent_runner.py keeps that step. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), runs no network service and decodes no HEIF/AVIF images. Same accepted pattern as PR #20616. Code-scanning alert #1892."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140252
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm; npm 11 declares tar ^7.5.22, and the three agent CLIs the Dockerfile installs declare no tar dependency); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack (tests/test_agent_runner.py keeps that step), so the image that runs does not contain it. Same accepted pattern as PR #20616. Code-scanning alert #1893."
     added: 2026-12-02

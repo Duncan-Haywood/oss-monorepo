@@ -39,8 +39,9 @@ merged PRs and open ones (GitHub search, as slug_dupe.py uses), so a bet whose p
 in open PRs is not named the least worked. Both picks (the free item and the
 untouched topic) rotate per session among the first three, so parallel runs spread out.
 It then lists the "Not done:" notes past runs left in ROADMAP Done entries (newest first, a
-few per session), saying front doors are crowded when the least-worked bet has CROWDED or more,
-leaving out items a newer Done entry's title or a live or merged claim's slug already names.
+few per session), leaving out items a newer Done entry's title or a live or merged claim's slug already names.
+When even the least-worked bet has CROWDED or more front-door PRs, those gaps lead "Start here"
+and a front-door page is the last "or".
 Hosts an item names (wyoleg.gov,
 ksef.podatki.gov.pl) are probed through this session's proxy (egress_probe.py, a few seconds,
 --no-probe skips): the listing shows each one's state, and an ask whose named hosts all refuse
@@ -49,6 +50,8 @@ When three unrelated canary hosts are all blocked too, a NO OUTSIDE HOSTS line s
 session reaches no outside source at all, which an item that names no host cannot show.
 A bet whose production deploy on main is red (deploy_health.py, the Actions API) is printed
 first as DEPLOY RED, since nothing merged behind a red deploy is live (--no-probe skips it).
+When the required PR gates fail to start on every recent PR (deploy_health.gates_down), a
+GATES DOWN line follows and "Finish first" is left out, since no re-land could merge.
 """
 from __future__ import annotations
 
@@ -1257,15 +1260,16 @@ def not_done_notes(roadmap: str, claimed: tuple[str, ...] | list[str] = (),
 CROWDED = 30  # front-door PRs in the window at which the least-worked bet's front door is crowded
 
 
-def print_not_done(notes: dict[str, tuple[int, Path, list]], least: int | None, tag: str | None) -> None:
-    """The "Not done:" notes past runs left in Done entries, per bet, a few spread per session."""
+def print_not_done(notes: dict[str, tuple[int, Path, list]], tag: str | None, lead: bool = False) -> None:
+    """The "Not done:" notes past runs left in Done entries, per bet, a few spread per session.
+
+    `lead` when front doors are crowded and these gaps are the "Start here" pick, not the "or"."""
     have = {app: v for app, v in notes.items() if v[2]}
     if not have:
         return
     counts = "; ".join(f"#{rank} {app} {len(v)}" for app, (rank, _, v) in sorted(have.items(), key=lambda kv: kv[1][0]))
-    crowded = (f"Front doors are crowded (the least-worked bet has {least} front-door PRs in the window), "
-               f"so a product gap is often the better pick. ") if least is not None and least >= CROWDED else ""
-    print(f"  {crowded}Or a gap a past run left: \"Not done:\" notes in ROADMAP Done entries, by bet: {counts}.")
+    head = "Gaps past runs left (start with one)" if lead else "Or a gap a past run left"
+    print(f"  {head}: \"Not done:\" notes in ROADMAP Done entries, by bet: {counts}.")
     newest = [(app, path, n, lead, note) for app, (_, path, v) in sorted(have.items(), key=lambda kv: kv[1][0])
               for n, lead, note in v[:3]]
     for app, path, n, lead, note in spread(newest, tag, width=len(newest))[:SPREAD]:
@@ -1714,22 +1718,78 @@ def reland_claims(repo: Path, now: float, stale_s: float = 6 * 3600) -> set[int]
     2026-12-01: two runs re-landed #21000 at once (one merged main into its branch, the other
     re-landed it on its own branch as #21087, which then sat three hours in a starved CI queue
     and landed nothing). A re-land is a claim like any other item: `--slug reland-<N>`.
+
+    One fetch and one log for all of them: a fetch per claim branch (129 of them on
+    2026-12-06, about 1 s each) made `--bets` run past the 120 s foreground timeout, the top
+    live friction report in the 2026-12-06 review.
     """
     ls = git(str(repo), "ls-remote", "origin", f"refs/heads/{PREFIX}*")
     if ls.returncode != 0:
         return set()
-    out: set[int] = set()
+    wanted: dict[str, tuple[str, int]] = {}  # sha -> (ref, PR number)
     for line in ls.stdout.splitlines():
         sha, _, ref = line.partition("\t")
         m = RELAND_SLUG.match(ref.rsplit("/", 1)[-1])
-        if not m or int(m.group(1)) in out:
-            continue
-        git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", f"+{ref}:{CACHE}reland/{m.group(0)}")
-        r = git(str(repo), "log", "-1", "--format=%ct%x09%s", sha)
-        ts, _, msg = r.stdout.strip().partition("\t")
-        if ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
-            out.add(int(m.group(1)))
+        if m:
+            wanted[sha] = (ref, int(m.group(1)))
+    if not wanted:
+        return set()
+    have = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch-check"], capture_output=True,
+                          text=True, input="".join(f"{s}^{{commit}}\n" for s in wanted))
+    missing = [s for s, row in zip(wanted, have.stdout.splitlines()) if row.endswith(" missing")]
+    if have.returncode != 0:
+        missing = list(wanted)
+    specs = [f"+{wanted[s][0]}:{CACHE}reland/{wanted[s][0].split('/', 3)[-1]}" for s in missing]
+    if specs and git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", *specs).returncode:
+        for spec in specs:  # one branch deleted since ls-remote fails the whole batch
+            git(str(repo), "fetch", "-q", "--no-tags", "--depth=1", "origin", spec)
+    # --no-walk prints each named commit once; a sha that is still missing (its branch deleted
+    # since ls-remote) makes git stop, so it is retried one by one only then.
+    r = git(str(repo), "log", "--no-walk=unsorted", "--format=%H%x09%ct%x09%s", *wanted)
+    rows = r.stdout.splitlines() if r.returncode == 0 else [
+        git(str(repo), "log", "-1", "--format=%H%x09%ct%x09%s", s).stdout.strip() for s in wanted]
+    out: set[int] = set()
+    for row in rows:
+        sha, _, rest = row.partition("\t")
+        ts, _, msg = rest.partition("\t")
+        if sha in wanted and ts.isdigit() and now - int(ts) < stale_s and not msg.startswith(RELEASED):
+            out.add(wanted[sha][1])
     return out
+
+
+MERGE_NUM = re.compile(r"\(#(\d+)\)\s*$")
+NAMED_PR = re.compile(r"#(\d+)\b")
+RELAND_WORD = re.compile(r"re-?land", re.I)
+
+
+def landed_on_main(repo: Path, days: int = 3) -> tuple[set[int], set[str]]:
+    """(PR numbers, [slug]s) that squash-merge subjects on origin/main carry from the last `days`.
+
+    2026-12-01/02: "Finish first" listed #21090, a re-land of #21000, 30 minutes after the
+    original session merged #21000 itself; the run that took it found only a duplicate ROADMAP
+    entry left (three records). The search for merged "re-landed" PRs cannot see an original
+    merging under its own title, but main's log can, without a GitHub call.
+    """
+    for ref in ("origin/main", "main"):
+        log = git(str(repo), "log", ref, f"--since={days} days ago", "--format=%s")
+        if log.returncode == 0:
+            subjects = log.stdout.splitlines()
+            nums = {int(m.group(1)) for s in subjects if (m := MERGE_NUM.search(s))}
+            slugs = {t for s in subjects if (t := title_slug(MERGE_NUM.sub("", s)))}
+            return nums, slugs
+    return set(), set()
+
+
+def on_main(row: dict, landed: tuple[set[int], set[str]]) -> int | str | None:
+    """What on main already holds `row`'s work: a PR number its title names, or its [slug]."""
+    nums, slugs = landed
+    # Only a re-land's named number counts: "follow-up to #N" is new work on top of N.
+    for m in (NAMED_PR.finditer(row["title"]) if RELAND_WORD.search(row["title"]) else ()):
+        n = int(m.group(1))
+        if n != row["number"] and n in nums:
+            return n
+    slug = title_slug(row["title"])
+    return slug if slug and slug in slugs else None
 
 
 def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (),
@@ -1745,7 +1805,7 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
 
 
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None, tag: str | None = None) -> int:
+                          claimed: set[int] | None = None, landed=None, tag: str | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1768,10 +1828,21 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     if claimed is None:
         claimed = reland_claims(repo, now) if stalled and live else set()
     taken = [r for r in stalled if r["number"] in claimed]
-    stalled = spread([r for r in stalled if r["number"] not in claimed], tag)
+    stalled = [r for r in stalled if r["number"] not in claimed]
     if taken:
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
+    if landed is None:
+        landed = landed_on_main(repo) if stalled and live else (set(), set())
+    held = [(r, on_main(r, landed)) for r in stalled]
+    done = [(r, h) for r, h in held if h is not None]
+    stalled = [r for r, h in held if h is None]
+    if done:
+        print("(Already on main, not listed: " + ", ".join(
+            f"#{r['number']} ({'#%d merged' % h if isinstance(h, int) else '[%s] merged' % h})"
+            for r, h in done) + "; close them as superseded after `supersede_check.py <pr>`.)")
+    # Spread after the filters, so a run's rotation never lands on a row it hides.
+    stalled = spread(stalled, tag)
     if not stalled:
         if old:
             print(f"({old} bet PR(s) quiet {STALE_S // 3600}+ h: a triage case, not finished work; "
@@ -1923,10 +1994,13 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
     run was already fixing, and a shared slug settles that race at the claim push.
     """
     now = time.time() if now is None else now
+    note = ""
     if red is None:
         try:
             import deploy_health
-            red = deploy_health.red_ventures()
+            rows, _ = deploy_health.health()
+            red = {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
+            note = deploy_health.shared_cause(rows)
             owner_cause = owner_cause or deploy_health.owner_cause
         except Exception:
             return []
@@ -1967,7 +2041,36 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
                          f"(exit 4: another run has it; go on below)")
             print(line + " (`deploy_health.py`; `ci_starvation.py --run <id>` first, "
                   "since a starved run is no failure).")
+    if note:  # the site and several bets red at once (2026-12-02): one cause, not N app fixes
+        print(note)
     return ranks
+
+
+def print_gates_down(down=None) -> bool:
+    """Lead with the required PR gates failing to start; True when they are (best effort).
+
+    2026-12-02 22:35 to 2026-12-03 04:00+ UTC: every `pull_request_target` run of Risk review
+    and Security gate ended `startup_failure`, so no PR could merge, while "Finish first"
+    sent each run to re-land a stalled PR (one deploy fix was re-landed four times, PR #21341
+    to #21397, none mergeable). With the gates down a re-land cannot merge any more than the
+    original, so the caller drops "Finish first" and this line says what still helps.
+    """
+    if down is None:
+        try:
+            import deploy_health
+            down = deploy_health.gates_down()
+        except Exception:
+            return False
+    if not down:
+        return False
+    n, since = down
+    print(f"GATES DOWN: Risk review and Security gate ended startup_failure on their last {n}+ PR "
+          f"run(s), since {since}. Their required checks never report, so no PR can merge until "
+          f"the owner fixes it (an Actions setting: main's workflow files did not change). Do not "
+          f"re-land, rerun or push again to retry: \"Finish first\" is left out while this lasts. "
+          f"Build one item below, open its PR ready, record the run, and leave it to merge after "
+          f"the fix (docs/reports/2026-12-03-merge-gates-down.md).")
+    return True
 
 
 def print_edition_drift(bets: list[tuple[int, str, str]], growth: dict | None = None,
@@ -2059,7 +2162,8 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         if frozen:
             print(frozen)
         print_red_deploys(bets, repo, tag=tag)
-        print_stalled_bet_prs(PUBLIC_ROOT, now, tag=tag)
+        if not print_gates_down():
+            print_stalled_bet_prs(PUBLIC_ROOT, now, tag=tag)
     start = None
     launch_start = None
     landed: set[str] | None = None
@@ -2165,7 +2269,31 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         pick = front_door_pick(public, PUBLIC_ROOT, tag) if demand and public else None
         new_item = (f"`roadmap_claim.py {app} --slug <short-name> --note ...` "
                     f"(check its ROADMAP's Done list first)")
-        if pick:
+        crowded = bool(pick) and pick[3] >= CROWDED
+        if crowded:
+            # Every bet's front door crowded (31 to 38 PRs each in four days, 2026-12-04) while this
+            # line still led with "Fewest front-door PRs: bet #N, a page ... is a good pick": 15
+            # sessions on 2026-12-01..02 each spent 10 to 15 minutes probing slug_dupe and claim
+            # branches for an unclaimed page before taking a "Not done" gap or a growth topic
+            # instead (friction_rank.py, platform/ci/roadmap_claim.py cluster). The crowded note
+            # sat three lines down, after the tally; now the product gap leads and the page is the "or".
+            tally, order, with_open, least = pick
+            print(f"Start here: no bet has a free, ungated item, and {demand_note}; but every bet's front "
+                  f"door is crowded (the least worked, bet #{order[0]}, has {least} front-door PRs "
+                  f"{'merged and open ' if with_open else ''}in the window, and parallel runs take the "
+                  f"obvious pages within minutes). So start with a product gap: a \"Not done\" note "
+                  f"below, or the least-worked growth topic at the end.")
+            print_not_done(gaps, tag, lead=True)
+            print(f"  Or a new product item: fewest live claims: bet #{rank} {app} ({live}). "
+                  f"Open one from its wedge with {new_item}.")
+            print(f"  Or a front-door page, only for a search no page covers yet (bets.md **Distribution:**; "
+                  f"`slug_dupe.py <slug>` first): fewest on bet #{order[0]}. Which doors draw anyone: "
+                  f"`node platform/counter/bet-traffic.mjs`.")
+            print(tally)
+            if elsewhere:
+                print("  Not counted (built outside this repository; search that repository's PRs): "
+                      + "; ".join(f"#{r} {a}" for r, a in elsewhere) + ".")
+        elif pick:
             tally, order, with_open, least = pick
             rest = ", ".join(f"#{r}" for r in order[1:SPREAD])
             print(f"Start here: no bet has a free, ungated item, and {demand_note}. Fewest front-door "
@@ -2184,13 +2312,13 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
                       + "; ".join(f"#{r} {a}" for r, a in elsewhere) + ".")
             print(f"  Or a new product item: fewest live claims: bet #{rank} {app} ({live}). "
                   f"Open one from its wedge with {new_item}.")
-            print_not_done(gaps, least, tag)
+            print_not_done(gaps, tag)
         else:
             print(f"Start here: no bet has a free, ungated item. Fewest live claims: bet #{rank} {app} "
                   f"({live}). Open a new item from its wedge with {new_item}."
                   + (f" {demand_note}; check `slug_dupe.py <slug>` first." if demand else ""))
             if demand:
-                print_not_done(gaps, None, tag)
+                print_not_done(gaps, tag)
         print(f"  Wedge (bets.md): {wedge}" if wedge else
               f"  (bets.md has no **Wedge:** line for bet #{rank}: read its evidence section)")
         growth_topics(rank, app, paths.get(rank, []), growth.get(app), now, stale_s, tag,
@@ -2198,6 +2326,9 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
     else:
         print("Start here: no ranked bet's app is in this clone.")
     return 0
+
+
+BARE_CLAIM = object()  # `--claim` given with no value
 
 
 def _claim_arg(value: str) -> int | str:
@@ -2218,9 +2349,9 @@ def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("app", nargs="?", help="app directory under apps/, e.g. payapps")
     ap.add_argument("--repo", default=DEFAULT_REPO)
-    ap.add_argument("--claim", type=_claim_arg, metavar="N",
+    ap.add_argument("--claim", type=_claim_arg, metavar="N", nargs="?", const=BARE_CLAIM,
                     help="claim Next item N (as listed); a slug (--claim my-new-part) is a slug-only claim, "
-                         "the same as --slug alone")
+                         "the same as --slug alone; bare --claim with --slug X claims X")
     ap.add_argument("--slug", help="claim under this slug instead (one part of an item, or an "
                                    "app whose ROADMAP has no Next list); works without --claim")
     ap.add_argument("--note", default="", help="what exactly this run builds")
@@ -2236,6 +2367,13 @@ def _main(argv: list[str] | None = None) -> int:
                     help="do not probe the hosts items name (offline, or to save the few seconds)")
     ap.add_argument("--bets-md", type=Path, default=BETS_MD, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
+    if a.claim is BARE_CLAIM:
+        # `--slug X --claim` (no N) died on argparse's "expected one argument" (2026-12-04..06,
+        # two sessions in friction_rank): it reads as "claim slug X", so that is what it does.
+        if not a.slug:
+            ap.error("--claim needs an item number N from the Next list, or claim new work "
+                     "with --slug <short-name> (no --claim)")
+        a.claim = None
     if isinstance(a.claim, str):
         # --claim <slug> was the most reported friction of 2026-11-26..27 (8 sessions in
         # friction_rank): argparse's "invalid int value" did not say a slug-only claim is
