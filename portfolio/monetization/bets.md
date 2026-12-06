@@ -112,7 +112,7 @@ marked "(built: <where>)", which the run that finds a topic shipped adds.
   months](https://thenextweb.com/news/forgepoint-9-8m-seed-ai-quoting-manufacturers-frank);
   CloudNC [$20M with a Quote Agent](https://thenextweb.com/news/cloudnc-20m-cam-assist-quote-agent);
   Uptool [$6M seed](https://pulse2.com/uptool-6-million-seed-funding-closed-for-helping-u-s-shops-quote-10x-faster/amp/).
-- **Prices:** QuotedPart [$199/mo per shop](https://toolradar.com/tools/quotedpart);
+- **Prices:** QuotedPart [$399/mo per shop, or $199/mo locked in by December 31](https://quotedpart.com/) (its own page, read 2026-12-03);
   JobBOSS² [about $3,000/yr](https://softwareconnect.com/manufacturing-estimating-quoting);
   ProShop [$650–715/mo](https://www.g2.com/products/proshop/pricing);
   Paperless Parts raised [$30M Series B](https://www.businesswire.com/news/home/20210913005163/en/Paperless-Parts-Announces-30M-Series-B-Funding-Led-by-OpenView-Partners).

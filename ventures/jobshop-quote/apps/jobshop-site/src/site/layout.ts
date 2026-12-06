@@ -120,6 +120,7 @@ ${body}
             <li><a href="${href(ctx, "/paperless-parts-alternative")}">Paperless Parts alternative</a></li>
             <li><a href="${href(ctx, "/jobboss-alternative")}">JobBOSS\u00b2 alternative</a></li>
             <li><a href="${href(ctx, "/proshop-alternative")}">ProShop alternative</a></li>
+            <li><a href="${href(ctx, "/quotedpart-alternative")}">QuotedPart alternative</a></li>
             <li><a href="${href(ctx, "/e2-shop-system-alternative")}">E2 Shop System alternative</a></li>
             <li><a href="${href(ctx, "/machine-shop-hourly-rate")}">Machine shop hourly rate</a></li>
             <li><a href="${href(ctx, "/machine-shop-markup")}">Markup and margin</a></li>
