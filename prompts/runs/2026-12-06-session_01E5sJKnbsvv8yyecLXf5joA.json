@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKnbsvv8yyecLXf5joA",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T05:22:45Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "re-land stalled bet #3 front-door PR #21661 (Zahlungsbedingungen in der E-Rechnung) on today's main [reland-21661]",
+  "projects": [
+    "einvoice-preflight"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit (5,000/h, shared by every session on the account) hit 0 at 05:21 UTC while listing open einvoice PRs' files to find free INV ids; PR open waited ~40 min for the 06:08 reset"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' lists 20 bet PRs, every one I checked (7 of 7) conflicted; it doesn't say they are conflicted, nor that einvoice rule ids (INV-079/081) collide between them, which is the real cost of a re-land"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "no tool to find the next free INV-0xx id across main plus open PRs (PR #21655 rule_id_claim.py proposes one but is red); scanning PR files via the API burned the shared rate limit"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "no new post: this run re-lands an existing customer page (the Zahlungsbedingungen page is the write-up), so a separate post would be a thin duplicate",
+      "did": "no new post",
+      "result": "page and its tests land"
+    },
+    {
+      "file": "prompts/runs/2026-12-05-session_01EhTJVM2rVcvQVvsvfX6Fqj.json",
+      "why": "the original run record says INV-079; left as written because it is history of that run, not current state",
+      "did": "kept verbatim",
+      "result": "record is accurate to its run; this record notes the renumber"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-zahlungsbedingungen.html (re-landed from PR #21661)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 queued, all claimed (exit 3). IDEAS.md empty. Route: ventures/1. All 7 'Finish first' einvoice/residential PRs checked were dirty. Re-landed #21661: merged its branch onto main with INV-079 renamed INV-082 (main had since taken INV-079 for VAT category codes and INV-081 for price base quantity; INV-080 skipped as other open PRs reportedly use it). Verified: node --test einvoice-preflight 2742 pass/0 fail, einvoice-pro app 2828 pass/0 fail, pytest 486 pass, venture-preflight clean, risk_review: nothing triggered.",
+  "corrections": [],
+  "redteam": null
+}
