@@ -899,6 +899,31 @@ describe("the saved bill-to on the QuickBooks Online invoice", () => {
       "Springfield, OH 45501",
     ]);
   });
+
+  it("shows the card the same lines before the send, and none when no address is saved", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    const card = () =>
+      json<QuoteQuickBooksDto>(api(t.path(`/quotes/${q.id}/quickbooks`), { as: t.userId }));
+    expect((await card()).billTo).toEqual([]);
+
+    await saveBillTo(t, q.id, "Accounts Payable\n12 Mill Road\nSpringfield, OH 45501");
+    const before = (await card()).billTo;
+    expect(before).toEqual([
+      "Example Robotics LLC",
+      "Accounts Payable",
+      "12 Mill Road",
+      "Springfield, OH 45501",
+    ]);
+    // What the card promised is what the invoice got.
+    await connect(t);
+    const sent = await json<QuoteQuickBooksDto>(send(t, q.id));
+    const invoice = [...(await booksOf(t)).invoices.values()].find(
+      (i) => i.docNumber === sent.invoice?.docNumber,
+    );
+    expect(invoice?.billAddr).toEqual(before);
+  });
 });
 
 describe("the saved ship-to on the QuickBooks Online invoice", () => {

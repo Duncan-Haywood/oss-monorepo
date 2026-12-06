@@ -47,7 +47,11 @@ What the invoice says (`planQuoteInvoice`, `invoiceMemo`):
   the quote's customer company on the first line and the saved lines under it, as the quote PDF's
   "Prepared for" prints them; a full five-line address goes alone, since QuickBooks keeps five
   lines (`invoiceBillTo`, `src/shared/customer-address.ts`). With none saved, nothing is sent and
-  QuickBooks fills in the customer's own billing address.
+  QuickBooks fills in the customer's own billing address. The card shows these lines before the
+  send ("Bill to, as the invoice will show it"), or says that none is saved and QuickBooks will use
+  its own (`billTo` on `GET /quotes/:id/quickbooks`, the same `invoiceBillTo` lines the send and the
+  Desktop file use; `BillToNote` in `src/client/routes/quickbooks.tsx`). It also says that the Online
+  import CSV carries no address.
 - **Ship to** (`ShipAddr`): the company over where the parts go, the saved ship-to, else the saved
   bill-to (blank ship-to means the bill-to, the packing slip's rule), five lines at most in the
   same way (`invoiceShipTo`). With no address saved, nothing is sent and QuickBooks fills in the
