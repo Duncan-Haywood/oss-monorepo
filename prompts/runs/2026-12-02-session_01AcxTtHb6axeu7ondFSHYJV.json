@@ -37,7 +37,7 @@
   "doc_friction": [
     {
       "file": "security-alerts:alerts/1882.md",
-      "issue": "The 'To fix' steps assume a code fix. For trivy-image findings on a FROM ref whose Dockerfile already upgrades OS packages, the answer is always a baseline entry, and finding that out took reading scan.py. Filed as P128."
+      "issue": "The 'To fix' steps assume a code fix. For trivy-image findings on a FROM ref whose Dockerfile already upgrades OS packages, the answer is always a baseline entry, and finding that out took reading scan.py. Filed as P136."
     },
     {
       "file": "platform/ci/land_pr.py",
@@ -54,12 +54,12 @@
     {
       "file": "prompt.md",
       "why": "No post: a security baseline entry carries none (security/prompt-0.md)",
-      "did": "Filed a process backlog item P128 instead",
+      "did": "Filed a process backlog item P136 instead",
       "result": "filed"
     }
   ],
   "writeups": [
-    "prompts/process/backlog/P128-trivy-image-upgrade-after-from.json"
+    "prompts/process/backlog/P136-trivy-image-upgrade-after-from.json"
   ],
   "goal": null,
   "notes": "Alerts #1882/#1883 (CVE-2026-107494, libssl3/libcrypto3 3.5.9-r1 in the nginx:1.30-alpine-slim base). Alpine 3.22-3.24 main ship 3.5.10-r0, and Docker Hub still serves the same base digest. Added two fingerprinted baseline entries. Not merged: the required adversarial-gate failed for an infrastructure reason (PR #21267 fixes it). I didn't merge past it with --allow-red because this PR edits the sensitive baseline.yaml that the gate exists to review.",

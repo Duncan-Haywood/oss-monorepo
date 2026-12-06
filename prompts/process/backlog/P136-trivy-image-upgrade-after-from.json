@@ -1,5 +1,5 @@
 {
-  "id": "P128",
+  "id": "P136",
   "title": "trivy-image files every Alpine/Debian OS-package fix as a new alert, though the Dockerfiles upgrade packages right after FROM",
   "status": "open",
   "owner": "agent",
