@@ -678,3 +678,40 @@ test("hip roof: no gable overhang, and hipStarts: false lays no hip starts", () 
   assert.equal(off.sheets.hipStarts, 0);
   assert.equal(off.sheets.count, off.sheets.withoutReuse);
 });
+
+test("cross wing: wing ridge feet, valley stock check and exact-fit underlayment (redteam 2026-12-03)", () => {
+  const base = layoutRoof({ ...wingRoof(), wing: undefined }, plan());
+  const l = layoutRoof(wingRoof(), plan());
+  // the wing ridge adds 144 out + 96 onto the main plane + 12 rake = 252 in = 21 ft of ridge
+  assert.ok(Math.abs(l.roofing.ridgeFeet - base.roofing.ridgeFeet - 21) < 1e-9);
+  // a valley board longer than every listed board of the valley's own size is refused, even when another size is long enough
+  const p = plan();
+  const short = { ...p, stock: p.stock.filter((s) => s.size !== "2x10" || s.length === 96) };
+  const v = layoutRoof(wingRoof({ valley: "2x10" }), short);
+  assert.equal(v.ok, false);
+  assert.ok(v.errors.some((m) => /valley rafter is longer than the longest 2x10/.test(m)), JSON.stringify(v.errors));
+  // a roll that covers the roof exactly is one roll, not two
+  const roll = l.sheets.area * 1.1;
+  const exact = layoutRoof({ ...wingRoof(), roofing: { waste: 1.1, underlaymentRoll: roll } }, plan());
+  assert.ok(exact.ok, JSON.stringify(exact.errors));
+  assert.equal(exact.roofing.underlaymentRolls, 1);
+});
+
+test("bundles per square above 10 is refused (redteam 2026-12-03)", () => {
+  for (const b of [10.5, 11]) {
+    const l = layoutRoof({ ...sampleRoof(), roofing: { bundlesPerSquare: b } }, plan());
+    assert.equal(l.ok, false, String(b));
+    assert.ok(l.errors.some((m) => /bundlesPerSquare/.test(m)));
+  }
+  assert.ok(layoutRoof({ ...sampleRoof(), roofing: { bundlesPerSquare: 10 } }, plan()).ok);
+});
+
+
+test("a wing side other than left or right is refused, not a crash (redteam 2026-12-03)", () => {
+  for (const side of ["up", "Left", 1]) {
+    const l = layoutRoof(wingRoof({ side }), plan());
+    assert.equal(l.ok, false, String(side));
+    assert.ok(l.errors.some((m) => /Wing side/.test(m)), JSON.stringify(l.errors));
+  }
+  assert.ok(layoutRoof(wingRoof({ side: "left" }), plan()).ok);
+});

@@ -77,3 +77,14 @@ test("a JSON draft under the official-rules option keeps its built-in IBAN findi
   const { reports } = await preflightDocuments([{ name: "d.json", source: JSON.stringify(inv) }], { schematron: true });
   assert.ok(reports[0].errors.some((x) => x.rule === "INV-024"));
 });
+
+test("a missing, non-numeric or negative gross total is INV-016, not a gross mismatch (redteam 2026-12-03)", () => {
+  for (const gross of [undefined, "", "0xEE", "abc", -238]) {
+    const inv = structuredClone(VALID);
+    inv.totals.gross = gross;
+    const found = rules(inv);
+    assert.ok(found.has("INV-016"), JSON.stringify(gross));
+    assert.ok(!found.has("INV-017"), JSON.stringify(gross));
+  }
+  assert.equal(rules(VALID).has("INV-016"), false);
+});

@@ -1,0 +1,505 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtK3pCeHGSJMDuMx9GV",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T05:07:40Z",
+  "ended": "2026-12-03T05:08:35Z",
+  "wall_minutes": 14.51,
+  "tokens_in": 3652772,
+  "tokens_out": 16448,
+  "cost_usd": 1.6587,
+  "tool_calls": 44,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21431",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge returned 405: required risk-review check never reported. Every pull_request_target run since 2026-12-02T22:35Z ends startup_failure (GitHub blocks the event by default since 2026-12-02); owner ask already filed in PR #21421. PR #21431 left open and green (35 checks) for merge once the event is allowed."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Mirroring a test block into a sibling copy with `tail -N` grabbed the previous test's closing brace twice (off by one on the trailing newline); a note to copy by sed line range, or a helper, would save a step."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while pull_request_target is blocked; land_pr.py checks reported 'green' with the required risk-review check missing, and only merge revealed it (PR #21413 addresses this)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: a test-and-validation-fix red-team PR has nothing customer-facing to write about, and the owner asked for consolidated posts, not one per PR.",
+      "did": "Wrote up the findings in the PR body and this record.",
+      "result": "none needed"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: hostile-field fuzz in roof-fuzz.test.mjs (both copies) over every roof/wing/roofing field; first run caught wing.side crash (5 values). Catch rate 79% -> 100%.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/einvoice-preflight/tax.mjs",
+        "test": "node --test ventures/einvoice-preflight/abrasf.test.mjs ventures/einvoice-preflight/abschlagsrechnung-e-rechnung.test.mjs ventures/einvoice-preflight/adjustment.test.mjs ventures/einvoice-preflight/ae-volume-discount.test.mjs ventures/einvoice-preflight/albania-e-invoice-mandate.test.mjs ventures/einvoice-preflight/argentina-arca-e-invoice-mandate.test.mjs ventures/einvoice-preflight/armenia-src-e-invoice-mandate.test.mjs ventures/einvoice-preflight/aside.test.mjs ventures/einvoice-preflight/attachments.test.mjs ventures/einvoice-preflight/auditpack.test.mjs ventures/einvoice-preflight/australia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/austria-e-invoice-mandate.test.mjs ventures/einvoice-preflight/avoir-facture-electronique.test.mjs ventures/einvoice-preflight/azerbaijan-e-qaime-e-invoice-mandate.test.mjs ventures/einvoice-preflight/baisa.test.mjs ventures/einvoice-preflight/bangladesh-nbr-e-invoice-mandate.test.mjs ventures/einvoice-preflight/belgium-e-invoice-mandate.test.mjs ventures/einvoice-preflight/benin-e-mecef-e-invoice-mandate.test.mjs ventures/einvoice-preflight/bic.test.mjs ventures/einvoice-preflight/bledy-ksef-page.test.mjs ventures/einvoice-preflight/bolivia-sin-e-invoice-mandate.test.mjs ventures/einvoice-preflight/br-fr-codes-page.test.mjs ventures/einvoice-preflight/br-fr-en.test.mjs ventures/einvoice-preflight/br-fr.test.mjs ventures/einvoice-preflight/brazil-nfe-e-invoice-mandate.test.mjs ventures/einvoice-preflight/brco17-tolerance.test.mjs ventures/einvoice-preflight/breakdown.test.mjs ventures/einvoice-preflight/bulgaria-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cdar.test.mjs ventures/einvoice-preflight/cfdi.test.mjs ventures/einvoice-preflight/checks.test.mjs ventures/einvoice-preflight/chile-sii-e-invoice-mandate.test.mjs ventures/einvoice-preflight/china-fapiao-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cii.test.mjs ventures/einvoice-preflight/cius-ro-base.test.mjs ventures/einvoice-preflight/colombia-dian-e-invoice-mandate.test.mjs ventures/einvoice-preflight/costa-rica-hacienda-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cote-divoire-fne-e-invoice-mandate.test.mjs ventures/einvoice-preflight/creditlink.test.mjs ventures/einvoice-preflight/creer-facture-electronique.test.mjs ventures/einvoice-preflight/croatia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cyprus-e-invoice-mandate.test.mjs ventures/einvoice-preflight/czech-republic-e-invoice-mandate.test.mjs ventures/einvoice-preflight/de-profile.test.mjs ventures/einvoice-preflight/deadlines-page.test.mjs ventures/einvoice-preflight/denmark-e-invoice-mandate.test.mjs ventures/einvoice-preflight/document.test.mjs ventures/einvoice-preflight/dominican-republic-dgii-e-invoice-mandate.test.mjs ventures/einvoice-preflight/dsf.test.mjs ventures/einvoice-preflight/e-factuur-bouw-medecontractant.test.mjs ventures/einvoice-preflight/e-invoicing-mandates-by-country.test.mjs ventures/einvoice-preflight/e-rechnung-anhang.test.mjs ventures/einvoice-preflight/e-rechnung-archivieren.test.mjs ventures/einvoice-preflight/e-rechnung-aus-excel.test.mjs ventures/einvoice-preflight/e-rechnung-empfangen.test.mjs ventures/einvoice-preflight/e-rechnung-fremdwaehrung.test.mjs ventures/einvoice-preflight/e-rechnung-handwerker.test.mjs ventures/einvoice-preflight/e-rechnung-kleinbetragsrechnung.test.mjs ventures/einvoice-preflight/e-rechnung-kleinunternehmer.test.mjs ventures/einvoice-preflight/e-rechnung-leistungsdatum.test.mjs ventures/einvoice-preflight/e-rechnung-pflicht-2027.test.mjs ventures/einvoice-preflight/e-rechnung-pflichtangaben.test.mjs ventures/einvoice-preflight/e-rechnung-pruefen.test.mjs ventures/einvoice-preflight/e-rechnung-rabatt.test.mjs ventures/einvoice-preflight/e-rechnung-reverse-charge-13b.test.mjs ventures/einvoice-preflight/e-rechnung-rundungsdifferenz.test.mjs ventures/einvoice-preflight/e-rechnung-steuerberater.test.mjs ventures/einvoice-preflight/e-rechnung-vermietung.test.mjs ventures/einvoice-preflight/ecuador-sri-e-invoice-mandate.test.mjs ventures/einvoice-preflight/egypt-eta-e-invoice-mandate.test.mjs ventures/einvoice-preflight/el-salvador-dte-e-invoice-mandate.test.mjs ventures/einvoice-preflight/endpoint.test.mjs ventures/einvoice-preflight/estonia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ethiopia-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/examples.test.mjs ventures/einvoice-preflight/fa3-payment-split.test.mjs ventures/einvoice-preflight/fa3.test.mjs ventures/einvoice-preflight/facturae-signature.test.mjs ventures/einvoice-preflight/facturae.test.mjs ventures/einvoice-preflight/facture-acompte-electronique.test.mjs ventures/einvoice-preflight/facture-electronique-btp.test.mjs ventures/einvoice-preflight/facture-electronique-e-reporting.test.mjs ventures/einvoice-preflight/facture-electronique-expert-comptable.test.mjs ventures/einvoice-preflight/facture-electronique-micro-entrepreneur.test.mjs ventures/einvoice-preflight/facture-electronique-rejetee-refusee.test.mjs ventures/einvoice-preflight/facture-peppol-belgique.test.mjs ventures/einvoice-preflight/facturx-pdf.test.mjs ventures/einvoice-preflight/facturx.test.mjs ventures/einvoice-preflight/fatturapa.test.mjs ventures/einvoice-preflight/finland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/flat-tax.test.mjs ventures/einvoice-preflight/flux10.test.mjs ventures/einvoice-preflight/france-e-invoice-mandate.test.mjs ventures/einvoice-preflight/france-profile.test.mjs ventures/einvoice-preflight/generate-charges.test.mjs ventures/einvoice-preflight/generate-france.test.mjs ventures/einvoice-preflight/generate-hr.test.mjs ventures/einvoice-preflight/generate.test.mjs ventures/einvoice-preflight/georgia-rs-e-invoice-mandate.test.mjs ventures/einvoice-preflight/germany-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ghana-e-vat-e-invoice-mandate.test.mjs ventures/einvoice-preflight/greece-mydata-e-invoice-mandate.test.mjs ventures/einvoice-preflight/guatemala-sat-fel-e-invoice-mandate.test.mjs ventures/einvoice-preflight/gutschrift-e-rechnung.test.mjs ventures/einvoice-preflight/hungary-e-invoice-mandate.test.mjs ventures/einvoice-preflight/hungary-nav-chain.test.mjs ventures/einvoice-preflight/hungary-nav.test.mjs ventures/einvoice-preflight/iban.test.mjs ventures/einvoice-preflight/india-gst-e-invoice-mandate.test.mjs ventures/einvoice-preflight/indonesia-coretax-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ireland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/isdoc.test.mjs ventures/einvoice-preflight/israel-allocation-number-e-invoice-mandate.test.mjs ventures/einvoice-preflight/italy-sdi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/japan-invoice-system-e-invoice-mandate.test.mjs ventures/einvoice-preflight/jordan-jofotara-e-invoice-mandate.test.mjs ventures/einvoice-preflight/kazakhstan-is-esf-e-invoice-mandate.test.mjs ventures/einvoice-preflight/kenya-etims-e-invoice-mandate.test.mjs ventures/einvoice-preflight/large-amount-rounding.test.mjs ventures/einvoice-preflight/latvia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/leitweg-id-pruefen.test.mjs ventures/einvoice-preflight/line-taxtotal.test.mjs ventures/einvoice-preflight/lineext.test.mjs ventures/einvoice-preflight/lithuania-e-invoice-mandate.test.mjs ventures/einvoice-preflight/luxembourg-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malawi-mra-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malaysia-myinvois-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malta-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mandate-calendar.test.mjs ventures/einvoice-preflight/mandate-countdown.test.mjs ventures/einvoice-preflight/mauritania-stt-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mauritius-e-invoice-mandate.test.mjs ventures/einvoice-preflight/means.test.mjs ventures/einvoice-preflight/mexico-cfdi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mixed-vat-page.test.mjs ventures/einvoice-preflight/moldova-e-factura-e-invoice-mandate.test.mjs ventures/einvoice-preflight/more-countries.test.mjs ventures/einvoice-preflight/morocco-e-invoice-mandate.test.mjs ventures/einvoice-preflight/namibia-namra-e-invoice-mandate.test.mjs ventures/einvoice-preflight/national-sniff.test.mjs ventures/einvoice-preflight/negative-invoice.test.mjs ventures/einvoice-preflight/netherlands-e-invoice-mandate.test.mjs ventures/einvoice-preflight/new-zealand-e-invoice-mandate.test.mjs ventures/einvoice-preflight/nfe-event.test.mjs ventures/einvoice-preflight/nfe-rtc-events.test.mjs ventures/einvoice-preflight/nfe.test.mjs ventures/einvoice-preflight/nfse.test.mjs ventures/einvoice-preflight/nigeria-mbs-e-invoice-mandate.test.mjs ventures/einvoice-preflight/norway-e-invoice-mandate.test.mjs ventures/einvoice-preflight/nouvelles-mentions-obligatoires-facture-2026.test.mjs ventures/einvoice-preflight/number-lexical.test.mjs ventures/einvoice-preflight/numbers.test.mjs ventures/einvoice-preflight/official-good-cases.test.mjs ventures/einvoice-preflight/official.test.mjs ventures/einvoice-preflight/oman-fawtara-e-invoice-mandate.test.mjs ventures/einvoice-preflight/page-create.test.mjs ventures/einvoice-preflight/page-engine-split.test.mjs ventures/einvoice-preflight/page.test.mjs ventures/einvoice-preflight/paid-edition.test.mjs ventures/einvoice-preflight/pakistan-fbr-e-invoice-mandate.test.mjs ventures/einvoice-preflight/panama-dgi-sfep-e-invoice-mandate.test.mjs ventures/einvoice-preflight/paraguay-dnit-e-invoice-mandate.test.mjs ventures/einvoice-preflight/party-ids.test.mjs ventures/einvoice-preflight/pdf-envelope.test.mjs ventures/einvoice-preflight/peppol-factuur-controleren.test.mjs ventures/einvoice-preflight/peppol-next.test.mjs ventures/einvoice-preflight/peppol-profile.test.mjs ventures/einvoice-preflight/peppol-readiness.test.mjs ventures/einvoice-preflight/peppol-selfbilling.test.mjs ventures/einvoice-preflight/period.test.mjs ventures/einvoice-preflight/peru-sunat-e-invoice-mandate.test.mjs ventures/einvoice-preflight/philippines-bir-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/pint-current.test.mjs ventures/einvoice-preflight/pint-jp-my-ae-om.test.mjs ventures/einvoice-preflight/plateforme-agreee-facture-electronique.test.mjs ventures/einvoice-preflight/poland-ksef-e-invoice-mandate.test.mjs ventures/einvoice-preflight/portugal-e-invoice-mandate.test.mjs ventures/einvoice-preflight/profile.test.mjs ventures/einvoice-preflight/qatar-e-invoice-mandate.test.mjs ventures/einvoice-preflight/r056-2-reach.test.mjs ventures/einvoice-preflight/reference.test.mjs ventures/einvoice-preflight/remittance.test.mjs ventures/einvoice-preflight/repair-cii.test.mjs ventures/einvoice-preflight/repair-facturx.test.mjs ventures/einvoice-preflight/repair-fuzz.test.mjs ventures/einvoice-preflight/repair-pint.test.mjs ventures/einvoice-preflight/repair-ubl.test.mjs ventures/einvoice-preflight/repair.test.mjs ventures/einvoice-preflight/report-plain-route.test.mjs ventures/einvoice-preflight/report.test.mjs ventures/einvoice-preflight/romania-e-factura-e-invoice-mandate.test.mjs ventures/einvoice-preflight/rule-reference-page.test.mjs ventures/einvoice-preflight/rules/rules.test.mjs ventures/einvoice-preflight/rwanda-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/saudi-arabia-zatca-e-invoice-mandate.test.mjs ventures/einvoice-preflight/schematron.test.mjs ventures/einvoice-preflight/sdi-codes-page.test.mjs ventures/einvoice-preflight/sdi-receipt.test.mjs ventures/einvoice-preflight/serbia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/server.test.mjs ventures/einvoice-preflight/singapore-invoicenow-e-invoice-mandate.test.mjs ventures/einvoice-preflight/skonto-e-rechnung.test.mjs ventures/einvoice-preflight/skonto.test.mjs ventures/einvoice-preflight/slovakia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/slovakia-profile.test.mjs ventures/einvoice-preflight/slovenia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/south-korea-e-invoice-mandate.test.mjs ventures/einvoice-preflight/spain-verifactu-e-invoice-mandate.test.mjs ventures/einvoice-preflight/steuerfrei.test.mjs ventures/einvoice-preflight/steuersaetze.test.mjs ventures/einvoice-preflight/sweden-e-invoice-mandate.test.mjs ventures/einvoice-preflight/switzerland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/taiwan-gui-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tanzania-efd-vfd-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tax-rep-vat.test.mjs ventures/einvoice-preflight/tax.test.mjs ventures/einvoice-preflight/taxcurrency.test.mjs ventures/einvoice-preflight/terms.test.mjs ventures/einvoice-preflight/thailand-rd-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tunisia-el-fatoora-e-invoice-mandate.test.mjs ventures/einvoice-preflight/turkey-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uae-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ubl.test.mjs ventures/einvoice-preflight/uganda-efris-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uk-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ukraine-erpn-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uruguay-dgi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uzbekistan-soliq-e-invoice-mandate.test.mjs ventures/einvoice-preflight/vat.test.mjs ventures/einvoice-preflight/verifier-facture-electronique.test.mjs ventures/einvoice-preflight/vietnam-e-invoice-mandate.test.mjs ventures/einvoice-preflight/visualiser-facture-electronique.test.mjs ventures/einvoice-preflight/vs-avalara.test.mjs ventures/einvoice-preflight/whichapplies.test.mjs ventures/einvoice-preflight/xmlvalues-national.test.mjs ventures/einvoice-preflight/xmlvalues.test.mjs ventures/einvoice-preflight/xrechnung-anzeigen.test.mjs ventures/einvoice-preflight/xrechnung-erstellen.test.mjs ventures/einvoice-preflight/xrechnung-fehler-page.test.mjs ventures/einvoice-preflight/xrechnung-oder-zugferd.test.mjs ventures/einvoice-preflight/zambia-smart-invoice-e-invoice-mandate.test.mjs ventures/einvoice-preflight/zatca-stamp.test.mjs ventures/einvoice-preflight/zugferd-fehler.test.mjs  (in .)",
+        "seed": 180710200,
+        "commit": "6aa46378f",
+        "sites": 135,
+        "baseline_seconds": 9.5,
+        "baseline_skipped": 125,
+        "mutants": [
+          {
+            "file": "ventures/einvoice-preflight/tax.mjs",
+            "line": 24,
+            "col": 35,
+            "operator": "and-to-or",
+            "before": "return typeof value === \"string\" && Boolean(value.trim());",
+            "after": "return typeof value === \"string\" || Boolean(value.trim());",
+            "line_text": "  return typeof value === \"string\" && Boolean(value.trim());",
+            "caught": true,
+            "seconds": 8.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/tax.mjs",
+            "line": 98,
+            "col": 46,
+            "operator": "or-to-and",
+            "before": "if (!invoice || typeof invoice !== \"object\" || Array.isArray(invoice)) return [];",
+            "after": "if (!invoice || typeof invoice !== \"object\" && Array.isArray(invoice)) return [];",
+            "line_text": "  if (!invoice || typeof invoice !== \"object\" || Array.isArray(invoice)) return [];",
+            "caught": true,
+            "seconds": 9.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/tax.mjs",
+            "line": 103,
+            "col": 61,
+            "operator": "eq-flip",
+            "before": "const reverseCharge = rows.some((row) => row && typeof row === \"object\" && normalizeTaxCategory(row.tax_category) === \"AE\");",
+            "after": "const reverseCharge = rows.some((row) => row && typeof row !== \"object\" && normalizeTaxCategory(row.tax_category) === \"AE\");",
+            "line_text": "  const reverseCharge = rows.some((row) => row && typeof row === \"object\" && normalizeTaxCategory(row.tax_category) === \"AE\");",
+            "caught": true,
+            "seconds": 9.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/tax.mjs",
+            "line": 118,
+            "col": 29,
+            "operator": "and-to-or",
+            "before": "if (!present(buyer.vat_id) && !present(buyer.legal_id)) {",
+            "after": "if (!present(buyer.vat_id) || !present(buyer.legal_id)) {",
+            "line_text": "  if (!present(buyer.vat_id) && !present(buyer.legal_id)) {",
+            "caught": true,
+            "seconds": 10.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/tax.mjs",
+            "line": 233,
+            "col": 26,
+            "operator": "const-plus-one",
+            "before": "const DE_RATES = new Set([7, 19]);",
+            "after": "const DE_RATES = new Set([8, 19]);",
+            "line_text": "const DE_RATES = new Set([7, 19]);",
+            "caught": true,
+            "seconds": 9.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/tax.mjs",
+            "line": 234,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "const DE_RATES_2020 = new Set([5, 16, 7, 19]);",
+            "after": "const DE_RATES_2020 = new Set([5, 17, 7, 19]);",
+            "line_text": "const DE_RATES_2020 = new Set([5, 16, 7, 19]);",
+            "caught": true,
+            "seconds": 9.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/tax.mjs",
+            "line": 259,
+            "col": 33,
+            "operator": "neq-flip",
+            "before": "if (!holder || typeof holder !== \"object\") return;",
+            "after": "if (!holder || typeof holder === \"object\") return;",
+            "line_text": "    if (!holder || typeof holder !== \"object\") return;",
+            "caught": true,
+            "seconds": 9.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/tax.mjs",
+            "line": 265,
+            "col": 63,
+            "operator": "const-plus-one",
+            "before": "const fraction = rate < 1 && allowed.has(Math.round(rate * 10000) / 100);",
+            "after": "const fraction = rate < 1 && allowed.has(Math.round(rate * 10001) / 100);",
+            "line_text": "    const fraction = rate < 1 && allowed.has(Math.round(rate * 10000) / 100);",
+            "caught": true,
+            "seconds": 9.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/wall-framing-takeoff/roof.mjs",
+        "test": "node --test ventures/wall-framing-takeoff/advanced-framing-guide-bench.test.mjs ventures/wall-framing-takeoff/allowance-bench.test.mjs ventures/wall-framing-takeoff/bid-guide-bench.test.mjs ventures/wall-framing-takeoff/bid-leveling-guide-bench.test.mjs ventures/wall-framing-takeoff/bidlevel.test.mjs ventures/wall-framing-takeoff/bidpackage.test.mjs ventures/wall-framing-takeoff/braces-page.test.mjs ventures/wall-framing-takeoff/budget.test.mjs ventures/wall-framing-takeoff/cli-flags.test.mjs ventures/wall-framing-takeoff/cli-fuzz.test.mjs ventures/wall-framing-takeoff/cli-plan-shape.test.mjs ventures/wall-framing-takeoff/cli-sweep.test.mjs ventures/wall-framing-takeoff/cli.test.mjs ventures/wall-framing-takeoff/compare.test.mjs ventures/wall-framing-takeoff/construction-waste-factors.test.mjs ventures/wall-framing-takeoff/drywall-bench.test.mjs ventures/wall-framing-takeoff/drywall.test.mjs ventures/wall-framing-takeoff/eaves-fuzz.test.mjs ventures/wall-framing-takeoff/eaves-gutters-fuzz.test.mjs ventures/wall-framing-takeoff/eaves.test.mjs ventures/wall-framing-takeoff/engine.test.mjs ventures/wall-framing-takeoff/floor-guide-bench.test.mjs ventures/wall-framing-takeoff/floor-joist-bench.test.mjs ventures/wall-framing-takeoff/flooring-guide-bench.test.mjs ventures/wall-framing-takeoff/framing-takeoff-template.test.mjs ventures/wall-framing-takeoff/ganged.test.mjs ventures/wall-framing-takeoff/gutters-fuzz.test.mjs ventures/wall-framing-takeoff/gutters.test.mjs ventures/wall-framing-takeoff/headers.test.mjs ventures/wall-framing-takeoff/hostile-nested-lists.test.mjs ventures/wall-framing-takeoff/hostile-roof-floor.test.mjs ventures/wall-framing-takeoff/house-wrap-bench.test.mjs ventures/wall-framing-takeoff/how-many-nails-bench.test.mjs ventures/wall-framing-takeoff/how-many-rafters-bench.test.mjs ventures/wall-framing-takeoff/how-many-trusses-bench.test.mjs ventures/wall-framing-takeoff/hurricane-ties-bench.test.mjs ventures/wall-framing-takeoff/insulation-fuzz.test.mjs ventures/wall-framing-takeoff/insulation-guide-bench.test.mjs ventures/wall-framing-takeoff/insulation.test.mjs ventures/wall-framing-takeoff/licence.test.mjs ventures/wall-framing-takeoff/more-tools.test.mjs ventures/wall-framing-takeoff/page.test.mjs ventures/wall-framing-takeoff/pdf.test.mjs ventures/wall-framing-takeoff/planKeys.test.mjs ventures/wall-framing-takeoff/published-figures.test.mjs ventures/wall-framing-takeoff/rake-framing.test.mjs ventures/wall-framing-takeoff/report-text-sweep.test.mjs ventures/wall-framing-takeoff/roof-edge-bench.test.mjs ventures/wall-framing-takeoff/roof-estimate-guide-bench.test.mjs ventures/wall-framing-takeoff/roof-framing-guide-bench.test.mjs ventures/wall-framing-takeoff/roof-fuzz.test.mjs ventures/wall-framing-takeoff/roof-sheathing-bench.test.mjs ventures/wall-framing-takeoff/roof.test.mjs ventures/wall-framing-takeoff/rough-in-guide-bench.test.mjs ventures/wall-framing-takeoff/sample-pack.test.mjs ventures/wall-framing-takeoff/schedule.test.mjs ventures/wall-framing-takeoff/sensitivity.test.mjs ventures/wall-framing-takeoff/sheet-settings.test.mjs ventures/wall-framing-takeoff/shingle-bench.test.mjs ventures/wall-framing-takeoff/siding-bench.test.mjs ventures/wall-framing-takeoff/soffit-bench.test.mjs ventures/wall-framing-takeoff/stackfloors.test.mjs ventures/wall-framing-takeoff/step-flashing-bench.test.mjs ventures/wall-framing-takeoff/stucco-page.test.mjs ventures/wall-framing-takeoff/subfloor-bench.test.mjs ventures/wall-framing-takeoff/takeoff-example.test.mjs ventures/wall-framing-takeoff/text-numbers.test.mjs ventures/wall-framing-takeoff/trim-paint-guide-bench.test.mjs ventures/wall-framing-takeoff/underlayment-bench.test.mjs ventures/wall-framing-takeoff/validators-shape.test.mjs ventures/wall-framing-takeoff/ventilation-fuzz.test.mjs ventures/wall-framing-takeoff/ventilation.test.mjs ventures/wall-framing-takeoff/wall-sheathing-bench.test.mjs ventures/wall-framing-takeoff/waste-bench.test.mjs ventures/wall-framing-takeoff/whole-house-bench.test.mjs  (in .)",
+        "seed": 445386151,
+        "commit": "6aa46378f",
+        "sites": 1387,
+        "baseline_seconds": 10.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/wall-framing-takeoff/roof.mjs",
+            "line": 28,
+            "col": 76,
+            "operator": "times-to-div",
+            "before": "for (let i = 0; i < iceShieldCourses; i++) inches += Math.max(0, eaveFeet * 12 - hipEnds * (i * (width - lap)) / k) + hipEnds * 6;",
+            "after": "for (let i = 0; i < iceShieldCourses; i++) inches += Math.max(0, eaveFeet / 12 - hipEnds * (i * (width - lap)) / k) + hipEnds * 6;",
+            "line_text": "  for (let i = 0; i < iceShieldCourses; i++) inches += Math.max(0, eaveFeet * 12 - hipEnds * (i * (width - lap)) / k) + hipEnds * 6;",
+            "caught": true,
+            "seconds": 10.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/wall-framing-takeoff/roof.mjs",
+            "line": 86,
+            "col": 55,
+            "operator": "and-to-or",
+            "before": "const g = r.roofing && typeof r.roofing === \"object\" && !Array.isArray(r.roofing) ? r.roofing : {};",
+            "after": "const g = r.roofing && typeof r.roofing === \"object\" || !Array.isArray(r.roofing) ? r.roofing : {};",
+            "line_text": "  const g = r.roofing && typeof r.roofing === \"object\" && !Array.isArray(r.roofing) ? r.roofing : {};",
+            "caught": true,
+            "seconds": 8.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/wall-framing-takeoff/roof.mjs",
+            "line": 88,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "num(g, \"bundlesPerSquare\", 1, 10, \"Bundles per square\");",
+            "after": "num(g, \"bundlesPerSquare\", 1, 11, \"Bundles per square\");",
+            "line_text": "  num(g, \"bundlesPerSquare\", 1, 10, \"Bundles per square\");",
+            "caught": false,
+            "seconds": 10.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "roof.test.mjs: bundlesPerSquare 10.5 and 11 are refused"
+          },
+          {
+            "file": "ventures/wall-framing-takeoff/roof.mjs",
+            "line": 106,
+            "col": 16,
+            "operator": "or-to-and",
+            "before": "if (r == null || typeof r !== \"object\" || Array.isArray(r)) return [\"Roof settings are an object.\"];",
+            "after": "if (r == null && typeof r !== \"object\" || Array.isArray(r)) return [\"Roof settings are an object.\"];",
+            "line_text": "  if (r == null || typeof r !== \"object\" || Array.isArray(r)) return [\"Roof settings are an object.\"];",
+            "caught": true,
+            "seconds": 10.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/wall-framing-takeoff/roof.mjs",
+            "line": 448,
+            "col": 24,
+            "operator": "times-to-div",
+            "before": "for (let i = 0; i < 2 * g.ends; i++) barges.push({ size: g.size, length: g.barge, kind: \"barge rafter\" });",
+            "after": "for (let i = 0; i < 2 / g.ends; i++) barges.push({ size: g.size, length: g.barge, kind: \"barge rafter\" });",
+            "line_text": "  for (let i = 0; i < 2 * g.ends; i++) barges.push({ size: g.size, length: g.barge, kind: \"barge rafter\" });",
+            "caught": true,
+            "seconds": 10.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/wall-framing-takeoff/roof.mjs",
+            "line": 626,
+            "col": 72,
+            "operator": "eq-flip",
+            "before": "const longestOf = (sz) => Math.max(...plan.stock.filter((s) => s.size === sz).map((s) => s.length));",
+            "after": "const longestOf = (sz) => Math.max(...plan.stock.filter((s) => s.size !== sz).map((s) => s.length));",
+            "line_text": "  const longestOf = (sz) => Math.max(...plan.stock.filter((s) => s.size === sz).map((s) => s.length));",
+            "caught": false,
+            "seconds": 10.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "roof.test.mjs: valley size with only 96 in boards is refused while other sizes list 192 in"
+          },
+          {
+            "file": "ventures/wall-framing-takeoff/roof.mjs",
+            "line": 738,
+            "col": 62,
+            "operator": "const-plus-one",
+            "before": "const ridgeFeet = base.roofing.ridgeFeet + (P + e + rake) / 12;",
+            "after": "const ridgeFeet = base.roofing.ridgeFeet + (P + e + rake) / 13;",
+            "line_text": "  const ridgeFeet = base.roofing.ridgeFeet + (P + e + rake) / 12;",
+            "caught": false,
+            "seconds": 10.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "roof.test.mjs: wing ridge adds exactly 21 ft"
+          },
+          {
+            "file": "ventures/wall-framing-takeoff/roof.mjs",
+            "line": 741,
+            "col": 69,
+            "operator": "minus-to-plus",
+            "before": "underlaymentRolls: Math.ceil(area * g.waste / g.underlaymentRoll - 1e-9),",
+            "after": "underlaymentRolls: Math.ceil(area * g.waste / g.underlaymentRoll + 1e-9),",
+            "line_text": "    underlaymentRolls: Math.ceil(area * g.waste / g.underlaymentRoll - 1e-9),",
+            "caught": false,
+            "seconds": 10.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "roof.test.mjs: a roll equal to the roof area x waste orders 1 roll"
+          }
+        ]
+      },
+      {
+        "target": "ventures/einvoice-preflight/checks.mjs",
+        "test": "node --test ventures/einvoice-preflight/abrasf.test.mjs ventures/einvoice-preflight/abschlagsrechnung-e-rechnung.test.mjs ventures/einvoice-preflight/adjustment.test.mjs ventures/einvoice-preflight/ae-volume-discount.test.mjs ventures/einvoice-preflight/albania-e-invoice-mandate.test.mjs ventures/einvoice-preflight/argentina-arca-e-invoice-mandate.test.mjs ventures/einvoice-preflight/armenia-src-e-invoice-mandate.test.mjs ventures/einvoice-preflight/aside.test.mjs ventures/einvoice-preflight/attachments.test.mjs ventures/einvoice-preflight/auditpack.test.mjs ventures/einvoice-preflight/australia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/austria-e-invoice-mandate.test.mjs ventures/einvoice-preflight/avoir-facture-electronique.test.mjs ventures/einvoice-preflight/azerbaijan-e-qaime-e-invoice-mandate.test.mjs ventures/einvoice-preflight/baisa.test.mjs ventures/einvoice-preflight/bangladesh-nbr-e-invoice-mandate.test.mjs ventures/einvoice-preflight/belgium-e-invoice-mandate.test.mjs ventures/einvoice-preflight/benin-e-mecef-e-invoice-mandate.test.mjs ventures/einvoice-preflight/bic.test.mjs ventures/einvoice-preflight/bledy-ksef-page.test.mjs ventures/einvoice-preflight/bolivia-sin-e-invoice-mandate.test.mjs ventures/einvoice-preflight/br-fr-codes-page.test.mjs ventures/einvoice-preflight/br-fr-en.test.mjs ventures/einvoice-preflight/br-fr.test.mjs ventures/einvoice-preflight/brazil-nfe-e-invoice-mandate.test.mjs ventures/einvoice-preflight/brco17-tolerance.test.mjs ventures/einvoice-preflight/breakdown.test.mjs ventures/einvoice-preflight/bulgaria-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cdar.test.mjs ventures/einvoice-preflight/cfdi.test.mjs ventures/einvoice-preflight/checks.test.mjs ventures/einvoice-preflight/chile-sii-e-invoice-mandate.test.mjs ventures/einvoice-preflight/china-fapiao-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cii.test.mjs ventures/einvoice-preflight/cius-ro-base.test.mjs ventures/einvoice-preflight/colombia-dian-e-invoice-mandate.test.mjs ventures/einvoice-preflight/costa-rica-hacienda-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cote-divoire-fne-e-invoice-mandate.test.mjs ventures/einvoice-preflight/creditlink.test.mjs ventures/einvoice-preflight/creer-facture-electronique.test.mjs ventures/einvoice-preflight/croatia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cyprus-e-invoice-mandate.test.mjs ventures/einvoice-preflight/czech-republic-e-invoice-mandate.test.mjs ventures/einvoice-preflight/de-profile.test.mjs ventures/einvoice-preflight/deadlines-page.test.mjs ventures/einvoice-preflight/denmark-e-invoice-mandate.test.mjs ventures/einvoice-preflight/document.test.mjs ventures/einvoice-preflight/dominican-republic-dgii-e-invoice-mandate.test.mjs ventures/einvoice-preflight/dsf.test.mjs ventures/einvoice-preflight/e-factuur-bouw-medecontractant.test.mjs ventures/einvoice-preflight/e-invoicing-mandates-by-country.test.mjs ventures/einvoice-preflight/e-rechnung-anhang.test.mjs ventures/einvoice-preflight/e-rechnung-archivieren.test.mjs ventures/einvoice-preflight/e-rechnung-aus-excel.test.mjs ventures/einvoice-preflight/e-rechnung-empfangen.test.mjs ventures/einvoice-preflight/e-rechnung-fremdwaehrung.test.mjs ventures/einvoice-preflight/e-rechnung-handwerker.test.mjs ventures/einvoice-preflight/e-rechnung-kleinbetragsrechnung.test.mjs ventures/einvoice-preflight/e-rechnung-kleinunternehmer.test.mjs ventures/einvoice-preflight/e-rechnung-leistungsdatum.test.mjs ventures/einvoice-preflight/e-rechnung-pflicht-2027.test.mjs ventures/einvoice-preflight/e-rechnung-pflichtangaben.test.mjs ventures/einvoice-preflight/e-rechnung-pruefen.test.mjs ventures/einvoice-preflight/e-rechnung-rabatt.test.mjs ventures/einvoice-preflight/e-rechnung-reverse-charge-13b.test.mjs ventures/einvoice-preflight/e-rechnung-rundungsdifferenz.test.mjs ventures/einvoice-preflight/e-rechnung-steuerberater.test.mjs ventures/einvoice-preflight/e-rechnung-vermietung.test.mjs ventures/einvoice-preflight/ecuador-sri-e-invoice-mandate.test.mjs ventures/einvoice-preflight/egypt-eta-e-invoice-mandate.test.mjs ventures/einvoice-preflight/el-salvador-dte-e-invoice-mandate.test.mjs ventures/einvoice-preflight/endpoint.test.mjs ventures/einvoice-preflight/estonia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ethiopia-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/examples.test.mjs ventures/einvoice-preflight/fa3-payment-split.test.mjs ventures/einvoice-preflight/fa3.test.mjs ventures/einvoice-preflight/facturae-signature.test.mjs ventures/einvoice-preflight/facturae.test.mjs ventures/einvoice-preflight/facture-acompte-electronique.test.mjs ventures/einvoice-preflight/facture-electronique-btp.test.mjs ventures/einvoice-preflight/facture-electronique-e-reporting.test.mjs ventures/einvoice-preflight/facture-electronique-expert-comptable.test.mjs ventures/einvoice-preflight/facture-electronique-micro-entrepreneur.test.mjs ventures/einvoice-preflight/facture-electronique-rejetee-refusee.test.mjs ventures/einvoice-preflight/facture-peppol-belgique.test.mjs ventures/einvoice-preflight/facturx-pdf.test.mjs ventures/einvoice-preflight/facturx.test.mjs ventures/einvoice-preflight/fatturapa.test.mjs ventures/einvoice-preflight/finland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/flat-tax.test.mjs ventures/einvoice-preflight/flux10.test.mjs ventures/einvoice-preflight/france-e-invoice-mandate.test.mjs ventures/einvoice-preflight/france-profile.test.mjs ventures/einvoice-preflight/generate-charges.test.mjs ventures/einvoice-preflight/generate-france.test.mjs ventures/einvoice-preflight/generate-hr.test.mjs ventures/einvoice-preflight/generate.test.mjs ventures/einvoice-preflight/georgia-rs-e-invoice-mandate.test.mjs ventures/einvoice-preflight/germany-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ghana-e-vat-e-invoice-mandate.test.mjs ventures/einvoice-preflight/greece-mydata-e-invoice-mandate.test.mjs ventures/einvoice-preflight/guatemala-sat-fel-e-invoice-mandate.test.mjs ventures/einvoice-preflight/gutschrift-e-rechnung.test.mjs ventures/einvoice-preflight/hungary-e-invoice-mandate.test.mjs ventures/einvoice-preflight/hungary-nav-chain.test.mjs ventures/einvoice-preflight/hungary-nav.test.mjs ventures/einvoice-preflight/iban.test.mjs ventures/einvoice-preflight/india-gst-e-invoice-mandate.test.mjs ventures/einvoice-preflight/indonesia-coretax-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ireland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/isdoc.test.mjs ventures/einvoice-preflight/israel-allocation-number-e-invoice-mandate.test.mjs ventures/einvoice-preflight/italy-sdi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/japan-invoice-system-e-invoice-mandate.test.mjs ventures/einvoice-preflight/jordan-jofotara-e-invoice-mandate.test.mjs ventures/einvoice-preflight/kazakhstan-is-esf-e-invoice-mandate.test.mjs ventures/einvoice-preflight/kenya-etims-e-invoice-mandate.test.mjs ventures/einvoice-preflight/large-amount-rounding.test.mjs ventures/einvoice-preflight/latvia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/leitweg-id-pruefen.test.mjs ventures/einvoice-preflight/line-taxtotal.test.mjs ventures/einvoice-preflight/lineext.test.mjs ventures/einvoice-preflight/lithuania-e-invoice-mandate.test.mjs ventures/einvoice-preflight/luxembourg-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malawi-mra-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malaysia-myinvois-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malta-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mandate-calendar.test.mjs ventures/einvoice-preflight/mandate-countdown.test.mjs ventures/einvoice-preflight/mauritania-stt-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mauritius-e-invoice-mandate.test.mjs ventures/einvoice-preflight/means.test.mjs ventures/einvoice-preflight/mexico-cfdi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mixed-vat-page.test.mjs ventures/einvoice-preflight/moldova-e-factura-e-invoice-mandate.test.mjs ventures/einvoice-preflight/more-countries.test.mjs ventures/einvoice-preflight/morocco-e-invoice-mandate.test.mjs ventures/einvoice-preflight/namibia-namra-e-invoice-mandate.test.mjs ventures/einvoice-preflight/national-sniff.test.mjs ventures/einvoice-preflight/negative-invoice.test.mjs ventures/einvoice-preflight/netherlands-e-invoice-mandate.test.mjs ventures/einvoice-preflight/new-zealand-e-invoice-mandate.test.mjs ventures/einvoice-preflight/nfe-event.test.mjs ventures/einvoice-preflight/nfe-rtc-events.test.mjs ventures/einvoice-preflight/nfe.test.mjs ventures/einvoice-preflight/nfse.test.mjs ventures/einvoice-preflight/nigeria-mbs-e-invoice-mandate.test.mjs ventures/einvoice-preflight/norway-e-invoice-mandate.test.mjs ventures/einvoice-preflight/nouvelles-mentions-obligatoires-facture-2026.test.mjs ventures/einvoice-preflight/number-lexical.test.mjs ventures/einvoice-preflight/numbers.test.mjs ventures/einvoice-preflight/official-good-cases.test.mjs ventures/einvoice-preflight/official.test.mjs ventures/einvoice-preflight/oman-fawtara-e-invoice-mandate.test.mjs ventures/einvoice-preflight/page-create.test.mjs ventures/einvoice-preflight/page-engine-split.test.mjs ventures/einvoice-preflight/page.test.mjs ventures/einvoice-preflight/paid-edition.test.mjs ventures/einvoice-preflight/pakistan-fbr-e-invoice-mandate.test.mjs ventures/einvoice-preflight/panama-dgi-sfep-e-invoice-mandate.test.mjs ventures/einvoice-preflight/paraguay-dnit-e-invoice-mandate.test.mjs ventures/einvoice-preflight/party-ids.test.mjs ventures/einvoice-preflight/pdf-envelope.test.mjs ventures/einvoice-preflight/peppol-factuur-controleren.test.mjs ventures/einvoice-preflight/peppol-next.test.mjs ventures/einvoice-preflight/peppol-profile.test.mjs ventures/einvoice-preflight/peppol-readiness.test.mjs ventures/einvoice-preflight/peppol-selfbilling.test.mjs ventures/einvoice-preflight/period.test.mjs ventures/einvoice-preflight/peru-sunat-e-invoice-mandate.test.mjs ventures/einvoice-preflight/philippines-bir-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/pint-current.test.mjs ventures/einvoice-preflight/pint-jp-my-ae-om.test.mjs ventures/einvoice-preflight/plateforme-agreee-facture-electronique.test.mjs ventures/einvoice-preflight/poland-ksef-e-invoice-mandate.test.mjs ventures/einvoice-preflight/portugal-e-invoice-mandate.test.mjs ventures/einvoice-preflight/profile.test.mjs ventures/einvoice-preflight/qatar-e-invoice-mandate.test.mjs ventures/einvoice-preflight/r056-2-reach.test.mjs ventures/einvoice-preflight/reference.test.mjs ventures/einvoice-preflight/remittance.test.mjs ventures/einvoice-preflight/repair-cii.test.mjs ventures/einvoice-preflight/repair-facturx.test.mjs ventures/einvoice-preflight/repair-fuzz.test.mjs ventures/einvoice-preflight/repair-pint.test.mjs ventures/einvoice-preflight/repair-ubl.test.mjs ventures/einvoice-preflight/repair.test.mjs ventures/einvoice-preflight/report-plain-route.test.mjs ventures/einvoice-preflight/report.test.mjs ventures/einvoice-preflight/romania-e-factura-e-invoice-mandate.test.mjs ventures/einvoice-preflight/rule-reference-page.test.mjs ventures/einvoice-preflight/rules/rules.test.mjs ventures/einvoice-preflight/rwanda-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/saudi-arabia-zatca-e-invoice-mandate.test.mjs ventures/einvoice-preflight/schematron.test.mjs ventures/einvoice-preflight/sdi-codes-page.test.mjs ventures/einvoice-preflight/sdi-receipt.test.mjs ventures/einvoice-preflight/serbia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/server.test.mjs ventures/einvoice-preflight/singapore-invoicenow-e-invoice-mandate.test.mjs ventures/einvoice-preflight/skonto-e-rechnung.test.mjs ventures/einvoice-preflight/skonto.test.mjs ventures/einvoice-preflight/slovakia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/slovakia-profile.test.mjs ventures/einvoice-preflight/slovenia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/south-korea-e-invoice-mandate.test.mjs ventures/einvoice-preflight/spain-verifactu-e-invoice-mandate.test.mjs ventures/einvoice-preflight/steuerfrei.test.mjs ventures/einvoice-preflight/steuersaetze.test.mjs ventures/einvoice-preflight/sweden-e-invoice-mandate.test.mjs ventures/einvoice-preflight/switzerland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/taiwan-gui-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tanzania-efd-vfd-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tax-rep-vat.test.mjs ventures/einvoice-preflight/tax.test.mjs ventures/einvoice-preflight/taxcurrency.test.mjs ventures/einvoice-preflight/terms.test.mjs ventures/einvoice-preflight/thailand-rd-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tunisia-el-fatoora-e-invoice-mandate.test.mjs ventures/einvoice-preflight/turkey-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uae-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ubl.test.mjs ventures/einvoice-preflight/uganda-efris-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uk-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ukraine-erpn-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uruguay-dgi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uzbekistan-soliq-e-invoice-mandate.test.mjs ventures/einvoice-preflight/vat.test.mjs ventures/einvoice-preflight/verifier-facture-electronique.test.mjs ventures/einvoice-preflight/vietnam-e-invoice-mandate.test.mjs ventures/einvoice-preflight/visualiser-facture-electronique.test.mjs ventures/einvoice-preflight/vs-avalara.test.mjs ventures/einvoice-preflight/whichapplies.test.mjs ventures/einvoice-preflight/xmlvalues-national.test.mjs ventures/einvoice-preflight/xmlvalues.test.mjs ventures/einvoice-preflight/xrechnung-anzeigen.test.mjs ventures/einvoice-preflight/xrechnung-erstellen.test.mjs ventures/einvoice-preflight/xrechnung-fehler-page.test.mjs ventures/einvoice-preflight/xrechnung-oder-zugferd.test.mjs ventures/einvoice-preflight/zambia-smart-invoice-e-invoice-mandate.test.mjs ventures/einvoice-preflight/zatca-stamp.test.mjs ventures/einvoice-preflight/zugferd-fehler.test.mjs  (in .)",
+        "seed": 801538753,
+        "commit": "6aa46378f",
+        "sites": 294,
+        "baseline_seconds": 9.4,
+        "baseline_skipped": 125,
+        "mutants": [
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 59,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (tax === null) return null;",
+            "after": "if (tax !== null) return null;",
+            "line_text": "    if (tax === null) return null;",
+            "caught": true,
+            "seconds": 9.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 107,
+            "col": 43,
+            "operator": "or-to-and",
+            "before": "if (typeof invoice.currency !== \"string\" || !/^[A-Z]{3}$/.test(invoice.currency)) {",
+            "after": "if (typeof invoice.currency !== \"string\" && !/^[A-Z]{3}$/.test(invoice.currency)) {",
+            "line_text": "  if (typeof invoice.currency !== \"string\" || !/^[A-Z]{3}$/.test(invoice.currency)) {",
+            "caught": true,
+            "seconds": 9.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 125,
+            "col": 30,
+            "operator": "eq-flip",
+            "before": "if (party && typeof party === \"object\" && !Array.isArray(party)) {",
+            "after": "if (party && typeof party !== \"object\" && !Array.isArray(party)) {",
+            "line_text": "    if (party && typeof party === \"object\" && !Array.isArray(party)) {",
+            "caught": true,
+            "seconds": 9.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 316,
+            "col": 57,
+            "operator": "neq-flip",
+            "before": "if ([...perRate.groups.values()].some((g) => g.lineTax !== null)) {",
+            "after": "if ([...perRate.groups.values()].some((g) => g.lineTax === null)) {",
+            "line_text": "  if ([...perRate.groups.values()].some((g) => g.lineTax !== null)) {",
+            "caught": true,
+            "seconds": 9.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 360,
+            "col": 21,
+            "operator": "or-to-and",
+            "before": "if (gross === null || (gross < 0 && !negativeInvoice)) {",
+            "after": "if (gross === null && (gross < 0 && !negativeInvoice)) {",
+            "line_text": "  if (gross === null || (gross < 0 && !negativeInvoice)) {",
+            "caught": false,
+            "seconds": 9.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "numbers.test.mjs (both copies): missing/non-numeric/negative gross is INV-016, not INV-017"
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 362,
+            "col": 39,
+            "operator": "neq-flip",
+            "before": "} else if (net !== null && (taxTotal !== null || taxAbsent) && gross !== roundHalfUpToCents(net + (taxTotal ?? 0))) {",
+            "after": "} else if (net !== null && (taxTotal === null || taxAbsent) && gross !== roundHalfUpToCents(net + (taxTotal ?? 0))) {",
+            "line_text": "  } else if (net !== null && (taxTotal !== null || taxAbsent) && gross !== roundHalfUpToCents(net + (taxTotal ?? 0))) {",
+            "caught": true,
+            "seconds": 9.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 397,
+            "col": 62,
+            "operator": "eq-flip",
+            "before": "if (due !== expectedDue && !(minimumProfile && (prepaid === undefined || prepaid === null))) {",
+            "after": "if (due !== expectedDue && !(minimumProfile && (prepaid !== undefined || prepaid === null))) {",
+            "line_text": "      if (due !== expectedDue && !(minimumProfile && (prepaid === undefined || prepaid === null))) {",
+            "caught": true,
+            "seconds": 9.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 446,
+            "col": 21,
+            "operator": "gt-to-ge",
+            "before": "if (names.length > 1) names.forEach((name) => duplicates.add(name));",
+            "after": "if (names.length >= 1) names.forEach((name) => duplicates.add(name));",
+            "line_text": "    if (names.length > 1) names.forEach((name) => duplicates.add(name));",
+            "caught": true,
+            "seconds": 9.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/wall-framing-takeoff/roof.mjs",
+        "issue": "A cross wing with side other than \"left\"/\"right\" (e.g. \"up\", \"Left\") threw TypeError \"Cannot read properties of undefined (reading 'map')\" instead of returning a validation error; same in the residential-takeoff and payapps vendor copies.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2110235f-d29a-55ca-8c8f-5ad5c13f02f9",
+    "transcripts": 1,
+    "first": "2026-12-03T05:07:40Z",
+    "last": "2026-12-03T05:22:11Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 85,
+        "output": 16448,
+        "thinking": 3493,
+        "cache_read": 3575906,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76781,
+        "api_equivalent_usd": 1.6587,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 85,
+      "output": 16448,
+      "thinking": 3493,
+      "cache_read": 3575906,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76781,
+      "api_equivalent_usd": 1.6587,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 44,
+    "tools": {
+      "Bash": 44
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.51,
+      "active_minutes": 14.51,
+      "model_minutes": 3.47,
+      "tool_minutes": 11.04,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
