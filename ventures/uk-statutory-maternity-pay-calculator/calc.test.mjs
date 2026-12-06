@@ -159,3 +159,14 @@ test("a paternity pay start before the birth or too late to finish in 52 weeks i
   assert.equal(hasFinding(run({ paternityStart: "2027-11-05" }), "Paternity pay starts"), false); // 2 weeks end 2027-11-19
   assert.equal(hasFinding(run({ paternityStart: "2027-11-06" }), "Paternity pay starts"), true);
 });
+
+// Quality round 150: a qualifying week in 2024/25 uses that year's LEL (123)
+// and rate (184.03), not 2025/26's (GOV.UK rates and thresholds 2024/25).
+test("a qualifying week before April 2025 uses the 2024/25 LEL and rate", () => {
+  const r = compute({ expectedDate: "2025-07-15", weeklyEarnings: "124", employmentStart: "2023-01-01", leaveStart: "" });
+  assert.equal(r.qwRate.lel, 123);
+  assert.equal(r.eligible, true);
+  const early = compute({ expectedDate: "2025-05-01", weeklyEarnings: "400", employmentStart: "2023-01-01", leaveStart: "2025-01-12" });
+  const weeks = early.rows.flatMap((x) => Array(x.weeks).fill(x.weekly));
+  assert.equal(weeks[6], 184.03); // week 7 starts 2025-02-23, still 2024/25
+});
