@@ -377,3 +377,59 @@ test("an invalid or negative amount due is reported as invalid, even when the gr
     assert.match(withBrokenGross[0].message, /missing or invalid/);
   }
 });
+
+// Red team 2026-12-06: three escaped mutants and a real defect in checks.mjs.
+test("a 100% tax rate is in range, above 100% is not (INV-011)", () => {
+  const hundred = clone(VALID);
+  hundred.lines[0].tax_percent = 100;
+  hundred.totals = { net: 200, tax: 200, gross: 400 };
+  assert.ok(!checkInvoice(hundred).some((e) => e.rule === "INV-011"));
+  const over = clone(VALID);
+  over.lines[0].tax_percent = 100.5;
+  assert.ok(checkInvoice(over).some((e) => e.rule === "INV-011"));
+});
+
+test("a prepaid amount under one unit still counts against the amount due (INV-029)", () => {
+  const invoice = clone(VALID);
+  invoice.totals.prepaid = 0.5;
+  invoice.totals.due = 237.5;
+  assert.deepEqual(checkInvoice(invoice), []);
+});
+
+test("INV-082 leaves a parsed credit note alone when only its type code (381) says so", () => {
+  const invoice = clone(VALID);
+  invoice.source_format = "ubl";
+  invoice.totals.due = 238;
+  invoice.document_code = "381";
+  assert.ok(!checkInvoice(invoice).some((e) => e.rule === "INV-082"));
+  invoice.document_code = "380";
+  assert.ok(checkInvoice(invoice).some((e) => e.rule === "INV-082"));
+});
+
+test("currency (BT-5) and VAT currency (BT-6) must be on the ISO 4217 list, not only shaped like it", () => {
+  for (const code of ["XYZ", "BGN", "ANG", "HRK"]) {
+    const invoice = clone(VALID);
+    invoice.currency = code;
+    const found = checkInvoice(invoice).find((e) => e.rule === "INV-004");
+    assert.ok(found, code);
+    assert.match(found.message, /ISO 4217/);
+    const bt6 = clone(VALID);
+    bt6.tax_currency = code;
+    bt6.tax_amount_currencies = ["EUR", code];
+    assert.ok(checkInvoice(bt6).some((e) => e.rule === "INV-071"), `BT-6 ${code}`);
+  }
+});
+
+test("the built-in ISO 4217 list matches the official BR-CL-04 and BR-CL-05 lists", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { ISO_4217_CODES } = await import("./currencies.mjs");
+  for (const file of ["plain/en16931-cii.json", "plain/en16931-ubl.json"]) {
+    const text = JSON.stringify(JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8")));
+    for (const rule of ["BR-CL-04", "BR-CL-05"]) {
+      const at = text.indexOf(`${rule}\\",\\"flag`) >= 0 ? text.indexOf(`${rule}\\",\\"flag`) : text.indexOf(`${rule}","flag`);
+      assert.ok(at >= 0, `${file} ${rule}`);
+      const list = text.slice(at, at + 3000).match(/contains\(' ([A-Z ]+) '/)[1].split(" ");
+      assert.deepEqual([...ISO_4217_CODES].sort(), list.sort(), `${file} ${rule}`);
+    }
+  }
+});
