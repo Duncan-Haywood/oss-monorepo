@@ -70,6 +70,22 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   unit tests for the grouping and the event, a worker test that the file carries the date and none of the row's
   text. Not done: reminders for the receiving inspection or NCR raised from the same lot.
 
+- Risk and opportunity register (2026-12-06, risk-register, Level 2 + Quality to record, readable on every plan):
+  ISO 9001 6.1 and, for cyber rows, NIST SP 800-171 3.11.1, in the app. Why: every ISO 9001 registrar asks a shop
+  to show its risks and opportunities, the actions taken and whether they worked, and a Level 2 assessor asks for
+  the defined frequency and the dated assessments (3.11.1[a], [b]); until now the app pointed at a free
+  spreadsheet (the risk assessment template below, whose "Next, if shops ask" named this). A competitor QMS ships
+  one as table stakes. A "Risks and opportunities" card on the Mgmt review tab beside the quality objectives:
+  likelihood and impact 1 to 5 before and after the action, treatment fitted to the kind, owner, due and done
+  dates, the effect check, assessed date and interval, corrective-action reference, closed date. The first check
+  that applies (no action, no owner, past due, re-assessment due, done with no effect check), a 5 x 5 grid of
+  the open risks, "Re-assessed today", CSV export. The management review's risks input now carries the
+  register's figures (`riskReviewLines`), so a finalised review keeps them. `src/shared/risk-register.ts`,
+  `services/risk-register`, `RiskRegister.tsx`; unit, view and worker tests (D1 round trip, rules, the review's
+  lines, tenants, plan gate, roles). Privacy Policy 2026-12-06.1. Not done: a vulnerability and scan log in the
+  app (3.11.2, 3.11.3; still the template's), the register in the SSP's 3.11.1 text and on the calendar feed,
+  an import of the template's Risks sheet, and the ISO 9001 tab's 6.1 row linking to it.
+
 - FOD log (2026-12-05, as9100-additions-fod-log, Level 2 + Quality to record, readable on every plan): the
   record behind the foreign object prevention AS9100D adds inside ISO 9001 8.5.4 (Preservation), the
   "8.5.4 foreign objects" part of the AS9100 additions item below. Why: an aerospace auditor asks a machine
@@ -135,6 +151,26 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   floor, accepted, declined, on hold), days to review, and a Summary; `test/contract-review.test.mjs`
   recalculates eleven orders in LibreOffice. Not done: the workspace does not import the log or keep order
   reviews itself (the page says so); no AS9100 8.2.x additions (SAE text not in the repository).
+- Receiving log import (2026-12-01, receiving-log-import; preview on every plan, adding needs Level 2 + Quality):
+  the first "Not done" of supplier-receiving-log below ("an import of a receiving log the shop already keeps in
+  Excel"). The Receiving log card gains "Import a receiving log": an .xlsx read in the browser (the sheet with
+  the most deliveries picked, only it sent as CSV) or a CSV, previewed, then applied in one D1 batch with one
+  audit entry (`POST /supplier-receipts/import`). Each row needs the date received, the supplier and the
+  quantity; the supplier is matched by name (case and punctuation ignored) to the Suppliers tab, and one not
+  there is left out and named once in the preview, never created; on time comes only from a promised or due
+  date column (an on-time Y/N or days-late column is set aside and the preview says so); rejected comes from
+  a rejected count or received minus accepted, and a rejected result with no count is left out; a part
+  number and a description column are joined into the item; month/day or day/month dates are detected or
+  chosen, as the other imports do; a delivery already in the log (supplier, PO, item, date, quantity) is
+  left as it is, so the log's own export reads back as no change. `src/shared/receipts-import.ts`,
+  `services/suppliers/receipts-import.ts`, `client/views/ReceiptImport.tsx`; tests in
+  `receipts-import.test.ts` (unit: a typical log under a title row, accepted to rejected, on-time column not
+  read, rows left out and why, duplicates and date order, the export round trip), `test/worker/receipts-import.test.ts`
+  (preview writes nothing, apply, no supplier created, figures from the imported rows, re-import and export
+  are no change, plan gate, viewer refused, another org's supplier never matched) and `ReceiptImport.test.tsx`.
+  The 2026-11-28 management review post gains a section on it. Not done: a free receiving log template on
+  the marketing site whose headers are the import's (as the audit schedule template does), a supplier
+  created from the preview in one click, open POs.
 - Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
   on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
   there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-
@@ -614,8 +650,8 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   and a free `cmmc-risk-assessment-template.xlsx` for RA.L2-3.11.1-3.11.3: a risk register, a vulnerability list with
   a worked-out Fix by, a scan log (scheduled or new-vulnerability; systems, applications or both) and a Settings sheet
   holding the defined frequencies the SP 800-171A objectives ask for (our defaults). Linked from the three RA
-  requirement pages, home and the SSP template post. Next, if shops ask: a risk register and scan log inside the app,
-  with the scan due date in the calendar.
+  requirement pages, home and the SSP template post. Next, if shops ask: a scan log inside the app
+  (the risk register is in, 2026-12-06, risk-register), with the scan due date in the calendar.
 - Incident response plan template (2026-11-29, incident-response-plan-template, marketing site):
   `/cmmc-incident-response-plan-template` and a free `cmmc-incident-response-plan-template.xlsx` for 3.6.1-3.6.3:
   the Incident response tab's own fields (lead, DIBNet reporter, certificate holder and expiry, officials and

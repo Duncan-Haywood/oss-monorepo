@@ -28,6 +28,8 @@ export const estimates = sqliteTable(
     bidDueOn: text("bid_due_on"),
     sentOn: text("sent_on"),
     decidedOn: text("decided_on"),
+    /** The last day an email draft to the GC was copied or opened ("last emailed"); null: never. */
+    lastEmailedOn: text("last_emailed_on"),
     status: text("status", { enum: ESTIMATE_STATUSES }).notNull().default("draft"),
     /** Days the proposal is open for acceptance after it is sent (or dated). */
     validDays: integer("valid_days").notNull().default(30),

@@ -16,6 +16,27 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Several ship-to addresses per customer (2026-12-03, every plan, claim `ship-to-addresses`; the
+  customer address entry's "Not done: ... several ship-to addresses per customer"). Why: a shop's
+  customer often takes parts at more than one door (a second plant, a receiving warehouse, the
+  plater the shop drop-ships to), and with one saved ship-to every other delivery was retyped on
+  the slip, where a typo ships to the wrong dock. The Ship to box on the quote's address card and
+  on the Customers page now takes up to 10 addresses, a blank line between them (one holding only
+  spaces counts); the first is the default. The packing slip card shows a **Deliver to** list
+  when more than one is saved, and the PDF link carries `addr=<n>` (from 1); a typed ship-to still
+  wins. A number past the saved list (the customer's addresses edited since the page loaded) is
+  a 409, never another dock. No migration: the `ship_to` column holds the addresses joined by an
+  empty line, so a row saved before reads as one address. Customers CSV joins them with "; ";
+  the list's search reads every one. `parseShipTos`, `formatShipTos`, `readShipTos`,
+  `deliveryLines(address, index)`, `shipToLabel` in `src/shared/customer-address.ts`; `addr` in
+  `parseShipmentQuery`. Tests: `src/shared/customer-address.test.ts` (splitting, round trip, an
+  old row, 11 refused, which address is too long), `src/shared/shipment.test.ts`,
+  `src/shared/customers.test.ts` (search finds a second ship-to), `test/worker/customer-address.test.ts`
+  (saved, default printed, `addr=2` printed under the company, typed wins, `addr=4` 409,
+  `addr=0` 400, 11 refused), `test/worker/customers.test.ts` (list, CSV). The site's certificate
+  of conformance module page says it. Not done: picking which ship-to a quote's QuickBooks
+  invoice carries (`ShipAddr` takes the default, the first; `invoiceShipTo`); a name per address beyond its first line; a browser test of the picker.
+
 - Each customer's payment terms (2026-12-05, every plan, claim `customer-payment-terms`; the
   Customers page entry's "Not done: customer notes, payment terms or a default contact kept per
   customer"). Why: a shop bills most customers on its own terms and a few on theirs (a prime on Net
@@ -315,6 +336,9 @@ checks the pair. No customers yet.
   module page says it. Tests: `src/shared/customer-address.test.ts`,
   `test/worker/customer-address.test.ts` (saved and read back across quotes, PDF and slip use, typed
   ship-to wins, sent PDF frozen, bad input, viewer, other shop). Not done: the bill-to on the
+  QuickBooks invoices (Online `BillAddr`, the CSV and the Desktop IIF `BADDR` columns); a customer
+  list page to edit addresses without opening a quote; several ship-to addresses per customer (done:
+  `ship-to-addresses`, above).
   QuickBooks invoices (Online `BillAddr` and Desktop IIF `ADDR` done, `qbo-invoice-bill-to`, above; not the CSV); a customer
   list page to edit addresses without opening a quote; several ship-to addresses per customer.
 - Payment terms on the QuickBooks Desktop invoice (2026-12-01, every plan, claim
