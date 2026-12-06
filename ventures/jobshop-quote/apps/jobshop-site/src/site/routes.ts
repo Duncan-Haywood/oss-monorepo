@@ -125,6 +125,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/fulcrum-alternative",
+      label: "Fulcrum alternative",
+      title: `Fulcrum alternative for quoting-first shops · ${SITE_NAME}`,
+      description: `Fulcrum and ${SITE_NAME} side by side from each product's own pages: what each is, price, trial, launch, estimating, AI, accounting and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-01",
+    },
+    {
       path: "/proshop-alternative",
       label: "ProShop alternative",
       title: `ProShop alternative for quoting-first shops · ${SITE_NAME}`,
@@ -136,7 +145,7 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
     {
       path: "/quotedpart-alternative",
       label: "QuotedPart alternative",
-      title: `QuotedPart alternative: two quoting tools side by side · ${SITE_NAME}`,
+      title: `QuotedPart alternative: two quoting tools compared · ${SITE_NAME}`,
       description: `QuotedPart and ${SITE_NAME} side by side from each product's own pages: price, trial, drawing reading, ERP connections, ITAR and where data lives.`,
       changefreq: "monthly",
       priority: 0.8,
