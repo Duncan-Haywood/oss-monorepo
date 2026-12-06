@@ -30,7 +30,7 @@
   "tests_added": null,
   "outcome": "partial",
   "errors": [
-    "Merging #21202 with main exposed a rule-id collision: both sides defined INV-076 (main: delivery date; #21202: SEPA direct debit). Renumbered the direct-debit check to INV-079.",
+    "Merging #21202 with main exposed a rule-id collision: both sides defined INV-076 (main: delivery date; #21202: SEPA direct debit). Renumbered the direct-debit check to INV-079 (INV-087 after main took INV-079 for VAT category codes, 2026-12-06).",
     "A naive keep-both conflict resolution in pro/explain-catalog.mjs dropped a closing brace; caught by importing the module before tests.",
     "Not merged: required check adversarial-gate fails on every PR and on main (sparse checkout of .github + platform/ci from 33f1a66d6 omits platform/security/locks/pyyaml.txt). Fix PR #21267 is itself blocked by the gate; owner notified 2026-12-02 ~04:15 UTC. All other checks green; venture-preflight clean after regenerating llms Answers."
   ],
