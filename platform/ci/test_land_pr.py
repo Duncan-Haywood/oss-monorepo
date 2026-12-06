@@ -240,6 +240,40 @@ class ChecksTest(unittest.TestCase):
         code, _ = self.run_checks([])
         self.assertEqual(code, 3)
 
+    def gate_api(self, runs, wf_runs):
+        rules = [{"type": "pull_request"},
+                 {"type": "required_status_checks", "parameters": {"required_status_checks": [
+                     {"context": "a"}, {"context": "risk-review"}]}}]
+        return FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=False),
+                        ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": runs},
+                        ("GET", "repos/o/r/rules/branches/main"): rules,
+                        ("GET", "repos/o/r/actions/runs?head_sha=abc123def"): {"workflow_runs": wf_runs}})
+
+    def test_required_gate_that_failed_at_startup_exits_4(self):
+        api = self.gate_api([{"name": "a", "status": "completed", "conclusion": "success"}],
+                            [{"name": "Risk review", "conclusion": "startup_failure"}])
+        with redirect_stdout(io.StringIO()) as out:
+            code = lp.cmd_checks(args(number=7), api, sleep=lambda s: None, clock=lambda: 0.0)
+        self.assertEqual(code, 4)
+        self.assertIn("GATE DOWN: required check(s) risk-review", out.getvalue())
+        self.assertIn("Risk review ended startup_failure", out.getvalue())
+
+    def test_required_gate_not_started_yet_is_pending(self):
+        api = self.gate_api([{"name": "a", "status": "completed", "conclusion": "success"}], [])
+        with redirect_stdout(io.StringIO()) as out:
+            code = lp.cmd_checks(args(number=7), api, sleep=lambda s: None, clock=lambda: 0.0)
+        self.assertEqual(code, 3)
+        self.assertIn("not yet started: risk-review", out.getvalue())
+
+    def test_all_required_present_is_green_without_asking_for_workflow_runs(self):
+        api = self.gate_api([{"name": "a", "status": "completed", "conclusion": "success"},
+                             {"name": "risk-review", "status": "completed", "conclusion": "success"}],
+                            [])
+        with redirect_stdout(io.StringIO()):
+            code = lp.cmd_checks(args(number=7), api, sleep=lambda s: None, clock=lambda: 0.0)
+        self.assertEqual(code, 0)
+        self.assertFalse(any("actions/runs" in p for _, p, _ in api.calls))
+
     def test_pending_after_wait_exits_3(self):
         code, _ = self.run_checks([{"name": "b", "status": "queued"}], wait=120)
         self.assertEqual(code, 3)
