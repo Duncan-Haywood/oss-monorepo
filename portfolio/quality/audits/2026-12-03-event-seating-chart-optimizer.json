@@ -1,0 +1,242 @@
+{
+ "date": "2026-12-03",
+ "subject": "ventures/event-seating-chart-optimizer",
+ "stratum": "venture",
+ "seed": "2026-12-03-b-9f8b",
+ "auditor": "agent session (Claude), quality-audit round 129, see run record",
+ "status": "audited",
+ "professional": "a senior wedding and event planner who builds seating charts for every client; first they check that couples and households are never split, that feuding guests are never at one table, that no table is over its seat count, that the head, kids and step-free tables hold exactly who they must, that a late RSVP does not reshuffle printed place cards, and that the escort list, place cards and caterer counts match the chart",
+ "scores": {
+  "correctness": 3,
+  "completeness": 3,
+  "verification": 2,
+  "craft": 3,
+  "claims": 2,
+  "fitness": 3,
+  "domain": 3
+ },
+ "evidence": {
+  "correctness": "Recomputed independently. (1) Brute force, my own scorer from the published weights (party 6, + 3, ++ 12, ! -6, !! -200, group mix +/-2) and my own capacity rule (seats per table, fill-evenly ceil(n/T), a sized table 1, pins, one accessible guest restricted to table 2): 296 random instances of 6-9 guests at 3 tables (<scratch>/brute.mjs, node brute.mjs): optimize matched the exhaustive optimum on all 296, with 0 capacity, pin or access violations and the reported score equal to mine every time. (2) Hand case A++B, A!!C, B+C, D+E, E+F, D!F at 2 tables of 3: by hand the best is 15 (A,B plus D or F; C with the other two), 4 of 6 wishes; tool A,B,F | C,D,E, score 15, 4/6. (3) Accessible guest Rose (table 2 only) with Rose ++ Al and Al pinned to 1: hard rules must win; tool seats Rose at 2, Al at 1, reports the ++ broken. (4) A household of 10 plus 6 singles at tables of 8: 8+2 split, score C(8,2)*6 + 1*6 = 174, tool 174 and reports the split. (5) Sized tables 1:12, 5:6, 40 guests, seats 8: by hand 5 tables [12,8,8,8,6]; tool the same. (6) A!!B forced onto one table: reported as broken, verifyPlan clean. Not a 4: the optimum is of a weighted score, so the headline 'most wishes met' is not what is maximised (case: A++B vs A+C, A+D, A+E, B!C/D/E at 2 tables of 4 meets 4 of 7 where 6 of 7 is possible), and large instances are heuristic.",
+  "completeness": "Walked index.html in Playwright (chromium, files served with page.route, 390 px wide): Load example then Seat my guests gave '8 of 8 wishes met, 4 of 8 met seating in list order, 24 guests at 3 tables', no console errors, scrollWidth 390; an over-capacity list (5 guests, 1 table of 4) was refused with '1 tables of 4 seat 4, but there are 5 guests'; a forced never-pair showed 'A !! B (at the same table)' under wishes not met. Ran server.mjs (ADMIN_KEY/GUEST_TOKEN set): /admin with a wrong key 401; publish of 6 guests with Cy !! Di and Ed @ 2 returned 303 'Saved. 2 tables, 0 wish(es) not met'; /find?q=ed showed Table 2 with Di, Fay; Ana and Ben (same party) together with Cy. Reseat, table signs, floor plan, escort board, place cards, caterer sheet, CSV round-trip, share link, setup file, checkMove, suggestFixes, compareTableCounts, applyMoves and group pins each have passing tests; apply-edit.check.mjs (browser, needs a server) not run. No TODO or stub found.",
+  "verification": "cd ventures/event-seating-chart-optimizer && node --test: 85 tests, 85 pass, 2.7 s, node v22.23.5. Includes an exhaustive-optimum test (60 instances, 2 equal tables, no access or sized tables) and page tests recomputing guide numbers. Five seeded mutants via quality_mutate.py: fill-evenly ceil(n/T) -> +1 caught; anneal swap row-reset removed caught; polish swap ignoring pins caught; polish move without the accessible-table check SURVIVED; polish swap without the accessible-table check SURVIVED. So a change that seats a wheelchair user at a table with steps passes every test, a hard constraint the planner relies on. My brute force (correctness 1) catches both (12 violations on the first mutant).",
+  "craft": "Read calc.mjs (1,050 lines: parsing, validateSpec, capacitiesOf, weightMatrix, anneal with incremental affinity matrix, polish, orderTable, describe, checkMove, applyMoves, suggestFixes, verifyPlan), server.mjs (161 lines, timing-safe key compare, 64 KB body cap, escaped output, CSV formula-injection guard, atomic state write), the tests. Pure functions, seeded RNG, independent verifyPlan. Defects: the rule-met predicate is written four times (calc.mjs:468, 551, 604 and in applyMoves' callers); anneal's accessible placement would write table undefined if no accessible table had room, relying on validateSpec to have caught it; polish is O(n^3) per pass under a 200-pass guard (fine at the tested 200 guests).",
+  "claims": "Disclaimers present: index.html 'No warranty', 'not legal, tax, financial or event-planning advice' (asserted by page.test.mjs), README no-warranty paragraph, each how-to page carries one, llms.txt carries the estimates line. Served copy (node platform/pages/served-copy.mjs event-seating-chart-optimizer) leaves no placeholder origin. Guide numbers are recomputed by page.test.mjs. But: README.md:71 and index.html:139 say 'tested against exhaustive search on hundreds of small random lists' while the suite had one 60-instance test; index.html:139 lists 'wheelchair access' under Not modelled although the accessible-tables rule models it; README.md:67 says 'It does not draw a floor plan' while 'Print floor plan' (floorPlanHtml) exists; the headline 'the most wishes met' (index.html:7, 51; README.md:6; llms.txt:3) describes a weighted score, explained only further down under How it works.",
+  "fitness": "The planner's job: take 100-200 RSVPs, keep households together, keep feuds apart, fix the head, kids and step-free tables, print escort cards and place cards, give the caterer meal counts, and survive late RSVPs without reprinting. All of that is present: CSV/RSVP import with declined rows dropped, parties, ++/!! rules, sized tables, group pins, accessible tables, reseat with stickiness, seat order around a round table, signs, escort list, place cards, caterer sheet, self-hosted find-your-table page. Gaps they would hit: pinning a 10-person head table with fill-evenly on is refused as 'holds 9' (must untick fill evenly or use the sizes box), and no long or banquet table shapes.",
+  "domain": "Compared with how planners build charts (households first, VIP and family tables pinned, conflicts separated, sides mixed or clustered, accessible seating near the door, escort cards by surname, per-table meal counts for the caterer): the method matches, and the weights are disclosed. Departures: a household or couple is a soft +6 pair weight, not a hard 'never split' (a planner treats a couple split as an error), ++ is also soft, and only round tables are modelled."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "Optimum score on random small instances with a sized table, fill-evenly on/off, group mix, a pin and an accessible guest",
+   "method": "independent exhaustive search with my own scorer from the published weights and my own capacity rule",
+   "command": "node <scratch>/brute.mjs",
+   "expected": "optimize score equals exhaustive best, no capacity/pin/access violation",
+   "observed": "296 of 296 optimal, 0 violations, reported score equals mine",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "A++B, A!!C, B+C, D+E, E+F, D!F at 2 tables of 3",
+   "method": "by hand: enumerate which of D/E/F joins A,B",
+   "command": "node <scratch>/hand.mjs (case 2)",
+   "expected": "score 15, 4 of 6 wishes met, A and C apart",
+   "observed": "A,B,F | C,D,E; score 15; met 4/6",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Accessible guest with a ++ to a guest pinned to a non-accessible table",
+   "method": "by hand: hard rules (pin, access) override soft ++",
+   "command": "node <scratch>/hand.mjs (case 3)",
+   "expected": "Rose at table 2, Al at table 1, ++ reported broken",
+   "observed": "Al table 1, Rose table 2, met 0/1, verifyPlan []",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Household of 10 plus 6 singles at tables of 8",
+   "method": "by hand: max same-party pairs 28+1, times 6",
+   "command": "node <scratch>/hand.mjs (case 6)",
+   "expected": "split 8+2, score 174, split reported",
+   "observed": "8+2, score 174, partySplits lists Fam",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Sized tables 1:12, 5:6 with 40 guests and 8 seats",
+   "method": "by hand: 12+8+8+8+6 = 42 >= 40",
+   "command": "node <scratch>/hand.mjs (case 5)",
+   "expected": "5 tables, capacities [12,8,8,8,6]",
+   "observed": "5, [12,8,8,8,6]",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Head table of 6 pinned, 10 guests, 8 seats per table, fill evenly on",
+   "method": "by hand: the table seats 8, so 6 pinned guests fit",
+   "command": "node <scratch>/hand.mjs (case 1)",
+   "expected": "a plan",
+   "observed": "error 'Table 1 has 6 pinned guests but holds 5.'; with fill evenly off a plan is produced",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "Headline 'the most wishes met'",
+   "method": "constructed case: A++B vs A+C, A+D, A+E with B!C, B!D, B!E at 2 tables of 4",
+   "command": "node <scratch>/hand.mjs (case 4)",
+   "expected": "6 of 7 wishes met is achievable",
+   "observed": "tool meets 4 of 7 (maximises weighted score 12 over 9); weights disclosed under How it works",
+   "result": "partial"
+  },
+  {
+   "dimension": "claims",
+   "what": "'tested against exhaustive search on hundreds of small random lists' (README.md:71, index.html:139)",
+   "method": "count instances in the test suite",
+   "command": "grep -n exhaust calc.test.mjs",
+   "expected": "hundreds",
+   "observed": "one test, 60 instances",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "index.html 'Not modelled: ... wheelchair access'",
+   "method": "compare with the accessible-tables feature",
+   "command": "grep -n 'Not modelled' index.html",
+   "expected": "consistent with the access rule",
+   "observed": "contradicts it",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "Disclaimers and served links",
+   "method": "read pages; served-copy",
+   "command": "node platform/pages/served-copy.mjs event-seating-chart-optimizer; grep -c 'No warranty' how-to-*.html",
+   "expected": "disclaimer on every page, no placeholder origin",
+   "observed": "present on index and all 7 guides; served copy clean",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Page end to end in a browser at 390 px",
+   "method": "Playwright, page.route",
+   "command": "node <scratch>/walk.cjs",
+   "expected": "example seats with all wishes, over-capacity refused, no errors, no horizontal scroll",
+   "observed": "8 of 8 wishes, refusal message, no console errors, scrollWidth 390",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Self-hosted find-your-table server",
+   "method": "run server.mjs and curl",
+   "command": "ADMIN_KEY=adm GUEST_TOKEN=tok node server.mjs; curl /admin/save, /find",
+   "expected": "401 on bad key, pin and never honoured, party together",
+   "observed": "401; Ed table 2; Cy and Di apart; Ana and Ben together",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "Test suite",
+   "method": "run",
+   "command": "node --test",
+   "expected": "green",
+   "observed": "85/85 pass in 2.7 s",
+   "result": "pass"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "calc.mjs:167",
+   "change": "Math.ceil(n / T) -> Math.ceil(n / T) + 1 (fill-evenly capacity)",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:321",
+   "change": "anneal swap: per-guest affinity row reset removed",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:378",
+   "change": "polish swap no longer skips pinned g2",
+   "caught": true,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:374",
+   "change": "polish move drops the !canSit accessible-table check",
+   "caught": false,
+   "test_cmd": "node --test"
+  },
+  {
+   "where": "calc.mjs:379",
+   "change": "polish swap drops the accessible-table check",
+   "caught": false,
+   "test_cmd": "node --test"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "No test exercises the polish pass with an accessible guest: removing either accessible-table check in polish (move or swap) leaves all 85 tests green, so a regression could seat a wheelchair user at a table with steps unnoticed.",
+   "where": "ventures/event-seating-chart-optimizer/calc.mjs:374",
+   "category": "untested-core",
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"
+  },
+  {
+   "severity": "medium",
+   "what": "README and the page say the search was 'tested against exhaustive search on hundreds of small random lists'; the suite had one 60-instance exhaustive test on two equal tables.",
+   "where": "ventures/event-seating-chart-optimizer/README.md:71",
+   "category": "overclaim",
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"
+  },
+  {
+   "severity": "medium",
+   "what": "Pinned guests are checked against the fill-evenly share, not the table's seats: 6 guests pinned to an 8-seat table with 10 guests is refused as 'Table 1 has 6 pinned guests but holds 5', which reads as wrong to a planner pinning a head table; the workaround (untick fill evenly or use the sizes box) is not suggested.",
+   "where": "ventures/event-seating-chart-optimizer/calc.mjs:126",
+   "category": "logic-error",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "index.html 'Not modelled' lists wheelchair access, contradicting the accessible-tables rule the same page offers.",
+   "where": "ventures/event-seating-chart-optimizer/index.html:139",
+   "category": "stale-docs",
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"
+  },
+  {
+   "severity": "low",
+   "what": "README 'What this adds' says 'It does not draw a floor plan' while 'Print floor plan' (floorPlanHtml) exists.",
+   "where": "ventures/event-seating-chart-optimizer/README.md:67",
+   "category": "stale-docs",
+   "origin": "maintenance",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"
+  },
+  {
+   "severity": "low",
+   "what": "Headline promise 'the most wishes met' (meta description, hero, README, llms.txt) is a weighted score; a constructed case meets 4 of 7 wishes where 6 of 7 fit. The weights are disclosed lower on the page.",
+   "where": "ventures/event-seating-chart-optimizer/index.html:51",
+   "category": "overclaim",
+   "origin": "claims"
+  },
+  {
+   "severity": "low",
+   "what": "Households/couples and ++ are soft weights (+6, +12), so no setting guarantees a couple is never split; planners treat that as a hard rule.",
+   "where": "ventures/event-seating-chart-optimizer/calc.mjs:5",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "The wish-met predicate is reimplemented in describe, checkMove and suggestFixes instead of one helper.",
+   "where": "ventures/event-seating-chart-optimizer/calc.mjs:604",
+   "category": "code-craft",
+   "origin": "implementation"
+  }
+ ],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21412"],
+ "verdict": "A correct, well-built seating optimizer: on 296 independently brute-forced instances with sized tables, mixing, pins and an accessible guest it found the exact optimum every time with no constraint broken, and hand cases (forced separations, household splits, sized tables) all matched. The page, guides and self-hosted find-your-table server work end to end. It misses the bar on verification (the accessible-table checks in the polish were untested: both seeded removals survived) and claims ('hundreds' of exhaustive checks when there were 60, wheelchair access listed as not modelled, 'does not draw a floor plan', and a headline 'most wishes met' that is really a weighted score). Scores are before the in-session fix that added a 200-instance brute-force test and corrected the stale lines (defects 0, 1, 3, 4)."
+}

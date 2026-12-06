@@ -101,7 +101,8 @@ export function compute(input) {
   const fmt = (n) => n.toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
   findings.push({ severity: "high", title: `Set aside about ₹${fmt(total)} (${setAsidePct}% of receipts, ${setAsideOfProfit}% of profit) for income tax. That is roughly ₹${fmt(out.perThousand)} from every ₹1,000 you invoice.` });
-  if (total > 10000) {
+  // Section 208: advance tax is payable when the tax for the year is ten thousand rupees or more.
+  if (total >= 10000) {
     if (usePresumptive) findings.push({ severity: "medium", title: "Under section 44ADA you can pay all of the advance tax in one instalment on or before 15 March, instead of the four quarterly instalments. Interest under sections 234B and 234C applies if you miss it." });
     else findings.push({ severity: "medium", title: `Advance tax is due when your tax for the year is ₹10,000 or more, in four instalments: ${out.advanceTax.map((a) => `${Math.round(a.cumulative * 100)}% by ${a.due}`).join(", ")}. Interest under sections 234B and 234C applies to shortfalls.` });
   } else findings.push({ severity: "info", title: "Tax under ₹10,000 for the year means no advance tax is due; pay the balance as self-assessment tax when you file your return." });
@@ -109,7 +110,7 @@ export function compute(input) {
   else if (eligible && revenue > 0 && actualProfit !== presumptiveProfit) {
     const better = alt.total < t.total;
     findings.push({ severity: "info", title: usePresumptive
-      ? `Declaring actual expenses (₹${fmt(expenses)}) instead of the 50% presumptive profit would give profit of ₹${fmt(actualProfit)} and tax of ₹${fmt(alt.total)}, ${better ? "less" : "more"} than the ₹${fmt(total)} here. Opting out of 44ADA can require maintaining books and an audit for five years if your profit is below 50%, so ask a chartered accountant first.`
+      ? `Declaring actual expenses (₹${fmt(expenses)}) instead of the 50% presumptive profit would give profit of ₹${fmt(actualProfit)} and tax of ₹${fmt(alt.total)}, ${better ? "less" : "more"} than the ₹${fmt(total)} here. If you declare profit below 50% of receipts and your income is above the basic exemption limit, section 44ADA(4) requires you to keep books under section 44AA and have them audited under section 44AB, so ask a chartered accountant first.`
       : `Section 44ADA would treat 50% of receipts as profit (₹${fmt(presumptiveProfit)}) with no expense records, giving tax of ₹${fmt(alt.total)} against ₹${fmt(total)} here${alt.total < t.total ? ". If your real expenses are under half of your receipts, the presumptive scheme costs less tax" : ""}. It applies only to specified professions such as consultants, engineers, architects, doctors, lawyers, accountants and interior designers.` });
   }
   if (profit > 5000000) findings.push({ severity: "medium", title: "Income above ₹50 lakh attracts a surcharge on top of the figure above (10% above ₹50 lakh, 15% above ₹1 crore, 25% above ₹2 crore, with marginal relief). It is not modelled here." });
