@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVNceWNBumaW44Hf4Um",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T00:30:46Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": null,
+  "projects": [],
+  "pr": null,
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST core rate limit at 0 for ~40 min at session start; PR open and seller-books deploy re-dispatch waited on it."
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Not done' gap for seller-books ROADMAP:10 pointed at work already done in open PR #21289; two runs (claims schedule-c-27b-free-tools, released 2026-12-03 and 2026-12-05) took the slug and released it. slug_dupe.py names claim branches but not the open PR whose slug differs (line-27b-free-tools); a gap note could list open PRs that touch the files it names."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets took several minutes and outlived the 120 s foreground timeout while GitHub's rate limit was exhausted; it says ~30 s."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post: this is a re-land of finished correction work; the change is described in docs/reports/2026-12-02-schedule-c-line-27b.md (updated by the re-landed commit).",
+      "did": "re-landed instead of new feature",
+      "result": "stalled finished work shipped"
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-12-02-schedule-c-line-27b.md (updated)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (101 claimed); ideas inbox empty. --bets: no free ungated item; payapps deploy red owned by PR #21700; seller-books deploy red since 2026-12-02 (an earlier run traced it to an invalid Cloudflare token, owner notified 2026-12-04; local biome/tsc/unit/worker/provision/build all pass). Re-landed PR #21289 (free tools print Schedule C other expenses on 27b for 2025+, 27a for 2024-), blocked since 2026-12-02 only by the adversarial-gate deadlock that PR #21685 fixed. Two later runs had claimed and released schedule-c-27b-free-tools without finding #21289.",
+  "corrections": [],
+  "redteam": null
+}
