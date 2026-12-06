@@ -157,6 +157,7 @@ test('path reader: each segment carries its paint lightness, from colour and gs 
     '/DeviceGray CS 0.25 SC 0 0 m 7 0 l S', // grey through CS/SC
     '/CS0 CS 0.9 SCN 0 0 m 8 0 l S', // a space the name does not explain: read as black, nothing dropped on a guess
     '/P1 scn 0 0 m 9 0 l f', // a pattern fill: black
+    '/constructor CS 0.5 SC 0 0 m 10 0 l S', // a name that is an Object.prototype key is still an unknown space
   ].join('\n'), null, null, 0, null, null, null, alphas);
   const byLen = new Map();
   for (let i = 0; i < g.paint.length; i++) if (g.paint[i] === 1 && g.segs[i * 4 + 1] === 0 && g.segs[i * 4 + 3] === 0) byLen.set(g.segs[i * 4 + 2], g.light[i]);
@@ -168,6 +169,7 @@ test('path reader: each segment carries its paint lightness, from colour and gs 
   assert.equal(byLen.get(6), 127, 'Q restores full opacity and the colour set before q (the CMYK half black)');
   assert.equal(byLen.get(7), 64);
   assert.equal(byLen.get(8), 0);
+  assert.equal(byLen.get(10), 0);
   assert.equal(g.light[[...g.paint].findIndex((p, i) => p === 2 && g.segs[i * 4 + 2] === 9)], 0, 'a pattern fill reads as black');
   const fill = [...g.paint].findIndex((p, i) => p === 2 && g.light[i] === 128);
   assert.ok(fill >= 0, 'the fill is laid at its own opacity (ca 0.5)');

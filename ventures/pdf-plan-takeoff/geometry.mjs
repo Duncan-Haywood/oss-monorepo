@@ -137,8 +137,8 @@ export function pathSegments(content, forms = null, startCtm = null, depth = 0, 
       case 'K': sn = 4; sl = lightness(nums(), 4); break;
       case 'k': fn = 4; fl = lightness(nums(), 4); break;
       // A new space starts at its initial colour, black in every device space.
-      case 'CS': { const nm = operands.find((x) => x instanceof PName); sn = nm ? SPACE_N[nm.name] || 0 : 0; sl = 0; break; }
-      case 'cs': { const nm = operands.find((x) => x instanceof PName); fn = nm ? SPACE_N[nm.name] || 0 : 0; fl = 0; break; }
+      case 'CS': { const nm = operands.find((x) => x instanceof PName); sn = nm && Object.hasOwn(SPACE_N, nm.name) ? SPACE_N[nm.name] : 0; sl = 0; break; }
+      case 'cs': { const nm = operands.find((x) => x instanceof PName); fn = nm && Object.hasOwn(SPACE_N, nm.name) ? SPACE_N[nm.name] : 0; fl = 0; break; }
       case 'SC': case 'SCN': sl = lightness(nums(), sn); break;
       case 'sc': case 'scn': fl = lightness(nums(), fn); break;
       case 'cm': if (operands.length >= 6) ctm = mul([arg(6, 0), arg(6, 1), arg(6, 2), arg(6, 3), arg(6, 4), arg(6, 5)], ctm); break;
