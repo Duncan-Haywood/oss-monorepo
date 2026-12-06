@@ -246,6 +246,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          # platform/security/locks: the next step installs PyYAML from it. Its
+          # absence failed every PR's verdict from 2026-12-02 (PR #21211);
+          # platform/ci/test_workflow_sparse_checkout.py now guards this.
           sparse-checkout: |
             .github
             platform/ci
