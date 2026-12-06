@@ -41,6 +41,21 @@ number through (`!/^-?\\d+(\\.\\d+)?$/`, an anchored `/^-?\\d...$/.test` in a
 `.replace` callback, or a `typeof ... "number"` test). A line that only warns
 about a cell (a CSV checker's finding) writes nothing and is left alone.
 
+Until 2026-12-05 only `.mjs` files were read for exporters, so the TypeScript
+apps behind the paid bets (cmmc, payapps, jobshop-quote, seller-books) had no
+check at all (red team). They are read now, with the ways those apps reach a
+guard: `@shared/...` and `@/...` path aliases, a regex constant that tests every
+character (payapps' `formulaSafe`), a wrapper around an imported guard (its
+`csvCell`), a re-export (`export { csvField }`), a guard passed as a callback
+(`.map(csvCell)`), and a route that writes no CSV itself and only returns
+another module's guarded exporter (cmmc's `gaugeCsv`). A file that writes a
+CSV on purpose without the apostrophe (an upload file another system reads as
+typed, an import preview) says why in a `// csv-safe: <reason>` comment, the
+convention payapps' `csv-cells.test.ts` already used. The first run found 34
+TypeScript exporters the check had never seen: 29 already guarded through one of
+those routes, four deliberate, and one real defect (print-atelier's catalog
+feed wrote brand, link and labels unquoted, so a comma shifted columns).
+
     python3 platform/ci/check_csv_formula_guard.py [--root DIR] [--write-baseline]
 """
 import argparse
@@ -54,7 +69,7 @@ BASELINE = Path(__file__).with_name("csv_formula_guard_baseline.txt")
 EXPORTER = re.compile(
     r"(function\s+toCsv\b|\btoCsv\s*=\s*(\(|function|async)"
     r"|export\s+(async\s+)?function\s+(?!parse|split|read|load|import|sample|example)[a-z]\w*Csv\s*\()")
-GUARD = re.compile(r"/\^\[=|\^\[=@\]|\^\[=\+|formula[- ]injection|csv[- ]injection", re.I)
+GUARD = re.compile(r"/\^\[=|\^\[=@\]|\^\[=\+|formula[- ]injection|csv[- ]injection|csv-safe:", re.I)
 # The formula test followed by a negated exemption regex: `/^[=+\-@\t\r]/.test(s) && !/^-?\d+$/.test(s)`.
 EXEMPTION = re.compile(r"/\^\[=[^\]]*\]/\.test\([^)]*\)\s*&&\s*!\s*/(\^(?:\\/|[^/])*)/[a-z]*\.test\(")
 SKIP_PARTS = {"node_modules", ".next", "dist", "build", ".git", "vendor"}
@@ -84,8 +99,18 @@ def is_exporter(text):
     return "export" in text and _EXPORTER_EXPORT.search(text) is not None
 
 
+_INJECTION = re.compile(r"formula[- ]injection|csv[- ]injection", re.I)
+_SAFE_MARK = re.compile(r"csv-safe:", re.I)
+
+
 def is_guarded(text):
-    return GUARD.search(text) is not None
+    """GUARD, branch by branch behind a literal: its case-insensitive alternation has no literal prefix
+    and cost a second over the TypeScript apps (test_is_guarded_matches_guard)."""
+    if "/^[=" in text or "^[=@]" in text or "^[=+" in text:
+        return True
+    if ("njection" in text or "NJECTION" in text) and _INJECTION.search(text):
+        return True
+    return ("afe:" in text or "AFE:" in text) and _SAFE_MARK.search(text) is not None
 
 
 def weak_exemptions(text):
@@ -164,10 +189,39 @@ def _weak_entries(rel, text):
 
 SHAPE_EXTS = (".mjs", ".js", ".html", ".ts", ".tsx")
 WEAK_EXTS = (".mjs", ".js", ".html")
+# Files read for exporters. Until 2026-12-05 only .mjs, so every TypeScript exporter in the paid
+# apps (cmmc, payapps, jobshop-quote, seller-books) was invisible to the check (red team).
+EXPORTER_EXTS = (".mjs", ".js", ".ts", ".tsx")
+# Tests and type declarations are not exporters (`calc.test.mjs`, `a.spec.ts`, `types.d.ts`); a
+# helper named `calc.test.helper.mjs` still is, as it was when only `.test.mjs` was left out.
+TEST_FILE = re.compile(r"\.(?:test|spec)\.(?:mjs|js|ts|tsx)$|\.d\.ts$")
 
 
 # `import { csvCell, q as cell } from "./csv.mjs"`: named imports from a relative specifier.
-NAMED_IMPORT = re.compile(r"""\bimport\s*\{([^}]*)\}\s*from\s*["'](\.{1,2}/[^"']+)["']""")
+NAMED_IMPORT = re.compile(r"""import\s*\{([^}]*)\}\s*from\s*["']((?:\.{1,2}|@[\w-]*)/[^"']+)["']""")
+# A TypeScript app's path aliases (`"@shared/*": ["./src/shared/*"]` in every pnpm venture's
+# tsconfig, `"@/*": ["./src/*"]` in a Next.js one): `@shared/csv-safe` is src/shared/csv-safe.ts.
+ALIAS_DIRS = {"@shared": "shared", "@worker": "worker", "@client": "client", "@site": "site", "@": ""}
+MODULE_EXTS = (".ts", ".tsx", ".js", ".mjs", "/index.ts", "/index.js")
+
+
+def _resolve(rel, spec):
+    """The repo-relative module paths an import specifier in file `rel` may name."""
+    head, _, tail = spec.partition("/")
+    if head.startswith("@"):
+        if head not in ALIAS_DIRS or "/src/" not in f"/{rel}":
+            return []
+        src = rel[: rel.rindex("/src/") + len("/src/")] if "/src/" in rel else ""
+        sub = ALIAS_DIRS[head]
+        target = f"{src}{sub}/{tail}" if sub else f"{src}{tail}"
+    else:
+        target = os.path.normpath(f"{rel.rsplit('/', 1)[0]}/{spec}").replace(os.sep, "/")
+    out = [target]
+    if target.endswith(".js"):
+        out += [target[:-3] + ".ts", target[:-3] + ".tsx"]
+    elif not target.endswith((".ts", ".tsx", ".mjs", ".js")):
+        out += [target + e for e in MODULE_EXTS]
+    return out
 # `export const csvCell = (s) =>` or `export function csvCell(`: the name a guard line can belong to.
 EXPORTED_NAME = re.compile(r"\bexport\s+(?:const|let|function)\s+([A-Za-z_$][\w$]*)")
 GUARD_REACH = 6  # lines a guard may sit below the export that owns it
@@ -176,12 +230,35 @@ GUARD_REACH = 6  # lines a guard may sit below the export that owns it
 LOCAL_FUNCTION = re.compile(r"^\s*(?:(?:const|let)\s+[\w$]+\s*=\s*(?:async\s*)?(?:\([^)]*\)|[\w$]+)\s*=>|(?:async\s+)?function\s+[\w$]+\s*\()")
 
 
-def guard_exports(text):
-    """Names this module exports whose definition holds the formula guard (a test line within GUARD_REACH lines)."""
+# `const FORMULA_START = /^[=+\-@\t\r]/;` then `FORMULA_START.test(s) && ... ? `'${s}` : s` (payapps' formulaSafe).
+REGEX_CONST = re.compile(r"\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*/\^\[(=[^\]]*)\]/")
+
+
+def _guard_consts(text):
+    """Names of regex constants that test every formula character."""
+    return {m.group(1) for m in REGEX_CONST.finditer(text)
+            if all(lit in m.group(2) for _, lit in NEEDED)}
+
+
+def guard_exports(text, calls=()):
+    """Names this module exports whose definition holds the formula guard (a guard line within GUARD_REACH lines).
+
+    A guard line defuses a cell with an inline formula test, with a regex constant that tests every
+    formula character, or (`calls`, since 2026-12-05) calls a guard imported from another module, so
+    a wrapper such as payapps' `csvCell` around `formulaSafe` is a guard too.
+    """
     lines = text.splitlines()
+    consts = _guard_consts(text) if FORMULA_TEST in text else set()
+    call_re = re.compile(r"(?<![\w$.])(?:%s)\s*\(" % "|".join(map(re.escape, calls))) if calls else None
     names = set()
+    tests = [f"{c}.test(" for c in consts]
     for n, line in enumerate(lines):
-        if not GUARD_TEST.search(line) or not DEFUSES.search(line):
+        # Substring tests first: most lines hold none of the guard's literals.
+        inline = FORMULA_TEST in line and GUARD_TEST.search(line) and DEFUSES.search(line)
+        named = tests and any(t in line for t in tests) and DEFUSES.search(line)
+        called = (call_re is not None and any(c in line for c in calls) and call_re.search(line)
+                  and not EXPORTED_NAME.search(line))
+        if not (inline or named or called):
             continue
         for back in range(n, max(-1, n - GUARD_REACH - 1), -1):
             m = EXPORTED_NAME.search(lines[back])
@@ -193,25 +270,67 @@ def guard_exports(text):
     return names
 
 
-def _imported_guards(rel, text, guards_by_module):
-    """True when the file imports a guard function from a relative module and calls it."""
-    base = rel.rsplit("/", 1)[0]
+_IMPORTS_CACHE = {}
+
+
+def _imports(rel, text):
+    """(local name, imported name, candidate module paths) for each named import, parsed once per file."""
+    key = (rel, len(text), hash(text))
+    if key not in _IMPORTS_CACHE:
+        _IMPORTS_CACHE[key] = list(_parse_imports(rel, text)) if "import" in text else []
+    return _IMPORTS_CACHE[key]
+
+
+def _parse_imports(rel, text):
     for names, spec in NAMED_IMPORT.findall(text):
-        target = os.path.normpath(f"{base}/{spec}").replace(os.sep, "/")
-        targets = [target] + ([target[:-3] + ".ts", target[:-3] + ".tsx"] if target.endswith(".js") else [])
-        guards = set().union(*(guards_by_module.get(t, set()) for t in targets))
+        targets = _resolve(rel, spec)
         for item in names.split(","):
             parts = item.split()
-            if not parts or parts[0] not in guards:
+            if parts and parts[0] == "type":
+                parts = parts[1:]
+            if not parts:
                 continue
             local = parts[-1] if len(parts) == 3 and parts[1] == "as" else parts[0]
-            if re.search(rf"(?<![\w$.]){re.escape(local)}\s*\(", text):
-                return True
-    return False
+            yield local, parts[0], targets
 
 
-def _unguarded(candidates, guards_by_module):
-    """Exporters with no guard of their own and none imported.
+def _called(local, text):
+    """`csvCell(v)`, or passed as a callback: `.map(csvCell)`."""
+    n = re.escape(local)
+    return re.search(rf"(?<![\w$.]){n}\s*\(|\.map\(\s*{n}\s*\)", text) is not None
+
+
+def guard_calls(rel, text, guards_by_module):
+    """Local names of imported guard functions this file calls."""
+    return {local for local, name, targets in _imports(rel, text)
+            if any(name in guards_by_module.get(t, ()) for t in targets) and _called(local, text)}
+
+
+def _imported_guards(rel, text, guards_by_module):
+    """True when the file imports a guard function from another module and calls it."""
+    return bool(guard_calls(rel, text, guards_by_module))
+
+
+# The file writes CSV text itself: quotes a cell, doubles a quote or joins with commas.
+OWN_WRITER = re.compile(r"""\.join\(\s*["'],|'""'|"\\"\\""|/\[",""")
+
+
+def _delegates(rel, text, guarded_modules):
+    """True when the file writes no CSV itself and calls an exporter (`*Csv`, `toCsv`) from a guarded module.
+
+    A worker route such as cmmc's `gaugeCsv` loads rows and returns `gaugeListCsv(rows)`, whose module
+    guards every cell; the cells are never in this file. A file that also quotes or joins cells of its
+    own is not let off (the 2026-11-25 espiToCsv case), since those cells may be unguarded.
+    """
+    if OWN_WRITER.search(text):
+        return False
+    return any((name == "toCsv" or name.endswith("Csv")) and _called(local, text)
+               and any(t in guarded_modules for t in targets)
+               for local, name, targets in _imports(rel, text))
+
+
+def _unguarded(candidates, guards_by_module, guarded_modules=frozenset()):
+    """Exporters with no guard of their own, none imported and no guarded exporter they only delegate to.
 
     Since 2026-11-25 an exporter that imports and calls a guard function from
     a sibling (`csvCell` from `./csv.mjs`) counts as guarded: four runs in
@@ -222,12 +341,67 @@ def _unguarded(candidates, guards_by_module):
     reads the guard line where it lives.
     """
     return sorted(rel for rel, text in candidates
-                  if not _imported_guards(rel, text, guards_by_module))
+                  if not _imported_guards(rel, text, guards_by_module)
+                  and not _delegates(rel, text, guarded_modules))
+
+
+# `export { csvField } from "./csv-field";` or `export { csvCell as cell } from "./csv";`
+RE_EXPORT = re.compile(r"""export\s*\{([^}]*)\}\s*from\s*["']((?:\.{1,2}|@[\w-]*)/[^"']+)["']""")
+
+
+# `import { csvField } from "./csv-field";` then `export { csvField };` (jobshop-quote's rate-card-import).
+BARE_EXPORT = re.compile(r"export\s*\{([^}]*)\}(?!\s*from)")
+
+
+def _re_exported_guards(rel, text, guards_by_module):
+    out = set()
+    imported = {local for local, name, targets in _imports(rel, text)
+                if any(name in guards_by_module.get(t, ()) for t in targets)}
+    for names in BARE_EXPORT.findall(text):
+        for item in names.split(","):
+            parts = item.split()
+            if parts and parts[0] in imported:
+                out.add(parts[-1] if len(parts) == 3 and parts[1] == "as" else parts[0])
+    for names, spec in RE_EXPORT.findall(text):
+        targets = _resolve(rel, spec)
+        for item in names.split(","):
+            parts = item.split()
+            if parts and parts[0] == "type":
+                parts = parts[1:]
+            if parts and any(parts[0] in guards_by_module.get(t, ()) for t in targets):
+                out.add(parts[-1] if len(parts) == 3 and parts[1] == "as" else parts[0])
+    return out
+
+
+def _settle_guards(modules, guards_by_module):
+    """Add exports that wrap or re-export an imported guard, until no module gains one (a chain is a few hops long).
+
+    Only a module that imports from a guard module can gain one, so each pass keeps the modules whose
+    imports reach a module already known to export one (imports are parsed once per file).
+    """
+    for _ in range(6):
+        changed = False
+        if not guards_by_module:
+            return
+        for rel, text in modules.items():
+            if not any(t in guards_by_module for _, _, targets in _imports(rel, text) for t in targets):
+                continue
+            calls = guard_calls(rel, text, guards_by_module)
+            names = guard_exports(text, calls) if calls else set()
+            if "export {" in text or "export{" in text:
+                names |= _re_exported_guards(rel, text, guards_by_module)
+            names -= guards_by_module.get(rel, set())
+            if names:
+                guards_by_module[rel] = guards_by_module.get(rel, set()) | names
+                changed = True
+        if not changed:
+            return
 
 
 def scan_all(root):
     """One walk and one read per file: (scan(root), scan_weak(root), scan_shape(root))."""
     candidates, guards_by_module, weak, shape = [], {}, [], []
+    modules, guarded_modules = {}, set()
     for rel, name, text in _sources(root, SHAPE_EXTS):
         if ".test." not in name:
             shape += _shape_entries(rel, text)
@@ -237,10 +411,15 @@ def scan_all(root):
                 names = guard_exports(text)
                 if names:
                     guards_by_module[rel] = names
-        if (name.endswith(".mjs") and not name.endswith(".test.mjs")
-                and is_exporter(text) and not is_guarded(text)):
+            if name.endswith(EXPORTER_EXTS) and ("import" in text or "export {" in text):
+                modules[rel] = text
+            if "Csv" in text and is_guarded(text):
+                guarded_modules.add(rel)  # a delegation target exports a `*Csv` function
+        if (name.endswith(EXPORTER_EXTS) and not TEST_FILE.search(name) and is_exporter(text) and not is_guarded(text)):
             candidates.append((rel, text))
-    return _unguarded(candidates, guards_by_module), sorted(weak), sorted(shape)
+    _settle_guards(modules, guards_by_module)
+    guarded_modules |= set(guards_by_module)
+    return _unguarded(candidates, guards_by_module, guarded_modules), sorted(weak), sorted(shape)
 
 
 def scan_shape(root):

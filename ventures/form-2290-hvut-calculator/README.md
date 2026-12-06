@@ -14,7 +14,7 @@ lookup in the IRS rate table plus month counting by hand.
 1. Open `index.html`, one truck per line (`name, weight lb, first-use month, type, miles`), click Calculate the tax.
 2. Pure logic is in `calc.mjs` (`plan()`, `annualTax()`); tests: `node --test`.
 
-Modelled: IRC 4481 rates ($100 at 55,000 lb, +$22 per 1,000 lb, $550 above 75,000 lb), 75% for logging trucks, whole-month proration
+Modelled: IRC 4481 rates ($100 at 55,000 lb, +$22 per 1,000 lb or fraction, $550 above 75,000 lb), 75% for logging trucks, whole-month proration
 from the month of first use, due date the last day of the following month, 5,000 / 7,500 (agricultural) mile suspension.
 Not modelled: credits for sold or destroyed vehicles, exempt vehicle types, penalties and interest, the actual filing. Not tax advice.
 No warranty; see the page footer. FSL-1.1-MIT licensed (`LICENSE`).
