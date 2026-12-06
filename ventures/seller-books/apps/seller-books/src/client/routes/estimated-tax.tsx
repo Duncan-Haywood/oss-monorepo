@@ -4,10 +4,13 @@
 // (`/reports/estimated-tax/settings/:year`), so every device shows the same ones; an editor or viewer,
 // who may not be the taxpayer, keeps them in this browser only. Figures typed before saving existed move
 // from the browser to the shop the first time an owner or admin opens that year.
+import { estimatedDueDates, estimateYearOn } from "@shared/due-dates";
+import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import type { CalendarFeedStatus } from "@shared/estimate-ics";
 import { FILING_LABELS, FILINGS } from "@shared/estimated-tax";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { EmptyRangeHint, useBooksSpan } from "../components/empty-range";
 import { api, orgPath, usd } from "../lib/api";
 import {
   carryIn,
@@ -20,6 +23,7 @@ import {
   type Saved,
   toSaved,
 } from "../lib/estimate-figures";
+import { CaliforniaCard } from "./ca-estimate-card";
 import { useOrgId } from "./org";
 import { ErrorText, useMe } from "./public";
 
@@ -45,6 +49,7 @@ interface Estimate {
   bracketsOnFile: boolean;
   projectedProfit: number | null;
   projected: {
+    agi: number;
     se: { tax: number };
     incomeTax: number;
     addlMedicare: number;
@@ -119,7 +124,22 @@ export function EstimatedTaxPage() {
   const role = me.data?.memberships.find((m) => m.orgId === orgId)?.role;
   // Wages and last year's tax are the taxpayer's own: the shop keeps them for its owner and admins.
   const savesToShop = role === "owner" || role === "admin";
-  const [year, setYear] = useState(new Date().getFullYear());
+  // Last year until its January payment is due, then this year (shared/due-dates.ts).
+  const [year, setYear] = useState(() => estimateYearOn(localToday()));
+  const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
+  const span = useBooksSpan(orgId);
+  const today = localToday();
+  const thisYear = Number(today.slice(0, 4));
+  /** Set from January 1 to the January due date while last year is on screen. */
+  const lastYearDue =
+    year === thisYear - 1 && today <= (estimatedDueDates(year)[3] as string)
+      ? (estimatedDueDates(year)[3] as string)
+      : null;
+  const showYear = (y: number) => {
+    // Unsaved keystrokes belong to the year they were typed for, never the next one.
+    setDirty(false);
+    setYear(y);
+  };
   const [inputs, setInputs] = useState<Inputs>(() => load(orgId, year));
   /** True once the seller has typed since the year's figures were loaded: only then is anything saved. */
   const [dirty, setDirty] = useState(false);
@@ -261,21 +281,38 @@ export function EstimatedTaxPage() {
             className="input w-24"
             type="number"
             value={year}
-            onChange={(ev) => {
-              // Unsaved keystrokes belong to the year they were typed for, never the next one.
-              setDirty(false);
-              setYear(Number(ev.target.value));
-            }}
+            onChange={(ev) => showYear(Number(ev.target.value))}
           />
         </label>
       </div>
       <p className="rounded-md border border-accent-100 bg-accent-100/50 p-3 text-sm text-accent-700">
-        {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal only; your
-        state may want its own payments.{" "}
+        {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal, with
+        California's Form 540-ES below; other states may want their own payments.{" "}
         {savesToShop
           ? "The figures you type here are saved to this shop, for its owner and admins only."
           : "The figures you type here stay in this browser: only the shop's owner and admins can save them to the shop."}
       </p>
+
+      {lastYearDue && (
+        <section className="card" data-testid="last-year-due">
+          <p className="text-sm">
+            {year}'s last payment is due {lastYearDue}, so this page shows {year} until then.
+          </p>
+          <button type="button" className="btn-secondary mt-2" onClick={() => showYear(thisYear)}>
+            Show {thisYear}
+          </button>
+        </section>
+      )}
+
+      <EmptyRangeHint
+        orgId={orgId}
+        from={`${year}-01-01`}
+        to={`${year}-12-31`}
+        rangeHasRows={span.data ? span.data.years.includes(year) : undefined}
+        canEdit={canEdit}
+        what="sales, charges, expenses or trips"
+        onShowYear={showYear}
+      />
 
       {e?.next && !e.exempt && e.next.stillToPay != null && (
         <section className="card">
@@ -331,7 +368,11 @@ export function EstimatedTaxPage() {
           {field("W-2 wages this year", "wages", "Yours (and a spouse's on a joint return)")}
           {field("Federal tax withheld", "withholding", "From those wages, for the year")}
           {field("Other taxable income", "otherIncome", "Interest, dividends, ...")}
-          {field("Last year's total tax", "priorYearTax", "Form 1040, line 24")}
+          {field(
+            "Last year's total tax",
+            "priorYearTax",
+            "Form 1040, line 24, less refundable credits (earned income, additional child, American opportunity)",
+          )}
           {field(
             "Last year's AGI",
             "priorYearAgi",
@@ -535,6 +576,13 @@ export function EstimatedTaxPage() {
               {w}
             </p>
           ))}
+          <CaliforniaCard
+            orgId={orgId}
+            year={e.year}
+            filing={inputs.filing}
+            federalAgi={e.projected?.agi ?? null}
+            asOf={e.asOf}
+          />
         </>
       )}
     </div>
