@@ -215,3 +215,23 @@ test("an unquoted thousands separator is an error on that line, not a $1.00 paym
   assert.match(r.findings.find((f) => f.severity === "error").title, /^Line 2 has 4 fields but the header has 3/);
   assert.equal(parseRows("Date,Description,Amount\n2026-09-21,Google AdSense payment,842.17,").rows[0].amount, 84217);
 });
+
+// Quality audit 2026-12-05 (round 147): an invalid-traffic row was also booked to Bank,
+// so a file whose payment row is the bank deposit could never reconcile.
+test("an adjustment is earned revenue not paid: it never touches the bank", () => {
+  const csv = "Date,Description,Amount\n2026-10-21,Payment (EFT),830.00\n2026-10-21,Tax withholding (YouTube) - US,-150.00\n2026-10-21,Invalid traffic deduction - YouTube,-20.00\n";
+  const r = validate(csv, { base: "USD", bankTotal: 83000 });
+  assert.equal(r.reconciliation.agrees, true);
+  assert.equal(r.journals.length, 1);
+  const line = (c) => r.journals[0].lines.find((l) => l.category === c);
+  assert.equal(line("bank").debit, 83000);
+  assert.equal(line("revenue").credit, 100000);
+  assert.equal(line("withholding").debit, 15000);
+  assert.equal(line("adjustments").debit, 2000);
+  assert.equal(rowKind("Invalid traffic - YouTube"), "adjustments");
+});
+
+test("the typed bank total is read like an amount in the file", () => {
+  assert.equal(parseAmount("1,283.58"), 128358);
+  assert.equal(parseAmount("1.283,58"), 128358);
+});

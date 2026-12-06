@@ -101,6 +101,32 @@ on the page: the old form grew with the square of the invoice's size (each
 rooted context × each node), so the long invoices a business actually sends
 gained most.
 
+## What this half adds on top of PR #21582 (measured 2026-12-06)
+
+While PR #21598 waited, PR #21582 landed the overlapping half: rooted
+contexts (`absoluteGroup`) run once, and a context that names an element the
+invoice lacks is skipped. #21598 then landed as `absoluteGroup(c) ? c :
+descendantContext(c) ?? //(c)`, so the numbers in "Result" above were taken
+against the code before #21582 and most of that gain is #21582's. These
+numbers isolate the `descendant::` half. They were taken on a re-land branch
+(PR #21770, closed as superseded) whose selection gives the identical
+expression to what landed for all 2,409 relative contexts in `plain/`.
+
+Measured 2026-12-06 (4 cores, Node 22, same deps), `main` at that hour against the re-land:
+
+| measure | #21582 only | with `descendant::` | how |
+|---|---:|---:|---|
+| `rules/rules.test.mjs` alone | 24.6 s, 27.2 s | 22.2 s, 23.0 s | 2 runs each, interleaved |
+| one check, `examples/peppol-credit-note.xml` | 61 ms | 48 ms | `runPlain`, warm, median of 15 |
+| one check, same note with 200 lines | 2,031 ms | 1,824 ms | median of 5, same 2 findings |
+
+Same answers: every rewritten context (1,566) against `//(ctx)` on every XML
+file under `examples/` and `fixtures/`: 151,902 comparisons in the free copy
+and 153,468 in the paid copy, 0 differences in nodes, order or whether it
+throws. `runPlain` output on all 97 sample files is byte-identical to the code before this half.
+Most of the original gain (5.1 s to 1.9 s on the 200-line note) is now
+#21582's; this half adds about 10 to 20 percent on top.
+
 ## Not changed, ranked for the next run
 
 1. **The asserts themselves:** 431,781 boolean evaluations, 13 s in

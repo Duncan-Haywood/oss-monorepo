@@ -17,6 +17,9 @@ import { CONDITIONAL_MIN_SCORE, FAMILIES, MAX_SCORE, REQUIREMENTS } from "./sprs
 
 export const LEVEL2_PATH = "/cmmc-level-2-requirements";
 
+/** "Access Control" -> "/cmmc-access-control-requirements" (family-pages.mjs builds the page). */
+export const familyPath = (name) => `/cmmc-${name.toLowerCase().replaceAll(" ", "-")}-requirements`;
+
 /** Our own examples of evidence a small machine shop usually shows, one per family. */
 export const FAMILY_SHOWS = {
   AC: "A list of who has an account on the systems that hold CUI and what each may do, admin rights kept to the people who need them, screen locks and session time-outs, remote access through one controlled route, and Wi-Fi with its own password and encryption.",
@@ -198,6 +201,7 @@ ${c.families
     (
       f,
     ) => `<h3 id="family-${f.code.toLowerCase()}">${f.name} (${f.code}): ${f.requirements} requirements, ${f.objectives} objectives</h3>
+<p><a href="${familyPath(f.name)}">${f.name} requirements on one page</a>, with points, POA&amp;M rule and free templates.</p>
 <p><strong>What a small shop usually shows:</strong> ${esc(Object.hasOwn(FAMILY_SHOWS, f.code) ? FAMILY_SHOWS[f.code] : "")}</p>
 ${reqs
   .filter((r) => r.family === f.code)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import subprocess
 import tempfile
@@ -486,6 +487,45 @@ class CampaignTest(unittest.TestCase):
         rec = redteam.rerun(saved, repo=self.repo)  # rerun takes the saved file too
         self.assertIn("campaigns", rec["redteam"])
         self.assertFalse(any((self.repo / ".redteam" / "backup").iterdir()))
+
+    def _branch(self, text):
+        git = ["git", "-c", "user.email=t@t", "-c", "user.name=t"]
+        subprocess.run(git + ["branch", "-q", "base"], cwd=self.repo, check=True)
+        self.target.write_text(text)
+        (self.venture / "notes.md").write_text("x = 1 + 2\n")  # not code: never a target
+        subprocess.run(git + ["commit", "-qam", "branch work"], cwd=self.repo, check=True)
+        subprocess.run(git + ["add", "."], cwd=self.repo, check=True)
+        subprocess.run(git + ["commit", "-qm", "notes"], cwd=self.repo, check=True)
+
+    def test_changed_mutates_only_the_lines_the_branch_added(self):
+        # P133: the branch adds `isSmall`; old `net` and `isLarge` are not its work.
+        self._branch(CALC + "export const isSmall = (n) => n < 10;\n")
+        found = redteam.changed_targets(self.repo, base="base")
+        self.assertEqual([(p, sorted(l)) for p, l in found], [(self.target, [7])])
+        camp = redteam.campaign(self.target, 10, seed=1, repo=self.repo, lines=found[0][1])
+        self.assertEqual({m["line"] for m in camp["mutants"]}, {7})
+        self.assertFalse(any(m["caught"] for m in camp["mutants"]))  # no test reaches isSmall
+        self.assertEqual(camp["lines"], "added by this branch")
+        self.assertEqual(self.target.read_text(), CALC + "export const isSmall = (n) => n < 10;\n")
+
+    def test_changed_skips_files_with_no_mutable_added_line(self):
+        self._branch(CALC + "// a comment only\n")
+        self.assertEqual(redteam.changed_targets(self.repo, base="base"), [])
+        with self.assertRaisesRegex(SystemExit, "no merge base"):
+            redteam.changed_targets(self.repo, base="no-such-ref")
+
+    def test_campaign_without_record_prints_its_summary(self):
+        camp = {"target": "x.mjs", "seed": 3, "mutants": [
+            {"file": "x.mjs", "line": 1, "operator": "gt-to-ge", "caught": False,
+             "before": "a > b", "after": "a >= b"}]}
+        saved = redteam.REPO / ".redteam" / "campaign-3.json"
+        err = io.StringIO()
+        with mock.patch.object(redteam, "campaign", return_value=camp), \
+                mock.patch.object(redteam, "save_campaign", return_value=saved), \
+                mock.patch.object(redteam, "recover", return_value=[]), \
+                mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", err):
+            self.assertEqual(redteam.main(["campaign", "--target", "prompts/redteam.py"]), 0)
+        self.assertIn("ESCAPED x.mjs:1 gt-to-ge", err.getvalue())
 
     def test_red_baseline_and_dirty_file_are_refused(self):
         self.target.write_text(CALC + "\n")
