@@ -30,8 +30,8 @@
 //   prefix-match   Origin = the target's own origin plus an attacker-chosen
 //                   suffix ("https://target.example.com.attacker.invalid").
 //                   Passes a naive `origin.startsWith(allowedOrigin)` check.
-//   suffix-match   Origin = an attacker-chosen prefix plus the target's
-//                   hostname ("https://evil-target.example.com"). Passes a
+//   suffix-match   Origin = an attacker-chosen prefix glued to the target's
+//                   registrable domain ("https://evilexample.com"). Passes a
 //                   naive `origin.endsWith(allowedHost)` or
 //                   `origin.includes(allowedHost)` check with no dot-boundary
 //                   anchor.

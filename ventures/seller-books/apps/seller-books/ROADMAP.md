@@ -7,15 +7,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
-- LEGO reselling taxes page (2026-12-06, lego-reselling-taxes): the site's `/lego-reselling-taxes` works an invented
-  LEGO reseller's 2026 to Schedule C: a new set ($99.99 plus an invented 8% tax) parted out by expected price over two
-  minifigures, a lot of commons, the model's parts and the box, one figure kept for the seller's shelf (out of line 36,
-  Publication 334), the parts unsold on December 31, a retired sealed set bought in 2024 sold in February (line 35), and
-  a garage-sale tub of bricks; plus a childhood set sold at a loss kept off Schedule C. No new outside source (the
-  regulation and Publication 334 as the storage-unit and retail arbitrage pages quote them); every fee and label is
-  invented, and no marketplace's rate is stated. Linked from `/cost-of-goods-sold` and the footer. Site
-  `test/lego-reselling-taxes.test.mjs` runs the part-out through `allocateLotCost` and the year through
-  `buildScheduleC`. No app change. Not done: no BrickLink sales import (its order export's columns are not in the repo).
+- P&L statement in the year-end ZIP (2026-12-06, every plan, claim `pnl-csv`): the first "Not done" of the
+  pnl-statement-download entry below. "Everything for your preparer" now carries the year's profit and loss
+  statement by month as CSV and PDF, byte for byte the single `pnl-statement.csv|pdf` downloads for January 1 to
+  December 31, and its README names both with the year's net profit and says the worksheet's lines are the ones
+  for the return. Test: `test/worker/year-end.test.ts` (file list, each file equal to its single download, README).
+  (This run first built its own `pnl.csv` and dropped it on finding PR #21762 merged the same statement.)
 
 - Self-employed health insurance and retirement contributions (2026-12-06, qbi-se-adjustments), closing
   qbi-loss-on-worksheet's "Not done: self-employed health insurance and retirement contributions (which reduce
@@ -85,7 +82,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   `test/unit/pnl-statement.test.ts` (every column sums to the page's month, the month columns to the total,
   fee kinds, notes, CSV width, PDF pages), `test/worker/pnl-statement.test.ts` (the CSV's totals equal
   `/reports/pnl`, 400s, another shop gets 404). Built without a seller asking (every Next item waits on demand).
-  Not done: the statement in the year-end ZIP; a quarter or year-over-year column layout; accrual basis (the
+  Not done: a quarter or year-over-year column layout; accrual basis (the
   books are cash basis throughout); the empty-state line and the download card have no e2e spec.
 
 - Receipts panel offers the nearest year with stock (2026-12-02, empty-range-other-pages; salvaged onto
@@ -749,6 +746,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   proxy this session. Not done: the consignee side (a seller taking other people's things on consignment) is named
   and sent to a preparer, with no rule stated, until an IRS source on reporting the owner's share can be read; the
   app has no "at a consignment shop" location on an item, so the year-end count sheet does not separate them.
+
+- LEGO reselling taxes page (2026-12-06, lego-reselling-taxes): the site's `/lego-reselling-taxes` works an invented
+  LEGO reseller's 2026 to Schedule C: a new set ($99.99 plus an invented 8% tax) parted out by expected price over two
+  minifigures, a lot of commons, the model's parts and the box, one figure kept for the seller's shelf (out of line 36,
+  Publication 334), the parts unsold on December 31, a retired sealed set bought in 2024 sold in February (line 35), and
+  a garage-sale tub of bricks; plus a childhood set sold at a loss kept off Schedule C. No new outside source (the
+  regulation and Publication 334 as the storage-unit and retail arbitrage pages quote them); every fee and label is
+  invented, and no marketplace's rate is stated. Linked from `/cost-of-goods-sold` and the footer. Site
+  `test/lego-reselling-taxes.test.mjs` runs the part-out through `allocateLotCost` and the year through
+  `buildScheduleC`. No app change. Not done: no BrickLink sales import (its order export's columns are not in the repo).
 
 ## Next
 
