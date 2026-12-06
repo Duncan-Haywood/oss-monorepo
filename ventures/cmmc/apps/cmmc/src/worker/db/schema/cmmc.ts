@@ -495,7 +495,7 @@ export const supplierReceipt = sqliteTable(
  * Every periodic performance review of a supplier (ISO 9001 8.4.1 asks the shop to retain documented
  * information of its evaluations; AS9100D 8.4.1.1 c): one row per review recorded, so the history
  * survives the next one. `supplier.performance_reviewed_on` still holds the latest, for the review
- * dates. Deleting the supplier deletes its reviews (migration 0039).
+ * dates. Deleting the supplier deletes its reviews (migration 0038).
  */
 export const supplierReview = sqliteTable(
   "supplier_review",
