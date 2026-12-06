@@ -338,3 +338,16 @@ describe("buildNyCpr", () => {
 });
 
 const sumCents = (xs: readonly { cents: number }[]) => xs.reduce((a, x) => a + x.cents, 0);
+
+// Guard from the 2026-12-05 red-team run: a real defect shared by the three certified payroll files.
+describe("buildNyCpr: characters XML 1.0 cannot carry", () => {
+  it("keeps the file well-formed when a name holds a control character pasted from Word", () => {
+    const p = payroll();
+    const first = p.workers[0];
+    if (first) first.lastName = `${first.lastName}\u000bJr`;
+    const xml = buildNyCpr(p, job, workers, ids).xml ?? "";
+    expect(xml).toMatch(/<lastName>[^<]* Jr<\/lastName>/);
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: the characters under test
+    expect(xml).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/);
+  });
+});

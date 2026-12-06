@@ -23,6 +23,7 @@ import { customerPropertyPage } from "./customer-property.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
 import { documentListPage } from "./document-master-list.mjs";
 import { enclavePage } from "./enclave.mjs";
+import { familyPages } from "./family-pages.mjs";
 import { fciCuiPage } from "./fci-cui.mjs";
 import { FIPS_PATH, fipsPage } from "./fips.mjs";
 import { gaugeLogPage } from "./gauge-log.mjs";
@@ -39,6 +40,7 @@ import { MAINTENANCE_PATH, maintenanceLogPage } from "./maintenance-log.mjs";
 import { managementReviewPage } from "./management-review.mjs";
 import { MEDIA_LOG_PATH, mediaLogPage } from "./media-protection.mjs";
 import { SANITIZATION_PATH, sanitizationPage } from "./media-sanitization.mjs";
+import { mfaPage } from "./mfa.mjs";
 import { MOBILE_PATH, mobileDevicePage } from "./mobile-devices.mjs";
 import { ncrLogPage } from "./ncr-log.mjs";
 import { OFFBOARDING_PATH, offboardingPage } from "./offboarding-checklist.mjs";
@@ -285,7 +287,7 @@ ${open ? shotsSection() : ""}
     (${cite("cfr-170-21", "32 CFR 170.21")} lists the ones that can't).</p></li>
     <li><h3>SPRS score</h3><p>Your score under the ${cite("dod-methodology", "DoD Assessment Methodology")}, recalculated as you
     close items, with the point value of each open requirement so you fix the expensive ones first.</p></li>
-    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control (start from the free <a href="/document-master-list-template">document master list template</a>), internal audits (start from the free <a href="/internal-audit-schedule-template">internal audit schedule template</a>), corrective actions, the log of nonconforming parts (NCRs) with their disposition and re-inspection (start from the free <a href="/ncr-log-template">NCR log template</a>), the gauge calibration list (start from the free <a href="/gauge-calibration-log-template">gauge calibration log</a>), the approved supplier list (start from the free <a href="/approved-supplier-list-template">approved supplier list template</a>), the review of each purchase order before you accept it (start from the free <a href="${CONTRACT_REVIEW_PATH}">contract review checklist</a>), suspect counterfeit parts and the 60-day report (see <a href="/counterfeit-parts-prevention">counterfeit parts prevention</a>), the material, tooling and drawings your customers lend you (start from the free <a href="/customer-property-log-template">customer property log</a>), quality objectives with a result per month (start from the free <a href="/iso-9001-quality-objectives-template">quality objectives template</a>), and the
+    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control (start from the free <a href="/document-master-list-template">document master list template</a>), internal audits (start from the free <a href="/internal-audit-schedule-template">internal audit schedule template</a>), corrective actions, the log of nonconforming parts (NCRs) with their disposition and re-inspection (start from the free <a href="/ncr-log-template">NCR log template</a>), the gauge calibration list (start from the free <a href="/gauge-calibration-log-template">gauge calibration log</a>), the approved supplier list (start from the free <a href="/approved-supplier-list-template">approved supplier list template</a>), the review of each purchase order before you accept it (start from the free <a href="${CONTRACT_REVIEW_PATH}">contract review checklist</a>), suspect counterfeit parts and the 60-day report (see <a href="/counterfeit-parts-prevention">counterfeit parts prevention</a>), the material, tooling and drawings your customers lend you (start from the free <a href="/customer-property-log-template">customer property log</a>), a FOD log of area walks, close-out inspections, tool counts and lost tools, with the areas nobody has checked lately, quality objectives with a result per month (start from the free <a href="/iso-9001-quality-objectives-template">quality objectives template</a>), and the
     management review (start from the free <a href="/iso-9001-management-review-template">management review template</a>), its figures filled in from those records and its next date and open actions in your own calendar, next to the security work, because the same people do both in a small shop.</p></li>
   </ul>
 </section>
@@ -516,6 +518,7 @@ ${cta}`,
     level1RequirementsPage({ cite, statusBox, sourcesList, cta }),
     ...level1RequirementPages({ cite, statusBox, sourcesList, cta }),
     level2RequirementsPage({ cite, statusBox, sourcesList, cta }),
+    ...familyPages({ cite, statusBox, sourcesList, cta }),
     ...requirementPages({ cite, statusBox, sourcesList, cta }),
     rev2VsRev3Page({ cite, statusBox, sourcesList, cta }),
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
@@ -529,6 +532,7 @@ ${cta}`,
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
     fipsPage({ cite, statusBox, sourcesList, cta }),
     cuiEmailPage({ cite, statusBox, sourcesList, cta }),
+    mfaPage({ cite, statusBox, sourcesList, cta }),
     loginBannerPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
     hashPage({ cite, statusBox, sourcesList, cta, open }),

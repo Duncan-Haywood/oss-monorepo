@@ -104,6 +104,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
   The ES/HU/MC/PT/SM two-slice bank-code cases from the free `bic.test.mjs` followed on 2026-12-02 (PR #21241).
+- Margin scheme (§ 25a UStG) and INV-083 (2026-12-04, e-rechnung-differenzbesteuerung): the free German front-door
+  page `ventures/einvoice-preflight/e-rechnung-differenzbesteuerung.html` for used-car dealers and second-hand,
+  art and antiques traders (category E, "Gebrauchtgegenstände/Sonderregelung", VATEX-EU-F; a dealer invoice changed
+  16 ways, `differenz-bench.mjs`, bound by `differenzbesteuerung.test.mjs`). The car under AE with the reverse-charge
+  code (advice found online), missing statutory wording and a mismatched scheme code passed every official rule:
+  `tax.mjs` `inspectMarginScheme` now warns (INV-083) in both editions, explained in EN/DE/FR/NL. UBL and CII
+  breakdown rows now carry their own exemption reason. INV-075 no longer calls a listed VATEX code in lower case an
+  error (BR-CL-22 upper-cases it; now a warning). Not done: whether the e-invoice mandate covers § 25a sales could
+  not be read from the session (BMF letter and statute sites blocked), so the page says so instead of answering;
+  AE or S with no scheme wording and the margin shown as a 19 % line still pass everything; the Python CLI does not
+  report INV-083; native German read of the page.
 - Mixed 7 % and 19 % rates and INV-078 (2026-12-02, e-rechnung-mehrere-steuersaetze): the free German front-door
   page `ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html` (one VAT breakdown row per rate; a discount
   or shipping charge on the whole invoice split between the rates; a bookshop invoice changed 14 ways,
@@ -918,6 +929,14 @@ free edition. `auditpack.test.mjs` holds both clean examples to zero official er
 still promises plain text for every BR-* rule (`apps/einvoice-site/content/i18n/*.mjs`); soften it or
 template the rest of BR-CO and Peppol. Narrowed 2026-12-04 (official-rule-families): 1,517 of 1,796 official
 ids now have model-free text (was 202); 279 remain, listed in that Done entry.
+**Closed 2026-12-04** (einvoice-rule-pages-br-co), both halves: the rest of BR-CO and of the core
+BR-nn rules (21 here: BR-18 to -20, -28, -45 to -47, -51 to -54, -56, -57, BR-CO-05 to -08, -21 to -24; BR-CO-20 had landed in PR #21317) now
+have public rule pages in all four languages, each claim checked under the official rules
+(`ventures/einvoice-preflight/rules/data/en16931-g.json`, `rules/README.md`), so the official templates
+here went to 265 rules with the BR-DEC and BR-CL pages from PRs #21629 and #21807 (BR-CO-21 to -24 no longer borrow BR-33/38/42/44's text, re-landed 2026-12-06); and the site's "Explain" bullet in all four languages now names what
+is explained in plain language (our checks and the official rules written up) and says any other rule
+comes with at least its official message. Still without a template: the VAT-category -03, -04, -06,
+-07 rules, BR-B, BR-IG, BR-IP, most BR-CL rules, and the rest of Peppol.
 
 Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
 failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.

@@ -37,6 +37,30 @@ checks the pair. No customers yet.
   of conformance module page says it. Not done: a ship-to picked on a quote's QuickBooks
   invoice (`ShipAddr`); a name per address beyond its first line; a browser test of the picker.
 
+- Each customer's payment terms (2026-12-05, every plan, claim `customer-payment-terms`; the
+  Customers page entry's "Not done: customer notes, payment terms or a default contact kept per
+  customer"). Why: a shop bills most customers on its own terms and a few on theirs (a prime on Net
+  60, a walk-in due on receipt), and the invoice cards took one due-days rule from the shop's quote
+  terms, so each exception was retyped on every card or missed; every accounting tool a shop
+  compares us with keeps terms per customer. Opening a customer on the Customers page now has a
+  **Payment terms** field (one line, up to 31 characters as a QuickBooks Terms list name holds,
+  refused rather than cut; blank forgets), saved in `customer_terms` (migration 0066; re-landed 2026-12-06 on top of the customer merge,
+  as PR #21676's branch could no longer merge) under the same key as the addresses. The single QuickBooks card's due days default to the days the terms name
+  ("Net 45" is 45; due on receipt and COD are 0) and its Desktop Terms field is filled with them;
+  in a batch file each such customer's invoices get their own due date and Desktop `TERMS`, the
+  card's for everyone else, and the card names the customers whose terms win. Terms naming no days
+  keep the card's due date. The Customers list shows them and its CSV has a "Payment terms" column.
+  `PUT /api/orgs/:orgId/customers/terms` (estimators; only a quoted company, else 404). Logic
+  `src/shared/customer-terms.ts` (`termsDueDays` split out of `dueDaysFromTerms` in
+  `qbo-invoice.ts`), service `services/customer-terms.ts`. docs/QUICKBOOKS.md, "Each customer's own
+  payment terms". Tests: `src/shared/customer-terms.test.ts`, `test/worker/customer-terms.test.ts`
+  (saved under any spelling, listed, CSV, forgotten; 400/404, viewer 403, other shop; the single
+  card's defaults; the batch CSV due dates and IIF TERMS per customer). No privacy change: a
+  company's payment terms are business terms, not personal data. Not done: the terms on the quote
+  PDF (the shop's quote terms block prints there); the connection's one-click send does not set
+  QuickBooks' own customer terms; customer notes and a default contact; not in a browser test.
+  Merged spellings (`customer_merges`) read and save the terms of the customer they were merged
+  into, falling back to terms saved under their own spelling before the merge, as addresses do.
 - Bill-to on the QuickBooks card (2026-12-06, every plan, claim `qbo-card-bill-to`; the QuickBooks
   bill-to entry's "Not done: a line on the QuickBooks card saying which address will be used"). Why:
   the send and the Desktop file put the saved bill-to on the invoice, but the card never said so,
