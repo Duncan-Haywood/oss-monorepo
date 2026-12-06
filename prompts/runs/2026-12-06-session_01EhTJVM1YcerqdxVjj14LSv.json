@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVM1YcerqdxVjj14LSv",
+  "track": "process",
+  "prompt_version": 2,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T05:20:18Z",
+  "ended": "2026-12-06T05:24:46Z",
+  "wall_minutes": 48.34,
+  "tokens_in": 3616468,
+  "tokens_out": 13039,
+  "cost_usd": 1.5275,
+  "tool_calls": 45,
+  "task": "stalled_prs.py: cancelled-only heads get their own bucket instead of 'red' (doc friction 2026-12-06T03:25)",
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21773",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget on the shared token ran out (search calls, then land_pr.py open); waited for the 06:08 UTC reset",
+    "changed-ventures went red on the PR's merge with main: ventures/pay-app-guides page.test.mjs fails 2 tests on origin/main itself (same-day re-lands #21741/#21748/#21753 collided); PR #21763 claims that fix"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/backlog/P133-pinned-number-test-and-mutation-before-merge.json",
+      "issue": "P133's change, a pinned outside-source test plus one seeded mutation in the definition of done, is already in PRODUCT_PLAYBOOK.md section 7 ('The rules come from a named source', 'Seed one bug before you merge' via quality_mutate.py). The open row reads as unsolved work."
+    },
+    {
+      "file": "platform/ci/quality_mutate.py",
+      "issue": "The test command runs in the target's directory, so a repo-root path to the test file fails the baseline. The hint says so clearly, but it costs one retry."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post. A one-bucket tool fix doesn't make a post, and CLAUDE.md asks for consolidated posts rather than one per PR. The stalled-PR tool already has three posts.",
+      "did": "Put the reason for the bucket in the tool's docstring instead",
+      "result": "n/a"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'CI green before merging': the only red check (changed-ventures) is a fault on main in ventures/pay-app-guides, which this diff doesn't touch, and PR #21763 is already fixing it. The required gates decide the merge.",
+      "did": "Merged when the required gates passed, with the unrelated red named in this record",
+      "result": null
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 0 workable (89 claimed). Ideas inbox empty. Routed process/2. Backlog: P129 and P130 are claimed by open PRs #21737 and #21757, and P133 was claimed by another run 2 min before mine. main_health was green (370/371, 1 skip). Picked the top live doc-friction fault in a tool: stalled_prs.py ('red' for cancelled-only). Mutation check: caught (2 failures). Backlog ids touched: none (P133 noted as stale in doc_friction).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "b67c3e27-9fa1-5927-a632-68dbb7019e4f",
+    "transcripts": 1,
+    "first": "2026-12-06T05:20:18Z",
+    "last": "2026-12-06T06:08:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 45,
+        "input": 89,
+        "output": 13039,
+        "thinking": 1942,
+        "cache_read": 3546756,
+        "cache_write_5m": 0,
+        "cache_write_1h": 69623,
+        "api_equivalent_usd": 1.5275,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 45,
+      "input": 89,
+      "output": 13039,
+      "thinking": 1942,
+      "cache_read": 3546756,
+      "cache_write_5m": 0,
+      "cache_write_1h": 69623,
+      "api_equivalent_usd": 1.5275,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 45
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 48.34,
+      "active_minutes": 15.3,
+      "model_minutes": 2.67,
+      "tool_minutes": 12.63,
+      "waiting_on_human_minutes": 33.04,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 10.68,
+        "calls": 3
+      },
+      "testing": {
+        "minutes": 1.07,
+        "calls": 7
+      },
+      "git_pr": {
+        "minutes": 0.66,
+        "calls": 8
+      },
+      "reading": {
+        "minutes": 0.17,
+        "calls": 20
+      },
+      "shell_other": {
+        "minutes": 0.07,
+        "calls": 5
+      },
+      "editing": {
+        "minutes": 0.01,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 10.68,
+        "calls": 3,
+        "category": "ci_wait"
+      },
+      "unittest": {
+        "minutes": 1.03,
+        "calls": 3,
+        "category": "testing"
+      },
+      "slug_dupe.py stalled-cancelled": {
+        "minutes": 0.26,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.16,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py process": {
+        "minutes": 0.1,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "git status": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "land_pr.py open": {
+        "minutes": 0.06,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.05,
+        "calls": 9,
+        "category": "reading"
+      },
+      "promptctl.py route": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.02,
+        "calls": 1
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
