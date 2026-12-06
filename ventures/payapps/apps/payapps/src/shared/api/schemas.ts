@@ -335,6 +335,15 @@ export const changeOrderSchema = z
           path: ["items", i, "budgetSplit"],
           message: "A budget split by cost type must add up to the item's budget change",
         });
+      } else if (sum === 0 && Object.values(split).some((c) => (c ?? 0) !== 0)) {
+        // Approval moves only a non-zero budget change (planBudgetMoves), so a move between types
+        // with no net change would be stored and never applied.
+        ctx.addIssue({
+          code: "custom",
+          path: ["items", i, "budgetSplit"],
+          message:
+            "A change order cannot move budget between cost types with no net change: re-budget the line's types by hand",
+        });
       }
     });
   });

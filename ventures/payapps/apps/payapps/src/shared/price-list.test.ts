@@ -1,11 +1,16 @@
 // The price list's matching and merging, worked by hand: which lines and items are the same price,
 // what a batch adds or updates, which older estimate lines would change, and the picker's search.
 import { describe, expect, it } from "vitest";
+import { mergePriceItemsSchema } from "./api/schemas";
 import type { EstimateLineInput } from "./estimate";
+import { MAX_DESCRIPTION as IMPORT_MAX_DESCRIPTION } from "./estimate-import";
 import {
   itemProblems,
   itemsFromLines,
   linesOnList,
+  MAX_PRICE_CODE_LENGTH,
+  MAX_PRICE_DESCRIPTION_LENGTH,
+  MAX_PRICE_NOTE_LENGTH,
   type PriceItem,
   type PriceItemInput,
   planMerge,
@@ -230,5 +235,26 @@ describe("searchItems", () => {
     expect(searchItems(list, "ferguson flex").map((i) => i.id)).toEqual(["2"]);
     expect(searchItems(list, "duct", "material").map((i) => i.id)).toEqual(["2", "1"]);
     expect(searchItems(list, "").map((i) => i.id)).toEqual(["4", "3", "2", "1"]);
+  });
+});
+
+describe("field limits", () => {
+  const accepts = (patch: Partial<PriceItemInput>) =>
+    mergePriceItemsSchema.safeParse({ items: [input(patch)] }).success;
+
+  it("the API takes a code, name and note up to the stated length and no longer", () => {
+    expect(MAX_PRICE_NOTE_LENGTH).toBe(300);
+    expect(accepts({ note: "n".repeat(MAX_PRICE_NOTE_LENGTH) })).toBe(true);
+    expect(accepts({ note: "n".repeat(MAX_PRICE_NOTE_LENGTH + 1) })).toBe(false);
+    expect(accepts({ code: "c".repeat(MAX_PRICE_CODE_LENGTH) })).toBe(true);
+    expect(accepts({ code: "c".repeat(MAX_PRICE_CODE_LENGTH + 1) })).toBe(false);
+    expect(accepts({ description: "d".repeat(MAX_PRICE_DESCRIPTION_LENGTH) })).toBe(true);
+    expect(accepts({ description: "d".repeat(MAX_PRICE_DESCRIPTION_LENGTH + 1) })).toBe(false);
+  });
+
+  it("a supplier sheet's descriptions are cut to what the list accepts", () => {
+    // The import shortens long descriptions; if it kept more than the API takes, one long row
+    // would fail the whole batch of up to 1,000 prices.
+    expect(IMPORT_MAX_DESCRIPTION).toBeLessThanOrEqual(MAX_PRICE_DESCRIPTION_LENGTH);
   });
 });
