@@ -121,6 +121,19 @@ describe("planBudgetMoves", () => {
   });
 });
 
+describe("planBudgetMoves at $0", () => {
+  it("moves a line's budget down to exactly $0 (only below $0 is skipped)", () => {
+    const plan = planBudgetMoves(
+      [item("b", -3_000_000)],
+      [{ sovLineId: "b", budgetCents: 3_000_000, split: null }],
+    );
+    expect(plan.skipped).toEqual([]);
+    expect(plan.moves).toEqual([
+      { sovLineId: "b", beforeCents: 3_000_000, afterCents: 0, split: null },
+    ]);
+  });
+});
+
 describe("helpers", () => {
   it("splitDelta and changeOrderBudgetTotal", () => {
     expect(splitDelta({ labor: 5, material: 3 }, { labor: 5, material: 7, other: 1 })).toEqual({
@@ -138,6 +151,8 @@ describe("helpers", () => {
     const n = (status: "pending" | "approved" | "rejected", b: number | null, m: number | null) =>
       changeOrderBudgetNote({ status, budgetCents: b, budgetMovedCents: m });
     expect(n("pending", null, null)).toBeNull();
+    expect(n("pending", 0, null)).toBeNull();
+    expect(n("pending", 1, null)).toBe("cost budget +$0.01 when approved");
     expect(n("pending", 92_400, null)).toBe("cost budget +$924.00 when approved");
     expect(n("approved", -40_000, -40_000)).toBe("moved the cost budgets -$400.00");
     expect(n("approved", 50_000, 25_000)).toBe(
@@ -147,6 +162,13 @@ describe("helpers", () => {
       "cost budget +$500.00 not moved: re-budget the lines by hand",
     );
     expect(n("rejected", 50_000, null)).toBeNull();
+    // A change order that moves budget between lines nets $0. When approval could move only one
+    // side (the other would go below $0), the page must still say what is left to re-budget.
+    expect(n("approved", 0, 100_000)).toBe(
+      "moved the cost budgets +$1,000.00 of +$0.00: re-budget the rest by hand",
+    );
+    expect(n("approved", 0, 0)).toBeNull();
+    expect(n("approved", 0, null)).toBeNull();
   });
 });
 
