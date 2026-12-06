@@ -22,6 +22,10 @@ export interface EstimateSettings {
   mileageRate: number | null;
   /** Qualified business loss carried in (Form 8995 line 3, positive dollars); null = from the books. */
   qbiLossCarryforward: number | null;
+  /** Self-employed health insurance premiums (Schedule 1 line 17), dollars. Optional on input: older clients omit it. */
+  seHealthInsurance?: number;
+  /** The seller's own SEP, SIMPLE or solo 401(k) contributions (Schedule 1 line 16), dollars. Optional on input. */
+  seRetirement?: number;
   paid: [number, number, number, number];
   updatedAt?: string;
 }
@@ -50,6 +54,8 @@ export async function getEstimateSettings(
     mileageRate: row.mileageRate,
     qbiLossCarryforward:
       row.qbiLossCarryforwardCents == null ? null : toDollars(row.qbiLossCarryforwardCents),
+    seHealthInsurance: toDollars(row.seHealthInsuranceCents),
+    seRetirement: toDollars(row.seRetirementCents),
     paid: [
       toDollars(row.paidQ1Cents),
       toDollars(row.paidQ2Cents),
@@ -77,6 +83,8 @@ export async function putEstimateSettings(
     mileageRate: s.mileageRate,
     qbiLossCarryforwardCents:
       s.qbiLossCarryforward == null ? null : toCents(Math.max(0, s.qbiLossCarryforward)),
+    seHealthInsuranceCents: toCents(Math.max(0, s.seHealthInsurance ?? 0)),
+    seRetirementCents: toCents(Math.max(0, s.seRetirement ?? 0)),
     paidQ1Cents: toCents(s.paid[0]),
     paidQ2Cents: toCents(s.paid[1]),
     paidQ3Cents: toCents(s.paid[2]),

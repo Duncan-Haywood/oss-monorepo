@@ -280,6 +280,7 @@ const TAX_PAGE_LINKS = {
   "cash-app": `Taxes on sales paid by Cash App, friends and family money, the 1099-K, and one month of activity worked through: <a href="${href("/cash-app-taxes")}">Cash App taxes</a>.`,
   reverb: `Taxes on Reverb sales, your own gear or gear you flip, the 1099-K and the sales tax Reverb collects, with one month of orders worked through: <a href="${href("/reverb-taxes")}">Reverb taxes</a>.`,
   grailed: `Taxes on Grailed sales, your own wardrobe or pieces you flip, the 1099-K and the sales tax Grailed collects, with one month of sales worked through: <a href="${href("/grailed-taxes")}">Grailed taxes</a>.`,
+  tcgplayer: `Taxes on TCGplayer sales, the sales tax TCGplayer collects, its commission and per-order fee, and the 1099-K, with one month of orders worked through: <a href="${href("/tcgplayer-taxes")}">TCGplayer taxes</a>.`,
   discogs: `Taxes on Discogs sales, your own collection or records you flip, the 1099-K and the sales tax Discogs collects, with one month of orders worked through: <a href="${href("/discogs-taxes")}">Discogs taxes</a>.`,
   vinted: `Taxes on Vinted sales, why the Vinted fee is the buyer's and not a deduction, the 1099-K and the sales tax Vinted collects, with one month worked through: <a href="${href("/vinted-taxes")}">Vinted taxes</a>.`,
   offerup: `Taxes on OfferUp sales, local cash pickups and shipped orders, the 1099-K that counts only shipped sales and the sales tax OfferUp collects, with one month worked through: <a href="${href("/offerup-taxes")}">OfferUp taxes</a>.`,
@@ -3199,6 +3200,257 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Discogs taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /tcgplayer-taxes: the searches trading card sellers make ("do I pay taxes on TCGplayer sales", "TCGplayer
+// 1099-K", "are TCGplayer fees tax deductible"). The worked month is the app's own fixture
+// (apps/seller-books/test/fixtures/tcgplayer-orders-like.csv, invented): TCGplayer's help centre says its Order
+// List exports to CSV but lists no columns (docs/IMPORTERS.md, "TCGplayer"), and
+// apps/seller-books/test/unit/mapped-import.test.ts runs the fixture through the real column-mapped import
+// with the suggested mapping. test/tcgplayer-taxes.test.mjs re-reads it here and re-works each fee from
+// tcgplayerFeesCents, so the page, the fixture, the rates and the importer cannot drift apart.
+// help.tcgplayer.com returns 403 to this environment: its articles were read through search-engine excerpts on
+// 2026-12-05, so nothing is quoted from TCGplayer. The rates are stated because the excerpts of its fee table
+// agree with each other and with the free calculator's sources (ventures/tcgplayer-fee-calculator, read
+// 2026-10-18), and the page says to check them against the seller's own Sales Summary.
+export const TCGPLAYER_CHECKED_ON = "2026-12-05";
+export const TCGPLAYER_FEES_URL = "https://help.tcgplayer.com/hc/en-us/articles/201357836";
+export const TCGPLAYER_SALES_TAX_URL =
+  "https://help.tcgplayer.com/hc/en-us/articles/213913788-How-Sales-Tax-Works-on-TCGplayer";
+export const TCGPLAYER_1099K_URL =
+  "https://help.tcgplayer.com/hc/en-us/articles/29427153131031-1099-K-FAQ";
+export const TCGPLAYER_SALES_SUMMARY_URL =
+  "https://help.tcgplayer.com/hc/en-us/articles/204666597-Sales-Summary-Report";
+/** Level 1-4 marketplace seller rates from 10 February 2026 (basis points and cents). */
+export const TCGPLAYER_RATES = {
+  commissionBp: 1075,
+  commissionCapCents: 7500,
+  transactionBp: 250,
+  transactionFixedCents: 30,
+};
+
+/**
+ * One marketplace order's fees at the Level 1-4 rates: the commission on the cards and the shipping the buyer
+ * paid (capped per product; every order here is one product line, far under the cap), and the transaction fee
+ * on the whole order, tax included, plus $0.30 per order. Rounded to the cent here; TCGplayer's own rounding
+ * was not read.
+ */
+export function tcgplayerFeesCents(
+  { itemCents, shippingCents, taxCents },
+  rates = TCGPLAYER_RATES,
+) {
+  const commission = Math.min(
+    Math.round(((itemCents + shippingCents) * rates.commissionBp) / 10000),
+    rates.commissionCapCents,
+  );
+  const transaction =
+    Math.round(((itemCents + shippingCents + taxCents) * rates.transactionBp) / 10000) +
+    rates.transactionFixedCents;
+  return { commission, transaction };
+}
+
+/**
+ * The fixture's rows, in file order (cents). `kind`: "business" (`costCents` is what the cards cost: a share of
+ * the booster box or the bulk buy) or "cancelled". `mfTaxCents` is the tax TCGplayer collected: the buyer's.
+ */
+export const TCGPLAYER_EXAMPLE = [
+  {
+    id: "TCG-1001",
+    title: "Charizard ex special illustration rare (pulled from a booster box)",
+    kind: "business",
+    status: "Completed",
+    itemCents: 8500,
+    shippingCents: 499,
+    mfTaxCents: 630,
+    commissionCents: 967,
+    transactionCents: 271,
+    payoutCents: 7761,
+    costCents: 2200,
+  },
+  {
+    id: "TCG-1002",
+    title: "Twenty Magic commons and uncommons (from the same bulk buy)",
+    kind: "business",
+    status: "Completed",
+    itemCents: 1200,
+    shippingCents: 131,
+    mfTaxCents: 93,
+    commissionCents: 143,
+    transactionCents: 66,
+    payoutCents: 1122,
+    costCents: 300,
+  },
+  {
+    id: "TCG-1003",
+    title: "Sealed booster box",
+    kind: "cancelled",
+    status: "Canceled",
+    itemCents: 14000,
+    shippingCents: 0,
+    mfTaxCents: 980,
+    commissionCents: 0,
+    transactionCents: 0,
+    payoutCents: 0,
+  },
+  {
+    id: "TCG-1004",
+    title: "One holo rare single",
+    kind: "business",
+    status: "Completed",
+    itemCents: 100,
+    shippingCents: 131,
+    mfTaxCents: 16,
+    commissionCents: 25,
+    transactionCents: 36,
+    payoutCents: 170,
+    costCents: 20,
+  },
+];
+/** Postage and mailers the seller bought for the three orders outside TCGplayer: invented. */
+export const TCGPLAYER_POSTAGE_CENTS = 609;
+
+/** The month's figures: Schedule C lines from the completed orders, and each order's fee share. */
+export function tcgplayerLines(rows = TCGPLAYER_EXAMPLE, postage = TCGPLAYER_POSTAGE_CENTS) {
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const biz = rows.filter((r) => r.kind === "business");
+  const line1 = sum(biz, (r) => r.itemCents + r.shippingCents);
+  const line10 = sum(biz, (r) => r.commissionCents + r.transactionCents);
+  const cogs = sum(biz, (r) => r.costCents);
+  return {
+    line1,
+    line10,
+    postage,
+    cogs,
+    payouts: sum(biz, (r) => r.payoutCents),
+    profit: line1 - line10 - postage - cogs,
+    taxCollected: sum(biz, (r) => r.mfTaxCents),
+    shares: biz.map((r) => ({
+      id: r.id,
+      saleCents: r.itemCents + r.shippingCents,
+      feeCents: r.commissionCents + r.transactionCents,
+      percent:
+        Math.round(
+          ((r.commissionCents + r.transactionCents) * 1000) / (r.itemCents + r.shippingCents),
+        ) / 10,
+    })),
+  };
+}
+
+function tcgplayerTaxes() {
+  const path = "/tcgplayer-taxes";
+  const title = "TCGplayer taxes for card sellers";
+  const description =
+    "Do you pay taxes on TCGplayer sales? Its commission and per-order fee, the sales tax TCGplayer collects, the 1099-K, and a month worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = tcgplayerLines();
+  const big = L.shares[0];
+  const small = L.shares[L.shares.length - 1];
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on TCGplayer sales?",
+      a: "On cards you bought or opened to resell, yes, on the profit, whether or not a form arrives. Cracking boxes and selling the singles, or buying collections and binders to sell, is usually a business reported on Schedule C, where TCGplayer's fees, postage, mailers and what the cards cost come off before any tax. Cards from your own childhood collection sold for less than you paid are not income; sold for more, they are a capital gain on Form 8949 and Schedule D, at the collectibles rate where it applies.",
+    },
+    {
+      q: "Will I get a 1099-K from TCGplayer?",
+      a: `TCGplayer issues the form to sellers over the reporting threshold and has its own 1099-K FAQ. The IRS line is: “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower. The form counts gross sales before fees, so it is higher than your profit, and the profit is reportable either way.`,
+    },
+    {
+      q: "Are TCGplayer fees tax deductible?",
+      a: "For a business, yes: the commission and the transaction fee are costs of selling, Schedule C line 10 (commissions and fees). The transaction fee is charged on the order total with the sales tax in it; the tax is not your income, but the fee on it is still your cost. Postage, top loaders, penny sleeves and team bags you buy are expenses too (line 27b or supplies).",
+    },
+    {
+      q: "Do I collect sales tax on TCGplayer sales?",
+      a: "Not on marketplace orders: TCGplayer calculates, collects and sends the sales tax itself in the states that require it, which its help centre gives as every state with a sales tax. That tax is the buyer's, not your income, and stays off your own sales tax return. Sales at your table at a card show or in your store are yours to collect and report.",
+    },
+    {
+      q: "Why do cheap singles lose so much to fees?",
+      a: `The $0.30 is per order, not per card. In the month below the ${cents(small.saleCents)} order pays ${cents(small.feeCents)} in fees (${small.percent}%), while the ${cents(big.saleCents)} order pays ${big.percent}%. More cards in one cart spreads the $0.30.`,
+    },
+  ];
+  const row = (r) => {
+    const note = r.kind === "business" ? `cost ${cents(r.costCents)}` : "not a sale";
+    return `        <tr><th scope="row">${esc(r.id)} ${esc(r.title)}</th><td>${esc(r.status)}</td><td>${cents(r.itemCents)}</td><td>${cents(r.shippingCents)}</td><td>${cents(r.mfTaxCents)}</td><td>${cents(r.commissionCents)}</td><td>${cents(r.transactionCents)}</td><td>${cents(r.payoutCents)}</td><td>${esc(note)}</td></tr>`;
+  };
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Selling Pokémon, Magic, Yu-Gi-Oh! or One Piece singles on TCGplayer is a business once you buy or open product to sell, and the money that reaches your bank is not the number that goes on your return. Here is what TCGplayer takes out of an order, what its 1099-K counts, the sales tax it handles for you, and one invented month of orders worked into Schedule C lines.</p>
+  <h2>Your collection or a business</h2>
+  <p>Cards you bought to keep and sell for less than you paid are personal items sold at a loss: not income, and the loss is not deductible. Sold for more, they are a capital gain, off Schedule C (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Booster boxes opened for singles, collections bought to break up and cards bought to flip are inventory: Schedule C reports what they sold for and deducts the fees, postage, supplies and <a href="${href("/cost-of-goods-sold")}">what each card cost</a>. A box is bought for one price and sold as many cards, so its cost is split across them: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its bulk.</p>
+  <h2>What comes out of a TCGplayer order</h2>
+  <p>TCGplayer's fee table lists, for a Level 1-4 marketplace seller, a ${TCGPLAYER_RATES.commissionBp / 100}% commission (10.25% before 10 February 2026) and a transaction fee of ${TCGPLAYER_RATES.transactionBp / 100}% plus $0.30 per order (<a href="${TCGPLAYER_FEES_URL}">TCGplayer fees</a>). The commission is charged on the cards and the shipping the buyer paid, capped per product; the transaction fee on the whole order, tax included. Pro sellers, Direct and other seller types pay differently. Your Sales Summary report gives your gross sales and total fees for any range (<a href="${TCGPLAYER_SALES_SUMMARY_URL}">Sales Summary Report</a>): that is the record to check the books against.</p>
+  <h2>The 1099-K</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds. TCGplayer sends the form to sellers over the line (<a href="${TCGPLAYER_1099K_URL}">its 1099-K FAQ</a>), and it counts gross sales, before the commission and the transaction fee. It is higher than your profit by the fees, the postage and what the cards cost. More: <a href="${href("/1099-k")}">Form 1099-K for resellers</a>.</p>
+  <h2>One month worked through</h2>
+  <div class="worked">
+    <p class="muted">Four invented orders: two from one booster box and one bulk buy, a canceled order, and a single bought for a dime. The fees are worked at the Level 1-4 rates above and rounded to the cent; the prices, tax, costs and postage are made up.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Order</th><th scope="col">Status</th><th scope="col">Cards</th><th scope="col">Shipping</th><th scope="col">Tax (TCGplayer's)</th><th scope="col">Commission</th><th scope="col">Transaction fee</th><th scope="col">Payout</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+${TCGPLAYER_EXAMPLE.map(row).join("\n")}
+      </tbody>
+    </table></div>
+    <p>Leave out the canceled order (no sale). The three completed orders give, on the Schedule C worksheet: line 1, gross receipts, the cards and the shipping charged, without the tax TCGplayer collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong>; line 27b, postage and mailers bought outside TCGplayer, <strong>${cents(L.postage)}</strong>; cost of goods sold (Part III, onto line 4), the cards' shares of what the box and the bulk buy cost, <strong>${cents(L.cogs)}</strong>. The payouts add up to ${cents(L.payouts)}, which is line 1 less line 10. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>Per order, the fees are ${L.shares.map((s) => `${cents(s.feeCents)} of ${cents(s.saleCents)} (${s.percent}%)`).join(", ")}. The $0.30 is most of the difference: the one-card order pays more than a quarter of its sale in fees. Price a cheap single against the cart it will ship in before you list it: more cards in one order spread the $0.30.</p>
+  </div>
+  <h2>Sales tax</h2>
+  <p>TCGplayer says it calculates, collects and sends the sales tax on marketplace orders shipped to the states that require it, which its help centre gives as every state with a sales tax (<a href="${TCGPLAYER_SALES_TAX_URL}">how sales tax works on TCGplayer</a>). In the example, the ${cents(L.taxCollected)} it collected on the completed orders is the buyer's, already handled: it stays out of your sales, your income and your own sales tax return. Its Sales Tax Report lists any orders it did not collect on; tax on those, and on sales at a show table or in a shop, is yours. More: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Export your Order List from the TCGplayer seller portal as CSV and import it. TCGplayer does not publish the export's column names, so ${esc(SITE_NAME)} suggests a match for each column and you confirm it once: the product amount as the price, shipping, the commission and the transaction fee as fees, and no column of the tax TCGplayer collected; canceled orders skipped. The choice is saved for the next file. Record what each box, collection or single cost, split a box over its cards, link cards to their sales, and cost of goods follows. Sell on eBay or Whatnot too? They go in the same books (see the <a href="${href("/platforms/tcgplayer")}">TCGplayer page</a>).</p>
+  <p class="muted">TCGplayer's pages were read through search-engine excerpts on ${esc(TCGPLAYER_CHECKED_ON)} (its help centre did not answer our reader directly). Fees, thresholds and seller levels change, so check TCGplayer's help centre, your Sales Summary and the IRS before you file. ${esc(SITE_NAME)} is not affiliated with TCGplayer.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "tcg" })}</div>`;
+  const text = `# ${title}
+
+Cards bought or opened to resell are a business; cards from your own collection sold at a loss are not income. A 1099-K counts both.
+
+## What comes out of a TCGplayer order
+
+Level 1-4 marketplace seller: ${TCGPLAYER_RATES.commissionBp / 100}% commission on cards and buyer-paid shipping (10.25% before 10 February 2026), capped per product; transaction fee ${TCGPLAYER_RATES.transactionBp / 100}% of the order total, tax included, plus $0.30 per order (${TCGPLAYER_FEES_URL}). Other seller types differ. Check against the Sales Summary report (${TCGPLAYER_SALES_SUMMARY_URL}).
+
+## The 1099-K
+
+"${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. TCGplayer issues the form (${TCGPLAYER_1099K_URL}); it reports gross, before fees.
+
+## One month worked through
+
+Invented orders: ${TCGPLAYER_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): cards ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, TCGplayer-collected tax ${cents(r.mfTaxCents)}, commission ${cents(r.commissionCents)}, transaction fee ${cents(r.transactionCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. Completed orders: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Fee share per order: ${L.shares.map((s) => `${s.id} ${s.percent}%`).join(", ")}.
+
+## Sales tax
+
+TCGplayer collects and remits on marketplace orders in every state with a sales tax (${TCGPLAYER_SALES_TAX_URL}). That tax is kept out of income and off the seller's return; orders on its Sales Tax Report and in-person sales are the seller's.
+
+## Keeping the books
+
+Order List CSV from the TCGplayer seller portal, imported by matching its columns once. Read ${TCGPLAYER_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "TCGplayer taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -6449,7 +6701,7 @@ function costOfGoodsSold() {
     .join("\n");
   const body = `<section class="wrap">
   <h1>${esc(title)}</h1>
-  <p class="lead">Cost of goods sold is not what you spent on inventory this year. It is the cost of what sold: what you started the year with, plus what you bought, minus what was still on the shelves at the end. On Schedule C it is Part III, lines 35 to 42.</p>
+  <p class="lead">Cost of goods sold is not what you spent on inventory this year. It is the cost of what sold: what you started the year with, plus what you bought, minus what was still on the shelves at the end. On Schedule C it is Part III, lines 35 to 42. Where it sits in the whole year's figures, from sales to net profit: <a href="${href("/reseller-profit-and-loss")}">profit and loss statement for resellers</a>.</p>
   <h2>Part III, line by line</h2>
   <p>The line names are the form's own, as reproduced in <a href="${IRS_PUB_334}">IRS Publication 334</a>, chapter 6. What goes in each is how a reseller usually fills it.</p>
   <div class="table-scroll"><table>
@@ -7055,6 +7307,9 @@ export const ESTIMATE_RESULT = {
 };
 const IRS_1040ES = "https://www.irs.gov/forms-pubs/about-form-1040-es";
 const IRS_2210 = "https://www.irs.gov/forms-pubs/about-form-2210";
+// California's 540-ES rules and dates, read 2026-12-05 (the app's src/shared/ca-estimated-tax.ts cites both).
+const FTB_540ES = "https://www.ftb.ca.gov/forms/2026/2026-540-es-instructions.html";
+const FTB_ESTIMATED = "https://www.ftb.ca.gov/pay/estimated-tax-payments.html";
 const IRS_SCHEDULE_SE = "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040";
 const IRS_PUB_505 = "https://www.irs.gov/publications/p505";
 const SS_WAGE_BASE_2026 = 184500;
@@ -7340,7 +7595,7 @@ function estimatedTax() {
   const path = "/quarterly-estimated-tax";
   const title = "Quarterly estimated taxes for resellers";
   const description =
-    "The 2026 Form 1040-ES due dates, what a reseller pays by each (the 90/100/110% safe harbours), self-employment tax, and the annualized method.";
+    "2026 Form 1040-ES due dates, what a reseller pays by each (90/100/110% safe harbours), the annualized method and California's 30/40/0/30 Form 540-ES.";
   const ex = ESTIMATE_EXAMPLE;
   const r = ESTIMATE_RESULT;
   const cum = (xs, i) => xs.slice(0, i + 1).reduce((a, b) => a + b, 0);
@@ -7375,7 +7630,7 @@ function estimatedTax() {
     ],
     [
       "Forgetting your state",
-      "Many states with an income tax have their own estimated payments and dates. These figures are federal only.",
+      "Many states with an income tax have their own estimated payments and dates, and they need not match the federal ones: California asks for 30%, 40%, nothing and 30% (below).",
     ],
   ];
   const faqs = [
@@ -7437,6 +7692,15 @@ ${exRows}
   </div>
   <h2>Married sellers: filing separately changes three numbers</h2>
   <p>Most married resellers file jointly. A seller who files separately (to keep their books apart from a spouse's, or for a student-loan plan) figures the estimates on a return of their own, and three limits are lower: the 110% prior-year rule starts at $75,000 of last year's AGI instead of $150,000 (IRC 6654(d)(1)(C)); the 0.9% Additional Medicare Tax starts at $125,000 of combined wages and self-employment income instead of $200,000 (<a href="${IRS_FORM_8959}">Form 8959</a>); and the 35% bracket ends at $384,350 for 2026, half the joint return's $768,700 (Rev. Proc. 2025-32). The standard deduction is the single filer's, $16,100 for 2026. A qualifying surviving spouse uses the joint return's brackets and $32,200 standard deduction, with the single filer's thresholds for the other two.</p>
+  <h2>California sellers: 30%, 40%, 0%, 30%</h2>
+  <p>California has its own estimated payments (Form 540-ES), and they are not quarters. The Franchise Tax Board asks for 30% of the year's required amount by April 15, 40% by June 15, nothing on September 15 and the last 30% by January 15. So by June 15 a California seller should have paid 70% of the year's state estimate, while the federal schedule asks for half.</p>
+  <ul>
+    <li><strong>Who pays:</strong> generally anyone expecting to owe $500 or more of California tax after withholding and credits ($250 married/RDP filing separately).</li>
+    <li><strong>How much:</strong> the smaller of 90% of this year's California tax and 100% of last year's. If last year's California AGI was over $150,000 ($75,000 separate) it is 110% of last year's.</li>
+    <li><strong>High income:</strong> at a California AGI of $1,000,000 or more ($500,000 separate) only 90% of this year's tax counts; last year's cannot be used.</li>
+    <li><strong>Early return:</strong> file the year's return by January 31 and pay the balance, and the January payment is not needed.</li>
+  </ul>
+  <p class="muted">From FTB's <a href="${FTB_540ES}">2026 Form 540-ES instructions</a> and its <a href="${FTB_ESTIMATED}">estimated tax payments page</a>. FTB's 2026 worksheet figures the year's tax on the 2025 rate schedules with a 2026 standard deduction of $5,706 ($11,412 joint, head of household or surviving spouse), less the exemption credits. In ${esc(SITE_NAME)}, tick "I live in California all year" on the estimated-tax page and it works that worksheet from the same projection as the federal figures and shows each 540-ES payment and what is still due. The California figures are saved with the shop for its owner and admins, and the private calendar link lists the April, June and January 540-ES dates with what is still to pay by each.</p>
   <h2>Mistakes that make the payments wrong</h2>
   <div class="table-scroll"><table>
     <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
@@ -7445,7 +7709,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
     </tbody>
   </table></div>
   <h2>Quarterly estimates in ${esc(SITE_NAME)}</h2>
-  <p>The quarterly estimates page reads the Schedule C profit in your books to each period's end: sales from your imported marketplace reports less their fees, <a href="${href("/cost-of-goods-sold")}">cost of goods</a>, <a href="${href("/mileage-deduction")}">mileage</a>, expenses and the home office you saved. Choose your filing status (single, married filing jointly or separately, head of household or qualifying surviving spouse), type in last year's total tax, any W-2 wages and withholding, and the payments you have made, and it shows what to have paid by each date both ways, equal and annualized, and what is still to pay by the next one. A year still in progress is projected from the days so far, and the page says so. It is federal only and leaves out credits and itemized deductions, and it names each thing it leaves out. The same profit feeds the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>.</p>
+  <p>The quarterly estimates page reads the Schedule C profit in your books to each period's end: sales from your imported marketplace reports less their fees, <a href="${href("/cost-of-goods-sold")}">cost of goods</a>, <a href="${href("/mileage-deduction")}">mileage</a>, expenses and the home office you saved. Choose your filing status (single, married filing jointly or separately, head of household or qualifying surviving spouse), type in last year's total tax, any W-2 wages and withholding, and the payments you have made, and it shows what to have paid by each date both ways, equal and annualized, and what is still to pay by the next one. A year still in progress is projected from the days so far, and the page says so. It is federal, plus California's Form 540-ES for a full-year California resident; other states are not figured. It leaves out credits and itemized deductions, and it names each thing it leaves out. The same profit feeds the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -7481,9 +7745,13 @@ Each payment follows the profit earned to the period's end, annualized, so a sel
 
 ${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
 
+## California (Form 540-ES)
+
+California's estimated payments are 30% by April 15, 40% by June 15, 0% on September 15 and 30% by January 15, of the smaller of 90% of this year's California tax and 100% of last year's (110% when last year's California AGI was over $150,000, $75,000 separate; only this year's at a California AGI of $1,000,000, $500,000 separate, or more). No payment when under $500 ($250 separate) is owed after withholding and credits. Sources: ${FTB_540ES}, ${FTB_ESTIMATED}. ${SITE_NAME} works FTB's 2026 worksheet for a full-year resident on the estimated-tax page.
+
 ## Quarterly estimates in ${SITE_NAME}
 
-Profit to each period's end from the seller's own books (imported sales less fees, cost of goods, mileage, expenses, home office); last year's tax, wages, withholding and payments typed in; what to have paid by each date, equal and annualized, and what is still due by the next. Federal only; credits and itemized deductions left out and named.
+Profit to each period's end from the seller's own books (imported sales less fees, cost of goods, mileage, expenses, home office); last year's tax, wages, withholding and payments typed in; what to have paid by each date, equal and annualized, and what is still due by the next. Federal, plus California's Form 540-ES for a full-year resident; credits and itemized deductions left out and named.
 
 ## Questions
 
@@ -8006,7 +8274,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
   </table></div>
   <p>Every dollar of cost of goods, fees and mileage you record lowers QBI as well as profit, but the deduction never makes an expense worth leaving out: a dollar of expense takes about 20 cents off the QBI deduction and still lowers taxable income by about 80 cents, and lowers self-employment tax besides. Where the expenses come from: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>, <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> and the <a href="${href("/mileage-deduction")}">mileage deduction</a>.</p>
   <h2>The QBI deduction in ${esc(SITE_NAME)}</h2>
-  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a> and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It carries a loss forward too: a loss year in the app's books (or the figure from last year's Form 8995 line 16, typed in) comes off this year's QBI before the 20%, and a loss larger than this year's QBI shows what carries on to next year. The Schedule C worksheet (on screen, CSV and PDF) lists this business's Form 8995 lines 2, 3, 4 and 16, so the loss to keep for next year is written down with the rest of the year. It does not fill in the rest of Form 8995 or model the wage and property limit for a business with employees; your tax preparer or tax software does that.</p>
+  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a>, any self-employed health insurance and retirement contributions you type in (from AGI and from QBI, held to what the profit supports), and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It carries a loss forward too: a loss year in the app's books (or the figure from last year's Form 8995 line 16, typed in) comes off this year's QBI before the 20%, and a loss larger than this year's QBI shows what carries on to next year. The Schedule C worksheet (on screen, CSV and PDF) lists this business's Form 8995 lines 2, 3, 4 and 16, so the loss to keep for next year is written down with the rest of the year. It does not fill in the rest of Form 8995 or model the wage and property limit for a business with employees; your tax preparer or tax software does that.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -8038,7 +8306,7 @@ ${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
 
 ## In ${SITE_NAME}
 
-The quarterly estimates page shows the QBI deduction as its own line in the year's projection, from the books' Schedule C profit, with the $400 minimum and the phase-out for a business with no payroll. It takes a qualified business loss carried in (Form 8995 line 3) off the year's QBI, worked out from the books' earlier years or typed from last year's line 16. The Schedule C worksheet lists this business's Form 8995 lines 2, 3, 4 and 16. It does not fill in the rest of Form 8995 or model the wage and property limit.
+The quarterly estimates page shows the QBI deduction as its own line in the year's projection, from the books' Schedule C profit less half the self-employment tax and any self-employed health insurance and retirement contributions typed in, with the $400 minimum and the phase-out for a business with no payroll. It takes a qualified business loss carried in (Form 8995 line 3) off the year's QBI, worked out from the books' earlier years or typed from last year's line 16. The Schedule C worksheet lists this business's Form 8995 lines 2, 3, 4 and 16. It does not fill in the rest of Form 8995 or model the wage and property limit.
 
 ## Questions
 
@@ -12910,6 +13178,348 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /vintage-clothing-reseller-taxes: the searches vintage clothing sellers make ("vintage clothing reseller taxes",
+// "vintage wholesale bale taxes", "is shipping on a bale part of cost of goods"). What sets them apart from thrift
+// flippers: much of their stock arrives as a wholesale bale or box bought by the pound and shipped by freight, so
+// one price plus the freight has to become a cost per garment; pieces get mended (a zipper, buttons, a patch)
+// before listing; and a good piece is sometimes kept to wear. Sources: IRS Publication 334 (2025 returns), chapter
+// 6, as quoted (read 2026-11-30) on the furniture page (materials, freight-in, labor, closing inventory)
+// and the unsold-inventory page (personal use); the lot split rule as on the storage-unit page; mileage at the IRS
+// rates copied from the app. No wholesaler, marketplace or price is quoted: the bale price, the freight and the
+// fees are invented amounts. test/vintage-clothing-reseller-taxes.test.mjs runs the year through the app's own
+// allocateLotCost, priceMileage and buildScheduleC.
+export const VINTAGE_YEAR = 2026;
+/** One invented vintage clothing seller's 2026: one wholesale bale, one estate-sale find, two drives. */
+export const VINTAGE_EXAMPLE = {
+  bale: {
+    id: "bale",
+    title: "Wholesale bale of mixed vintage, bought by the pound",
+    date: "2026-02-10",
+    priceCents: 22500,
+    freightCents: 4150,
+    items: [
+      {
+        id: "tee",
+        title: "Single-stitch band tee",
+        expectedCents: 6500,
+        sold: { date: "2026-03-08", cents: 6800, feeCents: 884 },
+      },
+      {
+        id: "chore",
+        title: "Canvas chore coat",
+        expectedCents: 9000,
+        materials: { date: "2026-03-02", cents: 650, what: "five replacement buttons" },
+        sold: { date: "2026-04-19", cents: 9500, feeCents: 1235 },
+      },
+      {
+        id: "jeans",
+        title: "Selvedge jeans",
+        expectedCents: 7000,
+        materials: { date: "2026-05-30", cents: 480, what: "denim patch and thread" },
+        sold: { date: "2026-06-14", cents: 7200, feeCents: 936 },
+      },
+      {
+        id: "varsity",
+        title: "Wool varsity jacket",
+        expectedCents: 12000,
+        materials: { date: "2026-11-14", cents: 1150, what: "replacement zipper" },
+      },
+      { id: "souvenir", title: "Souvenir tee", expectedCents: 3000, kept: "2026-02-20" },
+      {
+        id: "flannels",
+        title: "Three flannel shirts",
+        expectedCents: 4500,
+        sold: { date: "2026-09-26", cents: 4200, feeCents: 546 },
+      },
+      { id: "windbreaker", title: "Nylon windbreaker", expectedCents: 3500 },
+    ],
+  },
+  singles: [
+    {
+      id: "leather",
+      title: "Leather jacket, estate sale",
+      date: "2026-05-30",
+      costCents: 3500,
+      sold: { date: "2026-07-11", cents: 18500, feeCents: 2405 },
+    },
+  ],
+  trips: [
+    { date: "2026-05-30", miles: 16.2, purpose: "Estate sale, the leather jacket" },
+    { date: "2026-11-14", miles: 7.4, purpose: "Notions shop, the varsity jacket's zipper" },
+  ],
+  /** Poly mailers, hangers, lint rollers: used across every piece, not traced to one. */
+  suppliesCents: 2360,
+  /** A garment steamer, kept and used: equipment, under the de minimis limit. */
+  steamer: { date: "2026-02-12", cents: 6999 },
+};
+
+/**
+ * Every garment with its cost: the bale's price and freight together split by expected price (the freight is
+ * part of what the goods cost, so it rides with them), plus any mending added after.
+ */
+export function vintageItems(ex = VINTAGE_EXAMPLE) {
+  const b = ex.bale;
+  const shares = splitLot(b.priceCents + b.freightCents, b.items, "value");
+  const out = b.items.map((i) => {
+    const share = shares.find((s) => s.id === i.id).cents;
+    const materialsCents = i.materials?.cents ?? 0;
+    return {
+      ...i,
+      acquiredDate: b.date,
+      shareCents: share,
+      materialsCents,
+      costCents: share + materialsCents,
+    };
+  });
+  for (const s of ex.singles)
+    out.push({ ...s, acquiredDate: s.date, shareCents: s.costCents, materialsCents: 0 });
+  return out;
+}
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function vintageYear(ex = VINTAGE_EXAMPLE) {
+  const items = vintageItems(ex);
+  const sum = (list, f) => list.reduce((s, i) => s + f(i), 0);
+  const sold = items.filter((i) => i.sold);
+  const kept = items.filter((i) => i.kept);
+  const line36 = sum(items, (i) => i.shareCents) - sum(kept, (i) => i.shareCents);
+  const line38 = sum(items, (i) => i.materialsCents);
+  const line40 = line36 + line38;
+  const line41 = sum(
+    items.filter((i) => !i.sold && !i.kept),
+    (i) => i.costCents,
+  );
+  const line42 = line40 - line41;
+  const line1 = sum(sold, (i) => i.sold.cents);
+  const line10 = sum(sold, (i) => i.sold.feeCents);
+  const mileage = thriftMileage(ex.trips);
+  const line5 = line1 - line42;
+  const line28 = mileage.cents + line10 + ex.suppliesCents + ex.steamer.cents;
+  return {
+    items,
+    mileage,
+    keptCents: sum(kept, (i) => i.costCents),
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      9: mileage.cents,
+      10: line10,
+      22: ex.suppliesCents,
+      "27b": ex.steamer.cents,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 38: line38, 40: line40, 41: line41, 42: line42 },
+  };
+}
+
+function vintageClothingResellerTaxes() {
+  const path = "/vintage-clothing-reseller-taxes";
+  const title = "Vintage clothing reseller taxes: bales, mending";
+  const description =
+    "Vintage clothing reseller taxes: a wholesale bale and its freight split into a cost per garment, mending, the piece you keep, and a year to Schedule C.";
+  const ex = VINTAGE_EXAMPLE;
+  const b = ex.bale;
+  const y = vintageYear(ex);
+  const m = y.mileage;
+  const [h1, h2] = m.byRate;
+  const L = y.lines;
+  const P = y.partIII;
+  const item = (id) => y.items.find((i) => i.id === id);
+  const varsity = item("varsity");
+  const souvenir = item("souvenir");
+  const tee = item("tee");
+  const baleTotal = b.priceCents + b.freightCents;
+  const expectedAll = b.items.reduce((s, i) => s + i.expectedCents, 0);
+  const evenShare = Math.floor(baleTotal / b.items.length);
+  const fate = (i) =>
+    i.sold
+      ? `sold ${rateDate(i.sold.date)}, ${dollars(i.sold.cents)}`
+      : i.kept
+        ? "kept to wear"
+        : "in stock Dec 31";
+  const itemRows = y.items
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}</th><td>${i.expectedCents ? dollars(i.expectedCents) : "&mdash;"}</td><td>${dollars(i.shareCents)}</td><td>${i.materialsCents ? `${dollars(i.materialsCents)} <span class="muted">(${esc(i.materials.what)})</span>` : "&mdash;"}</td><td>${dollars(i.costCents)}</td><td>${esc(fate(i))}</td></tr>`,
+    )
+    .join("\n");
+  const tripRows = ex.trips
+    .map(
+      (t) =>
+        `        <tr><th scope="row">${esc(rateDate(t.date))}</th><td>${esc(t.purpose)}</td><td>${t.miles.toFixed(1)}</td><td>${MILEAGE_RATES.find((r) => t.date >= r.from && t.date <= r.to).cents}¢</td></tr>`,
+    )
+    .join("\n");
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const partRows = rows([
+    ["35", "Inventory at the start of the year (the first year)", P[35]],
+    [
+      "36",
+      "Purchases: the bale with its freight and the estate-sale jacket, less the tee kept",
+      P[36],
+    ],
+    ["38", "Materials and supplies: buttons, a patch, a zipper", P[38]],
+    ["40", "Add lines 35 through 39", P[40]],
+    ["41", "Inventory at the end of the year (two pieces unsold)", P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const lineRows = rows([
+    ["1", "Gross receipts (the five sales)", L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["9", "Car and truck expenses (the two drives)", L[9]],
+    ["10", "Commissions and fees (invented amounts)", L[10]],
+    ["22", "Supplies (mailers, hangers, lint rollers)", L[22]],
+    ["27b", "Other expenses (the steamer, under the de minimis limit)", L["27b"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const faqs = [
+    {
+      q: "Do I pay tax on selling vintage clothing?",
+      a: "On the profit, when you buy pieces in order to resell them: that is a business (or, rarely, a hobby), and its profit goes on Schedule C whether you sold through an app, at a market stall or to a friend, and whether or not a Form 1099-K arrives. Clothes from your own closet sold for less than you paid are different: not income, and the loss is not deductible.",
+    },
+    {
+      q: "How do I get a cost per item from a bale bought by the pound?",
+      a: `Split the bale's cost over the pieces in it. An even split gives every piece the same share; a split in proportion to what you expect each to sell for gives the good pieces more. The bale on this page cost ${dollars(baleTotal)} with its freight; split evenly, each of its ${b.items.length} pieces would carry about ${dollars(evenShare)}, but split by expected price the band tee carries ${dollars(tee.shareCents)} and the varsity jacket ${dollars(varsity.shareCents)}. Either way the shares add back up to what you paid; which split fits is a call for you and your preparer.`,
+    },
+    {
+      q: "Is the shipping I paid on a bale deductible?",
+      a: `Yes, as part of the goods' cost, not as a shipping expense. Publication 334: “${PUB_334_FREIGHT_IN_QUOTE}” So the freight goes into each piece's cost and comes off as that piece sells; the part riding with a piece still unsold on December 31 waits in closing inventory. Postage on the labels you buy to ship to your own buyers is a different cost, an expense in the year you pay it.`,
+    },
+    {
+      q: "Can I deduct buttons, zippers and patches?",
+      a: `Yes, as part of the piece they went into. Publication 334, on Schedule C line 38: “${PUB_334_MATERIALS_QUOTE}” Mending a jacket is the nearest fit to that rule, so the zipper is part of the jacket's cost. Your own hours mending are not a cost: the form's line 37 says “${LINE_37_FORM_TEXT}.”`,
+    },
+    {
+      q: "I kept a piece from a bale to wear. What happens to its cost?",
+      a: `It comes out of your purchases. Publication 334: “${PUB_334_PERSONAL_QUOTE}” The souvenir tee on this page carried ${dollars(souvenir.costCents)} of the bale's cost; that amount leaves line 36 and is never deducted.`,
+    },
+    {
+      q: "What about pieces still unsold on December 31?",
+      a: `Their whole cost, their share of the bale and freight plus any mending, is closing inventory on line 41, and comes off in the year they sell. The varsity jacket carries ${dollars(varsity.costCents)} into ${VINTAGE_YEAR + 1}, its ${dollars(varsity.materialsCents)} zipper included.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Vintage clothing reselling often starts with a wholesale bale: fifty pounds of mixed garments for one price, plus freight to get it to your door. On the tax side, that one price has to become a cost per garment, the freight goes with the goods, the zipper you replace becomes part of the jacket, and the tee you keep to wear comes out. This page works one invented year to Schedule C.</p>
+  <h2>Is it taxable?</h2>
+  <p>Buying clothes to resell is a business, and its profit is taxable whether you sell through an app, at a market stall or in person, and whether or not a <a href="${href("/1099-k")}">Form 1099-K</a> arrives. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, and what each piece cost comes off through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> as it sells. Clearing out your own closet is not part of it: see <a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a>. Most vintage sells on a few apps at once: see <a href="${href("/depop-taxes")}">Depop</a>, <a href="${href("/etsy-taxes")}">Etsy</a>, <a href="${href("/poshmark-taxes")}">Poshmark</a> and <a href="${href("/crosslisting-taxes")}">crosslisting</a>.</p>
+  <h2>A bale is one price for many garments</h2>
+  <p>Part III needs a cost for each piece that sold and each piece still on the rack, so a bale's price is split over its pieces. An even split is simple; a split in proportion to what you expect each piece to sell for puts more of the cost on the band tee and less on the windbreaker, so each piece's profit, and the stock you carry into next year, follow what the pieces are worth. A lump-sum cost apportioned by relative value is the usual way to divide it (<a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping</a> works one lot both ways). Thrift-store hauls and bins work the same way: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a>.</p>
+  <h2>The freight rides with the goods</h2>
+  <p>The shipping you pay to have a bale delivered is part of what the garments cost, not a shipping expense. <a href="${IRS_PUB_334}">Publication 334</a>: &ldquo;${esc(PUB_334_FREIGHT_IN_QUOTE)}&rdquo; So it is split over the pieces with the bale's price, and each piece's share comes off when it sells. Postage on the labels you buy to send pieces to your own buyers is the other direction, an expense in the year you pay it: <a href="${href("/shipping-costs")}">shipping costs for resellers</a>.</p>
+  <h2>Mending is part of the piece</h2>
+  <p>Replacement buttons, a zipper, a denim patch: what goes into a garment is part of its cost. Publication 334, on line 38: &ldquo;${esc(PUB_334_MATERIALS_QUOTE)}&rdquo; The publication writes this for manufacturing; mending a garment is the nearest fit. What you use across every piece and cannot trace to one, mailers, hangers, lint rollers, is supplies on line 22. A garment steamer you keep is equipment: under the de minimis limit it can be deducted at once, as <a href="${href("/home-office-and-equipment")}">home office and equipment</a> explains. Your own hours of mending are not a cost: line 37 reads &ldquo;${esc(LINE_37_FORM_TEXT)}&rdquo;.</p>
+  <h2>The piece you keep</h2>
+  <p>Every bale has one you want to wear. Its share of the bale is not a business cost: &ldquo;${esc(PUB_334_PERSONAL_QUOTE)}&rdquo; Mark it as kept on the day you take it, and its cost leaves line 36.</p>
+  <h2>Unsold on December 31</h2>
+  <p>A piece still on the rack at New Year carries its whole cost, its share of the bale and freight and any mending, into closing inventory on line 41: &ldquo;${esc(PUB_334_CLOSING_QUOTE)}&rdquo;. It comes off in the year it sells. A count at year end tells you which pieces those are: <a href="${href("/year-end-inventory-count")}">the year-end inventory count</a>.</p>
+  <h2>One vintage seller's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026: one bale at ${dollars(b.priceCents)} with ${dollars(b.freightCents)} of freight, split by expected price, and one leather jacket from an estate sale. The bale price, the freight and every fee are invented amounts, not any wholesaler's or marketplace's rates.</p>
+    <div class="table-scroll"><table>
+      <caption>The pieces</caption>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Expected price</th><th scope="col">Share of bale and freight</th><th scope="col">Mending</th><th scope="col">Its cost</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${itemRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Drives in your own car</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Where and why</th><th scope="col">Miles</th><th scope="col">Rate</th></tr></thead>
+      <tbody>
+${tripRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The bale's ${dollars(baleTotal)} is split over ${b.items.length} pieces in proportion to their expected prices, which add up to ${dollars(expectedAll)}. The souvenir tee's ${dollars(souvenir.costCents)} leaves the year's purchases, and the varsity jacket and the windbreaker carry ${dollars(P[41])} into ${VINTAGE_YEAR + 1}. Every dollar paid for the bale and its freight is this year's cost of goods, next year's opening stock, or the kept tee. The ${m.miles.toFixed(1)} miles are worth ${dollars(L[9])}: ${h1.miles.toFixed(1)} before July 1 at ${h1.cents}¢ and ${h2.miles.toFixed(1)} after at ${h2.cents}¢ (<a href="${IRS_MILEAGE}">IRS standard mileage rates</a>, read ${esc(MILEAGE_RATES_CHECKED_ON)}; more in <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>).</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, add the bale as a lot with its price and freight as one cost, list its pieces with what you expect each to sell for, and choose the split by expected price; the shares add back up to exactly what you paid. When you buy a zipper for a piece, &ldquo;Add to cost&rdquo; on that piece adds it as materials with the day you spent it, so the worksheet puts it on line 38. Mark the tee you keep as personal use, and its cost leaves line 36. A marketplace's own sales report brings its fees to line 10; supplies and the steamer are expenses, and drives go in the mileage log at the rate on each day. The freight entered with the bale sits with it on line 36; it is in cost of goods either way. <code>test/vintage-clothing-reseller-taxes.test.mjs</code> runs this year through the app's own lot split and worksheet.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from IRS Publication 334 (for 2025 returns), chapter 6, read ${esc(FURNITURE_SOURCES_READ_ON)}, and the IRS pages linked here; the year above is invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "vintage" })}</div>`;
+  const text = `# ${title}
+
+Vintage clothing reselling: a wholesale bale bought for one price plus freight becomes a cost per garment, mending is part of the piece, and a piece kept to wear comes out of purchases.
+
+## Is it taxable?
+
+Buying clothes to resell is a business: sales on Schedule C line 1, each piece's cost through cost of goods sold as it sells. Your own closet sold at a loss is not income.
+
+## The bale and its freight
+
+Split the bale's cost (price plus freight) over its pieces, evenly or by expected price. Publication 334 (${IRS_PUB_334}): "${PUB_334_FREIGHT_IN_QUOTE}"
+
+## Mending, the kept piece, year end
+
+Line 38: "${PUB_334_MATERIALS_QUOTE}" Line 37: "${LINE_37_FORM_TEXT}." Personal use: "${PUB_334_PERSONAL_QUOTE}" Unsold pieces carry their whole cost into line 41.
+
+## One invented year (${VINTAGE_YEAR})
+
+${mdList(
+  y.items.map(
+    (i) =>
+      `${i.title}: share ${dollars(i.shareCents)}${i.materialsCents ? `, mending ${dollars(i.materialsCents)} (${i.materials.what})` : ""}; cost ${dollars(i.costCents)}; ${fate(i)}.`,
+  ),
+)}
+- Bale ${dollars(b.priceCents)} plus freight ${dollars(b.freightCents)}, split by expected price.
+- Drives: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
+- Supplies ${dollars(ex.suppliesCents)} (line 22); steamer ${dollars(ex.steamer.cents)} (line 27b, de minimis).
+
+Part III: line 36 ${dollars(P[36])}, line 38 ${dollars(P[38])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. ${SITE_NAME}'s worksheet gives the same figures. The bale price, freight and fees are invented amounts.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Vintage clothing reseller taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /retail-arbitrage-taxes: the searches retail arbitrage sellers make ("retail arbitrage taxes", "is sales tax
 // part of cost of goods sold", "do I pay taxes on retail arbitrage"). What sets them apart: they buy new goods at
 // full retail checkouts, so every receipt carries sales tax and often a coupon, an unsold item can go back to the
@@ -15657,6 +16267,269 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-business-loss: the searches a reseller makes after a slow first year ("can I deduct reselling
+// losses", "reseller loss on taxes", "is my reselling a hobby", "schedule c loss first year"). Every rule is
+// quoted from a page read on LOSS_CHECKED_ON: the Instructions for Schedule C (2025) ("Line 31", "Line 32"),
+// Publication 334 (2025) ("Activities Not Engaged in for Profit", "Net Operating Losses") and 26 U.S.C. 183(d)
+// on Cornell's LII. The IRS tax tip with the hobby questions is marked "Historical Content" by the IRS; the page
+// says so. LOSS_EXAMPLE goes through the app's own buildScheduleC in test/reseller-business-loss.test.mjs, so
+// the lines, the line 32 row and the loss warning shown are the worksheet's.
+export const LOSS_CHECKED_ON = "2026-12-02";
+export const LOSS_YEAR = 2026;
+export const IRC_183_URL = "https://www.law.cornell.edu/uscode/text/26/183";
+export const IRS_HOBBY_TIP_URL =
+  "https://www.irs.gov/newsroom/hobby-or-business-heres-what-to-know-about-that-side-hustle";
+export const SC_LOSS_ORDER_QUOTE =
+  "If your expenses (including the expenses you report on line 30) are more than your gross income, don’t enter your loss on line 31 until you have applied the at-risk rules and the passive activity loss rules.";
+export const SC_LOSS_WHERE_QUOTE =
+  "Enter your net profit or loss on line 31 and include it on Schedule 1 (Form 1040), line 3. Also, include your net profit or loss on Schedule SE (Form 1040), line 2.";
+export const SC_AT_RISK_QUOTE =
+  "The at-risk rules generally limit the amount of loss (including loss on the disposition of assets) you can claim to the amount you could actually lose in the business.";
+export const SC_32A_QUOTE = "If all amounts are at risk in this business, check box 32a.";
+export const SC_461_QUOTE =
+  "If you enter a loss on line 31, you may have an excess business loss. Use Form 461 to figure your excess business loss.";
+export const P334_NOT_FOR_PROFIT_QUOTE =
+  "If you don’t carry on your business to make a profit, there is a limit on the deductions you can take. You generally can’t use a loss from the activity to offset other income.";
+export const P334_NOL_QUOTE =
+  "If your deductions for the year are more than your income for the year, you may have an NOL. You can use an NOL by deducting it from your income in another year or years.";
+export const IRC_183D_QUOTE =
+  "If the gross income derived from an activity for 3 or more of the taxable years in the period of 5 consecutive taxable years which ends with the taxable year exceeds the deductions attributable to such activity";
+export const HOBBY_TIP_BOOKS_QUOTE =
+  "Do they carry out the activity in a businesslike manner and keep complete and accurate books and records?";
+
+/** One invented first year: four items sold, four still on the shelf, a crosslister and supplies. */
+export const LOSS_EXAMPLE = {
+  items: [
+    { title: "Denim jacket", bought: "2026-03-02", costCents: 2500, sold: "2026-04-12" },
+    { title: "Film camera", bought: "2026-03-02", costCents: 6000, sold: "2026-06-20" },
+    { title: "Sneakers", bought: "2026-05-10", costCents: 9000, sold: "2026-09-05" },
+    { title: "Wool coat", bought: "2026-09-14", costCents: 3500, sold: "2026-11-02" },
+    { title: "Record lot", bought: "2026-07-19", costCents: 18000, sold: null },
+    { title: "Brass lamp", bought: "2026-08-03", costCents: 4000, sold: null },
+    { title: "Leather bag", bought: "2026-10-11", costCents: 7000, sold: null },
+    { title: "Board games", bought: "2026-11-21", costCents: 6000, sold: null },
+  ],
+  /** One order per sold item (invented amounts, no platform's rate). */
+  orders: [
+    { item: "Denim jacket", itemCents: 9000, feeCents: 1170, labelCents: 900 },
+    { item: "Film camera", itemCents: 18000, feeCents: 2340, labelCents: 1100 },
+    { item: "Sneakers", itemCents: 16000, feeCents: 2080, labelCents: 1300 },
+    { item: "Wool coat", itemCents: 12000, feeCents: 1560, labelCents: 900 },
+  ],
+  /** A crosslister at $30 a month, paid as one year up front. */
+  subscription: { date: "2026-03-01", cents: 36000 },
+  supplies: { date: "2026-03-05", cents: 6000 },
+};
+
+const lossItem = (title, ex = LOSS_EXAMPLE) => ex.items.find((i) => i.title === title);
+
+/** The example in buildScheduleC's input shape. */
+export function lossInput(ex = LOSS_EXAMPLE) {
+  return {
+    year: LOSS_YEAR,
+    sales: ex.orders.map((o) => {
+      const it = lossItem(o.item, ex);
+      return {
+        kind: "order",
+        date: it.sold,
+        itemCents: o.itemCents,
+        shippingChargedCents: 0,
+        refundCents: 0,
+        shippingLabelCents: o.labelCents,
+        fees: [{ kind: "marketplace_fee", amountCents: o.feeCents }],
+        cogsCents: it.costCents,
+      };
+    }),
+    charges: [],
+    expenses: [
+      {
+        date: ex.subscription.date,
+        category: "software_subscriptions",
+        amountCents: ex.subscription.cents,
+      },
+      { date: ex.supplies.date, category: "supplies", amountCents: ex.supplies.cents },
+    ],
+    items: ex.items.map((i) => ({
+      title: i.title,
+      acquiredDate: i.bought,
+      costCents: i.costCents,
+      status: i.sold ? "sold" : "in_stock",
+      disposedDate: i.sold,
+    })),
+    unallocatedLots: [],
+    businessMiles: 0,
+    mileageRateCents: null,
+    filedOpeningCents: 0,
+  };
+}
+
+/** The worksheet's lines for the example, worked by hand (the test checks the app gives the same). */
+export function lossLines(ex = LOSS_EXAMPLE) {
+  const sum = (list, f) => list.reduce((s, x) => s + f(x), 0);
+  const line1 = sum(ex.orders, (o) => o.itemCents);
+  const line36 = sum(ex.items, (i) => i.costCents);
+  const line41 = sum(
+    ex.items.filter((i) => !i.sold),
+    (i) => i.costCents,
+  );
+  const line42 = line36 - line41;
+  const line5 = line1 - line42;
+  const line10 = sum(ex.orders, (o) => o.feeCents);
+  const line22 = ex.supplies.cents;
+  const postage = sum(ex.orders, (o) => o.labelCents);
+  const line27b = postage + ex.subscription.cents;
+  const line28 = line10 + line22 + line27b;
+  const line31 = line5 - line28;
+  /** Cash in less cash out: every purchase counted the day it was paid, which the form does not do. */
+  const cash = line1 - line36 - line28;
+  return {
+    line1,
+    line4: line42,
+    line5,
+    line10,
+    line22,
+    line27b,
+    line28,
+    line31,
+    line36,
+    line41,
+    cash,
+  };
+}
+
+function resellerBusinessLoss() {
+  const path = "/reseller-business-loss";
+  const title = "Can a reseller deduct a loss?";
+  const description =
+    "A reselling year that ends in a loss: what Schedule C counts (unsold stock is not part of it), lines 31 and 32, the hobby rule, and a first year worked.";
+  const L = lossLines();
+  const usd = (c) =>
+    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const loss = usd(-L.line31);
+  const faqs = [
+    {
+      q: "Can I deduct a loss from reselling?",
+      a: `Usually, if you resell to make a profit. The loss is Schedule C line 31, and the instructions say: “${SC_LOSS_WHERE_QUOTE}” So it lowers your other income and offsets other self-employment profit. Before entering it, the form asks line 32 (at risk) and line G (material participation). Publication 334 sets the limit: “${P334_NOT_FOR_PROFIT_QUOTE}”`,
+    },
+    {
+      q: "I bought a lot of stock that has not sold. Is that my loss?",
+      a: `No. Stock you still hold at year end is closing inventory (line 41) and comes out of cost of goods sold; its cost is deducted in the year each item sells. In the year on this page, ${usd(L.line41)} of unsold stock is not part of the ${loss} loss.`,
+    },
+    {
+      q: "Does a loss year make my reselling a hobby?",
+      a: `Not by itself. The law presumes an activity is carried on for profit when it makes a profit in 3 or more of 5 consecutive years (26 U.S.C. 183(d)), and short of that the question is decided on all the facts, businesslike books among them. A first year with stock still on the shelf is a common reason for a loss.`,
+    },
+    {
+      q: "What if the loss is bigger than all my other income?",
+      a: `Then you may have a net operating loss. Publication 334: “${P334_NOL_QUOTE}” The Instructions for Form 172 explain how; that is a question for your preparer.`,
+    },
+    {
+      q: "Do I pay self-employment tax in a loss year?",
+      a: "Not on this business: line 31 goes on Schedule SE line 2 as a loss, which offsets self-employment profit from any other business you have. With no other, there is no self-employment tax for the year.",
+    },
+    {
+      q: "Can the home office make the loss bigger?",
+      a: "No. The home office deduction on line 30 is limited to the tentative profit on line 29. By the simplified method the excess is lost; on Form 8829 it carries to next year. Seller Books applies the limit on the worksheet and says how much it cut.",
+    },
+  ];
+  const row = (n, label, c) =>
+    `<tr><th scope="row">${esc(n)}</th><td class="words">${esc(label)}</td><td>${usd(c)}</td></tr>`;
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">The first year of reselling often ends with more money spent than made: lots bought, a crosslister paid for, supplies, a shelf still full. Schedule C does not count that the way a bank balance does. Here is what it does count, what the form asks before a loss goes on your return, and the hobby rule that decides whether it counts at all.</p>
+  <h2>A shelf of unsold stock is not a loss</h2>
+  <p>Schedule C takes the cost of stock off your sales only as each item sells: what you bought this year (line 36), less what is still on hand on December 31 (line 41), is <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>. The rest waits for the year it sells (<a href="${href("/unsold-inventory")}">unsold inventory</a>). A loss on Schedule C comes from the running costs, fees, postage, software, supplies and miles, being more than the profit on what did sell.</p>
+  <h2>One first year, worked</h2>
+  <p>An invented reseller starts in March ${LOSS_YEAR}: eight items bought for ${usd(L.line36)}, four sold for ${usd(L.line1)}, four still on the shelf at ${usd(L.line41)}, a crosslister paid a year ahead and some supplies. ${esc(SITE_NAME)}'s worksheet gives:</p>
+  <div class="table-scroll"><table class="worked">
+    <thead><tr><th scope="col">Line</th><th scope="col"></th><th scope="col">${LOSS_YEAR}</th></tr></thead>
+    <tbody>
+      ${row("1", "Gross receipts", L.line1)}
+      ${row("36", "Purchases", L.line36)}
+      ${row("41", "Inventory at end of year (still on the shelf)", L.line41)}
+      ${row("4", "Cost of goods sold (36 less 41)", L.line4)}
+      ${row("5", "Gross profit", L.line5)}
+      ${row("10", "Marketplace fees", L.line10)}
+      ${row("22", "Supplies", L.line22)}
+      ${row("27b", "Other: postage and the crosslister", L.line27b)}
+      ${row("28", "Total expenses", L.line28)}
+      ${row("31", "Net profit or (loss)", L.line31)}
+    </tbody>
+  </table></div>
+  <p>The bank account says ${usd(L.cash)} for the year. The return says ${usd(L.line31)}. The difference, ${usd(L.line41)}, is the four unsold items: deducted when they sell, not now. A seller who typed all ${usd(L.line36)} of purchases in as an expense would claim a loss ${usd(L.line41)} too large, and owe it back as profit the year the stock sold.</p>
+  <p>Because line 31 is negative, the worksheet adds line 32 and a warning naming the questions below. It leaves line 32 unticked: only you know how the business was paid for.</p>
+  <h2>What the form asks before the loss goes in</h2>
+  <p>The Schedule C instructions: &ldquo;${esc(SC_LOSS_ORDER_QUOTE)}&rdquo; (<a href="${IRS_SC_INSTRUCTIONS}">Instructions for Schedule C</a>, line 31.)</p>
+  <ul>
+    <li><strong>Line 32, at risk.</strong> &ldquo;${esc(SC_AT_RISK_QUOTE)}&rdquo; &ldquo;${esc(SC_32A_QUOTE)}&rdquo; A reseller who paid for stock and costs with their own money, or with loans they must repay personally, is usually 32a. 32b (with Form 6198) is for money that is not at risk: a nonrecourse loan not secured by your own property, money protected against loss by a stop-loss or similar agreement, or a loan from someone with an interest in the business.</li>
+    <li><strong>Line G, material participation.</strong> If you did not materially participate, the business is passive and its loss goes through Form 8582. A seller who sources, lists and ships themselves usually participates; the instructions list the seven tests.</li>
+    <li><strong>Form 461.</strong> &ldquo;${esc(SC_461_QUOTE)}&rdquo; The limit is set far above the losses most resellers have, but the instructions point every loss to it.</li>
+  </ul>
+  <p>Then: &ldquo;${esc(SC_LOSS_WHERE_QUOTE)}&rdquo; The loss lowers your other income, a W-2 job's included, and offsets <a href="${href("/self-employment-tax")}">self-employment profit</a> from any other business.</p>
+  <h2>The hobby rule</h2>
+  <p>A loss is deductible only from something you do to make a profit. Publication 334: &ldquo;${esc(P334_NOT_FOR_PROFIT_QUOTE)}&rdquo; (<a href="${IRS_PUB_334}">Publication 334</a>.)</p>
+  <p>The law gives one safe harbour: &ldquo;${esc(IRC_183D_QUOTE)}&rdquo;, the activity is presumed to be engaged in for profit unless the IRS shows otherwise (<a href="${IRC_183_URL}">26 U.S.C. 183(d)</a>). Profit in 3 of 5 years, then. Short of that, it is decided on all the facts, and the first question the IRS's own list asks is &ldquo;${esc(HOBBY_TIP_BOOKS_QUOTE)}&rdquo; (<a href="${IRS_HOBBY_TIP_URL}">IRS tax tip 2023-61</a>, which the IRS now marks as historical content). The others: the time and effort you put in, whether you change methods to improve profit, whether the losses are normal for a start-up. Selling off your own closet at a loss is a different question again: <a href="${href("/personal-items-or-business")}">personal items or a business</a>.</p>
+  <h2>A loss bigger than your other income</h2>
+  <p>&ldquo;${esc(P334_NOL_QUOTE)}&rdquo; That is a net operating loss, figured with the Instructions for Form 172. Rare for a reseller; ask a preparer if it is you.</p>
+  <h2>In ${esc(SITE_NAME)}</h2>
+  <p>${esc(SITE_NAME)} keeps cost of goods by item and lot, so unsold stock stays in closing inventory and never inflates a loss; limits the home office on line 30 to the profit on line 29; and, in a loss year, adds line 32 to the worksheet with a note on what each box means, plus a warning naming line G, Form 461 and the hobby presumption for your preparer. It does not tick line 32, test material participation, or fill Form 461, 6198, 8582 or 172.</p>
+  <p class="muted">Wording read ${esc(LOSS_CHECKED_ON)} from the Instructions for Schedule C (2025), Publication 334 (2025), the IRS tax tip linked above and 26 U.S.C. 183 on Cornell's Legal Information Institute. The reseller and every amount are invented; the lines are the app's own worksheet for them.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "loss" })}</div>`;
+  const text = `# ${title}
+
+A Schedule C loss comes from running costs being more than the profit on what sold. Unsold stock is closing inventory (line 41), deducted the year it sells, not a loss now.
+
+## One first year, worked (invented, ${LOSS_YEAR})
+
+Line 1 ${usd(L.line1)}; line 36 ${usd(L.line36)}; line 41 ${usd(L.line41)}; line 4 ${usd(L.line4)}; line 5 ${usd(L.line5)}; line 10 ${usd(L.line10)}; line 22 ${usd(L.line22)}; line 27b ${usd(L.line27b)}; line 28 ${usd(L.line28)}; line 31 ${usd(L.line31)}. Cash for the year ${usd(L.cash)}; the difference is the unsold stock.
+
+## What the form asks
+
+Instructions for Schedule C (${IRS_SC_INSTRUCTIONS}): "${SC_LOSS_ORDER_QUOTE}" "${SC_AT_RISK_QUOTE}" "${SC_32A_QUOTE}" "${SC_461_QUOTE}" "${SC_LOSS_WHERE_QUOTE}"
+
+## The hobby rule
+
+Publication 334 (${IRS_PUB_334}): "${P334_NOT_FOR_PROFIT_QUOTE}" 26 U.S.C. 183(d) (${IRC_183_URL}): "${IRC_183D_QUOTE}", the activity is presumed to be for profit. IRS tax tip 2023-61, now marked historical (${IRS_HOBBY_TIP_URL}): "${HOBBY_TIP_BOOKS_QUOTE}"
+
+## A loss bigger than other income
+
+"${P334_NOL_QUOTE}"
+
+## In ${SITE_NAME}
+
+Unsold stock stays in closing inventory; the home office is limited to line 29; a loss year adds line 32 with a note and a warning naming line G, Form 461 and the hobby presumption. It does not tick line 32 or fill Form 461, 6198, 8582 or 172. Wording read ${LOSS_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reseller business loss", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /reseller-startup-costs: the searches a new reseller makes before the first sale ("startup costs reselling
 // business", "can I deduct inventory I bought before starting", "deduct reselling course"). The rule is quoted
 // from the 2025 Instructions for Schedule C (Part V, "Business startup costs"), the 2025 Instructions for Form
@@ -16395,6 +17268,7 @@ export function allPages() {
     stockxTaxes(),
     reverbTaxes(),
     discogsTaxes(),
+    tcgplayerTaxes(),
     grailedTaxes(),
     offerupTaxes(),
     vintedTaxes(),
@@ -16421,6 +17295,7 @@ export function allPages() {
     bookFlippingTaxes(),
     consignmentTaxes(),
     furnitureFlippingTaxes(),
+    vintageClothingResellerTaxes(),
     retailArbitrageTaxes(),
     sneakerResellingTaxes(),
     crosslistingTaxes(),
@@ -16428,6 +17303,7 @@ export function allPages() {
     shippingCosts(),
     resellerFeesCompared(),
     yearEndInventoryCount(),
+    resellerProfitAndLoss(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),
@@ -16441,6 +17317,7 @@ export function allPages() {
     qbiDeductionPage(),
     resellerLlc(),
     resellerStartupCosts(),
+    resellerBusinessLoss(),
     compare(),
     sellerLedgerAlternative(),
     quickbooksForResellers(),
@@ -16458,4 +17335,308 @@ export function allPages() {
     thanks(),
     notFound(),
   ];
+}
+
+// /reseller-profit-and-loss: the search a reseller makes for a P&L ("profit and loss statement for a
+// reselling business", "reseller P&L template", "how to calculate profit reselling"). One invented shop's
+// 2025 year, laid out as a P&L and mapped to its Schedule C lines, next to the "payouts minus what I spent"
+// figure most sellers start from. No new outside source: the Schedule C instructions as quoted on the cost
+// of goods page and the 2025 IRS mileage rate already on the mileage page (MILEAGE_RATES).
+// test/reseller-profit-and-loss.test.mjs runs the same shop through the app's buildScheduleC, so the page's
+// figures are the app's.
+export const PNL_YEAR = 2025;
+/** The shop's sales for the year, totalled (the app keeps them order by order). */
+export const PNL_SALES = {
+  itemCents: 1_840_000,
+  shippingChargedCents: 160_000,
+  refundCents: 65_000,
+  finalValueFeeCents: 238_000,
+  promotedFeeCents: 31_000,
+  shippingLabelCents: 172_000,
+};
+/** Costs that are not marketplace charges on a sale. */
+export const PNL_COSTS = {
+  storeSubscriptionCents: 26_400,
+  suppliesCents: 18_000,
+  businessMiles: 1200,
+};
+/** Stock, in groups: what was on hand at the start, what was bought, what sold and what is left. */
+export const PNL_STOCK = [
+  {
+    id: "opening-sold",
+    label: "Bought in 2024, sold in 2025",
+    acquiredDate: "2024-11-15",
+    costCents: 210_000,
+    status: "sold",
+    disposedDate: "2025-03-01",
+  },
+  {
+    id: "opening-left",
+    label: "Bought in 2024, still unsold",
+    acquiredDate: "2024-10-02",
+    costCents: 45_000,
+    status: "in_stock",
+    disposedDate: null,
+  },
+  {
+    id: "bought-sold",
+    label: "Bought in 2025, sold in 2025",
+    acquiredDate: "2025-04-10",
+    costCents: 590_000,
+    status: "sold",
+    disposedDate: "2025-09-20",
+  },
+  {
+    id: "bought-left",
+    label: "Bought in 2025, still unsold",
+    acquiredDate: "2025-10-18",
+    costCents: 175_000,
+    status: "in_stock",
+    disposedDate: null,
+  },
+  {
+    id: "bought-kept",
+    label: "Bought in 2025, kept for yourself",
+    acquiredDate: "2025-06-05",
+    costCents: 15_000,
+    status: "personal_use",
+    disposedDate: "2025-08-01",
+  },
+];
+export const pnlMileageRateCents = () =>
+  MILEAGE_RATES.find((r) => r.from === `${PNL_YEAR}-01-01` && r.to === `${PNL_YEAR}-12-31`).cents;
+
+/** The shop's P&L, worked the way the app's Schedule C worksheet does (the test checks it against it). */
+export function resellerPnl(s = PNL_SALES, c = PNL_COSTS, stock = PNL_STOCK, year = PNL_YEAR) {
+  const start = `${year - 1}-12-31`;
+  const end = `${year}-12-31`;
+  const inYear = (d) => d > start && d <= end;
+  const onHand = (i, day) => i.acquiredDate <= day && !(i.disposedDate && i.disposedDate <= day);
+  const sum = (f) => stock.filter(f).reduce((t, i) => t + i.costCents, 0);
+  const grossSales = s.itemCents + s.shippingChargedCents;
+  const netSales = grossSales - s.refundCents;
+  const opening = sum((i) => onHand(i, start));
+  const purchases = sum((i) => inYear(i.acquiredDate));
+  const personal = sum(
+    (i) => i.status === "personal_use" && i.disposedDate && inYear(i.disposedDate),
+  );
+  const closing = sum((i) => onHand(i, end));
+  const cogs = opening + purchases - personal - closing;
+  const grossProfit = netSales - cogs;
+  const car = Math.round(c.businessMiles * pnlMileageRateCents());
+  const other = s.shippingLabelCents + c.storeSubscriptionCents;
+  const expenses = s.promotedFeeCents + car + s.finalValueFeeCents + c.suppliesCents + other;
+  const netProfit = grossProfit - expenses;
+  // What most sellers start from: money in from payouts less every dollar out, stock included.
+  const payouts =
+    grossSales - s.refundCents - s.finalValueFeeCents - s.promotedFeeCents - s.shippingLabelCents;
+  const cashSpent = purchases + c.storeSubscriptionCents + c.suppliesCents;
+  const cashView = payouts - cashSpent;
+  return {
+    grossSales,
+    netSales,
+    opening,
+    purchases,
+    personal,
+    closing,
+    cogs,
+    grossProfit,
+    car,
+    other,
+    expenses,
+    netProfit,
+    payouts,
+    cashSpent,
+    cashView,
+    lines: {
+      1: grossSales,
+      2: s.refundCents,
+      3: netSales,
+      4: cogs,
+      5: grossProfit,
+      7: grossProfit,
+      8: s.promotedFeeCents,
+      9: car,
+      10: s.finalValueFeeCents,
+      22: c.suppliesCents,
+      "27b": other,
+      28: expenses,
+      31: netProfit,
+      35: opening,
+      36: purchases - personal,
+      41: closing,
+      42: cogs,
+    },
+  };
+}
+
+function resellerProfitAndLoss() {
+  const path = "/reseller-profit-and-loss";
+  const title = "Profit and loss statement for resellers";
+  const description =
+    "How to lay out a reseller's P&L: sales, refunds, cost of goods, fees, shipping and mileage, one shop's year worked line by line and matched to Schedule C.";
+  const s = PNL_SALES;
+  const c = PNL_COSTS;
+  const p = resellerPnl();
+  const rate = pnlMileageRateCents();
+  const row = (label, cents, { line = "", strong = false, minus = false } = {}) =>
+    `        <tr${strong ? ' class="total"' : ""}><th scope="row">${strong ? `<strong>${esc(label)}</strong>` : esc(label)}</th><td class="n">${minus ? "−" : ""}${dollars(cents)}</td><td>${esc(line)}</td></tr>`;
+  const pnlRows = [
+    row("Item sales", s.itemCents, { line: "1" }),
+    row("Shipping charged to buyers", s.shippingChargedCents, { line: "1" }),
+    row("Refunds to buyers", s.refundCents, { line: "2", minus: true }),
+    row("Net sales", p.netSales, { line: "3", strong: true }),
+    row("Cost of goods sold", p.cogs, { line: "4 (Part III, line 42)", minus: true }),
+    row("Gross profit", p.grossProfit, { line: "5 and 7", strong: true }),
+    row("Marketplace selling fees", s.finalValueFeeCents, { line: "10", minus: true }),
+    row("Promoted listing fees", s.promotedFeeCents, { line: "8", minus: true }),
+    row("Shipping labels", s.shippingLabelCents, { line: "27b (Part V)", minus: true }),
+    row("Store subscription", c.storeSubscriptionCents, { line: "27b (Part V)", minus: true }),
+    row("Mailers, tape and labels", c.suppliesCents, { line: "22", minus: true }),
+    row(
+      `Mileage, ${c.businessMiles.toLocaleString("en-US")} business miles at ${rate} cents`,
+      p.car,
+      { line: "9", minus: true },
+    ),
+    row("Total expenses", p.expenses, { line: "28", strong: true, minus: true }),
+    row("Net profit", p.netProfit, { line: "31", strong: true }),
+  ].join("\n");
+  const stockRows = PNL_STOCK.map(
+    (i) =>
+      `        <tr><th scope="row">${esc(i.label)}</th><td class="n">${dollars(i.costCents)}</td></tr>`,
+  ).join("\n");
+  const cogsRows = [
+    ["35", "Stock on hand at the start of the year, at cost", p.opening],
+    ["36", "Purchases, less the item kept for yourself", p.purchases - p.personal],
+    ["41", "Stock on hand at the end of the year, at cost", p.closing],
+    ["42", "Cost of goods sold (35 + 36 − 41)", p.cogs],
+  ]
+    .map(
+      ([n, label, v]) =>
+        `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td class="n">${dollars(v)}</td></tr>`,
+    )
+    .join("\n");
+  const gap = p.cashView - p.netProfit;
+  const cogsGap = p.cogs - p.purchases;
+  const faqs = [
+    {
+      q: "What goes on a profit and loss statement for a reselling business?",
+      a: `Sales (including the shipping buyers paid you), less refunds, is net sales. Less the cost of the items that sold is gross profit. Less the costs of selling (marketplace fees, ad fees, shipping labels, supplies, subscriptions, mileage) is net profit. For a sole proprietor that net profit is the figure on Schedule C line 31.`,
+    },
+    {
+      q: "Is the money I spend on inventory an expense?",
+      a: `Not in the year you buy it, if you keep an inventory. It goes into cost of goods sold when the item sells; what is still unsold on December 31 is closing inventory (line 41) and comes off next year. In the shop on this page, ${dollars(p.closing)} of stock is still on the shelf, so it is not part of 2025's costs. The Schedule C instructions also allow a small business to choose not to keep an inventory: “${NO_INVENTORY_QUOTE}” Which applies to you is a question for your tax preparer.`,
+    },
+    {
+      q: "Should I use my payouts as my sales figure?",
+      a: `No. A payout is what is left after the marketplace took its fees, the label and the refunds. Gross sales go on line 1 and the fees go on their own lines, so the 1099-K (which reports the gross) and your return can be matched. In this shop the payouts were ${dollars(p.payouts)} against ${dollars(p.grossSales)} of gross sales.`,
+    },
+    {
+      q: "Do I need a monthly P&L, or just one for the year?",
+      a: `The tax return needs the year. A month-by-month view is how you see which months and which platforms make money, and it helps with quarterly estimated tax. ${SITE_NAME} shows both from the same records.`,
+    },
+    {
+      q: "Can I use this P&L for a loan or a rental application?",
+      a: `A lender or landlord sets what it accepts; many ask for the tax return itself, or for a statement prepared or reviewed by an accountant. A P&L that matches your Schedule C line for line is easier to explain, but ask the lender what it needs.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A reseller's profit is not payouts minus what you spent. Stock you bought but have not sold is not a cost yet, the fees inside a payout are, and the miles to the thrift store count too. A profit and loss statement puts each in its place, and for a sole proprietor it is the same arithmetic as Schedule C.</p>
+  <h2>The layout</h2>
+  <ol>
+    <li><strong>Net sales:</strong> item sales plus the shipping buyers paid you, less refunds (Schedule C lines 1 to 3).</li>
+    <li><strong>Cost of goods sold:</strong> what the items that sold cost you, worked from inventory at the start of the year, purchases and inventory at the end (line 4, from Part III; <a href="${href("/cost-of-goods-sold")}">cost of goods sold for resellers</a> goes line by line).</li>
+    <li><strong>Gross profit:</strong> net sales less cost of goods (line 5).</li>
+    <li><strong>Expenses:</strong> marketplace fees (line 10), promoted listing fees (line 8), shipping labels and subscriptions (Part V, line 27b), supplies (line 22), mileage (line 9) and the rest (<a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>).</li>
+    <li><strong>Net profit:</strong> gross profit less expenses (line 31), the figure self-employment tax and income tax start from.</li>
+  </ol>
+  <h2>One shop's ${PNL_YEAR}</h2>
+  <div class="worked">
+    <p class="muted">An invented shop selling on one marketplace, totalled for the year. Mileage is priced at the IRS standard rate for ${PNL_YEAR}, ${rate} cents a mile (<a href="${href("/mileage-deduction")}">mileage deduction</a>).</p>
+    <div class="table-scroll"><table>
+      <caption>Profit and loss, January 1 to December 31, ${PNL_YEAR}</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col" class="n">Amount</th><th scope="col">Schedule C line</th></tr></thead>
+      <tbody>
+${pnlRows}
+      </tbody>
+    </table></div>
+    <p>The stock behind cost of goods sold, at what it cost:</p>
+    <div class="table-scroll"><table>
+      <caption>Stock in ${PNL_YEAR}, by group</caption>
+      <thead><tr><th scope="col">Group</th><th scope="col" class="n">Cost</th></tr></thead>
+      <tbody>
+${stockRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III, ${PNL_YEAR}</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col" class="n">Amount</th></tr></thead>
+      <tbody>
+${cogsRows}
+      </tbody>
+    </table></div>
+  </div>
+  <h2>Payouts minus spending gives a different number</h2>
+  <p>The same year worked the quick way: payouts of ${dollars(p.payouts)} (gross sales less refunds, fees, promoted fees and labels), less ${dollars(p.cashSpent)} spent on stock, the subscription and supplies, is ${dollars(p.cashView)}. The P&L says ${dollars(p.netProfit)}, ${dollars(Math.abs(gap))} ${gap > 0 ? "less" : "more"}. Two things make the difference here:</p>
+  <ul>
+    <li><strong>Stock is counted when it sells, not when it is bought.</strong> Cost of goods sold is ${dollars(p.cogs)}, against ${dollars(p.purchases)} of purchases: the ${dollars(p.opening)} of stock carried in from 2024 came in, the ${dollars(p.closing)} still on the shelf went out to next year, and the ${dollars(p.personal)} item the seller kept was never a business cost. Net, cost of goods is ${dollars(Math.abs(cogsGap))} ${cogsGap > 0 ? "more" : "less"} than the ${dollars(p.purchases)} spent on stock. In a year you stock up, the quick figure understates profit; in a year you sell down, it overstates it.</li>
+    <li><strong>The miles were never paid out of the business account,</strong> so the quick figure leaves out ${dollars(p.car)} of mileage.</li>
+  </ul>
+  <p>A net profit that is wrong in either direction carries into self-employment tax and income tax (<a href="${href("/self-employment-tax")}">self-employment tax for resellers</a>, <a href="${href("/quarterly-estimated-tax")}">quarterly estimated tax</a>).</p>
+  <h2>A P&L in ${esc(SITE_NAME)}</h2>
+  <p>Import each platform's payout or order report and ${esc(SITE_NAME)} splits every sale into the item price, shipping charged, refunds and each kind of fee, and links the sale to the stock item it came from, so cost of goods follows the sale. The Profit &amp; loss page shows revenue, fees and postage, cost of goods and net profit for any date range, by platform and by month, with the sales ledger behind it as a CSV, and downloads the same figures as a profit and loss statement by month (one column per month and a total, as a PDF or CSV) for a lender, a landlord or your preparer. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> lays the same records out on the form's lines, Part III included, for you or your preparer. Already reconciling payouts in a spreadsheet? <a href="${href("/reconcile-payouts")}">Reconciling payouts</a> shows how the deposits tie back to the sales.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">Line numbers are from the 2025 Schedule C (<a href="${IRS_SCHEDULE_C}">IRS Schedule C page</a>); where a cost belongs (for example, shipping labels as other expenses or in cost of goods) can be a choice you and your preparer make. The shop is invented; <code>test/reseller-profit-and-loss.test.mjs</code> runs it through the app's own Schedule C worksheet.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "pnl" })}</div>`;
+  const text = `# ${title}
+
+A reseller's profit is not payouts minus spending. A P&L counts stock when it sells, fees on their own lines and mileage too; for a sole proprietor it is Schedule C's arithmetic.
+
+## The layout
+
+1. Net sales: item sales + shipping charged − refunds (lines 1 to 3).
+2. Cost of goods sold (line 4, from Part III: 35 + 36 − 41).
+3. Gross profit (line 5).
+4. Expenses: marketplace fees (10), promoted fees (8), labels and subscriptions (27b), supplies (22), mileage (9).
+5. Net profit (line 31).
+
+## One invented shop's ${PNL_YEAR}
+
+${mdList([
+  `Item sales ${dollars(s.itemCents)}; shipping charged ${dollars(s.shippingChargedCents)}; refunds ${dollars(s.refundCents)}; net sales ${dollars(p.netSales)}`,
+  `Cost of goods sold ${dollars(p.cogs)} (opening ${dollars(p.opening)}, purchases less personal use ${dollars(p.purchases - p.personal)}, closing ${dollars(p.closing)}); gross profit ${dollars(p.grossProfit)}`,
+  `Fees ${dollars(s.finalValueFeeCents)}; promoted ${dollars(s.promotedFeeCents)}; labels ${dollars(s.shippingLabelCents)}; subscription ${dollars(c.storeSubscriptionCents)}; supplies ${dollars(c.suppliesCents)}; mileage ${dollars(p.car)} (${c.businessMiles} miles at ${rate} cents)`,
+  `Total expenses ${dollars(p.expenses)}; net profit ${dollars(p.netProfit)}`,
+  `Payouts minus spending: ${dollars(p.payouts)} − ${dollars(p.cashSpent)} = ${dollars(p.cashView)}`,
+])}
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reseller profit and loss", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
 }

@@ -9,6 +9,8 @@ import {
   subDocumentGapsForVendor,
   subDocumentName,
   subDocumentRequestEmail,
+  subDocumentsToChase,
+  subDocumentsToChaseText,
   subDocumentWarningText,
 } from "./sub-documents";
 
@@ -105,6 +107,14 @@ describe("subDocumentGaps", () => {
     );
     expect(late?.problem).toBe("expired");
     expect(late?.message).toContain("The renewal on file starts 2026-12-11.");
+    // A copy that took effect today and lapses sooner is not a renewal: still expiring.
+    expect(
+      subDocumentGaps(
+        one,
+        [w9, lic("old", "2026-12-20"), lic("short", "2026-12-10", TODAY)],
+        TODAY,
+      )[0],
+    ).toMatchObject({ problem: "expiring", documentId: "old" });
   });
 
   it("licenses in two states are checked apart; one with no expiry never lapses", () => {
@@ -192,6 +202,54 @@ describe("subDocumentRequestEmail", () => {
     );
     expect(subDocumentName({ kind: "other", label: "EMR letter", jurisdiction: null })).toBe(
       "EMR letter",
+    );
+  });
+});
+
+describe("subDocumentsToChase", () => {
+  it("groups a sub's gaps, worst first, and caps the phrases at four", () => {
+    const papers = [
+      doc({ kind: "w9", vendor: "Bay Paint" }),
+      ...["CA", "NV", "AZ", "OR", "WA"].map((st, i) =>
+        doc({
+          id: `l${i}`,
+          kind: "contractor_license",
+          jurisdiction: st,
+          expiresOn: i === 4 ? "2026-12-20" : "2026-11-01",
+        }),
+      ),
+    ];
+    const rows = subDocumentsToChase(subDocumentGaps(subs, papers, TODAY));
+    expect(rows.map((r) => [r.vendor, r.problem])).toEqual([["Ace Drywall, Inc.", "missing"]]);
+    const ace = rows[0];
+    expect(ace?.gaps.map((g) => g.problem)).toEqual([
+      "missing",
+      "expired",
+      "expired",
+      "expired",
+      "expired",
+      "expiring",
+    ]);
+    expect(subDocumentsToChaseText(ace as never)).toBe(
+      "Ace Drywall, Inc.: no W-9 on file; AZ contractor's license expired 2026-11-01; CA contractor's license expired 2026-11-01; NV contractor's license expired 2026-11-01; and 2 more (Mesa Clinic, Oak Ave).",
+    );
+  });
+
+  it("says today for a license that lapses today", () => {
+    const rows = subDocumentsToChase(
+      subDocumentGaps(
+        subs,
+        [
+          doc({}),
+          doc({ vendor: "Bay Paint" }),
+          doc({ id: "b", vendor: "Bay Paint", kind: "business_license", expiresOn: "2026-12-05" }),
+        ],
+        TODAY,
+      ),
+    );
+    expect(rows.map((r) => r.vendor)).toEqual(["Bay Paint"]);
+    expect(subDocumentsToChaseText(rows[0] as never)).toBe(
+      "Bay Paint: business license expires 2026-12-05, in 1 day (Mesa Clinic).",
     );
   });
 });

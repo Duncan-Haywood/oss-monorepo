@@ -2,7 +2,7 @@
 // contractor, listed with today's status, archived when replaced, and checked against the
 // subcontracts on the company's open jobs (job_cost_commitments of kind "subcontract"). Every plan,
 // like the subs' insurance certificates. Every query filters by org. A W-9 never keeps a number.
-import type { SubDocumentDto, SubDocumentListDto } from "@shared/api/types";
+import type { InsuranceFileDto, SubDocumentDto, SubDocumentListDto } from "@shared/api/types";
 import { documentStatus } from "@shared/company-documents";
 import {
   type SubDocumentInput,
@@ -16,6 +16,7 @@ import { badRequest, notFound } from "../lib/errors";
 import { newId } from "../lib/ids";
 import { isoDay } from "./payapps/cash";
 import { jobsOf, openSubcontracts } from "./sub-certificates";
+import { purgeSubDocumentFiles, subDocumentFilesByDocument } from "./sub-document-files";
 
 /** Enough for a few hundred subs with a W-9 and a license or two each, and their history. */
 export const MAX_SUB_DOCUMENTS = 1000;
@@ -36,7 +37,7 @@ export interface SubDocumentFields {
 
 const blank = (v: string | null | undefined) => (v ? v : null);
 
-function dto(row: Row, today: string): SubDocumentDto {
+function dto(row: Row, today: string, files: Map<string, InsuranceFileDto[]>): SubDocumentDto {
   return {
     id: row.id,
     vendor: row.vendor,
@@ -51,6 +52,7 @@ function dto(row: Row, today: string): SubDocumentDto {
     archived: row.archived,
     ...documentStatus(row.expiresOn, today),
     updatedAt: row.updatedAt.toISOString(),
+    files: files.get(row.id) ?? [],
   };
 }
 
@@ -95,16 +97,17 @@ export async function listSubDocuments(
   orgId: string,
 ): Promise<SubDocumentListDto> {
   const today = isoDay(ctx.now());
-  const [rows, jobs] = await Promise.all([
+  const [rows, jobs, files] = await Promise.all([
     ctx.db.select().from(subDocuments).where(eq(subDocuments.orgId, orgId)),
     jobsOf(ctx, orgId),
+    subDocumentFilesByDocument(ctx, orgId),
   ]);
   const subcontracts = await openSubcontracts(ctx, orgId, jobs);
   const vendors = [...new Set(subcontracts.map((s) => s.vendor.trim()))].sort((a, b) =>
     a.localeCompare(b),
   );
   return {
-    items: rows.sort(byListOrder).map((r) => dto(r, today)),
+    items: rows.sort(byListOrder).map((r) => dto(r, today, files)),
     gaps: subDocumentGaps(subcontracts, rows.map(toSubDocumentInput), today),
     vendors,
     today,
@@ -138,7 +141,11 @@ function check(v: {
 }
 
 async function one(ctx: AppContext, orgId: string, id: string): Promise<SubDocumentDto> {
-  return dto(await getRow(ctx, orgId, id), isoDay(ctx.now()));
+  const [row, files] = await Promise.all([
+    getRow(ctx, orgId, id),
+    subDocumentFilesByDocument(ctx, orgId),
+  ]);
+  return dto(row, isoDay(ctx.now()), files);
 }
 
 export async function createSubDocument(
@@ -202,6 +209,15 @@ export async function updateSubDocument(
     archived: patch.archived ?? row.archived,
   };
   check(next);
+  if (next.kind === "w9" && row.kind !== "w9") {
+    const files = (await subDocumentFilesByDocument(ctx, orgId)).get(id) ?? [];
+    if (files.length > 0) {
+      throw badRequest(
+        "This record has files, and a W-9's file is kept only by choice: delete its files first, " +
+          "or add the W-9 as a new record",
+      );
+    }
+  }
   await ctx.db
     .update(subDocuments)
     .set(next)
@@ -214,4 +230,5 @@ export async function deleteSubDocument(ctx: AppContext, orgId: string, id: stri
   await ctx.db
     .delete(subDocuments)
     .where(and(eq(subDocuments.id, id), eq(subDocuments.orgId, orgId)));
+  await purgeSubDocumentFiles(ctx, orgId, id);
 }
