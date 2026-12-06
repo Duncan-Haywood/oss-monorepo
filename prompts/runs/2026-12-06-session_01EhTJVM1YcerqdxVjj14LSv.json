@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVM1YcerqdxVjj14LSv",
+  "track": "process",
+  "prompt_version": 2,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T05:24:46Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "stalled_prs.py: cancelled-only heads get their own bucket instead of 'red' (doc friction 2026-12-06T03:25)",
+  "projects": [],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget on the shared token ran out (search calls, then land_pr.py open); waited for the 06:08 UTC reset"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/process/backlog/P133-pinned-number-test-and-mutation-before-merge.json",
+      "issue": "P133's change, a pinned outside-source test plus one seeded mutation in the definition of done, is already in PRODUCT_PLAYBOOK.md section 7 ('The rules come from a named source', 'Seed one bug before you merge' via quality_mutate.py). The open row reads as unsolved work."
+    },
+    {
+      "file": "platform/ci/quality_mutate.py",
+      "issue": "The test command runs in the target's directory, so a repo-root path to the test file fails the baseline. The hint says so clearly, but it costs one retry."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post. A one-bucket tool fix doesn't make a post, and CLAUDE.md asks for consolidated posts rather than one per PR. The stalled-PR tool already has three posts.",
+      "did": "Put the reason for the bucket in the tool's docstring instead",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 0 workable (89 claimed). Ideas inbox empty. Routed process/2. Backlog: P129 and P130 are claimed by open PRs #21737 and #21757, and P133 was claimed by another run 2 min before mine. main_health was green (370/371, 1 skip). Picked the top live doc-friction fault in a tool: stalled_prs.py ('red' for cancelled-only). Mutation check: caught (2 failures). Backlog ids touched: none (P133 noted as stale in doc_friction).",
+  "corrections": [],
+  "redteam": null
+}
