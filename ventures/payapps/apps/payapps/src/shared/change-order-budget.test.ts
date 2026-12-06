@@ -119,6 +119,53 @@ describe("planBudgetMoves", () => {
     });
     expect(planBudgetMoves([item("b", 5), item("b", -5)], lines).moves).toEqual([]);
   });
+
+  it("moves a split line type by type when the change only shifts budget between types", () => {
+    // One item: $0 net, labor -$500 / material +$500 (a takeoff revision that trades one for the other).
+    const one = planBudgetMoves(
+      [{ sovLineId: "a", budgetCents: 0, budgetSplit: { labor: -50_000, material: 50_000 } }],
+      lines,
+    );
+    const shifted = {
+      sovLineId: "a",
+      beforeCents: 4_500_000,
+      afterCents: 4_500_000,
+      split: { labor: 2_450_000, material: 2_050_000 },
+    };
+    expect(one).toEqual({ moves: [shifted], skipped: [] });
+    // Two items on the line whose totals cancel but whose types do not.
+    const two = planBudgetMoves(
+      [
+        { sovLineId: "a", budgetCents: -50_000, budgetSplit: { labor: -50_000 } },
+        { sovLineId: "a", budgetCents: 50_000, budgetSplit: { material: 50_000 } },
+      ],
+      lines,
+    );
+    expect(two).toEqual({ moves: [shifted], skipped: [] });
+    // A shift that takes a type below $0 is listed, not made.
+    expect(
+      planBudgetMoves(
+        [
+          {
+            sovLineId: "a",
+            budgetCents: 0,
+            budgetSplit: { labor: -3_000_000, material: 3_000_000 },
+          },
+        ],
+        lines,
+      ),
+    ).toEqual({ moves: [], skipped: [{ sovLineId: "a", changeCents: 0, reason: "below-zero" }] });
+    // A line with no split, or no budget, has no types to shift: nothing moves or is listed.
+    expect(
+      planBudgetMoves(
+        [
+          { sovLineId: "b", budgetCents: 0, budgetSplit: { labor: -5, material: 5 } },
+          { sovLineId: "c", budgetCents: 0, budgetSplit: { labor: -5, material: 5 } },
+        ],
+        lines,
+      ),
+    ).toEqual({ moves: [], skipped: [] });
+  });
 });
 
 describe("helpers", () => {
@@ -227,5 +274,43 @@ describe("a revised takeoff's change order moves the budget a re-won bid would h
         }
       });
     }
+  });
+
+  it("a revision that trades labor for subcontract at the same cost moves the type budgets", () => {
+    const bid = [
+      line("Framing", "labor", "Framing crew", 10, 10_000),
+      line("Framing", "subcontract", "Framing sub", 10, 10_000),
+    ];
+    const revised = [
+      line("Framing", "labor", "Framing crew", 5, 10_000),
+      line("Framing", "subcontract", "Framing sub", 15, 10_000),
+    ];
+    const won = jobFromEstimate(computeEstimate(bid, rates, {}));
+    const sov = won.lines.map((l, i) => ({
+      id: `sov${i}`,
+      itemNumber: l.itemNumber,
+      description: l.description,
+    }));
+    const now = won.lines.map((l, i) => ({
+      sovLineId: `sov${i}`,
+      budgetCents: l.budgetCents,
+      split: l.budgetByCategory,
+    }));
+    const rev = compareTakeoff(bid, revised, rates);
+    const coItems = changeOrderItemsFromRevision(rev, sov).map((i) => ({
+      sovLineId: "sovLineId" in i ? i.sovLineId : "new",
+      budgetCents: i.budgetCents,
+      budgetSplit: i.budgetSplit,
+    }));
+    expect(coItems).toHaveLength(1);
+    expect(coItems[0]?.budgetCents).toBe(0);
+    const plan = planBudgetMoves(coItems, now);
+    const rewon = jobFromEstimate(computeEstimate(revised, rates, {}));
+    expect(plan.skipped).toEqual([]);
+    expect(plan.moves).toHaveLength(1);
+    const clean = Object.fromEntries(
+      Object.entries(plan.moves[0]?.split ?? {}).filter(([, v]) => v !== 0),
+    );
+    expect(clean).toEqual(rewon.lines[0]?.budgetByCategory);
   });
 });

@@ -124,6 +124,23 @@ describe("change order cost budgets", () => {
     expect(after.report.lines.find((l) => l.sovLineId === b)?.budgetCents).toBe(3_000_000);
   });
 
+  it("shifts a split line's types when the change nets to $0 (labor for subcontract)", async () => {
+    const { as, base, jc, a } = await job();
+    const co = await addCo(base, as, "CO-10", [
+      {
+        sovLineId: a,
+        amountCents: 15_000,
+        budgetCents: 0,
+        budgetSplit: { labor: -500_000, material: 500_000 },
+      },
+    ]);
+    const d = await approve(base, as, co.id);
+    expect(d.changeOrders.find((x) => x.id === co.id)?.budgetMovedCents).toBe(0);
+    const after = await report(jc, as);
+    expect(after.report.lines.find((l) => l.sovLineId === a)?.budgetCents).toBe(4_500_000);
+    expect(after.costTypeSplits[a]).toEqual({ labor: 2_000_000, material: 2_500_000 });
+  });
+
   it("moves nothing when rejected, when none is stated, or without job costing", async () => {
     const { as, base, jc, a } = await job();
     const rejected = await addCo(base, as, "CO-9", [
