@@ -930,5 +930,10 @@ mutant each fail it).
    (planpdf-thickness-step, `stepFaces` in `pairDoubleLines`, `planpdf-step.test.mjs`, made-up sheets only;
    `docs/plan-pdf-real-sheet.md`); re-landed 2026-12-06 with guards from the Escondido ADU bench
    (reland-21562: both parts 24 in or more, spacings 0.5 to 4.5 in apart; that sheet 99.6% recall
-   either way, 103.5 vs 100.8 ft of line on no wall).
+   either way, 103.5 vs 100.8 ft of line on no wall). A second drafter's sheet, done 2026-12-06
+   (second-drafter-sheet, `docs/plan-pdf-sdc-sheet.md`, `planpdf-sdc-bench.mjs`): San Diego County's free
+   standard Plan C, AutoCAD LT at 3/8" = 1'-0", 17 walls traced; recall 94.8% to 99.1% after a closet's
+   2 ft return beside a bypass door is kept as a return (`facesAcrossGap`, `planpdf-returns.test.mjs`);
+   Escondido unchanged, the VA sheet joins 16 more real doors. Next: furniture and casework (104.3 ft of
+   false line there, drawn grey on that sheet), read from stroke colour or the sheet's wall thicknesses.
 
