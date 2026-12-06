@@ -313,3 +313,37 @@ describe("isOperatorAuthenticated (cookie-read)", () => {
     await expect(isOperatorAuthenticated()).resolves.toBe(true);
   });
 });
+
+describe("production fails closed without a password (quality audit 2026-12-01 defect 3)", () => {
+  beforeEach(() => {
+    delete process.env.OPERATOR_DASHBOARD_PASSWORD;
+    cookieGet.mockReset();
+    vi.stubEnv("NODE_ENV", "production");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    restorePasswordEnv();
+  });
+
+  it("requireOperatorAuth refuses server actions", async () => {
+    const result = await requireOperatorAuth();
+    expect(result.ok).toBe(false);
+  });
+
+  it("isOperatorAuthenticated is false", async () => {
+    await expect(isOperatorAuthenticated()).resolves.toBe(false);
+  });
+
+  it("a whitespace-only password still counts as unset and refuses", async () => {
+    process.env.OPERATOR_DASHBOARD_PASSWORD = "   ";
+    const result = await requireOperatorAuth();
+    expect(result.ok).toBe(false);
+  });
+
+  it("open demo still works in development", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    await expect(requireOperatorAuth()).resolves.toEqual({ ok: true });
+    await expect(isOperatorAuthenticated()).resolves.toBe(true);
+  });
+});

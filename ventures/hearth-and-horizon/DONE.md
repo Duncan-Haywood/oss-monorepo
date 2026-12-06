@@ -593,6 +593,7 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   morning shift (88 hours, 84%) gives 41 hours, the same 2.3 days the wrong
   memo promised, for about £15,000 a year against £41,500. Observed after:
   43 hours. Job-shop setting serves the quoting bet's readers.
+- *(Done: The Closer Goes In Last, Ballinvarra (invented), Co. Kilkenny, Mon 12 to Wed 28 Sep 2067; text only.)* Tolerance stack-up with a shared (common-cause) error: bay 9,034 / 9,041 mm, nine 1,000 mm carcasses, fillers from 32 mm stock at least 12 mm, so +10 / -23 mm; 1,140 carcasses on 96 jobs, sd 0.62 = within-job 0.15 + between-job 0.60; independent (root-sum-square) run sd 1.86 mm, about 1 in 28 million; shared part adds linearly, run sd 5.42 mm, about 1 in 31; fence zeroed 1.5 mm long, every carcass passes ±2 mm, run 9,013.8, fillers 10.1 mm; closer remade at 988.05 to a bench-measured 8,012.15, run 9,000.2; cost one spoiled carcass (about EUR 640) and an empty end bay at the Saturday opening. Keep clear of merge bias (*All Four by Friday*) and multiple comparisons.
 
 ## Little Lamps
 
