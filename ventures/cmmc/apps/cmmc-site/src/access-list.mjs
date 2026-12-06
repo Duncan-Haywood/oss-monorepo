@@ -44,6 +44,8 @@ export const LAST_ROLE = FIRST + ROLE_ROWS - 1;
 export const REVIEW_MONTHS = 12;
 /** The Level 1 requirements this file is evidence for. */
 export const REQUIREMENTS = ["AC.L1-b.1.i", "AC.L1-b.1.ii", "IA.L1-b.1.v", "IA.L1-b.1.vi"];
+/** The same four at Level 2 (NIST SP 800-171), whose requirement pages link this template. */
+export const NIST_IDS = ["3.1.1", "3.1.2", "3.5.1", "3.5.2"];
 
 export const YES_NO = ["Yes", "No"];
 export const ACCOUNT_KINDS = ["Employee", "Contractor", "Shared login", "Service or process"];
