@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVMRfgrUuuFjmoiz2Ya",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T16:56:07Z",
+  "ended": "2026-12-03T17:06:13Z",
+  "wall_minutes": 10.24,
+  "tokens_in": 2607924,
+  "tokens_out": 12588,
+  "cost_usd": 1.2694,
+  "tool_calls": 35,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21497",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "ci_profile.py --runs 600 died on an HTTP 502 from the jobs API after 550 runs with no retry; --runs 500 worked",
+    "merge blocked: land_pr.py merge -> 405 'Required status check risk-review is expected'; every pull_request_target run (Risk review, Security gate) is startup_failure since ~2026-12-02 23:00 UTC, repo-wide; owner notified",
+    "land_pr.py checks --ready --wait 1800 run with a 600 s background timeout was killed; rerun with a longer timeout went green (29 checks)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/ci_profile.py",
+      "issue": "one 502 from GET actions/runs/<id>/jobs aborts the whole 600-run reading and caches nothing; a retry or skip-that-run would save a rerun of several minutes"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "no docs/posts post: a test-loop speed-up in one bet's e2e suite is internal and would not interest a reader",
+      "did": "history doc only",
+      "result": "docs/history/payapps-e2e-phone-width-perf-2026-12-03.md"
+    }
+  ],
+  "writeups": [
+    "docs/history/payapps-e2e-phone-width-perf-2026-12-03.md",
+    "docs/reports/2026-12-03-pull-request-target-startup-failure.md"
+  ],
+  "goal": null,
+  "notes": "Metric: payapps browser e2e wall time. 03-phone-width.spec.ts alone 15.6 s -> 7.2/7.4/7.5 s; full pnpm test:e2e warm 50.9 s -> 42.3 s (local 4-core container, Playwright's reported times). Before profile: console timestamps around goto and networkidle; 17 sub-pages x ~0.6 s networkidle = ~10.4 s. Change: the 17 sub-pages checked in six tabs of one context. Seeded 900px overflow on /wip still fails the spec with its label. CI before: e2e step median 80 s over 12 runs (ci_profile --runs 500). CI after: payapps (browser e2e) test:e2e step 76 s on this PR's run (one sample; cold or warm D1 cache not checked).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c6c6f693-fc5d-572e-829a-322454d1dda1",
+    "transcripts": 1,
+    "first": "2026-12-03T16:56:07Z",
+    "last": "2026-12-03T17:06:21Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 68,
+        "output": 12588,
+        "thinking": 2611,
+        "cache_read": 2544297,
+        "cache_write_5m": 0,
+        "cache_write_1h": 63559,
+        "api_equivalent_usd": 1.2694,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 68,
+      "output": 12588,
+      "thinking": 2611,
+      "cache_read": 2544297,
+      "cache_write_5m": 0,
+      "cache_write_1h": 63559,
+      "api_equivalent_usd": 1.2694,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 34,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.24,
+      "active_minutes": 10.24,
+      "model_minutes": 2.01,
+      "tool_minutes": 8.23,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "profile one Playwright spec, parallelise a loop, seed a fault, write up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 118.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

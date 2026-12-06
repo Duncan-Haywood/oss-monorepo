@@ -132,31 +132,42 @@ test("the first-pay-app path fits a phone", async ({ page }) => {
   await expect(page).toHaveURL(/#change-orders$/);
   const desc = await page.getByPlaceholder("Description", { exact: true }).boundingBox();
   expect(desc?.width ?? 0).toBeGreaterThan(250);
-  for (const sub of [
-    "submittals",
-    "daily-reports",
-    "tm-tickets",
-    "job-cost",
-    "certified-payroll",
-    "sworn-statement",
-  ]) {
-    await page.goto(`${jobPath}/${sub}`);
-    await expectNoSidewaysScroll(page, sub);
-  }
-  for (const sub of [
-    "cash",
-    "billing",
-    "team",
-    "quickbooks",
-    "insurance",
-    "documents",
-    "estimates",
-    "price-list",
-    "crews",
-    "timesheets",
-    "wip",
-  ]) {
-    await page.goto(`${orgPath}/${sub}`);
-    await expectNoSidewaysScroll(page, sub);
-  }
+  // The job's and the company's other pages, each checked in its own tab of this signed-in context,
+  // six at a time. Every page still waits for the network to go quiet (~0.6 s) before it is
+  // measured; overlapping those waits took the spec from ~15 s to ~6 s
+  // (docs/history/payapps-e2e-phone-width-perf-2026-12-03.md).
+  const pages = [
+    ...[
+      "submittals",
+      "daily-reports",
+      "tm-tickets",
+      "job-cost",
+      "certified-payroll",
+      "sworn-statement",
+    ].map((sub) => ({ sub, path: `${jobPath}/${sub}` })),
+    ...[
+      "cash",
+      "billing",
+      "team",
+      "quickbooks",
+      "insurance",
+      "documents",
+      "estimates",
+      "price-list",
+      "crews",
+      "timesheets",
+      "wip",
+    ].map((sub) => ({ sub, path: `${orgPath}/${sub}` })),
+  ];
+  const queue = [...pages];
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      const tab = await page.context().newPage();
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        await tab.goto(next.path);
+        await expectNoSidewaysScroll(tab, next.sub);
+      }
+      await tab.close();
+    }),
+  );
 });
