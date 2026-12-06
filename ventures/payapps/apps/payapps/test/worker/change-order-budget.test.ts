@@ -111,6 +111,29 @@ describe("change order cost budgets", () => {
     expect(after.costTypeSplits[deck]).toEqual({ labor: 150_000, material: 250_000 });
   });
 
+  it("moves a split line's types when the change only moves cost between them ($0 total)", async () => {
+    // Red team 2026-12-06: a revised takeoff that turns material into subcontract at the same cost
+    // used to be accepted and then dropped on approval, leaving the types as bid.
+    const { as, base, jc, a } = await job();
+    const co = await addCo(base, as, "CO-9", [
+      {
+        sovLineId: a,
+        amountCents: 10_000,
+        budgetCents: 0,
+        budgetSplit: { material: -500_000, subcontract: 500_000 },
+      },
+    ]);
+    const d = await approve(base, as, co.id);
+    expect(d.changeOrders.find((x) => x.id === co.id)?.budgetMovedCents).toBe(0);
+    const after = await report(jc, as);
+    expect(after.report.lines.find((l) => l.sovLineId === a)?.budgetCents).toBe(4_500_000);
+    expect(after.costTypeSplits[a]).toEqual({
+      labor: 2_500_000,
+      material: 1_500_000,
+      subcontract: 500_000,
+    });
+  });
+
   it("leaves a line with no budget, and a move below $0, for re-budgeting by hand", async () => {
     const { as, base, jc, b, c } = await job();
     const co = await addCo(base, as, "CO-8", [
