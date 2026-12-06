@@ -751,6 +751,18 @@ class ClaimRaceTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.main(self.b, "--claim", "one-slug", "--slug", "another-slug")
 
+    def test_bare_claim_with_slug_claims_the_slug(self):
+        # 2026-12-04..06 friction (2 sessions): `--slug X --claim` died on argparse's
+        # "expected one argument"; it now claims X, and bare --claim alone says what to pass.
+        code, out = self.main(self.a, "--slug", "new thing", "--claim", "--note", "x")
+        self.assertEqual(code, 0, out)
+        self.assertIn("CLAIMED claim/payapps/new-thing", out)
+        code, out = self.main(self.b, "--claim", "--slug", "new thing")
+        self.assertEqual(code, 4, out)
+        self.assertIn("TAKEN", out)
+        with self.assertRaises(SystemExit):
+            self.main(self.b, "--claim")
+
     def test_number_used_twice_needs_a_slug(self):
         # jobshop-quote's Next numbered two items 15 (2026-11-27); --claim 15 took the second.
         roadmap = self.a / "apps" / "payapps" / "ROADMAP.md"
@@ -1373,6 +1385,94 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertNotIn("  - #21001", out)
         self.assertTrue(rc.RELAND_SLUG.match("reland-21000--2"))
         self.assertFalse(rc.RELAND_SLUG.match("reland-pages"))
+
+    def test_finish_first_hides_work_main_already_holds_and_spreads_the_rest(self):
+        # 2026-12-01/02: #21090 re-landed #21000 and was listed after #21000 merged itself;
+        # and three runs lost reland-<N> claims "0 min" after reading the same first PR.
+        rows = rc.parse_pr_rows(
+            "21090\t2026-12-01T15:00:00Z\tfalse\tjobshop-quote (bet #2): re-land PR #21000 picker\n"
+            "21091\t2026-12-01T15:00:00Z\tfalse\tpayapps (bet #1): re-land the lien page [lien-page-reland]\n"
+            "21092\t2026-12-01T15:01:00Z\tfalse\tcmmc (bet #4): follow-up to #21000 [login-banner]\n"
+            "21093\t2026-12-01T15:02:00Z\tfalse\tcmmc (bet #4): offboarding [offboarding]\n"
+            "21094\t2026-12-01T15:03:00Z\tfalse\tcmmc (bet #4): mobile devices [mobile-devices]\n")
+        landed = ({21000, 21050}, {"lien-page"})
+        self.assertEqual(rc.on_main(rows[0], landed), 21000)
+        self.assertEqual(rc.on_main(rows[1], landed), "lien-page")
+        self.assertIsNone(rc.on_main(rows[2], landed))  # not a re-land: names #21000, is new work
+        now = rc.calendar.timegm((2026, 12, 1, 18, 0, 0, 0, 0, 0))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(),
+                                                      landed=landed), 3)
+        out = buf.getvalue()
+        self.assertIn("Already on main, not listed: #21090 (#21000 merged), #21091 ([lien-page] merged)", out)
+        self.assertNotIn("  - #21090", out)
+        firsts = set()
+        for tag in ("0000000000", "0000000001", "0000000002"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(), landed=landed, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"21092", "21093", "21094"})
+
+    def test_finish_first_flags_a_pr_main_may_already_hold(self):
+        # 2026-12-06: #21552 [seller-books-org-prefetch] was listed after #21544
+        # [seller-books-signed-in-prefetch] put the same feature on main.
+        t0 = rc.calendar.timegm((2026, 12, 5, 0, 0, 0, 0, 0, 0))
+        row = {"number": 21552, "updated": t0, "title":
+               "seller-books (bet #5): fetch the shop pages' code from the shop picker [seller-books-org-prefetch]"}
+        public = "ventures/seller-books/apps/seller-books/src/client/routes/public.tsx"
+        files = [public, "docs/history/x.md", "prompts/runs/r.json"]
+        busy = [(t0 + i, f"seller-books (bet #5): engine rule page {i} (#{100 + i})", {public}) for i in range(5)]
+        dup = (t0 + 99, "perf(seller-books): shop pages load before the click [seller-books-signed-in-prefetch] (#21544)",
+               {public})
+        self.assertIsNone(rc.main_overlap(row, files, busy))  # a busy file, common words only
+        self.assertEqual(rc.main_overlap(row, files, busy + [dup]), (dup[1], public))
+        self.assertIsNone(rc.main_overlap(row, files[1:], busy + [dup]))  # docs and records don't count
+        self.assertIsNone(rc.main_overlap(dict(row, updated=t0 + 100), files, busy + [dup]))  # merged before
+        log = mock.Mock(returncode=0, stdout=(
+            "\x00200\tabc\tperf: shop prefetch (#21544)\n\nventures/a/x.tsx\nREADME.md\n"
+            "\x00100\t\tshallow root (#1)\n\nventures/a/x.tsx\nventures/a/y.tsx\n"))
+        with mock.patch.object(rc, "git", lambda *a, **k: log):
+            self.assertEqual(rc.main_changes(Path("."), 0), [(200, "perf: shop prefetch (#21544)", {"ventures/a/x.tsx"})])
+        rows = rc.parse_pr_rows("21552\t2026-12-05T00:00:00Z\tfalse\t" + row["title"] + "\n")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc.print_stalled_bet_prs(Path("."), t0 + 10 * 3600, rows=rows, claimed=set(),
+                                     landed=(set(), set()), overlaps={21552: (dup[1], public)})
+        self.assertIn("same work? main has since changed public.tsx in: perf(seller-books)", buf.getvalue())
+
+    def test_landed_on_main_reads_numbers_and_slugs(self):
+        log = mock.Mock(returncode=0, stdout="cmmc: banner [login-banner] (#21002)\n"
+                                              "jobshop: picker [qbo-customer-picker-reland] (#21087)\nno pr here\n")
+        with mock.patch.object(rc, "git", lambda *a, **k: log):
+            self.assertEqual(rc.landed_on_main(Path(".")),
+                             ({21002, 21087}, {"login-banner", "qbo-customer-picker"}, {}))
+
+    def test_a_merged_reland_hides_the_pr_it_relanded(self):
+        # 2026-12-06: #21605, #21674, #21678 led "Finish first" after their re-lands merged.
+        log = mock.Mock(returncode=0, stdout=(
+            "jobshop-site (bet #2 front door): stainless, re-land of PR #21678 [reland-21678] (#21794)\n"
+            "einvoice (bet #3): Sammelrechnung [reland-21605] (#21810)\n"
+            "cmmc (bet #4): follow-up to #21500 [banner-2] (#21811)\n"))
+        with mock.patch.object(rc, "git", lambda *a, **k: log):
+            landed = rc.landed_on_main(Path("."))
+        self.assertEqual(landed[2], {21678: 21794, 21605: 21810})  # a follow-up is not a re-land
+        rows = rc.parse_pr_rows(
+            "21678\t2026-12-05T20:00:00Z\tfalse\tjobshop-site (bet #2 front door): stainless [how-to-quote-stainless]\n"
+            "21605\t2026-12-05T20:00:00Z\tfalse\teinvoice-preflight (bet #3 front door): Sammelrechnung [e-rechnung-sammelrechnung]\n"
+            "21500\t2026-12-05T20:00:00Z\tfalse\tcmmc (bet #4): login banner [banner]\n")
+        self.assertEqual(rc.on_main(rows[0], landed), 21794)
+        self.assertEqual(rc.on_main(rows[1], landed), 21810)
+        self.assertIsNone(rc.on_main(rows[2], landed))
+        now = rc.calendar.timegm((2026, 12, 6, 12, 0, 0, 0, 0, 0))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(),
+                                                      landed=landed, overlaps={}), 1)
+        out = buf.getvalue()
+        self.assertIn("#21678 (#21794 merged), #21605 (#21810 merged)", out)
+        self.assertIn("  - #21500", out)
 
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.

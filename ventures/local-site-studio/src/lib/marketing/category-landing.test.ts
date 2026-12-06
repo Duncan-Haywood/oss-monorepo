@@ -122,3 +122,15 @@ describe("categoryLandingPageByHref", () => {
     expect(categoryLandingPageByHref("/websites-for-does-not-exist")).toBeUndefined();
   });
 });
+
+describe("no category page sells a phone agent that does not exist (audit 2026-12-01 defect 1)", () => {
+  // No telephony provider is wired (/docs/voice-agent-flow): the Complete tier
+  // delivers a call script and FAQ pack, not live call answering.
+  it("never claims Complete answers calls or books appointments", () => {
+    for (const page of CATEGORY_LANDING_PAGES) {
+      const text = JSON.stringify(page);
+      expect(text, page.href).not.toMatch(/adds an AI phone agent/i);
+      expect(text, page.href).not.toMatch(/with the AI phone agent for/i);
+    }
+  });
+});

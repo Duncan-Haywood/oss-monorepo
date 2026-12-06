@@ -153,4 +153,74 @@ describe("supplier review", () => {
     expect((await review(t, s.id, { reviewedOn: daysAgo(1) }, viewer.id)).status).toBe(403);
     expect((await list(t, viewer.id)).policy.reviewEveryMonths).toBe(12);
   });
+
+  it("keeps every review, newest first; a late-recorded older one never moves the latest back", async () => {
+    const t = await setupTenant();
+    const s = await addSupplier(t, "Acme Anodizing");
+    interface History {
+      supplierName: string;
+      items: { reviewedOn: string; note: string }[];
+    }
+    const history = (as = t.userId) =>
+      json<History>(api(path(t, `/suppliers/${s.id}/performance-reviews`), { as }));
+    expect((await history()).items).toEqual([]);
+
+    await json(review(t, s.id, { reviewedOn: daysAgo(200), note: "Kept approved" }));
+    await json(review(t, s.id, { reviewedOn: daysAgo(20), note: "Probation: late deliveries" }));
+    // Last year's review, typed in late from the paper file.
+    await json(review(t, s.id, { reviewedOn: daysAgo(400), note: "First approval" }));
+    // A double click: the same date and decision is kept once.
+    await json(review(t, s.id, { reviewedOn: daysAgo(20), note: "Probation: late deliveries" }));
+
+    const h = await history();
+    expect(h.supplierName).toBe("Acme Anodizing");
+    expect(h.items.map((r) => [r.reviewedOn, r.note])).toEqual([
+      [daysAgo(20), "Probation: late deliveries"],
+      [daysAgo(200), "Kept approved"],
+      [daysAgo(400), "First approval"],
+    ]);
+    const sup = await json<{
+      items: { id: string; performanceReviewedOn: string | null; performanceReviewNote: string }[];
+    }>(api(path(t, "/suppliers"), { as: t.userId }));
+    const row = sup.items.find((i) => i.id === s.id);
+    expect(row?.performanceReviewedOn).toBe(daysAgo(20));
+    expect(row?.performanceReviewNote).toBe("Probation: late deliveries");
+
+    // Every member reads it; another org's supplier is a 404, and has no reviews to read.
+    const viewer = await createTestUser("Viewer");
+    await addToOrg(t.orgId, viewer.id, "viewer");
+    expect((await history(viewer.id)).items).toHaveLength(3);
+    const other = await setupTenant();
+    expect(
+      (await api(path(other, `/suppliers/${s.id}/performance-reviews`), { as: other.userId }))
+        .status,
+    ).toBe(404);
+  });
+
+  it("downloads every supplier's reviews as one CSV, this org's only", async () => {
+    const t = await setupTenant();
+    const acme = await addSupplier(t, "Acme Anodizing");
+    const heat = await addSupplier(t, "Hot Spot Heat Treat");
+    await json(review(t, heat.id, { reviewedOn: daysAgo(30), note: "Kept approved" }));
+    await json(review(t, acme.id, { reviewedOn: daysAgo(400), note: "First approval" }));
+    await json(review(t, acme.id, { reviewedOn: daysAgo(10), note: "=Probation, late" }));
+    const other = await setupTenant();
+    const theirs = await addSupplier(other, "Their Plating");
+    await json(review(other, theirs.id, { reviewedOn: daysAgo(5), note: "Theirs" }));
+
+    const viewer = await createTestUser("Viewer");
+    await addToOrg(t.orgId, viewer.id, "viewer");
+    const res = await api(path(t, "/suppliers/performance-reviews/export.csv"), { as: viewer.id });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/csv");
+    expect(res.headers.get("Content-Disposition")).toContain("supplier-reviews.csv");
+    const today = daysAgo(0);
+    expect((await res.text()).split("\r\n")).toEqual([
+      "Supplier,Reviewed,Decision,Recorded",
+      `Acme Anodizing,${daysAgo(10)},"'=Probation, late",${today}`,
+      `Acme Anodizing,${daysAgo(400)},First approval,${today}`,
+      `Hot Spot Heat Treat,${daysAgo(30)},Kept approved,${today}`,
+      "",
+    ]);
+  });
 });

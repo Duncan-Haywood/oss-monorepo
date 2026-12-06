@@ -294,6 +294,7 @@ export class FakeAccountingSync implements AccountingSync {
       ...(input.dueDate ? { dueDate: input.dueDate } : {}),
       ...(input.billEmail ? { billEmail: input.billEmail } : {}),
       ...(input.billAddr ? { billAddr: [...input.billAddr] } : {}),
+      ...(input.shipAddr ? { shipAddr: [...input.shipAddr] } : {}),
       ...(input.customerMemo ? { customerMemo: input.customerMemo } : {}),
       ...(input.classId ? { classId: input.classId } : {}),
       ...(input.locationId ? { locationId: input.locationId } : {}),

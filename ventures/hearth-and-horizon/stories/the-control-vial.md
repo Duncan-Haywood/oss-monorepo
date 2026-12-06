@@ -56,7 +56,7 @@ The rule, therefore, was old and clear, and Esther had it on the wall in two lan
 
 Esther looked at the nine vials. She was a tired woman at the end of a night's sleep that had not been much, in a room without a window, and for a moment she saw very clearly what a person might do.
 
-She might take one down and hold it to the window in the corridor, where the light was better, and give it a shake. If it went clear, throw them all away. If it went on being cloudy, which it would, because a vial that has been frozen for a few hours near a plate and then warmed for three is not the same as one frozen solid, she would say to herself that it was all right. Twenty-three babies would get their injections. Twenty-three mothers would go home glad.
+She might take one down and hold it to the window in the corridor, where the light was better, and give it a shake. If it went clear, throw them all away. If it went on being cloudy, which it would, because a vial that has been frozen for a few hours near a plate and then warmed for two is not the same as one frozen solid, she would say to herself that it was all right. Twenty-three babies would get their injections. Twenty-three mothers would go home glad.
 
 She did it. She actually took the first vial down, and turned it in her hand in the corridor light, and shook it, and watched it stay milky, and felt her chest loosen.
 
@@ -64,7 +64,7 @@ She did it. She actually took the first vial down, and turned it in her hand in 
 
 "I'm only looking."
 
-"I know. I want to say something about what you are looking at, and I will say it once. A cloudy vial is what a good vial looks like. It is also what a vial looks like that was frozen for two hours and forty minutes and has had three hours to warm up, and I cannot tell you which of those you are holding, and neither can you. If you give this one, I will log it. I will log it as given from a suspected frozen batch without a test, because that is what it is. I would much rather log something else. But I will not write that it was fine."
+"I know. I want to say something about what you are looking at, and I will say it once. A cloudy vial is what a good vial looks like. It is also what a vial looks like that was frozen for two hours and forty minutes and has had two hours to warm up, and I cannot tell you which of those you are holding, and neither can you. If you give this one, I will log it. I will log it as given from a suspected frozen batch without a test, because that is what it is. I would much rather log something else. But I will not write that it was fine."
 
 She stood in the corridor with the vial in her hand.
 
@@ -166,7 +166,7 @@ The fourth settled in six minutes. The white sand lay at the bottom exactly as i
 
 "Fail," said Chain. "Frozen. The label is on the cap, number 4. I have recorded it."
 
-The fifth passed. The sixth failed. The seventh passed. The eighth passed, and she felt it in her hands, a tiny trembling she had not noticed until then. The ninth she did last. It stood cloudy for forty minutes and she did not breathe the whole time.
+The fifth passed. The sixth failed. The seventh failed. The eighth passed, and she felt it in her hands, a tiny trembling she had not noticed until then. The ninth she did last. It stood cloudy for forty minutes and she did not breathe the whole time.
 
 Six vials were good. Three were not. Sixty doses were saved and thirty were poured down the sluice with the rest of the clinic's waste, and the district's wastage figure, which she would see on the dashboard the next day in a small, dull, yellow square, was now twelve.
 
@@ -180,13 +180,13 @@ Twelve. She laughed, which surprised her, and put the back of her wrist to her m
 
 * * *
 
-They gave the injections at six the next morning, as she had promised, in the cool, with the sun just up and the hills pink, and the babies protested in the usual way.
+They gave the injections at six the next morning, as she had promised, in the cool, before the sun was up, and the babies protested in the usual way.
 
 Twenty-three of them. It took an hour. When the last one had been given Esther sat on the step of the church hall with a cup of tea. Father Joseph, who had said *of course* last night when she asked for the hall and then gone home to bed, came across the yard in his sandals and sat beside her.
 
 "The Angelus is at six," he said, "and I have missed it. Again."
 
-"It's ten past."
+"It's ten past seven."
 
 "I know. I miss it every day I am up before the bell. I ring the bell, and then I run to something."
 
@@ -206,7 +206,7 @@ She smiled. Inside the hall the mothers had rolled their mats and were singing q
 
 "No," she said. "It could not. It just told me what I was looking at."
 
-Father Joseph nodded. For a while neither of them said anything. Inside the vaccine room, on its bracket over the door, the grey speaker went on watching a fridge that no longer ran. The cold box beside it, with the last three vials of that batch laid on their ice, sat very still with the lid shut, and the light came across the floor in a slow gold bar, and out in the yard a baby, fed and dosed and wrapped, put its fist in its mouth and slept.
+Father Joseph nodded. For a while neither of them said anything. Inside the vaccine room, on its bracket over the door, the grey speaker went on watching a fridge that no longer ran. The cold box beside it, with the last vials of that batch laid on their ice, sat very still with the lid shut, and the light came across the floor in a slow gold bar, and out in the yard a baby, fed and dosed and wrapped, put its fist in its mouth and slept.
 
 ---
 
