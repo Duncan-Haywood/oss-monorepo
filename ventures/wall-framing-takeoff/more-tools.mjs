@@ -58,6 +58,7 @@ export const GROUPS = [
   ["Interior finishes", [
     ["drywall-calculator.html", "Drywall calculator"],
     ["how-many-sheets-of-drywall.html", "Drywall sheets, counted"],
+    ["how-much-drywall-tape-and-mud.html", "Drywall tape and mud, measured"],
     ["paint-calculator.html", "Paint calculator"],
     ["trim-calculator.html", "Baseboard and casing calculator"],
     ["flooring-calculator.html", "Flooring calculator"],
