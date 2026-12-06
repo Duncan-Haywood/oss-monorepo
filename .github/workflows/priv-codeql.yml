@@ -52,7 +52,7 @@ concurrency:
 jobs:
   analyze:
     name: codeql (${{ matrix.language }})
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 90
     permissions:
       contents: read
@@ -111,7 +111,7 @@ jobs:
     name: codeql gate (${{ matrix.language }})
     if: github.event_name == 'pull_request'
     needs: analyze
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: read
