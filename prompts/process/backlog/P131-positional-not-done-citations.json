@@ -1,0 +1,26 @@
+{
+  "id": "P131",
+  "title": "--bets offered Not done notes a later entry closed by place ('the entry above's \"Not done\"')",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "roadmap_claim.not_done_notes knew two ways a later ROADMAP entry cites the note it closed: a quoted note ('\"Not done: ...\"') and a slug ('the first \"Not done\" of new-job-state-picker-address'). The commonest form names the entry by place: 'the entry above's \"Not done\"', 'the first Not done of the entry above', 'the \"Not done\" of the \"No receipts?\" entry below' (about 15 in the bets' ROADMAPs on 2026-12-03). --bets kept offering those notes, so runs read the entry, found it closed, and moved on.",
+  "evidence": [
+    "run record 2026-12-01-session_01AcxTtHTuUr1VjoQ11rSSdP: --bets named the ISO 2768 drawing-dimension 'Not done' as a gap although iso-2768-drawing-dims (cited as 'the entry above's \"Not done\"') had closed it; about 5 minutes lost",
+    "roadmap_claim.py --bets on 2026-12-03 (before this change): the same note, ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md:1531, was still the first gap listed",
+    "a first cut that closed every item of the cited note wrongly dropped 9 open items across 5 ROADMAPs (an entry citing 'the entry above's \"Not done\"' had closed one item of four; 'narrows the \"long tail\" Not done'; two ordinals pointing at the wrong item); the shipped rule drops 3 items, each checked by hand"
+  ],
+  "change": "A citation by place resolves to the adjacent entry (or the nearest one whose title holds the named words, numbers included) and closes only the items the citing entry's title shares two words with (half the item's words without an ordinal), or the item a quoted phrase names; 'both'/'all' close every item; 'part of', 'narrows' and 'toward' close none. A leading date ('2026-12-01: ...') is skipped when reading an entry's title.",
+  "touches": [
+    "platform/ci/roadmap_claim.py",
+    "platform/ci/test_roadmap_claim.py"
+  ],
+  "metric": "run records (doc_friction) reporting that a --bets 'Not done' gap had already been closed by a later ROADMAP entry, in the 7 days after merge vs the 7 days before",
+  "baseline": "2026-12-01..02 records: at least 5 such reports (roadmap_claim.py --bets, 'closed by later entries'); not all were positional citations",
+  "opened": "2026-12-03",
+  "source": "friction_rank.py / measure 'Doc friction by file' (roadmap_claim.py --bets, 72 reports)",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21456",
+  "result": null,
+  "history": []
+}
