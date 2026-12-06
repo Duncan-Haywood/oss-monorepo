@@ -9578,6 +9578,56 @@ function renderCategoryTile({ id, title, blurb, count, examples, note = '', acce
   });
 }
 
+/**
+ * Drops whole-line `//` comments from every inline `<script>` in a page.
+ *
+ * The hub's inline module is written with its reasoning beside the code, and
+ * until 2026-11-25 all of it shipped: 23 KB of the 87 KB of script on the
+ * front door was comment lines, 7 KB of its 44 KB brotli transfer, on the one
+ * page most visitors see first (docs/history/hub-perf-2026-11-25-script-comments.md).
+ *
+ * Only lines whose first non-space characters are `//` go, and nothing else
+ * moves: indentation, blank lines and every code line stay byte for byte. In
+ * code such a line can only be a comment (a regex cannot start with `//`, and
+ * a quoted string cannot span lines without a backslash continuation); inside
+ * a block comment, dropping it changes nothing. The one place it could be
+ * content is a multi-line template literal or a continued string, so a script
+ * holding a backtick or a backslash before a newline is left whole, and a
+ * comment line holding a block comment's closing mark is kept. JSON-LD
+ * and other typed data blocks are never touched.
+ */
+export function stripInlineScriptComments(html) {
+  // An exact scan for the two opening tags the build writes, not a tag regex:
+  // this reshapes the build's own markup and is no HTML filter.
+  const OPENS = ['<script>', '<script type="module">'];
+  const CLOSE = '</script>';
+  let out = '';
+  let at = 0;
+  for (;;) {
+    let start = -1;
+    let open = '';
+    for (const tag of OPENS) {
+      const i = html.indexOf(tag, at);
+      if (i !== -1 && (start === -1 || i < start)) [start, open] = [i, tag];
+    }
+    if (start === -1) break;
+    const bodyStart = start + open.length;
+    const end = html.indexOf(CLOSE, bodyStart);
+    if (end === -1) break;
+    const body = html.slice(bodyStart, end);
+    out += html.slice(at, bodyStart);
+    if (body.includes('`') || /\\\r?\n/.test(body)) {
+      out += body;
+    } else {
+      // A `//` line holding `*/` may be the end of a block comment; it stays.
+      out += body.split('\n').filter((line) => !/^\s*\/\//.test(line) || line.includes('*/')).join('\n');
+    }
+    out += CLOSE;
+    at = end + CLOSE.length;
+  }
+  return out + html.slice(at);
+}
+
 export function renderHub(
   surfaces,
   baseUrl,
@@ -9618,7 +9668,7 @@ export function renderHub(
   // The product lines (business.mjs). Tools the build did not publish drop out of the cards.
   const publishedTools = new Map(surfaces.map((s) => [s.slug, cardName(s.title)]));
 
-  return `<!doctype html>
+  return stripInlineScriptComments(`<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -10782,7 +10832,7 @@ ${OFFLINE_WIDGET_SCRIPT}
   </script>
 </body>
 </html>
-`;
+`);
 }
 
 // ---------------------------------------------------------------------------
