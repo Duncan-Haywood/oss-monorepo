@@ -247,9 +247,10 @@ function checkAmounts(data: WaiverData): ValidationError[] {
     ...checkClaimAmount(data.totalValue, "totalValue", "Total value"),
     ...checkClaimAmount(data.amountUnpaid, "amountUnpaid", "Remains unpaid"),
   ];
-  if (errors.length > 0) return errors;
+  // Compare the amounts only when both read as dollars, but always check the dates below: an
+  // early return here hid a reversed date range behind a $0.00 total (red team 2026-12-05).
   const dollars = (v: unknown) => Number(String(v ?? "").replace(/[$,\s]/g, ""));
-  if (dollars(data.amountUnpaid) > dollars(data.totalValue)) {
+  if (errors.length === 0 && dollars(data.amountUnpaid) > dollars(data.totalValue)) {
     errors.push({
       field: "amountUnpaid",
       code: "INVALID_MONEY",
