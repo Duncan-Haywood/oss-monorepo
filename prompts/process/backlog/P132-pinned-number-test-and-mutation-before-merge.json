@@ -30,7 +30,11 @@
     },
     {
       "date": "2026-12-06",
-      "note": "Renumbered P128 -> P132 (P128 is the main-frozen banner). Closed: PRODUCT_PLAYBOOK.md §7 already carries both lines, 'The rules come from a named source, and one test pins it' and 'Seed one bug before you merge' (platform/ci/quality_mutate.py), added after this row was written in PR #14434. Research half dropped with standalone research (owner, 2026-11-25)."
+      "note": "Renumbered from P128: P128 also went to the main-frozen banner item (PR #21708), which landed at the same time; this open item had no PR naming it."
+    },
+    {
+      "date": "2026-12-06",
+      "note": "Closed: PRODUCT_PLAYBOOK.md §7 already carries both lines, 'The rules come from a named source, and one test pins it' and 'Seed one bug before you merge' (platform/ci/quality_mutate.py), added after this row was written in PR #14434. Research half dropped with standalone research (owner, 2026-11-25)."
     }
   ]
 }

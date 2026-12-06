@@ -130,7 +130,11 @@ test("scheduleC maps income, categories and mileage to lines and the totals agre
   assert.equal(c.lineTotals["8"], 120);
   assert.equal(c.lineTotals["25"], 300);
   assert.equal(c.lineTotals["15"], 250);
-  assert.equal(c.lineTotals["27a"], 115); // training + an unknown category
+  assert.equal(c.lineTotals["27b"], 115); // training + an unknown category (27b from the 2025 form on)
+  assert.equal(c.lineTotals["27a"], undefined);
+  assert.ok(c.notes.some((n) => /line 27b/.test(n)));
+  assert.equal(T.otherExpensesLine(2024), "27a");
+  assert.equal(T.otherExpensesLine(2025), "27b");
   assert.equal(c.lineTotals["9"], 72.5); // 100 miles at 72.5 cents (before July 1)
   assert.equal(c.businessMiles, 100);
   const s = E.taxSummary(d, 2026, "2027-01-01");
