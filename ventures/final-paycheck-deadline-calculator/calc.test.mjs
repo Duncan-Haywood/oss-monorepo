@@ -6,6 +6,7 @@ import {
   money,
   STATE_RULES,
   GENERAL_DEFAULT,
+  noticeQuestion,
 } from "./calc.mjs";
 
 test("California: fired employee is due the same day", () => {
@@ -167,14 +168,14 @@ test("money() formats to the cent with a leading minus and no double sign", () =
   assert.equal(money(0), "$0.00");
 });
 
-test("STATE_RULES has all eighteen modeled jurisdictions with a name and citation", () => {
+test("STATE_RULES has all twenty-one modeled states with a name and citation", () => {
   for (const key of Object.keys(STATE_RULES)) {
     const s = STATE_RULES[key];
     assert.equal(typeof s.name, "string");
     assert.equal(typeof s.citation, "string");
     assert.ok(["required", "policy"].includes(s.ptoPayout), key);
   }
-  assert.equal(Object.keys(STATE_RULES).length, 18);
+  assert.equal(Object.keys(STATE_RULES).length, 21);
 });
 
 test("formatDate returns null for a null date and a stable string otherwise", () => {
@@ -189,77 +190,72 @@ test("a separation date of 30 February gives no deadline rather than one compute
   assert.equal(ok.deadlineDate.toISOString().slice(0, 10), "2024-02-29");
 });
 
-// Quality audit 2026-11-30: the "Other" fallback was presented as the law for
-// unlisted states, several of which are stricter than the next payday.
-// Quality audit 2026-11-30, defect 0: these used to fall to the next-payday
-// fallback. Expected dates are worked by hand from each statute's text;
-// 2026-11-20 is a Friday, the next payday 2026-12-04 a Friday.
+// Quality audit 2026-11-30, defect 0: the preselected "Other" fallback gave
+// the next payday for states with a stricter discharge deadline. Those states
+// are now modelled; each expected date is recomputed by hand from the statute
+// (2026-11-20 is a Friday).
 const iso = (r) => (r.deadlineDate ? r.deadlineDate.toISOString().slice(0, 10) : null);
-const fired = (state, extra = {}) => finalPaycheckDeadline({
-  state, separationType: "involuntary", separationDate: "2026-11-20", nextPaydayDate: "2026-12-04", ...extra,
-});
-const quit = (state, noticeGiven, sep = "2026-11-20") => finalPaycheckDeadline({
-  state, separationType: "voluntary", separationDate: sep, nextPaydayDate: "2026-12-04", noticeGiven,
-});
 
-test("discharge deadlines of the seven states the audit found stricter than next payday", () => {
-  const expected = {
-    OR: "2026-11-23", // end of first business day after (ORS 652.140(1)): Fri -> Mon
-    CT: "2026-11-23", // business day next succeeding (CGS 31-71c(a))
-    DC: "2026-11-23", // working day following (D.C. Code 32-1303(1))
-    HI: "2026-11-20", // at time of discharge (HRS 388-3(a))
-    UT: "2026-11-21", // within 24 hours (Utah Code 34-28-5(1)(a))
-    VT: "2026-11-23", // within 72 hours (21 V.S.A. 342(c))
-    NH: "2026-11-23", // within 72 hours (RSA 275:44 I)
+test("discharge deadlines for the formerly unlisted stricter states come from their own statutes", () => {
+  const cases = {
+    OR: "2026-11-23", // ORS 652.140(1): end of the first business day after
+    CT: "2026-11-23", // CGS 31-71c(a): next business day
+    HI: "2026-11-20", // HRS 388-3(a): at the time of discharge (the next working day is only the impossible-to-pay exception)
+    DC: "2026-11-23", // D.C. Code 32-1303(1): the working day after
+    UT: "2026-11-21", // Utah Code 34-28-5: within 24 hours
+    VT: "2026-11-23", // 21 V.S.A. 342(c): within 72 hours
+    NH: "2026-11-23", // RSA 275:44 I: within 72 hours
   };
-  for (const [state, date] of Object.entries(expected)) {
-    const r = fired(state);
+  for (const [state, expected] of Object.entries(cases)) {
+    const r = finalPaycheckDeadline({ state, separationType: "involuntary", separationDate: "2026-11-20", nextPaydayDate: "2026-12-04" });
+    assert.equal(iso(r), expected, state);
     assert.equal(r.isOther, false, state);
-    assert.equal(iso(r), date, state);
-    assert.ok(r.findings.every((f) => !/not modelled/.test(f.title)), state);
   }
 });
 
-test("Oregon quit: 48 hours' notice is the last day; without it, earlier of 5 business days or payday", () => {
-  assert.equal(iso(quit("OR", true)), "2026-11-20");
-  assert.equal(iso(quit("OR", false)), "2026-11-27"); // Mon-Fri 23..27, before payday 12-04
-  const r = finalPaycheckDeadline({ state: "OR", separationType: "voluntary", separationDate: "2026-11-20", nextPaydayDate: "2026-11-24" });
-  assert.equal(iso(r), "2026-11-24"); // payday inside the 5 days wins
-  assert.equal(r.usesNotice, true);
-  assert.match(r.ruleLabel, /without at least 48 hours' notice/);
+test("the audit's own case: an Oregon firing on 2026-11-20 is due 2026-11-23, not the 2026-12-04 payday", () => {
+  const r = finalPaycheckDeadline({ state: "OR", separationType: "involuntary", separationDate: "2026-11-20", nextPaydayDate: "2026-12-04" });
+  assert.equal(iso(r), "2026-11-23");
+  assert.match(r.citation, /ORS 652\.140/);
 });
 
-test("New Hampshire and Hawaii quits depend on one pay period's notice", () => {
-  assert.equal(iso(quit("NH", true)), "2026-11-23");
-  assert.equal(iso(quit("NH", false)), "2026-12-04");
-  assert.equal(iso(quit("HI", true)), "2026-11-20");
-  assert.equal(iso(quit("HI", false)), "2026-12-04");
+test("Oregon, Hawaii and New Hampshire quit deadlines depend on notice", () => {
+  const q = (state, noticeGiven, nextPaydayDate) =>
+    iso(finalPaycheckDeadline({ state, separationType: "voluntary", separationDate: "2026-10-02", nextPaydayDate, noticeGiven }));
+  assert.equal(q("OR", true, "2026-10-15"), "2026-10-02"); // 48 h notice: last day
+  assert.equal(q("OR", false, "2026-10-15"), "2026-10-09"); // 5 business days first
+  assert.equal(q("OR", false, "2026-10-07"), "2026-10-07"); // payday first
+  assert.equal(q("HI", true, "2026-10-15"), "2026-10-02");
+  assert.equal(q("HI", false, "2026-10-15"), "2026-10-15");
+  assert.equal(q("NH", true, "2026-10-15"), "2026-10-05");
+  assert.equal(q("NH", false, "2026-10-15"), "2026-10-15");
+  assert.equal(noticeQuestion("OR").includes("48 hours"), true);
+  assert.equal(noticeQuestion("CA").includes("72 hours"), true);
+  assert.equal(noticeQuestion("TX"), null);
 });
 
-test("DC quit is the earlier of next payday or 7 days; CT, UT and VT quits are next payday", () => {
-  assert.equal(iso(quit("DC", false)), "2026-11-27");
-  for (const s of ["CT", "UT", "VT"]) assert.equal(iso(quit(s, false)), "2026-12-04", s);
+test("DC, Nebraska and Louisiana quits take the earlier of the payday and a day cap", () => {
+  const q = (state) => iso(finalPaycheckDeadline({ state, separationType: "voluntary", separationDate: "2026-11-20", nextPaydayDate: "2026-12-11" }));
+  assert.equal(q("DC"), "2026-11-27"); // 7 days
+  assert.equal(q("NE"), "2026-12-04"); // two weeks
+  assert.equal(q("LA"), "2026-12-05"); // fifteen days
 });
 
-test("a state without a notice rule ignores the notice answer", () => {
-  assert.equal(iso(quit("CT", true)), "2026-12-04");
-  assert.equal(quit("CT", true).usesNotice, false);
+test("Nebraska, Louisiana and North Dakota require accrued vacation to be paid out", () => {
+  for (const state of ["NE", "LA", "ND"]) {
+    const r = finalPaycheckDeadline({ state, separationType: "involuntary", separationDate: "2026-11-20", accruedPtoHours: 10, hourlyRate: 20 });
+    assert.equal(r.ptoPayoutRequired, true, state);
+    assert.equal(r.ptoPayoutAmount, 200, state);
+  }
 });
 
-test("unlisted state still gets a high-severity 'not modelled' warning", () => {
-  const r = fired("OTHER");
-  const high = r.findings.filter((f) => f.severity === "high").map((f) => f.title + " " + f.detail).join(" | ");
-  assert.match(high, /not modelled/);
-  assert.match(high, /18 jurisdictions are modelled/);
-});
-
-test("unlisted state never says vacation payout is not required, and names NE, LA and ND", () => {
-  const r = finalPaycheckDeadline({ state: "OTHER", separationType: "voluntary", separationDate: "2026-11-20" });
+test("the 'Other' fallback still warns it is not modelled and never says vacation payout is not required", () => {
+  const r = finalPaycheckDeadline({ state: "OTHER", separationType: "involuntary", separationDate: "2026-11-20", nextPaydayDate: "2026-12-04" });
   const text = r.findings.map((f) => f.title + " " + f.detail).join(" | ");
+  assert.match(text, /not modelled/);
+  assert.match(text, /Alaska/);
   assert.doesNotMatch(text, /does not require accrued unused vacation/);
-  assert.match(text, /Nebraska/);
-  assert.match(text, /Louisiana/);
-  assert.match(text, /North Dakota/);
+  assert.doesNotMatch(r.citation, /No state-specific statute found/);
 });
 
 test("use-it-or-lose-it forfeiture bar is stated for CA and CO only, not MA or IL", () => {

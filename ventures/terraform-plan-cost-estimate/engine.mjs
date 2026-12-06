@@ -57,9 +57,16 @@ export const EC2_LARGE_HOURLY = {
   c5: 0.085, c6i: 0.085, c6g: 0.068, c7i: 0.0893, c7g: 0.0725,
   r5: 0.126, r6i: 0.126, r6g: 0.1008, r7i: 0.1323, r7g: 0.1071,
 };
-// RDS single-AZ, MySQL/PostgreSQL/MariaDB license-free engines.
+// RDS single-AZ, MySQL and MariaDB (license-free engines). Multi-AZ is
+// twice this. Checked against the AWS Price List bulk file for AmazonRDS,
+// us-east-1, published 2026-12-04.
 export const RDS_LARGE_HOURLY = {
-  t3: 0.136, t4g: 0.129, m5: 0.171, m6i: 0.171, m6g: 0.152, r5: 0.24, r6i: 0.24, r6g: 0.216,
+  t3: 0.136, t4g: 0.129, m5: 0.171, m6i: 0.171, m6g: 0.152, r5: 0.24, r6i: 0.24, r6g: 0.215,
+};
+// RDS for PostgreSQL costs a few percent more than MySQL in most families
+// (same price list): db.r6g.large is 0.225 against 0.215.
+export const RDS_POSTGRES_LARGE_HOURLY = {
+  t3: 0.145, t4g: 0.129, m5: 0.178, m6i: 0.178, m6g: 0.159, r5: 0.25, r6i: 0.25, r6g: 0.225,
 };
 // Aurora instance (compute only; storage and I/O are usage-based).
 export const AURORA_LARGE_HOURLY = {
@@ -180,6 +187,9 @@ function markUnknown(value, unknown) {
 
 const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const hourly = (rate, ctx) => round2(rate * HOURS_PER_MONTH * ctx.mult);
+// EKS control planes and public IPv4 addresses cost the same in every
+// commercial region, so the regional multiplier does not apply to them.
+const flatHourly = (rate) => round2(rate * HOURS_PER_MONTH);
 const known = (v) => v !== undefined && v !== null && v !== UNKNOWN;
 const num = (v) => (known(v) && Number.isFinite(Number(v)) ? Number(v) : null);
 
@@ -212,7 +222,8 @@ function instanceHourly(table, cls, prefix) {
 function ebsVolumeComponents(label, v, ctx) {
   const size = num(v.size ?? v.volume_size);
   if (size === null) return { error: `${label}: size is not set or not known until apply` };
-  const type = known(v.type ?? v.volume_type) ? String(v.type ?? v.volume_type) : "gp3";
+  // The EC2 API and the AWS provider default an unset volume type to gp2.
+  const type = known(v.type ?? v.volume_type) ? String(v.type ?? v.volume_type) : "gp2";
   const gbPrice = EBS_GB_MONTH[type];
   if (gbPrice === undefined) return { error: `${label}: volume type "${type}" is not in the price table` };
   const parts = [{ label: `${label} ${type} ${size} GB`, monthly: round2(size * gbPrice * ctx.mult) }];
@@ -240,6 +251,10 @@ const PRICERS = {
     const parts = [{ label: `${v.instance_type} on-demand Linux`, monthly: hourly(r.hourly, ctx) }];
     const notes = ["Assumes Linux, shared tenancy, on-demand; Windows, spot, dedicated hosts and savings plans are not modelled."];
     for (const [key, label] of [["root_block_device", "root volume"], ["ebs_block_device", "extra volume"]]) {
+      if (key === "root_block_device" && !Array.isArray(v[key])) {
+        notes.push("root volume: size is not known until apply (it comes from the AMI) -- left out of the estimate.");
+        continue;
+      }
       const list = Array.isArray(v[key]) ? v[key] : [];
       for (const dev of list) {
         const e = ebsVolumeComponents(label, dev ?? {}, ctx);
@@ -257,12 +272,14 @@ const PRICERS = {
   },
 
   aws_db_instance(v, ctx) {
-    const r = instanceHourly(RDS_LARGE_HOURLY, v.instance_class, "db.");
+    const engine = known(v.engine) ? String(v.engine) : "";
+    const postgres = /^postgres/.test(engine);
+    const r = instanceHourly(postgres ? RDS_POSTGRES_LARGE_HOURLY : RDS_LARGE_HOURLY, v.instance_class, "db.");
     if (r.error) return unpriced(r.error);
     const multiAz = v.multi_az === true;
     const parts = [{ label: `${v.instance_class}${multiAz ? " Multi-AZ" : ""}`, monthly: hourly(r.hourly * (multiAz ? 2 : 1), ctx) }];
     const notes = [];
-    const engine = known(v.engine) ? String(v.engine) : "";
+    if (!engine) notes.push("Engine not known: priced at the MySQL rate; PostgreSQL costs a few percent more.");
     if (/oracle|sqlserver|sql-server/.test(engine)) {
       notes.push(`Engine "${engine}" is license-included and costs more than this MySQL/PostgreSQL-class rate.`);
     }
@@ -319,13 +336,13 @@ const PRICERS = {
 
   aws_eip(_v, ctx) {
     return priced(
-      [{ label: "public IPv4 address", monthly: hourly(FLAT_PRICES.eipHourly, ctx) }],
+      [{ label: "public IPv4 address", monthly: flatHourly(FLAT_PRICES.eipHourly) }],
       ["Billed whether or not it is attached (public IPv4 pricing)."],
     );
   },
 
   aws_eks_cluster(_v, ctx) {
-    return priced([{ label: "EKS control plane", monthly: hourly(FLAT_PRICES.eksClusterHourly, ctx) }], [
+    return priced([{ label: "EKS control plane", monthly: flatHourly(FLAT_PRICES.eksClusterHourly) }], [
       "Worker nodes are separate resources (node groups, Fargate, Karpenter) and priced on their own.",
     ]);
   },

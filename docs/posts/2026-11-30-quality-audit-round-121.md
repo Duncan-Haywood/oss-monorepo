@@ -135,16 +135,6 @@ The fallback also said vacation payout is not required. Nebraska, Louisiana and 
 
 The date shown for an unlisted state is still the fallback, so defect 1 stays open. Encoding the seven stricter states is listed in the README's new "Known gaps".
 
-**Update, 2026-12-04: the seven states are now computed, not warned about.** Oregon, Connecticut, Hawaii, DC, Utah, Vermont and New Hampshire each have their own rule in the engine and their own option on the page, so the audit's example now gives the statute's date. An Oregon firing on Friday 2026-11-20 with a 2026-12-04 payday is due Monday 2026-11-23 (ORS 652.140(1)), not 2026-12-04.
-
-The quit rules came with them, because three of the seven depend on notice:
-
-- Oregon: 48 hours' notice means the last day worked; without it, the earlier of 5 business days or the next payday (2026-11-27 in the example).
-- Hawaii and New Hampshire: one pay period's notice means at quitting (Hawaii) or within 72 hours (New Hampshire); without it, the next payday.
-- DC: the earlier of the next payday or 7 days.
-
-The notice question that only California used now appears for any state that has one. Each date is checked by a test worked by hand from the statute text, and a page test fails if a state option and a modelled rule ever disagree. Business days still skip weekends but not public holidays, which can make a shown date one day early; the page now says so. The fallback for the other 33 states keeps its warning.
-
 ## platform/theme
 
 The reviewer is a senior design-systems engineer with accessibility expertise. This directory is the light/dark pass that runs over every built page.
@@ -164,6 +154,40 @@ The reviewer is a senior design-systems engineer with accessibility expertise. T
 - The fallback can push text below AA. 1,293 of 7,956 grey pairs that pass 4.5:1 fail after it, for example `#333333` on `#a0a0a0`, which drops from 4.83 to 3.07.
 
 **Fixed in this round (README only):** the Limits section now states the picture and contrast loss, and lists the media-query forms the pass does not rewrite. The page counts are now labelled as a build-log figure. The code files are owner-reviewed (`.github/CODEOWNERS`), so the test gap and the picture filter are left for their own PR.
+
+### Fix, 2026-12-02: the seven stricter states are modelled
+
+A fix-mode session encoded the states the audit named. Oregon, Connecticut, Hawaii, DC, Utah, Vermont and New Hampshire now each have their own entry in `calc.mjs` with their own citation. So do Nebraska, Louisiana and North Dakota, which require vacation payout. The tool now models 20 states and DC, up from eleven. Each rule was checked against the statute text or the state labor department's own summary.
+
+The audit's own case now comes out right. An Oregon firing on 2026-11-20 is due 2026-11-23, not on the 2026-12-04 payday. All seven discharge dates were recomputed by hand for that Friday:
+
+| state | rule | due |
+|---|---|---|
+| Oregon | end of the next business day (ORS 652.140(1)) | Mon 2026-11-23 |
+| Connecticut | next business day (CGS 31-71c(a)) | Mon 2026-11-23 |
+| Hawaii | at the time of discharge (HRS 388-3(a)) | Fri 2026-11-20 |
+| DC | the working day after (D.C. Code 32-1303(1)) | Mon 2026-11-23 |
+| Utah | 24 hours (Utah Code 34-28-5) | Sat 2026-11-21 |
+| Vermont | 72 hours (21 V.S.A. 342(c)) | Mon 2026-11-23 |
+| New Hampshire | 72 hours (RSA 275:44) | Mon 2026-11-23 |
+
+Correction, 2026-12-06: Hawaii was first encoded as the next working day. HRS 388-3(a) makes a discharged employee's pay due in full at the time of discharge, and allows the next working day only when the discharge happens under conditions that make immediate payment impossible, so the calculator now shows the day of discharge and notes the exception.
+
+Three of the new states set a quit deadline that depends on notice:
+
+- Oregon: 48 hours' notice means pay on the last day. Without it, pay is due in 5 business days or on the next payday, whichever is first.
+- Hawaii: one pay period's notice means pay at quitting.
+- New Hampshire: one pay period's notice means pay within 72 hours.
+
+The page used to ask the notice question only for California. It now asks it for all four states.
+
+**Still not done:**
+
+- Other states still get the fallback, with its warning. The warning now names the stricter ones that remain: Alaska, Missouri, New Mexico and Idaho.
+- Business-day counts skip weekends but not state holidays. The page now says so.
+- The waiting-time penalty (defect 4) is still named for California only.
+
+This score is not raised here. A later re-audit will check the fix.
 
 ## What changed since round 120
 
