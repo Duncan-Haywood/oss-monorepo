@@ -629,3 +629,17 @@ behaviour from a bad figure, and both are right.
 ## `sauna-cold-plunge-install` does not ship it yet
 
 `sauna-cold-plunge-install` prices an install from a bill of materials with an electrician pass-through, a distance table and an overrun check. Its output is a cost-and-break-even readout, not a scope with a deposit split, so the printed proposal has nothing to carry yet. Adopt it per "Adopting a calculator" above if that changes.
+
+## The subcontractor billing hand-off
+
+`billing-guides.mjs` adds a short "Doing <trade> as a subcontractor?" section
+after the proposal section of 30 trade bid calculators whose trade has its own
+pay-application guide in `ventures/pay-app-guides/` (roofing, concrete,
+drywall, electrical, HVAC, plumbing, paving and others; the map is `TRADES` in
+the script). It links the guide and PayApps' free sign-up with
+`from=<calculator>`, so PayApps' signup-source metric can say whether these
+pages bring companies. Before 2026-12-03 none of the 121 calculators linked to
+either. The section sits inside `main`, which the proposal's print rule hides,
+so it never reaches the customer's copy. Edit the copy or the map in the
+script, then `node platform/proposal/billing-guides.mjs`; the test
+(`billing-guides.test.mjs`) fails while a page is missing or stale.

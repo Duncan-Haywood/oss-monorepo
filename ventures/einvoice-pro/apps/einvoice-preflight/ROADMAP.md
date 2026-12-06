@@ -8,6 +8,20 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Allowance and charge reason codes and line periods explained without a model (2026-12-02,
+  br-co-allowance-reason-pages): BR-CL-19 (allowance reason, UNCL 5189), BR-CL-20 (charge reason, UNCL 7161)
+  and BR-CO-20 (line period with no date) gained free rule pages in EN/DE/FR/NL
+  (`ventures/einvoice-preflight/rules/data/en16931-cl.json`, `en16931-d.json`), and BR-CO-21 to -24, which run
+  exactly BR-33/-38/-42/-44's test on the same context, are explained with that page's text and linked to it
+  (`TWINS` in `pro/build-official-catalog.mjs`; `pro/explain.mjs` follows `page`). `pro/explain-catalog-official.mjs`
+  holds 222 ids (was 215). Each page claim is checked under the official rules in UBL and CII (free edition
+  `rules/rules.test.mjs`, "allowance and charge reason-code pages"); `pro/explain-official.test.mjs` compares each
+  twin's context and test with its page rule's in `plain/en16931-ubl.json`, `-cii.json` and `-1.3.8-ubl.json`. Code
+  names come from OpenPeppol's `structure/codelist/UNCL5189.xml` and `UNCL7161.xml` (peppol-bis-invoice-3, master,
+  read 2026-12-02); they showed the BR-33 page's "100 special agreement" was wrong (100 is Special rebate, 64
+  Special agreement), fixed in four languages. Not done: BR-CL-07, -08, -13, -15, -21, -26 have no page; native
+  reads of the DE/FR/NL texts; BR-CO-05 to -08 (always true) are not explained, as they never fire.
+
 - Document-level allowances and charges in the paid layer (2026-12-03, pro-allowance-rules): the built-in INV rules fold
   header discounts and surcharges into the net total (INV-014) but never read their VAT category or the stated
   allowance and charge totals, so a file that failed BR-32, BR-37, BR-CO-11 or BR-CO-12 came back clean unless the
@@ -29,6 +43,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   both editions) names both readings of the net. Linked from the German checker and the Rabatt page, error-code page,
   sitemap, llms.txt/llms-answers.txt. INV-081 is explained in EN/DE/FR/NL in the paid catalogue (`pro/explain-catalog*.mjs`) and on both
   editions' error-code pages. Not done: the gross price (BT-148) with its own base quantity is not measured; the Python CLI is silent on it.
+- Lieferadresse in der E-Rechnung and XR-017/XR-018 (2026-12-05, e-rechnung-lieferadresse): a German
+  front-door page in the free edition, `e-rechnung-lieferadresse.html`, for a deliver-to address (BG-13,
+  BG-15) such as a building site. `lieferadresse-bench.mjs` writes the creator's example invoice twelve
+  ways in UBL and CII: four correct forms pass; the official rules refuse no post code, no city, post code
+  and city in one field (BR-DE-11, BR-DE-10), no country (BR-57), "Deutschland" for DE (BR-CL-14) and a
+  GLN with scheme "GLN" (BR-CL-26); the address only in a note, and the site as the buyer's address, pass
+  everything. The checker's own rules flagged none of the six: the UBL and CII readers did not read BG-15.
+  Both editions now read it (`delivery_address`: city, post code, country) and the XRechnung profile adds
+  `XR-017` (city or post code missing) and `XR-018` (country missing or not two capital letters), with
+  explanations in en/de/fr/nl in the paid catalog. Tests: `e-rechnung-lieferadresse.test.mjs` (page rows
+  bound to the bench), `profile.test.mjs` in both editions. Not done: BR-CL-26 (delivery location id
+  scheme) as a built-in rule; BR-57/BR-CL-14 for profiles other than XRechnung (the rule ids live in the
+  XRechnung profile to avoid clashing with open PRs' INV numbers); a fix that splits "21335 Lüneburg".
 - VAT category codes outside EN 16931 and INV-079 (2026-12-05, vat-category-code-list): closes the "code AA
   caught only by the official rules" gap the mixed-rates entry below left. `tax.mjs` `inspectVatCategoryCodes`
   (same file in both editions, wired into both `checks.mjs`) reports an error on a line, VAT breakdown row or
@@ -43,6 +70,20 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   `schematron-fixes.mjs` named nine codes and now names B too. Not done: the Python CLI does not report INV-079
   (nor INV-078); `rules/en/br-co-04.html` still lists nine codes (generated from the rules data); native reads of
   the new DE/FR/NL strings.
+- Official rule families explained without a model (2026-12-04, official-rule-families): the quality audit's open
+  claims gap (Known gaps below) measured: of the 1,796 rule ids in the six EN 16931, XRechnung and Peppol
+  Schematron files the paid edition runs, 202 had a model-free text, so in a deployment with no model key the
+  other 1,594 came back as the checker's English message. Most of them are syntax-binding rules that say the
+  same thing about a different element (UBL-CR "should not include the …", CII-SR/CII-DT "should not be
+  present" / "shall not be used", UBL-SR/CII-SR "shall occur maximum once", BR-DEC decimals).
+  `pro/explain-families.mjs` writes one EN/DE/FR/NL text per family, fills in only the name the official
+  message gives (rejecting anything but a plain element, attribute or BT name), follows the finding's severity
+  (a warning says it does not reject the invoice on its own; 40 of the CII-SR "should not be present" checks are
+  fatal), and marks the text as general. Now 1,517 of 1,796 ids (84%) are explained without a model, 351 of
+  the 588 fatal ones. `pro/explain-families.test.mjs` (5) walks every family check in the compiled Schematron
+  and holds coverage at 1,300 or more, checks each text quotes only the message's own name and adds no number.
+  Not done: the 279 left (DE-R, the national Peppol rules DK/SE/IS/GR/NO/IT, BR-IG/IP/AE/E/G/IC/S/Z/O VAT
+  categories, the rest of BR-CO, PEPPOL-COMMON); native reads of the DE/FR/NL family texts.
 
 - Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
   `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
@@ -50,6 +91,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
   with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
   an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+  The ES/HU/MC/PT/SM two-slice bank-code cases from the free `bic.test.mjs` followed on 2026-12-02 (PR #21241).
 - Mixed 7 % and 19 % rates and INV-078 (2026-12-02, e-rechnung-mehrere-steuersaetze): the free German front-door
   page `ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html` (one VAT breakdown row per rate; a discount
   or shipping charge on the whole invoice split between the rates; a bookshop invoice changed 14 ways,
@@ -178,7 +220,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   with no model key now explains them. Each claim is checked on 37 changed example invoices under the official
   rules (free edition `rules/rules.test.mjs`, "code-list pages"): case fails everywhere but BR-CL-22, AA is no EN
   16931 category, SEPA passes BR-CL-10 for the seller only, 35 passes BR-CL-06 in UBL and fails in CII. Not done:
-  BR-CL-07, -08, -13, -15, -19, -20, -21, -26 have no page; native reads of the DE/FR/NL texts.
+  BR-CL-07, -08, -13, -15, ~~-19, -20~~ (2026-12-02, br-co-allowance-reason-pages), -21, -26 have no page; native reads of the DE/FR/NL texts.
 
 - Official rules explained without a model (2026-12-01, official-rule-templates): closes the quality audit's
   medium claims defect (`portfolio/quality/audits/2026-12-01-einvoice-pro.json`: 0 of 154 templates covered
@@ -569,8 +611,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   marked "sent by the client", so the dashboard and summary email count it. Workspace card to create, replace and
   stop a link; the client's page in DE/FR/EN/NL; public requests capped per IP; one 404 for every dead link; the
   Privacy Policy (EN/DE/FR) updated. `pro/upload-link.test.mjs` (6) and the store contract on all four backends.
-  pro/README.md "Client upload links". Not done: native reads of the new strings; the link emailed from the
-  workspace (copied by the firm today). Both pages driven in Chromium (README).
+  pro/README.md "Client upload links". Not done: native reads of the new strings. Both pages driven in Chromium (README).
+
+- Upload link emailed from the workspace (2026-12-05, client-upload-link-email; built, switched off): the card's
+  "Create and email" makes the link and sends it to the client in one step, in the client's language (preset from
+  its country), with the firm's confirmed sign-in address as the contact; 409 without one, 20 a firm per 24 hours,
+  checks before the link is made, `emailed: false` with the link to copy if the send fails, the address never
+  stored. Off unless `UPLOAD_LINK_EMAIL=true`: the client's address makes Resend a sub-processor of Customer
+  Personal Data, and the DPA (4.2) promises 30 days' notice first. `pro/upload-link.test.mjs` (+2), driven in
+  Chromium (German card, on and off). Not done: the Annex III and Privacy Policy entries and the notice, then the
+  switch (pro/README.md, "Emailing the link"); native reads of the email in DE/FR/NL/PL.
 
 ## Must do before a public launch
 
@@ -842,12 +892,13 @@ CII invoice and credit note carry a Leitweg-ID with valid check digits (`0401100
 and einvoice-site's worked example puts its one wrong digit on that (`-04`). The same fixes are in the
 free edition. `auditpack.test.mjs` holds both clean examples to zero official errors. Open: the site copy
 still promises plain text for every BR-* rule (`apps/einvoice-site/content/i18n/*.mjs`); soften it or
-template the rest of BR-CO and Peppol.
+template the rest of BR-CO and Peppol. Narrowed 2026-12-04 (official-rule-families): 1,517 of 1,796 official
+ids now have model-free text (was 202); 279 remain, listed in that Done entry.
 **Closed 2026-12-04** (einvoice-rule-pages-br-co), both halves: the rest of BR-CO and of the core
-BR-nn rules (22: BR-18 to -20, -28, -45 to -47, -51 to -54, -56, -57, BR-CO-05 to -08, -20 to -24) now
+BR-nn rules (21 here: BR-18 to -20, -28, -45 to -47, -51 to -54, -56, -57, BR-CO-05 to -08, -21 to -24; BR-CO-20 had landed in PR #21317) now
 have public rule pages in all four languages, each claim checked under the official rules
 (`ventures/einvoice-preflight/rules/data/en16931-f.json`, `rules/README.md`), so the official templates
-here went from 215 to 237 rules; and the site's "Explain" bullet in all four languages now names what
+here went to 239 rules (BR-CO-21 to -24 no longer borrow BR-33/38/42/44's text, re-landed 2026-12-06); and the site's "Explain" bullet in all four languages now names what
 is explained in plain language (our checks and the official rules written up) and says any other rule
 comes with at least its official message. Still without a template: the VAT-category -03, -04, -06,
 -07 rules, BR-B, BR-IG, BR-IP, most BR-CL and BR-DEC rules, and the rest of Peppol.

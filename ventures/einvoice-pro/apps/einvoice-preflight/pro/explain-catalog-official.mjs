@@ -5,9 +5,10 @@
 //
 // One entry per official rule id: `source` (en16931, peppol, xrechnung, brfr) and [title, action]
 // per language the public page exists in (en and fr always; de for all but the French BR-FR rules;
-// nl for the EN 16931 and Peppol rules).
+// nl for the EN 16931 and Peppol rules). `page`, when set, is the rule whose page explains this one
+// (the same test: TWINS in the build script).
 
-/** @type {Record<string, { source: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>} */
+/** @type {Record<string, { source: string, page?: string, en: [string, string], de?: [string, string], fr: [string, string], nl?: [string, string] }>} */
 export const OFFICIAL_TEMPLATES = {
  "BR-01": {
   "source": "en16931",
@@ -1434,6 +1435,44 @@ export const OFFICIAL_TEMPLATES = {
    "Schrijf de letter van de categorie in cbc:ID inside cac:ClassifiedTaxCategory (UBL) or ram:CategoryCode inside ram:ApplicableTradeTax (CII). Geef elk normaal of verlaagd tarief als S met het percentage in het tariefveld, en gebruik Z, E, AE, K, G of O alleen voor die gevallen. Welke categorie op een levering van toepassing is, is een btw-vraag voor de verkoper of zijn adviseur; deze regel controleert alleen dat de code een van de tien is."
   ]
  },
+ "BR-CL-19": {
+  "source": "en16931",
+  "en": [
+   "Allowance reason code is not a UNCL 5189 code.",
+   "Put a UNCL 5189 code in cbc:AllowanceChargeReasonCode (UBL) or ram:ReasonCode (CII), for example 95 for a discount. Put the words in the reason text instead: cbc:AllowanceChargeReason (UBL) or ram:Reason (CII). The text alone is enough; the code is optional when the text is there. If the amount is really added to the invoice (freight, packing), it is a charge: set the charge indicator to true and use a charge code (BR-CL-20)."
+  ],
+  "de": [
+   "Grundcode eines Nachlasses ist kein UNCL-5189-Code.",
+   "Tragen Sie einen UNCL-5189-Code in cbc:AllowanceChargeReasonCode (UBL) oder ram:ReasonCode (CII) ein, zum Beispiel 95 für einen Rabatt. Schreiben Sie die Worte stattdessen in den Grundtext: cbc:AllowanceChargeReason (UBL) oder ram:Reason (CII). Der Text allein genügt; der Code ist freiwillig, wenn der Text da ist. Wird der Betrag tatsächlich auf die Rechnung aufgeschlagen (Fracht, Verpackung), ist es ein Zuschlag: Setzen Sie den Indikator auf true und verwenden Sie einen Zuschlagscode (BR-CL-20)."
+  ],
+  "fr": [
+   "Code motif de remise non conforme à l'UNCL 5189.",
+   "Saisissez un code UNCL 5189 dans cbc:AllowanceChargeReasonCode (UBL) ou ram:ReasonCode (CII), par exemple 95 pour une remise. Mettez plutôt les mots dans le texte du motif : cbc:AllowanceChargeReason (UBL) ou ram:Reason (CII). Le texte seul suffit ; le code est facultatif quand le texte est présent. Si le montant s'ajoute réellement à la facture (transport, emballage), c'est un frais : passez l'indicateur à true et utilisez un code de frais (BR-CL-20)."
+  ],
+  "nl": [
+   "Redencode van een korting is geen UNCL 5189-code.",
+   "Zet een UNCL 5189-code in cbc:AllowanceChargeReasonCode (UBL) of ram:ReasonCode (CII), bijvoorbeeld 95 voor een korting. Zet de woorden in de redentekst: cbc:AllowanceChargeReason (UBL) of ram:Reason (CII). De tekst alleen volstaat; de code is optioneel als de tekst er staat. Wordt het bedrag echt bij de factuur opgeteld (vracht, verpakking), dan is het een toeslag: zet de indicator op true en gebruik een toeslagcode (BR-CL-20)."
+  ]
+ },
+ "BR-CL-20": {
+  "source": "en16931",
+  "en": [
+   "Charge reason code is not a UNCL 7161 code.",
+   "Put a UNCL 7161 code in cbc:AllowanceChargeReasonCode (UBL) or ram:ReasonCode (CII), in capitals, for example FC for freight. Put the words in the reason text instead: cbc:AllowanceChargeReason (UBL) or ram:Reason (CII). The text alone is enough; the code is optional when the text is there. If the amount is really taken off the invoice (a discount), it is an allowance: set the charge indicator to false and use an allowance code (BR-CL-19)."
+  ],
+  "de": [
+   "Grundcode eines Zuschlags ist kein UNCL-7161-Code.",
+   "Tragen Sie einen UNCL-7161-Code in Großbuchstaben in cbc:AllowanceChargeReasonCode (UBL) oder ram:ReasonCode (CII) ein, zum Beispiel FC für Fracht. Schreiben Sie die Worte stattdessen in den Grundtext: cbc:AllowanceChargeReason (UBL) oder ram:Reason (CII). Der Text allein genügt; der Code ist freiwillig, wenn der Text da ist. Wird der Betrag tatsächlich von der Rechnung abgezogen (ein Rabatt), ist es ein Nachlass: Setzen Sie den Indikator auf false und verwenden Sie einen Nachlasscode (BR-CL-19)."
+  ],
+  "fr": [
+   "Code motif de frais non conforme à l'UNCL 7161.",
+   "Saisissez un code UNCL 7161 en majuscules dans cbc:AllowanceChargeReasonCode (UBL) ou ram:ReasonCode (CII), par exemple FC pour le transport. Mettez plutôt les mots dans le texte du motif : cbc:AllowanceChargeReason (UBL) ou ram:Reason (CII). Le texte seul suffit ; le code est facultatif quand le texte est présent. Si le montant est réellement déduit de la facture (une remise), c'est une remise : passez l'indicateur à false et utilisez un code de remise (BR-CL-19)."
+  ],
+  "nl": [
+   "Redencode van een toeslag is geen UNCL 7161-code.",
+   "Zet een UNCL 7161-code in hoofdletters in cbc:AllowanceChargeReasonCode (UBL) of ram:ReasonCode (CII), bijvoorbeeld FC voor vracht. Zet de woorden in de redentekst: cbc:AllowanceChargeReason (UBL) of ram:Reason (CII). De tekst alleen volstaat; de code is optioneel als de tekst er staat. Wordt het bedrag echt van de factuur afgetrokken (een korting), dan is het een korting: zet de indicator op false en gebruik een kortingscode (BR-CL-19)."
+  ]
+ },
  "BR-CL-22": {
   "source": "en16931",
   "en": [
@@ -1836,20 +1875,20 @@ export const OFFICIAL_TEMPLATES = {
  "BR-CO-20": {
   "source": "en16931",
   "en": [
-   "A line's invoicing period has neither start nor end date.",
-   "Add the start date, the end date or both to the line period. If the line has no period, remove the empty element."
+   "An invoice line period has no start or end date.",
+   "Fill cbc:StartDate and/or cbc:EndDate inside the line's cac:InvoicePeriod (UBL), or ram:StartDateTime and/or ram:EndDateTime inside ram:BillingSpecifiedPeriod (CII). If the line has no period, leave the element out entirely rather than sending it empty. When both dates are given, the end must not be before the start (BR-30)."
   ],
   "de": [
-   "Der Leistungszeitraum einer Position hat weder Beginn noch Ende.",
-   "Ergänzen Sie Anfangsdatum, Enddatum oder beides im Zeitraum der Position. Hat die Position keinen Zeitraum, entfernen Sie das leere Element."
+   "Ein Abrechnungszeitraum auf Positionsebene hat weder Beginn noch Ende.",
+   "Füllen Sie cbc:StartDate und/oder cbc:EndDate in cac:InvoicePeriod der Position (UBL) oder ram:StartDateTime und/oder ram:EndDateTime in ram:BillingSpecifiedPeriod (CII). Hat die Position keinen Zeitraum, lassen Sie das Element ganz weg, statt es leer zu senden. Sind beide Daten angegeben, darf das Ende nicht vor dem Beginn liegen (BR-30)."
   ],
   "fr": [
-   "La période d'une ligne n'a ni date de début ni date de fin.",
-   "Ajoutez la date de début, la date de fin ou les deux à la période de la ligne. Si la ligne n'a pas de période, supprimez l'élément vide."
+   "Une période de facturation de ligne n'a ni date de début ni date de fin.",
+   "Renseignez cbc:StartDate et/ou cbc:EndDate dans le cac:InvoicePeriod de la ligne (UBL), ou ram:StartDateTime et/ou ram:EndDateTime dans ram:BillingSpecifiedPeriod (CII). Si la ligne n'a pas de période, omettez l'élément plutôt que de l'envoyer vide. Quand les deux dates sont données, la fin ne doit pas précéder le début (BR-30)."
   ],
   "nl": [
-   "De factuurperiode van een regel heeft geen begin- of einddatum.",
-   "Voeg de begindatum, de einddatum of beide toe aan de periode van de regel. Heeft de regel geen periode, verwijder dan het lege element."
+   "Een factuurregelperiode heeft geen begin- of einddatum.",
+   "Vul cbc:StartDate en/of cbc:EndDate in de cac:InvoicePeriod van de regel (UBL), of ram:StartDateTime en/of ram:EndDateTime in ram:BillingSpecifiedPeriod (CII). Heeft de regel geen periode, laat het element dan helemaal weg in plaats van het leeg te sturen. Staan beide datums er, dan mag het einde niet vóór het begin liggen (BR-30)."
   ]
  },
  "BR-CO-21": {

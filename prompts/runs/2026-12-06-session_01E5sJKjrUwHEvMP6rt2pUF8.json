@@ -39,6 +39,10 @@
     {
       "what": "stalled_prs.py exited 2: the shared GitHub token had spent its hourly REST budget (15000/15000)",
       "fix": "did the re-land with git (fetch refs/pull/21537/head, merge, local tests and run_workflow_locally) while waiting for the reset, then opened the PR"
+    },
+    {
+      "what": "while the PR waited out the API budget, PR #21317 landed BR-CO-20 and BR-CL-19/-20 pages and explained BR-CO-21..24 as twins of BR-33/38/42/44, so #21750 went dirty and its pull_request workflows never started (only the gate checks ran)",
+      "fix": "merged main: kept main's BR-CO-20 entry (en16931-d.json) and dropped this PR's copy, emptied TWINS now that BR-CO-21..24 have their own pages, regenerated the rule pages and the official catalog (239 rules), fixed counts (177 EN 16931 and Peppol pages); 537 einvoice tests pass"
     }
   ],
   "integrity_issues": [],
@@ -64,7 +68,7 @@
     "ventures/einvoice-preflight/rules/README.md (section from PR #21537, re-landed)"
   ],
   "goal": null,
-  "notes": "Security queue: 89 alerts, all claimed (exit 3). IDEAS and requests empty. Every bet had no free Next item; --bets led with 23 stalled bet PRs, so the run re-landed the oldest finished front-door one for the least-worked bet (#3). Clean merge onto main; einvoice tests and local workflows green.",
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). IDEAS and requests empty. Every bet had no free Next item; --bets led with 23 stalled bet PRs, so the run re-landed the oldest finished front-door one for the least-worked bet (#3). Clean merge onto main; einvoice tests and local workflows green. After main moved, resolved 14 conflicting files by regenerating the generated ones from merged data.",
   "corrections": [],
   "redteam": null,
   "usage": {

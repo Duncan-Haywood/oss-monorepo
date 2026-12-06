@@ -2,22 +2,22 @@
 <html lang="nl"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BR-CO-20: De factuurperiode van een regel heeft geen begin…</title>
-<meta name="description" content="BR-CO-20: Een factuurperiode van een regel (BG-26) is er voor datums en moet dus een begindatum (BT-134), een einddatum (BT-135) of beide bevatten. Een leeg…">
+<title>BR-CO-20: Een factuurregelperiode heeft geen begin- of einddatum</title>
+<meta name="description" content="BR-CO-20: Als een regel een factuurregelperiode (BG-26) heeft, bijvoorbeeld de maand die een abonnements- of huurregel dekt, moet de periode een begindatum…">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/nl/br-co-20">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-co-20">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-co-20">
 <link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-co-20">
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-co-20">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-co-20">
-<meta property="og:title" content="BR-CO-20: De factuurperiode van een regel heeft geen begin…">
-<meta property="og:description" content="BR-CO-20: Een factuurperiode van een regel (BG-26) is er voor datums en moet dus een begindatum (BT-134), een einddatum (BT-135) of beide bevatten. Een leeg…">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wat betekent BR-CO-20?","acceptedAnswer":{"@type":"Answer","text":"Een factuurperiode van een regel (BG-26) is er voor datums en moet dus een begindatum (BT-134), een einddatum (BT-135) of beide bevatten. Een leeg periode-element faalt: cac:InvoicePeriod in cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod in ram:SpecifiedLineTradeSettlement (CII). Eén datum alleen slaagt. In UBL worden de datums geschreven als 2026-08-01, in CII als 20260801 met format=\"102\"."}},{"@type":"Question","name":"Hoe los ik BR-CO-20 op?","acceptedAnswer":{"@type":"Answer","text":"Voeg de begindatum, de einddatum of beide toe aan de periode van de regel. Heeft de regel geen periode, verwijder dan het lege element."}}]}</script>
+<meta property="og:title" content="BR-CO-20: Een factuurregelperiode heeft geen begin- of einddatum">
+<meta property="og:description" content="BR-CO-20: Als een regel een factuurregelperiode (BG-26) heeft, bijvoorbeeld de maand die een abonnements- of huurregel dekt, moet de periode een begindatum…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wat betekent BR-CO-20?","acceptedAnswer":{"@type":"Answer","text":"Als een regel een factuurregelperiode (BG-26) heeft, bijvoorbeeld de maand die een abonnements- of huurregel dekt, moet de periode een begindatum (BT-134), een einddatum (BT-135) of beide hebben. Een leeg periode-element, of een met alleen een omschrijvingscode, wordt geweigerd. Een regel zonder periode slaagt."}},{"@type":"Question","name":"Hoe los ik BR-CO-20 op?","acceptedAnswer":{"@type":"Answer","text":"Vul cbc:StartDate en/of cbc:EndDate in de cac:InvoicePeriod van de regel (UBL), of ram:StartDateTime en/of ram:EndDateTime in ram:BillingSpecifiedPeriod (CII). Heeft de regel geen periode, laat het element dan helemaal weg in plaats van het leeg te sturen. Staan beide datums er, dan mag het einde niet vóór het begin liggen (BR-30)."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-factuurregel uitgelegd · EN 16931</p>
-<h1>BR-CO-20: De factuurperiode van een regel heeft geen begin- of einddatum</h1>
+<h1>BR-CO-20: Een factuurregelperiode heeft geen begin- of einddatum</h1>
 <nav class="langs" aria-label="Andere talen"><a href="../en/br-co-20.html" hreflang="en" lang="en">English</a><a href="../de/br-co-20.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-co-20.html" hreflang="fr" lang="fr">Français</a><a href="index.html">Alle regels</a></nav>
 </header>
 <section>
@@ -31,18 +31,20 @@
 </section>
 <section>
 <h2>Wat betekent BR-CO-20?</h2>
-<p>Een factuurperiode van een regel (BG-26) is er voor datums en moet dus een begindatum (BT-134), een einddatum (BT-135) of beide bevatten. Een leeg periode-element faalt: cac:InvoicePeriod in cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod in ram:SpecifiedLineTradeSettlement (CII). Eén datum alleen slaagt. In UBL worden de datums geschreven als 2026-08-01, in CII als 20260801 met format=&quot;102&quot;.</p>
+<p>Als een regel een factuurregelperiode (BG-26) heeft, bijvoorbeeld de maand die een abonnements- of huurregel dekt, moet de periode een begindatum (BT-134), een einddatum (BT-135) of beide hebben. Een leeg periode-element, of een met alleen een omschrijvingscode, wordt geweigerd. Een regel zonder periode slaagt.</p>
 <h2>Gebruikelijke oorzaken</h2>
 <ul>
-<li>De export schrijft de periodegroep altijd en laat haar leeg als de regel geen datums heeft.</li>
-<li>De periode staat alleen in woorden (&quot;augustus 2026&quot;) in de notitie of de artikelnaam van de regel.</li>
+<li>De software schrijft het periode-element altijd en laat het leeg als de regel geen datums heeft.</li>
+<li>De periode is alleen als tekst of code opgegeven (in UBL cbc:DescriptionCode, dat EN 16931 op regelniveau niet toestaat) in plaats van met datums.</li>
+<li>De datums staan in de regelnotitie of de artikelomschrijving in plaats van in de periode.</li>
 </ul>
 </section>
 <section>
 <h2>Hoe los ik BR-CO-20 op?</h2>
 <ol>
-<li>Voeg de begindatum, de einddatum of beide toe aan de periode van de regel.</li>
-<li>Heeft de regel geen periode, verwijder dan het lege element.</li>
+<li>Vul cbc:StartDate en/of cbc:EndDate in de cac:InvoicePeriod van de regel (UBL), of ram:StartDateTime en/of ram:EndDateTime in ram:BillingSpecifiedPeriod (CII).</li>
+<li>Heeft de regel geen periode, laat het element dan helemaal weg in plaats van het leeg te sturen.</li>
+<li>Staan beide datums er, dan mag het einde niet vóór het begin liggen (BR-30).</li>
 </ol>
 <h2>Gecorrigeerde XML (minimaal voorbeeld van ons)</h2>
 <p><strong>UBL</strong></p>

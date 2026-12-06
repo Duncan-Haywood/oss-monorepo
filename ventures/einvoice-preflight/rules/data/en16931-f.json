@@ -991,65 +991,6 @@
     "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:SpecifiedTradeAllowanceCharge>\n    <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n    <ram:ActualAmount>20.00</ram:ActualAmount>\n    <ram:ReasonCode>ABL</ram:ReasonCode>\n    <ram:Reason>Packaging</ram:Reason>\n  </ram:SpecifiedTradeAllowanceCharge>\n  <ram:SpecifiedTradeSettlementLineMonetarySummation>\n    <ram:LineTotalAmount>220.00</ram:LineTotalAmount>\n  </ram:SpecifiedTradeSettlementLineMonetarySummation>\n</ram:SpecifiedLineTradeSettlement>"
   },
   {
-    "id": "BR-CO-20",
-    "source": "en16931",
-    "terms": [
-      "BG-26",
-      "BT-134",
-      "BT-135"
-    ],
-    "en": {
-      "title": "A line's invoicing period has neither start nor end date",
-      "meaning": "An invoice line period (BG-26) is there to give dates, so it must carry a start date (BT-134), an end date (BT-135) or both. An empty period element fails: cac:InvoicePeriod in cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod in ram:SpecifiedLineTradeSettlement (CII). One date alone passes. In UBL the dates are written 2026-08-01; in CII as 20260801 with format=\"102\".",
-      "causes": [
-        "The export always writes the period group and leaves it empty when the line has no dates.",
-        "The period is only described in words (\"August 2026\") in the line's note or item name."
-      ],
-      "fix": [
-        "Add the start date, the end date or both to the line period.",
-        "If the line has no period, remove the empty element."
-      ]
-    },
-    "de": {
-      "title": "Der Leistungszeitraum einer Position hat weder Beginn noch Ende",
-      "meaning": "Ein Abrechnungszeitraum der Position (BG-26) ist für Daten da und muss daher ein Anfangsdatum (BT-134), ein Enddatum (BT-135) oder beides enthalten. Ein leeres Zeitraum-Element fällt durch: cac:InvoicePeriod in cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod in ram:SpecifiedLineTradeSettlement (CII). Ein einzelnes Datum besteht. In UBL werden die Daten als 2026-08-01 geschrieben, in CII als 20260801 mit format=\"102\".",
-      "causes": [
-        "Der Export schreibt die Zeitraum-Gruppe immer und lässt sie leer, wenn die Position keine Daten hat.",
-        "Der Zeitraum steht nur in Worten (\"August 2026\") in der Notiz oder im Artikelnamen der Position."
-      ],
-      "fix": [
-        "Ergänzen Sie Anfangsdatum, Enddatum oder beides im Zeitraum der Position.",
-        "Hat die Position keinen Zeitraum, entfernen Sie das leere Element."
-      ]
-    },
-    "fr": {
-      "title": "La période d'une ligne n'a ni date de début ni date de fin",
-      "meaning": "Une période de facturation de ligne (BG-26) sert à donner des dates : elle doit porter une date de début (BT-134), une date de fin (BT-135) ou les deux. Un élément période vide échoue : cac:InvoicePeriod dans cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod dans ram:SpecifiedLineTradeSettlement (CII). Une seule date passe. En UBL les dates s'écrivent 2026-08-01 ; en CII 20260801 avec format=\"102\".",
-      "causes": [
-        "L'export écrit toujours le bloc période et le laisse vide quand la ligne n'a pas de dates.",
-        "La période n'est décrite qu'en mots (« août 2026 ») dans la note ou le nom d'article de la ligne."
-      ],
-      "fix": [
-        "Ajoutez la date de début, la date de fin ou les deux à la période de la ligne.",
-        "Si la ligne n'a pas de période, supprimez l'élément vide."
-      ]
-    },
-    "nl": {
-      "title": "De factuurperiode van een regel heeft geen begin- of einddatum",
-      "meaning": "Een factuurperiode van een regel (BG-26) is er voor datums en moet dus een begindatum (BT-134), een einddatum (BT-135) of beide bevatten. Een leeg periode-element faalt: cac:InvoicePeriod in cac:InvoiceLine (UBL), ram:BillingSpecifiedPeriod in ram:SpecifiedLineTradeSettlement (CII). Eén datum alleen slaagt. In UBL worden de datums geschreven als 2026-08-01, in CII als 20260801 met format=\"102\".",
-      "causes": [
-        "De export schrijft de periodegroep altijd en laat haar leeg als de regel geen datums heeft.",
-        "De periode staat alleen in woorden (\"augustus 2026\") in de notitie of de artikelnaam van de regel."
-      ],
-      "fix": [
-        "Voeg de begindatum, de einddatum of beide toe aan de periode van de regel.",
-        "Heeft de regel geen periode, verwijder dan het lege element."
-      ]
-    },
-    "ubl": "<cac:InvoicePeriod>\n  <cbc:StartDate>2026-08-01</cbc:StartDate>\n  <cbc:EndDate>2026-08-31</cbc:EndDate>\n</cac:InvoicePeriod>",
-    "cii": "<ram:BillingSpecifiedPeriod>\n  <ram:StartDateTime><udt:DateTimeString format=\"102\">20260801</udt:DateTimeString></ram:StartDateTime>\n  <ram:EndDateTime><udt:DateTimeString format=\"102\">20260831</udt:DateTimeString></ram:EndDateTime>\n</ram:BillingSpecifiedPeriod>"
-  },
-  {
     "id": "BR-CO-21",
     "source": "en16931",
     "terms": [

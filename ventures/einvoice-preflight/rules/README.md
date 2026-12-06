@@ -14,7 +14,7 @@ fix-and-explain service is linked as in development (early access) at
 `/industries/eu-e-invoicing/`.
 
 Covered: every BR-DE rule in the KoSIT XRechnung Schematron, every EN 16931 BR-nn and
-BR-CO rule (since 2026-12-04), and 175 EN 16931 and Peppol BIS rules in all. The first were the rules that guard the fields
+BR-CO rule (since 2026-12-04), and 177 EN 16931 and Peppol BIS rules in all. The first were the rules that guard the fields
 and sums invoices most often get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
 category or breakdown, the seller's VAT number, rates on S and AE lines, the
 reverse-charge and intra-community identifiers, delivery date and country, one E
