@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtJTeeFARPjn8F9xqbA",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T05:22:30Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "re-land stalled PR #21562 (bet #6 plan-PDF stepped-wall finder) on today's main [reland-21562]",
+  "projects": [
+    "wall-framing-takeoff"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget exhausted at PR open (reset 06:08 UTC); waited it out"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets lists stalled PRs to re-land but not whether a later main benchmark makes them regress; #21562 merged cleanly in tests yet worsened the real ADU bench that landed after it. A re-land checklist line 'rerun any bench added since the PR' would have caught it sooner."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: the change is a parser guard with its measurement written into the venture's own docs (plan-pdf-real-sheet.md, plan-pdf-adu-sheet.md); a separate post would be the thin per-PR post the owner asked to stop.",
+      "did": "Wrote the result into the two plan-PDF docs, ROADMAP and llms.txt",
+      "result": "docs carry the numbers"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md (re-land section)",
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-adu-sheet.md (2026-12-06 section)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 0 workable (all 89 claimed). Ideas inbox empty. Routed ventures/1. Took 'Finish first' stalled bet PR #21562. Running the Escondido ADU bench (landed after #21562) showed the option as written cost recall 99.6->99.4% and +14.2 ft false line; added stepMin and 0.5-4.5 in spacing-difference guards: recall 99.6%, +2.7 ft false line vs main.",
+  "corrections": [],
+  "redteam": null
+}
