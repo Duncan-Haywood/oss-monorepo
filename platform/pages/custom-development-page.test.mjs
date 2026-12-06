@@ -11,11 +11,11 @@ import { loadRequests } from '../../portfolio/requests/requests.mjs';
 
 const base = 'https://example.test/';
 
-test('states the MIT term, links the issue form, and is indexable', () => {
+test('states the MIT term, links no GitHub issue form (retired 2026-12-05), and is indexable', () => {
   const html = renderCustomDevelopmentPage({ baseUrl: base, requests: [] });
   assert.match(html, /MIT licen[cs]e/);
   assert.match(html, /held by the repository owner/);
-  assert.match(html, /issues\/new\?template=custom-build\.yml/);
+  assert.ok(!/issues\/new/.test(html), 'GitHub issue forms were retired');
   assert.match(html, /No warranty/);
   assert.ok(!/content="noindex"/.test(html));
   assert.match(html, /No requests on file yet/);
@@ -64,10 +64,11 @@ test('the request form offers every kind, needs the licence box, and posts to th
   for (const k of REQUEST_KINDS) assert.ok(FEEDBACK_TYPES.includes(k.type), k.id);
 });
 
-test('without the endpoint there is no form that goes nowhere, and the issue form is the call to action', () => {
+test('without the endpoint there is no form that goes nowhere, and the feedback page is the call to action', () => {
   const html = renderCustomDevelopmentPage({ baseUrl: base, requests: [one], surfaces, feedbackUrl: '' });
   assert.ok(!html.includes('id="cdf"'));
-  assert.match(html, /class="cd-go" href="https:\/\/github\.com\/[^"]+custom-build\.yml"/);
+  assert.match(html, /class="cd-go" href="\.\.\/feedback\/"/);
+  assert.ok(!html.includes('github.com/duncan-haywood/oss-monorepo/issues'));
 });
 
 test('the queue is filterable and each row links its own page and the published tool', () => {
@@ -109,7 +110,7 @@ test('every tool footer offers a feature request for that tool, once, below the 
 test('offers every request kind and explains the injection screen', () => {
   const html = renderCustomDevelopmentPage({ baseUrl: base, requests: [] });
   for (const t of ['idea', 'research', 'topic']) assert.ok(html.includes(`feedback/?type=${t}`), t);
-  assert.match(html, /template=idea\.yml&amp;title=%5Bresearch%5D/);
+  assert.ok(!/template=idea\.yml/.test(html), 'the idea issue form was retired');
   assert.match(html, /id="screening"/);
   assert.match(html, /portfolio\/requests\/screen\.mjs/);
 });

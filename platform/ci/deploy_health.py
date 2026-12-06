@@ -16,7 +16,20 @@ A deploy workflow here is `.github/workflows/priv-*deploy*.yml` triggered by `pu
 venture is the `ventures/<name>/**` its push paths name (None for platform deploys). Results
 come from the Actions API (api.github.com, GH_TOKEN or GITHUB_TOKEN if set, else anonymous,
 which public-repository reads allow). Best effort: an unreadable API prints a note, exit 3.
-Exit codes: 0 all green, 1 at least one red, 3 unreadable.
+It also prints GATES DOWN when the required PR gates (Risk review, Security gate) have
+ended `startup_failure` on every recent `pull_request_target` run, since then no PR can merge
+(`gates_down()`; `roadmap_claim.py --bets` leads with it too).
+Exit codes: 0 all green, 1 at least one red deploy or the gates down, 3 unreadable.
+
+A red deploy whose newest failure carries an owner-only annotation (`OWNER_CAUSES`: the
+Cloudflare token rejected or missing, or no workers.dev subdomain readable) is printed as an owner step, not a fix to claim: on
+2026-12-05 three runs in 25 minutes claimed jobshop-quote's red deploy, read the log, found
+the repository's Cloudflare token rejected and released the claim, while the site had not
+deployed since 2026-12-02 (`portfolio/ledger/asks.yaml`, paid-app-deploy-settings (0)).
+
+The catalogue deploy (`priv-portfolio-pages.yml`, marisstella.app) counts too, as a platform
+deploy (`EXTRA_DEPLOYS`): its file name lacks "deploy", so it failed 25 runs in a row from
+2026-12-02 03:20 UTC while nothing listed it (docs/reports/2026-12-04-cloudflare-token-invalid.md).
 """
 from __future__ import annotations
 
@@ -33,19 +46,28 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = "Duncan-Haywood/oss-monorepo"
 API = "https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?branch=main&status=completed&per_page={n}"
 RED = {"failure", "timed_out", "startup_failure"}
+# Error annotation titles the deploy workflows emit for a cause only the owner can fix.
+# "Cloudflare token expired" is the title the token check gives an expired token since PR #21571.
+OWNER_CAUSES = ("Cloudflare token rejected", "Cloudflare token expired", "Missing Cloudflare secrets",
+                "No workers.dev subdomain")
+# Push-to-main workflows that publish production but whose file name lacks "deploy":
+# {file: venture or None}.
+EXTRA_DEPLOYS = {"priv-portfolio-pages.yml": None}
 
 
 def deploy_workflows(root: Path = ROOT) -> dict[str, str | None]:
     """{workflow file name: venture or None} for push-to-main deploy workflows."""
     out: dict[str, str | None] = {}
-    for wf in sorted((root / ".github" / "workflows").glob("priv-*deploy*.yml")):
+    wfdir = root / ".github" / "workflows"
+    files = set(wfdir.glob("priv-*deploy*.yml")) | {wfdir / f for f in EXTRA_DEPLOYS if (wfdir / f).exists()}
+    for wf in sorted(files):
         text = wf.read_text(encoding="utf-8")
         on = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)", text, re.M)
         block = on.group(1) if on else ""
         if not re.search(r"^\s+push:", block, re.M) or not re.search(r"branches:.*\bmain\b", block):
             continue
         m = re.search(r"['\"]?ventures/([a-z0-9][a-z0-9-]*)/", block)
-        out[wf.name] = m.group(1) if m else None
+        out[wf.name] = EXTRA_DEPLOYS[wf.name] if wf.name in EXTRA_DEPLOYS else (m.group(1) if m else None)
     return out
 
 
@@ -65,15 +87,40 @@ def streak(runs: list[dict]) -> tuple[str, int, str]:
     return runs[0]["conclusion"], reds, since
 
 
-def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
-               opener=urllib.request.urlopen) -> list[dict]:
-    req = urllib.request.Request(API.format(repo=repo, wf=wf, n=n),
-                                 headers={"Accept": "application/vnd.github+json"})
+def get_json(url: str, timeout: float = 8, opener=urllib.request.urlopen):
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     with opener(req, timeout=timeout) as resp:
-        return json.load(resp).get("workflow_runs", [])
+        return json.load(resp)
+
+
+def fetch_runs(wf: str, n: int = 30, repo: str = REPO, timeout: float = 8,
+               opener=urllib.request.urlopen) -> list[dict]:
+    return get_json(API.format(repo=repo, wf=wf, n=n), timeout, opener).get("workflow_runs", [])
+
+
+def owner_cause(wf: str, repo: str = REPO, fetch=fetch_runs, get=get_json) -> str | None:
+    """The owner-only cause (an `OWNER_CAUSES` annotation title) of wf's newest red run, or None.
+
+    Best effort: three Actions API reads (runs, the run's jobs, a failed job's annotations);
+    any error returns None, so the red deploy is printed as a fix to claim, as before."""
+    try:
+        reds = [r for r in fetch(wf) if r.get("conclusion") in RED]
+        if not reds or not reds[0].get("id"):
+            return None
+        base = f"https://api.github.com/repos/{repo}"
+        jobs = get(f"{base}/actions/runs/{reds[0]['id']}/jobs").get("jobs", [])
+        for job in jobs:
+            if job.get("conclusion") not in RED:
+                continue
+            for a in get(f"{base}/check-runs/{job['id']}/annotations"):
+                if a.get("annotation_level") == "failure" and a.get("title") in OWNER_CAUSES:
+                    return a["title"]
+    except Exception:
+        return None
+    return None
 
 
 def health(root: Path = ROOT, fetch=fetch_runs) -> tuple[list[tuple[str, str | None, str, int, str]], list[str]]:
@@ -98,6 +145,53 @@ def red_ventures(root: Path = ROOT, fetch=fetch_runs) -> dict[str, tuple[str, in
     return {v: (wf, n, since) for wf, v, _, n, since in rows if v and n}
 
 
+GATES = ("priv-risk-review.yml", "priv-security-gate.yml")
+GATE_API = ("https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs"
+            "?event=pull_request_target&per_page={n}")
+GATES_DOWN_MIN = 5  # startup failures in a row, across PRs, before the gates count as down
+
+
+def fetch_gate_runs(wf: str, n: int = 100, repo: str = REPO, timeout: float = 8,
+                    opener=urllib.request.urlopen) -> list[dict]:
+    req = urllib.request.Request(GATE_API.format(repo=repo, wf=wf, n=n),
+                                 headers={"Accept": "application/vnd.github+json"})
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    with opener(req, timeout=timeout) as resp:
+        return json.load(resp).get("workflow_runs", [])
+
+
+def gates_down(fetch=fetch_gate_runs, gates=GATES, least: int = GATES_DOWN_MIN) -> tuple[int, str] | None:
+    """(startup failures in a row, since when) when the required PR gates fail to start; else None.
+
+    From 2026-12-02 ~22:35 UTC every `pull_request_target` run of Risk review and Security
+    gate ended `startup_failure` with main's workflow files unchanged: no check run, so the
+    required risk-review, security-scan and adversarial-gate never reported and no PR could
+    merge. `roadmap_claim.py --bets` meanwhile led each run with "Finish first", and four
+    sessions re-landed one deploy fix (PR #21341 to #21397) that could not merge either.
+    Read per gate workflow; the gates are down only when every one of them is on a streak of
+    at least `least` startup failures (a streak only of `startup_failure`; queued and running
+    runs are skipped). Best effort: any read error returns None.
+    """
+    streaks = []
+    try:
+        for wf in gates:
+            runs = [r for r in fetch(wf) if r.get("status") == "completed"
+                    and r.get("conclusion") not in ("cancelled", "skipped")]
+            n, since = 0, ""
+            for r in runs:
+                if r.get("conclusion") != "startup_failure":
+                    break
+                n, since = n + 1, r.get("created_at", "")
+            streaks.append((n, since))
+    except Exception:
+        return None
+    if not streaks or min(n for n, _ in streaks) < least:
+        return None
+    return min(n for n, _ in streaks), max(s for _, s in streaks)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--red", action="store_true", help="print only red deploys")
@@ -113,11 +207,19 @@ def main(argv: list[str] | None = None) -> int:
         if args.red and not n:
             continue
         state = f"RED {n} run(s) in a row since {since}" if n else concl
+        cause = owner_cause(wf) if n else None
+        if cause:
+            state += f" (owner step: {cause}; asks.yaml paid-app-deploy-settings)"
         print(f"{wf:<40} {venture or '(platform)':<22} {state}")
+    down = gates_down()
+    if down:
+        print(f"GATES DOWN: Risk review and Security gate ended startup_failure on the last {down[0]} "
+              f"PR run(s) each, since {down[1]}: required checks never report, so no PR can merge "
+              f"until the owner fixes the Actions setting (docs/reports/2026-12-03-merge-gates-down.md).")
     if red:
         print("A red deploy means nothing merged since it went red is live: fix it before adding "
               "features (`ci_starvation.py --run <id>` first; a starved run is not a failure).")
-    return 1 if red else 0
+    return 1 if red or down else 0
 
 
 if __name__ == "__main__":

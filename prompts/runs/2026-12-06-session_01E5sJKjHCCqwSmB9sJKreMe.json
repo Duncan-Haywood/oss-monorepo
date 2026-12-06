@@ -1,0 +1,381 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKjHCCqwSmB9sJKreMe",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T01:08:54Z",
+  "ended": "2026-12-06T01:09:33Z",
+  "wall_minutes": 3.17,
+  "tokens_in": 2742513,
+  "tokens_out": 12603,
+  "cost_usd": 1.2793,
+  "tool_calls": 39,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21722",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "`roadmap_claim.py redteam --slug X` exits 0 but only lists other runs' claims; it does not print whether this run's claim landed."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: the change is a one-field validation fix and a lint tightening, and a post would be thin (CLAUDE.md asks for consolidated posts). The PR body and this record hold the numbers.",
+      "did": "No post; PR body and record only.",
+      "result": "No post this run."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 101 alerts, all claimed (exit 3). Ideas inbox empty. Routed to redteam by draw. Guard added: check_calendar_dates.py now reads ranged month/day zod regexes; on its first run it flagged main's old reports.ts:386, and the tree is clean after the fix.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/books.test.ts test/unit/cost-additions.test.ts test/unit/depreciation.test.ts test/unit/donations.test.ts test/unit/equipment.test.ts test/unit/estimated-tax.test.ts test/unit/mileage-rates.test.ts test/unit/opening-inventory.test.ts test/unit/other-expenses-line.test.ts test/unit/refunded-in-full.test.ts test/unit/return-cogs.test.ts test/unit/startup-costs.test.ts test/unit/unlinked-sales.test.ts test/unit/worksheet-pdf.test.ts test/unit/year-end.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 672520544,
+        "commit": "d8a549676",
+        "sites": 199,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 434,
+            "col": 47,
+            "operator": "neq-flip",
+            "before": "if (s.cogsCents === null || (s.cogsCents !== undefined && (s.unitsWithoutCost ?? 0) > 0)) {",
+            "after": "if (s.cogsCents === null || (s.cogsCents === undefined && (s.unitsWithoutCost ?? 0) > 0)) {",
+            "line_text": "      if (s.cogsCents === null || (s.cogsCents !== undefined && (s.unitsWithoutCost ?? 0) > 0)) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 440,
+            "col": 39,
+            "operator": "eq-flip",
+            "before": "for (const f of s.fees) add(f.kind === \"advertising\" ? \"8\" : \"10\", f.amountCents);",
+            "after": "for (const f of s.fees) add(f.kind !== \"advertising\" ? \"8\" : \"10\", f.amountCents);",
+            "line_text": "    for (const f of s.fees) add(f.kind === \"advertising\" ? \"8\" : \"10\", f.amountCents);",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 464,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "if (line === FORM_4562_LINE) {",
+            "after": "if (line !== FORM_4562_LINE) {",
+            "line_text": "    if (line === FORM_4562_LINE) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 510,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "let suspectCents = 0;",
+            "after": "let suspectCents = 1;",
+            "line_text": "  let suspectCents = 0;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 547,
+            "col": 25,
+            "operator": "gt-to-ge",
+            "before": "if (unlinkedOrders > 0 && it.acquiredDate <= lastUnlinked) {",
+            "after": "if (unlinkedOrders >= 0 && it.acquiredDate <= lastUnlinked) {",
+            "line_text": "      if (unlinkedOrders > 0 && it.acquiredDate <= lastUnlinked) {",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "With no unlinked orders lastUnlinked stays \"\", and acquiredDate (a required YYYY-MM-DD) is never <= \"\", so the second clause is already false: >= 0 cannot flag an item."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 700,
+            "col": 22,
+            "operator": "minus-to-plus",
+            "before": "const line3 = gross - returns;",
+            "after": "const line3 = gross + returns;",
+            "line_text": "  const line3 = gross - returns;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 703,
+            "col": 61,
+            "operator": "plus-to-minus",
+            "before": "const expensesBefore13 = expenseLines.reduce((s, [l]) => s + get(l), 0) + line27b;",
+            "after": "const expensesBefore13 = expenseLines.reduce((s, [l]) => s - get(l), 0) + line27b;",
+            "line_text": "  const expensesBefore13 = expenseLines.reduce((s, [l]) => s + get(l), 0) + line27b;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 899,
+            "col": 52,
+            "operator": "plus-to-minus",
+            "before": "equipment: eq.deMinimisCount + eq.form4562Count + eq.largeOtherCount > 0 ? eq : null,",
+            "after": "equipment: eq.deMinimisCount + eq.form4562Count - eq.largeOtherCount > 0 ? eq : null,",
+            "line_text": "    equipment: eq.deMinimisCount + eq.form4562Count + eq.largeOtherCount > 0 ? eq : null,",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/shared/startup-costs.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/startup-costs.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 658360690,
+        "commit": "d8a549676",
+        "sites": 52,
+        "baseline_seconds": 0.3,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/startup-costs.ts",
+            "line": 70,
+            "col": 31,
+            "operator": "times-to-div",
+            "before": "const n = (year - beganYear) * 12 + (month - beganMonth) + 1;",
+            "after": "const n = (year - beganYear) / 12 + (month - beganMonth) + 1;",
+            "line_text": "  const n = (year - beganYear) * 12 + (month - beganMonth) + 1;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/startup-costs.ts",
+            "line": 70,
+            "col": 45,
+            "operator": "minus-to-plus",
+            "before": "const n = (year - beganYear) * 12 + (month - beganMonth) + 1;",
+            "after": "const n = (year - beganYear) * 12 + (month + beganMonth) + 1;",
+            "line_text": "  const n = (year - beganYear) * 12 + (month - beganMonth) + 1;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/startup-costs.ts",
+            "line": 70,
+            "col": 59,
+            "operator": "plus-to-minus",
+            "before": "const n = (year - beganYear) * 12 + (month - beganMonth) + 1;",
+            "after": "const n = (year - beganYear) * 12 + (month - beganMonth) - 1;",
+            "line_text": "  const n = (year - beganYear) * 12 + (month - beganMonth) + 1;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/startup-costs.ts",
+            "line": 88,
+            "col": 38,
+            "operator": "or-to-and",
+            "before": "if (!Number.isInteger(throughMonth) || throughMonth < 1 || throughMonth > 12)",
+            "after": "if (!Number.isInteger(throughMonth) && throughMonth < 1 || throughMonth > 12)",
+            "line_text": "  if (!Number.isInteger(throughMonth) || throughMonth < 1 || throughMonth > 12)",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/startup-costs.ts",
+            "line": 88,
+            "col": 54,
+            "operator": "lt-to-le",
+            "before": "if (!Number.isInteger(throughMonth) || throughMonth < 1 || throughMonth > 12)",
+            "after": "if (!Number.isInteger(throughMonth) || throughMonth <= 1 || throughMonth > 12)",
+            "line_text": "  if (!Number.isInteger(throughMonth) || throughMonth < 1 || throughMonth > 12)",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test asked for throughMonth = 1 (a January year-to-date estimate); added one in test/unit/startup-costs.test.ts."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/startup-costs.ts",
+            "line": 88,
+            "col": 56,
+            "operator": "const-plus-one",
+            "before": "if (!Number.isInteger(throughMonth) || throughMonth < 1 || throughMonth > 12)",
+            "after": "if (!Number.isInteger(throughMonth) || throughMonth < 2 || throughMonth > 12)",
+            "line_text": "  if (!Number.isInteger(throughMonth) || throughMonth < 1 || throughMonth > 12)",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test asked for throughMonth = 1 (a January year-to-date estimate); added one in test/unit/startup-costs.test.ts."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/startup-costs.ts",
+            "line": 88,
+            "col": 58,
+            "operator": "or-to-and",
+            "before": "if (!Number.isInteger(throughMonth) || throughMonth < 1 || throughMonth > 12)",
+            "after": "if (!Number.isInteger(throughMonth) || throughMonth < 1 && throughMonth > 12)",
+            "line_text": "  if (!Number.isInteger(throughMonth) || throughMonth < 1 || throughMonth > 12)",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/startup-costs.ts",
+            "line": 95,
+            "col": 76,
+            "operator": "minus-to-plus",
+            "before": "const months = elapsed(by, bm, year, throughMonth) - elapsed(by, bm, year - 1, 12);",
+            "after": "const months = elapsed(by, bm, year, throughMonth) - elapsed(by, bm, year + 1, 12);",
+            "line_text": "  const months = elapsed(by, bm, year, throughMonth) - elapsed(by, bm, year - 1, 12);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/seller-books/apps/seller-books/src/worker/routes/org/reports.ts",
+        "issue": "PUT /startup-costs validated `began` with its own range regex, so 2026-02-31 (and year 0026) was saved, while every other date field uses schemas.ts isoDate and refuses it. check_calendar_dates.py missed it because its zod pattern only read \\d{2} for month and day.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ab6cab3a-6c48-5a4d-9dc6-5f61bbedec46",
+    "transcripts": 1,
+    "first": "2026-12-06T01:08:54Z",
+    "last": "2026-12-06T01:12:04Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 38,
+        "input": 73,
+        "output": 12603,
+        "thinking": 2549,
+        "cache_read": 2681103,
+        "cache_write_5m": 0,
+        "cache_write_1h": 61337,
+        "api_equivalent_usd": 1.2793,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 38,
+      "input": 73,
+      "output": 12603,
+      "thinking": 2549,
+      "cache_read": 2681103,
+      "cache_write_5m": 0,
+      "cache_write_1h": 61337,
+      "api_equivalent_usd": 1.2793,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 39,
+    "tools": {
+      "Bash": 39
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.17,
+      "active_minutes": 3.17,
+      "model_minutes": 1.97,
+      "tool_minutes": 1.2,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "engineer: two mutation campaigns, a fix, tests and a lint change",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 156.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

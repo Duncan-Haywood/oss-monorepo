@@ -542,3 +542,8 @@ allow:
     contains: PADDLE_API_KEY
     reason: "the shared Paddle API key, read only when JOBSHOP_BILLING_API_KEY is unset (the owner holds one Paddle secret, 2026-11-27), for the catalog sync, the notification destination and checkout page steps and the wrangler secret bulk push to the jobshop-quote Worker, exactly as priv-payapps-deploy.yml reads it; never logged; catalog items stay tagged custom_data.app=jobshop-quote"
     added: 2026-11-28
+  - rule: workflow-escalation
+    path: .github/workflows/priv-portfolio-pages.yml
+    contains: deploy-aws/id-token:write
+    reason: deploy-aws publishes the static site by assuming site-publish through GitHub OIDC (no stored key); that role trusts only this repository's aws-prod environment (main only) and may only write the site bucket and invalidate its CloudFront distribution (platform/aws/stacks/site, PR #21697)
+    added: 2026-12-06

@@ -57,10 +57,13 @@ hearth-and-horizon Wet Bulb proposal gone from BIBLE.md, the flagships.yaml
 design, about 30 minutes for nothing a later run could see. So a run that
 settles a cluster records it in `friction_verdicts.json` beside this file
 (`--record-verdict FILE --match REGEX --verdict fixed|by-design --by WHAT
---note WHY`). `--record-verdict` widens the regex to every report in the clusters it
-touches (listing them; more than five asks for a narrower one), since a
-regex that caught one report's wording lost the row when that report aged
-out of the window. A verdict answers every cluster in that file whose reports
+--note WHY`). It records the regex as given and lists the reports in the same
+clusters that the regex misses; `--widen` adds those too (more than five
+clusters asks for a narrower regex), so the row does not come back when the
+one matched report ages out of the window. Widening is opt-in because a
+cluster can hold unrelated reports: on 2026-12-05 a widened 'Finish first'
+verdict also settled a missing `--note` hint and a conflicted-PR report, and
+the run had to hand-edit the JSON to undo it. A verdict answers every cluster in that file whose reports
 match the regex and whose last report is no newer than the verdict; `--live`
 hides those, and a report filed after the verdict brings the cluster back
 with the old verdict shown, so a fix that did not hold is not buried.
@@ -543,7 +546,7 @@ def apply_verdicts(ranked, verdicts):
     return ranked
 
 
-def record_verdict(file, match, verdict, by, note, path=VERDICTS, runs=RUNS, now=None):
+def record_verdict(file, match, verdict, by, note, path=VERDICTS, runs=RUNS, now=None, widen=False):
     """Append one verdict to `path`. Refuses a regex that matches no recorded
     report for that file, so a typo cannot silently answer nothing."""
     if verdict not in VERDICT_KINDS:
@@ -567,7 +570,8 @@ def record_verdict(file, match, verdict, by, note, path=VERDICTS, runs=RUNS, now
         rows = "\n".join(f"  {c['reports']} report(s): {c['example'][:100]}" for c in hit)
         return (f"--match touches {len(hit)} clusters for {f} (more than {MAX_VERDICT_CLUSTERS}); "
                 f"narrow it so one verdict does not settle unrelated problems:\n{rows}")
-    extra = sorted({i[:LITERAL_CHARS] for c in hit for i in c["issues"] if not rx.search(i)})
+    missed = sorted({i for c in hit for i in c["issues"] if not rx.search(i)})
+    extra = sorted({i[:LITERAL_CHARS] for i in missed}) if widen else []
     if extra:
         match = "(?:" + match + ")|" + "|".join(re.escape(i) for i in extra)
     try:
@@ -578,11 +582,21 @@ def record_verdict(file, match, verdict, by, note, path=VERDICTS, runs=RUNS, now
     raw.setdefault("verdicts", []).append(
         {"file": f, "match": match, "verdict": verdict, "by": by, "at": now, "note": note})
     Path(path).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
-    print(f"recorded: {verdict} for {f}: {len(hit)} cluster(s), every report in them "
-          f"({n} matched --match, {len(extra)} more added by their opening words); "
+    if widen:
+        print(f"recorded: {verdict} for {f}: {len(hit)} cluster(s), every report in them "
+              f"({n} matched --match, {len(extra)} more added by their opening words); "
+              f"commit {Path(path).name} with your PR")
+        for c in hit:
+            print(f"  {c['sessions']} session(s), {c['reports']} report(s): {c['example'][:100]}")
+        return None
+    print(f"recorded: {verdict} for {f}: the {n} report(s) --match matches; "
           f"commit {Path(path).name} with your PR")
-    for c in hit:
-        print(f"  {c['sessions']} session(s), {c['reports']} report(s): {c['example'][:100]}")
+    if missed:
+        print(f"Same cluster, not matched ({len(missed)}): if they are the same problem, "
+              "extend --match or re-run with --widen so the row does not return when "
+              "the matched report ages out; otherwise leave them live:")
+        for i in missed:
+            print(f"  - {i[:110]}")
     return None
 
 
@@ -723,12 +737,14 @@ def main(argv=None):
     ap.add_argument("--verdict", choices=VERDICT_KINDS, help="with --record-verdict")
     ap.add_argument("--by", help="with --record-verdict: the PR, commit or file that settles it")
     ap.add_argument("--note", default="", help="with --record-verdict: one line on why")
+    ap.add_argument("--widen", action="store_true",
+                    help="with --record-verdict: also settle every report in the clusters --match touches")
     a = ap.parse_args(argv)
     if a.record_verdict:
         if not (a.match and a.verdict and a.by):
             ap.error("--record-verdict needs --match, --verdict and --by")
         err = record_verdict(a.record_verdict, a.match, a.verdict, a.by, a.note,
-                             path=a.verdicts, runs=a.runs)
+                             path=a.verdicts, runs=a.runs, widen=a.widen)
         if err:
             print(err, file=sys.stderr)
             return 2
