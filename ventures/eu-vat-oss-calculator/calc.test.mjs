@@ -38,6 +38,9 @@ test("parseAmount handles both separator conventions, symbols and accounting neg
   assert.equal(parseAmount("n/a"), null);
   assert.equal(parseAmount(""), null);
   assert.equal(parseAmount("1.2.3,4.5"), null);
+  // One sign only: a doubled sign used to cancel and turn a refund into a sale (red team 2026-12-05).
+  assert.equal(parseAmount("(-12.50)"), null);
+  assert.equal(parseAmount("-12.50-"), null);
 });
 
 test("a lone separator followed by three digits is read as thousands and flagged ambiguous", () => {

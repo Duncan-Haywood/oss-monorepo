@@ -130,10 +130,22 @@ jobs:
 
       # Kept, though nothing here deploys: the tarball is what a reviewer
       # downloads to see the site this builder actually produces.
+      # One solid .tar.xz, not the folder: the site is ~300 MB in ~22k files,
+      # and uploading the folder (zipped file by file, 86 MB) was the job's
+      # slowest step, median 15 s over 25 runs on 2026-12-05, limited by the
+      # upload rate (~7 MB/s), not by deflate. A solid archive compresses
+      # across files: 54 MB with xz -1 on 4 threads in 3.7 s. Same files once
+      # extracted (`tar -xJf pages-site.tar.xz`); see
+      # docs/history/ci-perf-2026-12-05-pages-artifact-zip-level.md.
+      - name: Pack the built site into one archive
+        run: tar -cf - _site | xz -T0 -1 > pages-site.tar.xz
+
       - name: Upload the built site for inspection
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pages-site-python-builder
-          path: _site
+          path: pages-site.tar.xz
           retention-days: 7
+          # Already xz-compressed: deflating it again only costs time.
+          compression-level: 0
 
