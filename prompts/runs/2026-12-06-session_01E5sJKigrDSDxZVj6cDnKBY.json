@@ -47,11 +47,17 @@
       "why": "No new blog post: the change is a small product export with its ROADMAP and README entries; a post per small PR is discouraged (CLAUDE.md, 'consolidated posts').",
       "did": "ROADMAP + README only",
       "result": "PR #21808"
+    },
+    {
+      "file": "ventures/cmmc/apps/cmmc/src/shared/fod-log.ts",
+      "why": "main's FOD log (merged mid-run) failed platform/ci/test_inherited_keys.py in changed-ventures (FOD_KIND_LABEL[r.kind] and FOD_RESULT_LABEL[r.result] without Object.hasOwn), turning this PR red; fixed forward here rather than wait for another run",
+      "did": "guarded both lookups with Object.hasOwn",
+      "result": "test_inherited_keys 14 OK; fod-log unit 16 passed"
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (89 claimed). No ideas. Routed ventures. Took 'Finish first' #21436 (seller-books): found superseded by main's empty-range-pages, closed with evidence. Built CMMC supplier-review history CSV (Not done from the 2026-12-03 entry).",
+  "notes": "Security queue empty (89 claimed). No ideas. Routed ventures. Took 'Finish first' #21436 (seller-books): found superseded by main's empty-range-pages, closed with evidence. Built CMMC supplier-review history CSV (Not done from the 2026-12-03 entry). Main moved twice during landing (ROADMAP and README conflicts, both resolved keeping both sides); GitHub REST budget ran out twice (~1 h waiting).",
   "corrections": [],
   "redteam": null,
   "usage": {
