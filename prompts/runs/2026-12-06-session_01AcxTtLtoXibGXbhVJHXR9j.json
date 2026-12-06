@@ -1,0 +1,713 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtLtoXibGXbhVJHXR9j",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T04:15:57Z",
+  "ended": "2026-12-06T04:17:23Z",
+  "wall_minutes": 5.53,
+  "tokens_in": 2763681,
+  "tokens_out": 12628,
+  "cost_usd": 1.2959,
+  "tool_calls": 39,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21758",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "89 alerts queued, all 89 claimed by other runs; nothing to take. Expected result, noted only because the queue is fully claimed rather than empty."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No blog post: a latent hardening fix in internal billing code gives a customer nothing to read.",
+      "did": "Wrote an agent report in docs/reports instead.",
+      "result": "The next red-team run gets the target list and the NaN-comparison pattern."
+    }
+  ],
+  "writeups": [
+    "docs/reports/redteam-2026-12-06-paddle-replay-window-nan.md"
+  ],
+  "goal": null,
+  "notes": "Guard added: the replay-window check now fails closed on a non-finite tolerance or clock, in all five billing copies, which check_billing_copies.py keeps identical in CI. Open step-0 list was empty (1 blocked).",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/packages/billing/src/entitlement.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 417259259,
+        "commit": "9ca5062fd",
+        "sites": 19,
+        "baseline_seconds": 1.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/src/entitlement.ts",
+            "line": 93,
+            "col": 22,
+            "operator": "neq-flip",
+            "before": "const active = plan !== null && statusOk;",
+            "after": "const active = plan === null && statusOk;",
+            "line_text": "  const active = plan !== null && statusOk;",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/entitlement.ts",
+            "line": 101,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": ": plan === null",
+            "after": ": plan !== null",
+            "line_text": "      : plan === null",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/entitlement.ts",
+            "line": 124,
+            "col": 68,
+            "operator": "const-plus-one",
+            "before": "export function checkQuota(limit: number, used: number, requested = 1): QuotaCheck {",
+            "after": "export function checkQuota(limit: number, used: number, requested = 2): QuotaCheck {",
+            "line_text": "export function checkQuota(limit: number, used: number, requested = 1): QuotaCheck {",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/entitlement.ts",
+            "line": 125,
+            "col": 20,
+            "operator": "max-to-min",
+            "before": "const remaining = Math.max(0, limit - Math.max(0, used));",
+            "after": "const remaining = Math.min(0, limit - Math.max(0, used));",
+            "line_text": "  const remaining = Math.max(0, limit - Math.max(0, used));",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/entitlement.ts",
+            "line": 125,
+            "col": 49,
+            "operator": "const-plus-one",
+            "before": "const remaining = Math.max(0, limit - Math.max(0, used));",
+            "after": "const remaining = Math.max(0, limit - Math.max(1, used));",
+            "line_text": "  const remaining = Math.max(0, limit - Math.max(0, used));",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/entitlement.ts",
+            "line": 126,
+            "col": 42,
+            "operator": "and-to-or",
+            "before": "const sane = Number.isFinite(requested) && requested >= 0;",
+            "after": "const sane = Number.isFinite(requested) || requested >= 0;",
+            "line_text": "  const sane = Number.isFinite(requested) && requested >= 0;",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/entitlement.ts",
+            "line": 126,
+            "col": 58,
+            "operator": "const-plus-one",
+            "before": "const sane = Number.isFinite(requested) && requested >= 0;",
+            "after": "const sane = Number.isFinite(requested) && requested >= 1;",
+            "line_text": "  const sane = Number.isFinite(requested) && requested >= 0;",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/entitlement.ts",
+            "line": 127,
+            "col": 49,
+            "operator": "and-to-or",
+            "before": "return { used, limit, remaining, allowed: sane && requested <= remaining };",
+            "after": "return { used, limit, remaining, allowed: sane || requested <= remaining };",
+            "line_text": "  return { used, limit, remaining, allowed: sane && requested <= remaining };",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 388973103,
+        "commit": "9ca5062fd",
+        "sites": 38,
+        "baseline_seconds": 2.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 76,
+            "col": 62,
+            "operator": "eq-flip",
+            "before": "const eventName = (e: { name: string } | string) => (typeof e === \"string\" ? e : e.name);",
+            "after": "const eventName = (e: { name: string } | string) => (typeof e !== \"string\" ? e : e.name);",
+            "line_text": "const eventName = (e: { name: string } | string) => (typeof e === \"string\" ? e : e.name);",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 85,
+            "col": 55,
+            "operator": "and-to-or",
+            "before": "const ours = settings.filter((s) => s.type === \"url\" && s.destination === destination);",
+            "after": "const ours = settings.filter((s) => s.type === \"url\" || s.destination === destination);",
+            "line_text": "  const ours = settings.filter((s) => s.type === \"url\" && s.destination === destination);",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 97,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "api_version: 1,",
+            "after": "api_version: 2,",
+            "line_text": "        api_version: 1,",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 113,
+            "col": 21,
+            "operator": "neq-flip",
+            "before": "if (current.active !== want.active) {",
+            "after": "if (current.active === want.active) {",
+            "line_text": "  if (current.active !== want.active) {",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 117,
+            "col": 26,
+            "operator": "neq-flip",
+            "before": "if (current.api_version !== 1) {",
+            "after": "if (current.api_version === 1) {",
+            "line_text": "  if (current.api_version !== 1) {",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 117,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "if (current.api_version !== 1) {",
+            "after": "if (current.api_version !== 2) {",
+            "line_text": "  if (current.api_version !== 1) {",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 142,
+            "col": 18,
+            "operator": "eq-flip",
+            "before": "return typeof v === \"string\" && v.length > 20 && v.startsWith(\"pdl_ntfset_\") && !/\\s/.test(v);",
+            "after": "return typeof v !== \"string\" && v.length > 20 && v.startsWith(\"pdl_ntfset_\") && !/\\s/.test(v);",
+            "line_text": "  return typeof v === \"string\" && v.length > 20 && v.startsWith(\"pdl_ntfset_\") && !/\\s/.test(v);",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/paddle-webhook.ts",
+            "line": 192,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "for (let page = 0; next && page < 20; page++) {",
+            "after": "for (let page = 1; next && page < 20; page++) {",
+            "line_text": "    for (let page = 0; next && page < 20; page++) {",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/billing/src/subscription-events.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 954288541,
+        "commit": "9ca5062fd",
+        "sites": 33,
+        "baseline_seconds": 2.0,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/src/subscription-events.ts",
+            "line": 44,
+            "col": 13,
+            "operator": "false-to-true",
+            "before": "| { apply: false; reason: IgnoreReason };",
+            "after": "| { apply: true; reason: IgnoreReason };",
+            "line_text": "  | { apply: false; reason: IgnoreReason };",
+            "caught": false,
+            "seconds": 2.0,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Type-only: the literal sits in a TypeScript union member's type annotation, which vitest/node strip before running; no runtime value changes (tsc would reject the narrowing elsewhere, but behaviour is identical)."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/subscription-events.ts",
+            "line": 82,
+            "col": 64,
+            "operator": "neq-flip",
+            "before": "if (current?.providerCustomerId && current.providerCustomerId !== s.providerCustomerId) {",
+            "after": "if (current?.providerCustomerId && current.providerCustomerId === s.providerCustomerId) {",
+            "line_text": "  if (current?.providerCustomerId && current.providerCustomerId !== s.providerCustomerId) {",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/subscription-events.ts",
+            "line": 87,
+            "col": 50,
+            "operator": "eq-flip",
+            "before": "const sameSub = current?.providerSubscriptionId === s.providerSubscriptionId;",
+            "after": "const sameSub = current?.providerSubscriptionId !== s.providerSubscriptionId;",
+            "line_text": "  const sameSub = current?.providerSubscriptionId === s.providerSubscriptionId;",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/subscription-events.ts",
+            "line": 89,
+            "col": 11,
+            "operator": "true-to-false",
+            "before": "apply: true,",
+            "after": "apply: false,",
+            "line_text": "    apply: true,",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/subscription-events.ts",
+            "line": 108,
+            "col": 32,
+            "operator": "eq-flip",
+            "before": "status === \"active\" || status === \"past_due\";",
+            "after": "status === \"active\" || status !== \"past_due\";",
+            "line_text": "  status === \"active\" || status === \"past_due\";",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/subscription-events.ts",
+            "line": 134,
+            "col": 28,
+            "operator": "or-to-and",
+            "before": ": status === \"active\" || status === \"trialing\"",
+            "after": ": status === \"active\" && status === \"trialing\"",
+            "line_text": "      : status === \"active\" || status === \"trialing\"",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/subscription-events.ts",
+            "line": 134,
+            "col": 38,
+            "operator": "eq-flip",
+            "before": ": status === \"active\" || status === \"trialing\"",
+            "after": ": status === \"active\" || status !== \"trialing\"",
+            "line_text": "      : status === \"active\" || status === \"trialing\"",
+            "caught": false,
+            "seconds": 2.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Cleared canceledAt on past_due/paused; new test 'keeps the cancel time through past_due or paused' in subscription-events.test.ts, synced to all five billing copies."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/subscription-events.ts",
+            "line": 149,
+            "col": 39,
+            "operator": "false-to-true",
+            "before": "if (next.status !== \"active\") return false;",
+            "after": "if (next.status !== \"active\") return true;",
+            "line_text": "  if (next.status !== \"active\") return false;",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/billing/src/checkout-token.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 46918093,
+        "commit": "9ca5062fd",
+        "sites": 42,
+        "baseline_seconds": 2.2,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 11,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "export const CHECKOUT_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;",
+            "after": "export const CHECKOUT_TOKEN_TTL_MS = 24 * 61 * 60 * 1000;",
+            "line_text": "export const CHECKOUT_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 11,
+            "col": 52,
+            "operator": "const-plus-one",
+            "before": "export const CHECKOUT_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;",
+            "after": "export const CHECKOUT_TOKEN_TTL_MS = 24 * 60 * 60 * 1001;",
+            "line_text": "export const CHECKOUT_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 13,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "const ID_RE = /^pco_[0-9a-z]{20}$/;",
+            "after": "const ID_RE = /^pco_[1-9a-z]{20}$/;",
+            "line_text": "const ID_RE = /^pco_[0-9a-z]{20}$/;",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 25,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "if (b < 252 && id.length < 24) id += ALPHABET[b % 36];",
+            "after": "if (b < 253 && id.length < 24) id += ALPHABET[b % 36];",
+            "line_text": "      if (b < 252 && id.length < 24) id += ALPHABET[b % 36];",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 46,
+            "col": 41,
+            "operator": "or-to-and",
+            "before": "if (rest.length || !checkoutId || !sig || !ID_RE.test(checkoutId) || !SIG_RE.test(sig)) {",
+            "after": "if (rest.length || !checkoutId || !sig && !ID_RE.test(checkoutId) || !SIG_RE.test(sig)) {",
+            "line_text": "  if (rest.length || !checkoutId || !sig || !ID_RE.test(checkoutId) || !SIG_RE.test(sig)) {",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 46,
+            "col": 68,
+            "operator": "or-to-and",
+            "before": "if (rest.length || !checkoutId || !sig || !ID_RE.test(checkoutId) || !SIG_RE.test(sig)) {",
+            "after": "if (rest.length || !checkoutId || !sig || !ID_RE.test(checkoutId) && !SIG_RE.test(sig)) {",
+            "line_text": "  if (rest.length || !checkoutId || !sig || !ID_RE.test(checkoutId) || !SIG_RE.test(sig)) {",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 59,
+            "col": 22,
+            "operator": "false-to-true",
+            "before": "if (!parsed) return false;",
+            "after": "if (!parsed) return true;",
+            "line_text": "  if (!parsed) return false;",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/checkout-token.ts",
+            "line": 97,
+            "col": 22,
+            "operator": "or-to-and",
+            "before": "if (!parsed || !row || row.id !== parsed.checkoutId) {",
+            "after": "if (!parsed || !row && row.id !== parsed.checkoutId) {",
+            "line_text": "  if (!parsed || !row || row.id !== parsed.checkoutId) {",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/packages/billing/src/paddle.ts",
+        "issue": "verifyPaddleSignature's replay window compared `Math.abs(now - ts) > tolerance`; a NaN or infinite toleranceSeconds, or a NaN nowMs, made that false, so a captured Paddle event signed a year earlier verified. Latent: no app passes toleranceSeconds today, but the option is public on PaddleBillingProvider. Same code in all five billing copies (payapps, cmmc, einvoice-pro, jobshop-quote, seller-books).",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "d9ae3938-2017-53a7-87d0-d05406ac0fbe",
+    "transcripts": 1,
+    "first": "2026-12-06T04:15:57Z",
+    "last": "2026-12-06T04:21:28Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 37,
+        "input": 72,
+        "output": 12628,
+        "thinking": 1678,
+        "cache_read": 2700750,
+        "cache_write_5m": 0,
+        "cache_write_1h": 62859,
+        "api_equivalent_usd": 1.2959,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 37,
+      "input": 72,
+      "output": 12628,
+      "thinking": 1678,
+      "cache_read": 2700750,
+      "cache_write_5m": 0,
+      "cache_write_1h": 62859,
+      "api_equivalent_usd": 1.2959,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 39,
+    "tools": {
+      "Bash": 36,
+      "Edit": 2,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.53,
+      "active_minutes": 5.53,
+      "model_minutes": 2.73,
+      "tool_minutes": 2.8,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 1.8,
+        "calls": 19
+      },
+      "git_pr": {
+        "minutes": 0.64,
+        "calls": 9
+      },
+      "shell_other": {
+        "minutes": 0.27,
+        "calls": 4
+      },
+      "testing": {
+        "minutes": 0.06,
+        "calls": 2
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 4
+      }
+    },
+    "slow_helpers": {
+      "for": {
+        "minutes": 1.11,
+        "calls": 2,
+        "category": "reading"
+      },
+      "ls": {
+        "minutes": 0.39,
+        "calls": 1,
+        "category": "reading"
+      },
+      "redteam.py campaign": {
+        "minutes": 0.31,
+        "calls": 1,
+        "category": "reading"
+      },
+      "transition.py": {
+        "minutes": 0.22,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.16,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "roadmap_claim.py redteam": {
+        "minutes": 0.1,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.09,
+        "calls": 3,
+        "category": "shell_other"
+      },
+      "promptctl.py route": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "reading"
+      },
+      "git add": {
+        "minutes": 0.05,
+        "calls": 1,
+        "category": "testing"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "a senior engineer: four mutation campaigns, one replay-window fix with a test, syncing five copies",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 154.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
