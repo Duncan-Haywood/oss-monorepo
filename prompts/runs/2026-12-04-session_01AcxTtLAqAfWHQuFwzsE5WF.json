@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-04",
+  "session": "https://claude.ai/code/session_01AcxTtLAqAfWHQuFwzsE5WF",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T11:06:27Z",
+  "ended": "2026-12-04T11:14:07Z",
+  "wall_minutes": 7.85,
+  "tokens_in": 2666247,
+  "tokens_out": 14816,
+  "cost_usd": 1.3899,
+  "tool_calls": 34,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21554",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Initial engine test expected 2029-01-15 for tax-year 2028 Q4; MLK Day 2029 is Jan 15, so the code's 2029-01-16 was right and the expectation was corrected.",
+    "Merge refused (HTTP 405): required checks risk-review, security-scan and adversarial-gate never report; every pull_request_target run has ended startup_failure since ~2026-12-02 22:35 UTC (known outage, PR #21421 / #21491). main has not moved since 2026-12-02 03:26 UTC. PR #21554 left open and ready, all 29 reported checks green."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`queue --severity high` (unfiltered) took over 120s and had to be backgrounded; `--paid` returned in seconds."
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "Fix mode with --paid had zero open highs; the README does not say whether to fall to paid mediums or unpaid highs. I took paid mediums/lows per the north-star preference."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Fix-mode day, so steps 1-5 (sample round) did not apply, as the README's 'Five modes' says.",
+      "did": "Fixed four defects in a paid product and extended its existing census post instead of writing a round post.",
+      "result": "4 defects closed with tests; both seeded mutants caught."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-01-quality-census-paid-flagships.md (extended with a dated 2026-12-04 fix section)"
+  ],
+  "goal": null,
+  "notes": "Quality mode: fix (no seed draw). Subject: ventures/babysitting-business-kit (paid, transition.json). Defects fixed: 2026-12-01 audit #3 (IRC 7503 holidays), #4 (/inquiry email/phone), #5 (76c mileage confirmed on irs.gov, IR-2026-29), #7 (duplicate README bullet). Fix PR: #21554. Share meeting the bar: n/a (no sample round). Mutations: engine.mjs:404 Emancipation observance caught; server.mjs:161 contact check caught. Tests 337/337. Not merged: blocked by the pull_request_target outage.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1606f728-fcf6-5536-bbff-aba1d3827f8b",
+    "transcripts": 1,
+    "first": "2026-12-04T11:06:27Z",
+    "last": "2026-12-04T11:14:18Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 33,
+        "input": 66,
+        "output": 14816,
+        "thinking": 2304,
+        "cache_read": 2594370,
+        "cache_write_5m": 0,
+        "cache_write_1h": 71811,
+        "api_equivalent_usd": 1.3899,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 33,
+      "input": 66,
+      "output": 14816,
+      "thinking": 2304,
+      "cache_read": 2594370,
+      "cache_write_5m": 0,
+      "cache_write_1h": 71811,
+      "api_equivalent_usd": 1.3899,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 34,
+    "tools": {
+      "Bash": 32,
+      "ToolSearch": 1,
+      "WebFetch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.85,
+      "active_minutes": 7.85,
+      "model_minutes": 2.95,
+      "tool_minutes": 4.9,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "a developer researching IRC 7503 holidays, writing the fix, tests and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 143.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
