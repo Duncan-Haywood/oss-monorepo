@@ -1,6 +1,7 @@
 // Worked by hand: a small ductwork bid with two bid items, 7.5% tax on material, 15% on labor,
 // 10% on material (tax included), 5% on the subcontractor, 0% on the rest.
 import { describe, expect, it } from "vitest";
+import { bulkSovSchema, estimateLinesSchema } from "./api/schemas";
 import {
   alternatesFor,
   bidItemKey,
@@ -12,6 +13,7 @@ import {
   knownSpelling,
   lineProblems,
   lineVendor,
+  MAX_BID_ITEM_LENGTH,
   MAX_BID_ITEMS,
   purchaseOrdersFromEstimate,
   subcontractsFromEstimate,
@@ -160,6 +162,55 @@ describe("checks", () => {
     expect(winProblems(computeEstimate(items(MAX_BID_ITEMS + 1), rates))).toEqual([
       `A job takes at most ${MAX_BID_ITEMS} schedule-of-values lines; combine bid items.`,
     ]);
+  });
+  // Red team 2026-12-03: MAX_BID_ITEMS and MAX_BID_ITEM_LENGTH were each raised by one in a seeded
+  // mutant with no test failing, though a won estimate's bid items become schedule-of-values lines
+  // that the bulk SOV add caps at 500 lines of 300 characters. Tie the limits to that schema.
+  it("a job won at the limits fits the schedule-of-values schema; one more does not", () => {
+    const long = (n: number) => "x".repeat(n);
+    const items = (n: number) =>
+      Array.from({ length: n }, (_, i) =>
+        line(`${i} ${long(MAX_BID_ITEM_LENGTH)}`.slice(0, MAX_BID_ITEM_LENGTH), "labor", 1, 1),
+      );
+    const sov = (n: number) =>
+      bulkSovSchema.safeParse({
+        lines: jobFromEstimate(computeEstimate(items(n), rates)).lines.map((l) => ({
+          itemNumber: l.itemNumber,
+          description: l.description,
+          originalCents: l.originalCents,
+        })),
+      }).success;
+    expect(sov(MAX_BID_ITEMS)).toBe(true);
+    expect(sov(MAX_BID_ITEMS + 1)).toBe(false);
+    const saved = (bidItem: string) =>
+      estimateLinesSchema.safeParse({
+        lines: [{ ...line(bidItem, "labor", 1, 1), description: "Crew" }],
+      }).success;
+    expect(saved(long(MAX_BID_ITEM_LENGTH))).toBe(true);
+    expect(saved(long(301))).toBe(false);
+  });
+  // Red team 2026-12-03 (real defect): the line schema takes a quantity up to 10^9 and a unit cost
+  // up to $10M, so one typo'd line (2,000,000 EA at $1M) priced a $2B bid item that winning turned
+  // into a schedule-of-values line no SOV form accepts, and the largest line (10^9 x $10M) cost
+  // more than 2^53 cents, so every total on the page lost its last digits.
+  it("refuses a line, and a bid item to win, over the $1B a schedule-of-values line takes", () => {
+    const huge = { ...line("Big", "material", 2_000_000, 1_000_000) };
+    expect(lineProblems([huge])).toEqual([
+      "Line 1: quantity × unit cost is over $1,000,000,000.00; check the quantity and unit cost.",
+    ]);
+    expect(lineProblems([line("Big", "material", 1, 1_000_000_000)])).toEqual([]);
+    const marked = computeEstimate([line("Big", "material", 1, 1_000_000_000)], {
+      markupBps: { labor: 0, material: 0, equipment: 0, subcontract: 0, other: 0 },
+      materialTaxBps: 750,
+    });
+    expect(winProblems(marked)).toEqual([
+      '"Big" is priced over $1,000,000,000.00, more than a schedule-of-values line takes; split it.',
+    ]);
+    const atCap = computeEstimate([line("Big", "labor", 1, 1_000_000_000)], {
+      markupBps: { labor: 0, material: 0, equipment: 0, subcontract: 0, other: 0 },
+      materialTaxBps: 0,
+    });
+    expect(winProblems(atCap)).toEqual([]);
   });
   it("labels and keys", () => {
     expect(estimateLabel(7)).toBe("EST-0007");
@@ -397,6 +448,17 @@ describe("purchaseOrdersFromEstimate", () => {
     ]);
     // The subcontract is still made from its own line, and only it.
     expect(subcontractsFromEstimate(lines, r).map((s) => s.vendor)).toEqual(["Acme Insulation"]);
+  });
+
+  // Red team 2026-12-03: a one-cent order, and its tax share on one cent of material, were dropped
+  // by seeded mutants (`> 0` to `> 1`) with no test failing. 100% tax is the most the rate takes.
+  it("keeps a one-cent order and its tax share on one cent of material", () => {
+    const lines = [buy("Trim", "material", "Yard", 1, 0.01)];
+    const r = computeEstimate(lines, { ...rates, materialTaxBps: 10_000 });
+    expect(r.bidItems[0]?.taxCents).toBe(1);
+    expect(purchaseOrdersFromEstimate(lines, r)).toEqual([
+      expect.objectContaining({ vendor: "Yard", amountCents: 2, taxCents: 1 }),
+    ]);
   });
 
   it("gives a supplier of all an item's material exactly the item's tax", () => {
