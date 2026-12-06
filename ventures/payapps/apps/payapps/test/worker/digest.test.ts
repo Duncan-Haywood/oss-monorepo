@@ -710,14 +710,14 @@ describe("weekly digest", () => {
     });
 
     // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
-    // every weekday. The preview is taken on the digest's Monday, not on the day CI runs: the
-    // route reads the real clock, and from 2026-12-05 these November logs were "stopped".
-    const monday = at("2026-11-23");
-    expect(await previewDigest(monday, orgId)).toBeNull();
+    // every weekday.
+    // The preview is pinned to the week the test's report dates sit in; through the route it
+    // would read the real clock, and "last week" stopped containing 2026-11-18 on 2026-11-30.
+    expect(await previewDigest(at("2026-11-23"), orgId)).toBeNull();
 
     // With money to chase, the email goes out and lists the missing days.
     await lateJob(orgId, as, "Clinic TI");
-    const preview = await previewDigest(monday, orgId);
+    const preview = await previewDigest(at("2026-11-23"), orgId);
     expect(preview?.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
     let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
