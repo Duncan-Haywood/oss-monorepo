@@ -16,6 +16,16 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Fulcrum alternative page (2026-12-01, front door, claim `fulcrum-alternative`):
+  https://marisstella.app/jobshop/fulcrum-alternative. Why: Fulcrum (fulcrumpro.com) runs "switch"
+  pages against JobBOSS², ProShop and Global Shop and sells to the same high-mix CNC and sheet metal
+  shops, with no published price and no self-serve trial; a shop that mainly needs faster quotes had no
+  page from us. Every Fulcrum row quotes its FAQ, quoting, integrations, implementation and Archie pages,
+  read 2026-12-01. The integrations row says the page's 48 entries mix live and planned ones, as the
+  page itself does. The page says when Fulcrum is the better buy (one system for the floor, nesting in the
+  quote, a launch team) and that there is no Fulcrum connection. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/fulcrum-alternative"). Not done: a QuotedPart page, a
+  Global Shop page.
 - Merge two spellings of one customer (2026-12-03, every plan to read, estimators to merge, claim
   `customer-merge`; migration 0065; the Customers page entry's "Not done: renaming or merging two
   customers spelled differently ('Beta Inc' vs 'Beta Machining')"). Why: the Customers page groups by
