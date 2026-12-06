@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtLr36BNGRSEusSQ8t7",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T08:12:51Z",
+  "ended": "2026-12-06T08:50:06Z",
+  "wall_minutes": 37.42,
+  "tokens_in": 11555637,
+  "tokens_out": 94999,
+  "cost_usd": 7.4288,
+  "tool_calls": 139,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21802",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "The flagship rotation drew league-schedule-generator, which had no commits since its 2026-11-28 audit; 'Don't re-audit what nobody changed' says take the next subject but the sample stratum gives no next flagship, so ~29 min of auditor time re-confirmed unchanged code."
+    },
+    {
+      "file": "ventures/league-schedule-generator/page.test.mjs",
+      "issue": "An FAQ answer's visible text must match its JSON-LD copy byte for byte (JSON-escaped quotes); editing only the visible paragraph fails the page test. Not documented near the FAQ."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-06-quality-audit-round-161.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 89 queued, all claimed (exit 3). No ideas. Route: quality/0, mode sample. Seed 2026-12-06-d-5e95, round 161. Subjects: ventures/league-schedule-generator (flagship, meets bar), ventures/rush-job-sequencer (no: verification 2, claims 2), ventures/early-pay-discount-picker (no: verification 2). Sampled share meeting bar this round: 0 of 2; cumulative 45 of 495 (Wilson 7%-12%). Spot-checked one claimed recomputation per subject myself (6-team carry-over 42/60, Moore-Hodgson 3, overdue job $20 vs $50, 2/10n30 37.24%, exact set 333.10). Fixes in PR #21802: rush overdue clamp + costliest wording + 4 tests; early-pay blank cost-of-cash + extra-cash wording + 3 tests; league reversed-leg page text. Mutants re-run after fixes: 5 previously surviving now caught.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "15550034-501c-57fd-8b73-00ae96d5bbfb",
+    "transcripts": 4,
+    "first": "2026-12-06T08:12:51Z",
+    "last": "2026-12-06T08:50:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 137,
+        "input": 275,
+        "output": 94999,
+        "thinking": 20213,
+        "cache_read": 10939551,
+        "cache_write_5m": 528891,
+        "cache_write_1h": 86920,
+        "api_equivalent_usd": 7.4288,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 137,
+      "input": 275,
+      "output": 94999,
+      "thinking": 20213,
+      "cache_read": 10939551,
+      "cache_write_5m": 528891,
+      "cache_write_1h": 86920,
+      "api_equivalent_usd": 7.4288,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.947,
+    "tool_calls": 139,
+    "tools": {
+      "Bash": 129,
+      "Agent": 3,
+      "SubagentHandback": 3,
+      "Write": 2,
+      "ToolSearch": 1,
+      "Monitor": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 37.42,
+      "active_minutes": 11.81,
+      "model_minutes": 4.65,
+      "tool_minutes": 7.17,
+      "waiting_on_human_minutes": 25.61,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 35.76
+    },
+    "time_by_category": {
+      "testing": {
+        "minutes": 3.31,
+        "calls": 3
+      },
+      "shell_other": {
+        "minutes": 1.65,
+        "calls": 6
+      },
+      "reading": {
+        "minutes": 1.51,
+        "calls": 30
+      },
+      "git_pr": {
+        "minutes": 0.6,
+        "calls": 8
+      },
+      "subagents": {
+        "minutes": 0.21,
+        "calls": 3
+      },
+      "editing": {
+        "minutes": 0.09,
+        "calls": 5
+      }
+    },
+    "slow_helpers": {
+      "-l": {
+        "minutes": 3.24,
+        "calls": 2,
+        "category": "testing"
+      },
+      "python3": {
+        "minutes": 1.64,
+        "calls": 4,
+        "category": "shell_other"
+      },
+      "run_venture_tests.py rush-job-sequencer": {
+        "minutes": 0.96,
+        "calls": 1,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.39,
+        "calls": 11,
+        "category": "git_pr"
+      },
+      "quality_audit.py mode": {
+        "minutes": 0.22,
+        "calls": 1,
+        "category": "reading"
+      },
+      "Agent": {
+        "minutes": 0.21,
+        "calls": 3,
+        "category": "subagents"
+      },
+      "git add": {
+        "minutes": 0.17,
+        "calls": 3,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.08,
+        "calls": 7,
+        "category": "reading"
+      },
+      "check_posts.py": {
+        "minutes": 0.08,
+        "calls": 1,
+        "category": "reading"
+      },
+      "git fetch": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "three audits with independent recomputation (~1.5 h each) plus fixes, tests and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 80.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

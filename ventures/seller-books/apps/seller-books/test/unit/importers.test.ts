@@ -170,6 +170,43 @@ describe("Poshmark My Sales Report", () => {
     ]);
     expectReconciles(r.sales);
   });
+
+  it("keys bundle lines by order, position and title, so a re-import matches", () => {
+    const [tote, sweater, tee] = r.sales;
+    expect(tote?.externalId).toBe("65a1b2c3d4e5f6a7b8c9d0e1:1:Madewell Perry Street Tote");
+    expect(sweater?.externalId).toBe("65a1b2c3d4e5f6a7b8c9d0e2:1:J.Crew sweater");
+    expect(tee?.externalId).toBe("65a1b2c3d4e5f6a7b8c9d0e2:2:Gap tee");
+  });
+
+  it("counts an upgraded label as shipping, and reads SKU and a blank title", () => {
+    const csv = [
+      "Order Date,Order Id,Listing Title,SKU,Order Price,Seller Shipping Discount,Upgraded Shipping Label Fee,Net Earnings,Order Status",
+      "02/01/2026,ord1,Coat,SKU-9,$100.00,$2.00,$5.00,$73.00,Sold",
+      "02/02/2026,ord2,,,$20.00,$0.00,$0.00,$15.05,Sold",
+    ].join("\n");
+    const p = parsePoshmarkSalesReport(csv);
+    const [coat, blank] = p.sales;
+    expect(coat).toMatchObject({ sku: "SKU-9", shippingLabelCents: 700, netCents: 7300 });
+    // 100.00 - 2.00 - 5.00 - 73.00: the upgraded label is shipping, not Poshmark's fee.
+    expect(coat?.fees).toEqual([
+      {
+        kind: "marketplace_fee",
+        amountCents: 2000,
+        sourceColumn: "Order Price − Net Earnings (derived)",
+      },
+    ]);
+    expect(blank).toMatchObject({ title: null, sku: null, shippingLabelCents: 0 });
+    expectReconciles(p.sales);
+  });
+
+  it("treats missing optional columns as zero", () => {
+    const p = parsePoshmarkSalesReport(
+      "Order Date,Order Id,Listing Title,Order Price,Net Earnings\n03/01/2026,ord3,Scarf,$10.00,$8.00\n",
+    );
+    expect(p.sales[0]).toMatchObject({ shippingLabelCents: 0, sku: null });
+    expect(sumFees(p.sales[0]?.fees ?? [])).toBe(200);
+    expectReconciles(p.sales);
+  });
 });
 
 describe("Mercari Gross Sales Report", () => {
