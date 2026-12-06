@@ -168,6 +168,24 @@ class EscalationTests(unittest.TestCase):
         r = rr.review(rr.parse_unified_diff(diff("prompts/goals.md", ["a new direction"])))
         self.assertEqual(r["escalate"], [])
 
+    def test_sensitive_files_say_why_from_codeowners(self):
+        text = ("# Section lead. More words.\n/a/ @o\n# Only b. Detail.\n/b/ @o\n/c/ @o\n"
+                "/d/\n\n/e/ @o\n")
+        reasons = rr.owner_core_reasons(text)
+        self.assertEqual(rr.owner_core_reason("a/x", reasons), ("/a/", "Section lead."))
+        self.assertEqual(rr.owner_core_reason("b/x", reasons), ("/b/", "Only b."))
+        # Another rule between: the section's lead comment, not b's.
+        self.assertEqual(rr.owner_core_reason("c/x", reasons), ("/c/", "Section lead."))
+        self.assertIsNone(rr.owner_core_reason("d/x", reasons))
+        self.assertEqual(rr.owner_core_reason("e/x", reasons), ("/e/", ""))
+        # The real file gives every owned venture a reason.
+        r = rr.review(rr.parse_unified_diff(diff("ventures/payapps/src/a.test.ts", ["x"])))
+        out = rr.render(r)
+        self.assertIn("`/ventures/payapps/`: Code that priv- workflows run", out)
+        self.assertIn("Tests only.", out)
+        r = rr.review(rr.parse_unified_diff(diff("ventures/payapps/src/a.ts", ["x"])))
+        self.assertNotIn("Tests only.", rr.render(r))
+
     def test_the_gate_may_grow_but_not_shrink(self):
         co_base = "/a/ @o\n/b/ @o\n"
         grow = rr.parse_unified_diff(diff(".github/CODEOWNERS", ["/c/ @o"]))
@@ -320,6 +338,16 @@ class StaleBaseTests(unittest.TestCase):
         w = rr.stale_base_warning("stale", "HEAD", self.mb("stale"), 2)
         self.assertIn("does not contain", w)
         self.assertIsNone(rr.stale_base_warning("main", "HEAD", self.mb("main"), 1))
+
+    def test_no_warning_when_relanding_another_branch(self):
+        # A re-land merges an old PR head that main lacks: its diff is this PR's.
+        self.g("checkout", "-qb", "old-pr", "stale")
+        Path("old").write_text("o")
+        self.g("add", "old")
+        self.g("commit", "-qm", "old")
+        self.g("checkout", "-qB", "reland", "main")
+        self.g("merge", "-q", "--no-edit", "old-pr")
+        self.assertIsNone(rr.stale_base_warning("main", "HEAD", self.mb("main"), 2))
 
 
 class NonUtf8DiffTests(unittest.TestCase):

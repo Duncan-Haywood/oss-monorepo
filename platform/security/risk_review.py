@@ -71,6 +71,52 @@ def in_owner_core(path: str, rules) -> bool:
     return bool(_guard.owners_for(path, rules))
 
 
+def _first_sentence(lines: list[str]) -> str:
+    text = " ".join(l.lstrip("#").strip() for l in lines).strip()
+    m = re.match(r"(.+?\.)(\s|$)", text)
+    return m.group(1) if m else text
+
+
+def owner_core_reasons(text: str | None = None) -> list[tuple[str, "re.Pattern[str]", str]]:
+    """(pattern, regex, reason) per owned CODEOWNERS line, in file order.
+
+    The reason is the first sentence of the comment directly above the line,
+    or, when another rule sits in between, of the comment that opens its
+    blank-line-delimited section. Runs saw "Sensitive files" list plain test
+    files with no reason and could not tell why (run records, 2026-12-06)."""
+    if text is None:
+        text = (_ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8")
+    out, block, lead, direct = [], [], "", ""
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            block, lead, direct = [], "", ""
+        elif line.startswith("#"):
+            block.append(line)
+        else:
+            if block:
+                direct = _first_sentence(block)
+                lead = lead or direct
+                block = []
+            pattern, *owners = line.split("#", 1)[0].split()
+            if owners:
+                out.append((pattern, _guard.pattern_regex(pattern), direct or lead))
+            direct = ""
+    return out
+
+
+def owner_core_reason(path: str, reasons) -> tuple[str, str] | None:
+    """The last matching owned line's (pattern, reason), as GitHub picks the owner."""
+    found = None
+    for pattern, regex, reason in reasons:
+        if regex.match(path):
+            found = (pattern, reason)
+    return found
+
+
+TEST_PATH = r"(^|/)(tests?|__tests__|e2e)/|(^|/)test_[^/]*$|[._-](test|spec)\.[a-z]+$"
+
+
 # The files that define the automated gate. The review cannot vouch for its
 # own replacement, so a change here may only add to the gate
 # (gate_weakenings); main's copy of this script makes that call.
@@ -425,6 +471,11 @@ def review(files: dict[str, FileDiff], base_text=lambda path: None, rules=None,
         for w in gate_weakenings(path, base_text(path), head_text(path)):
             escalate.append(f"gate weakened in {path}: {w}")
     sensitive = sorted(p for p in files if in_owner_core(p, rules) and not is_gate_path(p))
+    try:
+        reasons = owner_core_reasons()
+    except OSError:
+        reasons = []
+    sensitive_reasons = {p: list(owner_core_reason(p, reasons) or ("", "")) for p in sensitive}
     for path, heading in PROTECTED_SECTIONS:
         f = files.get(path)
         if not f or not f.removed_old_lines:
@@ -442,7 +493,7 @@ def review(files: dict[str, FileDiff], base_text=lambda path: None, rules=None,
                 escalate.append(f"licence of existing code changed to one outside ALLOWED_LICENCES: {f.path}")
 
     return {"files": len(files), "checks": triggered, "escalate": escalate,
-            "sensitive": sensitive,
+            "sensitive": sensitive, "sensitive_reasons": sensitive_reasons,
             "secrets": [{"path": p, "kind": k} for p, k in secrets]}
 
 
@@ -465,8 +516,17 @@ def render(result: dict) -> str:
         out.append("**Blocked:** nothing. Answer the checks below in the PR and merge when CI is green.")
     if result.get("sensitive"):
         out.append("")
-        out.append("**Sensitive files** (review these hardest): "
-                   + ", ".join(f"`{p}`" for p in result["sensitive"]))
+        out.append("**Sensitive files** (owned in `.github/CODEOWNERS`; review these hardest):")
+        groups: dict[tuple, list[str]] = {}
+        reasons = result.get("sensitive_reasons") or {}
+        for p in result["sensitive"]:
+            groups.setdefault(tuple(reasons.get(p) or ("", "")), []).append(p)
+        for (pattern, reason), paths in groups.items():
+            shown = ", ".join(f"`{p}`" for p in paths[:6])
+            more = f" and {len(paths) - 6} more" if len(paths) > 6 else ""
+            tests = " Tests only." if all(re.search(TEST_PATH, p) for p in paths) else ""
+            why = f" (`{pattern}`: {reason or 'no reason written there'}).{tests}" if pattern else "."
+            out.append(f"- {shown}{more}{why}")
     out.append("")
     if not result["checks"]:
         out.append(f"No check triggered by the {result['files']} changed file(s).")
@@ -506,8 +566,14 @@ def stale_base_warning(base: str, head: str, merge_base: str, nfiles: int) -> st
     for m in merges:
         parents = git("rev-list", "--parents", "-n", "1", m).split()[2:]
         for p in parents:
+            # Only a merged-in commit that descends from base is a newer main.
+            # One that does not is a re-landed branch or an old main merge
+            # whose diff belongs to this PR; warning on those sent runs to
+            # refetch main for nothing (run records, 2026-12-06).
             if subprocess.run(["git", "merge-base", "--is-ancestor", p, base],
-                              capture_output=True).returncode != 0:
+                              capture_output=True).returncode != 0 and \
+                    subprocess.run(["git", "merge-base", "--is-ancestor", base, p],
+                                   capture_output=True).returncode == 0:
                 return (f"warning: {head} merged {p[:12]} (in {m[:12]}), which {base} does not contain, "
                         f"so these {nfiles} file(s) may include another branch's or a newer main's changes. "
                         f"If it was main: `python3 platform/ci/fetch_ref.py main` and rerun, or pass --base {p[:12]}.")
