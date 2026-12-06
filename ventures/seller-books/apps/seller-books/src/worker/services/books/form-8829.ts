@@ -357,6 +357,8 @@ export function f8829Text(l: F8829Line): string {
 /**
  * The year to `months` twelfths: each whole-year expense and the depreciation scaled, carryovers kept, for the
  * quarterly estimates (a period's line 30 estimated from the year's figures, since the seller enters a year's).
+ * `months` is the period's share of the months of business use in twelfths, not calendar months: the caller
+ * (`homeOfficeThrough`) passes 12 x (business months counted by the date) / (business months in the year).
  */
 export function form8829Through(input: Form8829Input, months: number): Form8829Input {
   const k = Math.max(0, Math.min(12, months)) / 12;

@@ -1,0 +1,568 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01EhTJVLjkbWSymVQPbic1D2",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T01:56:37Z",
+  "ended": "2026-12-03T01:57:33Z",
+  "wall_minutes": 6.95,
+  "tokens_in": 3093744,
+  "tokens_out": 13556,
+  "cost_usd": 1.4154,
+  "tool_calls": 40,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21410",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405, required status check risk-review expected): every pull_request_target run of 'Risk review' and 'Security gate' ends startup_failure repo-wide since about 2026-12-02T22:33Z (22 and 18 runs in the last 40, all branches); workflow files unchanged since 2026-12-01; rerun returns 403 'cannot be retried'; Actions settings paths are 403 through the session proxy. No PR has merged since #21249 at 2026-12-02T03:26Z. PR #21410 left open and green on all 27 checks that ran."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "A biome format failure prints the diff and 'Found 1 error' but the summary line for seller-books only says EXIT 1; I had to grep the log to see it was formatting, not a test failure."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for a guard that runs without a red-team run; the defect was a one-off period-share bug with no wider class, so the guard is the unit test in the seller-books suite that CI already runs.",
+      "did": "Unit test only, no new lint.",
+      "result": "Test fails on the old code and passes on the fix."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: a tax-arithmetic fix inside the paid app, nothing a customer page should claim yet.",
+      "did": "PR body and record describe it.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": " Guard added: books.test.ts pins Form 8829 quarterly share by business-use months; return-cogs.test.ts pins line 36's restocked note and Jan-1 through.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/form-8829-carryover.test.ts test/unit/form-8829.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 741236837,
+        "commit": "6aa46378f",
+        "sites": 125,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 147,
+            "col": 56,
+            "operator": "times-to-div",
+            "before": "const pct = Math.min(10000, Math.round((area / whole) * 10000));",
+            "after": "const pct = Math.min(10000, Math.round((area / whole) / 10000));",
+            "line_text": "  const pct = Math.min(10000, Math.round((area / whole) * 10000));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 148,
+            "col": 53,
+            "operator": "times-to-div",
+            "before": "const share = (cents: number) => Math.round((cents * pct) / 10000);",
+            "after": "const share = (cents: number) => Math.round((cents / pct) / 10000);",
+            "line_text": "  const share = (cents: number) => Math.round((cents * pct) / 10000);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 159,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "const l16b = input.itemizes ? 0 : mortgage;",
+            "after": "const l16b = input.itemizes ? 1 : mortgage;",
+            "line_text": "  const l16b = input.itemizes ? 0 : mortgage;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 172,
+            "col": 14,
+            "operator": "min-to-max",
+            "before": "const l27 = Math.min(l15, l26);",
+            "after": "const l27 = Math.max(l15, l26);",
+            "line_text": "  const l27 = Math.min(l15, l26);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 185,
+            "col": 10,
+            "operator": "min-to-max",
+            "before": "l38 = Math.min(nn(input.depreciation.landCents), l37);",
+            "after": "l38 = Math.max(nn(input.depreciation.landCents), l37);",
+            "line_text": "    l38 = Math.min(nn(input.depreciation.landCents), l37);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 196,
+            "col": 37,
+            "operator": "div-to-times",
+            "before": "l41 = Math.round(r.pct * 1000) / 1000;",
+            "after": "l41 = Math.round(r.pct * 1000) * 1000;",
+            "line_text": "      l41 = Math.round(r.pct * 1000) / 1000;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 206,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "const l35 = 0;",
+            "after": "const l35 = 1;",
+            "line_text": "  const l35 = 0;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 207,
+            "col": 18,
+            "operator": "minus-to-plus",
+            "before": "const l36 = l34 - l35;",
+            "after": "const l36 = l34 + l35;",
+            "line_text": "  const l36 = l34 - l35;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "l35 is the literal 0 (casualty losses not built), so l34 - l35 and l34 + l35 are the same number."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 339,
+            "col": 44,
+            "operator": "const-plus-one",
+            "before": "const dollars = (cents: number) => (cents / 100).toFixed(2);",
+            "after": "const dollars = (cents: number) => (cents / 101).toFixed(2);",
+            "line_text": "const dollars = (cents: number) => (cents / 100).toFixed(2);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/form-8829.ts",
+            "line": 352,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "if (l.unit === \"%3\") return `${(l.amount / 1000).toFixed(3)}%`;",
+            "after": "if (l.unit !== \"%3\") return `${(l.amount / 1000).toFixed(3)}%`;",
+            "line_text": "  if (l.unit === \"%3\") return `${(l.amount / 1000).toFixed(3)}%`;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/books.test.ts test/unit/cost-additions.test.ts test/unit/depreciation.test.ts test/unit/donations.test.ts test/unit/equipment.test.ts test/unit/estimated-tax.test.ts test/unit/mileage-rates.test.ts test/unit/opening-inventory.test.ts test/unit/other-expenses-line.test.ts test/unit/refunded-in-full.test.ts test/unit/return-cogs.test.ts test/unit/unlinked-sales.test.ts test/unit/worksheet-pdf.test.ts test/unit/year-end.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 440238876,
+        "commit": "6aa46378f",
+        "sites": 189,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 406,
+            "col": 10,
+            "operator": "lt-to-le",
+            "before": "if (end < start || end > `${y}-12-31`) throw new Error(`through must fall inside ${y}`);",
+            "after": "if (end <= start || end > `${y}-12-31`) throw new Error(`through must fall inside ${y}`);",
+            "line_text": "  if (end < start || end > `${y}-12-31`) throw new Error(`through must fall inside ${y}`);",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "through = January 1 would throw; test in return-cogs.test.ts pins Jan 1 accepted and dates outside the year refused."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 406,
+            "col": 25,
+            "operator": "gt-to-ge",
+            "before": "if (end < start || end > `${y}-12-31`) throw new Error(`through must fall inside ${y}`);",
+            "after": "if (end < start || end >= `${y}-12-31`) throw new Error(`through must fall inside ${y}`);",
+            "line_text": "  if (end < start || end > `${y}-12-31`) throw new Error(`through must fall inside ${y}`);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 438,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "deMinimisCents: 0,",
+            "after": "deMinimisCents: 1,",
+            "line_text": "    deMinimisCents: 0,",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 488,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "let opening = 0;",
+            "after": "let opening = 1;",
+            "line_text": "  let opening = 0;",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 491,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "let restocked = 0;",
+            "after": "let restocked = 1;",
+            "line_text": "  let restocked = 0;",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Every worksheet would carry a line 36 note \"Leaves out $0.01 of items that came back on refunds\"; test pins the note absent with no return and present with one."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 492,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "let storeReturns = 0;",
+            "after": "let storeReturns = 1;",
+            "line_text": "  let storeReturns = 0;",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 579,
+            "col": 29,
+            "operator": "minus-to-plus",
+            "before": "const gap = filedOpening - booksOpening;",
+            "after": "const gap = filedOpening + booksOpening;",
+            "line_text": "    const gap = filedOpening - booksOpening;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 601,
+            "col": 25,
+            "operator": "plus-to-minus",
+            "before": "const line40 = opening + line36 + materials + otherCosts;",
+            "after": "const line40 = opening - line36 + materials + otherCosts;",
+            "line_text": "  const line40 = opening + line36 + materials + otherCosts;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 646,
+            "col": 71,
+            "operator": "const-plus-one",
+            "before": "const line27b = otherExpenses.reduce((s, l) => s + (l.amountCents ?? 0), 0);",
+            "after": "const line27b = otherExpenses.reduce((s, l) => s + (l.amountCents ?? 1), 0);",
+            "line_text": "  const line27b = otherExpenses.reduce((s, l) => s + (l.amountCents ?? 0), 0);",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Every otherExpenses amountCents comes from get(), which returns bucket.get(l) ?? 0, a number; the ?? fallback in the reduce is unreachable."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/schedule-c.ts",
+            "line": 663,
+            "col": 22,
+            "operator": "minus-to-plus",
+            "before": "const line3 = gross - returns;",
+            "after": "const line3 = gross + returns;",
+            "line_text": "  const line3 = gross - returns;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/shared/estimate-reminder.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/estimate-reminder.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 199304713,
+        "commit": "6aa46378f",
+        "sites": 19,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/estimate-reminder.ts",
+            "line": 8,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": "export const REMINDER_LEAD_DAYS = 7;",
+            "after": "export const REMINDER_LEAD_DAYS = 8;",
+            "line_text": "export const REMINDER_LEAD_DAYS = 7;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/estimate-reminder.ts",
+            "line": 29,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "const y = Number(today.slice(0, 4));",
+            "after": "const y = Number(today.slice(1, 4));",
+            "line_text": "  const y = Number(today.slice(0, 4));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/estimate-reminder.ts",
+            "line": 31,
+            "col": 29,
+            "operator": "const-plus-one",
+            "before": "...estimatedDueDates(y - 1).map((due, quarter) => ({ due, year: y - 1, quarter })),",
+            "after": "...estimatedDueDates(y - 2).map((due, quarter) => ({ due, year: y - 1, quarter })),",
+            "line_text": "    ...estimatedDueDates(y - 1).map((due, quarter) => ({ due, year: y - 1, quarter })),",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/estimate-reminder.ts",
+            "line": 34,
+            "col": 44,
+            "operator": "ge-to-gt",
+            "before": "const next = candidates.find((c) => c.due >= today);",
+            "after": "const next = candidates.find((c) => c.due > today);",
+            "line_text": "  const next = candidates.find((c) => c.due >= today);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/estimate-reminder.ts",
+            "line": 42,
+            "col": 12,
+            "operator": "const-plus-one",
+            "before": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(today)) return null;",
+            "after": "if (!/^\\d{5}-\\d{2}-\\d{2}$/.test(today)) return null;",
+            "line_text": "  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(today)) return null;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/estimate-reminder.ts",
+            "line": 77,
+            "col": 15,
+            "operator": "le-to-lt",
+            "before": "if (daysLeft <= 0) return \"today\";",
+            "after": "if (daysLeft < 0) return \"today\";",
+            "line_text": "  if (daysLeft <= 0) return \"today\";",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/estimate-reminder.ts",
+            "line": 77,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "if (daysLeft <= 0) return \"today\";",
+            "after": "if (daysLeft <= 1) return \"today\";",
+            "line_text": "  if (daysLeft <= 0) return \"today\";",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/shared/estimate-reminder.ts",
+            "line": 78,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "if (daysLeft === 1) return \"tomorrow\";",
+            "after": "if (daysLeft !== 1) return \"tomorrow\";",
+            "line_text": "  if (daysLeft === 1) return \"tomorrow\";",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/seller-books/apps/seller-books/src/worker/services/books/service.ts",
+        "issue": "homeOfficeThrough scaled the Form 8829 (regular method) figures to a quarterly estimate period by calendar months, while the figures cover only the months of business use. A home office first used in July claimed 3/12 of the year's home costs (and depreciation) in the period to March 31, overstating line 30 and understating the estimated tax due; to September 30 it claimed 9/12 instead of 3/6. Now the share is business months counted by the date over business months in the year, matching the simplified method.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4de2a398-57f0-5295-80d7-83561d0a6ce3",
+    "transcripts": 1,
+    "first": "2026-12-03T01:56:37Z",
+    "last": "2026-12-03T02:03:34Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 39,
+        "input": 76,
+        "output": 13556,
+        "thinking": 3318,
+        "cache_read": 3026323,
+        "cache_write_5m": 0,
+        "cache_write_1h": 67345,
+        "api_equivalent_usd": 1.4154,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 39,
+      "input": 76,
+      "output": 13556,
+      "thinking": 3318,
+      "cache_read": 3026323,
+      "cache_write_5m": 0,
+      "cache_write_1h": 67345,
+      "api_equivalent_usd": 1.4154,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 40,
+    "tools": {
+      "Bash": 40
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.95,
+      "active_minutes": 6.95,
+      "model_minutes": 2.87,
+      "tool_minutes": 4.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: reproduce, fix and test a tax-period bug plus triage 4 mutants",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 212.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
