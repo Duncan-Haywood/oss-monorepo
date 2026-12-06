@@ -903,8 +903,10 @@ mutant each fail it).
    2026-12-05, 145 and 147 walls on main, not yet judged by eye). A residential permit set counted wall by
    wall against a hand-traced ground truth, done 2026-12-05 (residential-plan-wall-bench,
    `docs/plan-pdf-adu-sheet.md`: recall 99.6%, each exterior wall's three copies merged into one by
-   `mergeTwins`). Next: a door read from a swing arc against a whole wall (one of six doors joined on
-   that sheet), a second drafter's sheet, and dimension and leader lines (the largest false finds);
+   `mergeTwins`). A door read from a swing arc on a whole wall, done 2026-12-06
+   (door-swing-arc-whole-wall, `swingArcDoors`, `planpdf-swing.test.mjs`: the ADU sheet's four swing
+   doors placed, 0 before; the VA sheet gains 3 and 2 doors, all five real by eye). Next: doors with
+   no arc on a whole wall (bifold, bypass), a second drafter's sheet, and dimension and leader lines (the largest false finds);
    walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
    (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
    one wall with a door, done 2026-11-29 (door-gap-bridge, `bridgeDoorGaps`, `planpdf-doors.test.mjs`:
