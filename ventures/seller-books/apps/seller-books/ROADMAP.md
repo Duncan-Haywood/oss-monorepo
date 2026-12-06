@@ -7,21 +7,44 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
-- Empty Sales, Quarterly estimates and receipts pages say why (2026-12-02, empty-range-other-pages): closes
-  first-run-empty-states' "Not done: the Sales, Inventory and Estimated tax pages still open on the current year
-  with no such hint". Sales (not year-bound: the latest 500 rows) showed a new shop a table of bare headers; it
-  now shows a "No sales yet" card pointing an editor at Imports (`NoBooksCard`, split out of
-  `components/empty-range.tsx`; viewers are told an editor imports), hidden while "Only orders without an item"
-  is ticked. Quarterly estimates opens on the current year, so in tax season a shop whose books are all last
-  year's read $0 profit to date: it now carries the same `EmptyRangeHint` as the P&L, from the books' span
-  (sales, charges, expenses, trips), and "Show 2026" switches the Tax year the way typing it does (unsaved
-  keystrokes stay with their year). Inventory's "Receipts for what you paid" panel opens on the current year
-  too: `GET /inventory/receipts/proof` now returns `yearsWithStock` (years with an item bought and not returned
-  to the store, this shop only), and an empty year offers the nearest one (`nearestYearWithRows`), added to the
-  year list when it is older than the three listed. Tests: the `yearsWithStock` case in
-  `test/worker/purchase-receipts.test.ts` (none, two years, another shop's), `test/e2e/26-empty-range-more-pages.spec.ts`.
-  Built without a seller asking (every Next item waits on demand). Not done: the Expenses and Mileage pages
-  were not checked for the same gap.
+- Receipts panel offers the nearest year with stock (2026-12-02, empty-range-other-pages; salvaged onto
+  empty-range-pages on 2026-12-06): the receipts card's "Show <last year>" only helped a shop whose stock was
+  bought last year. `GET /inventory/receipts/proof` now returns `yearsWithStock` (years with an item bought and
+  not returned to the store, this shop only), and an empty year offers the nearest one (`nearestYearWithRows`),
+  added to the year list when it is older than the three listed. `NoBooksCard` is split out of
+  `components/empty-range.tsx`. Tests: the `yearsWithStock` case in `test/worker/purchase-receipts.test.ts` (none,
+  two years, another shop's), `test/e2e/27-receipts-nearest-year.spec.ts`. Built without a seller asking.
+
+- Empty years on the estimate, Sales and receipts pages (2026-12-06, empty-range-pages): the "Not done" of the
+  empty-range entry below. The quarterly estimate page opened on the calendar year, so from January 1 to the
+  fourth payment's due date (January 15, or the next business day) a seller saw an empty new year instead of
+  the payment due that week. It now opens on last year until that date (`estimateYearOn`,
+  `src/shared/due-dates.ts`), says so in a card with a "Show <this year>" button, and shows the same
+  empty-range card as the P&L when the year on screen holds no dated rows ("Show <year>" for the year that
+  does). The Sales page, which lists the latest sales rather than a year, showed bare table headers to a new
+  shop; it now says "No sales yet" with a link to Imports (or, with the unlinked filter on, that every order
+  is linked). The receipts card on Inventory offers last year when the current year has no stock bought.
+  Tests: `test/unit/estimate-year.test.ts` (January 15, a weekend plus Martin Luther King Jr. Day, the rest
+  of the year), `test/e2e/26-empty-years.spec.ts` (the browser clock set to 2027-01-05). Built without a
+  seller asking (every Next item waits on demand). Not done: the reminder emails and the calendar feed
+  already date the January payment correctly and were not touched; the Inventory page's item list still has
+  no empty-state line.
+
+- Startup costs, section 195 (2026-12-02, reseller-startup-costs): what a new reseller spent before the business
+  began, other than stock and equipment (a course, market research, trips to find suppliers, an opening ad), as
+  one total and the day it began, saved once per shop (`startup_costs`, migration 0032; `GET/PUT/DELETE
+  /api/orgs/:orgId/reports/startup-costs`, editors save, viewers read; in the shop's data export). The Schedule C
+  worksheet (`startupCosts` input, `src/shared/startup-costs.ts`) deducts up to $5,000 the year the business
+  began, less the excess over $50,000, and amortizes the rest ratably over 180 months from that month, each
+  year's share worked from the months elapsed so the 180 shares add up to the cent; both are Part V rows (line 27b from
+  the 2025 form), with a Form 4562 Part VI note in the first year when part is amortized, and the year to date for
+  quarterly estimates counts the months through its last day. A form under Part V on the Schedule C page
+  enters it. Rule quoted from the 2025 Schedule C instructions (Part V, "Business startup costs") and the Form
+  4562 instructions (no statement, irrevocable). The marketing site's `/reseller-startup-costs` page works an
+  invented first year through `buildScheduleC` and a $7,200 case through `startupCostsForYear`. Tests:
+  `test/unit/startup-costs.test.ts`, `test/worker/startup-costs.test.ts`. Built without a seller asking (front
+  door for bet #5). Not done: several dated startup cost rows (one total only); an election out of the
+  deduction (capitalising everything); costs of a business that never began; a vehicle's own depreciation.
 
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
@@ -33,7 +56,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   on and 27a for 2024 and earlier, in the worksheet (with a note on the line) and the year-end CSV's line
   column; `test/unit/other-expenses-line.test.ts` checks 2024, 2025 and 2026. Site pages and the two reseller
   posts say 27b (their examples are 2026); `/reseller-tax-software` and the eBay fee calculator's Schedule C
-  page say why. Not done: the other free tools that still say 27a are listed in
+  page say why. Not done (closed 2026-12-02, line-27b-free-tools: the eight free tools now print the year's line): the other free tools that still said 27a were listed in
   `docs/reports/2026-12-02-schedule-c-line-27b.md` (not this bet's code).
 
 

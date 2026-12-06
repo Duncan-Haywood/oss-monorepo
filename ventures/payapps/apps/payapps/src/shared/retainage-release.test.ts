@@ -144,6 +144,13 @@ describe("planRetainageRelease", () => {
     }
   });
 
+  // Red team 2026-12-02: "amount.cents <= 1" escaped; a one-cent release is a valid amount.
+  it("releases a single cent", () => {
+    const p = planRetainageRelease(lines, { kind: "all" }, { kind: "amount", cents: 1 });
+    expect(p.issues).toEqual([]);
+    expect(p.releaseCents).toBe(1);
+  });
+
   it("says when nothing is complete, nothing is held, or a line is unknown", () => {
     const none = [cl("L3", 1_000_000, 0, 0)];
     expect(
