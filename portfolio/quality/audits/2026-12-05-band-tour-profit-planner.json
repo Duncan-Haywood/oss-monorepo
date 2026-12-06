@@ -1,0 +1,274 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/band-tour-profit-planner",
+  "stratum": "venture",
+  "seed": "2026-12-05-d-3771",
+  "round": 144,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a touring tour manager / band business manager who settles shows and budgets club-level runs; first checks: door and versus math after house expenses, merch net after venue cut and COGS, what the commission is taken on, drive cost per mile, rooms and per diems per day, break-even against room capacity",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 2,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran the shipped calc on the sample tour (node -e import('./calc.mjs') ... planFromFields(sampleFields())) and recomputed by hand: Portland vs 600 / 85% / 800 at 160 x $15 -> fee 1360, agent 136, merch 160*6*0.5=480, drive 430*0.60=258, rooms ceil(5/2)=3*105=315, per diem 20*5=100, crew 50 -> profit 981 (tool 981). Salt Lake flat 350: break-even 70 + 339.5/1.75 = 264 (tool 264); ask 350 + (150+339.5)/0.9 = 893.89 (tool 893.89). Seattle door 85% of (55*15-650) at half draw = 148.75 -> profit -338.625 (tool -338.62). Tour net 1208-339.5-585+981+430-250 = 1444.5 (tool 1444.5). Deal shapes match the standard club settlement (door = % of gross after house expenses, versus = greater of guarantee and %). All recomputations pass. Not 4: inputs are silently mis-read in plausible cases ('draw 1 200' -> 1, 'deal flat 400 500' -> 400, per-show 'cut 150' gives negative merch net with no error, agentPct 100 prints an ask of $Infinity).",
+    "completeness": "Every README/page feature exercised end to end via node: flat/door/vs deals, merch net, profit per show and tour, break-even draw (bisection), target draw, ask, 50/75/100/125% sensitivity, keep/on-the-way/drop verdict, per-member share, CSV (with formula-injection guard) and plain text export, local usage counters with opt-out and DNT. No stubs or TODOs; served-copy.mjs shows no placeholder origins in llms.txt/sitemap/canonicals. Did not load the page in a browser; page.test.mjs checks that every looked-up element exists and imports resolve.",
+    "verification": "node --test: 27 pass, 0 fail (calc, page, usage). 6 seeded mutants via quality_mutate.py: 3 caught (per diem on members only, multiplicative merch deduction, versus = guarantee + share), 3 survived: rooms Math.ceil -> Math.floor (the only lodging test has 4 people / 2 per room, an exact division, and the sample-tour test asserts no per-row values), the on-the-way boundary >= -> >, and netIfDropped using contribution instead of profit. The headline 'rounded up' rooms rule is untested.",
+    "craft": "Read calc.mjs (211 lines), index.html, usage.mjs, all three test files. Pure, small, readable functions; good escaping and CSV injection guard. Defects: readShows uses only toks[1] and silently ignores extra tokens (calc.mjs:71) and parseDeal ignores trailing tokens (calc.mjs:36-48); a repeated key silently overwrites (calc.mjs:73); per-show cut has no 0-100 bound or cut+COGS check (calc.mjs:71-73) though the settings form has one (calc.mjs:26); askFor divides by (1 - agentPct/100) and agentPct = 100 is accepted (calc.mjs:27,120) -> Infinity; members/occupancy accept fractions (4.5 members). validatePlan calls the same showProfit, so it checks consistency, not independence.",
+    "claims": "Checked: deal descriptions (index.html:99,113) match venuePay - pass; merch and rooms description (index.html:100-101) - pass; 'agent takes their percentage of the venue fee only' - pass; nothing uploaded (no fetch in page, page.test) - pass; disclaimer on index.html:126 and how-to:61 - pass; usage events named in footer match record() calls - pass. Fail: 'If the date cannot break even even at a packed room it says never' (index.html:115, how-to:55, JSON-LD) - there is no capacity input; 'never' is returned only above MAX_DRAW = 20,000 (calc.mjs:8), so a 200-cap room shows break-even 3336 instead of never. Partial: README:17 'an independent validator' - validatePlan recomputes with the same showProfit, and the page shows a green 'checked' pill from it. how-to:35 'closer to sixty cents a mile' is uncited and below the IRS 2026 standard rate.",
+    "fitness": "Walked a 5-date club run (the sample). A band can see which dates lose and roughly what to ask for. Gaps a tour manager hits in the first hour: costs are per show, so off days and drive-only days get no per diem or room unless typed as a fake show (which then gets a 'drop' verdict and 'never' break-even); no room capacity, so break-even can exceed the room; ticket fees and sales tax that come off the gross before the split (net box office) must be folded into 'expenses' by hand; a manager's commission (usually on gross including merch) cannot be modelled separately from the agent's; no hotel tax, tolls or fuel-price input.",
+    "domain": "Compared against standard club settlement practice (from general industry knowledge, not fetched: door/versus deals split net box office after house expenses; booking agents commission 10% of the gross show fee; managers commonly 15-20% of gross artist income including merch; venue merch cuts 10-25% of soft-goods gross; per diems are paid per tour day, not per show) and the IRS standard mileage rate (72.5 c/mi for 2026 per IRS notice, from memory, not fetched; 70 c for 2025, Notice 2025-5). Matches: deal math, agent on fee, merch cut on gross with COGS additive. Departs: per diem labelled and computed 'per person per show' (index.html:68, calc.mjs:101); the single 'Agent / manager cut, % of venue fee' field (index.html:73) under-counts a manager who commissions merch; default 60 c/mi is uncited and below the IRS rate; no guarantee-plus-percentage (bonus) deal shape; ticketing fees/taxes not separated."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Portland OR sample row: vs 600 / 85% / $800 expenses, 160 paid at $15, merch $6/head, 430 mi, 1 night, 4 members + 1 crew",
+      "method": "hand calculation from the inputs with standard versus-deal settlement (greater of guarantee and % of gross after house expenses)",
+      "command": "node -e \"import('./calc.mjs').then(m=>{const {plan}=m.planFromFields(m.sampleFields());console.log(plan.rows[3])})\"",
+      "expected": "fee 1360, agent 136, merchNet 480, costs 723, profit 981",
+      "observed": "fee 1360, agent 136, merchNet 480, costs 723, profit 981",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Salt Lake City flat $350 row: break-even paid attendance and the ask for a $150 target",
+      "method": "hand calculation: merch net per head 3.5*(1-0.50)=1.75; deficit 339.5/1.75=194 -> 70+194=264; ask = 350 + (150+339.5)/(1-0.10)",
+      "command": "node -e (same sample, rows[1].breakEvenDraw, rows[1].ask)",
+      "expected": "264; 893.89",
+      "observed": "264; 893.89",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Seattle door 85% after $650 at half draw (55 paid) in the sensitivity table",
+      "method": "hand: 0.85*(55*15-650)=148.75; agent 14.875; merch 55*5*0.5=137.5; costs 105+315+100+50+40=610",
+      "command": "node -e (sample, rows[4].sens[0].profit)",
+      "expected": "-338.625 (displayed -338.62 or -338.63)",
+      "observed": "-338.62",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Tour net and per-member share for the sample tour",
+      "method": "hand sum of the five recomputed show profits minus $250 fixed van cost, divided by 4 members",
+      "command": "node -e (sample, plan.net, plan.perMember)",
+      "expected": "1444.50; 361.13 (361.125)",
+      "observed": "1444.5; 361.13",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Space-separated thousands and trailing tokens in a show line",
+      "method": "input a touring musician might type: 'draw 1 200', 'deal flat 400 500'",
+      "command": "node -e \"import('./calc.mjs').then(m=>console.log(m.readShows('A: draw 1 200; ticket 15'), m.readShows('A: deal flat 400 500')))\"",
+      "expected": "an error, or draw 1200",
+      "observed": "no error; draw 1; guarantee 400 (500 silently dropped)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Per-show venue merch cut above 100%",
+      "method": "boundary input 'cut 150; merch 5; draw 100; deal flat 100'",
+      "command": "node -e \"import('./calc.mjs').then(m=>console.log(m.planFromFields({shows:'A: cut 150; merch 5; draw 100; deal flat 100'})))\"",
+      "expected": "an error like the settings-level 'cannot exceed 100%'",
+      "observed": "no error; merchNet -425",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Agent cut of 100% and the ask column",
+      "method": "boundary input agentPct=100",
+      "command": "node -e \"import('./calc.mjs').then(m=>{const p=m.planFromFields({agentPct:'100',shows:'A: draw 50; ticket 10; deal flat 100; miles 100'});console.log(p.errors, m.money(p.plan.rows[0].ask))})\"",
+      "expected": "an error or 'no ask reaches the target'",
+      "observed": "[] $Infinity",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "'If the date cannot break even even at a packed room it says never'",
+      "method": "door 85% after $200,000 house expenses, $60 tickets (any club room)",
+      "command": "node -e (drawFor on 'Arena: draw 15000; ticket 60; deal door 85 200000')",
+      "expected": "never for any real room capacity",
+      "observed": "3336 (never only above MAX_DRAW 20000; no capacity input exists)",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "README 'an independent validator'",
+      "method": "read validatePlan",
+      "command": "sed -n 151,165p calc.mjs",
+      "expected": "a second computation path",
+      "observed": "recomputes with the same showProfit; checks consistency and break-even minimality only",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and usage tracking on both pages",
+      "method": "read index.html footer and how-to footer; page.test.mjs",
+      "command": "grep -n 'No warranty\\|record(' index.html how-to-budget-a-band-tour.html",
+      "expected": "disclaimer on both; usage tracking on the tool",
+      "observed": "disclaimer on both; local-only usage counters with opt-out and DNT on index.html; the static guide has none",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "llms.txt and canonical URLs as served",
+      "method": "node platform/pages/served-copy.mjs band-tour-profit-planner",
+      "command": "node platform/pages/served-copy.mjs band-tour-profit-planner",
+      "expected": "no placeholder or retired origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Per diem basis",
+      "method": "industry practice: per diems paid per tour day (general knowledge, not fetched)",
+      "command": "grep -n perDiem index.html calc.mjs",
+      "expected": "per person per day, including off days",
+      "observed": "per person per show (index.html:68, calc.mjs:101)",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "Default van cost per mile vs IRS standard mileage rate",
+      "method": "IRS standard mileage 72.5 c/mi for 2026 (from memory, not fetched; 70 c for 2025, Notice 2025-5)",
+      "command": "grep -n 'costPerMile\\|sixty cents' calc.mjs how-to-budget-a-band-tour.html",
+      "expected": "a cited figure near the IRS rate or a stated source",
+      "observed": "0.60 default, 'closer to sixty cents a mile' uncited",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "node --test",
+      "expected": "green",
+      "observed": "27 pass, 0 fail",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:99",
+      "change": "const rooms = Math.ceil(people / settings.occupancy); -> const rooms = Math.floor(people / settings.occupancy);",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:101",
+      "change": "const perDiem = settings.perDiem * people; -> const perDiem = settings.perDiem * settings.members;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:126",
+      "change": "if (p.contribution >= 0) return \"on-the-way\"; -> if (p.contribution > 0) return \"on-the-way\";",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:97",
+      "change": "const merchNet = merchGross * (1 - (cut + settings.merchCogsPct) / 100); -> const merchNet = merchGross * (1 - cut / 100) * (1 - settings.merchCogsPct / 100);",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:87",
+      "change": "return Math.max(deal.guarantee, share); -> return deal.guarantee + share;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:143",
+      "change": "const netIfDropped = r2(net - dropAll.reduce((a, r) => a + r.profit, 0)); -> const netIfDropped = r2(net - dropAll.reduce((a, r) => a + r.contribution, 0));",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "'If the date cannot break even even at a packed room it says never' is not what the code does: there is no capacity input and 'never' appears only above MAX_DRAW = 20,000, so a club date can show a break-even of thousands of paid heads instead of never.",
+      "where": "ventures/band-tour-profit-planner/index.html:115",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    },
+    {
+      "severity": "medium",
+      "what": "Show-line fields read only the first number and silently drop the rest: 'draw 1 200' becomes 1, 'deal flat 400 500' becomes 400, 'miles 280 km' passes; repeated keys silently overwrite.",
+      "where": "ventures/band-tour-profit-planner/calc.mjs:71",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    },
+    {
+      "severity": "medium",
+      "what": "Per diem is charged per person per show, not per tour day; off days and drive-only days get no per diem or room unless typed as a fake show, which then gets a 'drop' verdict.",
+      "where": "ventures/band-tour-profit-planner/calc.mjs:101",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Rooms rounding up (the stated rule) is untested: the only lodging test has 4 people / 2 per room; mutating Math.ceil to Math.floor survives. The on-the-way boundary and netIfDropped mutants also survive.",
+      "where": "ventures/band-tour-profit-planner/calc.test.mjs:34",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Per-show 'cut' is not bounded to 0-100 or checked with COGS (the settings form is), so 'cut 150' yields negative merch net with no error.",
+      "where": "ventures/band-tour-profit-planner/calc.mjs:73",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    },
+    {
+      "severity": "low",
+      "what": "agentPct = 100 is accepted and askFor divides by zero; the Ask column shows $Infinity.",
+      "where": "ventures/band-tour-profit-planner/calc.mjs:120",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    },
+    {
+      "severity": "low",
+      "what": "One 'Agent / manager cut, % of venue fee' field: managers usually commission gross income including merch, so a band with a manager under-counts that commission; no separate manager line.",
+      "where": "ventures/band-tour-profit-planner/index.html:73",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "README calls validatePlan 'an independent validator', but it recomputes with the same showProfit, so a formula error in showProfit passes the green 'checked' pill.",
+      "where": "ventures/band-tour-profit-planner/README.md:17",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"
+    },
+    {
+      "severity": "low",
+      "what": "Van cost default 60 c/mi and the guide's 'closer to sixty cents a mile' are uncited and below the IRS 2026 standard mileage rate (72.5 c).",
+      "where": "ventures/band-tour-profit-planner/how-to-budget-a-band-tour.html:35",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Ticket fees and sales tax that come off gross before the door split (net box office) are not modelled separately; the user must fold them into venue expenses, and the page does not say so.",
+      "where": "ventures/band-tour-profit-planner/calc.mjs:83",
+      "category": "scope-gap",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21630"],
+  "verdict": "A tidy, private club-tour calculator whose core arithmetic is right: four sample outputs recomputed by hand (Portland profit 981, Salt Lake break-even 264 and ask 893.89, Seattle half-draw -338.62, tour net 1444.50) all match, and the flat/door/versus settlement matches standard practice. It falls short of a tour manager's sign-off on modelling and claims: per diems and rooms are per show not per day, there is no room capacity although the page promises 'never' for a date that cannot break even in a packed room, a manager's commission cannot be modelled, and show lines silently drop extra numbers ('draw 1 200' -> 1). 27 tests pass but 3 of 6 seeded mutants survive, including the rooms-round-up rule. Finished (completeness 3), does not meet the bar (verification 2, claims 2, median 2)."
+}
