@@ -2233,3 +2233,26 @@ in Job Shop Quote's code prices all four materials with the app's costing
 engine and checks every figure to the cent. The app has no machinability
 model, so the minutes and tool life are the estimator's, and the guide says
 so.
+
+## Update, 6 December 2026: Inconel, where the end mills cost more than the bar
+
+A new guide, [how to quote Inconel
+machining](https://marisstella.app/jobshop/how-to-quote-inconel-machining),
+prices one made-up fitting (a 4 × 2.5 × 1 in blank, 6 cu in of chips) in 304
+stainless, Inconel 625 (annealed) and Inconel 718 (aged) at 5, 25 and 100,
+with an outside penetrant inspection on the nickel-alloy routes.
+
+- **The tools outcost the bar.** End mill wear is $120.00 a fitting in 718
+  against $9.45 in 304: 39% of the 718 cost at 25, against 34% for the bar.
+- **No flat multiplier.** The 718 line total is 5.50, 5.80 and 5.90 times the
+  304 one. A multiplier taken from the 5-piece quote prices the 100-piece order
+  at $32,268.16 against $34,614.00, $2,345.84 short.
+- **A smaller quantity break.** From 5 to 100 the 304 price each falls 24%,
+  the 718 one only 19%: most of a nickel part's cost is paid again by every
+  part.
+- **625 and 718 are not one price:** 718 costs 26 to 33% more here.
+
+The page reuses the stainless guide's arithmetic with its own inputs, every
+one made up except the alloys' nominal densities. A test in Job Shop Quote's
+code prices all three materials with the app's costing engine and checks every
+figure to the cent; the app has no machinability model, and the guide says so.

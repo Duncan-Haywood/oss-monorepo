@@ -500,6 +500,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-inconel-machining",
+      label: "How to quote Inconel machining",
+      title: `How to quote Inconel machining: 625 vs 718 · ${SITE_NAME}`,
+      description:
+        "Quote an Inconel part: bar by weight, slow cuts, end mill wear that rivals the bar, penetrant inspection, and one fitting priced in 304, 625 and 718.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-laser-marking",
       label: "How to quote laser marking",
       title: `How to quote laser marking: cycle time and fixtures · ${SITE_NAME}`,
