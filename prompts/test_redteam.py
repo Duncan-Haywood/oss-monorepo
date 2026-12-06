@@ -226,6 +226,52 @@ class CampaignTest(unittest.TestCase):
         (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
+        # A whole-tree scan reads each app's test files once (perf 2026-12-02: re-reading
+        # them per source file cost 22 s); outside one, a new importer is seen at once.
+        reads = []
+        real = Path.read_text
+        def counting(p, *a, **k):
+            reads.append(p)
+            return real(p, *a, **k)
+        with mock.patch.object(Path, "read_text", counting), redteam._scan_cache():
+            for name in ("a.ts", "b.ts", "a.ts"):
+                redteam.suite_for(app / "src" / name, self.repo)
+        tests_read = [p for p in reads if ".test." in p.name]
+        self.assertEqual(len(tests_read), len(set(tests_read)))
+        self.assertIsNone(redteam._SCAN_CACHE)
+        (unit / "i.test.ts").write_text('import { b } from "@src/b";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-2:],
+                         ["test/unit/b.test.ts", "test/unit/i.test.ts"])
+
+    def test_vitest_suite_reached_through_a_barrel_guards_the_file(self):
+        # payapps' sov-import tests import from "." (index.ts re-exports schedule.ts);
+        # before 2026-12-02 a campaign on schedule.ts never ran them.
+        app = self.repo / "ventures" / "bet" / "apps" / "web"
+        mod = app / "src" / "shared" / "imp"
+        mod.mkdir(parents=True)
+        (app / "package.json").write_text(json.dumps({"scripts": {"test": "vitest run"}}))
+        (app / "vitest.unit.config.ts").write_text("export default {};\n")
+        vitest = app / "node_modules" / ".bin" / "vitest"
+        vitest.parent.mkdir(parents=True)
+        vitest.write_text("#!/bin/sh\n")
+        (mod / "schedule.ts").write_text("export const s = 1 > 0;\n")
+        (mod / "lonely.ts").write_text("export const l = 1 > 0;\n")
+        (mod / "index.ts").write_text('export { s } from "./schedule";\n')
+        (mod / "dot.test.ts").write_text('import { s } from ".";\n')
+        (mod / "named.test.ts").write_text('import { s } from "../imp";\n')
+        # A barrel of the barrel counts too; a test of another directory's "." does not.
+        (app / "src" / "shared" / "index.ts").write_text('export * from "./imp";\n')
+        (app / "src" / "shared" / "outer.test.ts").write_text('import { s } from "./index";\n')
+        other = app / "src" / "other"
+        other.mkdir()
+        (other / "index.ts").write_text("export const o = 1;\n")
+        (other / "o.test.ts").write_text('import { o } from ".";\n')
+        cmd, cwd = redteam.suite_for(mod / "schedule.ts", self.repo)
+        self.assertEqual(cwd, app)
+        self.assertEqual(sorted(cmd[4:]), ["src/shared/imp/dot.test.ts",
+                                           "src/shared/imp/named.test.ts",
+                                           "src/shared/outer.test.ts"])
+        self.assertIsNone(redteam.suite_for(mod / "lonely.ts", self.repo))
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
