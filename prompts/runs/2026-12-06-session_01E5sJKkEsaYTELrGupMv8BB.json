@@ -22,7 +22,7 @@
     "pay-app-guides",
     "payapps"
   ],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21796",
   "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
@@ -38,8 +38,8 @@
       "fix": "waited for the reset with wait_for.py in the background"
     },
     {
-      "what": "platform/pages title-length.test.mjs fails on main for ventures/jobshop-quote/apps/jobshop-site/catalogue-export/quotedpart-alternative.html (title over 70 chars), not touched by this PR",
-      "fix": "left for the jobshop owner run; noted here"
+      "what": "platform/pages title-length.test.mjs red on main: jobshop-site quotedpart-alternative title 72 chars (since #21477)",
+      "fix": "shortened the title in routes.ts and catalogue-export in this PR; title-length 6/6, jobshop-quote 2634 tests pass"
     }
   ],
   "integrity_issues": [],
@@ -67,7 +67,7 @@
     "ventures/pay-app-guides/README.md (trade pages row extended)"
   ],
   "goal": "$10k MRR: traffic to PayApps (bet #1) from kitchen equipment contractors",
-  "notes": "Security queue: 89 alerts, all claimed (exit 3). IDEAS.md empty, no website requests. Route: ventures/1 by draw. Tile page dropped as a duplicate of the flooring and tile page; foodservice equipment had no coverage on any page.",
+  "notes": "Security queue: 89 alerts, all claimed (exit 3). IDEAS.md empty, no website requests. Route: ventures/1 by draw. Tile page dropped as a duplicate of the flooring and tile page; foodservice equipment had no coverage on any page. venture-preflight failed only on that title and on this record's pr field before the PR opened.",
   "corrections": [],
   "redteam": null,
   "usage": {
