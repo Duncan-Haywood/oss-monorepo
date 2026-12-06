@@ -14,7 +14,7 @@ fix-and-explain service is linked as in development (early access) at
 `/industries/eu-e-invoicing/`.
 
 Covered: every BR-DE rule in the KoSIT XRechnung Schematron, every EN 16931 BR-nn and
-BR-CO rule (since 2026-12-04), and 177 EN 16931 and Peppol BIS rules in all. The first were the rules that guard the fields
+BR-CO rule (since 2026-12-04) and every BR-DEC rule (since 2026-12-05), and 197 EN 16931 and Peppol BIS rules in all. The first were the rules that guard the fields
 and sums invoices most often get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
 category or breakdown, the seller's VAT number, rates on S and AE lines, the
 reverse-charge and intra-community identifiers, delivery date and country, one E
@@ -55,10 +55,10 @@ BR-CL-20; a scheme written as a word ("GTIN", "CPV") fails BR-CL-21 or BR-CL-13 
 BR-65; and plain EN 16931 does not check that a line's net amount was reduced by its discount (Peppol's
 R120 does).
 
-The rest of the core rules (added 2026-12-04, `data/en16931-f.json`, all four languages): with these
-22, every BR-nn and BR-CO rule of EN 16931 has a page (the last test in `rules.test.mjs` fails if one
-is missing; the VAT-category -03, -04, -06 and -07 rules, BR-B, BR-IG, BR-IP, and most BR-CL and
-BR-DEC rules have none yet). The seller tax representative (BR-18, -19, -20, -56), gross price
+The rest of the core rules (added 2026-12-04, `data/en16931-g.json`, all four languages): with these
+22 (BR-CO-20 landed separately in `data/en16931-d.json`), every BR-nn and BR-CO rule of EN 16931 has a page (the last test in `rules.test.mjs` fails if one
+is missing; the VAT-category -03, -04, -06 and -07 rules, BR-B, BR-IG, BR-IP, and most BR-CL
+rules have none yet). The seller tax representative (BR-18, -19, -20, -56), gross price
 (BR-28), VAT breakdown amounts and category (BR-45, -46, -47), card number (BR-51), supporting
 document reference (BR-52), VAT accounting currency (BR-53), item attribute (BR-54), delivery country
 (BR-57), and BR-CO-05 to -08, -20 and -21 to -24. The test puts each mistake into
@@ -75,6 +75,18 @@ PEPPOL-EN16931-R046 refuses it); a breakdown's missing amount always brings its 
 BR-CO-05 to -08 never fire (test `true()`); their pages say so and point to the rule that does.
 The paid edition's templates (`../../einvoice-pro/apps/einvoice-preflight/pro/explain-catalog-official.mjs`)
 are rebuilt from these files, so a paying user gets the same explanation for these 22 rules.
+
+Decimals (added 2026-12-05, `data/en16931-f.json`, all four languages): the other 20 BR-DEC rules
+(BR-DEC-23 was already in `data/en16931.json`), so every EN 16931 two-decimal rule has a page: the
+document-level allowance and charge amounts and bases (BR-DEC-01, -02, -05, -06), the totals
+(BR-DEC-09 to -18), the VAT breakdown (BR-DEC-19, -20) and the line allowance and charge amounts and
+bases (BR-DEC-24, -25, -27, -28). The test "decimal (BR-DEC) pages' claims hold" puts a third decimal
+into each amount of `../examples/ubl-invoice.xml` and `../examples/cii-invoice.xml` and asserts exactly
+which rules fire. What it turned up: these rules count the characters after the point, so a trailing
+zero (12.500) fails, and UBL adds UBL-DT-01 on the same amount; but BR-DEC-13 and BR-DEC-15 (the VAT
+totals) never fire in UBL, because their test compares `@currencyID` with a `cbc:DocumentCurrencyCode`
+child that `cbc:TaxAmount` does not have (UBL-DT-01 catches the decimals instead), and in CII those two
+compare values, so 48.500 passes and only a real third decimal fails.
 
 Peppol Netherlands (added 2026-12-01, `data/peppol-nl.json`, all four languages): NL-R-001 to
 NL-R-009, the rules OpenPeppol runs for a seller with a Dutch address (credit note's invoice

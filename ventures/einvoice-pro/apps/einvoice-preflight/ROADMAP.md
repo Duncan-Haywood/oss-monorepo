@@ -8,6 +8,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Every EN 16931 decimal rule explained without a model (2026-12-05, br-dec-rule-pages): the 20 BR-DEC rules
+  that had no text (document allowance and charge amounts and bases, the totals, the VAT breakdown, line
+  allowance and charge amounts and bases) gained free rule pages in EN/DE/FR/NL
+  (`ventures/einvoice-preflight/rules/data/en16931-f.json`), and `pro/explain-catalog-official.mjs` now holds
+  242 official rules (was 222). Of the 223 EN 16931 rule ids, 148 now have a template (was 128); 75 still fall
+  back to the checker's English message without a model key. Each claim is checked under the official rules in
+  UBL and CII (free edition `rules/rules.test.mjs`, "decimal (BR-DEC) pages"), which found that BR-DEC-13 and
+  BR-DEC-15 can never fire in UBL (their XPath looks for `cbc:DocumentCurrencyCode` under `cbc:TaxAmount`), so
+  UBL-DT-01 is what reports those decimals, and that in CII they compare values (48.500 passes). Next by the
+  same measure: the VAT-category allowance and charge rules (BR-AE/E/G/IC/IG/IP/O/S/Z-03, -04, -06, -07,
+  about 36) and BR-CO-25 (BR-CO-20 to -24 are done, entry below), which together would bring EN 16931 to about 185 of 223.
+
 - Allowance and charge reason codes and line periods explained without a model (2026-12-02,
   br-co-allowance-reason-pages): BR-CL-19 (allowance reason, UNCL 5189), BR-CL-20 (charge reason, UNCL 7161)
   and BR-CO-20 (line period with no date) gained free rule pages in EN/DE/FR/NL
@@ -897,11 +909,11 @@ ids now have model-free text (was 202); 279 remain, listed in that Done entry.
 **Closed 2026-12-04** (einvoice-rule-pages-br-co), both halves: the rest of BR-CO and of the core
 BR-nn rules (21 here: BR-18 to -20, -28, -45 to -47, -51 to -54, -56, -57, BR-CO-05 to -08, -21 to -24; BR-CO-20 had landed in PR #21317) now
 have public rule pages in all four languages, each claim checked under the official rules
-(`ventures/einvoice-preflight/rules/data/en16931-f.json`, `rules/README.md`), so the official templates
-here went to 239 rules (BR-CO-21 to -24 no longer borrow BR-33/38/42/44's text, re-landed 2026-12-06); and the site's "Explain" bullet in all four languages now names what
+(`ventures/einvoice-preflight/rules/data/en16931-g.json`, `rules/README.md`), so the official templates
+here went to 259 rules with the BR-DEC pages from PR #21629 (BR-CO-21 to -24 no longer borrow BR-33/38/42/44's text, re-landed 2026-12-06); and the site's "Explain" bullet in all four languages now names what
 is explained in plain language (our checks and the official rules written up) and says any other rule
 comes with at least its official message. Still without a template: the VAT-category -03, -04, -06,
--07 rules, BR-B, BR-IG, BR-IP, most BR-CL and BR-DEC rules, and the rest of Peppol.
+-07 rules, BR-B, BR-IG, BR-IP, most BR-CL rules, and the rest of Peppol.
 
 Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
 failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.

@@ -43,6 +43,14 @@
     {
       "what": "while the PR waited out the API budget, PR #21317 landed BR-CO-20 and BR-CL-19/-20 pages and explained BR-CO-21..24 as twins of BR-33/38/42/44, so #21750 went dirty and its pull_request workflows never started (only the gate checks ran)",
       "fix": "merged main: kept main's BR-CO-20 entry (en16931-d.json) and dropped this PR's copy, emptied TWINS now that BR-CO-21..24 have their own pages, regenerated the rule pages and the official catalog (239 rules), fixed counts (177 EN 16931 and Peppol pages); 537 einvoice tests pass"
+    },
+    {
+      "what": "main went red on PR #21477 (jobshop-site title over 70 chars, Biome import order and format), which blocked this PR",
+      "fix": "shortened the QuotedPart alternative title to 67 chars and applied the Biome fixes the CI log printed"
+    },
+    {
+      "what": "once green, main moved again: PR #21629 added a different rules/data/en16931-f.json (BR-DEC pages), so the merge returned 405 with conflicts",
+      "fix": "moved this batch to en16931-g.json, unioned the appended tests from the merge base, regenerated pages (966) and the paid catalog (259 rules), counts now 197 EN 16931 and Peppol rules; 538 tests pass"
     }
   ],
   "integrity_issues": [],
@@ -54,6 +62,10 @@
     {
       "file": "platform/ci/stalled_prs.py",
       "issue": "needs the shared REST budget, which was spent at 03:24 UTC; the --bets \"Finish first\" list was enough to pick a PR and refs/pull/<n>/head is fetchable with plain git, worth saying in land-your-work.md"
+    },
+    {
+      "file": "ventures/einvoice-preflight/rules/data/",
+      "issue": "batch files are named by letter (en16931-b..f) and two parallel runs both picked the next free letter f; a slug-named data file would not collide"
     }
   ],
   "deviations": [
