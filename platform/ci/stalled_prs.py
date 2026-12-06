@@ -21,6 +21,8 @@ This prints those PRs, sorted into the buckets land-your-work.md uses:
   * **unknown merge**: would be ready, but GitHub still had not computed
     `mergeable` after a few reads (it does so lazily); a null was once taken
     for "no conflict" and sent conflicted PRs to ready (2026-11-19);
+  * **cancelled**: quiet 2+ h, and every check that did not pass was
+    cancelled, none failed: re-run them and it is likely ready;
   * **red** / **conflicted** / **no checks**: quiet 2+ h but needs work first
     (merge main in, fix forward, or verify locally when CI was starved:
     `ci_starvation.py`);
@@ -57,6 +59,12 @@ others edited a workflow since renamed `priv-*.yml`. The tool listed them as
 "ready" or "orphan draft" (merge them), which no run can do: a merge would
 resurrect the deleted tree. A PR is obsolete when more than OBSOLETE_SHARE of
 the files it modifies are missing on main.
+
+The cancelled bucket came from doc friction on 2026-12-06: PR #21509 was
+listed "red" when every check that had not passed was cancelled (a
+concurrency group or a starved runner), not failed. "red" sends a run to
+classify failures and fix forward; a cancelled-only head needs a re-run of
+the cancelled jobs, which costs one API call.
 
 PRs still moving (pushed under 2 h ago, or a draft under 24 h) and PRs that
 touch a CODEOWNERS path (owner_held_prs.py) are left out. Fork PRs are skipped:
@@ -95,7 +103,7 @@ BLOCKER = re.compile(
     r"|waiting (?:on|for) the owner|blocked (?:on|by)\b|needs the owner",
     re.I)
 
-ORDER = ["landed", "obsolete", "ready", "unknown merge", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "blocked"]
+ORDER = ["landed", "obsolete", "ready", "unknown merge", "cancelled", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "blocked"]
 WHAT = {
     "landed": ("its files are on main already (column: identical/total): read the few that "
                "differ, then close with that evidence; supersede_check.py is the full check "
@@ -109,6 +117,9 @@ WHAT = {
     "unfinished": ("its session died mid-run (run record outcome null): finish what the "
                    "record's track and the last commits name, fill the record, then land; "
                    "marking it ready as-is fails promptctl validate"),
+    "cancelled": ("every check that did not pass was cancelled, none failed: re-run them "
+                  "(POST repos/<repo>/actions/runs/<run id>/rerun-failed-jobs) or push a merge "
+                  "of main, then land it once green"),
     "red": "classify with ci_starvation.py --run <id>; fix forward or close",
     "conflicted": "merge main in and resolve (a conflict is not a reason to close)",
     "no checks": "CI never ran on this head: verify locally or push a merge of main",
@@ -123,14 +134,20 @@ def parse_time(s: str) -> dt.datetime:
 
 
 def checks_state(runs: list[dict]) -> str:
-    """'green', 'red', 'pending' or 'none' for a head commit's check runs.
-    Skipped and neutral runs count as passing; cancelled and timed-out as red."""
+    """'green', 'red', 'cancelled', 'pending' or 'none' for a head commit's
+    check runs. Skipped and neutral runs count as passing; timed-out and
+    failed ones as red. 'cancelled' means some runs were cancelled and none
+    failed: a re-run, not a fix, is what the PR needs."""
     if not runs:
         return "none"
     if any(r.get("status") != "completed" for r in runs):
         return "pending"
-    bad = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
-    return "red" if any(r.get("conclusion") in bad for r in runs) else "green"
+    bad = {"failure", "timed_out", "action_required", "startup_failure", "stale"}
+    if any(r.get("conclusion") in bad for r in runs):
+        return "red"
+    if any(r.get("conclusion") == "cancelled" for r in runs):
+        return "cancelled"
+    return "green"
 
 
 def classify(pr: dict, checks: str, head_time: dt.datetime, now: dt.datetime) -> str | None:
@@ -148,7 +165,8 @@ def classify(pr: dict, checks: str, head_time: dt.datetime, now: dt.datetime) ->
         return None
     if pr.get("mergeable") is False:
         return "conflicted"
-    return {"green": "ready", "red": "red", "pending": "pending", "none": "no checks"}[checks]
+    return {"green": "ready", "red": "red", "cancelled": "cancelled",
+            "pending": "pending", "none": "no checks"}[checks]
 
 
 LANDED_SHARE = 0.8  # #8720 had 57/62 identical, #8764 26/32
