@@ -213,6 +213,13 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                 guards = venture_guards(path, vdir, repo)
                 if guards:
                     return ["node", "--test", *guards], repo
+                if (app := _vitest_app(path, repo)) is not None:
+                    # A plain-JS file inside a vitest app (payapps' vendored takeoff
+                    # copy) that no *.test.mjs reaches: the venture glob runs the
+                    # repo scripts' node tests, which never load it, so a campaign
+                    # read 8 of 8 mutants as escaped in 0.2 s (red team 2026-12-03).
+                    # Its guards are the app's vitest suites, or none.
+                    return _vitest_suite(path, app)
                 return cmd, repo
             return None
         sibling = path.with_name(path.stem + ".test.mjs")
@@ -319,6 +326,16 @@ def _ts_suite(path: Path, repo: Path) -> tuple[list[str], Path] | None:
 VITEST_UNIT_CONFIG = "vitest.unit.config.ts"
 
 
+def _vitest_app(path: Path, repo: Path) -> Path | None:
+    """The directory of the nearest package.json above `path` when it has a vitest unit config."""
+    d = path.parent
+    while d != repo and repo in d.parents:
+        if (d / "package.json").is_file():
+            return d if (d / VITEST_UNIT_CONFIG).is_file() else None
+        d = d.parent
+    return None
+
+
 def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
     """The unit suites that import `path` under the app's unit vitest config, once its
     dependencies are installed (`node_modules/.bin/vitest` exists).
@@ -396,15 +413,10 @@ def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
     printed 0 with no hint that `pnpm install` was the missing step)."""
     if path.suffix != ".ts" or path.name.endswith(".d.ts") or ".test." in path.name:
         return None
-    d = path.parent
-    while d != repo and repo in d.parents:
-        if (d / "package.json").is_file():
-            if (d / VITEST_UNIT_CONFIG).is_file() and \
-                    not (d / "node_modules" / ".bin" / "vitest").is_file() and \
-                    vitest_guards(path, d):
-                return d
-            return None
-        d = d.parent
+    d = _vitest_app(path, repo)
+    if d is not None and not (d / "node_modules" / ".bin" / "vitest").is_file() \
+            and vitest_guards(path, d):
+        return d
     return None
 
 
