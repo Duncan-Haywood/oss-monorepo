@@ -56,6 +56,7 @@ export const JOB_EVENT_ACTIONS = [
   "fl_notice_deleted",
   "fl_notice_file_added",
   "fl_notice_file_deleted",
+  "fl_lien_recorded_set",
   "miller_notice_recorded",
   "miller_notice_delivered_set",
   "miller_notice_deleted",
@@ -465,6 +466,9 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return d.flTier
         ? `Hired by (Florida Notice to Owner) set to: ${FL_TIER_LABELS[d.flTier]}`
         : "Hired by (Florida Notice to Owner) cleared";
+    case "fl_lien_recorded_set":
+      if (!d.date) return "Florida claim of lien: recording cleared";
+      return `Florida claim of lien recorded ${d.date}${d.tracking ? ` (${d.tracking})` : ""}${d.deliveredOn ? `, served on the owner ${d.deliveredOn}` : ", not yet served on the owner"}`;
     case "fl_notice_recorded":
       return `${flNotice(d)} recorded as served${flManner(d)}`;
     case "fl_notice_delivered_set":
