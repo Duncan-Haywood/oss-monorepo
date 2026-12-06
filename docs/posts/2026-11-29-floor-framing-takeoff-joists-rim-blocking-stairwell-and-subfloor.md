@@ -127,9 +127,10 @@ fails because it reaches into the middle third. Your code book decides the real 
 
 On the full floor (stairwell, doubled joist, beam, one row of blocking) the takeoff counts:
 
-- **Subfloor adhesive:** a 3/8 in bead down every joist and rim the sheets sit on, 1,018 ft of it,
-  **30 tubes** of 28 oz with 10% waste (the trimmers, headers and doubled joist each get their own
-  bead in that count).
+- **Subfloor adhesive:** a 3/8 in bead down every joist and rim the sheets sit on, 927 ft of it,
+  **27 tubes** of 28 oz with 10% waste. A doubled joist, trimmer or header gets one bead, not one per
+  ply (until 2026-12-03 each ply got its own, 1,018 ft and 30 tubes on this floor; see
+  [how many tubes of subfloor adhesive](https://marisstella.app/wall-framing-takeoff/how-many-tubes-of-subfloor-adhesive.html)).
 - **Subfloor fasteners:** at a 6 in edge and 12 in field schedule (typed), 384 ft of sheet ends and
   rim edges and 728 ft of field joists, **1,571** fasteners, 2 boxes of 1,000. The long edges between
   courses run across the joists and are blocked or tongue-and-groove, so they are not counted.
