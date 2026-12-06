@@ -108,3 +108,27 @@ test("money formats whole dollars", () => {
   assert.equal(money(1234.4), "$1,234");
   assert.equal(money(-5), "-$5");
 });
+
+// Quality round 161 (portfolio/quality/audits/2026-12-06-early-pay-discount-picker.json):
+// values recomputed independently (Brigham & Ehrhardt cost of a forgone discount, 365-day year).
+test("a blank cost of cash asks for one instead of silently using 8%", () => {
+  const a = analyze(EXAMPLE_ITEMS, { cash: 15000, costOfCash: "" });
+  assert.equal(a.ok, false);
+  assert.match(a.warnings.join(" "), /cost of cash/);
+  assert.equal(analyze(EXAMPLE_ITEMS, { cash: 15000, costOfCash: "0" }).ok, true);
+});
+
+test("rule comparison, extra-cash and cost-of-cash checks are pinned on the example", () => {
+  const a = analyze(EXAMPLE_ITEMS, EXAMPLE_SHARED);
+  assert.ok(Math.abs(a.benefit - 333.10) < 0.01, String(a.benefit));
+  const byLabel = Object.fromEntries(a.rules.map((r) => [r.label, r.benefit]));
+  assert.ok(Math.abs(byLabel["Highest annual rate first"] - 262.18) < 0.01, JSON.stringify(byLabel));
+  assert.ok(Math.abs(byLabel["Biggest discount in dollars first"] - 282.68) < 0.01, JSON.stringify(byLabel));
+  assert.ok(Math.abs(a.extraLevels[0].gain - 106.39) < 0.01, String(a.extraLevels[0].gain));
+  assert.deepEqual(a.rateChecks.map((c) => c.rate), [4.5, 18]);
+});
+
+test("a discount deadline on the due day buys no days, so the invoice is not offered", () => {
+  const { items } = cleanItems([{ name: "same", amount: 1000, discountPct: 2, discountDays: 30, dueDays: 30 }]);
+  assert.equal(items.length, 0);
+});

@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVLRQXCVwoLhbzNeNif",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-02T05:20:48Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "perf: red-team targets/uninstalled_apps per-directory index built once per scan",
+  "projects": [
+    "prompts"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21282",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "partial",
+  "errors": [
+    "Required check adversarial-gate red on every PR since #21211 (sparse checkout omits platform/security/locks/pyyaml.txt); fix PR #21267 fails main's copy of the gate and needs an owner merge, so #21282 cannot merge. Owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/wait_for.py",
+      "issue": "Passing a bare word to --until is read as a marker, not a command; the tool says so, but a first-time reader of cloud-session.md expects --until to take a log marker."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "The prompt's north-star note prefers a for-profit product target; I took the Prompts suite (runs on every PR head) and the red-team scan instead, because the profile showed one test at 22 of 41 s and a scan that never finished, both cheap to fix with byte-identical results.",
+      "did": "Fixed the red-team scan's quadratic index rebuild.",
+      "result": "prompts suite 41.3 s -> 19.2 s; targets >637 s -> 15.2 s; merge blocked by the broken required gate"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No post in docs/posts/: an internal test-suite speed-up has no reader outside agents; the agent doc is docs/history/redteam-targets-perf-2026-12-02.md.",
+      "did": "history doc only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/redteam-targets-perf-2026-12-02.md"
+  ],
+  "goal": null,
+  "notes": "Metric: wall time of `python3 -m unittest discover -s prompts` (CI `Prompts` step, 26 runs per 30 min of pool, 14 s median on runners): 41.3 s -> 19.2 s, `time` in this 4-core container, same command before and after. `redteam.uninstalled_apps()` 22.2 s -> 0.5 s (time.time around the call, old module imported beside new). `python3 prompts/redteam.py targets` whole tree: killed after 637 s before -> 15.2 s after. Equivalence: old vs new vitest_guards over 1,893 .ts files in 6 vitest apps, 0 diffs; list_targets/suite_for whole-tree comparison in the history doc.",
+  "corrections": [],
+  "redteam": null
+}

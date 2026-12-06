@@ -403,6 +403,89 @@ describe("invoices and payments", () => {
     assert.equal("BillEmail" in jsonBody(http2.requests[0]), false);
   });
 
+  it("sends the bill-to as BillAddr Line1 to Line5, and nothing when unset", async () => {
+    const { http, sync } = setup([{ fixture: "invoice-create-payapp.json" }]);
+    await sync.createInvoice({
+      customerId: "58",
+      billAddr: ["Example Robotics LLC", "12 Mill Road", "Springfield, OH 45501"],
+      lines: [{ itemId: "12", amountCents: 100 }],
+    });
+    assert.deepEqual(jsonBody(http.requests[0]).BillAddr, {
+      Line1: "Example Robotics LLC",
+      Line2: "12 Mill Road",
+      Line3: "Springfield, OH 45501",
+    });
+    const { http: http2, sync: sync2 } = setup([{ fixture: "invoice-create-payapp.json" }]);
+    await sync2.createInvoice({ customerId: "58", lines: [{ itemId: "12", amountCents: 100 }] });
+    assert.equal("BillAddr" in jsonBody(http2.requests[0]), false);
+  });
+
+  it("refuses a bill-to that is empty, over 5 lines, blank, multi-line or over 500 characters", async () => {
+    const { http, sync } = setup([]);
+    for (const billAddr of [
+      [],
+      ["1", "2", "3", "4", "5", "6"],
+      ["12 Mill Road", "  "],
+      ["12 Mill Road\nSpringfield"],
+      ["x".repeat(501)],
+    ]) {
+      await assert.rejects(
+        sync.createInvoice({
+          customerId: "58",
+          billAddr,
+          lines: [{ itemId: "12", amountCents: 1 }],
+        }),
+        /billAddr/,
+      );
+    }
+    assert.equal(http.requests.length, 0);
+  });
+
+  it("sends the ship-to as ShipAddr Line1 to Line5, apart from the bill-to, and nothing when unset", async () => {
+    const { http, sync } = setup([{ fixture: "invoice-create-payapp.json" }]);
+    await sync.createInvoice({
+      customerId: "58",
+      billAddr: ["Example Robotics LLC", "12 Mill Road"],
+      shipAddr: ["Example Robotics LLC", "Dock 3, 40 Canal Rd", "Springfield, OH 45502"],
+      lines: [{ itemId: "12", amountCents: 100 }],
+    });
+    const body = jsonBody(http.requests[0]);
+    assert.deepEqual(body.ShipAddr, {
+      Line1: "Example Robotics LLC",
+      Line2: "Dock 3, 40 Canal Rd",
+      Line3: "Springfield, OH 45502",
+    });
+    assert.deepEqual(body.BillAddr, { Line1: "Example Robotics LLC", Line2: "12 Mill Road" });
+    const { http: http2, sync: sync2 } = setup([{ fixture: "invoice-create-payapp.json" }]);
+    await sync2.createInvoice({
+      customerId: "58",
+      billAddr: ["Example Robotics LLC"],
+      lines: [{ itemId: "12", amountCents: 100 }],
+    });
+    assert.equal("ShipAddr" in jsonBody(http2.requests[0]), false);
+  });
+
+  it("refuses a ship-to that is empty, over 5 lines, blank, multi-line or over 500 characters", async () => {
+    const { http, sync } = setup([]);
+    for (const shipAddr of [
+      [],
+      ["1", "2", "3", "4", "5", "6"],
+      ["40 Canal Rd", " "],
+      ["40 Canal Rd\nSpringfield"],
+      ["x".repeat(501)],
+    ]) {
+      await assert.rejects(
+        sync.createInvoice({
+          customerId: "58",
+          shipAddr,
+          lines: [{ itemId: "12", amountCents: 1 }],
+        }),
+        /shipAddr/,
+      );
+    }
+    assert.equal(http.requests.length, 0);
+  });
+
   it("sends the customer memo as CustomerMemo and the request id as requestid", async () => {
     const { http, sync } = setup([{ fixture: "invoice-create-payapp.json" }]);
     await sync.createInvoice({
@@ -712,5 +795,45 @@ describe("reading invoice lines", () => {
       { itemId: "12", amountCents: 7_500, qty: 3, unitPriceCents: 2_501 },
       { itemId: "13", amountCents: 1_000 },
     ]);
+  });
+
+  it("reads BillAddr and ShipAddr back as lines, blanks dropped, and leaves out an empty one", async () => {
+    const { sync } = setup([
+      {
+        json: {
+          QueryResponse: {
+            Invoice: [
+              {
+                Id: "1049",
+                SyncToken: "0",
+                CustomerRef: { value: "58" },
+                BillAddr: {
+                  Id: "201",
+                  Line1: "Example Robotics LLC",
+                  Line2: "",
+                  Line3: "12 Mill Road",
+                },
+                ShipAddr: { Id: "202", Line1: "Dock 3, 40 Canal Rd" },
+                Line: [],
+                TotalAmt: 0,
+                Balance: 0,
+              },
+              {
+                Id: "1050",
+                SyncToken: "0",
+                CustomerRef: { value: "58" },
+                ShipAddr: { Id: "203", Line1: " " },
+                Line: [],
+                TotalAmt: 0,
+                Balance: 0,
+              },
+            ],
+          },
+        },
+      },
+    ]);
+    const inv = await sync.getInvoice("1049");
+    assert.deepEqual(inv?.billAddr, ["Example Robotics LLC", "12 Mill Road"]);
+    assert.deepEqual(inv?.shipAddr, ["Dock 3, 40 Canal Rd"]);
   });
 });
