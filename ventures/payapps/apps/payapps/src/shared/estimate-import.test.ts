@@ -1,6 +1,7 @@
 // Cost lines from a bid sheet, a supplier quote, the takeoff's material list, and a paste: each
 // expected value worked by hand from the rows in the test.
 import { describe, expect, it } from "vitest";
+import { estimateLinesSchema } from "./api/schemas";
 import { computeEstimate } from "./estimate";
 import {
   type EstimateImportOk,
@@ -12,6 +13,7 @@ import {
   readFixed,
 } from "./estimate-import";
 import { writeXlsx } from "./gc-export/xlsx-write";
+import { MAX_UNIT_PRICE_MICROS } from "./unit-price";
 
 const ok = (r: EstimateImportResult): EstimateImportOk => {
   if (!r.ok) throw new Error(r.error);
@@ -473,4 +475,97 @@ describe("importEstimateFile", () => {
     );
     expect(r.lines[0]?.unitCostMicros).toBe(4_250_000);
   });
+});
+
+// Red-team guards (2026-12-06): each test fails on a mutant that the suite above let through.
+describe("readEstimateGrid edge layouts", () => {
+  it("keeps the first of two total columns for one category", () => {
+    const r = ok(
+      readEstimateGrid([
+        ["Description", "Qty", "Labor", "Labor total", "Material"],
+        ["Frame walls", "1", "100", "999", "50"],
+      ]),
+    );
+    expect(r.columns).toContain('Labor total: "Labor"');
+    expect(r.columns.join("|")).not.toContain('"Labor total"');
+    expect(r.lines.map((l) => [l.category, l.unitCostMicros])).toEqual([
+      ["labor", 100_000_000],
+      ["material", 50_000_000],
+    ]);
+  });
+
+  it("with a bid item column, a text-only row is skipped, not taken as a heading", () => {
+    const r = ok(
+      readEstimateGrid([
+        ["Bid item", "Description", "Qty", "Unit cost"],
+        ["Framing", "Studs", "10", "4"],
+        ["", "Note: field verify", "", ""],
+        ["", "Plates", "2", "5"],
+      ]),
+    );
+    expect(r.skipped).toEqual([{ source: "row 3", reason: "no quantity, unit cost or total" }]);
+    expect(r.lines.map((l) => l.bidItem)).toEqual(["Framing", "Base bid"]);
+  });
+
+  it("skips a lump sum over the unit cost cap, which the save would refuse", () => {
+    // $5,000,000,000 as 1 LS is a unit cost of 5e15 micros, over MAX_UNIT_PRICE_MICROS ($10M): the
+    // preview took it and the estimate save then refused every line with a schema error.
+    const r = ok(
+      readEstimateGrid([
+        ["Description", "Total"],
+        ["Contract value", "$5,000,000,000"],
+        ["Site work", "$10,000,000"],
+      ]),
+    );
+    expect(r.skipped).toEqual([
+      {
+        source: "row 2",
+        reason: "the total is too large for one lump sum line (over $10,000,000.00)",
+      },
+    ]);
+    expect(r.lines.map((l) => l.unitCostMicros)).toEqual([MAX_UNIT_PRICE_MICROS]);
+  });
+});
+
+// The class behind the lump sum bug: a line the preview accepts must be one the save accepts, or
+// one bad row fails the whole import with a schema error. Each row here sits at or past a limit.
+describe("every imported line passes the save's schema", () => {
+  const extremes = [
+    ["$10,000,000.00", "", "", "1"],
+    ["$10,000,000.01", "", "", "1"],
+    ["$99,999,999,999", "", "", "1"],
+    ["", "$10,000,000", "", "1,000,000,000"],
+    ["", "$10,000,000.000001", "", "1"],
+    ["", "", "0.0000001", "1"],
+    ["", "", "$1,000,000,000", "0.001"],
+    ["", "", "$1", "999,999,999.999"],
+    ["", "", "$1", "1,000,000,000.001"],
+    ["", "", "", "1e12"],
+  ];
+  for (const [lump, unit, total, qty] of extremes) {
+    it(`lump ${lump || "-"}, unit ${unit || "-"}, total ${total || "-"}, qty ${qty}`, () => {
+      const grid = lump
+        ? [
+            ["Bid item", "Description", "Total"],
+            ["A".repeat(200), "x".repeat(400), lump],
+          ]
+        : [
+            ["Bid item", "Description", "Qty", "Unit", "Unit cost", "Total", "Supplier"],
+            [
+              "A".repeat(200),
+              "x".repeat(400),
+              qty ?? "",
+              "U".repeat(50),
+              unit ?? "",
+              total ?? "",
+              "V".repeat(200),
+            ],
+          ];
+      const r = readEstimateGrid(grid);
+      if (!r.ok) return;
+      const lines = r.lines.map(({ source: _s, flags: _f, ...l }) => l);
+      const parsed = estimateLinesSchema.safeParse({ lines });
+      expect(parsed.success ? null : parsed.error.issues).toBeNull();
+    });
+  }
 });
