@@ -751,6 +751,18 @@ class ClaimRaceTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.main(self.b, "--claim", "one-slug", "--slug", "another-slug")
 
+    def test_bare_claim_with_slug_claims_the_slug(self):
+        # 2026-12-04..06 friction (2 sessions): `--slug X --claim` died on argparse's
+        # "expected one argument"; it now claims X, and bare --claim alone says what to pass.
+        code, out = self.main(self.a, "--slug", "new thing", "--claim", "--note", "x")
+        self.assertEqual(code, 0, out)
+        self.assertIn("CLAIMED claim/payapps/new-thing", out)
+        code, out = self.main(self.b, "--claim", "--slug", "new thing")
+        self.assertEqual(code, 4, out)
+        self.assertIn("TAKEN", out)
+        with self.assertRaises(SystemExit):
+            self.main(self.b, "--claim")
+
     def test_number_used_twice_needs_a_slug(self):
         # jobshop-quote's Next numbered two items 15 (2026-11-27); --claim 15 took the second.
         roadmap = self.a / "apps" / "payapps" / "ROADMAP.md"
@@ -1402,6 +1414,33 @@ class ClaimRaceTest(unittest.TestCase):
                 rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(), landed=landed, tag=tag)
             firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
         self.assertEqual(firsts, {"21092", "21093", "21094"})
+
+    def test_finish_first_flags_a_pr_main_may_already_hold(self):
+        # 2026-12-06: #21552 [seller-books-org-prefetch] was listed after #21544
+        # [seller-books-signed-in-prefetch] put the same feature on main.
+        t0 = rc.calendar.timegm((2026, 12, 5, 0, 0, 0, 0, 0, 0))
+        row = {"number": 21552, "updated": t0, "title":
+               "seller-books (bet #5): fetch the shop pages' code from the shop picker [seller-books-org-prefetch]"}
+        public = "ventures/seller-books/apps/seller-books/src/client/routes/public.tsx"
+        files = [public, "docs/history/x.md", "prompts/runs/r.json"]
+        busy = [(t0 + i, f"seller-books (bet #5): engine rule page {i} (#{100 + i})", {public}) for i in range(5)]
+        dup = (t0 + 99, "perf(seller-books): shop pages load before the click [seller-books-signed-in-prefetch] (#21544)",
+               {public})
+        self.assertIsNone(rc.main_overlap(row, files, busy))  # a busy file, common words only
+        self.assertEqual(rc.main_overlap(row, files, busy + [dup]), (dup[1], public))
+        self.assertIsNone(rc.main_overlap(row, files[1:], busy + [dup]))  # docs and records don't count
+        self.assertIsNone(rc.main_overlap(dict(row, updated=t0 + 100), files, busy + [dup]))  # merged before
+        log = mock.Mock(returncode=0, stdout=(
+            "\x00200\tabc\tperf: shop prefetch (#21544)\n\nventures/a/x.tsx\nREADME.md\n"
+            "\x00100\t\tshallow root (#1)\n\nventures/a/x.tsx\nventures/a/y.tsx\n"))
+        with mock.patch.object(rc, "git", lambda *a, **k: log):
+            self.assertEqual(rc.main_changes(Path("."), 0), [(200, "perf: shop prefetch (#21544)", {"ventures/a/x.tsx"})])
+        rows = rc.parse_pr_rows("21552\t2026-12-05T00:00:00Z\tfalse\t" + row["title"] + "\n")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc.print_stalled_bet_prs(Path("."), t0 + 10 * 3600, rows=rows, claimed=set(),
+                                     landed=(set(), set()), overlaps={21552: (dup[1], public)})
+        self.assertIn("same work? main has since changed public.tsx in: perf(seller-books)", buf.getvalue())
 
     def test_landed_on_main_reads_numbers_and_slugs(self):
         log = mock.Mock(returncode=0, stdout="cmmc: banner [login-banner] (#21002)\n"
