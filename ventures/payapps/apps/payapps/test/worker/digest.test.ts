@@ -711,8 +711,8 @@ describe("weekly digest", () => {
 
     // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
     // every weekday.
-    // Previewed as of the send date, not the wall clock: the reports above are dated November
-    // 2026, and from December the school's last log reads as stopped (red on 2026-12-05).
+    // The preview is pinned to the week the test's report dates sit in; through the route it
+    // would read the real clock, and "last week" stopped containing 2026-11-18 on 2026-11-30.
     expect(await previewDigest(at("2026-11-23"), orgId)).toBeNull();
 
     // With money to chase, the email goes out and lists the missing days.
