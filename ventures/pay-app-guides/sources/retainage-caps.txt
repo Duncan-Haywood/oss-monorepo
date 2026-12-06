@@ -1,6 +1,6 @@
 # Public retainage statutes, as published on each legislature's own site, fetched 2026-11-28 for the
 # 2026-11-28 rows of retainage-explained.html (Delaware, Idaho, Iowa, Kansas, Maine, Missouri, Ohio, North Dakota, South Carolina,
-# Alabama, Louisiana, Maryland, Colorado, Wyoming, New Jersey).
+# Alabama, Louisiana, Maryland, Colorado, Wyoming, New Jersey), and on 2026-12-02 for Montana and Nebraska.
 # Tags stripped, whitespace collapsed, curly apostrophes made straight; wording otherwise unchanged.
 # Only the subsections the page uses; [...] marks a cut.
 
@@ -118,3 +118,33 @@ Source: https://pub.njleg.gov/statutes/STATUTES-TEXT.zip (the Legislature's own 
 Source: https://webserver.rilegislature.gov/Statutes/TITLE37/37-12/37-12-10.htm
 
 (a) Upon substantial completion of the work required by a contract aggregating in amount less than five hundred thousand dollars ($500,000) for the construction, reconstruction, alteration, remodeling, repair, or improvement of sewers and water mains, or any public works project defined in § 37-13-1, the awarding authority may deduct from its payment a retention to secure satisfactory performance of the contractual work not exceeding five percent (5%) of the contract price.
+
+## Mont. Code Ann. § 18-2-316(1), (2) (Montana Code Annotated 2025, fetched 2026-12-02)
+Source: https://archive.legmt.gov/bills/MCA/title_0180/chapter_0020/part_0030/section_0160/0180-0020-0030-0160.html
+
+(1) The maximum retainage applied to construction contracts administered by the state of Montana or any department, agency, or political subdivision of the state of Montana, by any county, municipality, or political subdivision of a county or municipality, or by a school district may not exceed 5% if the contractor is performing by the terms of the contract. (2) The retainage percentage withheld by a government entity, as provided for in subsection (1), from a contractor is the maximum retainage percentage that a contractor may withhold from a subcontractor.
+
+## Mont. Code Ann. § 28-2-2110 (private construction; Montana Code Annotated 2025, fetched 2026-12-02)
+Source: https://archive.legmt.gov/bills/MCA/title_0280/chapter_0020/part_0210/section_0100/0280-0020-0210-0100.html
+
+(1) The maximum retainage applied to construction contracts subject to the provisions of this part may not exceed 5%. (2) The retainage percentage withheld by an owner, as provided in subsection (1), from a construction contractor is the maximum retainage that a construction contractor may withhold from a subcontractor. (3) Retainage must be released upon the final acceptance of each portion of work for which a separate price is stated in the construction contract.
+
+## Neb. Rev. Stat. § 45-1204(1) (Nebraska Construction Prompt Pay Act, fetched 2026-12-02)
+Source: https://nebraskalegislature.gov/laws/statutes.php?statute=45-1204
+
+45-1204. Withholdings; authorized. When work has been performed pursuant to a contract, an owner, a contractor, or a subcontractor may only withhold payment: (1) For retainage, in an amount not to exceed the amount specified in the applicable contract, which shall not exceed a rate of ten percent. If the scope of work for the contractor or subcontractor from which retainage is withheld is fifty percent complete and if the contractor or subcontractor has performed work in accordance with the provisions in the applicable contract, no more than five percent of any additional progress payment may be withheld as retainage if the contractor or subcontractor provides or has provided satisfactory and reasonable assurances of continued performance and financial responsibility to complete the work; [...]
+
+## Neb. Rev. Stat. § 45-1202(1), (2) (fetched 2026-12-02)
+Source: https://nebraskalegislature.gov/laws/statutes.php?statute=45-1202
+
+[...] Contractor does not include an individual or an entity performing work on a contract for the State of Nebraska or performing work on a federal-aid or state-aid project of a political subdivision in which the state makes payments to the contractor on behalf of the political subdivision; [...] Owner includes a person, an entity, or any political subdivision of this state. Owner does not include the State of Nebraska; [...]
+
+## Neb. Rev. Stat. § 45-1203(3) (fetched 2026-12-02)
+Source: https://nebraskalegislature.gov/laws/statutes.php?statute=45-1203
+
+(3) The owner or the owner's representative shall release and pay all retainage for work completed in accordance with the provisions of the contract within forty-five days after the project, or a designated portion thereof, is substantially complete. When a subcontractor has performed work in accordance with the provisions of a subcontract and all conditions precedent to payment contained in the subcontract have been satisfied, the contractor shall pay all retainage due such subcontractor within ten days after receipt of the retainage.
+
+## Neb. Rev. Stat. § 45-1207 (fetched 2026-12-02)
+Source: https://nebraskalegislature.gov/laws/statutes.php?statute=45-1207
+
+The Nebraska Construction Prompt Pay Act does not apply to improvements to real property intended for residential purposes when the residence consists of no more than four residential units.

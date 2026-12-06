@@ -336,6 +336,34 @@ export function receiptsCsv(rows: readonly (ReceiptLike & { supplierName: string
   return `${[head, ...body].map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
 
+/** One recorded supplier review, with its supplier's name, for the review history export. */
+export interface ReviewExportRow {
+  supplierName: string;
+  reviewedOn: string;
+  note: string;
+  /** The day it was typed in (YYYY-MM-DD, UTC); later than the review for one entered from paper. */
+  recordedOn: string;
+}
+
+/**
+ * Every supplier review the shop has recorded, as CSV: the retained record of the evaluations ISO
+ * 9001 8.4.1 asks for and an auditor reads across suppliers and years. Grouped by supplier (A to Z),
+ * newest review first within each, so last year's review sits under this year's. "Recorded" is the
+ * day it was typed in, which shows a review entered late from a paper file for what it is.
+ */
+export function supplierReviewsCsv(rows: readonly ReviewExportRow[]): string {
+  const head = ["Supplier", "Reviewed", "Decision", "Recorded"];
+  const body = [...rows]
+    .sort(
+      (a, b) =>
+        a.supplierName.localeCompare(b.supplierName, "en", { sensitivity: "base" }) ||
+        b.reviewedOn.localeCompare(a.reviewedOn) ||
+        b.recordedOn.localeCompare(a.recordedOn),
+    )
+    .map((r) => [r.supplierName, r.reviewedOn, r.note, r.recordedOn]);
+  return `${[head, ...body].map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
+}
+
 // ---- Supplier review: the shop's own pass marks and a periodic review date ----
 //
 // AS9100D 8.4.1.1 c asks for a periodic review of each external provider's performance, conformity

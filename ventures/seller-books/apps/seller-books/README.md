@@ -104,7 +104,7 @@ and fees, charges, inventory, mileage, the vehicle's Part IV details, expenses, 
 and deleting the shop (the owner, by typing its name; refused while a paid plan is still set to renew, so a
 deleted shop is never billed again).
 The worksheet also downloads as a PDF, laid out by Schedule C part with the shop's name on it, to print or hand over.
-One download, "Everything for your preparer", puts the worksheet, the year's sales ledger, the three year-end
+One download, "Everything for your preparer", puts the worksheet, the year's sales ledger, the P&L statement by month (CSV and PDF), the three year-end
 lists below, the QuickBooks journal and the year's receipt files in a single ZIP, with a README that says what each file is and which line it
 totals to. Three year-end lists sit beside the worksheet, each totalling to its own figure: the closing inventory on
 December 31 at cost (Part III line 41), the mileage log with each trip's date, purpose and miles (the business
