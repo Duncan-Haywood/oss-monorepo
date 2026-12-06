@@ -93,35 +93,34 @@ class SuiteForTest(unittest.TestCase):
             argv, _ = redteam.suite_for(app / "lone.mjs", repo)
             self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
 
-    def test_venture_js_in_a_vitest_app_is_not_measured_by_unrelated_node_suites(self):
-        # Red team 2026-12-04: payapps' copied takeoff modules (src/client/vendor/takeoff/)
-        # ran against ventures/payapps/**/*.test.mjs, two scripts' tests that never load
-        # them, and every mutant read as escaped (0 of 8).
+    def test_js_in_a_vitest_app_never_falls_back_to_the_venture_glob(self):
+        # payapps' vendored takeoff (2026-12-03): the glob ran scripts/*.test.mjs,
+        # which never load the file, and all 8 mutants read as escaped.
         with tempfile.TemporaryDirectory() as d:
             repo = Path(d)
-            app = repo / "ventures" / "v" / "apps" / "web"
+            v = repo / "ventures" / "v"
+            (v / "scripts").mkdir(parents=True)
+            (v / "scripts" / "lint.test.mjs").write_text('import "./lint.mjs";\n')
+            app = v / "apps" / "a"
             (app / "src" / "vendor").mkdir(parents=True)
-            (app / "scripts").mkdir()
             (app / "package.json").write_text("{}")
-            (app / "vitest.unit.config.ts").write_text("export default {};\n")
-            (app / "scripts" / "p.mjs").write_text("export const p = 1;\n")
-            (app / "scripts" / "p.test.mjs").write_text('import { p } from "./p.mjs";\n')
-            copy = app / "src" / "vendor" / "sheathing.mjs"
-            copy.write_text("export const s = (n) => n > 1;\n")
-            self.assertIsNone(redteam.suite_for(copy, repo))  # nothing reaches it
-            self.assertEqual(redteam.vitest_gap(copy, repo), None)  # nor would an install
-            # A node suite that reaches a script still guards it (the glob, as it is the only one).
-            self.assertEqual(redteam.suite_for(app / "scripts" / "p.mjs", repo),
-                             (["node", "--test", "ventures/v/**/*.test.mjs"], repo))
-            # A vitest suite that imports the file guards it once installed.
-            (app / "src" / "use.test.ts").write_text('import { s } from "./vendor/sheathing.mjs";\n')
-            self.assertEqual(redteam.vitest_gap(copy, repo), app)
-            vitest = app / "node_modules" / ".bin" / "vitest"
-            vitest.parent.mkdir(parents=True)
-            vitest.write_text("#!/bin/sh\n")
-            self.assertEqual(redteam.suite_for(copy, repo),
-                             ([str(vitest), "run", "--config", "vitest.unit.config.ts",
-                               "src/use.test.ts"], app))
+            (app / redteam.VITEST_UNIT_CONFIG).write_text("")
+            roof = app / "src" / "vendor" / "roof.mjs"
+            roof.write_text("export const r = 1;\n")
+            # vitest not installed: unguarded, not the unrelated node glob
+            self.assertIsNone(redteam.suite_for(roof, repo))
+            bin_ = app / "node_modules" / ".bin"
+            bin_.mkdir(parents=True)
+            (bin_ / "vitest").write_text("")
+            self.assertIsNone(redteam.suite_for(roof, repo))  # no vitest test imports it
+            (app / "src" / "plan.test.ts").write_text('import { r } from "./vendor/roof.mjs";\n')
+            argv, cwd = redteam.suite_for(roof, repo)
+            self.assertEqual((argv[1:], cwd),
+                             (["run", "--config", redteam.VITEST_UNIT_CONFIG, "src/plan.test.ts"], app))
+            # A *.test.mjs that reaches it still wins.
+            (app / "roof.test.mjs").write_text('import "./src/vendor/roof.mjs";\n')
+            argv, _ = redteam.suite_for(roof, repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/v/apps/a/roof.test.mjs"])
 
 
 

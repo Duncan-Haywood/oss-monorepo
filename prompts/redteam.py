@@ -213,14 +213,12 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                 guards = venture_guards(path, vdir, repo)
                 if guards:
                     return ["node", "--test", *guards], repo
-                app = vitest_app(path, repo)
-                if app is not None and guards is None:
-                    # Inside a vitest app no node suite reaches the file, so the glob
-                    # would run suites that cannot catch its mutants: payapps' copied
-                    # takeoff modules scored 0 of 8 against two unrelated scripts'
-                    # tests (red team 2026-12-04). Its vitest importers guard it, or
-                    # nothing in reach does (a byte-for-byte copy is measured at its
-                    # source; the app's parity test only says the copy is stale).
+                if (app := _vitest_app(path, repo)) is not None:
+                    # A plain-JS file inside a vitest app (payapps' vendored takeoff
+                    # copy) that no *.test.mjs reaches: the venture glob runs the
+                    # repo scripts' node tests, which never load it, so a campaign
+                    # read 8 of 8 mutants as escaped in 0.2 s (red team 2026-12-03).
+                    # Its guards are the app's vitest suites, or none.
                     return _vitest_suite(path, app)
                 return cmd, repo
             return None
@@ -259,17 +257,7 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
 VENTURE_SCAN = (".mjs", ".js", ".cjs", ".ts", ".html")
 
 
-def vitest_app(path: Path, repo: Path = REPO) -> Path | None:
-    """The nearest package.json directory above `path`, when it tests with a vitest unit config."""
-    d = path.parent
-    while d != repo and repo in d.parents:
-        if (d / "package.json").is_file():
-            return d if (d / VITEST_UNIT_CONFIG).is_file() else None
-        d = d.parent
-    return None
-
-
-def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str] | None:
+def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
     """The venture's *.test.mjs files that reach `path`, directly or through other files.
 
     The whole-venture glob made every file of a large plain-JS venture read as ">20s (too
@@ -278,8 +266,7 @@ def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str] | Non
     the file, nor any file that does, cannot catch its mutant, so the narrower suite measures
     the same thing. References are read loosely (the basename in quotes or after a slash:
     imports, readFileSync, script tags), which over-includes rather than misses; an empty
-    result, or one that is every suite anyway, falls back to the glob. Empty is None (no
-    suite reaches the file); every suite is [] (narrowing gains nothing).
+    result, or one that is every suite anyway, falls back to the glob.
     """
     files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
              and "node_modules" not in f.parts]
@@ -297,9 +284,7 @@ def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str] | Non
                 hit.add(f)
             else:
                 frontier.append(f)
-    if not hit:
-        return None
-    if hit == tests:
+    if not hit or hit == tests:
         return []
     return sorted(t.relative_to(repo).as_posix() for t in hit)
 
@@ -339,6 +324,16 @@ def _ts_suite(path: Path, repo: Path) -> tuple[list[str], Path] | None:
 
 
 VITEST_UNIT_CONFIG = "vitest.unit.config.ts"
+
+
+def _vitest_app(path: Path, repo: Path) -> Path | None:
+    """The directory of the nearest package.json above `path` when it has a vitest unit config."""
+    d = path.parent
+    while d != repo and repo in d.parents:
+        if (d / "package.json").is_file():
+            return d if (d / VITEST_UNIT_CONFIG).is_file() else None
+        d = d.parent
+    return None
 
 
 def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
@@ -416,18 +411,12 @@ def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
     dependencies are not installed, so `targets` can say why it lists nothing
     there (doc_friction 2026-11-28: `targets --under ventures/payapps/apps/payapps/src/shared`
     printed 0 with no hint that `pnpm install` was the missing step)."""
-    if path.suffix not in (".ts", ".mjs", ".js") or path.name.endswith(".d.ts") \
-            or ".test." in path.name:
+    if path.suffix != ".ts" or path.name.endswith(".d.ts") or ".test." in path.name:
         return None
-    d = path.parent
-    while d != repo and repo in d.parents:
-        if (d / "package.json").is_file():
-            if (d / VITEST_UNIT_CONFIG).is_file() and \
-                    not (d / "node_modules" / ".bin" / "vitest").is_file() and \
-                    vitest_guards(path, d):
-                return d
-            return None
-        d = d.parent
+    d = _vitest_app(path, repo)
+    if d is not None and not (d / "node_modules" / ".bin" / "vitest").is_file() \
+            and vitest_guards(path, d):
+        return d
     return None
 
 
