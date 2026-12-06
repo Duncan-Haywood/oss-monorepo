@@ -147,8 +147,28 @@ export interface FlLienorDue {
 }
 
 const NONE = /^none\.?$/i;
-const TRAILING_AMOUNT =
-  /^(.*?)[\s:–—-]*(\$?\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?|\$?\s?\d+(?:\.\d{2})?)$/;
+/** A whole amount, anchored at both ends so it runs in linear time (CodeQL js/polynomial-redos). */
+const AMOUNT = /^\$?\s?(?:\d{1,3}(?:,\d{3})*|\d+)(?:\.\d{2})?$/;
+const SEPARATOR = /[\s:–—-]/;
+const AMOUNT_OR_SEPARATOR = /[\s:–—\-$\d,.]/;
+
+/**
+ * Splits "Bay Drywall Inc.: $12,400.00" into the shortest name and the longest amount at the end,
+ * with any separators between them dropped (what `^(.*?)[\s:–—-]*(amount)$` matched, without the
+ * regex's polynomial backtracking on long runs of digits). Null when the line does not end in one.
+ */
+function splitTrailingAmount(line: string): { name: string; amount: string } | null {
+  // The amount and the separators before it only use these characters, so the name ends in this run.
+  let runStart = line.length;
+  while (runStart > 0 && AMOUNT_OR_SEPARATOR.test(line[runStart - 1] ?? "")) runStart--;
+  for (let nameEnd = runStart; nameEnd < line.length; nameEnd++) {
+    let amountStart = nameEnd;
+    while (amountStart < line.length && SEPARATOR.test(line[amountStart] ?? "")) amountStart++;
+    const amount = line.slice(amountStart);
+    if (amount && AMOUNT.test(amount)) return { name: line.slice(0, nameEnd), amount };
+  }
+  return null;
+}
 
 /**
  * The lienor list as typed: "none" for None (or nothing), else one entry per line, each a name and
@@ -161,9 +181,9 @@ export function parseLienorsDue(text: string): "none" | FlLienorDue[] {
     .filter(Boolean);
   if (lines.length === 0 || (lines.length === 1 && NONE.test(lines[0] ?? ""))) return "none";
   return lines.map((line) => {
-    const m = TRAILING_AMOUNT.exec(line);
-    const name = m?.[1]?.trim() ?? "";
-    const amount = m?.[2]?.replace(/\s/g, "") ?? "";
+    const m = splitTrailingAmount(line);
+    const name = m?.name.trim() ?? "";
+    const amount = m?.amount.replace(/\s/g, "") ?? "";
     if (!m || !name || checkClaimAmount(amount, "x", "x").length > 0) {
       throw new RangeError(
         `"${line}" needs a lienor's name and the amount due after it, e.g. "Bay Drywall Inc.: $12,400.00", or type None.`,
