@@ -115,20 +115,35 @@ jobs:
           token="$CF_SECRET"
           account="$CF_ACCOUNT"
           api=https://api.cloudflare.com/client/v4
-          ok() { jq -e '.success == true' >/dev/null 2>&1; }
+          # Only an "active" token passes. Cloudflare's verify answers success:true for an expired or
+          # disabled token and puts that in .result.status: the token expired 2026-12-02 03:00 UTC,
+          # this check passed it, and every deploy then failed on "Zone not reachable" and "No
+          # workers.dev subdomain", which runs read as missing scopes or a blip (found 2026-12-04).
+          # ok JSON records the token's status and expiry (not secret) in $state.
+          state=""
+          ok() {
+            local s
+            s="$(jq -r '.result | select(.status) | "\(.status) (expires_on \(.expires_on // "none"))"' <<<"$1" 2>/dev/null || true)"
+            [[ -n "$s" ]] && state="$s"
+            jq -e '.success == true and .result.status == "active"' >/dev/null 2>&1 <<<"$1"
+          }
           # Three tries, 10 s and 30 s apart: one failed verify call (a Cloudflare
           # blip) turned a merge's deploy red on 2026-11-30 (seller-books run
           # 46438547793) while the same token deployed payapps four minutes later.
           verified=""
           for wait in 0 10 30; do
             sleep "$wait"
-            if curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/user/tokens/verify" | ok ||
-               curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/accounts/$account/tokens/verify" | ok; then
+            if ok "$(curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/user/tokens/verify")" ||
+               ok "$(curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/accounts/$account/tokens/verify")"; then
               verified=1
               break
             fi
-            echo "::warning title=Cloudflare token check::verify failed after a ${wait}s wait"
+            echo "::warning title=Cloudflare token check::verify failed after a ${wait}s wait; token status: ${state:-unknown}"
           done
+          if [[ -z "$verified" && "$state" == expired* ]]; then
+            echo "::error title=Cloudflare token expired::CLOUDFLARE_API_TOKEN is $state. Create a token with the same permissions and no short expiry, store it as the CLOUDFLARE_API_TOKEN secret, then re-run. Nothing was deployed."
+            exit 1
+          fi
           if [[ -z "$verified" ]]; then
             echo "::error title=Cloudflare token rejected::CLOUDFLARE_API_TOKEN is not an active API token for account CLOUDFLARE_ACCOUNT_ID (checked three times over 40 s)."
             exit 1
@@ -140,6 +155,23 @@ jobs:
         run: |
           api=https://api.cloudflare.com/client/v4
           auth=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          # A lookup that comes back empty is retried: on 2026-12-02 03:21-03:26 UTC both lookups returned
+          # nothing for seller-books and cmmc while the token and account were unchanged, and the deploy
+          # stopped on "No workers.dev subdomain" (runs 46801937496, 46802403442). cf_get URL JQ prints the
+          # first non-empty answer of up to 4 tries, 5/10/20 s apart, or nothing.
+          cf_get() {
+            local out="" try
+            for try in 1 2 3 4; do
+              body="$(curl -sS --retry 2 "${auth[@]}" "$1" || true)"
+              out="$(printf '%s' "$body" | jq -r "$2" 2>/dev/null || true)"
+              [[ -n "$out" ]] && break
+              # Say why: Cloudflare's own error codes and messages (never the token), so a lost
+              # permission or a missing subdomain is readable in the log instead of guessed at.
+              echo "Cloudflare said: $(printf '%s' "$body" | jq -c '[.errors[]? | {code, message}]' 2>/dev/null || echo 'a non-JSON reply')" >&2
+              [[ $try -lt 4 ]] && { echo "Cloudflare lookup empty (try $try of 4): ${1%%\?*}" >&2; sleep $((5 * 2 ** (try - 1))); }
+            done
+            printf '%s' "$out"
+          }
           domain="$(printf '%s' "$APP_DOMAIN" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
           if [[ -n "$domain" && ! "$domain" =~ ^[a-z0-9.-]+$ ]]; then
             echo "::error title=Bad SELLER_BOOKS_DOMAIN::Use a bare host name such as books.marisstella.app. Nothing was deployed."
@@ -147,7 +179,7 @@ jobs:
           fi
           if [[ -n "$domain" ]]; then
             zone="$(awk -F. '{print $(NF-1)"."$NF}' <<<"$domain")"
-            zone_id="$(curl -sS "${auth[@]}" "$api/zones?name=$zone&account.id=$CLOUDFLARE_ACCOUNT_ID" | jq -r '.result[0].id // empty' 2>/dev/null || true)"
+            zone_id="$(cf_get "$api/zones?name=$zone&account.id=$CLOUDFLARE_ACCOUNT_ID" '.result[0].id // empty')"
             if [[ -z "$zone_id" ]]; then
               echo "::warning title=Custom domain skipped::Zone $zone is not reachable with this token (needs Zone Read, DNS Edit, Workers Routes Edit). Deploying on workers.dev."
               domain=""
@@ -156,7 +188,7 @@ jobs:
           if [[ -n "$domain" ]]; then
             url="https://$domain"
           else
-            sub="$(curl -sS "${auth[@]}" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty' 2>/dev/null || true)"
+            sub="$(cf_get "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" '.result.subdomain // empty')"
             if [[ -z "$sub" ]]; then
               echo "::error title=No workers.dev subdomain::Open Workers & Pages once in the Cloudflare dashboard (or set SELLER_BOOKS_DOMAIN), then re-run. Nothing was deployed."
               exit 1
