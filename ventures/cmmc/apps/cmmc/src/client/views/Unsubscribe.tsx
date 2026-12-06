@@ -1,5 +1,6 @@
 // /unsubscribe?o=&u=&t= — the affirmation reminder email's signed stop link, and
-// /unsubscribe?list=getting-started&o=&u=&t= the getting-started reminders' one. No sign-in needed.
+// /unsubscribe?list=getting-started&o=&u=&t= the getting-started reminders' one, and
+// /unsubscribe?list=suspect-reminders&o=&u=&t= the suspect parts report-date email's. No sign-in needed.
 // Loading the page changes nothing (mail scanners open links); the button sends the POST that turns
 // the email off (src/worker/routes/unsubscribe.ts).
 import type { ReminderUnsubscribeStatus } from "@shared/affirmation-reminders";
@@ -15,7 +16,7 @@ type State =
   | { kind: "ready" | "pending" | "done"; status: ReminderUnsubscribeStatus }
   | { kind: "error"; message: string };
 
-type List = "affirmation-reminders" | "getting-started";
+type List = "affirmation-reminders" | "getting-started" | "suspect-reminders";
 
 const WORDS: Record<
   List,
@@ -36,12 +37,20 @@ const WORDS: Record<
     done: (org) =>
       `You won't get getting-started reminders for ${org} any more. To turn them back on, sign in and tick the box under the checklist on the dashboard.`,
   },
+  "suspect-reminders": {
+    title: "Suspect parts report-date email",
+    where: "on the Suspect and counterfeit parts card of the Suppliers tab",
+    keeps: "your records and the report dates in the register stay as they are",
+    done: (org) =>
+      `You won't get suspect parts report-date emails for ${org} any more. To turn them back on, sign in and tick the box on the Suspect and counterfeit parts card of the Suppliers tab.`,
+  },
 };
 
 function linkFromUrl(): { list: List; path: string | null } {
   const q = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+  const asked = q.get("list");
   const list: List =
-    q.get("list") === "getting-started" ? "getting-started" : "affirmation-reminders";
+    asked === "getting-started" || asked === "suspect-reminders" ? asked : "affirmation-reminders";
   const o = q.get("o");
   const u = q.get("u");
   const t = q.get("t");

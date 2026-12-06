@@ -145,3 +145,43 @@ describe.skipIf(!present)(
     });
   },
 );
+
+// A dormer piece longer than every board in the plan's stock list is written as a "cut length:" row
+// with no board counted (materiallist.mjs). It is still something to buy, so the import keeps it as a
+// line and flags it as a special order, rather than a bare $0 line (2026-12-03, import-cut-lengths).
+// The same worked dormer and short stock list as materiallist.test.mjs ("a dormer's pieces...").
+const ENGINE = new URL("engine.mjs", APP);
+const DORMER = new URL("dormer.mjs", APP);
+describe.skipIf(!present)("takeoff hand-off: a dormer piece with no board long enough", () => {
+  it("comes in as one special-order line per cut length, and is not asked for twice", async () => {
+    const engine = await import(/* @vite-ignore */ ENGINE.href);
+    const { layoutDormer } = await import(/* @vite-ignore */ DORMER.href);
+    const full = list as unknown as {
+      materialList(t: unknown, o: { stock: unknown }): { rows: { note: string }[] };
+      materialListCsv(m: unknown): string;
+    };
+    const p = engine.samplePlan();
+    const t = engine.takeoff(p);
+    t.dormer = layoutDormer({
+      width: 72,
+      eaveHeight: 84,
+      pitch: 8,
+      mainPitch: 8,
+      window: { width: 36 },
+      roofOpening: true,
+    });
+    const short = p.stock.filter(
+      (s: { size: string; length: number }) => !(s.size === "2x8" && s.length >= 160),
+    );
+    const ml = full.materialList(t, { stock: short });
+    const cutRows = ml.rows.filter((x) => x.note.startsWith("cut length:")).length;
+    expect(cutRows).toBeGreaterThan(0);
+    const imported = ok(readEstimatePaste(full.materialListCsv(ml)));
+    const special = imported.lines.filter((l) =>
+      l.flags.some((f) => f.startsWith("special order:")),
+    );
+    expect(special).toHaveLength(cutRows);
+    expect(special.every((l) => l.bidItem === "Dormer" && l.unitCostMicros === 0)).toBe(true);
+    expect(imported.notes.some((n) => n.startsWith(`${cutRows} dormer piece`))).toBe(true);
+  });
+});

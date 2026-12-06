@@ -305,7 +305,7 @@ for it to get back in the repo so the agents can review it somehow."
 
 | What | Path into the repo | Who reads it |
 |---|---|---|
-| Bug reports and ideas from people with a GitHub account | Issue forms in `.github/ISSUE_TEMPLATE/`, linked from every tool's footer through `feedback/?tool=<slug>` | Agents, with `search_issues` and `label:site-feedback` |
+| Bug reports from people with a GitHub account (feature and idea forms retired 2026-12-05) | The bug issue form in `.github/ISSUE_TEMPLATE/`, linked from every tool's footer through `feedback/?tool=<slug>` | Agents, with `search_issues` and `label:site-feedback` |
 | Bug reports and ideas from people without one | The form on the site's `feedback/` page, stored by `platform/edge/` in D1, then `.github/workflows/priv-site-usage-pull.yml` runs `platform/edge/pull-feedback.mjs` daily and commits `site-feedback.json` to the `usage-data` branch (next section) | Agents, by reading that file |
 | Page loads per day and page | `pf-site.js` beacon, `platform/edge/` `/hit` into D1, then the same workflow runs `platform/counter/pull.mjs` and commits `site-visits.json` to the same branch | The router, the review track, any session |
 | GitHub repo views, clones, referring sites and popular paths | GitHub's traffic API (14-day window), pulled by the same workflow with `platform/counter/pull-github-traffic.mjs` into `portfolio/usage/github-traffic.json` | Same |
