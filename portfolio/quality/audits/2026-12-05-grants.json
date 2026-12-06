@@ -1,0 +1,244 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/grants",
+  "stratum": "flagship",
+  "seed": "2026-12-05-b-8cb1",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a grants manager / nonprofit accountant at a small nonprofit, with a SaaS billing engineer for the paid path; they check first that the SF-424A-style budget totals, match and ceiling checks add up, that indirect costs follow 2 CFR 200.414 (negotiated rate or the 15% of MTDC de minimis since the 2024 revision), that Grants.gov deadlines are read correctly and days-left is right, that Paddle fees and the cost model behind the prices are right, that a lapsed or lower plan loses the paid features, and that the public page and llms.txt say only what the product does",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran the shipped modules through a scratch vitest probe (copy of private-monorepo at origin/main 5fb299f in /tmp/claude-0/grants-audit-scratch/pm; real clone untouched) and recomputed by hand with inputs different from the 2026-11-26 audit. (1) Seven-line budget (0.75 x $80,000 personnel, $18,000 fringe, 4 x $1,250.50 travel, $12,000 equipment, $80,000 subaward, 3 x $333.33 supplies as match, $26,400.30 indirect): direct request $175,002.00, match $999.99, total project $202,402.29, match 0.494% -> 0.5, over a $200,000 ceiling by $1,402.30, shortfall vs $10,000 required match $9,000.01; observed exactly (17500200 / 99999 / 20240229 / 0.5 / '$1,402.30' / 900001). (2) parseGrantsGovDate on the four Grants.gov formats for 2027-03-03, plus 'Sept 3, 2027' and '3/3/2027': all correct at 23:59Z; 04/31/2027, 2026-02-29 and N/A -> null; 2024-02-29 valid. (3) Standard plan cost from Paddle's published 5% + $0.50: monthly fee $1.95, 3% reserve $0.87, hosting $0.20 + $0.10 + 20 x $0.01 = $0.50, LLM $0.76 -> $4.08 (PRICING.md $4.08, 29 / 4.0784 = 7.11x as documented); annual 12 x 29 x 0.9 = 313.2 -> $313, fee (1565 + 50) / 12 = 134.58c, reserve 78.25c, total $3.39 -> 7.70x as documented. (4) The budget guide's MTDC worked example (grant-budget.ts:49-60) re-added: 143,000 total direct, MTDC 105,000, 15% = 15,750, all right against 2 CFR 200.1/200.414 (2024). Departures: daysUntil (format.ts:13) still uses local getters, so a 12/19/2026 deadline seen 2026-12-05 is 14 days in New York but 15 in Berlin; and the engine accepted 15% of total direct as indirect ($26,400.30 vs a de minimis cap of 15% x MTDC $134,001.99 = $20,100.30) with no warning (see domain).",
+    "completeness": "README / flagship milestones: discovery (Grants.gov, Simpler.Grants, watchlist, prospecting), fact base, grounded drafts with verification and review routing, submission, reminders (14 and 3 days, submission/index.ts:837), budgets with SF-424A export, Paddle billing. Unit suite 163 files / 1683 passed, 9 skipped, exit 0; worker suite 69 files / 631 passed, exit 0; typecheck clean apart from the auditor's own probe file. Served: https://marisstella.app/grants/ 200, /grants/llms.txt 200, /grants/api/health {\"ok\":true,\"env\":\"production\",\"fake\":false}, /grants/api/billing/pay serves the Paddle checkout page, /grants/pricing renders $10 / $29 / $149 and $108 / $313 / $1,609 a year from PLANS. Milestone 1's lapsed-subscription test now exists and runs the real check (pipeline.worker.test.ts, added by private-monorepo PR #451). Gaps: the in-app timeline says 'We search federal, state and foundation grants for you every day' but the daily job queries only Grants.gov / Simpler.Grants and the platform-curated watchlist is intentionally empty (watchlist/seed.ts); docs/LAUNCH_CHECKLIST.md still says NO-GO with blocker 1 'No D1 migrations. migrations/ does not exist' while migrations/0000_init.sql etc. exist.",
+    "verification": "Both suites green (2,314 tests), a clear improvement on the red unit suite of 2026-11-26. Six mutants seeded with quality_mutate.py (repo-root = the scratch copy with node_modules, same commit as the clone): 5 caught (section-regenerate entitlement call removed, remainingOpportunityScores inactive check dropped, Paddle fixed fee 50c -> 30c, equipment counted as indirect, urgent threshold 14 -> 7 days), 1 survived the whole unit suite: the cost-share shortfall also subtracting 'other funds' (budget.ts:236), the same mutant that survived on 2026-11-26. A worker probe shows a behaviour no test pins: an active Starter org PATCHes automationLevel supervised and full with 200 and the preview reports autoSubmit true, requireSubmissionApproval false. Tests are otherwise hand-derived and check real arithmetic.",
+    "craft": "Read src/shared/budget.ts, src/shared/billing/{plans,cost-model}.ts, src/worker/services/billing/index.ts (assertCanDraft, assertCanRegenerate, remainingOpportunityScores), pipeline/index.ts regenerate and steps.ts stepDraft, discovery/grants-gov.ts (ymdOf, parseGrantsGovDate), watchlist/seed.ts, orgs/service.ts settings patch, client format.ts, marketing hero.tsx, scripts/prerender.mjs llms text, resources/grant-budget.ts. Pure shared engines in integer cents and micros, zod at the boundary, dated sourcing comments, entitlement checks now in one service called from both redraft paths. Defects: plan features are data (plans.ts features[]) with no enforcement path; client date math mixes UTC storage with local getters; the budget engine knows nothing the app's own budget guide teaches (MTDC, de minimis); stale launch checklist.",
+    "claims": "Checked on the served page and served llms.txt. Backed: 'Plans from $10 a month', annual prices, '30-day money-back guarantee' (Refund Policy, legal/documents.ts; pricing.test.tsx), 'Every fact cites your own documents' / 'Anything unverified is flagged' (grounding/verify.ts), no award or success-rate promise, live product (health 200 production, checkout page served). Unbacked: served llms.txt 'a person on the organization's team approves every application before anything is submitted' and hero 'Nothing is sent until you approve it' (hero.tsx:11), while full autopilot (requireSubmissionApproval false) is available to every paying org, Starter included (probe); served llms.txt 'finds federal, state and foundation grants that fit' (prerender.mjs:783) and in-app 'We search federal, state and foundation grants for you every day' (levels.ts:369) while automated search is federal only and the curated state/foundation list is empty; pricing page lists 'Autopilot submission' only for Standard and Pro, but no code checks the plan. Three unbacked public claims, two of them ones a buyer would act on, cap this at 2.",
+    "fitness": "Walked the job: upload documents -> fact base, discovery and fit scoring, start an application (402 without a plan), cited draft, budget editor with ceiling / cost-share / request checks and SF-424A export, review, submission or manual guide, 14- and 3-day reminders. It saves a development director real drafting time on federal opportunities. First-hour gaps for a small nonprofit: foundations and state agencies (most of their grants) come in only through URLs the org adds itself, despite the copy; the accountant must compute indirect and check the de minimis cap by hand; the plan they buy does not change what autopilot they get.",
+    "domain": "Against SF-424A Section B the object classes (a-h), total direct, indirect and total are right (columns are funding sources, labelled 'SF-424A-style'). Against 2 CFR 200.414(f) and the 200.1 MTDC definition (2024 revision, effective 2024-10-01): indirect remains a free-entry line, never rate x MTDC, never compared with a negotiated rate or the 15% de minimis, and the proposer is told 'never compute one from a rate' (budgets/propose.ts:47). In the probe budget an applicant typing 15% of total direct ($26,400.30) instead of 15% of MTDC ($20,100.30; equipment and the subaward above $50,000 excluded) overclaims $6,300 with no warning, exactly the error the app's own guide (grant-budget.ts:60) says 'a careful reviewer or auditor would cut'. Deadlines stored at 23:59 UTC (earlier than the usual 11:59 PM ET cutoff, conservative). Anti-fabrication rules for drafts and budget lines are stricter than common practice and right."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "SF-424A-style totals, match %, ceiling and cost-share shortfall for a seven-line budget with a subaward and equipment",
+      "method": "hand arithmetic: request 60,000 + 18,000 + 5,002 + 12,000 + 80,000 = 175,002 direct + 26,400.30 indirect = 201,402.30; total 202,402.29; match 999.99 / 202,402.29 = 0.494%; over a 200,000 ceiling by 1,402.30; shortfall 10,000 - 999.99 = 9,000.01",
+      "command": "cd /tmp/claude-0/grants-audit-scratch/pm/apps/grants && TZ=America/New_York pnpm exec vitest run --config vitest.unit.config.ts test/unit/zz-audit-probe.test.ts --silent=false | grep -E '^(BUDGET|WARN)'",
+      "expected": "direct request 17500200c, total 20240229c, match 0.5%, over_ceiling $1,402.30, cost_share_short $9,000.01",
+      "observed": "direct requestCents 17500200, total totalCents 20240229, matchPercentOfTotal 0.5, shortfallCents 900001; warnings over_ceiling '$1,402.30', cost_share_short '$9,000.01'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Grants.gov date formats, invalid and leap dates",
+      "method": "Grants.gov API date formats (search2 MM/DD/YYYY, *DateStr YYYY-MM-DD-HH-mm-ss, 'Mon D, YYYY hh:mm:ss AM TZ', XML extract MMDDYYYY) and the Gregorian calendar",
+      "command": "same probe, grep '^DATE' (parseGrantsGovDate on 10 inputs)",
+      "expected": "six spellings of 2027-03-03 / 2027-09-03 parse; 04/31/2027, 2026-02-29, N/A -> null; 2024-02-29 valid",
+      "observed": "2027-03-03T23:59Z x5, 2027-09-03T23:59Z for 'Sept 3, 2027'; null, null, null; 2024-02-29T23:59Z",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Standard plan fully loaded monthly cost and markup, monthly and annual",
+      "method": "Paddle published pay-as-you-go fee 5% + $0.50 per transaction; 3% reserve; hosting $5/25 + $0.10 + $0.01/draft; 12 x 29 x 0.9 rounded to the dollar",
+      "command": "same probe, grep '^(PLAN|COST)' (monthlyCost with the Standard allowance, {2900, month} and {31300, year})",
+      "expected": "annual 31300c; month fee 1,950,000 micros, reserve 870,000, hosting 500,000, total ~$4.08 (PRICING.md); year fee 1,345,833, reserve 782,500, total ~$3.39 (7.70x)",
+      "observed": "annualPriceCents 31300; month fee 1950000, reserve 870000, hosting 500000, total 4078420; year fee 1345833, reserve 782500, total 3386753",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "days-left for a 12/19/2026 Grants.gov deadline seen at 2026-12-05 15:00Z in three time zones",
+      "method": "calendar count of the date as written: 14 days",
+      "command": "for tz in America/New_York Europe/Berlin Pacific/Auckland; do TZ=$tz pnpm exec vitest run --config vitest.unit.config.ts test/unit/zz-audit-probe.test.ts --silent=false | grep DAYS; done",
+      "expected": "14 in every zone",
+      "observed": "14 (New York), 15 (Berlin), 14 (Auckland, where it is already Dec 6)",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "budget guide's MTDC / de minimis worked example",
+      "method": "2 CFR 200.1 MTDC definition and 200.414(f) as revised 2024 (equipment, rent excluded; subaward over $50,000 excluded; 15%)",
+      "command": "sed -n 49,60p /home/user/private-monorepo/apps/grants/src/client/content/resources/grant-budget.ts",
+      "expected": "total direct 143,000; MTDC 40+10+2+3+50 = 105,000; 15% = 15,750; total 158,750; 15% of 143,000 = 21,450",
+      "observed": "identical figures and exclusions",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "indirect costs checked against 15% of MTDC (2 CFR 200.414(f), 2024)",
+      "method": "2 CFR 200.414(f), 200.1 MTDC: 15% x (176,001.99 - 12,000 equipment - 30,000 subaward excess) = 20,100.30",
+      "command": "same probe, grep '^WARN' (indirect line entered at 15% of total direct, $26,400.30); grep -rn -i 'de minimis\\|mtdc' src --include=*.ts | grep -v content/resources",
+      "expected": "a warning that indirect exceeds 15% of MTDC by $6,300.00, or a computed indirect line",
+      "observed": "only over_ceiling and cost_share_short; no MTDC or de minimis logic outside the guide and glossary; propose.ts:47 'never compute one from a rate'",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "unit and worker suites",
+      "method": "run",
+      "command": "cd /tmp/claude-0/grants-audit-scratch/pm/apps/grants && pnpm test:unit; pnpm test:worker",
+      "expected": "all pass",
+      "observed": "unit 163 files, 1683 passed, 9 skipped, exit 0; worker 69 files, 631 passed, exit 0",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "lapsed subscription loses redrafts (prior high defect, flagship milestone 1)",
+      "method": "mutation: remove the assertCanRegenerate call on the section-redraft path",
+      "command": "python3 platform/ci/quality_mutate.py apps/grants/src/worker/services/pipeline/index.ts --old '  await pipelineDeps.assertCanRegenerate(ctx, ids.orgId);' --new '' --repo-root /tmp/claude-0/grants-audit-scratch/pm -- pnpm exec vitest run --config vitest.worker.config.ts src/worker/services/pipeline test/worker/billing.test.ts",
+      "expected": "caught",
+      "observed": "caught (pipeline.worker.test.ts 'refuses full and section regenerates (402) once the subscription is canceled')",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "autopilot submission only on Standard and Pro (pricing page)",
+      "method": "worker probe: active Starter subscription, PATCH /settings automationLevel supervised then full",
+      "command": "cd /tmp/claude-0/grants-audit-scratch/pm/apps/grants && pnpm exec vitest run --config vitest.worker.config.ts test/worker/zz-audit-starter-autopilot.test.ts --silent=false",
+      "expected": "Starter refused (402/403)",
+      "observed": "STARTER_PATCH supervised 200; full 200; preview level full, autoSubmit true, requireSubmissionApproval false",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "served llms.txt and hero: a person approves every application before anything is submitted",
+      "method": "compare served text with automation levels available to orgs",
+      "command": "curl -sS https://marisstella.app/grants/llms.txt | grep -o 'approves every application[^.]*'; curl -sS https://marisstella.app/grants/ | grep -o 'Nothing is sent until you approve it'",
+      "expected": "qualified ('by default'), since full autopilot submits without approval",
+      "observed": "unqualified in llms.txt and the hero; full autopilot available to any paying org (probe above)",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "served llms.txt 'finds federal, state and foundation grants'; in-app 'We search federal, state and foundation grants for you every day'",
+      "method": "trace the daily discovery job and curated watch sources",
+      "command": "grep -n 'OPPORTUNITY_SOURCES = ' -A7 src/shared/enums.ts; sed -n 1,20p src/worker/services/watchlist/seed.ts",
+      "expected": "an automated state and foundation source",
+      "observed": "automated sources grants_gov and simpler_grants only (federal); PLATFORM_SOURCES_SUGGESTED = [] ('Intentionally EMPTY'); state/foundation only via org-added watch URLs, URL import, RFP upload or manual entry",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "prices, refund guarantee, live product",
+      "method": "load served pages; compare with PLANS and the Refund Policy",
+      "command": "curl -sS https://marisstella.app/grants/pricing | grep -o '\\$[0-9,]*[^<]\\{0,30\\}'; curl -sS https://marisstella.app/grants/api/health",
+      "expected": "$10 / $29 / $149, $108 / $313 / $1,609 a year, 30-day refund, production health",
+      "observed": "as expected; health {\"ok\":true,\"env\":\"production\",\"fake\":false}",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "launch checklist current",
+      "method": "compare docs/LAUNCH_CHECKLIST.md with the tree",
+      "command": "sed -n 24,33p docs/LAUNCH_CHECKLIST.md; ls migrations | head -3",
+      "expected": "checklist reflects the tree",
+      "observed": "'Verdict: NO-GO', blocker 1 'migrations/ does not exist', while migrations/0000_init.sql, 0001_newsletter.sql ... exist",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "private-monorepo/apps/grants/src/shared/budget.ts:236",
+      "change": "Math.max(0, required - total.matchCents) -> Math.max(0, required - total.matchCents - total.otherCents)",
+      "caught": false,
+      "test_cmd": "pnpm test:unit"
+    },
+    {
+      "where": "private-monorepo/apps/grants/src/worker/services/pipeline/index.ts:675",
+      "change": "await pipelineDeps.assertCanRegenerate(ctx, ids.orgId); -> (removed)",
+      "caught": true,
+      "test_cmd": "pnpm exec vitest run --config vitest.worker.config.ts src/worker/services/pipeline test/worker/billing.test.ts"
+    },
+    {
+      "where": "private-monorepo/apps/grants/src/worker/services/billing/index.ts:189",
+      "change": "if (!ent.plan || !ent.active) return 0; -> if (!ent.plan) return 0;",
+      "caught": true,
+      "test_cmd": "pnpm exec vitest run --config vitest.worker.config.ts test/worker src/worker/services/matching"
+    },
+    {
+      "where": "private-monorepo/apps/grants/src/shared/billing/cost-model.ts:131",
+      "change": "percent: 0.05, fixedCents: 50 -> percent: 0.05, fixedCents: 30",
+      "caught": true,
+      "test_cmd": "pnpm exec vitest run --config vitest.unit.config.ts src/shared"
+    },
+    {
+      "where": "private-monorepo/apps/grants/src/shared/budget.ts:205",
+      "change": "l.category === \"indirect\" ? indirect : totalDirect -> l.category === \"equipment\" ? indirect : totalDirect",
+      "caught": true,
+      "test_cmd": "pnpm exec vitest run --config vitest.unit.config.ts src/shared src/worker/services/budgets"
+    },
+    {
+      "where": "private-monorepo/apps/grants/src/client/components/grants/format.ts:28",
+      "change": "if (days < 14) return \"urgent\"; -> if (days < 7) return \"urgent\";",
+      "caught": true,
+      "test_cmd": "pnpm exec vitest run --config vitest.unit.config.ts src/client"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Public copy says a person approves every application before anything is submitted (served llms.txt) and 'Nothing is sent until you approve it' (hero), while full autopilot (requireSubmissionApproval false) is available to every paying org; needs 'by default' or similar. Persists from 2026-11-26 (hero) and now also in llms.txt.",
+      "where": "private-monorepo/apps/grants/scripts/prerender.mjs:783",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "medium",
+      "what": "Served llms.txt says it 'finds federal, state and foundation grants that fit' and the in-app timeline says 'We search federal, state and foundation grants for you every day', but automated discovery is Grants.gov / Simpler.Grants only and the platform-curated state/foundation watch list is intentionally empty; state and foundation grants appear only from URLs the org adds itself.",
+      "where": "private-monorepo/apps/grants/src/client/components/automation/levels.ts:369",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "medium",
+      "what": "Autopilot submission is advertised only for Standard and Pro (pricing page, plans.ts features) but no code checks the plan: an active Starter org sets automationLevel full with 200 and gets autoSubmit true. Persists from 2026-11-26.",
+      "where": "private-monorepo/apps/grants/src/worker/services/orgs/service.ts:310",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "medium",
+      "what": "No indirect-cost computation or check against 2 CFR 200.414(f) (15% of MTDC, 2024): an indirect line at 15% of total direct ($26,400.30 vs a $20,100.30 cap in the probe budget) passes with no warning; MTDC exclusions not modelled, though the app's own budget guide explains them correctly. Persists from 2026-11-26.",
+      "where": "private-monorepo/apps/grants/src/worker/services/budgets/propose.ts:47",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Regenerations (full and section) are never metered or capped for active orgs; PRICING.md now states 'regenerations are free', but the cost model's 1.3 revision factor is then not an upper bound and the 40% margin floor is unenforced in use. Persists from 2026-11-26 (now documented, not fixed).",
+      "where": "private-monorepo/apps/grants/src/worker/services/pipeline/steps.ts:303",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Cost-share shortfall is still untested against 'other funds': subtracting other funds from the shortfall survives the full unit suite (1683 tests). Persists from 2026-11-26.",
+      "where": "private-monorepo/apps/grants/src/shared/budget.ts:236",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Client daysUntil reads a 23:59 UTC deadline with local-time getters, so days-left is one too many in zones east of UTC until local midnight (15 instead of 14 in Berlin). Persists from 2026-11-26.",
+      "where": "private-monorepo/apps/grants/src/client/components/grants/format.ts:13",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "LAUNCH_CHECKLIST still says NO-GO with blocker 1 'No D1 migrations. migrations/ does not exist' although migrations/ holds 0000_init.sql onward, so its billing and other blocker lines cannot be relied on. Persists from 2026-11-26.",
+      "where": "private-monorepo/apps/grants/docs/LAUNCH_CHECKLIST.md:33",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Misses the bar on claims (correctness 3, completeness 3, verification 3, craft 3, claims 2, fitness 2, domain 2; median 3); finished. Since 2026-11-26 (private-monorepo PRs #451, #469, #491) the high defect is closed: a canceled org now gets 402 on full and section redrafts, and removing that check is caught by a real-entitlement test; the unit suite is green again (1683 passed; worker 631 passed); remainingOpportunityScores' inactive check is now tested; the product is live (health 200 production, Paddle checkout page served). Recomputed outputs are right: a seven-line budget's totals, match share, ceiling and shortfall to the cent, Grants.gov dates in six spellings with impossible dates rejected, and Standard's $4.08 / $3.39 cost and 7.11x / 7.70x markups from Paddle's 5% + $0.50. Still open from the prior audit: autopilot not gated by plan (a Starter org enables full autopilot, probe), regenerations unmetered (now documented), no 2 CFR 200.414 indirect / 15% MTDC check (a 15%-of-total-direct line overclaiming $6,300 passes silently), the shortfall-vs-other-funds mutant survives, daysUntil off by one east of UTC, unqualified hero promise, stale launch checklist. New: served llms.txt says every application is approved by a person and that it finds state and foundation grants, neither backed by the code."
+}

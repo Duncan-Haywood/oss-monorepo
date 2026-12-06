@@ -476,6 +476,49 @@ notice. Unsubscribe links are signed with the Resend key, so rotating that key b
 A paused Stripe subscription keeps packs running. The modules are oversized, and the README is
 stale. A later round re-scores the fixes.
 
+## Re-audit: Local Site Studio's eleven defects
+
+A [re-audit](../../portfolio/quality/audits/2026-12-01-local-site-studio-reaudit.json)
+checked all eleven Local Site Studio defects against `main` after #20971. The product sells
+done-for-you websites to local businesses. It also sells accessibility evidence work to EU
+shops covered by the European Accessibility Act.
+
+**One defect is closed, two in part.**
+- **The EU exemption rule is right now.** EU Recommendation 2003/361/EC defines a
+  microenterprise as fewer than 10 staff with turnover *or* balance sheet total at or under
+  €2 million. We tried eight shop sizes and the tool gave the right answer for all eight. A
+  5-person shop with €3M turnover and a €1M balance sheet is exempt, and the tool now says so.
+  Before the fix it called that shop obligated. If the balance sheet is not given, the answer
+  is "unknown". Putting either half of the old rule back now fails a test.
+- **The phone agent is still being sold.** #20971 took "AI phone agent for your business line"
+  off the pricing card. But seven category pages still answered "Complete adds an AI phone
+  agent for your ... line". So did the upgrade emails sent to paying Growth customers, which
+  also offered appointment booking. Neither exists, because no phone provider is connected.
+- **The project's VENTURE.yaml** still described obligated shops by turnover alone.
+
+**Eight were open on arrival.** Fixed in [#21185](https://github.com/Duncan-Haywood/oss-monorepo/pull/21185), except where noted:
+- **The phone agent claim, everywhere.** Category pages and both upgrade emails now say live
+  call answering is not available yet. They say what Complete delivers today: a call script and
+  FAQ pack. A new test checks every category page for the old wording.
+- **The operator console and the postal address.** These two were fixed in parallel by
+  [#21284](https://github.com/Duncan-Haywood/oss-monorepo/pull/21284), described in the section
+  above. #21185 keeps that fix and drops its own version.
+- **A "checkout is not live" notice.** The home page now shows it while no Stripe prices are
+  set. Its search description no longer says "pay $500, go live".
+- **Stripe's `paused` status** (a trial that ended with no card) now pauses the monthly
+  service. Before, the service kept running.
+- **The price list in `llms.txt`** now includes the Commerce add-on's $49 a month and the
+  annual prices. The README no longer calls the full checkout a "stub".
+
+**Still open:** unsubscribe links are signed with the email provider's API key, so changing
+that key would break every link already sent. Four source files run to several thousand
+lines each.
+
+**Verdict on arrival: still below the bar.** Correctness rises to 3, now that the exemption
+rule is right. Claims stays at 2, because the phone agent was still being sold. Craft and
+domain stay at 2, because of the open console and the placeholder postal address. A later
+round re-scores the fixes.
+
 ## Re-audit: the machine shop guides' six defects
 
 A [re-audit](../../portfolio/quality/audits/2026-12-01-machine-shop-guides-reaudit.json)
@@ -515,3 +558,26 @@ made in the same round.
 
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*
+
+## Fix, 2026-12-04: the babysitting kit's tax deadlines follow IRC 7503
+
+Four of the [babysitting kit audit's](../../portfolio/quality/audits/2026-12-01-babysitting-business-kit.json)
+eight defects are closed in PR #21554. The largest was the estimated-tax calendar. Under IRC 7503 a due date
+that falls on a weekend *or a legal holiday in the District of Columbia* moves to the next business day.
+The kit skipped weekends only. For tax-year 2028 it showed the first payment due Monday 2028-04-17,
+but DC Emancipation Day (Sunday April 16) is observed that Monday, so the real date is Tuesday 04-18.
+The fourth payment of 2027 fell on MLK Day (2028-01-17). The new rule found a third error the audit
+had missed: the existing test asserted 2029-01-15 for the last 2028 payment, and that date is MLK Day
+2029. It is now due 2029-01-16. The tests also check the rule against two years of real IRS
+deadlines: 2022 and 2023 were both April 18. A sitter who paid on the date shown was early,
+never late, so no one was harmed, but the calendar now shows the dates the IRS will print.
+
+The website inquiry endpoint accepted only a field named `contact`, though the code that builds a
+lead from a form already read `email` or `phone`. A form with only an email field got a 400 error.
+It now saves the lead. The 76¢ mileage rate from July 1 2026 is stated outright, no longer as
+"reported", because irs.gov's standard mileage rates page lists it under IR-2026-29 (checked
+2026-12-04). One duplicated README paragraph is gone.
+
+Still open: the kit has no paid tier or checkout, though the portfolio files it as a
+subscription product. Its federal-estimate code is also still a copy of the bookkeeper's.
+The audit's scores stand until a re-audit.
