@@ -20,6 +20,15 @@ ribbon, trend and GAO views rather than a one-line fix:
   start-float branch and point 12's margin are pinned in
   `cpm-mutants.test.mjs` since 2026-11-29.)
 
+## Open from the 2026-12-06 audit
+
+From `portfolio/quality/audits/2026-12-06-xer-schedule-check.json`: of four
+seeded DCMA bugs that passed every test, points 4, 5 (`CS_MSOB`) and 9 are
+pinned in `dcma-thresholds.test.mjs` since PR #21867. Widening point 1's
+milestone exemption to finish milestones still passes; pin it together with
+the point 1 exemption fix above. The earlier milestone, LOE-link and point 8
+defects are still open.
+
 ## Parked from flagships.yaml `next:`
 
 - (2026-11-23) Risk run levelled in every run (eval/risk-levelled-2026-11-22.md): next a commercial tool's levelled risk run to compare

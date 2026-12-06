@@ -924,6 +924,11 @@ them; the POA&amp;M column follows ${cite("cfr-170-21", "32 CFR 170.21")}.</p>
 reports to 3.11.1, 3.11.2 and 3.11.3 and each file is hashed with SHA-256 as it arrives (the
 <a href="/cmmc-artifact-hashing">artifact hash list</a>). A requirement you have not met yet goes on the POA&amp;M, and
 the SSP and the SPRS score update with it.</p>
+<p>The risks themselves can move into the workspace's risk and opportunity register, on the Mgmt review tab: each
+risk scored 1 to 5 for likelihood and impact, its treatment, owner and due date, a check that the action worked, and
+the date it is next due for re-assessment, with cyber rows showing when they were last assessed. It is the same
+register ISO 9001 6.1 asks a quality system for, and the management review picks up its figures. Scans and
+vulnerabilities stay in this workbook for now.</p>
 <h2>Common questions</h2>
 ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n")}
 <p class="muted">General information, not legal advice or a certification. 32 CFR part 170, the DFARS clauses in your
