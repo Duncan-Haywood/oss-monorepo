@@ -22,6 +22,12 @@ import {
 } from "./anodizing-example";
 import { EXAMPLE as ASM_EXAMPLE, priceAssemblyExample } from "./assembly-example";
 import {
+  EXAMPLE as BB_EXAMPLE,
+  type BbBreak,
+  type BbVariantResult,
+  priceBeadBlastingExample,
+} from "./bead-blasting-example";
+import {
   EXAMPLE as BO_EXAMPLE,
   type BoBreak,
   type BoLoadCheck,
@@ -83,6 +89,7 @@ import {
   type FiveAxisBreak,
   priceRouting,
 } from "./five-axis-example";
+import { FC_READ, FC_ROWS, FC_SOURCES } from "./fulcrum-alternative";
 import {
   CARBON_STEEL_LB_PER_IN3,
   EXAMPLE as GEAR_EXAMPLE,
@@ -172,6 +179,14 @@ import {
   SPACER,
 } from "./minimum-charge-example";
 import { MODULES } from "./module-data";
+import {
+  MRP_EXAMPLE_USERS,
+  MRP_PLANS,
+  MRP_READ,
+  MRP_ROWS,
+  MRP_SOURCES,
+  mrpMonthly,
+} from "./mrpeasy-alternative";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
 import { PP_READ, PP_ROWS, PP_SOURCES } from "./paperless-alternative";
 import {
@@ -218,10 +233,10 @@ import {
   pricePowderCoatingExample,
 } from "./powder-coating-example";
 import { PS_READ, PS_ROWS, PS_SOURCES } from "./proshop-alternative";
-import { QP_INTEGRATIONS, QP_PRICE, QP_READ, QP_ROWS, QP_SOURCES } from "./quotedpart-alternative";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, startsFor, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
+import { QP_INTEGRATIONS, QP_PRICE, QP_READ, QP_ROWS, QP_SOURCES } from "./quotedpart-alternative";
 import { RFQ_CHECKS, RFQ_CSV_COLUMNS, RFQ_CSV_FILE, RFQ_SECTIONS } from "./rfq-checklist";
 import {
   dxfMeasures as dxfRouterMeasures,
@@ -1045,7 +1060,8 @@ export const ALTERNATIVES: readonly Alternative[] = [
   {
     name: "QuotedPart",
     kind: "Dedicated quoting software, priced per shop",
-    price: "$399 a month per shop, or $199 kept for as long as you stay if you subscribe by December 31, as listed",
+    price:
+      "$399 a month per shop, or $199 kept for as long as you stay if you subscribe by December 31, as listed",
     source: {
       label: "QuotedPart's home page",
       url: "https://quotedpart.com/",
@@ -1169,10 +1185,15 @@ export function comparePage(ctx: RenderContext): Html {
     <p>Weighing ProShop? <a class="link" href="${href(ctx, "/proshop-alternative")}">ProShop and
     ${SITE_NAME} side by side</a>, from ProShop's own pages, and when its ERP and quality system is the
     better buy.</p>
+    <p>Weighing Fulcrum? <a class="link" href="${href(ctx, "/fulcrum-alternative")}">Fulcrum and
+    ${SITE_NAME} side by side</a>, from Fulcrum's own pages, and when running the whole floor in one system
+    is the better buy.</p>
     <p>Weighing QuotedPart? <a class="link" href="${href(ctx, "/quotedpart-alternative")}">QuotedPart and
     ${SITE_NAME} side by side</a>, from QuotedPart's own pages, and where it is ahead today.</p>
     <p>Still on E2? <a class="link" href="${href(ctx, "/e2-shop-system-alternative")}">Where E2 stands, from
     ECI's own pages</a>, and what to weigh before moving to JobBOSS\u00b2 or anything else.</p>
+    <p>Looking at MRPeasy? <a class="link" href="${href(ctx, "/mrpeasy-alternative")}">MRPeasy and
+    ${SITE_NAME} side by side</a>, from MRPeasy's own pages, with what its per-user plans cost a small shop.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
     Descriptions are from each product's public listings and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if one is wrong and we will fix it.</p>
@@ -1381,6 +1402,110 @@ ${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access p
 }
 
 /**
+ * /fulcrum-alternative: for an owner or estimator weighing Fulcrum who mainly needs quoting. Every
+ * statement about Fulcrum is from its own pages (./fulcrum-alternative, with the date read); the page says
+ * plainly that Fulcrum is the better buy for a shop that wants one system to run the floor.
+ */
+export function fulcrumAlternativePage(ctx: RenderContext): Html {
+  const { open, aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>A Fulcrum alternative for shops that mainly need quoting</h1>
+    <p class="lead">Fulcrum is a cloud system for running a CNC or sheet metal shop: quoting, scheduling,
+    job tracking, inventory, purchasing and quality in one place, set up with a Launch Manager after a guided
+    demo. It does not publish a price or offer a self-serve trial. ${SITE_NAME} does one part of that,
+    quoting, and carries a won quote onto the floor with a traveler and shipping papers. If quoting is where
+    your hours go, here is how they differ, from each product's own pages.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Fulcrum's column is from its public pages, read ${FC_READ}; each row names
+        the page. Vendors change what they offer, so check with them before you decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">Fulcrum</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${FC_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.fulcrum}<br><span class="fineprint">(<a class="link" href="${FC_SOURCES[r.source].url}" rel="nofollow">${FC_SOURCES[r.source].label}</a>, read ${FC_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When Fulcrum is the better choice</h2>
+    <ul>
+      <li><strong>You want one system to run the floor.</strong> Live scheduling, operation-level job
+      tracking, inventory and remnants, purchasing, quality checkpoints and estimated-against-actual job
+      costing are what Fulcrum is built for. ${SITE_NAME} has none of those.</li>
+      <li><strong>You cut sheet and want nesting in the quote.</strong> Fulcrum's quoting page says a DXF
+      uploaded on a quote generates a nest and updates material and machine time, and it imports nest results
+      from ProNest, Radan, AMNEST and others. ${SITE_NAME} measures a flat pattern but does not nest.</li>
+      <li><strong>You want hands-on help moving off old software.</strong> Fulcrum's launch team migrates your
+      data and trains your people for a fixed fee. ${SITE_NAME} is self-serve, and new; we won't pretend
+      otherwise.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>Quoting is the bottleneck, and the rest works.</strong> If jobs run fine on paper
+      travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without
+      replacing everything else.</li>
+      <li><strong>You want to know the price, and try it, before a sales call.</strong> Plans and their limits
+      are on the <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>, and the free plan takes
+      ${freeRfqs} RFQs a month with no card.</li>
+      <li><strong>You want to start this week.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+      up.</li>
+      <li><strong>You still want the paperwork after the win.</strong> A won quote gets a work order
+      number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>.</li>
+      <li><strong>You run Fulcrum already and only the estimating hurts.</strong> Price in ${SITE_NAME} and
+      key the won job into Fulcrum. There is no Fulcrum connection, so that step is by hand; say so before you
+      count on it.</li>
+    </ul>
+    <p>${SITE_NAME} is not for CUI or export-controlled drawings: quote your commercial work in it and keep
+    controlled drawings where they are.</p>
+
+    <h2>Questions to ask before buying any shop system</h2>
+    <ol>
+      <li>What will it cost for our shop, including the launch fee and the yearly price after the first
+      year?</li>
+      <li>How long did launch take for shops our size, and how many of our people's hours does it need?</li>
+      <li>Which of our problems does it fix in the first month?</li>
+      <li>Can we export our parts, routings, rates and quote history if we leave?</li>
+      <li>If quoting is the main pain, is there a smaller tool that fixes that first?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS\u00b2 and ProShop among them, with
+    their published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software
+    compared</a>. Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">Fulcrum is a trademark of its owner. ${PUBLISHER} is not affiliated with Fulcrum, and
+    this page is not endorsed by it. Its column quotes or summarises Fulcrum's public pages on the date given
+    and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * /quotedpart-alternative: for an owner or estimator weighing QuotedPart, the closest rival (quoting
  * software for machine and sheet metal shops, priced per shop). Every statement about QuotedPart is from
  * its own pages (./quotedpart-alternative, with the date read); the page says plainly where QuotedPart is
@@ -1579,6 +1704,132 @@ export function proshopAlternativePage(ctx: RenderContext): Html {
     rate</a>.</p>
     <p class="fineprint">ProShop is a trademark of its owner. ${PUBLISHER} is not affiliated with ProShop,
     and this page is not endorsed by it. Its column quotes or summarises ProShop's public pages on the date
+    given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /mrpeasy-alternative: for a job shop owner or estimator weighing MRPeasy who mainly needs quotes for
+ * one-off drawings. Every statement about MRPeasy is from its own pages (./mrpeasy-alternative, with the
+ * date read); the page says plainly that MRPeasy is the better buy for a shop that needs MRP, inventory
+ * and purchasing, or that makes the same products again and again.
+ */
+export function mrpeasyAlternativePage(ctx: RenderContext): Html {
+  const { open, aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  const n = MRP_EXAMPLE_USERS;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>An MRPeasy alternative for job shops quoting one-off drawings</h1>
+    <p class="lead">MRPeasy is MRP and inventory software for small manufacturers, priced per user and
+    published on its site. It prices an order from the item's bill of materials, routing and purchase
+    terms, which suits shops that make the same products again and again. ${SITE_NAME} prices a new
+    drawing from your machines' rates with nothing set up first, and carries a won quote onto the floor.
+    Here is how they differ, from each product's own pages.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">MRPeasy's column is from its public pages, read ${MRP_READ}; each row
+        names the page. Vendors change what they offer, so check with them before you decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">MRPeasy</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${MRP_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.mrpeasy}<br><span class="fineprint">(<a class="link" href="${MRP_SOURCES[r.source].url}" rel="nofollow">${MRP_SOURCES[r.source].label}</a>, read ${MRP_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>What ${n} users cost on MRPeasy</h2>
+    <p>MRPeasy charges per user. For a shop where ${n} people log in (say the owner, an estimator and a lead
+    on the floor), the published prices, billed monthly, come to:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${n} users × the per-user price on MRPeasy's
+        <a class="link" href="${MRP_SOURCES.pricing.url}" rel="nofollow">pricing page</a>, read ${MRP_READ},
+        before tax. Annual billing takes off one month.</caption>
+        <thead><tr><th scope="col">Plan</th><th scope="col">Per user</th><th scope="col">${n} users a month</th></tr></thead>
+        <tbody>
+          ${MRP_PLANS.map(
+            (p) =>
+              html`<tr><th scope="row">${p.name}</th><td>${formatUsd(p.perUser)}</td><td>${formatUsd(mrpMonthly(p, n))}</td></tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>That buys a whole MRP system, not just quotes, so it is not a like-for-like price. ${SITE_NAME}'s plans
+    are on the <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>, sized by RFQs rather than
+    users${paidPlans ? "" : "; paid plans are not on sale yet"}.</p>
+
+    <h2>When MRPeasy is the better choice</h2>
+    <ul>
+      <li><strong>You make the same products again and again.</strong> Once an item has a BOM and a routing,
+      MRPeasy prices a repeat order and its lead time from them, books stock and raises the manufacturing and
+      purchase orders. ${SITE_NAME} has no inventory or purchasing.</li>
+      <li><strong>You need MRP, stock and accounting in one place.</strong> Production planning, lot
+      traceability, procurement and finances are MRPeasy's job. ${SITE_NAME} has none of those.</li>
+      <li><strong>You sell online as well.</strong> MRPeasy lists Shopify, WooCommerce, Amazon and other
+      store connections. ${SITE_NAME} has none.</li>
+      <li><strong>You want a vendor with years of customers behind it.</strong> MRPeasy's home page says more
+      than 2,400 manufacturers use it. ${SITE_NAME} is new, and we won't pretend otherwise.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>Most RFQs are new drawings.</strong> A job shop that quotes parts it has never made would
+      have to create an item, a BOM and a routing before MRPeasy can estimate it, even for a quote it may
+      not win. ${SITE_NAME} prices the part from material, set-up, cycle time and your rates, with nothing
+      to set up first.</li>
+      <li><strong>Quoting is the bottleneck, and the rest works.</strong> If jobs run fine on paper
+      travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part.</li>
+      <li><strong>You want to start this week.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, and the free plan takes ${freeRfqs} RFQs a month with no card
+      and no trial clock.</li>
+      <li><strong>You still want the paperwork after the win.</strong> A won quote gets a work order
+      number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a>, a <a class="link" href="${href(ctx, "/first-article-inspection-software")}">first
+      article draft</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>.</li>
+      <li><strong>You run MRPeasy already and only want faster quotes.</strong> Price in ${SITE_NAME} and
+      enter the won job in MRPeasy. There is no MRPeasy connection, so that step is by hand; say so before
+      you count on it.</li>
+    </ul>
+
+    <h2>Questions to ask before buying MRP software for a job shop</h2>
+    <ol>
+      <li>How do we quote a drawing we have never made: what has to exist in the system before it gives a
+      price?</li>
+      <li>How many people need a login, and what does that cost once the shop grows?</li>
+      <li>Which of our problems does it fix in the first month: quoting, scheduling or stock?</li>
+      <li>Can we export our items, routings, rates and quote history if we leave?</li>
+      <li>If quoting is the main pain, is there a smaller tool that fixes that first?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, QuotedPart, JobBOSS² and ProShop among them, with
+    their published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software
+    compared</a>. Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">MRPeasy is a trademark of its owner. ${PUBLISHER} is not affiliated with MRPeasy,
+    and this page is not endorsed by it. Its column quotes or summarises MRPeasy's public pages on the date
     given and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
     fix it.</p>
@@ -2888,6 +3139,7 @@ export function deburringGuidePage(ctx: RenderContext): Html {
     built</a>.</p>
     <p>The machining itself: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote
     a CNC machining job</a>; finishing after the burrs are off:
+    <a class="link" href="${href(ctx, "/how-to-quote-bead-blasting")}">how to quote bead blasting</a>,
     <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a> and
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
     processing</a>; stamped parts tumbled after the press:
@@ -3730,7 +3982,8 @@ export function anodizingGuidePage(ctx: RenderContext): Html {
     film</a>; for the parts before they are anodized,
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
     job</a> and <a class="link" href="${href(ctx, "/how-to-quote-deburring")}">how to quote
-    deburring</a>; for small parts plated in a barrel and priced per hundred,
+    deburring</a>; for a bead-blasted satin finish before the anodize,
+    <a class="link" href="${href(ctx, "/how-to-quote-bead-blasting")}">how to quote bead blasting</a>; for small parts plated in a barrel and priced per hundred,
     <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how to quote plating</a>; for coating in your own powder line,
     <a class="link" href="${href(ctx, "/how-to-quote-powder-coating")}">how to quote powder coating</a>;
     for lot charges in general, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine
@@ -4515,6 +4768,248 @@ export function blackOxideGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next black oxide job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches blasting shops and machine shops with their own cabinet make ("how to
+ * quote bead blasting", "bead blasting price per part", "bead blasting cost per square inch", "masking
+ * for bead blasting cost"). Method plus one made-up job of machined aluminium blocks: the blasted area,
+ * the minutes at the nozzle from a coverage rate, handling per part, masking plugs and minutes when bores
+ * and threads stay bright, media per part and the certificate per lot, priced in ./bead-blasting-example
+ * blasted all over and masked to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-bead-blasting-example.test.ts), then checked against a flat
+ * per-square-inch price list. No industry figures, specification values or finishers' prices are quoted.
+ */
+export function beadBlastingGuidePage(ctx: RenderContext): Html {
+  const e = BB_EXAMPLE;
+  const r = priceBeadBlastingExample(e);
+  const [plain, masked] = r.variants;
+  if (!plain || !masked) throw new Error("the bead blasting guide prices two variants");
+  const [small, mid, large] = plain.breaks;
+  const [mSmall, mMid, mLarge] = masked.breaks;
+  const [aSmall, aMid, aLarge] = plain.areas;
+  const [maSmall, , maLarge] = masked.areas;
+  if (
+    !small ||
+    !mid ||
+    !large ||
+    !mSmall ||
+    !mMid ||
+    !mLarge ||
+    !aSmall ||
+    !aMid ||
+    !aLarge ||
+    !maSmall ||
+    !maLarge
+  )
+    throw new Error("the bead blasting guide example quotes three quantities");
+  const v1 = e.variants[1];
+  if (!v1) throw new Error("the bead blasting guide prices two variants");
+  const n = (q: number) => q.toLocaleString("en-US");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const mills = (m: number) => `$${(m / 1000).toFixed(3)}`;
+  const each = (b: BbBreak) =>
+    b.unitPriceMills != null ? mills(b.unitPriceMills) : usdCents(b.unitPriceCents);
+  const perIn2 = (h: number) => `${(h / 100).toFixed(2)}¢`;
+  const flat = e.flatList;
+  const maskOp = masked.operations[0];
+  const plainOp = plain.operations[0];
+  if (!maskOp || !plainOp) throw new Error("the bead blasting guide has a prep step");
+  const lines: [string, (b: BbBreak) => string][] = [
+    ["Parts started", (b) => n(b.starts)],
+    ["Setup (masking, media check, first part)", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Media, plugs and certificate", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Lot charge (line minimum)", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", each],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (res: BbVariantResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${res.breaks.map((b) => html`<th scope="col">${n(b.quantity)} ${e.partName}s</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${res.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const areaRows = plain.areas.map((a, i) => {
+    const m = masked.areas[i];
+    if (!m) throw new Error("both variants quote the same quantities");
+    const vs = (short: number) =>
+      short >= 0
+        ? `${usdCents(short)} more than the list`
+        : `${usdCents(-short)} less than the list`;
+    return html`<tr><th scope="row">${n(a.quantity)}</th><td>${n(a.areaIn2)}</td><td>${usdCents(a.flatCents)}</td><td>${perIn2(a.quotedHundredthsCentPerIn2)} (${vs(a.flatShortCents)})</td><td>${perIn2(m.quotedHundredthsCentPerIn2)} (${vs(m.flatShortCents)})</td></tr>`;
+  });
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote bead blasting</h1>
+    <p class="lead">Bead blasting looks like it should be priced by the square inch: the nozzle has to
+    pass over every face, so a bigger part takes longer. That holds only while the nozzle is most of
+    the work. Getting each part in and out of the cabinet, plugging the bores and threads that must stay
+    bright, and the media check and certificate that cost the same for ${n(small.quantity)} parts as for
+    ${n(large.quantity)} do not care about area. Here is the method, a worked example at
+    ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)} aluminium blocks blasted all over
+    and with their holes masked, and what a flat per-square-inch list would have charged for the same
+    work.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in seven steps</h2>
+    <ol>
+      <li><strong>Read the drawing and order for what changes the price.</strong> The finish it asks for
+      (a media and a look, or a roughness to hit), which faces are blasted, which features must stay
+      bright (threads, bores, sealing faces, datum surfaces), whether a sample or a finish standard
+      decides the look, a certificate of conformance, and packaging that keeps the finish from being
+      marked. A finish named only as "bead blast" is a question to the customer, not a guess.</li>
+      <li><strong>Work out the blasted area.</strong> Every face the nozzle has to cover, less what is
+      masked. Area drives the minutes at the nozzle and the media used.</li>
+      <li><strong>Time the nozzle from a coverage rate you have measured.</strong> Blast a test part and
+      time it: the square inches a minute your operator covers to an even finish, with your cabinet,
+      media and pressure. The blasted area ÷ that rate is the nozzle's minutes a part.</li>
+      <li><strong>Add the handling.</strong> Putting a part through the cabinet door, turning it to reach
+      every face and taking it out costs the same for a small part as a big one. On small parts it can be
+      most of the cabinet time.</li>
+      <li><strong>Price the masking as its own work.</strong> Plugs, caps and tape cost money per part,
+      and pushing them in and pulling them out is bench time per part, often as long as the blasting.
+      Cutting tape and setting up the first part is a setup.</li>
+      <li><strong>Charge the once-per-job work once, and allow for re-blasts.</strong> The media check
+      and test coupon, the first-part look and the certificate are per job or per lot. Parts with a
+      patchy finish or a missed edge are blasted again, so plan the parts started.</li>
+      <li><strong>Add a lot charge, quote every quantity and check the result per square inch.</strong>
+      Repeat the sum at each break and set the price per square inch it comes to beside your list before
+      you send it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied machined 6061 aluminium ${e.partName}s, ${e.part.lengthIn} × ${e.part.widthIn} ×
+    ${e.part.heightIn} in, glass bead blasted to a satin finish on every face, quoted two ways: blasted
+    all over, and with four tapped holes and a bore plugged so they stay bright.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical coverage
+    rates, handling times, media costs, finishers' prices, rates or allowances for any media, pressure,
+    specification, cabinet, region or trade, and nothing here says which finish or masking a part needs.
+    Use your own. The only geometry is a block's six faces.</p>
+    <ul>
+      <li><strong>Area:</strong> 2 × (${e.part.lengthIn} × ${e.part.widthIn} + ${e.part.lengthIn} ×
+      ${e.part.heightIn} + ${e.part.widthIn} × ${e.part.heightIn}) is ${n(r.areaIn2PerPart)} sq in a
+      ${e.partName}. Masked, ${v1.maskedAreaIn2} sq in is under the plugs, so the nozzle covers
+      ${masked.blastedAreaIn2}.</li>
+      <li><strong>Degrease and wipe</strong> at the ${machineName(e.prep.machine)} at
+      ${rateOf(e.prep.machine)} an hour: ${e.prep.minutesPerPart} min a part. Masked, plugging the holes
+      adds ${v1.maskMinutesPerPart} min a part (${maskOp.cycleMinutesPerPart} min in all) and
+      ${v1.maskSetupMinutes} min once to set up the first part.</li>
+      <li><strong>The cabinet</strong>, ${machineName(e.blast.machine).toLowerCase()} at
+      ${rateOf(e.blast.machine)} an hour: at ${e.coverageIn2PerMin} sq in a minute the nozzle takes
+      ${plain.nozzleMinutesExact.toFixed(2)} min on ${n(r.areaIn2PerPart)} sq in, plus
+      ${e.handlingMinutesPerPart} min to get the part in, turned and out: ${plain.cabinetMinutes} min a part
+      (${masked.cabinetMinutes} masked). The media check and test coupon are ${e.mediaCheckMinutes} min
+      once per job.</li>
+      <li><strong>Blow off, look over and bag</strong> at the ${machineName(e.finish.machine)}:
+      ${e.finish.minutesPerPart} min a part, and ${e.finish.firstPartMinutes} min for the first part once
+      per job.</li>
+      <li><strong>Media, plugs and certificate:</strong> glass bead and filters at
+      ${usdCents(e.mediaCentsPerFt2)} a sq ft blasted is ${usdCents(plain.mediaCents)} a part;
+      ${v1.plugsPerPart} plugs at ${usdCents(e.plugCents)} are ${usdCents(v1.plugsPerPart * e.plugCents)} a
+      part when masked; the certificate of conformance is ${usdCents(e.certLotCents)} a lot. All are marked
+      up ${pctBps(e.materialMarkupBps)}.</li>
+      <li><strong>Re-blasts:</strong> ${pctBps(e.falloutBps)} of the parts started, so
+      ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)} are priced on ${n(small.starts)},
+      ${n(mid.starts)} and ${n(large.starts)} started.</li>
+      <li><strong>Markup and lot charge:</strong> none on labor (the shop rates are taken to hold the margin
+      already); a ${usdCents(e.minimumLineCents)} minimum per line as the lot charge.</li>
+    </ul>
+    ${table(plain, `${plain.label}, at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.`)}
+    ${table(masked, `${masked.label}: the same ${e.partName}s with plugging, plugs and pulling the masking added.`)}
+    <p>Then set each quote beside a flat price list of ${usdCents(flat.centsPerIn2)} a square inch with a
+    ${usdCents(flat.lotMinimumCents)} lot minimum (made up too), the kind of list that is quoted from the
+    part's size alone:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Square inches shipped (${e.partName}s × ${n(r.areaIn2PerPart)} sq in), the flat list's charge, and each quote per square inch against the list.</caption>
+        <thead><tr><th scope="col">Blocks</th><th scope="col">Sq in</th><th scope="col">Flat list</th><th scope="col">All over, a sq in</th><th scope="col">Masked, a sq in</th></tr></thead>
+        <tbody>${areaRows}</tbody>
+      </table>
+    </div>
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>Masking is the price, not the blasting.</strong> At ${n(large.quantity)} ${e.partName}s
+      the masked order is ${usdCents(mLarge.totalCents)} against ${usdCents(large.totalCents)} blasted all
+      over, ${each(mLarge)} a part against ${each(large)}, though the nozzle covers less area. Plugging
+      and pulling the masking takes ${v1.maskMinutesPerPart} min a part, longer than the nozzle's
+      ${masked.nozzleMinutesExact.toFixed(2)}, and the plugs cost more than the media.</li>
+      <li><strong>A flat per-square-inch list cannot see the masking.</strong> It charges both orders
+      the same ${usdCents(maLarge.flatCents)} at ${n(large.quantity)}: ${usdCents(aLarge.flatCents - large.totalCents)}
+      more than the quote for the plain blocks, and ${usdCents(maLarge.flatShortCents)} short on the masked
+      ones, below their ${usdCents(mLarge.costCents)} cost. Ask what stays bright, and price masking per
+      feature on top of any list.</li>
+      <li><strong>Handling is a quarter of the cabinet here.</strong> Of the ${plain.cabinetMinutes} min a
+      ${e.partName} spends in the cabinet, ${e.handlingMinutesPerPart} min is getting it in and out
+      (${pctBps(plain.handlingShareBps)}). Halve the part's area and the nozzle time halves, the handling
+      does not: per square inch, small parts cost more to blast.</li>
+      <li><strong>The small lot is all fixed cost.</strong> ${n(small.quantity)} plain ${e.partName}s cost
+      ${usdCents(small.costCents)}, so the ${usdCents(e.minimumLineCents)} minimum adds
+      ${usdCents(small.minimumAdjustmentCents)}: ${usdCents(small.totalCents)},
+      ${perIn2(aSmall.quotedHundredthsCentPerIn2)} a square inch against ${perIn2(aLarge.quotedHundredthsCentPerIn2)}
+      at ${n(large.quantity)}. Masked, the setups and plugs carry it past the minimum to
+      ${usdCents(mSmall.totalCents)}, ${usdCents(maSmall.flatShortCents)} more than the list's minimum.</li>
+      <li><strong>Media is pennies; the minutes are the cost.</strong> Glass bead and filters are
+      ${usdCents(plain.mediaCents)} a part, against ${usdCents(Math.round(large.runCents / large.starts))}
+      of station time a part at ${n(large.quantity)} blasted all over.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One price per square inch for every part.</strong> Area sets the nozzle's minutes, but
+      not the handling, the masking or the lot's paperwork. Check the list against the minutes.</li>
+      <li><strong>Not asking what stays bright.</strong> Threads, bores and sealing faces plugged or taped
+      can double the price; quote masking per feature.</li>
+      <li><strong>Guessing the coverage rate.</strong> Time a test part on your own cabinet with the
+      customer's media and finish, and keep the figure with the quote.</li>
+      <li><strong>No allowance for re-blasts.</strong> A patchy face or a missed edge goes back in the
+      cabinet; plan the parts started.</li>
+      <li><strong>No lot charge.</strong> Ten parts need the same media check, first-part look and
+      certificate as five hundred.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not measure surface area, time a nozzle or count masking plugs: you work out the
+    area, the minutes at the nozzle and the handling, and type them in. Each quote line then carries the
+    customer's parts as customer-supplied material (no material charge), one operation per station at that
+    station's rate (bench and blast cabinet), the masking setup, the media check and the first-part look as
+    setups charged once per quantity break, media and plugs as extras per part and the certificate as an
+    extra per lot, the allowance for re-blasts as fallout, so the station minutes are priced on the parts
+    started, and the line minimum as the lot charge. Both tables are priced to the cent the app gives for
+    the same inputs, checked by a test in its code. The per-square-inch check is yours. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For blasting sent out to a finisher with a lot minimum rather than done in house, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for the burrs before the blast,
+    <a class="link" href="${href(ctx, "/how-to-quote-deburring")}">how to quote deburring</a>; for the
+    anodize that often follows a bead-blasted finish,
+    <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a>; for the
+    machined parts before they are blasted,
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; for lot charges in general,
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
+    for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a
+    shop hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what a finish specification requires or which finish
+    or masking a part needs, and the coverage rates, handling times, media costs, prices and rates in it
+    are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next bead blasting job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -10357,7 +10852,9 @@ export function outsideProcessingGuidePage(ctx: RenderContext): Html {
     oxide in bulk baskets, on your own line or as a finisher:
     <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for chem
     film on racked aluminum parts, on your own line or as a finisher:
-    <a class="link" href="${href(ctx, "/how-to-quote-chem-film")}">how to quote chem film</a>; for what goes on the quote you send, the
+    <a class="link" href="${href(ctx, "/how-to-quote-chem-film")}">how to quote chem film</a>; for
+    glass bead blasting in a cabinet, masked or not:
+    <a class="link" href="${href(ctx, "/how-to-quote-bead-blasting")}">how to quote bead blasting</a>; for what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the prices, minimums, times and rates in it are made up.
@@ -12610,8 +13107,10 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/paperless-parts-alternative": paperlessAlternativePage,
   "/jobboss-alternative": jobbossAlternativePage,
   "/proshop-alternative": proshopAlternativePage,
+  "/fulcrum-alternative": fulcrumAlternativePage,
   "/quotedpart-alternative": quotedpartAlternativePage,
   "/e2-shop-system-alternative": e2AlternativePage,
+  "/mrpeasy-alternative": mrpeasyAlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
   "/how-to-quote-cnc-machining": quoteGuidePage,
@@ -12625,6 +13124,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-plating": platingGuidePage,
   "/how-to-quote-passivation": passivationGuidePage,
   "/how-to-quote-black-oxide": blackOxideGuidePage,
+  "/how-to-quote-bead-blasting": beadBlastingGuidePage,
   "/how-to-quote-chem-film": chemFilmGuidePage,
   "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
