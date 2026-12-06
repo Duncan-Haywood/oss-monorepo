@@ -669,6 +669,7 @@ export const quoteRoutes = new Hono<AppEnv>()
       body.dueDays,
       c.var.tenant.userId,
       body.customerName,
+      body.shipment,
     );
     return new Response(`\uFEFF${csv}`, {
       headers: {

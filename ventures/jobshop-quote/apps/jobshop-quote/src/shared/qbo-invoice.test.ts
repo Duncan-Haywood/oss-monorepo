@@ -13,6 +13,7 @@ import {
   QBO_IMPORT_MAX_ROWS,
   qboDocNumber,
   usDate,
+  wholeCentStep,
 } from "./qbo-invoice";
 
 const br = (quantity: number, unitPriceCents: number) => ({
@@ -368,5 +369,101 @@ describe("invoicesImportCsv (several invoices in one import file)", () => {
     }));
     expect(wide.reduce((n, w) => n + w.lines.length, 0)).toBeGreaterThan(QBO_IMPORT_MAX_ROWS);
     expect(() => invoicesImportCsv(wide)).toThrow(/at most 1000 rows/);
+  });
+});
+
+describe("a partial shipment's invoice", () => {
+  it("bills the pieces shipped at the ordered break's price, never another break's", () => {
+    // 100 ordered at $4.00; 60 ship now. The 10-piece break ($9.00) is not the price on the PO.
+    const plan = planQuoteInvoice(
+      lines,
+      [
+        { lineId: "a", quantity: 50 },
+        { lineId: "b", quantity: 100, shipped: 60 },
+      ],
+      null,
+    );
+    if (!plan.ok) throw new Error(plan.error);
+    expect(plan.partial).toBe(true);
+    const spc = plan.lines[1];
+    expect(spc).toMatchObject({
+      quantity: 60,
+      unitPriceCents: 400,
+      totalCents: 24_000,
+      ordered: 100,
+      description: "SPC-2 (60 of 100 ordered)",
+    });
+    expect(plan.lines[0]).not.toHaveProperty("ordered");
+    expect(plan.totalCents).toBe(60_000 + 24_000);
+    // The rows the files write still add up: amount = quantity × rate.
+    const csv = invoiceImportCsv({
+      docNumber: qboDocNumber(1001, 1, 2),
+      customer: "Example Robotics",
+      invoiceDay: "2026-12-03",
+      dueDays: 30,
+      memo: invoiceMemo({ quoteNumber: 1001, revNumber: 1, poNumber: "PO-1", shipment: 2 }),
+      itemName: "Machined parts",
+      lines: plan.lines,
+    });
+    expect(csv).toContain(
+      "Q1001-S2,Example Robotics,12/03/2026,01/02/2027,Machined parts,SPC-2 (60 of 100 ordered),60,4.00,240.00,Your PO PO-1. Shipment 2. Per our quote Q-1001.",
+    );
+  });
+
+  it("is a whole-order invoice when every piece ships", () => {
+    const plan = planQuoteInvoice(lines, [{ lineId: "b", quantity: 100, shipped: 100 }], null);
+    if (!plan.ok) throw new Error(plan.error);
+    expect(plan.partial).toBe(false);
+    expect(plan.lines[1]).toMatchObject({ quantity: 100, totalCents: 40_000 });
+    expect(plan.lines[1]).not.toHaveProperty("ordered");
+  });
+
+  it("refuses more than ordered, and none", () => {
+    const over = planQuoteInvoice(lines, [{ lineId: "b", quantity: 100, shipped: 101 }], null);
+    expect(over.ok).toBe(false);
+    if (!over.ok) expect(over.error).toContain("101 shipped is more than the 100 ordered");
+    const none = planQuoteInvoice(lines, [{ lineId: "b", quantity: 100, shipped: 0 }], null);
+    expect(none.ok).toBe(false);
+  });
+
+  it("refuses a count whose amount is a fraction of a cent, naming the counts that work", () => {
+    // $0.153 each: 7 pieces is $1.071, 10 pieces is $1.53.
+    const mills: InvoiceableLine[] = [
+      {
+        id: "m",
+        partNumber: "WSH-9",
+        revision: null,
+        description: null,
+        breaks: [{ quantity: 1000, unitPriceCents: 15, unitPriceMills: 153, totalCents: 15_300 }],
+      },
+    ];
+    const odd = planQuoteInvoice(mills, [{ lineId: "m", quantity: 1000, shipped: 7 }], null);
+    expect(odd.ok).toBe(false);
+    if (!odd.ok)
+      expect(odd.error).toBe(
+        "WSH-9: 7 at the quoted price comes to a fraction of a cent; bill a multiple of 10 pieces",
+      );
+    const ten = planQuoteInvoice(mills, [{ lineId: "m", quantity: 1000, shipped: 400 }], null);
+    if (!ten.ok) throw new Error(ten.error);
+    expect(ten.lines[0]).toMatchObject({ quantity: 400, unitPriceMills: 153, totalCents: 6120 });
+  });
+
+  it("steps by the counts that give whole cents", () => {
+    expect([null, 1530, 155, 152, 153].map(wholeCentStep)).toEqual([1, 1, 2, 5, 10]);
+    for (const m of [151, 152, 155, 157, 1999]) {
+      const step = wholeCentStep(m);
+      expect((m * step) % 10).toBe(0);
+      for (let n = 1; n < step; n++) expect((m * n) % 10).not.toBe(0);
+    }
+  });
+
+  it("numbers each shipment's invoice and says so on it", () => {
+    expect(qboDocNumber(1001, 1, 1)).toBe("Q1001-S1");
+    expect(qboDocNumber(1001, 3, 12)).toBe("Q1001-R3-S12");
+    expect(qboDocNumber(123456789012345, 99, 99).length).toBeLessThanOrEqual(21);
+    expect(qboDocNumber(123456789012345, 99, 99).endsWith("-S99")).toBe(true);
+    expect(invoiceMemo({ quoteNumber: 1001, revNumber: 1, poNumber: null, shipment: 3 })).toBe(
+      "Shipment 3. Per our quote Q-1001.",
+    );
   });
 });
