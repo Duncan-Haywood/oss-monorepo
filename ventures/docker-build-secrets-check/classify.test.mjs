@@ -241,3 +241,10 @@ test("an empty ARG default is arg-declared like a bare ARG; an unbalanced quote 
   }
   assert.deepEqual(scanText('FROM x\nENV API_KEY="a\n').map((f) => f.classification), [ENV_SECRET]);
 });
+
+test("legacy ENV whose value holds an = is one pair and is flagged (quality audit 2026-12-05)", async () => {
+  const { parseEnvPairs, scanText } = await import("./classify.mjs");
+  assert.deepEqual(parseEnvPairs("GITHUB_TOKEN ghp_abc=def"), [["GITHUB_TOKEN", "ghp_abc=def"]]);
+  const found = scanText("FROM alpine\nENV GITHUB_TOKEN ghp_abc=def\n");
+  assert.deepEqual((found.findings || found).map((f) => [f.name, f.classification]), [["GITHUB_TOKEN", "env-secret"]]);
+});

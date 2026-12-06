@@ -213,6 +213,13 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                 guards = venture_guards(path, vdir, repo)
                 if guards:
                     return ["node", "--test", *guards], repo
+                if (app := _vitest_app(path, repo)) is not None:
+                    # A plain-JS file inside a vitest app (payapps' vendored takeoff
+                    # copy) that no *.test.mjs reaches: the venture glob runs the
+                    # repo scripts' node tests, which never load it, so a campaign
+                    # read 8 of 8 mutants as escaped in 0.2 s (red team 2026-12-03).
+                    # Its guards are the app's vitest suites, or none.
+                    return _vitest_suite(path, app)
                 return cmd, repo
             return None
         sibling = path.with_name(path.stem + ".test.mjs")
@@ -319,6 +326,16 @@ def _ts_suite(path: Path, repo: Path) -> tuple[list[str], Path] | None:
 VITEST_UNIT_CONFIG = "vitest.unit.config.ts"
 
 
+def _vitest_app(path: Path, repo: Path) -> Path | None:
+    """The directory of the nearest package.json above `path` when it has a vitest unit config."""
+    d = path.parent
+    while d != repo and repo in d.parents:
+        if (d / "package.json").is_file():
+            return d if (d / VITEST_UNIT_CONFIG).is_file() else None
+        d = d.parent
+    return None
+
+
 def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
     """The unit suites that import `path` under the app's unit vitest config, once its
     dependencies are installed (`node_modules/.bin/vitest` exists).
@@ -343,7 +360,7 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
 ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s*["']\./([\w./-]+)["']""")
 # A module specifier: any string literal that starts with ./, ../ or @ (an import, a
 # re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
-SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
+SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+|\.{1,2})["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
 
 
@@ -363,18 +380,41 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
         aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
     except OSError:
         pass
-    want = TS_EXT.sub("", path.resolve().as_posix())
-
-    def resolves(test: Path, spec: str) -> bool:
+    def resolves_to(src: Path, spec: str, want: str) -> bool:
         if spec.startswith("."):
-            base = (test.parent / spec).resolve()
+            base = (src.parent / spec).resolve()
         else:
             name, _, rest = spec.partition("/")
             if name not in aliases or not rest:
                 return False
             base = (aliases[name] / rest).resolve()
         got = base.as_posix()
-        return TS_EXT.sub("", got) == want or got == want
+        # `from "."` or `from "./sov-import"` is the directory's index.ts.
+        return TS_EXT.sub("", got) == want or got == want or f"{got}/index" == want
+
+    # A test that imports a barrel (`from "."`, an index.ts that re-exports the
+    # file) guards the file too: payapps' sov-import tests all import from ".",
+    # so a campaign on schedule.ts ran 3 of its 8 suites and scored 38% when the
+    # rest catch most of what escaped (red team 2026-12-02). Barrels count to
+    # any depth: an index.ts that re-exports an index.ts that re-exports the file.
+    wants = {TS_EXT.sub("", path.resolve().as_posix())}
+    src_root = app / "src"
+    barrels = sorted(src_root.rglob("index.ts")) if src_root.is_dir() else []
+    barrels = [b for b in barrels if "node_modules" not in b.parts and b.resolve() != path.resolve()]
+    grew = True
+    while grew:
+        grew = False
+        for b in barrels:
+            key = TS_EXT.sub("", b.resolve().as_posix())
+            if key in wants:
+                continue
+            specs = SPECIFIER.findall(b.read_text(encoding="utf-8", errors="replace"))
+            if any(resolves_to(b, s, w) for s in specs for w in wants):
+                wants.add(key)
+                grew = True
+
+    def resolves(test: Path, spec: str) -> bool:
+        return any(resolves_to(test, spec, w) for w in wants)
 
     sibling = path.with_name(path.stem + ".test.ts")
     found: list[Path] = []
@@ -396,15 +436,10 @@ def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
     printed 0 with no hint that `pnpm install` was the missing step)."""
     if path.suffix != ".ts" or path.name.endswith(".d.ts") or ".test." in path.name:
         return None
-    d = path.parent
-    while d != repo and repo in d.parents:
-        if (d / "package.json").is_file():
-            if (d / VITEST_UNIT_CONFIG).is_file() and \
-                    not (d / "node_modules" / ".bin" / "vitest").is_file() and \
-                    vitest_guards(path, d):
-                return d
-            return None
-        d = d.parent
+    d = _vitest_app(path, repo)
+    if d is not None and not (d / "node_modules" / ".bin" / "vitest").is_file() \
+            and vitest_guards(path, d):
+        return d
     return None
 
 
