@@ -30,7 +30,7 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 8,
+  "tests_added": 7,
   "outcome": "success",
   "errors": [],
   "integrity_issues": [],
@@ -38,6 +38,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "Step 3 says triage is only 'equivalent' or 'gap'; a mutant that escaped only because the tool ran the wrong suite fits neither cleanly. Recorded as 'gap' with a note and caught_after_fix from rerun with the corrected suite."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Two red-team runs the same day drew the same payapps target and fixed the same defect (PR #21767 and this one); the campaign's --fresh skip only sees merged records, and the redteam track has no claim step like roadmap_claim.py, so an open red-team PR's target is invisible to the next run."
     }
   ],
   "deviations": [
@@ -50,7 +54,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Campaign 1 (change-order-budget.ts): 9/10 caught, the escape is equivalent. Campaign 2 (digest.ts): 0/10 as recorded, all due to the redteam.py suite-selection defect; with the corrected Workers-pool suite 4/10 caught, and 6 new assertions in test/worker/digest.test.ts (more-certificates / more-T&M-jobs lines at 0, 1, 2; run counters sent/failed; companiesPerRun) bring it to 10/10 after fix. Guard added (4b): redteam.py now reaches Worker files through their own suites, so future campaigns measure the real catch rate of the paid apps' Worker code; the new test in prompts/test_redteam.py pins the file-read false positive.",
+  "notes": "Campaign 1 (change-order-budget.ts): 9/10 caught, the escape is equivalent. Campaign 2 (digest.ts): 0/10 as recorded, all due to the redteam.py suite-selection defect; with the corrected Workers-pool suite 4/10 caught, and 6 new assertions in test/worker/digest.test.ts (more-certificates / more-T&M-jobs lines at 0, 1, 2; run counters sent/failed; companiesPerRun) bring it to 10/10 after fix. Guard added (4b): redteam.py now reaches Worker files through their own suites, so future campaigns measure the real catch rate of the paid apps' Worker code; the new test in prompts/test_redteam.py pins the file-read false positive. At merge, main already carried PR #21767, another red-team run's near-identical fix for the change-order $0-reallocation defect; this PR took main's version of those files and keeps the digest tests, the redteam.py fix and the two fixes for checks that were already red on main.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -362,7 +366,7 @@
         "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
         "issue": "A change order item whose cost budget nets to $0 but shifts budget between cost types (labor -$5,000 / subcontract +$5,000, which changeOrderItemsFromRevision emits when a revised takeoff trades one for the other) was dropped on approval: planBudgetMoves skipped budgetCents 0 and lines whose items cancelled, and budgetStatements in the Worker returned early, so the job-cost report by type kept the old split and showed an overrun on one type and found money on the other. Reproduced with failing unit, takeoff end-to-end and Workers-pool tests.",
         "patched": true,
-        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21846"
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21767 (found and fixed independently by another red-team run the same day; this PR's near-identical fix was dropped in favour of main's at merge)"
       },
       {
         "file": "prompts/redteam.py",

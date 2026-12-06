@@ -9,7 +9,7 @@ import type { ChangeOrderInputBody } from "@shared/api/schemas";
 import {
   type BudgetPlan,
   type BudgetSplit,
-  itemMovesBudget,
+  changesBudget,
   planBudgetMoves,
 } from "@shared/change-order-budget";
 import { COST_CATEGORIES } from "@shared/job-cost";
@@ -158,7 +158,7 @@ async function budgetStatements(
     .select()
     .from(changeOrderItems)
     .where(and(eq(changeOrderItems.orgId, orgId), eq(changeOrderItems.changeOrderId, coId)));
-  if (!items.some(itemMovesBudget)) return none;
+  if (!items.some(changesBudget)) return none;
   const { plan } = await orgPlan(ctx, orgId);
   if (!plan.jobCosting) return none;
   const ids = [...new Set(items.map((i) => i.sovLineId))];
