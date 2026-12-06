@@ -17,6 +17,8 @@ import {
   suspectSummary,
   validateSuspect,
 } from "@shared/suspect-parts";
+import { suspectRelated } from "@shared/suspect-related";
+import { suspectReportDates } from "@shared/suspect-reminders";
 import { and, desc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { suspectPart } from "../../db/schema";
@@ -24,6 +26,8 @@ import { badRequest, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { audit } from "../audit";
 import { assertQualityPlan } from "../billing";
+import { listNcrRows } from "../nonconforming";
+import { listReceiptRows } from "../suppliers/receipts";
 
 export type SuspectRow = typeof suspectPart.$inferSelect;
 export type SuspectInput = Pick<SuspectFields, "awareOn" | "item" | "why"> & {
@@ -72,14 +76,27 @@ async function rows(ctx: AppContext, orgId: string) {
     .all();
 }
 
-/** The register: every row with its report-by date and check, open rows first, and the counts. */
+/**
+ * The register: every row with its report-by date and check, the receipts and NCRs from the same PO or
+ * lot (@shared/suspect-related), open rows first, and the counts.
+ */
 export async function suspectList(ctx: AppContext, orgId: string) {
-  const all = await rows(ctx, orgId);
+  const [all, receipts, ncrs] = await Promise.all([
+    rows(ctx, orgId),
+    listReceiptRows(ctx, orgId),
+    listNcrRows(ctx, orgId),
+  ]);
   const on = today(ctx);
   const items = all
     .map((r) => {
       const check = suspectCheck(r, on);
-      return { ...r, reportBy: reportBy(r.awareOn), check, checkText: SUSPECT_CHECK[check] };
+      return {
+        ...r,
+        reportBy: reportBy(r.awareOn),
+        check,
+        checkText: SUSPECT_CHECK[check],
+        related: suspectRelated(r, receipts, ncrs),
+      };
     })
     .sort((a, b) => Number(a.closedOn !== null) - Number(b.closedOn !== null));
   return {
@@ -88,6 +105,11 @@ export async function suspectList(ctx: AppContext, orgId: string) {
     summary: suspectSummary(all, on),
     items,
   };
+}
+
+/** Open items' report dates with a count per date, for the due-dates calendar (no part or supplier). */
+export async function suspectReportDatesFor(ctx: AppContext, orgId: string) {
+  return suspectReportDates(await rows(ctx, orgId));
 }
 
 export async function suspectCsvFor(ctx: AppContext, orgId: string) {

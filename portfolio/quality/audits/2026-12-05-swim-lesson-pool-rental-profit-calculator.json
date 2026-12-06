@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/swim-lesson-pool-rental-profit-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-05-h-53ba",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "the owner of a small swim school who rents lane time by the hour and prices lessons by format (and the bookkeeper who closes its month)",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Recomputed the example by hand (8% cancellations, $45/h pool, $25/h instructor, $1 supplies, 3% card, $180/month fixed, 16 h booked): private profit $22.09/class, semi $34.55, group $50.56, private target price $62.97, idle 4 h = $180, fixed $41.54/week, net $611.11. `node -e plan(sampleInput())` and the page (Playwright, served with page.route) print exactly these. Target-price algebra re-derived: profit = m x revenue gives p = (instr + pool + sup x s x show) / (s x show x (1 - fee - m)), which is the code.",
+    "completeness": "Every README feature ran on the page: three formats, cancellations, idle-hour cost, target price, break-even swimmers, per-pool-hour ranking, volume table (50-150%, rented block held fixed, 150% grows paid hours to 18), CSV download button, share link keys. No stubs or TODOs.",
+    "verification": "`node --test`: 23 pass. Three seeded mutants: monthly-to-weekly fixed cost (caught), supplies charged for no-shows in the cost line (caught), supplies charged for no-shows in break-even swimmers (survived: the only break-even test runs at 0% cancellations, where the two are identical).",
+    "craft": "calc.mjs (171 lines) is pure and readable; validation returns plain messages; share decoding whitelists keys. Small issues: weekly totals sum already-rounded per-line figures; advice says 'needs N swimmers' for the private format where N > 1 is not a private lesson; when no group size breaks even it prints 'more than 30' though no size would.",
+    "claims": "Page and llms.txt describe the target price as per lesson ('Target margin on each lesson'), which is right. The README said it is what a lesson must cost 'to clear your target margin once the pool and the empty hours are counted': it does not count empty hours or fixed cost; pricing every format at it nets 19.6% for the example week, not 35%. Disclaimer and no-warranty present on the page (index.html:122); usage counting present.",
+    "fitness": "Walked the job: an instructor with 24 classes in 16 rented hours sees group earns $101/pool hour vs private $44, that 4 empty hours cost $9,360/year, and the per-format price for 35%. Enough to choose formats and set prices; to price for a week-level margin they must still add the empty hours themselves.",
+    "domain": "Matches standard contribution-margin costing per lesson with idle capacity shown separately, which a swim-school owner would accept. Departures stated on the page: cancellations treated as refunds (many schools sell non-refundable terms with make-ups), one class at a time per rented hour (parallel lanes not modelled), lifeguard and deck staff omitted."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "private lesson profit per class, example",
+      "method": "hand computation: 65 x 0.92 = 59.80; minus 3% fee 1.794, instructor 12.50, pool 22.50, supplies 0.92",
+      "command": "node -e plan(sampleInput())",
+      "expected": "22.09",
+      "observed": "22.09",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "group lesson profit and per pool hour",
+      "method": "hand: 4 x 25 x 0.92 = 92; minus 2.76 + 12.50 + 22.50 + 3.68 = 50.56; / 0.5 h",
+      "command": "node -e plan(sampleInput())",
+      "expected": "50.56; 101.12",
+      "observed": "50.56; 101.12",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "private target price for 35% margin",
+      "method": "hand: (12.50 + 22.50 + 0.92) / (0.92 x (1 - 0.03 - 0.35)) = 35.92 / 0.5704",
+      "command": "node -e plan(sampleInput())",
+      "expected": "62.97",
+      "observed": "62.97",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "week net after idle hours and fixed cost",
+      "method": "hand: 220.86 + 207.31 + 404.48 - 4 h x 45 - 180 x 12 / 52",
+      "command": "node -e plan(sampleInput())",
+      "expected": "611.11",
+      "observed": "611.11",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "break-even swimmers with 50% cancellations",
+      "method": "hand: unit = 10 x 0.5 - 4 x 0.5 = 3; base 70; ceil(23.3)",
+      "command": "node --test (new test)",
+      "expected": "24",
+      "observed": "24",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "page computes and renders on click with no console errors",
+      "method": "Playwright, files served via page.route",
+      "command": "node walk.cjs ventures/swim-lesson-pool-rental-profit-calculator",
+      "expected": "advice, format table, volume table",
+      "observed": "all three rendered, no errors",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "README: target price counts the empty hours",
+      "method": "priced every format at its target and re-ran the week",
+      "command": "node -e (target prices -> plan)",
+      "expected": "week margin 35%",
+      "observed": "per-lesson 35%, week 19.6%",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer and no-warranty on the page",
+      "method": "read index.html",
+      "command": "grep -n 'No warranty' index.html",
+      "expected": "present",
+      "observed": "index.html:122",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "seeded mutants caught",
+      "method": "quality_mutate.py, 3 mutants",
+      "command": "node --test",
+      "expected": "3 of 3",
+      "observed": "2 of 3",
+      "result": "partial"
+    },
+    {
+      "dimension": "fitness",
+      "what": "advice for a private lesson priced at $5",
+      "method": "ran plan with privatePrice 5",
+      "command": "node -e plan(...)",
+      "expected": "advice that raises the price",
+      "observed": "'needs 10 swimmers or a higher price' for a 1-swimmer format",
+      "result": "partial"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:91",
+      "change": "(fixedPerMonth*12)/52 -> fixedPerMonth/4",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:60",
+      "change": "suppliesPerLesson*swimmers*show -> suppliesPerLesson*swimmers",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:67",
+      "change": "unit ... - suppliesPerLesson*show -> - suppliesPerLesson",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "README claims the target-margin price counts the empty rented hours; it is per lesson and excludes empty hours and fixed cost (example: 19.6% week margin at the 35% target prices)",
+      "where": "ventures/swim-lesson-pool-rental-profit-calculator/README.md:7",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21649"
+    },
+    {
+      "severity": "medium",
+      "what": "Break-even swimmers is untested with cancellations: a mutant charging supplies for no-shows survived",
+      "where": "ventures/swim-lesson-pool-rental-profit-calculator/calc.test.mjs:43",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21649"
+    },
+    {
+      "severity": "low",
+      "what": "No week-level price: the tool does not say what each format must cost for the week (empty hours and fixed cost included) to clear the target margin",
+      "where": "ventures/swim-lesson-pool-rental-profit-calculator/calc.mjs:64",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Advice for a losing private lesson says it 'needs N swimmers' (N > 1), and prints 'more than 30' when no class size breaks even",
+      "where": "ventures/swim-lesson-pool-rental-profit-calculator/calc.mjs:139",
+      "category": "logic-error",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21649"
+  ],
+  "verdict": "Correct arithmetic (five outputs recomputed by hand to the cent) and a page that works end to end, but it misses the bar on two gates: the README promised a target price that counts the empty pool hours when it is per lesson only (the example week clears 19.6%, not 35%), and the break-even swimmers formula could be wrong without a test failing. Both fixed in PR 21649; a later round re-audits."
+}

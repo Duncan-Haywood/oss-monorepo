@@ -54,10 +54,16 @@ export function compute(input) {
   if (Number.isNaN(runningCosts) || (runningCosts !== null && runningCosts < 0)) errors.push("Running costs must be 0 or more.");
   if (Number.isNaN(totalMiles) || (totalMiles !== null && totalMiles < 0)) errors.push("Total miles must be 0 or more.");
   if (totalMiles !== null && !Number.isNaN(totalMiles) && miles !== null && totalMiles < miles) errors.push("Total miles cannot be less than business miles.");
+  // Simplified expenses for the self-employed (ITTOIA 2005 s94D) cover cars,
+  // goods vehicles and motorcycles only; the 20p bicycle rate is an employee AMAP rate.
+  if (status === "self-employed" && vehicle === "bicycle") errors.push("Simplified mileage for the self-employed covers cars, vans and motorcycles, not bicycles. Claim a bicycle's actual business costs instead.");
   if (errors.length) return { errors };
 
   const a = amap(vehicle, miles);
-  const passenger = vehicle === "car" ? r2(passengerMiles * PASSENGER_RATE) : 0;
+  // Passenger payments (ITEPA 2003 s233) are tax-free only when the employer pays
+  // them: they are not part of Mileage Allowance Relief, and they are not part of
+  // simplified expenses for the self-employed.
+  const passenger = vehicle === "car" && status === "employee" ? r2(passengerMiles * PASSENGER_RATE) : 0;
   const allowance = r2(a.amount + passenger);
   const rate = taxRate / 100;
   const findings = [];
@@ -65,21 +71,26 @@ export function compute(input) {
 
   if (status === "employee") {
     const paid = r2((miles * employerPence) / 100);
-    const diff = r2(allowance - paid);
     out.paid = paid;
-    out.shortfall = diff > 0 ? diff : 0;
-    out.excess = diff < 0 ? -diff : 0;
+    // Relief is claimed only on the mileage approved amount; the excess is what
+    // the employer paid above the mileage and passenger approved amounts together.
+    const short = r2(a.amount - paid);
+    const over = r2(paid - allowance);
+    out.shortfall = short > 0 ? short : 0;
+    out.excess = over > 0 ? over : 0;
     out.relief = r2(out.shortfall * rate);
     out.excessTax = r2(out.excess * rate);
-    if (out.shortfall > 0) findings.push({ severity: "high", title: `Your employer pays £${paid.toFixed(2)} against an approved £${allowance.toFixed(2)}. You can claim tax relief on the £${out.shortfall.toFixed(2)} difference: about £${out.relief.toFixed(2)} at ${taxRate}%.` });
+    if (out.shortfall > 0) findings.push({ severity: "high", title: `Your employer pays £${paid.toFixed(2)} against an approved £${a.amount.toFixed(2)} for your own mileage. You can claim tax relief on the £${out.shortfall.toFixed(2)} difference: about £${out.relief.toFixed(2)} at ${taxRate}%.` });
     else if (out.excess > 0) findings.push({ severity: "medium", title: `Your employer pays £${out.excess.toFixed(2)} more than the approved amount. The excess is taxable and should be reported by your employer (about £${out.excessTax.toFixed(2)} at ${taxRate}%).` });
-    else findings.push({ severity: "info", title: "Your employer pays exactly the approved amount, so there is nothing to claim and nothing extra to pay tax on." });
+    else findings.push({ severity: "info", title: "Your employer pays at least the approved amount for your mileage and no more than the approved total, so there is nothing to claim and nothing extra to pay tax on." });
+    if (passenger > 0) findings.push({ severity: "info", title: `Passenger payments of up to 5p a mile (£${passenger.toFixed(2)} here) are tax-free only if your employer pays them. You cannot claim tax relief for passenger miles your employer does not pay.` });
     if (miles > RATES[vehicle].threshold && vehicle === "car") findings.push({ severity: "info", title: `Miles after the first 10,000 are approved at 25p, not 45p: ${a.rest.toLocaleString("en-GB")} of yours.` });
     findings.push({ severity: "info", title: "Claim with form P87 if your total job expenses are under £2,500, or on Self Assessment. You can go back up to 4 tax years." });
   } else {
     const c4 = Object.hasOwn(CLASS4_RATES, input.class4) ? CLASS4_RATES[input.class4] : 0;
     out.saving = r2(allowance * (rate + c4));
     out.simplified = allowance;
+    if (passengerMiles > 0 && vehicle === "car") findings.push({ severity: "info", title: "Passenger miles are not part of simplified mileage for the self-employed, so they are left out." });
     findings.push({ severity: "high", title: `Simplified mileage: deduct £${allowance.toFixed(2)} from profit, saving about £${out.saving.toFixed(2)} in income tax${c4 ? " and Class 4 NI" : ""}.` });
     if (runningCosts !== null && totalMiles !== null && totalMiles > 0) {
       const share = miles / totalMiles;

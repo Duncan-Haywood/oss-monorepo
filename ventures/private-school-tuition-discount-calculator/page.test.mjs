@@ -86,3 +86,16 @@ test("the guide's worked example is the engine's answer", () => {
   assert.equal(r.groups.filter((g) => g.aid > 0 && g.contribution > 0).length, 3);
   assert.equal(r.input.lossPer1Pct, 0.2);
 });
+
+// Quality audit 2026-12-05 (round 147): a cleared field was read as 0 and passed validation.
+test("the form reads a cleared number field as missing, not zero", () => {
+  const html = page("index.html");
+  assert.match(html, /const num = \(el\) => \(el\.value\.trim\(\) === "" \? NaN : Number\(el\.value\)\)/);
+  assert.doesNotMatch(html, /Number\(\$\("#/);
+  assert.equal(solve({ ...sampleInput(), fixedCosts: NaN }).ok, false);
+});
+
+test("the page and guide state the even-loss assumption and what counts as aid", () => {
+  for (const name of ["index.html", GUIDE]) assert.match(page(name), /taken evenly from every group/);
+  assert.match(page("index.html"), /staff tuition remission/);
+});

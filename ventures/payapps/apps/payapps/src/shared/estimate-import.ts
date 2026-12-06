@@ -239,6 +239,13 @@ const TOTAL_SUFFIXES = [
 const TAKEOFF_HEADER = "section,item,size,length,qty,unit,note";
 const TAKEOFF_MEMBERS = "members cut from those boards";
 const TAKEOFF_MEASURE_UNITS = new Set(["sq ft", "ft", "squares"]);
+// A third kind is something to buy that the list could not count as boards: a dormer piece longer
+// than every board in the plan's stock list, written with a note starting "cut length:" and no cost.
+// It stays a line (the piece is still needed) but is flagged as a special order, so the $0 is read
+// as "find a longer board or an engineered member", not as a price someone forgot.
+const TAKEOFF_CUT_LENGTH = /^cut length:/i;
+const TAKEOFF_SPECIAL_ORDER =
+  "special order: no board in the takeoff's stock list is this long; price a longer board or an engineered member";
 function isTakeoffList(header: string[]): boolean {
   const h = header.map((c) => normalizeHeader(clean(c))).filter(Boolean);
   const base = h.slice(0, 7).join(",");
@@ -276,7 +283,9 @@ export function readFixed(cell: string, decimals: number): Fixed | null | string
     x = x.slice(1, -1);
   }
   if (x.startsWith("-")) {
-    neg = !neg;
+    // "(-12)" is malformed, not a double negative that turns a credit into a cost.
+    if (neg) return `has two minus signs ("${t.slice(0, 30)}")`;
+    neg = true;
     x = x.slice(1);
   }
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) x = x.split(",").join("");
@@ -444,6 +453,12 @@ function costOf(qCell: string, uCell: string, tCell: string, unitCell: string): 
     if (t === null) return { kind: "none" };
     if (u !== null && t.value !== 0 && extendCents(1000, u.value) !== t.value)
       return { kind: "error", reason: "it has a unit cost and a total and no quantity" };
+    // 1 LS at the total: the unit cost is the total, and it has the same cap as any unit cost.
+    if (t.value * 10_000 > MAX_UNIT_PRICE_MICROS)
+      return {
+        kind: "error",
+        reason: `the total is too large for one lump sum line (over ${usd(MAX_UNIT_PRICE_MICROS / 10_000)})`,
+      };
     return {
       kind: "ok",
       quantityMilli: 1000,
@@ -528,6 +543,10 @@ export function readEstimateGrid(
   const takeoff = isTakeoffList(grid[layout.headerRow] ?? []);
   let takeoffChecks = 0;
   let takeoffMeasures = 0;
+  let takeoffSpecial = 0;
+  const takeoffNoteCol = takeoff
+    ? (grid[layout.headerRow] ?? []).findIndex((c) => normalizeHeader(clean(c)) === "note")
+    : -1;
 
   for (let r = layout.headerRow + 1; r < grid.length; r++) {
     const row = grid[r] ?? [];
@@ -649,7 +668,14 @@ export function readEstimateGrid(
         flags.push(`unit "${unit.slice(0, 30)}" shortened`);
         unit = unit.slice(0, MAX_UNIT_LENGTH);
       }
-      if (cost.unitCostMicros === 0) unpriced += 1;
+      if (
+        cost.unitCostMicros === 0 &&
+        takeoffNoteCol >= 0 &&
+        TAKEOFF_CUT_LENGTH.test(clean(row[takeoffNoteCol] ?? ""))
+      ) {
+        flags.push(TAKEOFF_SPECIAL_ORDER);
+        takeoffSpecial += 1;
+      } else if (cost.unitCostMicros === 0) unpriced += 1;
       lines.push({
         bidItem,
         category,
@@ -682,6 +708,10 @@ export function readEstimateGrid(
       ]
         .filter(Boolean)
         .join(" and ")} left out.`,
+    );
+  if (takeoffSpecial > 0)
+    notes.push(
+      `${takeoffSpecial} dormer piece${takeoffSpecial === 1 ? " is" : "s are"} longer than every board in the takeoff's stock list and come${takeoffSpecial === 1 ? "s" : ""} in at $0 as ${takeoffSpecial === 1 ? "a special order" : "special orders"}: price a longer board or an engineered member before sending the proposal.`,
     );
   if (over > 0)
     notes.push(

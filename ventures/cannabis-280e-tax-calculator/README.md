@@ -18,3 +18,16 @@ node cli.mjs --receipts 2400000 --cogs 1300000 --opex 780000 --no-280e
 ```
 
 Tests: `node --test tax.test.mjs page.test.mjs`. FSL-1.1-MIT licence.
+
+## Known gaps
+
+From the 2026-12-06 quality audit
+([`portfolio/quality/audits/2026-12-06-cannabis-280e-tax-calculator.json`](../../portfolio/quality/audits/2026-12-06-cannabis-280e-tax-calculator.json)):
+
+- The scheduling FAQ only says rescheduling "has been in motion". It should
+  state the current federal status for medical and adult-use cannabis with a
+  cited source, and the tool should let a mixed licensee split receipts.
+- The "ordinary business" baseline does not deduct state income tax on the
+  federal return, so it overstates ordinary tax and understates the 280E gap.
+- One flat rate only: no graduated brackets for pass-through owners.
+- A cleared federal-rate field is read as 0% instead of being rejected.
