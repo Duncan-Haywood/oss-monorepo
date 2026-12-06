@@ -26,7 +26,8 @@
 /**
  * Referral rates differ per marketplace *for the same item*, which is half the
  * reason this comparison is worth running at all: "jewelry" is 20% on both
- * Amazon and Walmart but 6.5% on Etsy and 13.6% on eBay.
+ * Amazon and Walmart but 6.5% on Etsy. eBay charges 15% on Jewelry & Watches
+ * (up to $5,000), which this tool does not yet model: it uses 13.6% throughout.
  *
  * Amazon and Walmart rates are the category presets from their own calculators
  * (`ventures/amazon-fba-calculator/calc.mjs`,
@@ -77,7 +78,10 @@ export const CHANNELS = [
     id: "ebay",
     label: "eBay",
     percentRate: 13.6,
-    fixedFee: 0.4, // $0.40 on orders over $10 ($0.30 at $10 or less; the 2.35% band above $7,500 is not modelled)
+    fixedFee: 0.4, // $0.40 on orders over $10 (the 2.35% band above $7,500 is not modelled)
+    // eBay's per-order fee is $0.30 on orders of $10 or less (eBay help,
+    // "Selling fees"; checked 2026-12-06).
+    smallOrder: { max: 10, fee: 0.3 },
     monthlyFee: 0,
     demandIncluded: true,
     rateLabel: "Final value fee",
@@ -369,6 +373,13 @@ function breakEvenPrice(channel, item, subscriptionPerOrder, cashInvested, targe
     const percentPrice = (need + channel.fixedFee) / (1 - rate - ad);
     return Math.max(0, channel.flatBelow ? Math.max(percentPrice, channel.flatBelow.threshold) : percentPrice);
   }
+  // A lower per-order fee at or under a total (eBay's $0.30 at $10 or less):
+  // take that branch when its answer lands inside it. Above the threshold
+  // the higher fee only raises the answer, so the two branches never overlap.
+  if (channel.smallOrder) {
+    const small = (channel.smallOrder.fee + need) / (1 - rate - ad);
+    if (small <= channel.smallOrder.max) return Math.max(0, small - item.shippingCharged);
+  }
   let order = (channel.fixedFee + need) / (1 - rate - ad);
   if (channel.minFee && order * rate + channel.fixedFee < channel.minFee) {
     order = (channel.minFee + need) / (1 - ad);
@@ -393,9 +404,12 @@ export function calculateChannel(channel, item) {
   // `minFee` is a floor on the percentage-plus-fixed selling fee (Facebook's
   // $0.80 minimum), applied before the subscription share is added.
   // `flatBelow` replaces the whole percentage fee under a price (Poshmark).
+  const fixedFee = channel.smallOrder && feeBase <= channel.smallOrder.max
+    ? channel.smallOrder.fee
+    : channel.fixedFee;
   const orderFee = channel.flatBelow && feeBase < channel.flatBelow.threshold
     ? Math.min(channel.flatBelow.fee, feeBase)
-    : Math.max(percentFee + channel.fixedFee, channel.minFee ?? 0);
+    : Math.max(percentFee + fixedFee, channel.minFee ?? 0);
   // Advertising the seller pays to win this channel's sales (Etsy Offsite Ads,
   // eBay Promoted Listings, Amazon sponsored products), as a share of revenue.
   // Zero unless the seller supplies it: no rate here is a default because the
@@ -420,7 +434,7 @@ export function calculateChannel(channel, item) {
     percentFee,
     adPercent,
     adFee,
-    fixedFee: channel.fixedFee,
+    fixedFee,
     subscriptionPerOrder,
     channelFees,
     cashInvested,

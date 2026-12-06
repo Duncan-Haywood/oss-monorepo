@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VENTURES = ROOT / "ventures"
 BASELINE = Path(__file__).with_name("inherited_keys_baseline.txt")
 
-MAP_DECL = re.compile(r"^(?:export\s+)?const\s+([A-Z][A-Z0-9_]+)\s*=\s*(?:Object\.freeze\(\s*)?\{", re.M)
+MAP_DECL = re.compile(r"^(?:export\s+)?const\s+([A-Z][A-Z0-9_]+)\s*(?::[^=]*)?=\s*(?:Object\.freeze\(\s*)?\{", re.M)
 LOOKUP = re.compile(r"\b([A-Z][A-Z0-9_]+)\[([A-Za-z_$][\w$]*\.[A-Za-z_$][\w$]*)\]")
 
 
@@ -65,7 +65,7 @@ LOOKUP = re.compile(r"\b([A-Z][A-Z0-9_]+)\[([A-Za-z_$][\w$]*\.[A-Za-z_$][\w$]*)\
 # each of the file's own map names: LOOKUP's other matches were all discarded,
 # and no two matches can overlap (a lookup's brackets hold no `[`).
 # test_inherited_keys.py pins both against the plain patterns.
-_DECL_TAIL = re.compile(r"const\s+([A-Z][A-Z0-9_]+)\s*=\s*(?:Object\.freeze\(\s*)?\{")
+_DECL_TAIL = re.compile(r"const\s+([A-Z][A-Z0-9_]+)\s*(?::[^=]*)?=\s*(?:Object\.freeze\(\s*)?\{")
 _KEY_TAIL = re.compile(r"[A-Za-z_$][\w$]*\.[A-Za-z_$][\w$]*\]")
 _WORD = re.compile(r"\w")
 
@@ -126,7 +126,9 @@ def engine_files(slug: str, ventures: Path = VENTURES) -> list[Path]:
         return []
     files = []
     for p in sorted(base.rglob("*")):
-        if p.suffix not in {".mjs", ".js"} or not p.is_file():
+        # TypeScript too (red team 2026-12-06: the CMMC worksheet import, a .ts file, threw on
+        # kind "constructor"; a typed map, `const KINDS: Record<string, K> = {`, counts as a map).
+        if p.suffix not in {".mjs", ".js", ".ts", ".tsx"} or not p.is_file():
             continue
         rel = p.relative_to(base).parts
         # Build output is gitignored (.next/, dist/, build/, out/ in .gitignore),
