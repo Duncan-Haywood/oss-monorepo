@@ -111,6 +111,10 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote gun drilling", path: "/how-to-quote-gun-drilling" },
       { label: "How to quote titanium machining", path: "/how-to-quote-titanium-machining" },
       { label: "How to quote small-hole EDM", path: "/how-to-quote-small-hole-edm" },
+      {
+        label: "How to quote stainless steel machining",
+        path: "/how-to-quote-stainless-steel-machining",
+      },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -380,7 +384,7 @@ export const MODULES: readonly ModuleData[] = [
       "Win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss",
       "\"What price did we win at\": each part's won and lost quotes with every quantity break's unit price",
       "A CSV download of the report",
-      "A Customers page: every company you have quoted on one list, with its quotes, open and won value, win rate, newest contact and saved address, searchable, editable in place and downloadable as CSV",
+      "A Customers page: every company you have quoted on one list, with its quotes, open and won value, win rate, newest contact, saved address and payment terms, searchable, editable in place and downloadable as CSV",
       'Two spellings of one customer ("Beta Inc" and "Beta Machining") merged on the Customers page, so their quotes, value and win rate count once and share one saved address; your sent quotes keep the name they went out with, and a merge can be undone',
     ],
     limits: [
@@ -525,7 +529,7 @@ export const MODULES: readonly ModuleData[] = [
       "One row per part at the quantity it was quoted at and that quantity's unit price and amount, the stored price exactly",
       "The quantity the customer accepted online, the only break, or the one you pick; a multi-break line with none of these is refused, never priced between breaks",
       'The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Work order ... Per our quote ..." as the message on the invoice, so the number on the traveler and packing slip is on the bill too',
-      'The due date from "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download',
+      'The due date from the customer\'s own payment terms saved on the Customers page, else "Net N" in your quote terms (the invoice date for due on receipt or COD), else 30 days, changeable before download',
       "No costs, rates, markups or operations in the file: the same facts the customer's PDF prints",
       "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item, income account and payment terms names, with its due date and the customer's saved bill-to address, balanced to the cent and saved in the Windows encoding Desktop reads",
       "Shows the bill-to the invoice will carry before you send or download it, or says that none is saved and QuickBooks will use the address it has",

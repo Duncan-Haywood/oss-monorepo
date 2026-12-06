@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-53: Le total de TVA dans la devise de comptabilisation manque</title>
+<meta name="description" content="BR-53: Quand la facture indique une devise de comptabilisation de la TVA (BT-6), la devise dans laquelle le vendeur doit déclarer la TVA lorsqu'elle diffère…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/fr/br-53">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-53">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-53">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-53">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-53">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-53">
+<meta property="og:title" content="BR-53: Le total de TVA dans la devise de comptabilisation manque">
+<meta property="og:description" content="BR-53: Quand la facture indique une devise de comptabilisation de la TVA (BT-6), la devise dans laquelle le vendeur doit déclarer la TVA lorsqu'elle diffère…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Que signifie BR-53 ?","acceptedAnswer":{"@type":"Answer","text":"Quand la facture indique une devise de comptabilisation de la TVA (BT-6), la devise dans laquelle le vendeur doit déclarer la TVA lorsqu'elle diffère de la devise de facture, elle doit aussi donner le total de TVA dans cette devise (BT-111). En UBL c'est un second cac:TaxTotal dont le cbc:TaxAmount porte la devise de comptabilisation en currencyID ; un BT-6 égal à la devise de facture y passe. En CII c'est un second ram:TaxTotalAmount avec ce currencyID, et la règle échoue aussi quand BT-6 égale la devise de facture ; un montant absent y déclenche en plus BR-DEC-15."}},{"@type":"Question","name":"Comment corriger BR-53 ?","acceptedAnswer":{"@type":"Answer","text":"Ajoutez le total de TVA converti dans la devise de comptabilisation, arrondi à deux décimales, au cours que vos règles de TVA imposent ; seul le total, sans ventilation, figure dans cette devise. Si la TVA est déclarée dans la devise de facture, supprimez complètement le code de devise fiscale."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">Règle de facture électronique expliquée · EN 16931</p>
+<h1>BR-53: Le total de TVA dans la devise de comptabilisation manque</h1>
+<nav class="langs" aria-label="Autres langues"><a href="../en/br-53.html" hreflang="en" lang="en">English</a><a href="../de/br-53.html" hreflang="de" lang="de">Deutsch</a><a href="../nl/br-53.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">Toutes les règles</a></nav>
+</header>
+<section>
+<h2>Message officiel</h2>
+<blockquote lang="en">If the VAT accounting currency code (BT-6) is present, then the Invoice total VAT amount in accounting currency (BT-111) shall be provided.</blockquote>
+<dl>
+<dt>Gravité</dt><dd>Erreur (la facture est rejetée)</dd>
+<dt>Vérifiée en</dt><dd>UBL, CII</dd>
+<dt>Termes métier</dt><dd>BT-6, BT-111</dd>
+</dl>
+</section>
+<section>
+<h2>Que signifie BR-53 ?</h2>
+<p>Quand la facture indique une devise de comptabilisation de la TVA (BT-6), la devise dans laquelle le vendeur doit déclarer la TVA lorsqu'elle diffère de la devise de facture, elle doit aussi donner le total de TVA dans cette devise (BT-111). En UBL c'est un second cac:TaxTotal dont le cbc:TaxAmount porte la devise de comptabilisation en currencyID ; un BT-6 égal à la devise de facture y passe. En CII c'est un second ram:TaxTotalAmount avec ce currencyID, et la règle échoue aussi quand BT-6 égale la devise de facture ; un montant absent y déclenche en plus BR-DEC-15.</p>
+<h2>Causes fréquentes</h2>
+<ul>
+<li>L'export écrit cbc:TaxCurrencyCode ou ram:TaxCurrencyCode depuis un paramètre mais ne convertit jamais le total de TVA.</li>
+<li>La devise fiscale est la devise de facture elle-même (EUR sur une facture en EUR), ce que CII refuse.</li>
+</ul>
+</section>
+<section>
+<h2>Comment corriger BR-53 ?</h2>
+<ol>
+<li>Ajoutez le total de TVA converti dans la devise de comptabilisation, arrondi à deux décimales, au cours que vos règles de TVA imposent ; seul le total, sans ventilation, figure dans cette devise.</li>
+<li>Si la TVA est déclarée dans la devise de facture, supprimez complètement le code de devise fiscale.</li>
+</ol>
+<h2>XML corrigé (exemple minimal rédigé par nous)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cbc:TaxCurrencyCode&gt;PLN<wbr>&lt;/cbc:TaxCurrencyCode&gt;</span><span class="ln" style="--i:0">&lt;!-- after the TaxTotal in the invoice currency, a second one with only the total in PLN --&gt;</span><span class="ln" style="--i:0">&lt;cac:TaxTotal&gt;</span><span class="ln" style="--i:2">  &lt;cbc:TaxAmount currencyID=&quot;PLN&quot;&gt;206.13<wbr>&lt;/cbc:TaxAmount&gt;</span><span class="ln" style="--i:0">&lt;/cac:TaxTotal&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:TaxCurrencyCode&gt;PLN<wbr>&lt;/ram:TaxCurrencyCode&gt;</span><span class="ln" style="--i:0">&lt;!-- in ram:SpecifiedTradeSettlementHeaderMonetarySummation, both totals --&gt;</span><span class="ln" style="--i:0">&lt;ram:TaxTotalAmount currencyID=&quot;EUR&quot;&gt;48.50<wbr>&lt;/ram:TaxTotalAmount&gt;</span><span class="ln" style="--i:0">&lt;ram:TaxTotalAmount currencyID=&quot;PLN&quot;&gt;206.13<wbr>&lt;/ram:TaxTotalAmount&gt;</span></code></pre>
+<p class="note">Valeurs d'exemple uniquement. Remplacez ou complétez les éléments de votre fichier ; l'ordre des éléments est imposé dans les deux syntaxes.</p>
+</section>
+<section>
+<h2>Vérifier votre fichier gratuitement</h2>
+<p>Le vérificateur gratuit exécute les règles officielles EN 16931, XRechnung et Peppol dans votre navigateur. Votre fichier n'est pas envoyé.</p>
+<p><a class="button" href="../../index.html">Ouvrir le vérificateur gratuit</a></p>
+</section>
+<section class="cta">
+<p><span class="state">En développement — accès anticipé</span></p>
+<h2>Corriger et expliquer, pour les experts-comptables et les équipes de facturation</h2>
+<p>Un service payant qui explique chaque règle en échec en français, en allemand, en néerlandais ou en anglais clair et propose un fichier corrigé est en cours de développement. <a href="https://example.invalid/industries/eu-e-invoicing/">Accès anticipé</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Identifiant et message officiel de la règle : CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), compilés depuis le commit amont 6e35e0a. L'explication, les causes, la correction et le XML de cette page sont les nôtres, pas ceux de l'éditeur de la règle. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Ni conseil fiscal ni conseil juridique.</strong> Cette page explique ce que vérifie une règle de validation et comment faire passer un fichier. Elle ne dit pas quel régime de TVA s'applique à votre vente ; demandez à votre expert-comptable. <strong>Sans garantie (no warranty) :</strong> gratuit et fourni en l'état ; vérifiez le résultat avant de vous y fier.</p>
+<p>Notre code et nos explications sont sous licence FSL-1.1-MIT. Les messages officiels des règles sont cités sous la licence de leur éditeur (EUPL-1.2, Apache-2.0, MPL-2.0), indiquée sur chaque page.</p>
+</footer>
+</main></body></html>

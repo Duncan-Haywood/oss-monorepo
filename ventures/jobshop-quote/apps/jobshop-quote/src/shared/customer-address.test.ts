@@ -3,6 +3,7 @@ import {
   AddressError,
   deliveryLines,
   invoiceBillTo,
+  invoiceShipTo,
   parseAddressLines,
   shipToBlock,
 } from "./customer-address";
@@ -48,5 +49,24 @@ describe("invoiceBillTo", () => {
   });
   it("uses the address alone for a blank company", () => {
     expect(invoiceBillTo("  ", ["12 Mill Road"])).toEqual(["12 Mill Road"]);
+  });
+});
+
+describe("invoiceShipTo", () => {
+  it("puts the company over the saved ship-to", () => {
+    expect(
+      invoiceShipTo("Example Robotics LLC", {
+        billTo: ["12 Mill Road"],
+        shipTo: ["Dock 3, 40 Canal Rd", "Springfield, OH 45502"],
+      }),
+    ).toEqual(["Example Robotics LLC", "Dock 3, 40 Canal Rd", "Springfield, OH 45502"]);
+  });
+  it("ships to the bill-to when no ship-to is saved, as the packing slip does", () => {
+    expect(invoiceShipTo("Example Robotics LLC", { billTo: ["12 Mill Road"], shipTo: [] })).toEqual(
+      ["Example Robotics LLC", "12 Mill Road"],
+    );
+  });
+  it("writes nothing when no address is saved", () => {
+    expect(invoiceShipTo("Example Robotics LLC", { billTo: [], shipTo: [] })).toEqual([]);
   });
 });

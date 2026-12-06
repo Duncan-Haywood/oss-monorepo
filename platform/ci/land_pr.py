@@ -19,6 +19,10 @@ one command per step:
     (merge refuses a head whose latest run of any check is red, required or
     not; --allow-red NAME, repeatable, merges past that one check: say why in
     the run record.)
+    python3 platform/ci/land_pr.py auto [N]      # arm GitHub auto-merge, only when all green
+    python3 platform/ci/land_pr.py armed [--disarm]  # open PRs armed with a red check
+    (GitHub auto-merge waits only for the *required* checks, so it merges past
+    a red `test` or venture job that `merge` would refuse: see AUTO_MERGE below.)
 
 Mark the PR ready when the work is pushed, not at the merge: `checks --ready
 --wait 1800`. Readying fires `ready_for_review`, which restarts the required
@@ -328,7 +332,9 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
             print(f"GATE DOWN: required check(s) {', '.join(missing)} have no check run; "
                   f"workflow(s) {', '.join(broken)} ended startup_failure on this head. The merge "
                   "will answer 405. This is a repository or account Actions setting, not your PR: "
-                  "do not re-land it; say so in the run record and tell the owner.")
+                  "do not re-land it; say so in the run record and tell the owner. To land it when "
+                  "the gates return, `land_pr.py auto` (never raw auto-merge: it skips red "
+                  "checks that are not required).")
             return 4
         if missing:
             state = "pending"
@@ -382,6 +388,76 @@ def cmd_merge(a, api=gh):
     return 0
 
 
+# AUTO_MERGE. While the required gates failed at startup (2026-12-02 to 06), runs armed GitHub
+# auto-merge (`pulls/N/ccr/auto_merge`) so their PRs would land when the gates came back. GitHub
+# auto-merge waits only for required checks, so when they returned it merged PRs whose `test`,
+# venture or `changed-ventures` job was red: 7 of the 12 auto-merged PRs from 2026-12-06 00:41
+# to 08:32 UTC had a red check at merge, against 5 of the 40 newest hand merges. One of them,
+# PR #21477 (a 72-character title, red `test` and `jobshop-site`), left main's `test` red for
+# every later PR, and at least five runs fixed the same title. `auto` arms only a head on which
+# every check has finished green (missing required gates are what it waits for); `armed` finds
+# PRs already armed whose newest run of a check is red, and `--disarm` turns their auto-merge off.
+# A push to an armed PR keeps it armed, so a red check can appear after arming: sweep with
+# `armed`, or arm again only after `checks` is green.
+
+
+def auto_merge_blockers(runs, allowed=()):
+    """(red, pending) check names that make arming auto-merge unsafe on this head."""
+    red = red_at_merge(runs, allowed)
+    pending = sorted(r["name"] for r in latest_runs(runs) if r.get("status") != "completed")
+    return red, pending
+
+
+def cmd_auto(a, api=gh):
+    pr = resolve(a.repo, a.number, api)
+    n, sha = pr["number"], pr["head"]["sha"]
+    runs = check_runs(a.repo, sha, api)
+    red, pending = auto_merge_blockers(runs, getattr(a, "allow_red", None) or ())
+    if not runs:
+        pending = ["(no check runs yet)"]
+    if red or pending:
+        why = (f"red: {', '.join(red)}" if red else "") + ("; " if red and pending else "") + \
+              (f"still running: {', '.join(pending[:8])}" if pending else "")
+        print(f"land_pr: not arming auto-merge on #{n} (head {sha[:9]}): {why}. GitHub auto-merge "
+              "waits only for the required checks and would merge past these; run "
+              "`checks --wait 1800` and arm once every check is green.", file=sys.stderr)
+        return 1
+    ready(a.repo, pr, api)
+    api(f"repos/{a.repo}/pulls/{n}/ccr/auto_merge", "PUT", {"merge_method": a.method})
+    print(f"armed: #{n} auto-merges ({a.method}) when the required checks report; every other "
+          f"check on {sha[:9]} is green. A later push keeps it armed: run `auto` again after one.")
+    return 0
+
+
+def open_armed_prs(repo, api=gh):
+    prs, page = [], 1
+    while True:
+        batch = api(f"repos/{repo}/pulls?state=open&per_page=100&page={page}")
+        prs += [p for p in batch if p.get("auto_merge")]
+        if len(batch) < 100:
+            return prs
+        page += 1
+
+
+def cmd_armed(a, api=gh):
+    armed = open_armed_prs(a.repo, api)
+    bad = []
+    for p in armed:
+        red = red_at_merge(check_runs(a.repo, p["head"]["sha"], api))
+        if red:
+            bad.append((p, red))
+    print(f"{len(armed)} open PR(s) armed for auto-merge; {len(bad)} with a red check on the head")
+    for p, red in bad:
+        line = f"  #{p['number']} {p['head']['sha'][:9]} red: {', '.join(red)}  {p.get('title', '')[:70]}"
+        if a.disarm:
+            api(f"repos/{a.repo}/pulls/{p['number']}/ccr/auto_merge", "DELETE")
+            line += "  -> disarmed"
+        print(line)
+    if bad and not a.disarm:
+        print("--disarm turns their auto-merge off (re-arm with `auto` once green).")
+    return 1 if bad and not a.disarm else 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--repo", default=None, help="owner/name (default: origin's)")
@@ -413,10 +489,18 @@ def main(argv=None):
     m.add_argument("--method", default="squash", choices=["squash", "merge", "rebase"])
     m.add_argument("--allow-red", action="append", default=[], metavar="NAME",
                    help="merge even though this check's newest run is red (repeatable)")
+    au = sub.add_parser("auto", help="arm GitHub auto-merge, only once every check is green")
+    au.add_argument("number", nargs="?", type=int)
+    au.add_argument("--method", default="squash", choices=["squash", "merge", "rebase"])
+    au.add_argument("--allow-red", action="append", default=[], metavar="NAME",
+                    help="arm even though this check's newest run is red (repeatable)")
+    ar = sub.add_parser("armed", help="open PRs armed for auto-merge whose head has a red check")
+    ar.add_argument("--disarm", action="store_true", help="turn their auto-merge off")
     a = p.parse_args(argv)
     a.repo = a.repo or repo_from_url(git("remote", "get-url", "origin")) or DEFAULT_REPO
     try:
-        return {"open": cmd_open, "body": cmd_body, "checks": cmd_checks, "merge": cmd_merge}[a.cmd](a)
+        return {"open": cmd_open, "body": cmd_body, "checks": cmd_checks, "merge": cmd_merge,
+                "auto": cmd_auto, "armed": cmd_armed}[a.cmd](a)
     except ApiError as e:
         print(f"land_pr: {e}", file=sys.stderr)
         return 2
