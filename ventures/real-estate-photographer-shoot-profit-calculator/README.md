@@ -13,6 +13,7 @@ more than it costs, and your month at your tier mix. Nothing is uploaded.
 - Profit = package fee + expected add-on fees - mileage - gear - outsourced editing - add-on cost - card fees.
 - Per hour = profit / all hours worked. Fee for target = the package fee that earns your target per hour.
 - Edit vs outsource = own editing minutes per photo priced at your target rate vs the service price per photo.
+- Outsourced add-on editing (drone, twilight) is priced as add-on edit minutes divided by your minutes per photo, times the service price per photo (the default 2 minutes when you enter 0).
 
 Not modelled: income and self-employment tax, rush fees, reshoots, MLS licensing, surcharges, second shooters.
 The example numbers are illustrative, not a benchmark. Not legal, tax or financial advice.

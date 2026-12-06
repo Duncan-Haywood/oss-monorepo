@@ -46,6 +46,7 @@ export function clean(input = {}) {
   for (const t of TIERS) {
     if (o[`t${t}Photos`] <= 0) bad.push(`Tier ${t} needs at least one photo.`);
     if (o[`t${t}Fee`] <= 0) bad.push(`Tier ${t} needs a price above zero.`);
+    if (o[`t${t}ShootMin`] <= 0) bad.push(`Tier ${t} needs on-site minutes above zero.`);
   }
   if (o.targetHourly <= 0) bad.push("Target hourly must be above zero.");
   if (o.droneTakePct > 100 || o.twilightTakePct > 100 || o.floorplanTakePct > 100) bad.push("Add-on take rates are percentages of shoots, 0 to 100.");
@@ -69,7 +70,11 @@ export function tierCase(o, t, withAddons = true) {
     addCost += o[`${k}Cost`] * take[k];
   }
   const editMin = o.editInHouse ? photos * o.editMinutesPerPhoto + addEditMin : 0;
-  const editCash = o.editInHouse ? 0 : photos * o.outsourceCostPerPhoto + (addEditMin > 0 ? addEditMin / Math.max(o.editMinutesPerPhoto, 0.0001) * o.outsourceCostPerPhoto : 0);
+  // Outsourced add-on editing is priced as photo-equivalents: add-on edit minutes / minutes per photo.
+  // A photographer who outsources may type 0 own minutes per photo; dividing by (nearly) zero priced
+  // one drone add-on at tens of thousands, so fall back to the default minutes per photo then.
+  const minPerPhoto = o.editMinutesPerPhoto > 0 ? o.editMinutesPerPhoto : DEFAULTS.editMinutesPerPhoto;
+  const editCash = o.editInHouse ? 0 : photos * o.outsourceCostPerPhoto + addEditMin / minPerPhoto * o.outsourceCostPerPhoto;
   const totalMin = driveMin + shootMin + addMin + editMin + o.adminMinutes;
   const revenue = fee + addRevenue;
   const mileage = 2 * o.milesOneWay * o.mileageCost;
@@ -87,7 +92,7 @@ export function tierCase(o, t, withAddons = true) {
   };
 }
 
-// Break-even: at how many delivered photos per month does an editing service stop being cheaper than your own time?
+// Edit vs outsource, per delivered photo: your editing minutes priced at the target hourly against the service price.
 export function editBreakEven(o) {
   const perPhotoOwn = o.editMinutesPerPhoto / 60 * o.targetHourly;
   const diff = perPhotoOwn - o.outsourceCostPerPhoto;
@@ -131,7 +136,7 @@ export function estimate(input) {
   }
   const addonLift = r2(avg("profit") - TIERS.reduce((a, t, i) => a + bare[i].profit * mix[i], 0));
   findings.push({ severity: "info", title: `Add-ons at your take rates change average profit per shoot by ${addonLift}`,
-    detail: "Drone, twilight and floor plans earn only after their extra on-site, editing and direct cost. Raise a take rate by pitching it at booking, not at delivery." });
+    detail: "This is cash profit after each add-on's direct cost and card fee; its extra on-site and editing time is not priced in here but is counted in each tier's per-hour figure. Raise a take rate by pitching it at booking, not at delivery." });
   return {
     o, cases, findings, edit: be,
     month: { avgProfit: r2(avgProfit), avgHours: r2(avgHours), profit: r2(monthProfit), hours: r2(monthHours), effectiveHourly: r2(effectiveHourly),
