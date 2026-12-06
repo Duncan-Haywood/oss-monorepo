@@ -177,7 +177,9 @@ export function classify(r) {
 
 const FEE_BUCKETS = ["fvf", "international", "penalty", "depositfee", "ads", "listing", "subscription", "otherfee", "disputes", "labels", "credit", "other"];
 
-const keyOf = (r) => r.itemId || r.title || "(unknown item)";
+// A listing with variations carries one Item ID and a custom label (SKU) per variation, each with its own cost,
+// so the label is part of the key.
+const keyOf = (r) => (r.itemId || r.title || "(unknown item)") + (r.label ? " | " + r.label : "");
 
 // costs: { [item title | custom label | item id]: unitCost }
 export function analyze(rows, { costs = {}, returnsResellable = true } = {}) {
@@ -254,7 +256,7 @@ export function analyze(rows, { costs = {}, returnsResellable = true } = {}) {
   // ---- per item ----
   const items = new Map();
   const item = (l) => {
-    if (!items.has(l.key)) items.set(l.key, { key: l.key, name: l.title, itemId: l.itemId, label: l.label, units: 0, unitsRefunded: 0, orders: 0, revenue: 0, gross: 0, costs: 0, refunds: 0, ads: 0, labels: 0, net: 0 });
+    if (!items.has(l.key)) items.set(l.key, { key: l.key, name: l.label ? `${l.title} (${l.label})` : l.title, title: l.title, itemId: l.itemId, label: l.label, units: 0, unitsRefunded: 0, orders: 0, revenue: 0, gross: 0, costs: 0, refunds: 0, ads: 0, labels: 0, net: 0 });
     return items.get(l.key);
   };
   let attributedNet = 0;
@@ -278,7 +280,7 @@ export function analyze(rows, { costs = {}, returnsResellable = true } = {}) {
     }
   }
   const costFor = (it) => {
-    for (const k of [it.name, it.label, it.itemId, it.key]) if (k && typeof costs[k] === "number" && !Number.isNaN(costs[k])) return costs[k];
+    for (const k of [it.name, it.label, it.title, it.itemId, it.key]) if (k && typeof costs[k] === "number" && !Number.isNaN(costs[k])) return costs[k];
     return null;
   };
   const itemList = [...items.values()].map((it) => {
@@ -287,7 +289,7 @@ export function analyze(rows, { costs = {}, returnsResellable = true } = {}) {
     const costed = returnsResellable ? Math.max(0, netUnits) : it.units;
     const cogs = cost === null ? null : cost * costed;
     return {
-      ...it, netUnits, refundRate: it.units ? it.unitsRefunded / it.units : 0,
+      ...it, unitCost: cost, netUnits, refundRate: it.units ? it.unitsRefunded / it.units : 0,
       avgPrice: it.units ? it.revenue / it.units : 0,
       cogs, profit: cogs === null ? null : it.net - cogs,
       profitPerUnit: cogs !== null && netUnits > 0 ? (it.net - cogs) / netUnits : null,
