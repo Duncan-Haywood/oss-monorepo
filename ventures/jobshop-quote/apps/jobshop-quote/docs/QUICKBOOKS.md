@@ -43,6 +43,11 @@ What the invoice says (`planQuoteInvoice`, `invoiceMemo`):
   The work order is the number the win gave the job (ROADMAP, "Work order numbers"), the same one on
   the traveler and the packing slip, so the customer's receiving dock and accounts payable match the
   bill to the parts. A part left blank is left out ("Per our quote Q-1001." with neither).
+- **Bill to** (`BillAddr`): when the customer has a saved bill-to (the quote page's address card),
+  the quote's customer company on the first line and the saved lines under it, as the quote PDF's
+  "Prepared for" prints them; a full five-line address goes alone, since QuickBooks keeps five
+  lines (`invoiceBillTo`, `src/shared/customer-address.ts`). With none saved, nothing is sent and
+  QuickBooks fills in the customer's own billing address.
 - **Date:** today in the shop's time zone. No due date: QuickBooks applies the customer's terms.
 - **Private note:** `From Job Shop Quote: Q1001.`
 - Nothing internal: no costs, rates, markups, operations or notes.
@@ -154,13 +159,18 @@ What the file says (`invoiceIif`, `src/shared/qbd-iif.ts`):
   lacks, so a name over 31 characters is refused rather than cut. Header order from an
   invoice example on [Intuit's community](https://quickbooks.intuit.com/learn-support/en-us/other-questions/iif-import-invoices-qb2018-pro-desktop/00/1521800)
   (`... ADDR4 DUEDATE TERMS ...`, read 2026-12-01).
+- **Bill to:** the `ADDR1` to `ADDR5` columns of the `TRNS` row (after `TERMS`) carry the same
+  lines as the Online send: the customer company over the saved bill-to, or blanks when none is
+  saved. The `ADDR` columns are the ones on the `TRNS` header of the community invoice example
+  above (`BADDR` columns belong to the customer list, `!CUST`, which this file does not write).
+  Single and batch files both write it, each invoice with its own customer's address.
 - **Text:** tabs and line breaks become spaces, a double quote becomes two apostrophes (`0.500''`),
   and a leading `=`, `+`, `-` or `@` that is not a number gets an apostrophe. Bytes are
   Windows-1252, the encoding Desktop reads IIF in; a character outside it becomes `?`.
 
-Not written: class, sales tax (`AUTOSTAX`) lines, the bill-to address (quotes keep no address
-yet), and the "to be
-printed" flag (set to N). Not yet checked by importing into a real Desktop company file; back the
+Not written: class, sales tax (`AUTOSTAX`) lines, the ship-to address, and the "to be printed"
+flag (set to N). We have not checked whether Desktop keeps more than 41 characters of an address
+line (the saved lines take up to 70). Not yet checked by importing into a real Desktop company file; back the
 file up first, since QuickBooks cannot undo an IIF import.
 
 ## Several won quotes in one file
@@ -273,6 +283,15 @@ file at all. So the name is typed once and remembered per customer (`qbo_custome
   most three, customers before jobs). Nothing is picked without the estimator, and reading the
   list writes nothing. The list is cached five minutes per shop in the browser; names never reach
   the logs (the count does).
+- The same check on the batch card (2026-12-03, claim `batch-books-customer-check`): with
+  QuickBooks Online connected, an estimator's **Customer names in your QuickBooks** list offers the
+  company's customers as each row's suggestions and says under each row whether the name the file
+  will carry is in the books, close to a books name (with its "Use" buttons), a job the books lack,
+  or new (the Online import adds it). The section's heading counts them ("2 already there, 1 new",
+  "1 to check against your books") and opens by itself when a name is close or a missing job, then
+  stays as the user leaves it. It reads the same cached list as the send card and nothing more:
+  members below estimator, shops without a connection, and an empty batch see the card as before.
+  The check is against the Online company, so it says nothing about a Desktop company's names.
 
 Tests: `test/worker/quickbooks-customers.test.ts` (remembered across quotes and into the batch, a
 long name typed on the batch card, blank forgets, a refused download saves nothing, per shop);
@@ -282,7 +301,9 @@ back to the company, `Customer:Job` only to a job that exists). The customer lis
 card" (customers and jobs by full name, estimators only, per shop, a send to a picked job);
 `src/shared/qbo-customer.test.ts` (the close-name rules); `test/e2e/31-quickbooks-customer-picker.spec.ts`
 (the card's "not in your QuickBooks yet", the one-click books spelling, a missing job, one
-customer in the books after two sends).
+customer in the books after two sends). The batch card's check: `countBooksMatches` in
+`src/shared/qbo-customer.test.ts`; `test/e2e/33-quickbooks-batch-books-check.spec.ts` (a close
+name flagged and counted, a new one, the one-click books spelling, the section staying open).
 
 ## Turning it on (owner)
 

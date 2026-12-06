@@ -438,6 +438,10 @@ import {
   suspectList,
   updateSuspect,
 } from "../../services/suspect-parts";
+import {
+  saveSuspectReminderSettings,
+  suspectReminderSettings,
+} from "../../services/suspect-parts/reminders";
 import type { AppEnv } from "../../types";
 
 const text = (max: number) => z.string().max(max);
@@ -1304,6 +1308,21 @@ const suspectBody = z.object({
   notes: text(SUSPECT_TEXT_MAX).optional(),
 });
 routes.get("/suspect-parts", async (c) => c.json(await suspectList(c.var.ctx, c.var.tenant.orgId)));
+// The report-date email 14 and 3 days before, and once after (services/suspect-parts/reminders.ts):
+// each member's own switch, readable on every plan like the register.
+routes.get("/suspect-parts/reminders", async (c) => {
+  const t = c.var.tenant;
+  return c.json(await suspectReminderSettings(c.var.ctx, t.orgId, t.userId, t.role));
+});
+routes.put(
+  "/suspect-parts/reminders",
+  validate("json", z.object({ on: z.boolean() })),
+  async (c) => {
+    const t = c.var.tenant;
+    const { on } = c.req.valid("json");
+    return c.json(await saveSuspectReminderSettings(c.var.ctx, t.orgId, t.userId, t.role, on));
+  },
+);
 routes.get("/suspect-parts/export.csv", async (c) => {
   const csv = await suspectCsvFor(c.var.ctx, c.var.tenant.orgId);
   return new Response(csv, {

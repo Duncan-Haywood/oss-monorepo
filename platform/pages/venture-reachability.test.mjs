@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { unreachable, scan, ALLOW } from './venture-reachability.mjs';
 
 const VENTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'ventures');
@@ -42,6 +43,22 @@ test('every allowlisted page exists and still needs the exemption', () => {
   }
 });
 
+// Generated pages are gitignored and written by the site build. generated-pages.test.mjs
+// runs those generators in the real tree while this file runs in parallel, so a
+// gitignored page can appear mid-scan (PR #21516's CI, 2026-12-03, shed-designer).
+// Only committed or committable pages are checked here.
+function notIgnored(rel) {
+  if (!rel.length) return rel;
+  try {
+    const out = execFileSync('git', ['check-ignore', '--stdin'], { cwd: VENTURES, input: rel.join('\n'), encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] });
+    const ignored = new Set(out.split('\n').filter(Boolean));
+    return rel.filter((r) => !ignored.has(r));
+  } catch (e) {
+    if (e.status === 1) return rel; // nothing ignored
+    return rel; // not a git checkout: check everything
+  }
+}
+
 test("every venture page is reachable from its own index.html", () => {
-  assert.deepEqual(scan(VENTURES), []);
+  assert.deepEqual(notIgnored(scan(VENTURES)), []);
 });
