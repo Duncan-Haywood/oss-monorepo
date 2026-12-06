@@ -1,6 +1,6 @@
 ---
-title: "Quality audit round 147: 0 of 2 sampled at the bar; an AdSense journal that could never reconcile"
-seo_title: "Quality audit 147: an AdSense journal that could not reconcile"
+title: "Quality audit round 147b: 0 of 2 sampled at the bar; an AdSense journal that could never reconcile"
+seo_title: "Quality audit 147b: an AdSense journal that could not reconcile"
 date: 2026-12-05
 tags: [quality-audit, evaluation, testing]
 description: "Neither sampled tool meets the bar. An AdSense journal tool booked invalid-traffic deductions to Bank; a tuition calculator read blank fields as zero. Fixed."
