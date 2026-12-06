@@ -38,7 +38,7 @@ that field is read). 734 and 1072 were already checked and now carry their names
 
 All 54 active warnings in these families are now implemented. Each HU-020..026 finding has
 a `nav` field: the Annex I code, or `null` for the five checks NAV does not make.
-`hungary-nav-annex1.test.mjs` (18 tests) holds the Annex I code list and fails if the module
+`hungary-nav-annex1.test.mjs` (17 tests) holds the Annex I code list and fails if the module
 cites a calculation code that is not on it.
 
 ## Measured

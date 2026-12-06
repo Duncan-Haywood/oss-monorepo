@@ -3,6 +3,7 @@ import {
   AddressError,
   deliveryLines,
   formatShipTos,
+  invoiceBillTo,
   MAX_SHIP_TOS,
   parseAddressLines,
   parseShipTos,
@@ -69,5 +70,24 @@ describe("several ship-to addresses", () => {
 
   it("labels an address for the picker by its first two lines", () => {
     expect(shipToLabel(["Plant 2", "400 River Rd", "Dayton, OH"])).toBe("Plant 2, 400 River Rd");
+  });
+});
+
+describe("invoiceBillTo", () => {
+  it("puts the company over the saved bill-to, as the quote PDF does", () => {
+    expect(
+      invoiceBillTo("Example  Robotics LLC ", ["12 Mill Road", "Springfield, OH 45501"]),
+    ).toEqual(["Example Robotics LLC", "12 Mill Road", "Springfield, OH 45501"]);
+  });
+  it("writes nothing when no bill-to is saved", () => {
+    expect(invoiceBillTo("Example Robotics LLC", [])).toEqual([]);
+  });
+  it("leaves the company off when it would make a sixth line, and never cuts the address", () => {
+    const five = ["a", "b", "c", "d", "e"];
+    expect(invoiceBillTo("Example Robotics LLC", five)).toEqual(five);
+    expect(invoiceBillTo("Example Robotics LLC", five.slice(0, 4))).toHaveLength(5);
+  });
+  it("uses the address alone for a blank company", () => {
+    expect(invoiceBillTo("  ", ["12 Mill Road"])).toEqual(["12 Mill Road"]);
   });
 });
