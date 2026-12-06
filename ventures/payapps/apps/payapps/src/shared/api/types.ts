@@ -507,6 +507,8 @@ export interface EstimateSummaryDto {
   bidDueOn: string | null;
   sentOn: string | null;
   decidedOn: string | null;
+  /** The last day an email draft to the GC was copied or opened from PayApps; null: never. */
+  lastEmailedOn: string | null;
   status: EstimateStatus;
   validDays: number;
   markupBps: Record<CostCategory, number>;

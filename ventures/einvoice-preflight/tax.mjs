@@ -194,7 +194,7 @@ export function inspectReverseChargeCategory(invoice) {
   });
   breakdown.forEach((row, index) => {
     if (path || !row || typeof row !== "object") return;
-    if (!otherVatex(row.tax_reason_code) && !otherVatex(row.exemption_reason_code) && mentionsReverseCharge(row.exemption_reason, row.tax_reason, row.tax_reason_code)) path = `/tax_breakdown/${index}/tax_category`;
+    if (!otherVatex(row.tax_reason_code) && !otherVatex(row.exemption_reason_code) && mentionsReverseCharge(row.exemption_reason, row.tax_reason, row.tax_reason_code, row.exemption_reason_code)) path = `/tax_breakdown/${index}/tax_category`;
   });
   if (!path && !otherVatex(invoice.tax_exemption_reason_code) && mentionsReverseCharge(invoice.tax_exemption_reason, invoice.tax_exemption_reason_code)) path = "/tax_exemption_reason";
   if (!path) return [];

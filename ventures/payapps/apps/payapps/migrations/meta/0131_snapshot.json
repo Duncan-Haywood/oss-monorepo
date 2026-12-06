@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "b14cbbec-5512-460f-a9a0-30daebfa92db",
+  "id": "908f74eb-7891-4c7a-96fb-1154356204d0",
   "prevId": "3ecc1b84-9c3d-4a1a-a92f-521328b1b804",
   "tables": {
     "account": {
@@ -2863,6 +2863,13 @@
         },
         "decided_on": {
           "name": "decided_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "last_emailed_on": {
+          "name": "last_emailed_on",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -8114,13 +8121,6 @@
         },
         "fl_lien_served_on": {
           "name": "fl_lien_served_on",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "fl_lien_contest_served_on": {
-          "name": "fl_lien_contest_served_on",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

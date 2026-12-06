@@ -1,7 +1,8 @@
 // A customer's saved bill-to and ship-to (services/customer-addresses.ts): typed once on a quote,
 // read back on every quote to the same customer (case and spacing ignored), printed on the quote PDF
 // under the company, used as the packing slip's ship-to when none is typed; forgotten when both are
-// blank; estimators save, viewers read; refused when too long and across shops.
+// blank; several ship-tos, one picked on the slip with `addr`; estimators save, viewers read;
+// refused when too long or too many and across shops.
 import type { QuoteDetailDto } from "@shared/api";
 import type { CustomerAddressDto } from "@shared/customer-address";
 import { describe, expect, it } from "vitest";
@@ -112,6 +113,37 @@ describe("customer address", () => {
     expect(slip).toContain("Will call");
     expect(slip).not.toContain("Dock 3");
 
+    // Several ship-tos: the first is the default, `addr` picks another, a typed one still wins,
+    // and a number past the saved list is refused rather than shipped to another dock.
+    const several = await json<CustomerAddressDto>(
+      saveAddress(t, q.id, {
+        billTo: "100 Main St\nSpringfield, OH 45501",
+        shipTo: "Dock 3\n \nPlant 2\n400 River Rd\n\n\nPlater Inc dock",
+      }),
+    );
+    expect(several.shipTos).toEqual([["Dock 3"], ["Plant 2", "400 River Rd"], ["Plater Inc dock"]]);
+    expect(several.shipTo).toEqual(["Dock 3"]);
+    expect((await json<CustomerAddressDto>(address(t, q.id))).shipTos).toEqual(several.shipTos);
+    slip = await text(await api(t.path(`/quotes/${q.id}/shipment.pdf`), { as: t.userId }));
+    expect(slip).toContain("Dock 3");
+    expect(slip).not.toContain("Plant 2");
+    slip = await text(await api(t.path(`/quotes/${q.id}/shipment.pdf?addr=2`), { as: t.userId }));
+    expect(slip).toContain("Plant 2");
+    expect(slip).toContain("400 River Rd");
+    expect(slip).toContain("Example Robotics LLC");
+    expect(slip).not.toContain("Dock 3");
+    slip = await text(
+      await api(t.path(`/quotes/${q.id}/shipment.pdf?addr=3&to=Will%20call`), { as: t.userId }),
+    );
+    expect(slip).toContain("Will call");
+    expect(slip).not.toContain("Plater Inc dock");
+    expect(
+      (await api(t.path(`/quotes/${q.id}/shipment.pdf?addr=4`), { as: t.userId })).status,
+    ).toBe(409);
+    expect(
+      (await api(t.path(`/quotes/${q.id}/shipment.pdf?addr=0`), { as: t.userId })).status,
+    ).toBe(400);
+
     // The sent PDF is the one that went out, whatever is saved later.
     await json(saveAddress(t, q.id, { billTo: "9 New Rd" }));
     const sent = await text(await api(t.path(`/quotes/${q.id}/pdf`), { as: t.userId }));
@@ -125,6 +157,8 @@ describe("customer address", () => {
     expect((await saveAddress(t, q.id, { billTo: "a\nb\nc\nd\ne\nf" })).status).toBe(400);
     expect((await saveAddress(t, q.id, { billTo: "x".repeat(71) })).status).toBe(400);
     expect((await saveAddress(t, q.id, { billTo: "ok", shipTo: "y".repeat(71) })).status).toBe(400);
+    const eleven = Array.from({ length: 11 }, (_, i) => `Dock ${i}`).join("\n\n");
+    expect((await saveAddress(t, q.id, { billTo: "ok", shipTo: eleven })).status).toBe(400);
 
     const viewer = await addMember(t.orgId, "viewer");
     expect((await address(t, q.id, viewer)).status).toBe(200);

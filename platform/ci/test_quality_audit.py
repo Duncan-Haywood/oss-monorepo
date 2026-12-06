@@ -110,6 +110,21 @@ class QualityAuditTest(unittest.TestCase):
         assert len([p for p in later if p["stratum"] == "research"]) == 2
 
 
+    def test_draw_skips_a_flagship_unchanged_since_its_audit(self):
+        old = [audit(subject=f, stratum="flagship", date="2026-11-01") for f in POP["flagship"]]
+        today = dt.date(2026, 11, 13)
+        first = q.draw("x", audits=old, pop=POP, today=today)[0]["subject"]
+        seen = []
+        def unchanged(subject, date):
+            seen.append((subject, date))
+            return subject == first
+        picks = q.draw("x", audits=old, pop=POP, today=today, unchanged=unchanged)
+        assert picks[0]["stratum"] == "flagship" and picks[0]["subject"] != first
+        assert (first, "2026-11-01") in seen
+        # every flagship unchanged: none drawn; a never-audited one is drawn without asking
+        assert all(p["stratum"] != "flagship" for p in q.draw("x", audits=old, pop=POP, today=today, unchanged=lambda s, d: True))
+        assert q.draw("x", audits=[], pop=POP, today=today, unchanged=lambda s, d: True)[0]["stratum"] == "flagship"
+
     def test_draw_skips_subjects_rounds_in_flight_hold(self):
         today = dt.date(2026, 11, 19)
         first = q.draw("2026-11-19-d-0001", audits=[], pop=POP, today=today)

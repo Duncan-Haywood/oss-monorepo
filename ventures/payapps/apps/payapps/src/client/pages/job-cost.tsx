@@ -30,14 +30,12 @@ import { PayrollImport } from "../components/payroll-import";
 import { PHONE_CELL, PHONE_MONEY, PHONE_ROW, PhoneLabel } from "../components/phone-row";
 import { SubInsuranceWarning } from "../components/sub-insurance-warning";
 import { api, projectPath } from "../lib/api";
+import { JOB_COST_NOTE, overUnderText } from "../lib/job-cost-text";
 
 export { SubInsuranceWarning };
 
 const money = (c: number | null) => (c === null ? "—" : formatCents(c));
 const pct = (b: number | null) => (b === null ? "—" : formatBps(b));
-
-export const JOB_COST_NOTE =
-  "A working schedule worked by cost-to-cost percent complete, from the costs and budgets typed here and your sent pay applications. It is not a financial statement or accounting advice: review it with your accountant before it goes to a surety or a bank.";
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
@@ -47,12 +45,6 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
       {note && <div className="text-xs text-slate-500">{note}</div>}
     </div>
   );
-}
-
-export function overUnderText(cents: number | null): string {
-  if (cents === null) return "—";
-  if (cents === 0) return "Even";
-  return cents > 0 ? `${formatCents(cents)} over billed` : `${formatCents(-cents)} under billed`;
 }
 
 export function JobCostPage() {

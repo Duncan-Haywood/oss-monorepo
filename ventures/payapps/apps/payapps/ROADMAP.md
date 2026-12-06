@@ -21,7 +21,7 @@ nothing to copy. No customers yet. Paid plans are dark
   claim of lien panel shows the day the lien ends, one year after recording (§ 713.22(1),
   `flLienEnforceBy` in `packages/lien-waivers/src/fl-lien.ts`; a 29 February recording runs to 28
   February, never later), and saves the day an owner's notice of contest was served on you
-  (`projects.fl_lien_contest_served_on`, migration 0131; the same `PUT .../notices/fl/claim-of-lien/recorded`,
+  (`projects.fl_lien_contest_served_on`, migration 0132; the same `PUT .../notices/fl/claim-of-lien/recorded`,
   `contestServedOn` omitted keeps the saved day, refused before the recording day or with no
   recording, cleared with the recording), showing the 60-day suit-by day (`flContestSuitBy`). While
   money is owed (unpaid plus retainage), the cash page and weekly email say so (`flLienLifeText`,
@@ -4702,6 +4702,17 @@ nothing to copy. No customers yet. Paid plans are dark
   sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
   lists change orders, not their lines; additions less deductions give the same line 2 either way.
 - **Material price escalation front door** (2026-12-01, material-price-escalation): `pay-app-guides/material-price-escalation.html` and `escalation.mjs` work an escalation clause per material (threshold paid on the excess or in full, two-way, cap on increases, markup on a net increase, notice date) and draft the change order request; the approved result goes into PayApps as an ordinary change order line or deduction. Not done: escalation inside the app (a saved clause per job and a monthly index check), if contractors ask.
+- State bond claims, Arkansas (2026-12-06, arkansas-payment-bond-claims, every plan). Read from Act 986
+  of 2021 (House Bill 1855) on arkleg.state.ar.us, rendered page by page because the PDF marks
+  deletions by strike-through; the as-amended §§ 18-44-503, 18-44-508 and 22-9-403 appended to
+  `ventures/pay-app-guides/sources/state-bond-claims.txt`. Bond required over $50,000 (§ 18-44-503(a));
+  anyone with no contract with the bonded contractor notifies the contractor and its surety within
+  90 days after its last day (§ 18-44-508(d)); the suit within one year from final payment or the
+  prime stopping work, whichever is first (§ 18-44-508(b)), listed undated with the day it waits for.
+  Forty-three states and D.C. in `STATE_BOND_RULES`; test in `src/shared/state-bond.test.ts`. The bond
+  pages' generator now writes "an Arizona"/"an Ohio" and "the District of Columbia" (it wrote "a Ohio").
+  Not done: Tennessee (no free official host); amendments to the Arkansas sections by the 2023 or 2025
+  sessions not checked.
 - State bond claims, Mississippi (2026-12-05, state-bond-claims-ar-ms-tn, every plan). Miss. Code
   Ann. § 31-5-51 read in 2024 House Bill 1060 and § 31-5-53 in 2004 House Bill 1581, both reprinted
   in full on billstatus.ls.state.ms.us (the code itself is only on a commercial host, which refused
@@ -4730,7 +4741,12 @@ nothing to copy. No customers yet. Paid plans are dark
 - Job schedule, part 2 (part 1, activities, the sequence check, the shift and the lookahead PDF,
   done 2026-11-27; the crew lookahead across every job and the company's holidays left out of
   workdays, done 2026-11-27; the daily reports' missing days skipping the company's holidays, done
-  2026-11-27): a GC's schedule read from its PDF export into activities (the P6/XER import is done
+  2026-11-27): a GC's schedule read from its PDF export into activities, done 2026-12-06
+  (schedule-pdf-import, `src/shared/schedule-pdf.ts`: the table P6 or Microsoft Project prints, WBS bands
+  by indent, "A" actual marks, wrapped names, percent and predecessors when printed; checked on made-up
+  sheets and one Chromium-printed P6-style layout, `test/fixtures/schedule-p6-chrome.pdf`, not yet on a
+  real GC's PDF; next, if contractors send them: a real P6 and Project print re-benched, and OCR for a
+  scanned schedule) (the P6/XER import is done
   2026-11-27; delays against an activity from the daily reports' lost hours, with the delay log as
   change order backup, done 2026-11-27, job-schedule-part-2-delays; the delay log's days as
   calendar days on the change order's time, done 2026-11-29, delay-days-co-time); next, if
@@ -4746,7 +4762,9 @@ nothing to copy. No customers yet. Paid plans are dark
   cost type as bid are done, 2026-11-26): a sub quote on the estimate carried to the job as a
   subcontract commitment is done 2026-11-28 (estimate-sub-quote-commitments); a material supplier's
   quote carried as a purchase order is done 2026-12-01 (estimate-supplier-quote-purchase-orders); "last emailed" on an estimate (as change orders
-  keep it), if people ask
+  keep it) is done 2026-12-06 (estimate-last-emailed: copying or opening the GC email draft records the day,
+  shown on the estimate and under the status in the list; won and lost estimates refuse it). Next, if
+  people ask: a row per draft in an estimate history, as change orders keep one
 - Lien waivers: Mississippi part 4, if asked: a county's own holiday (§ 3-3-7(2), Mardi Gras on the
   coast) chosen per job, so the moved 60th day can count it (part 3, § 1-3-67, done 2026-11-28). California
   preliminary notice part 4: Code Civ. Proc. § 2015.5's perjury sentence on the § 8118 declaration
