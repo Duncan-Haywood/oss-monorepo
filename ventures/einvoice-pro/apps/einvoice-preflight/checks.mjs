@@ -22,6 +22,7 @@ import { inspectPaymentTerms } from "./terms.mjs";
 import { inspectNlVatShape, inspectPartyVat } from "./vat.mjs";
 import { acceptedLineNet, flatTaxTotal, isNegativeInvoice, summedLineNet, taxGroups, taxPercentOf } from "./linenet.mjs";
 import { parseDecimal, roundHalfUpToCents } from "./numbers.mjs";
+import { isIso4217Code } from "./currencies.mjs";
 import { inspectXmlValues } from "./xmlvalues.mjs";
 import { XRECHNUNG_EXTENSION } from "./profile.mjs";
 
@@ -101,6 +102,10 @@ export function checkInvoice(invoice) {
   // case test let "E1R", "ÉUR" and "E R" through.
   if (typeof invoice.currency !== "string" || !/^[A-Z]{3}$/.test(invoice.currency)) {
     fail("INV-004", "Currency is not a three-letter uppercase code.", "Use an ISO-style code such as EUR or GBP.", "/currency");
+  } else if (!isIso4217Code(invoice.currency)) {
+    // Right shape, but not on the code list the official rules use (red team 2026-12-06).
+    fail("INV-004", `Currency "${invoice.currency}" is not an ISO 4217 code the EN 16931 rules accept (BR-CL-04).`,
+      "Use the current ISO 4217 code, for example EUR, GBP or USD (BGN is no longer accepted since Bulgaria adopted the euro; ANG became XCG).", "/currency");
   }
 
   for (const partyName of ["supplier", "customer"]) {

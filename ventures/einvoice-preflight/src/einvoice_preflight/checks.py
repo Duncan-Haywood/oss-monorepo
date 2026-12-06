@@ -26,6 +26,9 @@ from .lineext import inspect_line_extension
 from .terms import inspect_payment_terms
 from .vat import inspect_party_vat
 
+# ISO 4217 codes the EN 16931 rules accept (BR-CL-04); the same list as currencies.mjs.
+ISO_4217_CODES = frozenset("AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNH CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VES VED VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG".split())
+
 
 def _money(value: Any) -> Decimal | None:
     result = _number(value)
@@ -84,6 +87,10 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
     # ISO 4217 alpha-3 is three ASCII letters (BR-CL-04); str.isupper() let "E1R" and "ÉUR" through.
     if not isinstance(invoice.get("currency"), str) or not re.fullmatch(r"[A-Z]{3}", invoice["currency"]):
         fail("INV-004", "Currency is not a three-letter uppercase code.", "Use an ISO-style code such as EUR or GBP.", "/currency")
+    elif invoice["currency"] not in ISO_4217_CODES:
+        # Right shape, but not on the code list the official rules use (red team 2026-12-06; currencies.mjs).
+        fail("INV-004", f'Currency "{invoice["currency"]}" is not an ISO 4217 code the EN 16931 rules accept (BR-CL-04).',
+             "Use the current ISO 4217 code, for example EUR, GBP or USD (BGN is no longer accepted since Bulgaria adopted the euro; ANG became XCG).", "/currency")
     for party_name in ("supplier", "customer"):
         party = invoice.get(party_name)
         # BT-46 (buyer identifier) is optional in EN 16931. A parsed file may omit it when the buyer
