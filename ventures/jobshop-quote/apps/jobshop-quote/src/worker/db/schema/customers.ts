@@ -22,3 +22,21 @@ export const customerAddresses = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.orgId, t.customerKey] })],
 );
+
+// One customer spelling merged into another (services/customers.ts, shared/customers.ts): "Beta Inc"
+// counted under "Beta Machining" on the Customers page and sharing its saved address, without
+// rewriting a quote. Both keys are `customerKey` form. `into_key` is always a final customer (the
+// service re-points a chain when it merges), and deleting the row undoes the merge.
+export const customerMerges = sqliteTable(
+  "customer_merges",
+  {
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    fromKey: text("from_key").notNull(),
+    intoKey: text("into_key").notNull(),
+    mergedBy: text("merged_by").references(() => user.id, { onDelete: "set null" }),
+    mergedAt: ts("merged_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.fromKey] })],
+);

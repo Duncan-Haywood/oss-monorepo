@@ -374,6 +374,7 @@ export function digestPreviewText(p: CashDigest): string {
   const punch = p.punchJobs.length + p.morePunchJobs;
   const closeout = p.closeoutJobs.length + p.moreCloseoutJobs;
   const subIns = p.subs.length + p.moreSubs;
+  const subDocs = (p.subDocuments?.length ?? 0) + (p.moreSubDocuments ?? 0);
   const parts = [
     ...(jobs > 0 ? [`${jobs} job${jobs === 1 ? "" : "s"}`] : []),
     ...(certs > 0 ? [`${certs} insurance certificate${certs === 1 ? "" : "s"} to renew`] : []),
@@ -391,6 +392,9 @@ export function digestPreviewText(p: CashDigest): string {
       ? [`close-out documents past due on ${closeout} job${closeout === 1 ? "" : "s"}`]
       : []),
     ...(subIns > 0 ? [`insurance to chase from ${subIns} sub${subIns === 1 ? "" : "s"}`] : []),
+    ...(subDocs > 0
+      ? [`W-9s or licenses to chase from ${subDocs} sub${subDocs === 1 ? "" : "s"}`]
+      : []),
     ...(gaps > 0 ? [`weekdays without a daily report on ${gaps} job${gaps === 1 ? "" : "s"}`] : []),
   ];
   const list =

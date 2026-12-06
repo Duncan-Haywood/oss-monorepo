@@ -541,7 +541,7 @@ export function buildBooks(files, { costs = "", feeMode = "auto", openingInvento
     total,
     mileage,
     inventory,
-    schedule: scheduleWorksheet(channels, total, mileage, inventory),
+    schedule: scheduleWorksheet(channels, total, mileage, inventory, Math.max(...keys.map((k) => Number(k.slice(0, 4))))),
     findings: findings(channels, total, months, mileage, inventory),
     unread,
     problems,
@@ -573,8 +573,13 @@ export function soldUnits(details) {
  * often cost of goods sold, sometimes "other expenses"), the row says which
  * lines a number could belong to and leaves the decision to the preparer.
  */
-export function scheduleWorksheet(channels, total, mileage = null, inventory = null) {
+// Other expenses moved from line 27a to 27b on the 2025 form (Schedule C instructions
+// 2025, "What's New"); reports for 2024 or earlier print 27a.
+export const otherExpensesLine = (year) => (Number.isFinite(Number(year)) && Number(year) > 0 && Number(year) <= 2024 ? "27a" : "27b");
+
+export function scheduleWorksheet(channels, total, mileage = null, inventory = null, year = null) {
   const neg = (v) => r2(-v);
+  const other = otherExpensesLine(year);
   const rows = [
     { line: "1", label: "Gross receipts or sales", amount: r2(total.sales), note: "As the marketplaces recorded them. Compare with any 1099-K, which may also include sales tax and shipping." },
     { line: "2", label: "Returns and allowances", amount: neg(total.refunds), note: "Refunds the marketplaces deducted." },
@@ -583,8 +588,8 @@ export function scheduleWorksheet(channels, total, mileage = null, inventory = n
       : { line: "4 / 42", label: "Cost of goods sold", amount: total.cogs, note: total.cogs === null ? "Not computed: not every sale has a cost. Add costs or an inventory log, or use your purchase records." : "From the costs you supplied, sale by sale. Add an inventory log (what you bought, when) for Part III with opening and closing inventory." },
     { line: "8", label: "Advertising", amount: neg(total.ads), note: "Promoted listings and Etsy ads." },
     { line: "10", label: "Commissions and fees", amount: neg(total.platformFees), note: "Final value, transaction, processing, listing and commission fees." },
-    { line: "27a / 4", label: "Postage bought through the marketplace", amount: neg(total.labels), note: "Shipping labels. Often reported inside cost of goods or as an other expense; ask your preparer which." },
-    { line: "27a", label: "Other marketplace deductions", amount: neg(total.other), note: "Anything else between sales and payout (subscriptions, disputes, credits, shipping adjustments), net of credits." },
+    { line: `${other} / 4`, label: "Postage bought through the marketplace", amount: neg(total.labels), note: "Shipping labels. Often reported inside cost of goods or as an other expense; ask your preparer which." },
+    { line: other, label: "Other marketplace deductions", amount: neg(total.other), note: "Anything else between sales and payout (subscriptions, disputes, credits, shipping adjustments), net of credits." },
   ];
   if (inventory && !inventory.invalid) {
     const p = inventory;

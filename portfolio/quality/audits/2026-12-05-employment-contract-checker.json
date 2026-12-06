@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/employment-contract-checker",
+  "stratum": "venture",
+  "seed": "2026-12-05-h-53ba",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "an employment attorney who reviews offer letters for individual employees (and an equity-comp advisor for the option terms)",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 2,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran analyze() on the sample and eight hand-written clauses. The sample's 16 findings are each right against the text (18-month national non-compete, 24-month unprorated sign-on repayment, repurchase at cost, 30-day exercise window, 60-day notice). Wrong outputs: (1) every governing-law clause naming the worker's own state was flagged 'governed by California law, not CA', because the state name was turned into a regex with Object.values(string), i.e. 'C,a,l,i,...', which never matches; (2) 'the laws of the State of Delaware' was reported as 'State law'; (3) 'USD 165,000' gives a high 'No dollar figures ... the salary you were promised is not written anywhere'; (4) '$13,750 per month' against a promised $165,000 a year gives a high salary mismatch.",
+    "completeness": "All flags the VENTURE.yaml lists fire on the sample (non-compete length/scope/layoff, non-solicit, IP with no carve-out, repayment, bonus/commission, buyback, exercise window, arbitration, notice, unilateral change, salary/sign-on mismatch). Page walked in Playwright: Load an example then Check the contract renders the verdict, 16 findings, text and CSV downloads, no console errors. Governing-law check broken as above.",
+    "verification": "`node --test`: 24 pass. Seeded mutants: non-compete 'long' threshold 12 -> 24 months (survived), exercise window 3.1 -> 0.5 months (caught), clawback proration always true (survived). The governing-law test only checked a foreign state, so the never-matching comparison passed.",
+    "craft": "calc.mjs is one 200-line analyze() of regexes; readable and commented, but: the Object.values(string) bug; `a === salary || a === salary * 100 / 100` is a redundant comparison; clawback 'noFault' is satisfied by 'without cause' anywhere in the document (e.g. a severance clause), so it can suppress the layoff warning for a repayment clause that says nothing of layoffs.",
+    "claims": "README and page say text rules, not legal advice, no enforceability decision; disclaimer, no-warranty and usage opt-out present (index.html:117-121). VENTURE.yaml states it is unverified with any employee or attorney. The state notes are framed as pointers. Claims are backed except the salary-match claim, which misfires on 'USD' and monthly figures.",
+    "fitness": "An engineer pasting a typical offer gets a useful negotiation checklist. But common wording yields false highs ('USD 165,000', a monthly salary), 'any business that competes' (the standard phrasing of every non-compete) is always called 'broadly scoped' and pushed to high, and until the fix a worker in a listed state was told an in-state choice-of-law clause was foreign. An attorney would trust its flags only after re-reading each one.",
+    "domain": "Clause list matches practitioner checklists (NELA-style offer review). Departures: state notes miss Wyoming's 2025 non-compete ban (2025 Senate File 107, effective 2025-07-01) and other states' wage thresholds (OR, ME, VA, MD, RI, NH); California Labor Code 925 (choice of another state's law voidable for CA employees) is not mentioned where it most applies; a 90-day post-termination exercise window, the market default tied to the ISO 3-month rule, is flagged as a red flag alongside 30 days."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "sample contract findings",
+      "method": "read each clause of sampleContract() against its finding",
+      "command": "node -e analyze(sampleContract(), SAMPLE_SETTINGS)",
+      "expected": "16 findings incl. 18-month NC high, 24-month clawback high, 30-day exercise",
+      "observed": "as expected; verdict negotiate-before-signing",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "in-state choice of law, state CA",
+      "method": "contract law: a California-law clause for a California worker is not foreign",
+      "command": "node -e analyze('governed by the laws of California...', {state:'CA'})",
+      "expected": "no foreign-law finding",
+      "observed": "'The contract is governed by California law, not CA'",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "'the laws of the State of Delaware'",
+      "method": "standard US choice-of-law wording",
+      "command": "node -e analyze(..., {state:'CA'})",
+      "expected": "'governed by Delaware law'",
+      "observed": "'governed by State law, not CA'",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "salary written as 'USD 165,000'",
+      "method": "hand: the promised salary is in the text",
+      "command": "node -e analyze(..., {expectedSalary:'165000'})",
+      "expected": "no salary finding",
+      "observed": "high 'No dollar figures in the text'",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "monthly salary $13,750 vs promised $165,000/year",
+      "method": "hand: 13,750 x 12 = 165,000",
+      "command": "node -e analyze(...)",
+      "expected": "match or ask to confirm the annual figure",
+      "observed": "high salary mismatch",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "'$165K' salary",
+      "method": "k-suffix parsing",
+      "command": "node -e analyze(...)",
+      "expected": "no mismatch",
+      "observed": "no findings",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "Wyoming 12-month non-compete, state WY",
+      "method": "Wyoming 2025 Senate File 107 voids most non-competes",
+      "command": "node -e analyze(..., {state:'WY'})",
+      "expected": "a state pointer",
+      "observed": "no state note (WY not in STATE_NOTES)",
+      "result": "fail"
+    },
+    {
+      "dimension": "fitness",
+      "what": "benefits text 'three medical insurance options'",
+      "method": "no equity in the text",
+      "command": "node -e analyze(...)",
+      "expected": "no equity finding",
+      "observed": "medium 'Equity is mentioned without the vesting terms'",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "page walk: Load an example, Check the contract",
+      "method": "Playwright, page.route",
+      "command": "node walk.cjs ventures/employment-contract-checker",
+      "expected": "verdict and findings render",
+      "observed": "'Negotiate before you sign', 16 findings, no console errors",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "not-legal-advice and no-warranty on page",
+      "method": "read index.html",
+      "command": "grep -n 'No warranty' index.html",
+      "expected": "present",
+      "observed": "index.html:117",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "seeded mutants caught",
+      "method": "quality_mutate.py, 3 mutants",
+      "command": "node --test",
+      "expected": "3 of 3",
+      "observed": "1 of 3",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:104",
+      "change": "ncPeriod.months > 12 -> > 24",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:189",
+      "change": "ex.months <= 3.1 -> <= 0.5",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:154",
+      "change": "prorated = /(pro[- ]?rat|...)/.test(low) -> prorated = true",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Governing-law check flagged every contract under the worker's own state's law as foreign ('governed by California law, not CA'): the state name was compared via new RegExp(Object.values(string)), which never matches",
+      "where": "ventures/employment-contract-checker/calc.mjs:204",
+      "category": "logic-error",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21649"
+    },
+    {
+      "severity": "medium",
+      "what": "'the laws of the State of Delaware' (the usual wording) was reported as 'governed by State law'",
+      "where": "ventures/employment-contract-checker/calc.mjs:205",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21649"
+    },
+    {
+      "severity": "medium",
+      "what": "Salary written without a $ sign ('USD 165,000', '165,000 dollars') gives a high 'no dollar figures ... not written anywhere' finding",
+      "where": "ventures/employment-contract-checker/calc.mjs:35",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "A monthly or hourly salary in the text is compared with the promised annual figure and raises a high mismatch",
+      "where": "ventures/employment-contract-checker/calc.mjs:91",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Non-compete length threshold and clawback proration are untested: mutants changing 12 -> 24 months and forcing prorated=true survive",
+      "where": "ventures/employment-contract-checker/calc.test.mjs:1",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "State notes omit Wyoming's 2025 non-compete ban and the wage-threshold states (OR, ME, VA, MD, RI, NH); California Labor Code 925 is not mentioned for out-of-state choice of law",
+      "where": "ventures/employment-contract-checker/calc.mjs:4",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "'any business that competes' (standard non-compete wording) always counts as broadly scoped, so nearly every non-compete is high",
+      "where": "ventures/employment-contract-checker/calc.mjs:113",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Any use of 'options' (e.g. insurance options) triggers the equity block and a medium 'equity without vesting terms'",
+      "where": "ventures/employment-contract-checker/calc.mjs:196",
+      "category": "input-handling",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/21649"
+  ],
+  "verdict": "A useful negotiation checklist on the sample, with honest limits on the page, but not at an employment attorney's bar: four of six recomputed outputs were wrong (an in-state governing-law clause reported as foreign for every listed state, 'State of Delaware' read as 'State', and false high salary findings for 'USD' and monthly figures), two of three seeded mutants survived, and the state notes miss Wyoming's 2025 ban. The governing-law defects are fixed in PR 21649; the rest are open."
+}
