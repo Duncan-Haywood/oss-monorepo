@@ -7,17 +7,19 @@
   "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T04:23:37Z",
   "ended": "2026-12-06T04:26:37Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 47.28,
+  "tokens_in": 3561348,
+  "tokens_out": 17201,
+  "cost_usd": 1.6125,
+  "tool_calls": 43,
   "task": "Critique: stalled_prs.py hid owned-path PRs (friction cluster 1)",
   "projects": [],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21766",
   "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
@@ -54,7 +56,165 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 89 claimed, 0 workable. Ideas/requests empty. Route process/1 (draw). Backlog: no workable agent row (P130/P129/P132 in open PRs). main_health 370/371 (1 skip). Shipped: stalled_prs.py + orphan_prs.py list owned-path PRs marked [owned N]; 59 tests OK. Verdicts recorded for stalled_prs owned-path friction and prompt.md main-frozen friction (fixed by #21419). No backlog ids touched (P132 duplicate id renumber is in PR #21757).",
+  "notes": "Security queue: 89 claimed, 0 workable. Ideas/requests empty. Route process/1 (draw). Backlog: no workable agent row (P130/P129/P132 in open PRs). main_health 370/371 (1 skip). Shipped: stalled_prs.py + orphan_prs.py list owned-path PRs marked [owned N]; 59 tests OK. Verdicts recorded for stalled_prs owned-path friction and prompt.md main-frozen friction (fixed by #21419). No backlog ids touched (P132 duplicate id renumber is in PR #21757). Live stalled_prs: 328 stalled, 168 [owned N] previously hidden; 53 ready.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "b75ac06e-c578-5ac9-88f6-d1903431e409",
+    "transcripts": 1,
+    "first": "2026-12-06T04:23:37Z",
+    "last": "2026-12-06T05:10:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 87,
+        "output": 17201,
+        "thinking": 2895,
+        "cache_read": 3489996,
+        "cache_write_5m": 0,
+        "cache_write_1h": 71265,
+        "api_equivalent_usd": 1.6125,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 87,
+      "output": 17201,
+      "thinking": 2895,
+      "cache_read": 3489996,
+      "cache_write_5m": 0,
+      "cache_write_1h": 71265,
+      "api_equivalent_usd": 1.6125,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 43
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 47.28,
+      "active_minutes": 6.18,
+      "model_minutes": 3.09,
+      "tool_minutes": 3.09,
+      "waiting_on_human_minutes": 41.1,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 2.35,
+        "calls": 15
+      },
+      "git_pr": {
+        "minutes": 0.52,
+        "calls": 13
+      },
+      "shell_other": {
+        "minutes": 0.18,
+        "calls": 6
+      },
+      "testing": {
+        "minutes": 0.05,
+        "calls": 6
+      },
+      "editing": {
+        "minutes": 0.01,
+        "calls": 1
+      },
+      "ci_wait": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "stalled_prs.py": {
+        "minutes": 2.0,
+        "calls": 1,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.29,
+        "calls": 5,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.14,
+        "calls": 5,
+        "category": "shell_other"
+      },
+      "friction_rank.py": {
+        "minutes": 0.13,
+        "calls": 3,
+        "category": "reading"
+      },
+      "cat": {
+        "minutes": 0.08,
+        "calls": 6,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.07,
+        "calls": 6,
+        "category": "reading"
+      },
+      "land_pr.py open": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "mkdir": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "reading"
+      },
+      "promptctl.py route": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "trace filter premise, edit two tools + tests, live check",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 93.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
