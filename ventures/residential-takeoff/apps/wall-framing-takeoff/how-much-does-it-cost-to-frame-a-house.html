@@ -4,7 +4,7 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b26'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EW%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>How much does it cost to frame a house? Price the counted order</title>
-  <meta name="description" content="Framing cost is your prices times a counted order: 465 boards, 114 sheets, 211.5 ft of wall on a 1,120 sq ft ranch. A worksheet for your yard's prices, and what each choice moves.">
+  <meta name="description" content="Framing cost is your prices times a counted order: 465 boards and 114 sheets for a 1,120 sq ft ranch. Type your yard's prices; see what each choice moves.">
   <meta property="og:title" content="How much does it cost to frame a house? Price the counted order">
   <meta property="og:description" content="Every $100 per thousand board feet moves this ranch's framing bill by $590, every $1 a sheet by $114. Type your yard's prices; nothing here is a guessed price.">
   <link rel="canonical" href="./how-much-does-it-cost-to-frame-a-house.html">
@@ -138,7 +138,11 @@
   </footer>
   <script>
     (() => {
-      const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const money = (value) => {
+        const format = (v) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const text = format(Math.abs(value));
+        return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
+      };
       const run = () => {
         const sum = { lumber: 0, sheets: 0, labour: 0 };
         const blank = [];
