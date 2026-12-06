@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadCatalog } from '../lib/catalog.mjs';
-import { memoryStorage, addLine } from '../lib/cart.mjs';
+import { memoryStorage, addLine, cartTotals } from '../lib/cart.mjs';
 import { buildOrder, transition } from '../lib/order.mjs';
 import { orderTotals } from '../lib/pricing.mjs';
 import {
@@ -92,6 +92,26 @@ test('apparel economics match pricing.mjs orderTotals', { skip }, () => {
   assert.deepEqual(e.cost, t.cost);
   assert.ok(e.margin[0] > 0 && e.marginPct > 0.3 && e.marginPct < 0.34); // 50% markup = 33% margin
   assert.equal(e.unpriced.length, 0);
+});
+
+test('a multi-garment order is charged its one-time charges once, as the client was quoted', { skip }, () => {
+  // Red-team 2026-12-05: orderEconomics priced each line with its own
+  // orderTotals() call, so every apparel line carried its own batch setup
+  // (and fit block), overstating the order against the client's cart total.
+  const [a, b] = cat.apparel.slice(0, 2);
+  let lines = addLine([], { kind: 'apparel', id: a.id, route: 'mtm_factory' });
+  lines = addLine(lines, { kind: 'apparel', id: b.id, route: 'mtm_factory' });
+  lines = addLine(lines, { kind: 'apparel', id: 'no-such-piece', route: 'mtm_factory' });
+  const order = buildOrder({ cart: lines, client: { name: 'Cy' }, date: '2026-12-01T09:00:00Z', counter: 21, config: CFG });
+  const e = orderEconomics(order, cat);
+  const quoted = cartTotals(lines, { env: cat.env, pieces: cat, ...CFG });
+  assert.ok(quoted.orderLevel.length > 0);
+  for (const i of [0, 1]) {
+    assert.ok(Math.abs(e.price[i] - quoted.price[i]) < 1e-9, `price[${i}] ${e.price[i]} vs quoted ${quoted.price[i]}`);
+    assert.ok(Math.abs(e.deposit[i] - quoted.deposit[i]) < 1e-9);
+  }
+  assert.equal(e.units, 2);
+  assert.equal(e.unpriced.length, 1);
 });
 
 test('unknown pieces are listed as unpriced, not counted', () => {
