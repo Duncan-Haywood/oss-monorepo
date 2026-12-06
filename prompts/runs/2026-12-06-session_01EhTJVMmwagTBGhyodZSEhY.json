@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVMmwagTBGhyodZSEhY",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T16:18:26Z",
+  "ended": "2026-12-06T16:25:24Z",
+  "wall_minutes": 7.1,
+  "tokens_in": 7346708,
+  "tokens_out": 19700,
+  "cost_usd": 2.6849,
+  "tool_calls": 74,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21895",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' listed re-lands #21830 and #21858 and 'Start here' named wall-framing-takeoff #2. Both re-lands were claimed 0 minutes before my claim, and every remaining sub-part of #2 (bifold doors, dimension lines, furniture grey) was already claimed, so all three suggestions were dead ends."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "The company-address-g702-sworn entry's 'Not done' (estimate, closeout transmittal and daily report PDFs print the name alone) is stale: company-address-documents, the entry above it, already did that."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no new blog post: a one-field fix to an existing PDF is too small for a post (CLAUDE.md asks for consolidated posts, not one per PR)",
+      "did": "recorded it in the ROADMAP Done entry and the PR body",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 80 alerts, all claimed. No ideas pending. Routed to ventures. With the suggested bet items taken, I closed a payapps (bet #1) 'Not done' gap: the company phone on the OSHA 300A certification row, plus the privacy policy bump and tests.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "8cf4e1fb-43d2-5b78-bfd9-4fd44ce0a293",
+    "transcripts": 1,
+    "first": "2026-12-06T16:18:26Z",
+    "last": "2026-12-06T16:25:33Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 73,
+        "input": 141,
+        "output": 19700,
+        "thinking": 3641,
+        "cache_read": 7241310,
+        "cache_write_5m": 0,
+        "cache_write_1h": 105257,
+        "api_equivalent_usd": 2.6849,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 73,
+      "input": 141,
+      "output": 19700,
+      "thinking": 3641,
+      "cache_read": 7241310,
+      "cache_write_5m": 0,
+      "cache_write_1h": 105257,
+      "api_equivalent_usd": 2.6849,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 74,
+    "tools": {
+      "Bash": 74
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.1,
+      "active_minutes": 7.1,
+      "model_minutes": 4.13,
+      "tool_minutes": 2.98,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "git_pr": {
+        "minutes": 1.21,
+        "calls": 13
+      },
+      "reading": {
+        "minutes": 1.19,
+        "calls": 48
+      },
+      "testing": {
+        "minutes": 0.27,
+        "calls": 3
+      },
+      "shell_other": {
+        "minutes": 0.21,
+        "calls": 6
+      },
+      "building": {
+        "minutes": 0.08,
+        "calls": 1
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 2
+      }
+    },
+    "slow_helpers": {
+      "stalled_prs.py": {
+        "minutes": 0.69,
+        "calls": 1,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.59,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "npx": {
+        "minutes": 0.24,
+        "calls": 3,
+        "category": "testing"
+      },
+      "roadmap_claim.py payapps": {
+        "minutes": 0.22,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.22,
+        "calls": 14,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.21,
+        "calls": 6,
+        "category": "shell_other"
+      },
+      "date": {
+        "minutes": 0.08,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "pnpm": {
+        "minutes": 0.08,
+        "calls": 1,
+        "category": "building"
+      },
+      "grep": {
+        "minutes": 0.07,
+        "calls": 17,
+        "category": "reading"
+      },
+      "git push": {
+        "minutes": 0.07,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 0
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "small PDF field plus DTO, UI hint, policy text and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 55.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
