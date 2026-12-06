@@ -200,7 +200,8 @@
       "what": "Licence misstated: LICENSE is all rights reserved, but the README comparison table lists the tool as 'free, MIT', VENTURE.yaml's description says 'MIT', and the public page says the test suite cannot be mixed 'into MIT code'. A firm would act on that and copy or redistribute the code.",
       "where": "ventures/ids-model-check/README.md:442",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21804"
     },
     {
       "severity": "medium",
@@ -238,6 +239,6 @@
       "origin": "maintenance"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21804"],
   "verdict": "The IDS engine is expert-grade: it scores 334/334 on buildingSMART's corpus (re-run here at 870f9c4), applies XSD regex semantics exactly (anchoring, class subtraction, \\p{Lu}, and it rejects JS-isms like \\b, (?: and lazy quantifiers with a reason), matches materials through layer names, set names and categories, treats empty strings as missing, writes IFC GUIDs identical to buildingSMART's reference compression, and writes COBie 2.4 columns in the standard order. It does not meet the bar this round for two reasons a reader can check. First, the licence claims: LICENSE is all rights reserved, but README.md:442, VENTURE.yaml:7 and index.html:121 say MIT (claims 2). Second, the CI path, the one an ISO 19650 information manager uses to gate model drops, reports a failing optional specification as PASS with exit 0 (and JUnit failures=0), on a wrong reading of IDS optionality. Verification holds in CI only because the corpus is fetched there: two core-rule mutants survive the offline suite. Finished (completeness 3); bar not met because claims is 2."
 }

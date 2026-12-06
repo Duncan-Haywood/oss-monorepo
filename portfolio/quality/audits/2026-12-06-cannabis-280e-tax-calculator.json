@@ -174,14 +174,16 @@
       "what": "'Cash goes negative once operating expenses pass X' (shown on the page) is wrong when the state is decoupled (says 869,000; cash is -16,170 there; correct 851,612.90) and when 280E is off (says 869,000; correct = gross profit 1,100,000).",
       "where": "ventures/cannabis-280e-tax-calculator/tax.mjs:53",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21804"
     },
     {
       "severity": "medium",
       "what": "COGS FAQ cites section 263A as an available cost rule; under Harborside (151 T.C. 176, aff'd 9th Cir. 2021) and 263A(a)(2) a 280E reseller is limited to section 471 inventory costs and cannot use 263A to capitalize disallowed costs.",
       "where": "ventures/cannabis-280e-tax-calculator/index.html:79",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21804"
     },
     {
       "severity": "medium",
@@ -212,6 +214,6 @@
       "origin": "implementation"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21804"],
   "verdict": "Core 280E arithmetic is right (three hand recomputations match IRC 280E/Harborside at 21%), tests are green and privacy and disclaimer claims are backed. It misses the bar on correctness, verification and claims: the on-page cash-breakeven figure is wrong when the state is decoupled or 280E is off (869,000 vs 851,612.90 and 1,100,000), two of four seeded mutants survive, the page's rescheduling answer is stale after the 2026-04-28 Schedule III order for state-licensed medical marijuana, and it cites 263A as a COGS rule for 280E businesses contrary to Harborside. A dispensary CPA would use it for a rough adult-use C-corp gap, not sign it off."
 }
