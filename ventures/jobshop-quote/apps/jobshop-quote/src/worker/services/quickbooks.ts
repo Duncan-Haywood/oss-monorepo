@@ -28,7 +28,7 @@ import type {
   QuoteQuickBooksDto,
 } from "@shared/api";
 import { shopCurrency } from "@shared/currency";
-import { invoiceBillTo } from "@shared/customer-address";
+import { invoiceBillTo, invoiceShipTo } from "@shared/customer-address";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import { invoiceIif, QBD_DEFAULTS, toWindows1252 } from "@shared/qbd-iif";
 import {
@@ -682,6 +682,8 @@ export async function sendQuoteInvoice(
   ]);
   // The saved bill-to goes on the invoice; with none, QuickBooks fills in the customer's own.
   const billAddr = invoiceBillTo(q.customerCompany, address.billTo);
+  // The ship-to (else the bill-to, as the packing slip ships); with neither, QuickBooks keeps its own.
+  const shipAddr = invoiceShipTo(q.customerCompany, address);
   const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
   const billed: QuoteInvoiceLineDto[] = plan.lines.map((l) => ({
     lineId: l.lineId,
@@ -714,6 +716,7 @@ export async function sendQuoteInvoice(
         txnDate: shopDay(ctx.now(), settings.timeZone),
         customerMemo: invoiceMemo(q),
         ...(billAddr.length > 0 ? { billAddr } : {}),
+        ...(shipAddr.length > 0 ? { shipAddr } : {}),
         privateNote: `From Job Shop Quote: ${docNumber}.`,
         requestId: await invoiceRequestId(orgId, quoteId),
         lines: plan.lines.map((l) => ({
