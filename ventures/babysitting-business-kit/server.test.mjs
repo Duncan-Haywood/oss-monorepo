@@ -79,6 +79,21 @@ test("without keys an inquiry is still saved and nothing is sent", async () => {
   } finally { await s.close(); }
 });
 
+test("an inquiry with email or phone instead of contact is accepted (quality audit 2026-12-01 #4)", async () => {
+  const state = { desk: emptyDesk() };
+  const s = await serve(state, {});
+  try {
+    const a = await fetch(`${s.base}/inquiry`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Bea", email: "bea@example.com" }) });
+    assert.equal(a.status, 200);
+    const b = await fetch(`${s.base}/inquiry`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ name: "Cy", phone: "555-0101" }) });
+    assert.equal(b.status, 200);
+    assert.deepEqual(state.desk.leads.map((l) => l.contact), ["bea@example.com", "555-0101"]);
+    const c = await fetch(`${s.base}/inquiry`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Di", email: " " }) });
+    assert.equal(c.status, 400);
+    assert.equal(state.desk.leads.length, 2);
+  } finally { await s.close(); }
+});
+
 test("honeypot, missing fields and flooding are refused without saving", async () => {
   const state = { desk: emptyDesk() };
   const s = await serve(state, {});

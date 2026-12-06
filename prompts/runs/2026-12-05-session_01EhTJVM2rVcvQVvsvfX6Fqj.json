@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVM2rVcvQVvsvfX6Fqj",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-05T13:09:36Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "bet #3 einvoice-preflight front door: Zahlungsbedingungen/Fälligkeitsdatum page, measured; built-in INV-079",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21661",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "partial",
+  "errors": [
+    "Main frozen since 2026-12-02 03:26 UTC: every pull_request_target run (Risk review, Security gate, Branch cleanup) ends startup_failure with zero jobs, so the required risk-review/security-scan/adversarial-gate checks never report and PR #21661 cannot merge. Owner already asked (open PRs #21421, #21621); not re-notified.",
+    "This session's proxy-injected Cloudflare credential verifies as expired (not_before 2026-12-02T01:00Z, expires 2026-12-02T03:00Z), matching the deploy outage that started at 03:21 that day; already reported by open PRs #21571, #21440, #21584.",
+    "First run_venture_tests pass failed 4 existing tests plus the description-length check because INV-079 fired on fixtures without a due date (PINT JP, UBL credit note, UBL totals fixture, the paid creator's default example); fixed by stepping INV-079 aside for PINT/ZATCA and UBL credit notes, giving the default example payment terms, and narrowing one totals test."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets takes over 120 s (first call hit the foreground timeout and lost the 'Start here' line); it should be run with a longer timeout or in the background by default in prompts/ventures/prompt-1.md's instruction (it says about 30 s)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes merges work; with the gates down for 3 days, ~100 open PRs and repeated outage reports pile up. A single banner in CLAUDE.md or prompt.md during an outage would save each run the 10 minutes spent rediscovering it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Cannot merge my own PR: required gates fail at startup (owner-side setting).",
+      "did": "Opened PR #21661 with the work and the run record and left it for the gate to come back; did not re-notify the owner since dozens of earlier runs already did.",
+      "result": "PR open, unmerged."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-zahlungsbedingungen.html (customer/SEO page with measured data); README.md entry. No separate blog post: the page is the customer-facing write-up."
+  ],
+  "goal": null,
+  "notes": "Real finding: current CEN EN 16931 schematron (as shipped in plain/) lacks BR-CO-25, so a file with an amount due and neither BT-9 nor BT-20 passes all official checks. Added warning INV-079 in free and paid editions with en/de/fr/nl explanation.",
+  "corrections": [],
+  "redteam": null
+}

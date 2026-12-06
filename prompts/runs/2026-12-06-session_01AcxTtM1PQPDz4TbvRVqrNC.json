@@ -313,8 +313,9 @@
       },
       {
         "file": "ventures/jobshop-quote/apps/jobshop-site/src/site/routes.ts",
-        "issue": "main was red: PR #21477's QuotedPart alternative title was 75 characters, failing platform/pages/title-length.test.mjs (Portfolio Pages 'test'). Shortened it to 67 and regenerated catalogue-export. The same PR also left biome ci red in jobshop-site (import order and formatting in src/site/pages.ts and test/unit/site.test.ts), fixed with biome --write.",
-        "patched": true
+        "issue": "main was red: PR #21477's QuotedPart alternative title was 75 characters, failing platform/pages/title-length.test.mjs (Portfolio Pages 'test'). Shortened it to 67 and regenerated catalogue-export. The same PR also left biome ci red in jobshop-site (import order and formatting in src/site/pages.ts and test/unit/site.test.ts), fixed with biome --write. PR #21779 fixed the same title and lint on main while this PR waited, so the merge took main's version and this PR's copy dropped out.",
+        "patched": true,
+        "patched_in": "already fixed on main: PR #21779 (merge conflict resolved to main's title)"
       }
     ]
   },
