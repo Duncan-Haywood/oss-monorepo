@@ -3,6 +3,7 @@
   "subject": "ventures/hoarding-cleanout-bid-calculator",
   "stratum": "venture",
   "seed": "2026-12-06-f-631c",
+  "round": 163,
   "drawn_by": "sample",
   "auditor": "agent session (Claude), see run record",
   "status": "audited",
@@ -174,7 +175,8 @@
       "what": "Change-order margin loading and the sanitising rate are untested: removing the margin division (calc.mjs:87) or cutting sanitising time tenfold (calc.mjs:44) leaves all 26 tests green; the change-order test only asserts co > half the average price per yard",
       "where": "ventures/hoarding-cleanout-bid-calculator/calc.test.mjs:56",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21867"
     },
     {
       "severity": "medium",
@@ -212,6 +214,6 @@
       "origin": "implementation"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21867"],
   "verdict": "The arithmetic is right: the sample's 88 yd, 6 days, 4 containers, $8,927.60 cost, $12,753.71 price and $172.29 change-order rate all match a hand recomputation, the break-even is conservative by under a cubic yard, and the page works end to end in Playwright with honest disclaimers and a not-modelled list. It misses the bar on verification (2 of 4 seeded mutations survived, including dropping the margin from the change-order rate it tells users to put in a contract) and is below a senior cleanout operator's sign-off on fitness and domain: kept contents carry no sorting labour, own-truck dump runs and per-load disposal cannot be expressed, labour is unburdened and biohazard/BBP costs are a percentage guess. A cleared cost field silently prices as $0."
 }

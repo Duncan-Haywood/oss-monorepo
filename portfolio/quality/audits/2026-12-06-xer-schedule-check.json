@@ -3,6 +3,7 @@
   "subject": "ventures/xer-schedule-check",
   "stratum": "flagship",
   "seed": "2026-12-06-f-631c",
+  "round": 163,
   "drawn_by": "sample",
   "auditor": "agent session (Claude), see run record",
   "status": "audited",
@@ -203,6 +204,6 @@
       "origin": "implementation"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21867"],
   "verdict": "On a 10-activity XER I built by hand, with a baseline, every one of the 14 DCMA points, the CPM forecast finish and CPLI for a late project (0.90) matched my own counter and hand arithmetic, on the CLI and on the page in Chrome. The prior audit's n/a defect is closed (CPLI with no must-finish date is n/a and left out of the pass count), and its three surviving CPM/point-12 mutants are now caught. The new PayApps call to action is honest: the app answers, the free tier and the not-yet-on-sale paid features match plans.ts and PAID_PLANS_ON=false, it states nothing is sent from the page, and it carries the AIA note. It misses the bar on verification: 4 of 11 seeded bugs survive, all in DCMA point rules (point 4 threshold, point 9 tolerance, point 5 constraint set, point 1 exemption). Two low DCMA population departures (interim milestones exempt, LOE predecessors counted) remain from 2026-11-19."
 }

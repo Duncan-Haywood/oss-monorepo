@@ -3,6 +3,7 @@
   "subject": "ventures/mobile-detailing-bid-calculator",
   "stratum": "venture",
   "seed": "2026-12-06-f-631c",
+  "round": 163,
   "drawn_by": "sample",
   "auditor": "agent session (Claude), quality auditor subagent, see run record",
   "status": "audited",
@@ -233,14 +234,16 @@
       "what": "The owner's labour defaults to $0, so the headline 'Quote at least $74.32 to target a 35.0% margin' for a 4.25-hour full detail excludes the detailer's own time (about $17.50/h whole stop); the FAQ explains wage 0 but the target box presents the number as a quote floor with no warning, and the site's own how-much-to-charge.html says to price 'times a loaded hourly wage'",
       "where": "ventures/mobile-detailing-bid-calculator/calc.mjs:9",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21867"
     },
     {
       "severity": "medium",
       "what": "Both effective-hourly outputs (hands-on and whole stop), which the README, FAQ and vs-flat page lead with, are untested: swapping their denominators leaves 130/130 green",
       "where": "ventures/mobile-detailing-bid-calculator/calc.mjs:73",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21867"
     },
     {
       "severity": "medium",
@@ -254,14 +257,16 @@
       "what": "vs-flat page says a 60-mile trip makes vehicle cost 'triple' to $40.20; 40.20/16.08 = 2.5x (also in the FAQ JSON-LD)",
       "where": "ventures/mobile-detailing-bid-calculator/vs-a-flat-per-vehicle-price.html:144",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21867"
     },
     {
       "severity": "low",
       "what": "vs-flat page says '25 minutes of setup and cleanup' while its 4.25 h figures use 30 minutes (0.25 + 0.25 h)",
       "where": "ventures/mobile-detailing-bid-calculator/vs-a-flat-per-vehicle-price.html:44",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21867"
     },
     {
       "severity": "low",
@@ -299,6 +304,6 @@
       "origin": "claims"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21867"],
   "verdict": "The arithmetic is right: 20+ outputs recomputed independently (defaults, a paid-wage case, the far-job comparison table, a live shop-profile case) match the tool and the page to the cent, and the target quote is correctly margin on price. Share link, proposal, unreachable-target guard, prefill and disclaimer all work in the browser. It misses the bar on three counts: verification (2 of 6 mutants survive, both on the effective-hourly figures the marketing leads with), claims (the vs-flat page's 'triples' and '25 minutes' are wrong, the $0.67/mi rate is uncited and stale), and domain/fitness (the default $0 owner wage makes the headline target quote a floor that omits the detailer's own time, and there is no vehicle size or condition input). Finished, correct arithmetic, not yet a tool a seasoned mobile detailer would price from without changing its defaults."
 }
