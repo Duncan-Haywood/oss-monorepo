@@ -35,6 +35,10 @@
     {
       "what": "`roadmap_claim.py --bets` ran past the 110 s foreground timeout I gave it and was killed",
       "fix": "re-ran it with a longer timeout; it took about 3 minutes"
+    },
+    {
+      "what": "The shared GitHub REST budget ran out three times while waiting on checks (land_pr exit 2), and risk-review was cancelled by its own concurrency group on the ready_for_review event",
+      "fix": "waited for each reset, and re-ran the cancelled risk-review run with rerun"
     }
   ],
   "integrity_issues": [],
@@ -46,6 +50,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "'Finish first' lists 24 quiet bet PRs and stalled_prs.py lists 45 'ready' PRs, but there is no single command that says which ones another session is landing right now, so picking one to re-land risks colliding with the merge burst seen on main at 02:10 UTC"
+    },
+    {
+      "file": "ventures/pay-app-guides/nav.mjs",
+      "issue": "Adding one page rewrites the nav block in all ~150 pages, so two trade pages landing in parallel conflict in every page (this PR conflicted in 150 files when the door-hardware page merged first). The fix was to take main's HTML and re-run nav.mjs, cta.mjs and llms-answers.mjs. Generating the block at build time, or having a merge driver re-run nav.mjs, would remove these conflicts."
     }
   ],
   "deviations": [
