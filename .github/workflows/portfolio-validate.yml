@@ -78,6 +78,7 @@ on:
       - "portfolio/research/egress-reachability/**"
       - "portfolio/scoring/**"
       - "portfolio/usage/**"
+      - "portfolio/requests/**"
       - "portfolio/monetization/**"
       - "portfolio/ledger/break-even.md"
       - "portfolio/ledger/break_even.py"
@@ -126,6 +127,7 @@ on:
       - "portfolio/research/egress-reachability/**"
       - "portfolio/scoring/**"
       - "portfolio/usage/**"
+      - "portfolio/requests/**"
       - "portfolio/monetization/**"
       - "portfolio/ledger/break-even.md"
       - "portfolio/ledger/break_even.py"
@@ -219,6 +221,12 @@ jobs:
       # and page-view counts; it shares platform/counter's rules (core.mjs).
       - name: Site feedback Worker and visit counter
         run: node --test "platform/edge/*.test.mjs" "platform/counter/*.test.mjs" "platform/analytics/*.test.mjs"
+
+      # The free custom development queue (portfolio/requests): the validator,
+      # the injection screen, and a request from the form through intake to
+      # its page. No workflow ran these before (23 tests, under 1 s).
+      - name: Custom development request queue
+        run: node --test "portfolio/requests/*.test.mjs"
 
       # platform/theme: the light/dark switch every built page gets.
       - name: Light/dark switch
