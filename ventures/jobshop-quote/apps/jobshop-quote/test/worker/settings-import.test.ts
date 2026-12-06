@@ -3,7 +3,7 @@
 // check is the same schema and admin role. This pins that the import's body is accepted as built,
 // saved for this shop only, and refused for an estimator.
 import type { RateCardDto } from "@shared/api";
-import { planSettingsImport, readSettingsSheet } from "@shared/settings-import";
+import { exportSettingsCsv, planSettingsImport, readSettingsSheet } from "@shared/settings-import";
 import { parseCsv } from "@shared/sheet";
 import { describe, expect, it } from "vitest";
 import { addMember, api, json, setupTenant } from "./helpers";
@@ -55,6 +55,30 @@ describe("shop settings import", () => {
     expect((await card(other)).settings).toEqual(otherBefore);
 
     // Imported again, the same sheet changes nothing.
+    expect(planSettingsImport(sheet.rows, after).patch).toEqual({});
+  });
+
+  it("moves the email signature and both follow-up templates between shops through the sheet", async () => {
+    const from = await setupTenant();
+    const to = await setupTenant();
+    const card = (tn: typeof from) =>
+      json<RateCardDto>(api(tn.path("/rate-card"), { as: tn.userId }));
+    const set = {
+      emailSignature: "-- \nDana Reyes, estimator\nAcme Machine",
+      followUpTemplate: "Hi {contact},\n\n  Any word on {quote}, sent {sent}?\n\n{sender}",
+      followUpLaterTemplate: "Hi {contact},\n\n  Checking in again on {quote}.\n\n{sender}\n{shop}",
+    };
+    await json(api(from.path("/settings"), { method: "PATCH", as: from.userId, json: set }));
+    const csv = exportSettingsCsv((await card(from)).settings);
+
+    const sheet = readSettingsSheet(parseCsv(csv.replace(/^\uFEFF/, "")));
+    expect(sheet.errors).toEqual([]);
+    const plan = planSettingsImport(sheet.rows, (await card(to)).settings);
+    expect(plan.errors).toEqual([]);
+    expect(plan.patch).toMatchObject(set);
+    await json(api(to.path("/settings"), { method: "PATCH", as: to.userId, json: plan.patch }));
+    const after = (await card(to)).settings;
+    expect(after).toMatchObject(set);
     expect(planSettingsImport(sheet.rows, after).patch).toEqual({});
   });
 });

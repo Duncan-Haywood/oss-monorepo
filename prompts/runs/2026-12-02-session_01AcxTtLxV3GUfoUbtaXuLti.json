@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtLxV3GUfoUbtaXuLti",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T07:06:56Z",
+  "ended": "2026-12-02T07:12:15Z",
+  "wall_minutes": 5.49,
+  "tokens_in": 2305399,
+  "tokens_out": 9704,
+  "cost_usd": 1.0749,
+  "tool_calls": 34,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21305",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate red on PR #21305: main's priv-security-gate.yml verdict job (sparse checkout since PR #21211) installs platform/security/locks/pyyaml.txt, which the checkout leaves out. Fix PRs #21267/#21288/#21293 run the same broken gate, so they cannot pass it either; this needs the owner's admin merge. Owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "The re-land recipe says to claim with `roadmap_claim.py <app> --slug reland-<N>`, but the claim tool refuses it as NEAR the original author's claim (takeoff-plan-edit) until you add --distinct. The doc could say to pass --distinct."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/package.json",
+      "issue": "`npx vitest run <file>` without `--config vitest.unit.config.ts` gives 4 false failures in kept-takeoff-plan-ui.test.tsx (no DOM cleanup between tests). The PR body and ROADMAP name the files but not the config."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post or agent doc: this run re-landed finished work (PR #21270) whose only red check was an infra glitch, and that change carries its own features-page bullet and ROADMAP entry.",
+      "did": "Re-landed PR #21270 rather than starting a new front-door page; --bets ranks 'Finish first' ahead of new work.",
+      "result": "Shipped a finished bet #1 feature that had been sitting stalled."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 0 workable (all 21 claimed). Ideas inbox empty. Routed ventures/1. roadmap_claim --bets: no free item on any bet, and 25 stalled bet PRs. PR #21270's only failing check was adversarial-gate, where pip could not find platform/security/locks/pyyaml.txt (main has it now). Merged its branch onto main cleanly. Verified: 27/27 targeted tests, full payapps unit suite (235 files, 2379 passed, 4 skipped), tsc 0 errors, risk_review nothing blocked. Not merged: blocked by main's broken required gate (since 03:26 UTC). The PR is ready and its tests pass; any later run can merge it once PR #21267 lands.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3a85f3b6-2a83-5a59-af05-b46832395306",
+    "transcripts": 1,
+    "first": "2026-12-02T07:06:56Z",
+    "last": "2026-12-02T07:12:25Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 33,
+        "input": 63,
+        "output": 9704,
+        "thinking": 1325,
+        "cache_read": 2251559,
+        "cache_write_5m": 0,
+        "cache_write_1h": 53777,
+        "api_equivalent_usd": 1.0749,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 33,
+      "input": 63,
+      "output": 9704,
+      "thinking": 1325,
+      "cache_read": 2251559,
+      "cache_write_5m": 0,
+      "cache_write_1h": 53777,
+      "api_equivalent_usd": 1.0749,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 34,
+    "tools": {
+      "Bash": 34
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.49,
+      "active_minutes": 5.49,
+      "model_minutes": 2.18,
+      "tool_minutes": 3.31,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

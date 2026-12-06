@@ -113,6 +113,21 @@ class QualityAuditTest(unittest.TestCase):
         assert len([p for p in later if p["stratum"] == "research"]) == 2
 
 
+    def test_draw_skips_a_flagship_unchanged_since_its_audit(self):
+        old = [audit(subject=f, stratum="flagship", date="2026-11-01") for f in POP["flagship"]]
+        today = dt.date(2026, 11, 13)
+        first = q.draw("x", audits=old, pop=POP, today=today)[0]["subject"]
+        seen = []
+        def unchanged(subject, date):
+            seen.append((subject, date))
+            return subject == first
+        picks = q.draw("x", audits=old, pop=POP, today=today, unchanged=unchanged)
+        assert picks[0]["stratum"] == "flagship" and picks[0]["subject"] != first
+        assert (first, "2026-11-01") in seen
+        # every flagship unchanged: none drawn; a never-audited one is drawn without asking
+        assert all(p["stratum"] != "flagship" for p in q.draw("x", audits=old, pop=POP, today=today, unchanged=lambda s, d: True))
+        assert q.draw("x", audits=[], pop=POP, today=today, unchanged=lambda s, d: True)[0]["stratum"] == "flagship"
+
     def test_draw_skips_subjects_rounds_in_flight_hold(self):
         today = dt.date(2026, 11, 19)
         first = q.draw("2026-11-19-d-0001", audits=[], pop=POP, today=today)
@@ -273,6 +288,20 @@ class QualityAuditTest(unittest.TestCase):
         assert not any(p.split("/")[1].startswith("_") for p in pop["research"])
 
 
+class RoundListing(unittest.TestCase):
+    def test_older_rounds_are_one_count_not_a_list(self):
+        prs = [(34, "2026-11-10-a1b2"), (150, "2026-12-05-j-2eef"), (82, "2026-11-19-i-58b7"),
+               (156, "2026-12-06-0f0f"), (90, None)]
+        txt = q.round_listing(prs, today=dt.date(2026, 12, 6))
+        self.assertTrue(txt.startswith("150/2026-12-05-j-2eef, 156/2026-12-06-0f0f; plus 3 older"), txt)
+        self.assertIn("rounds 34..90", txt)
+        self.assertNotIn("2026-11-10-a1b2", txt)
+
+    def test_none_and_only_fresh(self):
+        self.assertEqual(q.round_listing([], today=dt.date(2026, 12, 6)), "none")
+        self.assertEqual(q.round_listing([(7, "2026-12-06-aa")], today=dt.date(2026, 12, 6)), "7/2026-12-06-aa")
+
+
 class PostLimits(unittest.TestCase):
     def test_sample_names_the_post_caps(self):
         self.assertIn("description 60 to 160", q.post_limits())
@@ -319,6 +348,18 @@ class ModeNote(unittest.TestCase):
             self.assertIn("docs/posts/<date>-quality-", post)
         for mode in ("fix", "reaudit"):  # consolidated posts: extend first, new file only if none
             self.assertTrue(q.MODE_STEPS[mode][1].startswith("extend the subject's existing post"))
+
+    def test_the_note_carries_each_modes_whole_checklist(self):
+        # Nine runs (2026-11-20..12-01) stitched the claim, audit-file fields and post rule from the README.
+        rc, out = self._with_mode("reaudit", ["sample"])
+        for needed in ("claim <subject> --note reaudit", "prior_defects", "closed_by", "validate",
+                       "extend the subject's existing post"):
+            self.assertIn(needed, out)
+        rc, out = self._with_mode("fix", ["sample"])
+        for needed in ("queue --severity high", "claim <subject>", "fix_prs", "validate"):
+            self.assertIn(needed, out)
+        self.assertLess(out.index("claim <subject>"), out.index("fix_prs"), "claim before code")
+        self.assertEqual(set(q.MODE_CHECKS), set(q.MODE_STEPS))
 
     def test_sample_withholds_the_draw_on_another_modes_day(self):
         # Five quality runs on 2026-11-17 reported the draw-versus-mode clash although a NOTE sat above the draw.

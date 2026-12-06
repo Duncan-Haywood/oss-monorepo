@@ -194,6 +194,15 @@ describe("nextLifecycleStamps", () => {
     );
   });
 
+  it("keeps the cancel time through past_due or paused; only paid or trialing clears it", () => {
+    // Red team 2026-12-06: flipping the trialing test cleared canceledAt on past_due and paused
+    // and no test noticed, so a churned org's cancel time was lost on a dunning event.
+    const canceled = { trialStartedAt: null, firstPaidAt: earlier, canceledAt: earlier };
+    assert.equal(nextLifecycleStamps(canceled, "past_due", at).canceledAt, earlier);
+    assert.equal(nextLifecycleStamps(canceled, "paused", at).canceledAt, earlier);
+    assert.equal(nextLifecycleStamps(canceled, "trialing", at).canceledAt, null);
+  });
+
   it("never back-fills: an active row with no stamps gets firstPaidAt only from this event", () => {
     assert.equal(nextLifecycleStamps({}, "past_due", at).firstPaidAt, null);
     assert.equal(nextLifecycleStamps({}, "past_due", at).trialStartedAt, null);

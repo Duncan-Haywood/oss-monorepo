@@ -2153,3 +2153,111 @@ publishing a list. A test in Job Shop Quote's code prices both conditions
 with the app's costing engine and checks every figure to the cent. The app
 does not measure area, fill baskets or keep a per-pound list, so that
 arithmetic is the estimator's, and the guide says so.
+
+## Update, 2 December 2026: titanium, and why "aluminum times N" underprices
+
+Many shops price a titanium part as the aluminum price times a factor. A new
+guide, [how to quote titanium
+machining](https://marisstella.app/jobshop/how-to-quote-titanium-machining),
+works one made-up milled bracket (a 4.25 × 2.25 × 1.25 in block, 3.6 cu in
+finished) in 6061 aluminum and in Ti-6Al-4V at 5, 50 and 250, each built up
+from the bar, the removal rate, the finishing feed, the end mill wear and the
+setup.
+
+- **The ratio climbs with the quantity.** Titanium is 4.4× the aluminum line
+  total at 5 brackets, 6.8× at 50 and 7.2× at 250. On the short run the
+  aluminum quote is mostly setup and its material minimum. On the long run
+  both quotes are mostly bar, spindle time and cutters, the costs titanium
+  raises most.
+- **A flat factor from the prototype quote loses money on the order.** 4.4×
+  the 250-piece aluminum total is $25,095.40. Built up from the parts it is
+  $40,855.00, $15,759.60 short on one line.
+- **Spindle time nearly quadruples and the cutters become a line.** 7.59
+  minutes a bracket becomes 28.93, all of it cutting. End mill wear goes from
+  $0.69 to $30.25 a bracket.
+
+Every removal rate, feed, tool life, bar price and rate in it is made up. A
+test in Job Shop Quote's code prices both materials with the app's costing
+engine and checks every figure to the cent. The app has no machinability
+model, so the removal rates and tool life are the estimator's arithmetic, and
+the guide says so.
+
+## Update, 2 December 2026: bead blasting, and why masking breaks a per-square-inch price
+
+Bead blasting is often priced by the square inch, since the nozzle has to
+cover every face. A new guide, [how to quote bead
+blasting](https://marisstella.app/jobshop/how-to-quote-bead-blasting), works a
+made-up machined 6061 block (4 × 3 × 1.5 in, 45 sq in) at 10, 100 and 500,
+blasted all over and with four tapped holes and a bore plugged, then sets each
+quote beside a flat list of 7¢ a square inch with a $95 lot minimum.
+
+- **The nozzle is not the whole cabinet.** At 30 sq in a minute the nozzle
+  takes 1.5 min a block, and getting it in, turned and out adds 0.5 min: a
+  quarter of the cabinet time does not shrink with the part.
+- **Masking is the price.** Plugging and pulling the masking is 1.5 min a
+  block on the bench, longer than the nozzle's 1.45, and five plugs cost more
+  than the glass bead. 500 masked blocks come to $2,575 against $1,525
+  blasted all over.
+- **A per-square-inch list cannot see it.** It charges both 500-block orders
+  $1,575: $50 more than the plain quote and $1,000 short on the masked one,
+  below its $2,499.17 cost.
+
+Every rate, coverage rate, handling time, media cost and list price in it is
+made up. A test in Job Shop Quote's code prices both versions with the app's
+costing engine and checks every figure to the cent. The app does not measure
+area or time a nozzle, so that arithmetic is the estimator's, and the guide
+says so.
+
+## Update, 5 December 2026: stainless, and why "aluminum times three" is wrong
+
+A new guide, [how to quote stainless steel
+machining](https://marisstella.app/jobshop/how-to-quote-stainless-steel-machining),
+prices one made-up manifold block (a 3 × 2 × 1.25 in blank, 3.3 cu in of
+chips) in 6061 aluminum, 303, 304 and 316 at 10, 100 and 500.
+
+- **No flat multiplier.** The 304 block's line total is 3.05, 3.09 and 3.17
+  times the aluminum one at the three breaks: setup matters less as the lot
+  grows, while the per-part costs that stainless inflates (bar, cutting
+  minutes, tool wear) do not shrink.
+- **The end mills are a real line.** $6.09 a block in 304 against 24¢ in
+  aluminum, about 15% of the 304 cost at 100.
+- **303 is worth a question.** Where the drawing and the customer allow it,
+  the same block in 303 is $34.41 each at 100 against $43.32 in 304; 304
+  costs 18 to 26% more. The guide says never to swap a grade without written
+  approval.
+- **316 is mostly the bar** here, and the passivation lot minimum is the whole
+  passivation charge until the 500 break.
+
+Every price, removal rate, feed, tool life and time in it is made up. A test
+in Job Shop Quote's code prices all four materials with the app's costing
+engine and checks every figure to the cent. The app has no machinability
+model, so the minutes and tool life are the estimator's, and the guide says
+so.
+
+## Update, 6 December 2026: brass, and when the dearer bar is the cheaper quote
+
+A new guide, [how to quote brass
+machining](https://marisstella.app/jobshop/how-to-quote-brass-machining),
+prices one made-up turned fitting (3/4 in bar, 73 parts to a 12 ft bar) in
+C360 brass, shipped as machined, and in 12L14 steel, zinc plated by a
+vendor, at 25, 250 and 2,500.
+
+- **Brass can win.** The brass line total is 0.85 and 0.99 times the steel
+  one at 25 and 250: brass turns faster here (0.59 against 0.83 min a part),
+  and the steel part carries the plating lot minimum.
+- **Until it doesn't.** Priced one quantity at a time, brass is the dearer
+  quote from 215 fittings on, and 1.09 times steel at 2,500: the lot minimum
+  thins out with every part, the dearer bar is paid again on every part.
+- **The bar is the brass quote.** It is 41 to 49% of the brass cost against
+  12% for steel at 2,500, so a brass quote with an old bar price is an old
+  quote.
+- **The chips.** Each fitting leaves 0.111 lb of turnings. At a made-up
+  $2.50 a lb, the 2,500 lot's chips would fetch $709.07, more than the
+  $500.00 brass costs over steel there. Whether that money stays with the
+  shop or comes off the price is a decision to make on purpose.
+
+Every price, speed, feed, time and the scrap price in it are made up. A test
+in Job Shop Quote's code prices both materials with the app's costing engine,
+at every quantity and either side of the 215-part crossover, and checks every
+figure to the cent. The app has no lathe-time model and does not net scrap
+value off a quote, and the guide says so.

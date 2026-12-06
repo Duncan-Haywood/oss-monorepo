@@ -1,7 +1,7 @@
 ---
 title: "Pay applications: the monthly paperwork subcontractors pay to escape"
 date: 2026-11-24
-updated: 2026-12-02
+updated: 2026-12-05
 tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, demolition-contractors, waterproofing-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
 description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and PayApps, now open free on one job."
 ---
@@ -829,6 +829,12 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Stucco, EIFS and plaster](https://marisstella.app/pay-app-guides/stucco-contractor-billing.html)
+  (added 2026-12-03): each coat or EIFS layer split by elevation so the
+  month bills what is on the wall, scaffold erect, rental and dismantle on
+  their own lines with idle days logged, openings and flashing by others
+  sent as an RFI before lath covers them, weather protection priced before
+  it is bought, and other trades' cuts patched on signed T&M tickets.
 - [Commercial solar](https://marisstella.app/pay-app-guides/solar-contractor-billing.html)
   (added 2026-12-02): modules, inverters and racking billed as stored
   materials on delivery, the install split by array, milestone schedules
@@ -841,6 +847,46 @@ schedule of values, and where that trade usually loses money.
   an unready hoistway, pit or power by others sent as an RFI with photos,
   a car used as a construction hoist agreed and priced in writing, and
   retainage asked for per car or when the inspection passes.
+- [Division 10 specialties](https://marisstella.app/pay-app-guides/specialties-contractor-billing.html)
+  (added 2026-12-03): toilet partitions, accessories, lockers, signage and
+  extinguisher cabinets on lines by product and floor, long-lead lockers and
+  partitions billed as stored materials, missing blocking sent as an RFI before
+  a finished wall is opened, and keys and spare parts signed for at close-out.
+- [Scaffolding](https://marisstella.app/pay-app-guides/scaffolding-contractor-billing.html)
+  (added 2026-12-03): erect, rent and dismantle on separate lines, rental
+  billed by the month against the months priced, extended rental asked for
+  in writing before the priced months run out, lift changes on T&M tickets
+  signed by the trade that asked, and retainage when the scaffold is off site.
+- [Acoustical and specialty ceilings](https://marisstella.app/pay-app-guides/acoustical-ceiling-contractor-billing.html)
+  (added 2026-12-03): grid and tile on separate lines so the grid bills the
+  month it is hung while the tile waits for the above-ceiling sign-off,
+  delivered tile billed as stored material, tile other trades pull and break
+  logged on signed T&M tickets, cuts around moved devices sent as RFIs, and
+  attic stock delivered early so it does not hold up the last retainage.
+- [Fence, temporary and permanent](https://marisstella.app/pay-app-guides/fencing-contractor-billing.html)
+  (added 2026-12-03): temporary fence on install, monthly rental and removal
+  lines, extra moves on signed T&M tickets, permanent fence by the foot,
+  gates and operators split from their start-up, rock at post holes noticed
+  before drilling, and retainage on the temporary fence when it comes down.
+- [Fireproofing, SFRM and intumescent](https://marisstella.app/pay-app-guides/fireproofing-contractor-billing.html)
+  (added 2026-12-06): SFRM and intumescent split by floor and product so the
+  month bills what is sprayed, steel that is not ready (clips, hangers,
+  primer, deck) sent as an RFI before it is covered, inspection reports kept
+  with the pay app, other trades' damage patched on signed T&M tickets after
+  the floor is accepted, overspray answered with photos, and retainage by floor.
+- [Siding and exterior cladding](https://marisstella.app/pay-app-guides/siding-contractor-billing.html)
+  (added 2026-12-06): an SOV by building or elevation and by system, walls
+  not ready (windows, sheathing, weather barrier) sent in writing before they
+  are clad, fabricated panels billed off site only where the subcontract
+  allows, lifts kept longer by others' delays priced as a change order,
+  vents and lights cut in after the wall is finished on signed T&M tickets,
+  and retainage by building.
+- [Rebar, furnish and place](https://marisstella.app/pay-app-guides/rebar-contractor-billing.html)
+  (added 2026-12-06): detailing, fabricated bar and placing on their own lines
+  by pour, tons billed on the approved placing-drawing weight, delivered bar as
+  stored material, the inspection before each pour kept with the pay app,
+  bar fabricated to drawings that later changed priced as extra work, and
+  retainage asked for by stage instead of at the end of the building.
 
 ## What exists now, free
 
