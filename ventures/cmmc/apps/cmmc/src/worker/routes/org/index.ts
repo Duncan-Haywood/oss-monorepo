@@ -443,6 +443,7 @@ import {
   recordSupplierReview,
   setReviewPolicy,
   supplierReviewHistory,
+  supplierReviewsCsvFor,
   updateReceipt,
 } from "../../services/suppliers/receipts";
 import {
@@ -1300,6 +1301,17 @@ routes.put(
     return c.json(await receiptList(c.var.ctx, t.orgId));
   },
 );
+// Every supplier's reviews as one CSV (every member, every plan): the retained record for the auditor.
+routes.get("/suppliers/performance-reviews/export.csv", async (c) => {
+  const csv = await supplierReviewsCsvFor(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="supplier-reviews.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
 // Every member reads a supplier's review history on every plan, like the receiving log.
 routes.get("/suppliers/:id/performance-reviews", async (c) => {
   const t = c.var.tenant;
