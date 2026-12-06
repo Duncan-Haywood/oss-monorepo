@@ -44,8 +44,9 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   `steuersaetze-bench.mjs`, bound by `steuersaetze.test.mjs`). The measurement found the rate written as 0.07, a 5 %
   rate and a blended 12.66 % line passing every check, built-in and official: `tax.mjs` `inspectGermanVatRates` now
   warns (INV-078) on a German seller's S rate other than 7 or 19 (5 and 16 in the second half of 2020), in both
-  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: (code AA is caught built-in since 2026-12-05, INV-079, entry above); a discount or shipping booked at one rate passes everything; the Python CLI does
-  not report INV-078; native German read of the page.
+  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: (code AA is caught built-in since 2026-12-05, INV-079, entry above); a discount or shipping booked at one rate passes everything; native German read of the page.
+  (The Python CLI reports INV-078 since 2026-12-04, python-inv-078: `tax.py`, word-for-word parity with `tax.mjs`
+  tested under Node.)
 
 - Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
   front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
