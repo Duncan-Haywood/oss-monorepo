@@ -414,7 +414,37 @@ pages"):
 The paid edition gives the same explanations with no AI model behind it, so
 an accountant who gets a `BR-CL-16` from a client's portal reads what to
 change, in their language. Eight code-list rules (`BR-CL-07`, `-08`, `-13`,
-`-15`, `-19`, `-20`, `-21`, `-26`) still have no page.
+`-15`, `-19`, `-20`, `-21`, `-26`) still had no page then; they have one since
+2026-12-05 (below).
+
+## Update, 2026-12-05: the last eight code lists
+
+`BR-CL-07` (the scheme of an invoiced object such as a meter or a project),
+`BR-CL-08` (a note's subject code), `BR-CL-13` (an item classification's
+list), `BR-CL-15` (an item's country of origin), `BR-CL-19` and `-20`
+(allowance and charge reason codes), `BR-CL-21` (an item's standard
+identifier scheme) and `BR-CL-26` (a delivery location's scheme) now have
+pages in all four languages, so every `BR-CL` rule the EN 16931 rules fire
+has one. The code names come from OpenPeppol's published code lists, whose
+lists match the rules' own exactly. Again each claim was checked by
+changing the example invoices and running the official rules:
+
+- **ZZZ works on a freight charge, not on a discount.** "Mutually defined"
+  is in the charge list (UNTDID 7161) and missing from the 19 allowance
+  codes EN 16931 keeps (UNTDID 5189). A discount is `95`; a charge with
+  `95` fails `BR-CL-20`. With no code at all, the reason text alone passes.
+- **Kosovo is 1A, not XK.** Many systems use `XK`; the official list fails
+  it and accepts `1A`. `UK` and `EL` (the Greek VAT prefix) fail too: the
+  codes are `GB` (`XI` for Northern Ireland) and `GR`.
+- **A # in a UBL note can fail the invoice.** UBL has no field for a note's
+  subject, so it is written as `#AAI#` at the start. The rule reads the
+  first two `#` signs anywhere in the note: `Batch #A1B# delivered` fails
+  `BR-CL-08`, while a four-letter code between them is not checked at all.
+- **Names where codes belong.** `CPV` and `UNSPSC` fail as classification
+  lists (the codes are `STI` and `TST`); `GTIN`, `EAN` and `160` fail as an
+  item scheme (it is `0160`), `GLN` and `88` as a delivery location scheme
+  (`0088`). Those two rules check only that the code is on the list, so
+  `0088` also passes as an item's scheme.
 
 ## Update, 2026-12-01: rent and standing invoices (Dauerrechnung)
 
@@ -616,3 +646,39 @@ and ran each file through the official EN 16931 and XRechnung rules
 Not done: `Z` with a reason still has no built-in finding (the official
 rules catch it). Whether an amount really was paid in the customer's name
 is outside what any file check can see.
+
+## Update, 2026-12-05: two decimals (BR-DEC)
+
+Every amount on an EN 16931 invoice except prices may have at most two
+decimals, and each amount has its own rule: BR-DEC-01 to BR-DEC-28. Only
+BR-DEC-23 (the line net amount) had a page; the other twenty now do, in all
+four languages, from the document discount and its base to the amount due.
+The paid fix-and-explain edition uses the same texts, so these findings are
+now explained there without a language model.
+
+What the official tests say, checked by putting a third decimal into each
+amount of a clean UBL and a clean CII invoice:
+
+- **A trailing zero fails.** The rules count the characters after the
+  point, so `350.000` fails just as `349.999` does, though it is the same
+  amount. In UBL the same amount also draws `UBL-DT-01`.
+- **Two of them can never fire in UBL.** BR-DEC-13 (total VAT, BT-110) and
+  BR-DEC-15 (total VAT in the accounting currency, BT-111) compare the tax
+  amount's currency with a `cbc:DocumentCurrencyCode` *inside* the tax
+  amount, which no file has. A UBL invoice with `48.505` as its VAT total
+  gets `UBL-DT-01`, `BR-CO-14` and `BR-CO-15`, but no BR-DEC-13.
+- **In CII those two compare values instead.** `48.500` passes BR-DEC-13
+  there; only a real third decimal such as `48.505` fails.
+
+The usual cause is the same everywhere: a percentage or a rate applied and
+written unrounded (3 % of 1234.56 written as 37.0368; 19 % of 255.29 as
+48.5051), or a sum built before its parts were rounded. Round each part to
+cents first, then build the sums from the rounded parts, and the BR-CO sum
+rules hold as well.
+
+The [rule pages](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/rules/)
+now cover 176 EN 16931 and Peppol rules. Of the 223 rule ids in the EN 16931
+artefacts, 148 have a written explanation; the next batch is the VAT
+category rules for allowances and charges (BR-S-03, BR-S-04 and their
+siblings). Not tax advice: the pages say what a rule checks and how to make
+the file pass.
