@@ -90,6 +90,29 @@ yet.
   registrar, which requires its DNS), Email Routing and `marisstella-mail`,
   and `monorepo-projects-edge` (the feedback and page-view API the site calls
   at its workers.dev address; it has a D1 database, so it moves like a paid app).
+- **`deploy-aws` cannot sign in yet (found 2026-12-06 06:10 UTC).** Every
+  CI publish since the merge failed at "Publish to S3 and invalidate
+  CloudFront" with "The web identity token provided could not be validated":
+  shared-infra has no GitHub OIDC provider (`aws iam
+  list-open-id-connect-providers` is empty), so `site-publish`'s trust names
+  a provider that does not exist. `stacks/github-oidc` would create it, but it
+  has never been applied there. The fix, while signed in to shared-infra
+  (`AWS_PROFILE=shared`), from `platform/aws/stacks/site` (planned on
+  2026-12-06: 1 to add, the provider; 1 to change, the role's trust, the
+  same ARN; the apply did not run because the SSO session ran out):
+
+  ```
+  tofu init -backend-config=bucket=<shared-infra>-site-bootstrap-state -backend-config=key=site/terraform.tfstate -backend-config=region=us-east-2
+  tofu apply -var deploy_role_arn= -var 'allowed_account_ids=["<shared-infra>"]' -var enable_custom_domains=true -var create_github_oidc_provider=true -var 'moved_dirs={"petal-and-wing"="for-leya"}'
+  ```
+
+  Then rerun the latest `priv-portfolio-pages` run on main. Once its
+  `deploy-aws` has published, apply again without the `moved_dirs` var (the
+  default `{}`) so `/petal-and-wing/` serves its own pages, keeping
+  `create_github_oidc_provider=true` on every later apply. If
+  `stacks/github-oidc` is ever applied to shared-infra, import this provider
+  into it first (`tofu state rm` here, `tofu import` there): an account holds
+  one provider per URL.
 - `stacks/site` and `stacks/dns` are not in CI's apply list and keep their
   state in the shared-infra bucket; moving them under `priv-aws-apply.yml`
   needs `stacks/github-oidc` applied (the site apply roles).
