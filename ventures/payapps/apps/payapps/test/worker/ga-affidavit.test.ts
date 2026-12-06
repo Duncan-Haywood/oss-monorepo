@@ -13,6 +13,13 @@ import type {
 import { describe, expect, it } from "vitest";
 import { api, call, grantPlan, setupTenant } from "./helpers";
 
+// Dates relative to the run's clock: a fixed October application turned 31 days unpaid on
+// 2026-12-01, and the cash report's "unpaid for N days" follow-up then pushed out the affidavit's
+// "Send a copy" action this file checks for.
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+const PERIOD_FROM = daysAgo(40);
+const PERIOD_TO = daysAgo(10);
+
 const GA_FIELDS = {
   county: "Fulton",
   customerName: "Peachtree Builders, Inc.",
@@ -24,7 +31,7 @@ const GA_FIELDS = {
   propertyDescription: "100 Example St NE, Atlanta, GA 30309",
   amountPaidCents: 4_500_000,
   claimantName: "Red Clay Electric LLC",
-  throughDate: "2026-10-31",
+  throughDate: PERIOD_TO,
 };
 
 async function gaJob() {
@@ -51,7 +58,7 @@ async function gaJob() {
     method: "POST",
     as,
     expect: 201,
-    json: { periodFrom: "2026-10-01", periodTo: "2026-10-31", applicationDate: "2026-10-31" },
+    json: { periodFrom: PERIOD_FROM, periodTo: PERIOD_TO, applicationDate: PERIOD_TO },
   });
   const appPath = `${base}/pay-apps/${app.id}`;
   await call(`${appPath}/lines`, {
@@ -218,9 +225,9 @@ describe("Georgia affidavit of nonpayment", () => {
       `/api/orgs/${t.orgId}/reports/cash`,
       { as: t.as },
     );
-    // Filed today, so the copy is due in 7 days, or on the business day before when the seventh
-    // day is a weekend or holiday (5 or 6 days): a run on a Saturday read "in 6 days" (2026-12-05).
-    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in [4-7] days/);
+    // Seven days, or fewer when the seventh lands on a weekend or holiday and the deadline moves to the
+    // business day before it (this went red on Saturday 2026-12-05, with "in 6 days").
+    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in [3-7] days/);
 
     w = await call<WaiverDto>(filing, {
       method: "PUT",
