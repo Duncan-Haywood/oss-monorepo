@@ -118,7 +118,7 @@ jobs:
         env:
           CONFIGURED: ${{ (secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLAREAPITOKEN || secrets.CLOUDFLARERESTRICTEDAPIKEY) != '' && (secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLAREACCOUNTID) != '' }}
           OVERRIDE: ${{ vars.PAGES_BASE_URL }}
-          # The custom domain attached in platform/pages/cloudflare/wrangler.toml
+          # The custom domain, served by AWS CloudFront since 2026-12-05
           # (2026-10-30); the workers.dev address serves the same files.
           CLOUDFLARE_BASE: https://marisstella.app/
           GITHUB_PAGES_BASE: ${{ format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
@@ -597,25 +597,18 @@ jobs:
         with:
           path: ${{ needs.gate.outputs.cloudflare == 'true' && format('{0}/ghp-redirects', runner.temp) || 'platform/pages/dist' }}
 
-  # Publishes the site to the Cloudflare Worker in platform/pages/cloudflare/.
-  # Runs before the GitHub Pages deploy, which only swaps in its redirect pages
-  # once this one has published and answered.
-  deploy-cloudflare:
+  # Writes this build's IndexNow manifest (platform/marketing/indexnow.mjs,
+  # "Changed URLs only") and keeps the live site's, before deploy-aws replaces
+  # it. Unprivileged: deploy-aws only copies the manifest file into the site.
+  # The site was published to Cloudflare Workers here until 2026-12-06; it is
+  # on AWS CloudFront since the 2026-12-05 cutover (platform/pages/cloudflare/README.md).
+  indexnow-manifest:
     needs: [gate, build]
     if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PAGES_ENABLED != 'false' && needs.gate.outputs.cloudflare == 'true' }}
-    concurrency:
-      group: cloudflare-site-deploy
-      cancel-in-progress: false
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
-    timeout-minutes: 15
-    environment:
-      name: cloudflare
-      url: ${{ needs.gate.outputs.base }}
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLAREAPITOKEN || secrets.CLOUDFLARERESTRICTEDAPIKEY }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLAREACCOUNTID }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -636,62 +629,168 @@ jobs:
           mkdir -p platform/pages/dist
           tar -xf "$RUNNER_TEMP/site-artifact/site.tar" -C platform/pages/dist
 
-      - name: Install wrangler (pinned)
-        run: npm install --global wrangler@4.145.0
-
-      # The free plan deploys at most 20,000 files per Worker and the site is
-      # past that, so split.mjs moves research/, writing/ and dev/ into a
-      # second Worker that the site Worker reaches by a service binding
-      # (platform/pages/cloudflare/router.mjs). It fails, before anything is
-      # uploaded, if either half is over the limit.
-      - name: Split the site across the two Workers
+      # Neither may fail the deploy: without a previous manifest the
+      # announcement sends every URL.
+      - name: Write the IndexNow manifests
         env:
           PAGE_URL: ${{ needs.gate.outputs.base }}
         run: |
-          # IndexNow asks for changed URLs only (platform/marketing/indexnow.mjs,
-          # "Changed URLs only"), so keep the manifest of the site being replaced,
-          # then write this build's into the site root, before the split and the
-          # deploy. Neither may fail the deploy: without a previous manifest the
-          # announcement sends every URL.
-          curl -fsS --max-time 30 "${PAGE_URL%/}/indexnow-manifest.json" -o "$RUNNER_TEMP/indexnow-previous.json" \
+          mkdir -p "$RUNNER_TEMP/indexnow"
+          # Never empty, so the artifact exists whenever this job succeeds.
+          echo "IndexNow manifests for run ${GITHUB_RUN_ID}" > "$RUNNER_TEMP/indexnow/README.txt"
+          curl -fsS --max-time 30 "${PAGE_URL%/}/indexnow-manifest.json" -o "$RUNNER_TEMP/indexnow/indexnow-previous.json" \
             || echo "::notice::No live IndexNow manifest; this deploy announces every URL."
           node platform/marketing/indexnow.mjs --dir platform/pages/dist \
-            --manifest-out platform/pages/dist/indexnow-manifest.json \
+            --manifest-out "$RUNNER_TEMP/indexnow/indexnow-manifest.json" \
             || echo "::warning::Could not write the IndexNow manifest; the next deploy announces every URL."
-          # A hard-linked copy of the whole site for IndexNow, which walks the
-          # sitemaps, some of which move to the shard.
-          cp -al platform/pages/dist "$RUNNER_TEMP/site-full"
-          # The announce step reads <dir>/indexnow-previous.json as --previous.
-          # Only the announce copy gets it; it is never deployed.
-          if [ -s "$RUNNER_TEMP/indexnow-previous.json" ]; then
-            cp "$RUNNER_TEMP/indexnow-previous.json" "$RUNNER_TEMP/site-full/indexnow-previous.json"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: indexnow
+          path: ${{ runner.temp }}/indexnow
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy-aws:
+    needs: [gate, build, indexnow-manifest]
+    # A failed manifest job must not hold back publishing.
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PAGES_ENABLED != 'false' && needs.gate.outputs.cloudflare == 'true' }}
+    concurrency:
+      group: aws-site-deploy
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 20
+    # The site stack's outputs (platform/aws/stacks/site, applied 2026-12-05).
+    # Not secrets: the role is assumable only through GitHub OIDC from this
+    # repository's aws-prod environment on main.
+    env:
+      AWS_SITE_PUBLISH_ROLE_ARN: arn:aws:iam::177785032115:role/site-publish
+      AWS_SITE_BUCKET: marisstella-site-177785032115
+      AWS_SITE_DISTRIBUTION_ID: E24ZN0F2I9NEKN
+      AWS_SITE_VERIFY_URL: https://marisstella.app/
+    environment:
+      name: aws-prod
+      url: https://marisstella.app/
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      - name: Fetch the built site
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site-artifact
+
+      - name: Unpack the built site
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          tar -xf "$RUNNER_TEMP/site-artifact/site.tar" -C "$RUNNER_TEMP/site"
+
+      - name: Fetch this build's IndexNow manifest
+        if: needs.indexnow-manifest.result == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: indexnow
+          path: ${{ runner.temp }}/indexnow
+
+      - name: Add the IndexNow manifest to the site
+        run: |
+          if [ -s "$RUNNER_TEMP/indexnow/indexnow-manifest.json" ]; then
+            cp "$RUNNER_TEMP/indexnow/indexnow-manifest.json" "$RUNNER_TEMP/site/indexnow-manifest.json"
+          else
+            echo "::notice::No IndexNow manifest from this run; the next deploy announces every URL."
           fi
-          node platform/pages/cloudflare/split.mjs platform/pages/dist platform/pages/dist-shard
 
-      # The shard first: the site Worker's binding needs it to exist.
-      - name: Deploy the shard Worker
-        run: wrangler deploy
-        working-directory: platform/pages/cloudflare/shard
+      - name: Install the publisher (pinned, lockfile)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: platform/aws/stacks/site/deploy
 
-      - name: Deploy the site Worker
-        run: wrangler deploy
-        working-directory: platform/pages/cloudflare
+      # The same web-identity pattern as priv-aws-apply.yml: no third-party
+      # action, the AWS CLI reads the token file (ci-policy allowlist).
+      - name: Assume the publish role (GitHub OIDC, no keys)
+        env:
+          ROLE_ARN: ${{ env.AWS_SITE_PUBLISH_ROLE_ARN }}
+        run: |
+          set -euo pipefail
+          oidc=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
+          token=$(printf '%s' "$oidc" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          unset oidc
+          echo "::add-mask::${token}"
+          umask 077
+          printf '%s' "$token" > "${RUNNER_TEMP}/web-identity-token"
+          {
+            echo "AWS_WEB_IDENTITY_TOKEN_FILE=${RUNNER_TEMP}/web-identity-token"
+            echo "AWS_ROLE_ARN=${ROLE_ARN}"
+            echo "AWS_ROLE_SESSION_NAME=site-publish-${GITHUB_RUN_ID}"
+            echo "AWS_REGION=us-east-1"
+            echo "AWS_DEFAULT_REGION=us-east-1"
+          } >> "$GITHUB_ENV"
+
+      - name: Publish to S3 and invalidate CloudFront
+        env:
+          BUCKET: ${{ env.AWS_SITE_BUCKET }}
+          DISTRIBUTION: ${{ env.AWS_SITE_DISTRIBUTION_ID }}
+        run: node platform/aws/stacks/site/deploy/publish.mjs --dir "$RUNNER_TEMP/site" --bucket "$BUCKET" --distribution "$DISTRIBUTION"
 
       - name: Verify the published site answers
         env:
-          PAGE_URL: ${{ needs.gate.outputs.base }}
+          PAGE_URL: ${{ env.AWS_SITE_VERIFY_URL }}
+        # verify-live.sh also checks version.json names this run's commit.
         run: bash platform/pages/verify-live.sh "$PAGE_URL"
 
-      # Announcing is a courtesy to search engines, not part of publishing:
-      # a refusal (IndexNow answers 403 SiteVerificationNotCompleted while it
-      # first verifies a new host's key file, as on 2026-10-30) shows red on
-      # this step but must not hold back the GitHub Pages redirect deploy,
-      # which waits on this job.
+  # Announcing is a courtesy to search engines, not part of publishing: a
+  # refusal (IndexNow answers 403 SiteVerificationNotCompleted while it first
+  # verifies a new host's key file, as on 2026-10-30) shows red here but holds
+  # nothing back, since no job needs this one.
+  announce-indexnow:
+    needs: [gate, indexnow-manifest, deploy-aws]
+    if: ${{ !cancelled() && needs.deploy-aws.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    env:
+      EXIT_NO_EGRESS: "3"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      - name: Fetch the built site
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site-artifact
+
+      - name: Fetch the IndexNow manifests
+        if: needs.indexnow-manifest.result == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: indexnow
+          path: ${{ runner.temp }}/indexnow
+
+      # The announce step reads <dir>/indexnow-previous.json as --previous;
+      # only this copy gets it, it is never deployed.
       - name: Announce the deployed site to IndexNow
-        continue-on-error: true
-        env:
-          EXIT_NO_EGRESS: "3"
         run: |
+          mkdir -p "$RUNNER_TEMP/site-full"
+          tar -xf "$RUNNER_TEMP/site-artifact/site.tar" -C "$RUNNER_TEMP/site-full"
+          for f in indexnow-manifest.json indexnow-previous.json; do
+            if [ -s "$RUNNER_TEMP/indexnow/$f" ]; then cp "$RUNNER_TEMP/indexnow/$f" "$RUNNER_TEMP/site-full/$f"; fi
+          done
           status=0
           node platform/marketing/indexnow.mjs --submit --dir "$RUNNER_TEMP/site-full" || status=$?
           case "${status}" in
@@ -701,7 +800,7 @@ jobs:
           esac
 
   deploy:
-    needs: [gate, build, deploy-cloudflare]
+    needs: [gate, build, deploy-aws]
     # `github.ref` as well as the event: `workflow_dispatch` can be run against
     # any branch, and publishing the live site from a feature branch by accident
     # is not a mistake anyone would notice quickly.
@@ -710,9 +809,9 @@ jobs:
     # be `vars.PAGES_ENABLED == 'true'`, which was never set, so every deploy
     # was skipped and the live site stopped updating at the switch. Set
     # `PAGES_ENABLED` to `false` to pause publishing.
-    # With Cloudflare on, it waits for that deploy to succeed: redirect pages
+    # With the custom domain on, it waits for deploy-aws to succeed: redirect pages
     # pointing at a site that failed to publish would take both hosts down.
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.gate.outputs.cloudflare != 'true' || needs.deploy-cloudflare.result == 'success') && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PAGES_ENABLED != 'false' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.gate.outputs.cloudflare != 'true' || needs.deploy-aws.result == 'success') && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PAGES_ENABLED != 'false' }}
     # GitHub serves one Pages site per repository, so two deployments must never
     # race — this is where that constraint actually lives, and the group is
     # deliberately not keyed by ref so nothing can publish alongside `main`.
@@ -766,7 +865,7 @@ jobs:
           name: github-pages
           path: ${{ runner.temp }}/pages-artifact
 
-      # With Cloudflare on, deploy-cloudflare announces the real site instead.
+      # With the custom domain on, announce-indexnow announces the real site instead.
       - name: Announce the deployed site to IndexNow
         if: needs.gate.outputs.cloudflare != 'true'
         env:
