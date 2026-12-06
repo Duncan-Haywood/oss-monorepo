@@ -16,6 +16,26 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Nest drawing on the quote line (2026-12-06, every plan, claim `nest-drawing`; Next 5's "a nest
+  drawing on the quote" and "the nest count offered on the quote line when the material is changed
+  there"). Why: a per-sheet material's parts-per-sheet count came from the rectangular nest, but the
+  estimator saw only a number, with nothing to check it against the shop's nesting program before
+  the price went out, and after changing the material on the line the count stayed whatever it was.
+  A DXF part on a material with a sheet width, length and gap now shows the nest under "Parts per
+  stock piece", drawn to scale (the sheet's length left to right, turned parts shaded), with a line
+  saying the count, the sheet, the share of it that is parts and, when the layout falls short of
+  the area bound, that true-shape nesting may beat it. When the line's count differs from the
+  nest's (typed over, or another material picked), "Use N per sheet" puts the nest's count back.
+  Nothing is saved until the line is. The search is unchanged; `nestLayout` now returns where it
+  put each block, so the drawing is the layout the count was made from, and `nestLayoutForPart`
+  draws nothing a line would not count from (no stock, no flat pattern, a low-confidence size). No
+  migration. `src/shared/nest.ts`, `src/client/components/nest-drawing.tsx`. Tests:
+  `src/shared/nest.test.ts` ("nestLayout": every part inside the sheet with the edge gap, none
+  closer than the gap, count and blocks equal `nestYield`'s; "nestSummary"),
+  `test/e2e/34-nest-drawing.spec.ts` (count pre-filled, drawing has one rectangle per part, typed
+  count kept, button puts the nest's count back; passes locally). The site's sheet metal module
+  page says it. Not done: true-shape nesting; a part with no DXF (a STEP solid's flat size is not
+  read, so no nest is drawn); the drawing on the customer's PDF.
 - Clocked cycle times into the saved routing (2026-12-02, every plan, claim `clocked-to-routing`; the
   clocked cycle times entry's "Not done: the clocked times do not yet update the shop's saved
   routings"; bets.md wedge "learning each shop's rates"). Why: "Use clocked cycle times" corrected
@@ -2079,7 +2099,7 @@ checks the pair. No customers yet.
    import/export from a cut chart, done 2026-11-25; parts per sheet from a rectangular nest of the
    flat pattern on the row's sheet width, length and nest gap, done 2026-11-26, `src/shared/nest.ts`,
    docs/ARCHITECTURE.md; next, if shops ask: the nest count offered on the quote line when the
-   material is changed there, a nest drawing on the quote, and true-shape nesting for L-shapes and
+   material is changed there (done 2026-12-06 with the drawing: "Use N per sheet"), a nest drawing on the quote (done 2026-12-06, `nest-drawing`), and true-shape nesting for L-shapes and
    rings); STL done 2026-11-26 (binary and ASCII meshes:
    box, area, and the volume of a closed mesh; an STL has no units, so it is read in assumed mm at
    low confidence, which suggests nothing, until an estimator picks millimetres or inches on the
