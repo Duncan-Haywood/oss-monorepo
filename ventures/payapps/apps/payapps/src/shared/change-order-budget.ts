@@ -18,7 +18,7 @@
 // Several items on one line add up first. Runs in the Worker and the browser.
 
 import { COST_CATEGORIES, type CostCategory } from "./job-cost";
-import { formatCents } from "./money";
+import { formatCents, parseDollarsToCents } from "./money";
 
 export type BudgetSplit = Partial<Record<CostCategory, number>>;
 
@@ -181,4 +181,53 @@ export function changeOrderBudgetNote(co: {
   if (co.budgetMovedCents === co.budgetCents)
     return `moved the cost budgets ${signedDollars(co.budgetMovedCents)}`;
   return `moved the cost budgets ${signedDollars(co.budgetMovedCents)} of ${signedDollars(co.budgetCents)}: re-budget the rest by hand`;
+}
+
+/** What a person typed in a change order's cost budget boxes: the total and each type's box. */
+export interface BudgetEntryText {
+  total: string;
+  split: Partial<Record<CostCategory, string>>;
+}
+
+export type BudgetEntry =
+  | { ok: true; budgetCents: number | null; budgetSplit: BudgetSplit | null }
+  | { ok: false; error: string };
+
+/**
+ * The cost budget change a hand-typed change order carries, read from its form. With no type
+ * filled in it is the total alone (null when blank), as before. With types filled in, they are the
+ * split and their sum is the budget change: the total may be left blank, and a total that is typed
+ * must equal the sum (the API refuses a split that does not add up). A type typed as $0 is left out.
+ */
+export function parseBudgetEntry(text: BudgetEntryText): BudgetEntry {
+  const totalText = text.total.trim();
+  const total = totalText === "" ? null : parseDollarsToCents(totalText);
+  if (totalText !== "" && total === null)
+    return {
+      ok: false,
+      error:
+        "Enter the cost budget change in dollars (negative for a deduction), or leave it blank",
+    };
+  const split: BudgetSplit = {};
+  let typed = false;
+  for (const c of COST_CATEGORIES) {
+    const raw = (text.split[c] ?? "").trim();
+    if (raw === "") continue;
+    const cents = parseDollarsToCents(raw);
+    if (cents === null)
+      return {
+        ok: false,
+        error: `Enter the ${c} part of the cost budget change in dollars (negative for a deduction), or leave it blank`,
+      };
+    typed = true;
+    if (cents !== 0) split[c] = cents;
+  }
+  if (!typed) return { ok: true, budgetCents: total, budgetSplit: null };
+  const sum = budgetSplitSum(split);
+  if (total !== null && total !== sum)
+    return {
+      ok: false,
+      error: `The cost types add up to ${signedDollars(sum)}, not the ${signedDollars(total)} typed as the total: fix one, or clear the total`,
+    };
+  return { ok: true, budgetCents: sum, budgetSplit: hasSplit(split) ? split : null };
 }
