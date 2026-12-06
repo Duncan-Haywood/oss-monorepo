@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "roadmap_claim.py --bets exceeded a 110 s foreground timeout (it probes outside hosts the proxy refuses); re-ran in the background"
+    "roadmap_claim.py --bets exceeded a 110 s foreground timeout (it probes outside hosts the proxy refuses); re-ran in the background",
+    "GitHub REST budget ran out mid-wait (shared token, 0 left); waited for reset"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -64,7 +65,7 @@
     "ventures/cmmc/apps/cmmc/ROADMAP.md (Done entry: suspect-parts-ics)"
   ],
   "goal": null,
-  "notes": "Security queue: 101 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Every bet's Next items wait on demand; --bets led with 23 quiet bet PRs. Re-landed #21666. Also shipped cmmc (bet #4) suspect parts report dates in the .ics due-dates calendar (ROADMAP Not done gap): full cmmc suite local, 1049 unit + 308 worker tests pass, typecheck and biome clean.",
+  "notes": "Security queue: 101 alerts all claimed (exit 3). Ideas inbox empty. Routed ventures/1. Every bet's Next items wait on demand; --bets led with 23 quiet bet PRs. Re-landed #21666. Also shipped cmmc (bet #4) suspect parts report dates in the .ics due-dates calendar (ROADMAP Not done gap): full cmmc suite local, 1049 unit + 308 worker tests pass, typecheck and biome clean. CI's changed-ventures was red on pay-app-guides from main itself: #21418 (Connecticut bond page) and #21710 (four trade pages) merged in parallel and each page missed the other's nav links; ran nav.mjs and bond-states.mjs, 631/631 pass.",
   "corrections": [],
   "redteam": null,
   "usage": {
