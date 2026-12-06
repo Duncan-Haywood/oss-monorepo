@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-03",
+  "subject": "ventures/owner-operator-cpm-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-03-d-6bdf",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 131, see run record",
+  "status": "audited",
+  "professional": "a trucking business accountant / owner-operator consultant who builds cost-per-mile sheets for one-truck carriers; they check first that fuel is total miles / MPG x price, that fixed cost is spread over the weeks the truck actually runs, that deadhead is carried by loaded miles, and that the break-even rate an operator compares to a broker's posted rate is grossed up for the factoring fee",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 3,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran calc.mjs via node (scratchpad cpm/probe.mjs) and recomputed independently in Python from first principles (scratchpad cpm/recompute.py, cpm/vsdiv.py, written from the page's stated inputs, not from calc.mjs). Starting week (1,800 loaded / 450 empty, 6.2 mpg, $4.20, $5,550/mo fixed, $0.32/mi reserves, 3% factoring, $2.00 offer, 6 h x $50 detention, $75 lumper): fuel 2,250/6.2x4.20 = $1,524.19, reserves $720.00, weekly fixed 5,550x12/52 = $1,280.77, weekly cost $3,599.96, all-in CPM $1.6000, break-even cost/loaded mile $2.0000, profit at offer $183.04, miles-only -$32.96, loaded miles to cover 1,705.65, target $800 -> $2.3534/mi, at 25% reserve $2.5061/mi; calc.mjs agrees to the cent and the README/FAQ figures ($1,524.19, $108 fee, $1.94, 1,706, $183.04, -$32.96, $2.35, $2.51, $0.57 vs $0.85/mi, 0.68 h) all match. vs-dividing page week (2,000/500, 6.5 mpg, $3.90, $4,100/mo, $0.25/mi): $3,071.15, $1.23, $1.54, short week $0.63/$1.48/$1.85, profit $228.85 vs $129.85 (43%), lumper $1.61, all match. Two outputs mislead: detentionHoursToCover (calc.mjs:244) ignores unreimbursed lumper, so at the reported 0.68 h the starting week still loses $75.00, and with offer $2.03, no detention, $150 lumper the table says 'miles-only week already covers cost' while the week loses $130.58; and the hero 'break-even loaded rate' is identical at 0%, 3% and 10% factoring ($2.0000) although the page says it is after factoring (see claims). No ATRI or other benchmark figure is quoted anywhere (grep), so none to check against a cited year.",
+    "completeness": "Claimed and checked end to end via node: all-in CPM, variable/fixed split, deadhead share, fuel, weekly and annual cost, break-even loaded rate, factoring on an offer, loaded miles to cover, tax reserve and take-home, target take-home solve (grossed up for reserve), detention/layover/lumper comparison table, copy summary text, share link (345-char fragment round-trips all 20 fields and the checkbox; junk fragment decodes to {}), local usage counter with opt-out and DNT/GPC. Input guards: mpg 0 rejected, '1,800' rejected with a message (not silently parsed), blank loaded miles gives n/a. Six pages and llms.txt links resolve; served-copy shows no placeholder origin. Gaps: README 'Limitations' still says detention/layover/lumper are not modelled (README.md:113) though they are; README event list omits share_link_copied and shared_link_opened; Docker image omits llms.txt.",
+    "verification": "`node --test` in the subject dir: 72 pass, 0 fail, 0.14 s. Four seeded mutants via quality_mutate.py: monthly/WEEKS_PER_MONTH -> /4 caught; tax reserve floor removed caught; detentionHoursToCover dividing by the unfactored detention rate SURVIVED (the detention page's 0.68 h is not asserted, only its -$32.96); lumper floor Math.max(0, paid-reimbursed) removed SURVIVED. The vs-dividing page has a strong page-equals-model test; no test pins that the hero changes (or is labelled as not changing) with factoring.",
+    "craft": "Read calc.mjs (312 lines), share.mjs, usage.mjs, index.html script, deploy.test.mjs. Pure, dependency-free calc module with one validated number() helper and explicit null handling for zero miles; share/usage modules small and defensive. Defects: the clipboard fallback block is copied verbatim in copySummary and copyShareLink (index.html); compareAccessorials re-runs calculateWeek and update() calls readInput() twice per keystroke; very long explanatory comments (the rateForTarget clamp comment is 15 lines); README has two steps numbered 8.",
+    "claims": "Checked against files: README worked example ($3,600 gross, $1.60, $1.55) pass; FAQ figures pass (recomputed); 'converted with 52/12, a flat 4 understates the note by about 8%' pass (7.7%); vs-dividing figures pass and are test-pinned; '20% empty means 25% more cost' pass. Fail: index.html:183 and JSON-LD at :24 say the break-even 'reports the loaded rate that covers the costs you entered, after deadhead and after any factoring percent you set', and og:description (:11) says 'break-even loaded rate after deadhead and factoring'; calc.mjs:110 is weeklyCost/loadedMiles and node shows $2.0000 at 0/3/10% factoring. README step 6 calls that pre-factoring number 'the number that belongs next to a broker's quote'. Fail: does-detention-pay-cover-the-wait.html:43 'Past that, extra hours are profit' with a $75 lumper in the same example (still -$75 at 0.68 h). Unbacked competitor claims: vs-atbs.html:32 names ATBS tiers 'RumbleStrip Essentials, Professional, and Enterprise' and vs-dat-rateview.html:35 says RateView is 'drawn from a large database of real freight invoices and transactions rather than posted bids'; both cite only a live URL, no dated snapshot or evidence file exists in the repo (grep RumbleStrip finds only the page and its test). Disclaimers and non-affiliation lines present on every page.",
+    "fitness": "Walked the job: an operator with a $2.00 broker offer on a 20%-deadhead week enters the week and the offer; the verdict uses the settled $1.94 rate and correctly reports +$183.04 (or -$32.96 miles-only), so the load decision itself is right when an offer is typed. Gaps a consultant would raise in the first hour: the big hero number is a pre-factoring cost rate that an operator will hold against posted (pre-factoring) rates, which overstates margin by the factoring percent ($2.00 hero vs $2.0618 posted rate actually needed at 3% with no accessorials); weekly only, no per-load mode; annual figures assume 52 running weeks.",
+    "domain": "Compared with standard owner-operator CPM practice (fixed vs variable split, fuel = price/mpg per total mile, deadhead carried by loaded miles, factoring as % of gross; the ATRI Operational Costs of Trucking split costs the same way). Method matches on fuel, reserves, deadhead conversion, factoring on gross, flat lumper, tax reserve on profit only. Departures: (1) break-even quoted net of factoring instead of grossed up (cost/L/(1-f)); (2) fixed monthly cost spread over 52/12 weeks assumes the truck runs all 52 weeks, the same kind of understatement the README criticises in a flat 4 (an operator taking 4 weeks of home time understates weekly fixed by about 8%); (3) single MPG for loaded and empty (disclosed); (4) detention hours-to-cover ignores lumper; (5) no per-diem or IFTA modelling, deferred to sibling tools via links, which is reasonable."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "starting week fuel, weekly cost, all-in CPM, break-even cost per loaded mile",
+      "method": "independent first-principles recompute in Python (total miles/mpg x price; fixed x 12/52)",
+      "command": "python3 -I scratchpad/cpm/recompute.py ; node scratchpad/cpm/probe.mjs $PWD/ventures/owner-operator-cpm-calculator",
+      "expected": "1524.19, 3599.96, 1.6000, 2.0000",
+      "observed": "calc.mjs: 1524.19, 3599.96, 1.6000, 2.0000",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "offer scoring: $2.00 after 3% factoring with 6 h x $50 detention and $75 lumper; miles-only; loaded miles to cover",
+      "method": "independent Python recompute: 3600x0.97 + 300x0.97 - cost",
+      "command": "python3 -I scratchpad/cpm/recompute.py",
+      "expected": "profit 183.04, miles-only -32.96, miles 1705.65",
+      "observed": "calc.mjs: 183.04, -32.96, 1705.65 (page 1,706)",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "target take-home $800 at 0% and 25% reserve",
+      "method": "Python: (cost - acc + target/(1-r))/L/(1-f)",
+      "command": "python3 -I scratchpad/cpm/recompute.py",
+      "expected": "2.3534, 2.5061",
+      "observed": "calc.mjs: 2.3534, 2.5061; README $2.35/$2.51",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "vs-dividing page illustrative week, short week, factoring and lumper figures",
+      "method": "independent Python recompute from the page's stated inputs",
+      "command": "python3 -I scratchpad/cpm/vsdiv.py",
+      "expected": "3071.15, 1.23, 1.54; 0.63/1.48/1.85; 228.85/129.85; 1.61",
+      "observed": "page: $3,071.15, $1.23, $1.54; $0.63/$1.48/$1.85; $228.85/$129.85; $1.61",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "detention hours that close the losing week, with the $75 lumper in the same example",
+      "method": "hand: (32.96 + 75)/(50x0.97) = 2.23 h; probe week at the reported hours",
+      "command": "node scratchpad/cpm/probe.mjs $PWD/ventures/owner-operator-cpm-calculator",
+      "expected": "week breaks even at about 2.23 h",
+      "observed": "reported 0.6796 h; week at 0.68 h still loses -75.00; offer 2.03/no detention/$150 lumper shows 'miles-only week already covers cost' while profit is -130.58",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "break-even loaded rate is 'after any factoring percent you set' (index.html:183, JSON-LD, og:description)",
+      "method": "vary factoring in calc.mjs via node",
+      "command": "node scratchpad/cpm/probe.mjs $PWD/ventures/owner-operator-cpm-calculator",
+      "expected": "hero rises with factoring (2.0000 / 2.0618 / 2.2222 at 0/3/10%)",
+      "observed": "2.0000 at 0%, 3% and 10%",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "ATBS tier names and DAT RateView data-source description",
+      "method": "search the repo for a dated snapshot or evidence file",
+      "command": "grep -rl RumbleStrip --include=*.md --include=*.json --include=*.yaml . ; grep -n 'invoices' ventures/owner-operator-cpm-calculator/vs-dat-rateview.html",
+      "expected": "an evidence file backing each competitor claim",
+      "observed": "only a live link (atbs.com/pricing, dat.com); no file",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "README worked example and 52/12 vs flat-4 '~8%' claim",
+      "method": "Python: 3600/2250, x0.97; 1 - 4/(52/12)",
+      "command": "python3 -I scratchpad/cpm/recompute.py",
+      "expected": "1.60, 1.552, 7.7%",
+      "observed": "README: $1.60, $1.55, 'about 8%'",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "README Limitations vs shipped features",
+      "method": "read README.md:112-114 against calc.mjs compareAccessorials",
+      "command": "sed -n 110,116p ventures/owner-operator-cpm-calculator/README.md",
+      "expected": "limitations match features",
+      "observed": "says detention/layover/lumper 'are not modeled as their own lines'; they are",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "share link round trip and hostile fragment",
+      "method": "node encode/decode",
+      "command": "node scratchpad/cpm/probe.mjs $PWD/ventures/owner-operator-cpm-calculator",
+      "expected": "all 20 fields + checkbox survive; junk drops",
+      "observed": "345-char fragment round-trips; '#loadedMiles=abc&mpg=-1&x=1' -> {}",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "node test runner",
+      "command": "cd ventures/owner-operator-cpm-calculator && node --test",
+      "expected": "green",
+      "observed": "72 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "deploy files coherent (Dockerfile, fly.toml, render.yaml, compose)",
+      "method": "read and compare against index imports; deploy.test.mjs",
+      "command": "cat ventures/owner-operator-cpm-calculator/Dockerfile ventures/owner-operator-cpm-calculator/fly.toml ventures/owner-operator-cpm-calculator/render.yaml",
+      "expected": "every page/module served, static, .mjs typed",
+      "observed": "coherent: nginx static, all 6 pages and 3 modules copied, mjs type set, fly internal_port 80 with CHANGE-ME app name, render static with .mjs header; llms.txt not copied into the image and sitemap keeps example.invalid for self-hosters; image never built (README says so)",
+      "result": "partial"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:95",
+      "change": "const weeklyFixed = monthlyFixed / WEEKS_PER_MONTH; -> const weeklyFixed = monthlyFixed / 4;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:244",
+      "change": "(-milesProfit) / netPerDetentionHour -> (-milesProfit) / withThem.detentionPayPerHour",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:277",
+      "change": "const taxReserve = Math.max(0, profit) * (taxReservePercent / 100); -> const taxReserve = profit * (taxReservePercent / 100);",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:98",
+      "change": "const lumperUnreimbursed = Math.max(0, lumperPaid - lumperReimbursed); -> const lumperUnreimbursed = lumperPaid - lumperReimbursed;",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "The hero 'break-even loaded rate' is weeklyCost/loadedMiles, unchanged by factoring ($2.0000 at 0, 3 and 10%), but index.html (visible FAQ and JSON-LD) says it is 'after any factoring percent you set', og:description says 'after deadhead and factoring', and README step 6 says it 'belongs next to a broker's quote'. An operator holding a posted $2.00 against the $2.00 hero loses the $108 factoring fee; the posted rate that actually breaks even at 3% is $2.0618. Either relabel it as the settled rate to compare with the effective rate, or show the posted break-even cost/L/(1-f) beside it.",
+      "where": "ventures/owner-operator-cpm-calculator/index.html:183",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21454"
+    },
+    {
+      "severity": "medium",
+      "what": "detentionHoursToCover is computed from the miles-only profit, which excludes the unreimbursed lumper, so the detention page's 'closes after 0.68 hours ... past that, extra hours are profit' is wrong in its own example (still -$75.00 at 0.68 h; 2.23 h needed), and a week that is positive miles-only but negative after a lumper shows 'miles-only week already covers cost' while losing $130.58.",
+      "where": "ventures/owner-operator-cpm-calculator/calc.mjs:244",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "Competitor claims with no backing file: ATBS tier names 'RumbleStrip Essentials, Professional, and Enterprise' (vs-atbs.html:32) and DAT RateView 'drawn from a large database of real freight invoices and transactions rather than posted bids' (vs-dat-rateview.html:35) cite only live URLs; no dated snapshot or evidence note exists in the repo.",
+      "where": "ventures/owner-operator-cpm-calculator/vs-atbs.html:32",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "medium",
+      "what": "Fixed monthly cost is spread over 52/12 weeks, i.e. over 52 running weeks; an operator with home time (commonly 4-6 weeks a year) understates weekly fixed cost by about 8-12%, the same order of error the README attributes to a flat 4. No 'weeks worked per year' input.",
+      "where": "ventures/owner-operator-cpm-calculator/calc.mjs:14",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Two of four seeded mutants survive: dividing detention hours-to-cover by the unfactored rate, and removing the lumper reimbursement floor; the detention page's 0.68 h figure is not asserted.",
+      "where": "ventures/owner-operator-cpm-calculator/calc.test.mjs:269",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "README Limitations says detention, layover and lumper 'are not modeled as their own lines' though they are; two steps are numbered 8; the event list omits share_link_copied and shared_link_opened that index.html:412/:456 record.",
+      "where": "ventures/owner-operator-cpm-calculator/README.md:113",
+      "category": "stale-docs",
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21454"
+    },
+    {
+      "severity": "low",
+      "what": "Self-host Docker image omits llms.txt and ships sitemap.xml with example.invalid locs (the Pages build rewrites them; a Docker self-hoster gets them raw).",
+      "where": "ventures/owner-operator-cpm-calculator/Dockerfile:6",
+      "category": "repo-hygiene",
+      "origin": "build"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21454"],
+  "verdict": "Clean, well-guarded arithmetic: every headline figure on the calculator, README, FAQ and the vs-dividing page recomputes exactly from first principles (fuel $1,524.19, weekly cost $3,599.96, $1.60 all-in, profit $183.04, target $2.35/$2.51), and the offer verdict correctly uses the settled rate. It misses the bar on claims: the hero break-even is a pre-factoring number the page describes as after factoring and the README tells operators to hold against a broker's (pre-factoring) quote; the detention page's 'extra hours are profit' is false with the $75 lumper in its own example; and the ATBS tier names and DAT data-source description have no backing file. Verification is 2 (2 of 4 mutants survive) and domain is 2 (no factoring gross-up, fixed cost over 52 running weeks). Deploy files are coherent. Finished, not expert-grade yet; the relabel is a one-line fix."
+}
