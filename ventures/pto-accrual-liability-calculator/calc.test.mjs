@@ -74,3 +74,37 @@ test("the example runs, sorts by liability, and exports CSV with a total row", (
 test("rule list is conservative: only states with a statute or controlling case", () => {
   assert.deepEqual(Object.keys(PAYOUT_REQUIRED).sort(), ["CA", "CO", "IL", "MA"]);
 });
+
+// Quality audit 2026-12-05 (portfolio/quality/audits/2026-12-05-pto-accrual-liability-calculator.json).
+test("a thousands comma in an unquoted number skips the line with a warning instead of misreading it", () => {
+  const w = [];
+  assert.deepEqual(parseRoster("Ann, 30, 1,200, 3, 1500", w), []);
+  assert.ok(w.some((x) => /thousands comma/.test(x)));
+  const q = parseRoster('Ann, 30, "1,200", 3, 1500', []);
+  assert.equal(q[0].bal, 1200);
+});
+
+test("an invalid target or out-of-range setting stops the result instead of showing NaN", () => {
+  const r = "Ann, 20, 50, 2, ";
+  for (const bad of [{ target: "abc" }, { ppy: "400" }, { horizon: "200" }, { burden: "150" }]) {
+    const a = analyze({ ...base, ...bad, roster: r });
+    assert.equal(a.ok, false, JSON.stringify(bad));
+    assert.ok(a.warnings.length > 0);
+  }
+});
+
+test("months to cap uses the pay frequency, and rounds periods up", () => {
+  // 24 semi-monthly periods: (150-100)/3 = 16.67 -> 17 periods -> 17*12/24 = 8.5 months
+  const a = analyze({ ...base, ppy: "24", roster: "Ann, 10, 100, 3, 150" });
+  assert.equal(a.per[0].monthsToCap, 8.5);
+  // 10 hours to go at 3 per period is 3.33 -> 4 periods (round would say 3)
+  const b = analyze({ ...base, ppy: "12", roster: "Bo, 10, 140, 3, 150" });
+  assert.equal(b.per[0].monthsToCap, 4);
+});
+
+test("an employee exactly at the cap counts as capped", () => {
+  const a = analyze({ ...base, roster: "Ann, 10, 150, 3, 150" });
+  assert.equal(a.per[0].capped, true);
+  assert.equal(a.totals.atCap, 1);
+  assert.equal(a.per[0].monthsToCap, null);
+});

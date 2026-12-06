@@ -30,6 +30,15 @@ export {
 } from "./ca-proof.ts";
 export { fieldsFor } from "./fields.ts";
 export {
+  FL_FINAL_AFFIDAVIT_DAYS_BEFORE_SUIT,
+  FL_FINAL_AFFIDAVIT_ID,
+  FL_FINAL_AFFIDAVIT_SOURCE_URL,
+  type FlLienorDue,
+  flFinalPaymentAffidavit,
+  formatLienorsDue,
+  parseLienorsDue,
+} from "./fl-final-affidavit.ts";
+export {
   FL_CLAIM_OF_LIEN_ID,
   FL_LIEN_RECORD_DAYS,
   FL_LIEN_SERVE_DAYS,
