@@ -157,7 +157,7 @@ describe("OSHA 300 log", () => {
   });
 
   it("saves the year's summary facts and says who keeps and files", async () => {
-    const { base, as } = await tenant();
+    const { base, as, orgId } = await tenant();
     await call<OshaYearDto>(`${base}/years/2025`, {
       method: "PUT",
       as,
@@ -193,6 +193,16 @@ describe("OSHA 300 log", () => {
     expect(pdf).toContain("(Test Mechanical, field crews)");
     expect(pdf).toContain("(49,920)");
     expect(pdf).not.toContain("DRAFT");
+    expect(log.companyPhone).toBeNull();
+
+    // The phone saved under Company details fills the certification's "Phone".
+    await call(`/api/orgs/${orgId}/company`, {
+      method: "PATCH",
+      as,
+      json: { phone: " 217-555-0188 " },
+    });
+    expect((await call<OshaLogDto>(`${base}?year=2026`, { as })).companyPhone).toBe("217-555-0188");
+    expect(await (await api(`${base}/2026-300a.pdf`, { as })).text()).toContain("(217-555-0188)");
 
     await call(`${base}/years/2026`, {
       method: "PUT",
