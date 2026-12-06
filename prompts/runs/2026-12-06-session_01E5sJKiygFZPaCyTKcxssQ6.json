@@ -21,7 +21,7 @@
   "projects": [
     "jobshop-quote"
   ],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21752",
   "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
