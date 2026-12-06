@@ -7,6 +7,22 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- California estimate saved to the shop, and in the calendar (2026-12-06, ca-estimate-saved): the first "Not
+  done" of the 540-ES entry below. The California card's figures (the "I live in California all year" box,
+  California AGI and itemized deductions when they differ, dependents, blind/65+ count, last year's California
+  tax and AGI, state withholding, the four 540-ES payments) are saved per shop and year for its owner and
+  admins (`ca_estimate_settings`, migration 0033; `GET/PUT/DELETE /api/orgs/:orgId/reports/estimated-tax/california/:year`;
+  `services/books/ca-estimate-settings.ts`; in the shop's data export), as the federal figures are; an editor
+  or viewer keeps them in the browser, and figures typed before this move to the shop the first time an owner
+  or admin opens the year. The private calendar link (`services/books/estimate-calendar.ts`) lists California's
+  April, June and January dates (no September event: California asks for nothing then) for a year saved with
+  the box ticked, each with what is still to pay worked from the same federal projection and the card's
+  worksheet (`caQuarterFigures`), under its own UID so it never replaces the federal event on the same day;
+  unticking the box takes them out. Tests: `test/worker/ca-estimate-settings.test.ts` (roles, validation,
+  export, the feed's amount against `caEstimate`, unticking), `test/unit/ca-estimate-ics.test.ts`,
+  `src/client/lib/ca-estimate-figures.test.ts`. Built without a seller asking. Not done: the reminder email
+  still carries only the federal amount; FTB 5805 annualization; part-year residents; other states.
+
 - California estimated tax, Form 540-ES (2026-12-05, quarterly-estimated-tax-california-540es): closes the
   "state estimated tax" gap in the quarterly-estimated-tax-mfs entry for the largest state. California is not
   the federal schedule: 30% by April 15, 40% by June 15, nothing on September 15, 30% by January 15.
