@@ -182,7 +182,7 @@ export function parseDisposition(cell: string): Disposition | null {
 /** A whole number of pieces: "6", "6 pcs", "1,200". Null when the cell is not one. */
 export function parseQuantity(cell: string): number | null {
   const m =
-    /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.0+)?\s*(?:pcs?|pieces?|ea|each|parts?|units?)?\.?$/i.exec(
+    /^([1-9]\d{0,2}(?:,\d{3})+|\d+)(?:\.0+)?\s*(?:pcs?|pieces?|ea|each|parts?|units?)?\.?$/i.exec(
       cell.trim(),
     );
   if (!m) return null;

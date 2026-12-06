@@ -112,6 +112,7 @@ export interface QboInvoice {
   DueDate?: string;
   BillEmail?: { Address?: string };
   BillAddr?: Partial<Record<"Line1" | "Line2" | "Line3" | "Line4" | "Line5", string>>;
+  ShipAddr?: Partial<Record<"Line1" | "Line2" | "Line3" | "Line4" | "Line5", string>>;
   CustomerMemo?: { value?: string };
   ClassRef?: QboRef;
   DepartmentRef?: QboRef;
@@ -408,13 +409,27 @@ export function trackingPrefsFromQbo(p: QboPreferences | undefined): TrackingPre
   };
 }
 
-/** `BillAddr.Line1` to `Line5`, blanks dropped; nothing when the invoice has none. */
-function billAddrFromQbo(a: QboInvoice["BillAddr"]): { billAddr?: string[] } {
-  if (!a) return {};
-  const lines = [a.Line1, a.Line2, a.Line3, a.Line4, a.Line5].filter(
+/** An address's `Line1` to `Line5`, blanks dropped; empty when the invoice has none. */
+function addrLinesFromQbo(a: QboInvoice["BillAddr"]): string[] {
+  if (!a) return [];
+  return [a.Line1, a.Line2, a.Line3, a.Line4, a.Line5].filter(
     (l): l is string => typeof l === "string" && l.trim() !== "",
   );
-  return lines.length > 0 ? { billAddr: lines } : {};
+}
+
+/** `BillAddr` and `ShipAddr` as lines; a field is left out when the invoice has no such address. */
+function addrsFromQbo(i: QboInvoice): { billAddr?: string[]; shipAddr?: string[] } {
+  const billAddr = addrLinesFromQbo(i.BillAddr);
+  const shipAddr = addrLinesFromQbo(i.ShipAddr);
+  return {
+    ...(billAddr.length > 0 ? { billAddr } : {}),
+    ...(shipAddr.length > 0 ? { shipAddr } : {}),
+  };
+}
+
+/** Address lines as QuickBooks' `PhysicalAddress` (`Line1` to `Line5`). */
+function addrToQbo(lines: string[]): Record<string, string> {
+  return Object.fromEntries(lines.map((l, n) => [`Line${n + 1}`, l]));
 }
 
 function toInvoice(i: QboInvoice): Invoice {
@@ -426,7 +441,7 @@ function toInvoice(i: QboInvoice): Invoice {
     ...(i.TxnDate ? { txnDate: i.TxnDate } : {}),
     ...(i.DueDate ? { dueDate: i.DueDate } : {}),
     ...(i.BillEmail?.Address ? { billEmail: i.BillEmail.Address } : {}),
-    ...billAddrFromQbo(i.BillAddr),
+    ...addrsFromQbo(i),
     ...(i.CustomerMemo?.value ? { customerMemo: i.CustomerMemo.value } : {}),
     ...(i.ClassRef?.value ? { classId: i.ClassRef.value } : {}),
     ...(i.DepartmentRef?.value ? { locationId: i.DepartmentRef.value } : {}),
@@ -566,9 +581,8 @@ export function invoiceToQbo(input: InvoiceInput): Record<string, unknown> {
     ...(input.dueDate ? { DueDate: input.dueDate } : {}),
     ...(input.privateNote ? { PrivateNote: input.privateNote } : {}),
     ...(input.billEmail ? { BillEmail: { Address: input.billEmail } } : {}),
-    ...(input.billAddr
-      ? { BillAddr: Object.fromEntries(input.billAddr.map((l, n) => [`Line${n + 1}`, l])) }
-      : {}),
+    ...(input.billAddr ? { BillAddr: addrToQbo(input.billAddr) } : {}),
+    ...(input.shipAddr ? { ShipAddr: addrToQbo(input.shipAddr) } : {}),
     ...(input.customerMemo ? { CustomerMemo: { value: input.customerMemo } } : {}),
     ...trackingRefs(input),
     Line: salesLines(input.lines),

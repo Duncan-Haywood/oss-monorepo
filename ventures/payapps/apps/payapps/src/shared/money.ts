@@ -27,10 +27,12 @@ export function centsToDecimal(cents: number): string {
  * kept); null when a comma is anything but a thousands separator. "1234,56" (a comma-decimal cell)
  * or "1,00" (a typo for "1.00") used to lose the comma and read as 100 times the value, in money and
  * in payroll hours alike, so both read numbers through this one rule.
+ * The first group never starts with 0: "0,500" (half a unit in a three-decimal European export)
+ * used to read as 500.
  */
 export function withoutThousandsCommas(s: string): string | null {
   if (!s.includes(",")) return s;
-  if (!/^-?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(s)) return null;
+  if (!/^-?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d*)?$/.test(s)) return null;
   return s.replace(/,/g, "");
 }
 
