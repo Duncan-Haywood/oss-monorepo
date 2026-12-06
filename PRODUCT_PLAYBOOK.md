@@ -265,6 +265,9 @@ tools for agents. A product's part is:
   to a screen reader is one the assistant can speak.
 - **Recompute on `input`/`change`**, so a value written by voice or by an
   agent updates the result the same way typing does.
+- **Parse with `platform/inputs/parse.mjs`**, not a new copy: "1,200",
+  "$5", a blank, a quoted CSV field and 03/04/2026 are where 133 of 901
+  audit defects sat (P131). `--sweep` lists the copies that differ.
 - **Opt in to anything heavy.** A model, a speech recogniser, a voice: none
   of these loads until the person clicks something that names the download
   size and where their words go. The page without any of it stays fast and

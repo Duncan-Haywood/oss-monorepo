@@ -60,3 +60,10 @@ test("summarize gates on budget for the cheapest or a named provider", () => {
   assert.equal(s.errors, 1);
   assert.equal(summarize(rows, { provider: "nope" }).status, "error");
 });
+
+// Quality audit 2026-12-05 (round 149): a x11 annual column survived every test.
+test("annual is twelve months of the monthly bill (Sentry at 120k: min(26+70*0.3, 45+20*0.3) = 47)", () => {
+  const s = compare(120000).find((r) => r.key === "sentry");
+  assert.equal(s.monthly, 47);
+  assert.equal(s.annual, 564);
+});
