@@ -19,6 +19,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = {
   apex: 'marisstella.app',
   hostRedirects: { 'www.marisstella.app': '', 'grants.marisstella.app': '/grants' },
+  movedDirs: { 'petal-and-wing': 'for-leya' },
 };
 
 function load(file, config) {
@@ -111,4 +112,14 @@ test('both functions fit CloudFront Functions\' 10 KB code limit', () => {
   for (const f of ['viewer-request.js', 'viewer-response.js']) {
     assert.ok(readFileSync(path.join(here, f)).length < 10 * 1024, f);
   }
+});
+
+test('a renamed directory answers 301 under its new name, as router.mjs movedPath does', () => {
+  const loc = (uri, qs) => viewerRequest(req(uri, { querystring: qs })).headers.location.value;
+  assert.equal(viewerRequest(req('/petal-and-wing/shop/')).statusCode, 301);
+  assert.equal(loc('/petal-and-wing/shop/'), 'https://marisstella.app/for-leya/shop/');
+  assert.equal(loc('/petal-and-wing'), 'https://marisstella.app/for-leya/');
+  assert.equal(loc('/petal-and-wing/', { a: { value: '1' } }), 'https://marisstella.app/for-leya/?a=1');
+  // A sibling that only shares the prefix is not moved.
+  assert.equal(viewerRequest(req('/petal-and-wing-2/')).uri, '/petal-and-wing-2/index.html');
 });

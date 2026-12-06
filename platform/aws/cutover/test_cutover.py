@@ -149,9 +149,9 @@ def test_export_inventories_without_secrets(tmp_path):
     assert inv["hosts"]["www.marisstella.app"] == {"kind": "absent"}
     # Records owned by custom domains or by switch.tf are not imported twice.
     assert "rec00001aaaa" not in imports and "rec00003cccc" not in imports
-    assert 'id = "f1e2d3c4b5a69788f1e2d3c4b5a69788/rec00004dddd"' in imports          # the MX
+    assert 'toset(["f1e2d3c4b5a69788f1e2d3c4b5a69788/rec00004dddd"])' in imports          # the MX
     assert "cloudflare_email_routing_rule." in imports and "cloudflare_r2_bucket.site_assets" in imports
-    assert 'id = "zones/f1e2d3c4b5a69788f1e2d3c4b5a69788/rs0000redir"' in imports
+    assert 'toset(["zones/f1e2d3c4b5a69788f1e2d3c4b5a69788/rs0000redir"])' in imports
     assert "cloudflare_workers_script" not in imports and "cloudflare_pages_project" not in imports
     everything = "".join(p.read_text() for p in ctx.stack.iterdir()) + ctx.out.getvalue()
     assert "supersecret-value-never-exported" not in everything

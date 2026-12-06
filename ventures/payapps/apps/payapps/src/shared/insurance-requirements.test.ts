@@ -51,6 +51,23 @@ describe("inForce", () => {
 });
 
 describe("checkRequirements", () => {
+  it("an umbrella recorded at $0 makes up nothing", () => {
+    const umbrella = cert({
+      id: "ins_umb",
+      kind: "umbrella",
+      eachOccurrenceCents: 0,
+      aggregateCents: null,
+    });
+    const [r] = checkRequirements(
+      [req({ umbrellaCounts: true })],
+      [cert({ eachOccurrenceCents: M - 1 }), umbrella],
+      "2026-06-01",
+    );
+    expect(r?.met).toBe(false);
+    expect(r?.usedUmbrella).toBe(false);
+    expect(r?.gaps[0]?.message).toContain("plus the umbrella's $0 is");
+  });
+
   it("meets a requirement the certificate covers", () => {
     const [r] = checkRequirements([req()], [cert()], "2026-06-01");
     expect(r).toMatchObject({ met: true, certificateId: "ins_gl", gaps: [], usedUmbrella: false });
@@ -149,6 +166,11 @@ describe("checkRequirements", () => {
         message: "Workers' compensation: no certificate on file, and the job asks for it.",
       },
     ]);
+    // No certificate in force: nothing was made up by an umbrella, even with one on file.
+    const umb = cert({ id: "u1", kind: "umbrella", eachOccurrenceCents: 5 * M });
+    const missing = checkRequirements([{ ...wc, umbrellaCounts: true }], [umb], "2026-06-01")[0];
+    expect(missing?.met).toBe(false);
+    expect(missing?.usedUmbrella).toBe(false);
     const old = cert({ id: "w1", kind: "workers_comp", expiresOn: "2026-03-01" });
     expect(checkRequirements([wc], [old], "2026-06-01")[0]?.gaps[0]).toEqual({
       kind: "lapsed",
