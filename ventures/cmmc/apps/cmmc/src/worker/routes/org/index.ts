@@ -154,6 +154,15 @@ import {
   OBJECTIVE_TEXT_MAX,
 } from "@shared/quality-objectives";
 import {
+  RISK_KINDS,
+  RISK_REF_MAX,
+  RISK_REVIEW_MONTHS_MAX,
+  RISK_SCOPES,
+  RISK_SHORT_MAX,
+  RISK_TEXT_MAX,
+  RISK_TREATMENTS,
+} from "@shared/risk-register";
+import {
   POLICY_BODY_MAX,
   POLICY_TITLE_MAX,
   REVIEW_MONTHS,
@@ -406,6 +415,13 @@ import {
   setResult,
   updateObjective,
 } from "../../services/quality-objectives";
+import {
+  createRisk,
+  deleteRisk,
+  riskCsvFor,
+  riskList,
+  updateRisk,
+} from "../../services/risk-register";
 import {
   allPolicyDocuments,
   approvePolicy,
@@ -1546,6 +1562,65 @@ routes.patch(
 routes.delete("/fod-log/:id", requireRole("admin"), async (c) => {
   const t = c.var.tenant;
   await deleteFod(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- Risk and opportunity register (ISO 9001 6.1; NIST SP 800-171 3.11.1 on Level 2) ----
+// Every member reads on every plan; editors record on the Level 2 + Quality plan
+// (services/risk-register); only admins delete, since a deleted row is a record gone.
+const riskScale = z.number().int().min(1).max(5);
+const riskBody = z.object({
+  ref: text(RISK_REF_MAX).optional(),
+  kind: z.enum(RISK_KINDS).optional(),
+  scope: z.enum(RISK_SCOPES).optional(),
+  title: z.string().min(1).max(RISK_SHORT_MAX),
+  description: text(RISK_TEXT_MAX).optional(),
+  area: text(RISK_SHORT_MAX).optional(),
+  owner: text(RISK_SHORT_MAX).optional(),
+  likelihood: riskScale,
+  impact: riskScale,
+  treatment: z.enum(RISK_TREATMENTS).optional(),
+  action: text(RISK_TEXT_MAX).optional(),
+  dueOn: date.nullable().optional(),
+  doneOn: date.nullable().optional(),
+  effect: text(RISK_TEXT_MAX).optional(),
+  residualLikelihood: riskScale.nullable().optional(),
+  residualImpact: riskScale.nullable().optional(),
+  assessedOn: date,
+  reviewMonths: z.number().int().min(1).max(RISK_REVIEW_MONTHS_MAX).optional(),
+  caRef: text(RISK_REF_MAX).optional(),
+  closedOn: date.nullable().optional(),
+  notes: text(RISK_TEXT_MAX).optional(),
+});
+routes.get("/risks", async (c) => c.json(await riskList(c.var.ctx, c.var.tenant.orgId)));
+routes.get("/risks/export.csv", async (c) => {
+  const csv = await riskCsvFor(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="risk-register.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post("/risks", requireRole("editor"), validate("json", riskBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createRisk(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch(
+  "/risks/:id",
+  requireRole("editor"),
+  validate("json", riskBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateRisk(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.delete("/risks/:id", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  await deleteRisk(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
   return c.json({ ok: true });
 });
 

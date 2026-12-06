@@ -35,7 +35,7 @@ import {
 } from "./unit-price";
 
 export const MAX_ESTIMATE_IMPORT_BYTES = 10 * 1024 * 1024;
-const MAX_DESCRIPTION = 300;
+export const MAX_DESCRIPTION = 300;
 /** Header rows are looked for in this many rows from the top (a bid sheet has a title block). */
 const HEADER_SEARCH_ROWS = 25;
 

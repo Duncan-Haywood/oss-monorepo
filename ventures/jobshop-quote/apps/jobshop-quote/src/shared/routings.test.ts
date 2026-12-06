@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAX_LINE_OPERATIONS as TRAVELER_MAX_OPERATIONS } from "./api";
 import { type CostInputs, costInputsSchema, emptyCostInputs } from "./costing";
 import { applyRouting } from "./routing-apply";
 import {
@@ -108,6 +109,21 @@ describe("applyRouting", () => {
     });
   });
 
+  it("names a limit only when the result passes it, not when it sits exactly at it", () => {
+    // Exactly at both limits, but the line itself does not parse (no quantity breaks): the refusal
+    // is the general one, not a limit the result does not break.
+    const atLimits = {
+      ...line(),
+      quantities: [],
+      operations: Array.from({ length: MAX_LINE_OPERATIONS - 2 }, () => op("m_vmc")),
+      finishing: Array.from({ length: MAX_LINE_FINISHING - 2 }, (_, i) => ({ opId: `f${i}` })),
+    };
+    expect(applyRouting(atLimits, routing, "append")).toEqual({
+      ok: false,
+      message: "The routing does not fit this line's inputs",
+    });
+  });
+
   it("the routing limits match the engine's", () => {
     const ok = (n: number, f: number) =>
       costInputsSchema.safeParse({
@@ -118,6 +134,8 @@ describe("applyRouting", () => {
     expect(ok(MAX_LINE_OPERATIONS, MAX_LINE_FINISHING)).toBe(true);
     expect(ok(MAX_LINE_OPERATIONS + 1, 0)).toBe(false);
     expect(ok(1, MAX_LINE_FINISHING + 1)).toBe(false);
+    // api.ts keeps its own copy for the traveler's ops-done counts; a line's last op must fit it.
+    expect(TRAVELER_MAX_OPERATIONS).toBe(MAX_LINE_OPERATIONS);
   });
 });
 

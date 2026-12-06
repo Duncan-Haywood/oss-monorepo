@@ -41,6 +41,7 @@ import { gaugeList } from "../calibration";
 import { listNcrRows } from "../nonconforming";
 import { getOrg } from "../orgs";
 import { listObjectiveRows } from "../quality-objectives";
+import { listRiskRows } from "../risk-register";
 import { listSuppliers } from "../suppliers";
 import { feedReceipts, supplierReviewFactsFor } from "../suppliers/receipts";
 
@@ -129,6 +130,7 @@ async function loadRecords(ctx: AppContext, orgId: string) {
     ncrs,
     receipts,
     supplierReview,
+    risks,
   ] = await Promise.all([
     ctx.db.select().from(correctiveAction).where(eq(correctiveAction.orgId, orgId)).all(),
     ctx.db.select().from(internalAudit).where(eq(internalAudit.orgId, orgId)).all(),
@@ -157,6 +159,7 @@ async function loadRecords(ctx: AppContext, orgId: string) {
     listNcrRows(ctx, orgId),
     feedReceipts(ctx, orgId),
     supplierReviewFactsFor(ctx, orgId),
+    listRiskRows(ctx, orgId),
   ]);
   const auditOn = new Map(audits.map((a) => [a.id, a.completedOn ?? a.plannedOn]));
   return {
@@ -186,6 +189,7 @@ async function loadRecords(ctx: AppContext, orgId: string) {
     ncrs,
     receipts,
     supplierReview,
+    risks,
   } satisfies Omit<FactsInput, "periodFrom" | "periodTo" | "previous">;
 }
 
