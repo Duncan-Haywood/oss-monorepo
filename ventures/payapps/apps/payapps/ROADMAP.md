@@ -12,6 +12,27 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Florida's Claim of Lien as recorded, with the 15-day service reminder (2026-12-02, Crew and up, editors save,
+  fl-claim-of-lien-recorded; closes the first "Not done" of fl-claim-of-lien below). The claim's draft
+  ended at printing: once the clerk recorded it nothing kept the day, and nothing reminded the sub that
+  § 713.08(4)(c) wants it "served on the owner ... before recording or within 15 days after recording"
+  (late, it is "voidable to the extent that the failure or delay is shown to have been prejudicial").
+  The claim of lien panel now saves the day recorded, the clerk's reference (official records book and
+  page or instrument number) and the day served on the owner (`projects.fl_lien_recorded_on`,
+  `fl_lien_recording`, `fl_lien_served_on`, migration 0129; `PUT .../notices/fl/claim-of-lien/recorded`,
+  a null day clearing all three, a served day refused without a recorded one) and shows the serve-by
+  day (`flLienServeBy`). Recorded and not served, the cash page and weekly email say to serve it "in N
+  days, by" the 15th day, and after it that the claim was due and is voidable only as far as the delay
+  prejudiced someone (`flLienServeText`, `src/shared/cash-report.ts`); a recorded claim ends the Florida
+  lien deadline's "record by" line, as a filed Texas affidavit does. The job history logs each change
+  (`fl_lien_recorded_set`). Job dates and a public-record reference, no personal data, so no privacy
+  change. Tests: `test/worker/fl-lien-recorded.test.ts` (plan gate, the saved record and serve-by day,
+  the in-window and late wording, the record-by line gone, served stops it, history once per change,
+  input, viewer and tenant gates), `test/unit/fl-claim-of-lien.test.tsx`. The marketing site, llms.txt
+  and the Florida Notice to Owner guide say so. Not done: the claim's one-year life (§ 713.22(1)) and
+  the owner's shortening of it (§ 713.21(4)) from the recorded day, once those sections' text is in
+  `packages/lien-waivers/sources/`; the termination rule of § 713.08(5); Florida's contractor's final
+  payment affidavit (§ 713.06(3)(d)); public jobs (§ 255.05 bond claims).
 - Florida's Claim of Lien drafted from the job (2026-12-01, Crew and up to print, fl-claim-of-lien;
   closes the claim-of-lien half of the Florida Notice to Owner entry's "Not done"). A Florida sub
   that is not paid records a claim of lien within 90 days of its last day (Fla. Stat. § 713.08(5)) and
@@ -40,8 +61,8 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/unit/fl-claim-of-lien.test.tsx`; form fields pinned in `test/fixtures/form-fields.json`. The
   marketing site, llms.txt and the Florida Notice to Owner guide say so. Why: Florida has the second
   most specialty-trade establishments (44,445, bets.md), and the claim of lien is what the Notice to
-  Owner protects. Not done: a record of the claim as recorded (day, book and page) with the 15-day
-  service reminder on the cash page, the termination rule of § 713.08(5), Florida's contractor's
+  Owner protects. Not done: (the claim as recorded with the 15-day service reminder, done 2026-12-02,
+  fl-claim-of-lien-recorded) the termination rule of § 713.08(5), Florida's contractor's
   final payment affidavit (§ 713.06(3)(d)), and public jobs (§ 255.05 bond claims).
 - The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
   plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
@@ -2938,7 +2959,8 @@ nothing to copy. No customers yet. Paid plans are dark
   and before this the only fix was editing each order by hand on each job. Not done: the same merge on open
   estimates' bid lines (a won bid already takes the merged spelling through `knownVendors`; landed
   2026-12-01, vendor-merge-estimate-lines, next entry), and a
-  QuickBooks vendor id kept with the name so a later import matches by id rather than spelling.
+  QuickBooks vendor id kept with the name so a later import matches by id rather than spelling
+  (landed 2026-12-01, qbo-vendor-id, below).
 
 - Subs and suppliers, the merge reaches open estimates' bid lines (2026-12-01, every member reads,
   Crew and up merges, vendor-merge-estimate-lines): the first Not done of the entry above. The
@@ -2981,6 +3003,33 @@ nothing to copy. No customers yet. Paid plans are dark
   lines are printed nowhere by vendor, but the estimator reads them, and the merge page was the only
   other way to tidy a bid. Not done: no component test renders the estimate page's buttons (the page
   needs the router and query client; the logic is in the pure function), and no e2e test.
+
+- Subs and suppliers, QuickBooks vendor ids kept on imports (2026-12-01, Crew and up, as job costing
+  is, qbo-vendor-id): the "QuickBooks vendor id kept with the name" Not done of the merge entry
+  above. Costs and purchase orders imported from QuickBooks now keep the vendor they were paid to
+  (`qbo_vendor_id`, "<realm>:<vendor id>", migration 0127; a check's or card charge's payee only
+  when QuickBooks types it "Vendor", since an employee's or customer's id can equal a vendor's), and
+  a later import of the same vendor is saved under the name already saved for it here: renamed on
+  the job-cost page or merged on the Subs and suppliers page (the most recently changed row wins),
+  even after the vendor is renamed in QuickBooks. A vendor new to the import takes the company's
+  spelling of the same company from its purchase orders and subcontracts (`knownVendors` and
+  `vendorKey`, as a won bid does), so "abc supply, inc." in QuickBooks lands as "ABC Supply" and
+  "ABC Supply West" stays its own. Before importing, the list says "Imported as ABC Supply, the name
+  on your jobs" under such a line (`savedAs` on both line DTOs). Amounts, dates and numbers stay
+  QuickBooks'. `vendorId` on `ExpenseLine` and `PurchaseOrderLine` in `packages/qbo-sync` (both
+  product copies; the fake takes an explicit `vendorId` to model a rename); pure
+  `importedVendorName`, `qboVendorRef`, `savedAs` and `savedAsNote` in `src/shared/qbo-vendor.ts`;
+  `savedVendorNames` and `vendorNamer` in `src/worker/services/payapps/job-cost-qbo.ts`. Tests:
+  `packages/qbo-sync/test/costs.test.ts` (the id on bills, credits and orders; never an employee's or
+  customer's; one id across a rename in the fake), `src/shared/qbo-vendor.test.ts`,
+  `test/worker/job-cost-qbo-vendor.test.ts` (the id saved on a cost and an order; a rename here then
+  in QuickBooks; the company spelling for a new vendor and never a different company; the merged
+  spelling on the next import; another company's saved names never read),
+  `test/unit/job-cost-qbo.test.tsx` (the note, not on an imported line). `docs/QUICKBOOKS.md` says
+  so. Why: the job-cost page, lower-tier waivers and certificate gaps all key on the vendor name, and
+  every import from QuickBooks used to bring back the books' spelling, undoing a merge the next time
+  the bookkeeper entered a bill. Not done: rows imported before this carry no id (matched by name
+  only); the Subs and suppliers page does not yet show which spellings came from QuickBooks.
 
 - Purchase orders and subcontracts edited on the job-cost page (2026-12-01, Crew and up, as job costing
   is, commitment-po-number-edit): the "PO number a person gives the order once placed" Not done of the
@@ -4351,7 +4400,58 @@ nothing to copy. No customers yet. Paid plans are dark
   insurance check matters at the moment of paying the sub (an uninsured sub's payroll lands on the
   contractor's premium audit), and the job-cost page is where that sub's invoice is entered; COI
   tools small GCs pay for flag the sub at payment time for the same reason. Not done, if people ask:
-  the same note on a QuickBooks bill import line for that sub, subs' W-9s and licenses.
+  the same note on a QuickBooks bill import line for that sub (subs' W-9s and licenses done 2026-12-04, next entry).
+- Subcontractors' W-9s and licenses (2026-12-04, every plan, sub-w9-licenses): the subs' insurance
+  page gains a "W-9s and licenses" section (`#sub-documents`) where the contractor records each
+  lower-tier sub's W-9 (that it has one and the date signed; the TIN is never stored and the schema
+  refuses a number on a W-9, including by editing a numbered license into one) and its contractor's
+  licenses, business licenses or other dated papers (class, state, number, issue and expiry dates).
+  Every vendor of a subcontract on an open job without an active W-9 is listed under "W-9s and
+  licenses to chase" (names matched as `vendorKey` matches them); a license is never reported
+  missing (which trades and states need one varies too much), only one typed that is expired or
+  expires within 30 days, per kind, class and state, with a renewal on file in force (or starting by
+  the expiry day) quieting it. "Email a request" drafts the ask (the W-9 line asks for a secure
+  upload or mail, since a signed W-9 shows the TIN). The job-cost page's subcontract and "Add cost"
+  warnings say it again for that sub ("no W-9 on file; CA contractor's license expired ...") once the
+  company keeps any sub document, the certificates' rule. Endpoints `GET/POST
+  /api/orgs/:orgId/sub-documents`, `PATCH/DELETE .../:id` (editors); pure rules
+  `src/shared/sub-documents.ts`, service `services/sub-documents.ts`, table `sub_documents`
+  (migration 0128; in the company export by its `org_id`); component
+  `components/sub-documents.tsx`. Privacy policy version 2026-12-04.1 names the new data. Marketing
+  site's licenses module and llms.txt updated (catalogue re-exported). Tests:
+  `src/shared/sub-documents.test.ts`, `test/worker/sub-documents.test.ts`. Why: a contractor that
+  pays a sub needs its TIN for the 1099-NEC and can owe backup withholding without one, and GCs and
+  owners ask that lower tiers be licensed; COI-tracking tools small GCs pay for collect the W-9 and
+  license next to the certificate. Not done, if people ask: files kept with each sub document (a
+  signed W-9 needs the same consent tick as the company's own), the subs' W-9 and license gaps in
+  the weekly email, (the 1099-NEC list from the job costs is done, year-end 1099 list below), and a sourced guide section (irs.gov
+  was unreachable from the session).
+- Year-end 1099 list (2026-12-03, every member reads; the costs come from job costing, Crew and up,
+  year-end-1099-subs): "Year-end 1099 list" on `/orgs/:orgId/vendors` (Subs and suppliers) sums
+  each sub's Subcontract costs for a calendar year across every job, grouped by company on
+  `vendorKey` ("Ace Drywall, Inc." and "ace drywall llc" are one row, the other spellings shown),
+  credits netted, and marks the subs at or over that year's 1099-NEC threshold: $600 for payments
+  through 2025, $2,000 for payments after 2025 (One Big Beautiful Bill Act § 70433, amending IRC
+  6041(a)), with a note from 2027 that the IRS indexes it. It names the due date (January 31, or
+  the Monday after a weekend: 2027-02-01 for 2026), shows other categories (material, equipment)
+  beside it without counting them, says how much subcontract cost has no sub named, and downloads
+  a CSV (formula-safe) with empty TIN, address and corporation columns to fill from the W-9s, since
+  PayApps never stores a tax ID. It opens on last year in January and February (filing season),
+  this year otherwise; years from the first cost to now. The page says what it does not know: costs
+  carry the date incurred, not paid; payments to a corporation usually need no 1099-NEC; card and
+  payment-app payments go on a 1099-K. Why: every contractor with subs files 1099-NECs by
+  January 31 and builds this list by hand from its books; the subs and their invoices were
+  already typed or imported for job costing, and the 2026 threshold change means last year's
+  list is the wrong one to copy. No new data and no migration, so no privacy policy change.
+  Endpoint `GET /api/orgs/:orgId/vendors/1099?year=YYYY` (a year outside the offered range is
+  400); rules `src/shared/form-1099.ts`, service `services/payapps/form-1099.ts`, component
+  `src/client/components/form-1099.tsx`. Marketing site job-cost bullet and llms.txt updated
+  (catalogue re-exported). Tests: `src/shared/form-1099.test.ts` (threshold by year, due date on
+  a weekend, years offered, grouping, credits, CSV), `test/worker/form-1099.test.ts` (two jobs and
+  two spellings, the year boundary, unnamed costs, bad years, a viewer, two companies). Not done,
+  if people ask: a paid date on costs (QuickBooks bills carry one), the corporation box from the
+  sub's W-9 once PR #21194's sub W-9s land, the IRS's indexed figure for 2027, 1099-MISC rents for
+  equipment.
 
 ## Must do before a public launch
 
@@ -4577,5 +4677,5 @@ nothing to copy. No customers yet. Paid plans are dark
   as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
   dates when none is ever recorded, from a "no notice recorded" mark, done 2026-11-29,
   ca-no-notice-recorded);
-  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii; New Mexico 2026-11-29, state-bond-claims-new-mexico; West Virginia 2026-12-01, state-bond-claims-west-virginia), if contractors mark public jobs (ilga.gov and
+  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii; New Mexico 2026-11-29, state-bond-claims-new-mexico; West Virginia 2026-12-01, state-bond-claims-west-virginia; Connecticut 2026-12-03, state-bond-claims-connecticut, C.G.S. § 49-42: the 180-day notice of claim to the surety and the one-year suit, both from the last day; Illinois tried first, ilga.gov returned 403 to every request), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)
