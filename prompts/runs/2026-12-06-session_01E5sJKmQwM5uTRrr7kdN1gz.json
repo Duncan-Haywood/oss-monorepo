@@ -1,0 +1,224 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKmQwM5uTRrr7kdN1gz",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T01:17:47Z",
+  "ended": "2026-12-06T01:26:42Z",
+  "wall_minutes": 9.05,
+  "tokens_in": 3876646,
+  "tokens_out": 20193,
+  "cost_usd": 1.8123,
+  "tool_calls": 48,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21729",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets took over 110 s here (timed out in the foreground once); the prompt says about 30 s, so it needs run_in_background from the start."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Every bet's Next items wait on demand; instead of another front-door SEO page (5+ open per bet), took a growth-path gap a past run left on bet #2 (the only bet with 0 live claims): a second follow-up template, which CRM-style quote tools offer and the ROADMAP listed as 'if shops ask'. Treated it as table stakes.",
+      "did": "Built the later follow-up template end to end with tests",
+      "result": "Shipped in PR #21729"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: a one-feature change to an existing module; the module marketing page and llms-full.txt were updated instead (owner prefers consolidated posts over one per PR).",
+      "did": "Updated module-data.ts and re-exported the catalogue",
+      "result": "Marketing page states the new feature"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/docs/EMAIL.md (The later template)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Later follow-up template)"
+  ],
+  "goal": null,
+  "notes": "",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "089f2029-6e31-5f17-a274-e4826280b7dc",
+    "transcripts": 1,
+    "first": "2026-12-06T01:17:47Z",
+    "last": "2026-12-06T01:26:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 93,
+        "output": 20193,
+        "thinking": 2077,
+        "cache_read": 3795433,
+        "cache_write_5m": 0,
+        "cache_write_1h": 81120,
+        "api_equivalent_usd": 1.8123,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 93,
+      "output": 20193,
+      "thinking": 2077,
+      "cache_read": 3795433,
+      "cache_write_5m": 0,
+      "cache_write_1h": 81120,
+      "api_equivalent_usd": 1.8123,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 48,
+    "tools": {
+      "Bash": 48
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.05,
+      "active_minutes": 9.05,
+      "model_minutes": 2.86,
+      "tool_minutes": 6.2,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 2.48,
+        "calls": 3
+      },
+      "git_pr": {
+        "minutes": 2.21,
+        "calls": 7
+      },
+      "reading": {
+        "minutes": 1.11,
+        "calls": 26
+      },
+      "shell_other": {
+        "minutes": 0.14,
+        "calls": 5
+      },
+      "testing": {
+        "minutes": 0.12,
+        "calls": 2
+      },
+      "building": {
+        "minutes": 0.1,
+        "calls": 3
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 2.48,
+        "calls": 3,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 1.85,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "stalled_prs.py": {
+        "minutes": 0.76,
+        "calls": 2,
+        "category": "reading"
+      },
+      "grep": {
+        "minutes": 0.32,
+        "calls": 10,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.21,
+        "calls": 7,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.14,
+        "calls": 5,
+        "category": "shell_other"
+      },
+      "slug_dupe.py quote-follow-up-later-template": {
+        "minutes": 0.13,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "npx": {
+        "minutes": 0.12,
+        "calls": 1,
+        "category": "testing"
+      },
+      "git add": {
+        "minutes": 0.06,
+        "calls": 1,
+        "category": "git_pr"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 1.84,
+        "calls": 2
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a senior full-stack engineer adding a settings field, migration, selection logic, UI and tests to a known codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 220.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
