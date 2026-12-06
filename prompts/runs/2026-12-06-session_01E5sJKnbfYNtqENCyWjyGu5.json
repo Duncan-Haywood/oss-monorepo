@@ -1,0 +1,238 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01E5sJKnbfYNtqENCyWjyGu5",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T04:17:46Z",
+  "ended": "2026-12-06T04:32:33Z",
+  "wall_minutes": 51.83,
+  "tokens_in": 11214645,
+  "tokens_out": 42811,
+  "cost_usd": 4.2784,
+  "tool_calls": 93,
+  "task": "seller-books (bet #5): save the California 540-ES card's figures to the shop and list California's dates in the estimated-tax calendar feed [ca-estimate-saved]",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21765",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 13,
+  "outcome": "success",
+  "errors": [
+    "First worker test fixture produced zero California tax ($20k federal AGI, below the exemption credits); fixed by typing a California AGI in the fixture.",
+    "Shared GitHub REST budget spent (0 of 15000) when opening the PR; waited ~36 min for the 05:08 UTC reset."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
+      "issue": "The reseller-profit-and-loss entry lists 'a monthly view of the same shop' as not done, but the app's Profit & loss page already has 'By month' and 'Platform x month' tables; the note likely means the site page, and reads as an app gap."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets takes over 110 s here (probes outside hosts that the proxy refuses), longer than a foreground call; it had to be rerun in the background."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Every-run landing assumes REST budget; with ~16 runs an hour the shared token hit 0 remaining and land_pr.py open waited 36 min."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No blog post: the change is an in-app feature on an existing page; the site's quarterly-estimated-tax page and feature list were extended instead of a new thin post (owner, 2026-11-24: consolidated posts).",
+      "did": "Extended the existing site page and feature copy.",
+      "result": "Site tests pass."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (quarterly-estimated-tax, California section extended)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry)"
+  ],
+  "goal": "Move bet #5 (Seller Books) toward a paying reseller: close a 'Not done' gap so California sellers' state estimate persists and reaches their calendar.",
+  "notes": "Security queue empty (exit 3); ideas inbox empty; routed ventures/1 by draw. --bets showed every Next item waiting on demand; took a 'Not done' gap from the seller-books ROADMAP (California figures browser-only). Shipped table + migration 0033, API, client save/migrate, calendar CA events, privacy/terms update (POLICY_VERSION 2026-12-06). run_venture_tests.py seller-books: ok, 1536 tests.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "7123eda9-5e6c-5660-b266-9719b087b794",
+    "transcripts": 1,
+    "first": "2026-12-06T04:17:46Z",
+    "last": "2026-12-06T05:09:36Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 88,
+        "input": 167,
+        "output": 42811,
+        "thinking": 5711,
+        "cache_read": 11063367,
+        "cache_write_5m": 0,
+        "cache_write_1h": 151111,
+        "api_equivalent_usd": 4.2784,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 88,
+      "input": 167,
+      "output": 42811,
+      "thinking": 5711,
+      "cache_read": 11063367,
+      "cache_write_5m": 0,
+      "cache_write_1h": 151111,
+      "api_equivalent_usd": 4.2784,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 93,
+    "tools": {
+      "Bash": 91,
+      "Edit": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 51.83,
+      "active_minutes": 51.83,
+      "model_minutes": 6.06,
+      "tool_minutes": 45.77,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 40.44,
+        "calls": 7
+      },
+      "git_pr": {
+        "minutes": 2.35,
+        "calls": 11
+      },
+      "reading": {
+        "minutes": 1.77,
+        "calls": 49
+      },
+      "shell_other": {
+        "minutes": 0.96,
+        "calls": 10
+      },
+      "testing": {
+        "minutes": 0.27,
+        "calls": 8
+      },
+      "editing": {
+        "minutes": 0.03,
+        "calls": 6
+      },
+      "building": {
+        "minutes": 0.0,
+        "calls": 1
+      }
+    },
+    "slow_helpers": {
+      "until": {
+        "minutes": 40.42,
+        "calls": 5,
+        "category": "ci_wait"
+      },
+      "roadmap_claim.py": {
+        "minutes": 1.84,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "python3": {
+        "minutes": 0.96,
+        "calls": 10,
+        "category": "shell_other"
+      },
+      "run_venture_tests.py seller-books": {
+        "minutes": 0.92,
+        "calls": 1,
+        "category": "reading"
+      },
+      "stalled_prs.py": {
+        "minutes": 0.7,
+        "calls": 1,
+        "category": "reading"
+      },
+      "sed": {
+        "minutes": 0.22,
+        "calls": 21,
+        "category": "git_pr"
+      },
+      "slug_dupe.py ca-estimate-saved": {
+        "minutes": 0.15,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "fetch_ref.py main": {
+        "minutes": 0.12,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "npx": {
+        "minutes": 0.09,
+        "calls": 4,
+        "category": "testing"
+      },
+      "grep": {
+        "minutes": 0.08,
+        "calls": 13,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 1.84,
+        "calls": 3
+      },
+      "repeated": {
+        "minutes": 10.0,
+        "calls": 1
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a senior full-stack dev: schema+migration, API, client save/migrate, ICS events, tests, legal copy",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 140.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
