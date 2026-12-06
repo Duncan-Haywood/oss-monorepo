@@ -711,8 +711,8 @@ describe("weekly digest", () => {
 
     // Gaps alone send nothing (the preview is what the cron mails): a sub is often not on site
     // every weekday.
-    // Previewed on the test's own clock (the week of 2026-11-23), not today's: on the live clock the logs
-    // above aged out of "active" and this test went red on 2026-12-04.
+    // The preview is pinned to the week the test's report dates sit in; through the route it
+    // would read the real clock, and "last week" stopped containing 2026-11-18 on 2026-11-30.
     expect(await previewDigest(at("2026-11-23"), orgId)).toBeNull();
 
     // With money to chase, the email goes out and lists the missing days.

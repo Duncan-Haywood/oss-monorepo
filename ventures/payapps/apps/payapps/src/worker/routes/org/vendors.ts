@@ -6,12 +6,18 @@ import { Hono } from "hono";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
 import { assertJobCosting } from "../../services/billing";
+import { form1099 } from "../../services/payapps/form-1099";
 import { mergeVendorSpellings, vendorDirectory } from "../../services/payapps/vendors";
 import type { AppEnv } from "../../types";
 
 const routes = new Hono<AppEnv>();
 
 routes.get("/", async (c) => c.json(await vendorDirectory(c.var.ctx, c.var.tenant.orgId)));
+
+// The year-end 1099-NEC worksheet: every member reads (src/shared/form-1099.ts).
+routes.get("/1099", async (c) =>
+  c.json(await form1099(c.var.ctx, c.var.tenant.orgId, c.req.query("year"))),
+);
 
 routes.post("/merge", requireRole("editor"), validate("json", vendorMergeSchema), async (c) => {
   await assertJobCosting(c.var.ctx, c.var.tenant.orgId);

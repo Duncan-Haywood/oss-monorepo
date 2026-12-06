@@ -52,15 +52,18 @@ import type { ScWorksheet } from "../../services/books/schedule-c";
 import {
   deleteFiledInventory,
   deleteHomeOffice,
+  deleteStartupCosts,
   deleteVehicle,
   getFiledInventory,
   getHomeOffice,
+  getStartupCosts,
   getVehicle,
   pnlReport,
   pricingReport,
   profitToDateByPeriod,
   putFiledInventory,
   putHomeOffice,
+  putStartupCosts,
   putVehicle,
   qbiCarryIn,
   salesLedger,
@@ -373,6 +376,39 @@ routes.delete(
     return c.json({ ok: true });
   },
 );
+
+// Business startup costs (section 195): one total paid before the business began, and the day it began. The
+// worksheet deducts up to $5,000 that year and amortizes the rest over 180 months. Dollars in, cents stored.
+const startupCostsBody = z.object({
+  total: z.number().min(0).max(100_000_000),
+  began: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "began must be a YYYY-MM-DD date"),
+});
+
+routes.get("/startup-costs", async (c) => {
+  const s = await getStartupCosts(c.var.ctx, c.var.tenant.orgId);
+  return c.json(s ? { total: s.totalCents / 100, began: s.began } : { total: null, began: null });
+});
+
+routes.put(
+  "/startup-costs",
+  requireRole("editor"),
+  validate("json", startupCostsBody),
+  async (c) => {
+    const { total, began } = c.req.valid("json");
+    const cents = Math.round(total * 100);
+    await putStartupCosts(c.var.ctx, c.var.tenant.orgId, cents, began);
+    return c.json({ total: cents / 100, began });
+  },
+);
+
+routes.delete("/startup-costs", requireRole("editor"), async (c) => {
+  if (!(await deleteStartupCosts(c.var.ctx, c.var.tenant.orgId))) {
+    throw notFound("Startup costs");
+  }
+  return c.json({ ok: true });
+});
 
 routes.get("/schedule-c", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
