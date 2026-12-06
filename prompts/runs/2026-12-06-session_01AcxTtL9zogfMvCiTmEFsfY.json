@@ -17,7 +17,7 @@
   "tokens_out": 22026,
   "cost_usd": 1.6746,
   "tool_calls": 44,
-  "task": "Process backlog P129: check for hand-written test counts that overclaim; close P128/P130 already covered by PRODUCT_PLAYBOOK.md \u00a77; renumber duplicate P128 to P132",
+  "task": "Process backlog P129: check for hand-written test counts that overclaim; close P128/P130 already covered by PRODUCT_PLAYBOOK.md §7; renumber duplicate P128 to P132",
   "projects": [],
   "pr": 21737,
   "repo": "Duncan-Haywood/oss-monorepo",
@@ -25,20 +25,31 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 2,
   "review_findings": null,
   "tests_added": 6,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "adversarial-gate blocked test-skipped on a JS fixture string `test.skip(` inside test_check_test_counts.py (rules read the literal text); changed the fixture to it(...).",
+    "My wait_for.py --until loop called land_pr.py checks every few seconds and spent the shared GitHub REST budget (reset 04:08 UTC), stalling ~45 min; land_pr checks --wait polls slowly and should be used instead."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/process/backlog/P128-pinned-number-test-and-mutation-before-merge.json",
-      "issue": "Rows relanded from stalled PR #14434 on 2026-12-05 (P128, P130) asked for definition-of-done lines PRODUCT_PLAYBOOK.md \u00a77 already had; promptctl backlog ranked them top of the agent queue. A relanding run should check the change is not already on main before reopening rows."
+      "issue": "Rows relanded from stalled PR #14434 on 2026-12-05 (P128, P130) asked for definition-of-done lines PRODUCT_PLAYBOOK.md §7 already had; promptctl backlog ranked them top of the agent queue. A relanding run should check the change is not already on main before reopening rows."
     },
     {
       "file": "prompts/process/backlog/",
       "issue": "promptctl backlog reported duplicate id P128 (two files); renumbered the later one to P132."
+    },
+    {
+      "file": "platform/ci/wait_for.py",
+      "issue": "--until with a GitHub API command has no poll interval option visible in --help; wrapping land_pr.py checks in it burned the shared hourly REST budget. Use land_pr.py checks --wait."
+    },
+    {
+      "file": "ventures/pay-app-guides",
+      "issue": "changed-ventures was red on every PR from main's own bond-states drift (two same-minute merges) until PR #21744 landed; the job ran pay-app-guides for a PR that did not touch it."
     }
   ],
   "deviations": [

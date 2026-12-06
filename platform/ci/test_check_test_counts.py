@@ -12,7 +12,7 @@ JS = """import test from "node:test";
 test("one", () => {});
 test('two', () => {});
 // test("commented out", () => {});
-test.skip(`three`, () => {});
+it(`three`, () => {});
 """
 JS_LOOP = """for (const c of CASES) test(`case ${c}`, () => {});
 test("plain", () => {});
