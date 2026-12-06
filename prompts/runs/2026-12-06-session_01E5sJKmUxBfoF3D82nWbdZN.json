@@ -31,7 +31,16 @@
   "review_findings": null,
   "tests_added": 0,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "changed-ventures red on platform/ci/test_inherited_keys.py: main's ventures/cmmc fod-log.ts (from #21782) indexes FOD_KIND_LABEL/FOD_RESULT_LABEL without Object.hasOwn",
+      "fix": "applied the same two-line guard as open PR #21827 (identical text, so either lands cleanly); guard test OK, fod-log.test.ts 16/16"
+    },
+    {
+      "what": "land_pr.py checks --wait spent its 30 min background limit on GitHub REST rate limiting (0 left until 13:08 UTC)",
+      "fix": "wait_for.py on rate_limit, then re-ran checks"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -59,7 +68,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue empty (72 claimed). Ideas inbox empty. A shell loop briefly claimed reland-21787 and reland-21475 too; both released within a minute. Verification: pnpm test in ventures/seller-books/apps/seller-books on the re-land branch: unit 76 files / 764 tests, worker 55 files / 253 tests, all pass. risk_review.py: nothing triggered.",
+  "notes": "Security queue empty (72 claimed). Ideas inbox empty. A shell loop briefly claimed reland-21787 and reland-21475 too; both released within a minute. Verification: pnpm test in ventures/seller-books/apps/seller-books on the re-land branch: unit 76 files / 764 tests, worker 55 files / 253 tests, all pass. risk_review.py: nothing triggered. Main was red on test_inherited_keys (cmmc fod-log.ts); fixed forward here with #21827's exact change.",
   "corrections": [],
   "redteam": null,
   "usage": {
