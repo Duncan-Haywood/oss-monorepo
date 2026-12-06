@@ -502,7 +502,7 @@ export const estimateSettings = sqliteTable(
     /** May be negative (a loss elsewhere). */
     otherIncomeCents: cents("other_income_cents").notNull(),
     withholdingCents: cents("withholding_cents").notNull(),
-    /** Form 1040 line 24 for the year before; null when not entered. */
+    /** Form 1040 line 24 less refundable credits (IRC 6654(f)) for the year before; null when not entered. */
     priorYearTaxCents: cents("prior_year_tax_cents"),
     priorAgiOver150k: bool("prior_agi_over_150k").notNull(),
     /** Form 1040 line 11 for the year before; null when not entered (the checkbox above then decides). */
