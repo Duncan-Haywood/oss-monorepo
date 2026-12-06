@@ -751,8 +751,55 @@ def _on_term(*_: Any) -> None:
     sys.exit(143)
 
 
+def _merge_base(repo: Path, base: str) -> str:
+    proc = subprocess.run(["git", "merge-base", "HEAD", base], cwd=repo,
+                          capture_output=True, text=True)
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise SystemExit(f"--changed: no merge base between HEAD and {base}; fetch it first "
+                         f"(`python3 platform/ci/fetch_ref.py main`) or pass --base")
+    return proc.stdout.strip()
+
+
+def added_lines(path: Path, base: str, repo: Path = REPO) -> set[int]:
+    """1-based line numbers of `path` that the branch added or changed since `base`."""
+    diff = subprocess.run(["git", "diff", "-U0", base, "HEAD", "--",
+                           path.relative_to(repo).as_posix()],
+                          cwd=repo, capture_output=True, text=True, check=True).stdout
+    lines: set[int] = set()
+    for m in re.finditer(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", diff, re.M):
+        start, count = int(m.group(1)), int(m.group(2) or 1)
+        lines.update(range(start, start + count))
+    return lines
+
+
+def changed_targets(repo: Path = REPO, base: str = "origin/main") -> list[tuple[Path, set[int]]]:
+    """Guarded source files this branch changed since its merge base with `base`, each with
+    the lines it added, most mutable added lines first.
+
+    P133: 103 of 158 quality audits found a seeded bug in core logic that the subject's own
+    tests missed. The playbook asked authors to seed one by hand before merge, which needs
+    them to pick the text to change; this aims the campaign at the code the branch wrote."""
+    mb = _merge_base(repo, base)
+    names = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AM", mb, "HEAD"],
+                           cwd=repo, capture_output=True, text=True, check=True).stdout.split()
+    ranked = []
+    with _scan_cache():
+        for rel in names:
+            path = repo / rel
+            lang = lang_of(path)
+            if lang is None or not path.is_file() or suite_for(path, repo) is None:
+                continue
+            lines = added_lines(path, mb, repo)
+            n = sum(1 for s in sites(path.read_text(errors="replace"), lang) if s.line in lines)
+            if n:
+                ranked.append((n, rel, path, lines))
+    ranked.sort(key=lambda r: (-r[0], r[1]))
+    return [(path, lines) for _, _, path, lines in ranked]
+
+
 def campaign(target: Path, mutants: int, seed: int, repo: Path = REPO,
-             timeout: int = TIMEOUT_SECONDS) -> dict[str, Any]:
+             timeout: int = TIMEOUT_SECONDS, lines: set[int] | None = None) -> dict[str, Any]:
+    """`lines`, when given, keeps mutants on those 1-based lines (the branch's own code)."""
     found = suite_for(target, repo)
     if found is None:
         raise SystemExit(f"{target}: no suite guards this file; pick another target")
@@ -775,6 +822,8 @@ def campaign(target: Path, mutants: int, seed: int, repo: Path = REPO,
                          "That is a real defect: fix it (blue team) before measuring.")
 
     pool = sites(text, lang)
+    if lines is not None:
+        pool = [s for s in pool if s.line in lines]
     n = min(mutants, len(pool))
     print(f"baseline green in {base_seconds}s; {n} mutants will take about "
           f"{round(base_seconds * n / 60, 1)} min. If a slow suite makes you kill this, "
@@ -818,6 +867,7 @@ def campaign(target: Path, mutants: int, seed: int, repo: Path = REPO,
         "target": target.relative_to(repo).as_posix(),
         "test": " ".join(cmd) + (f"  (in {cwd.relative_to(repo).as_posix() or '.'})"),
         "seed": seed, "commit": _commit(repo), "sites": len(pool),
+        **({"lines": "added by this branch"} if lines is not None else {}),
         "baseline_seconds": base_seconds, "baseline_skipped": base_skipped, "mutants": results,
     }
 
@@ -1074,6 +1124,12 @@ def main(argv: list[str] | None = None) -> int:
                    "e.g. platform (3,500 of 3,670 guarded files are ventures)")
     p.add_argument("--fresh", action="store_true",
                    help="draw only files no earlier run record's campaign mutated")
+    p.add_argument("--changed", action="store_true",
+                   help="mutate only lines this branch added, in the guarded file it changed "
+                   "most (a venture's seeded bug before merge, PRODUCT_PLAYBOOK.md); with "
+                   "--target, that file's added lines")
+    p.add_argument("--base", default="origin/main",
+                   help="with --changed: the ref the branch is compared to")
     p.add_argument("--mutants", type=int, default=8)
     p.add_argument("--seed", type=int, help="default: random, printed in the result")
     p.add_argument("--timeout", type=int, default=TIMEOUT_SECONDS)
@@ -1143,8 +1199,23 @@ def main(argv: list[str] | None = None) -> int:
         if args.record and not args.record.is_file():
             # doc_friction 2026-11-05: a mistyped path failed after the whole campaign ran
             raise SystemExit(f"--record {args.record}: no such run record (create it with promptctl.py record first)")
+        lines = None
         if args.target:
             target = (REPO / args.target).resolve()
+            if args.changed:
+                lines = added_lines(target, _merge_base(REPO, args.base))
+                if not lines:
+                    raise SystemExit(f"{args.target}: this branch added no lines to it")
+        elif args.changed:
+            found = changed_targets(base=args.base)
+            if not found:
+                raise SystemExit("--changed: this branch changed no file that a test suite "
+                                 "guards and that has a mutable line (an operator or a "
+                                 "number); nothing to seed")
+            target, lines = found[0]
+            for other, _ in found[1:4]:
+                print(f"also changed: {other.relative_to(REPO)} (--changed --target it next)",
+                      file=sys.stderr)
         else:
             pool = list_targets(under=args.under)
             if args.fresh:
@@ -1157,8 +1228,8 @@ def main(argv: list[str] | None = None) -> int:
         note = sibling_note(target)
         if note:
             print(note, file=sys.stderr)
-        camp = campaign(target, args.mutants, seed, timeout=args.timeout)
-        saved = None
+        camp = campaign(target, args.mutants, seed, timeout=args.timeout, lines=lines)
+        saved = None  # the whole run record, for the summary's whole-record line
         if args.record:
             try:
                 add_to_record(args.record, camp)
@@ -1167,9 +1238,11 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"could not save to {args.record}: {exc}; the campaign is printed below",
                       file=sys.stderr)
         else:
-            saved = save_campaign(camp)
-            print(f"saved to {saved.relative_to(REPO)}; put it in your run record with "
-                  f"`python3 prompts/redteam.py attach {saved.relative_to(REPO)} "
+            # Before 2026-12-06 this path went into `saved` and campaign_summary crashed on
+            # it (`.get` on a Path) after every campaign run without --record.
+            dest = save_campaign(camp).relative_to(REPO)
+            print(f"saved to {dest}; put it in your run record with "
+                  f"`python3 prompts/redteam.py attach {dest} "
                   "prompts/runs/<your record>.json` (rerun also takes the saved file)", file=sys.stderr)
         print(json.dumps(camp, indent=2))
         for line in campaign_summary(camp, saved):
