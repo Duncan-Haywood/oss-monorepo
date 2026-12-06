@@ -340,7 +340,6 @@ describe("honesty rules", () => {
       "irs is coming",
       "guarantee",
       "$600",
-      "$5,000",
     ]) {
       assert.ok(!text.includes(banned), banned);
     }
@@ -355,6 +354,22 @@ describe("honesty rules", () => {
     for (const s of sentences) {
       assert.ok(!/1099/.test(s), s);
       assert.match(s, /de minimis|or less an item|form 4562|over \$2,500/, s);
+    }
+  });
+
+  test("$5,000 appears only as the startup cost deduction, never as a 1099-K amount", () => {
+    // $5,000 was also an old 1099-K phase-in amount. The startup costs page states section 195's $5,000
+    // deduction, so every sentence (or table row) carrying the figure must be about startup costs.
+    const text = allText().replace(/<[^>]+>/g, " ");
+    const sentences = text.split(/(?<=[.:?!])\s+|\n+/).filter((s) => s.includes("$5,000"));
+    assert.ok(sentences.length > 0);
+    for (const s of sentences) {
+      assert.ok(!/1099/.test(s), s);
+      assert.match(
+        s,
+        /start-?up|\$5,000 (limit|deduction|becomes|election)|180 months|under \$5,000|over \$5,000/,
+        s,
+      );
     }
   });
 
