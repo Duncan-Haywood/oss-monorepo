@@ -139,6 +139,9 @@ describe("ReceiptsCard", () => {
     expect(screen.getByText("on time below your 90% mark")).toBeTruthy();
     expect(screen.getByText("never reviewed")).toBeTruthy();
     expect(screen.getByTestId("pass-marks").textContent).toContain("every 12 months");
+    expect(screen.getByTestId("reviews-csv").getAttribute("href")).toMatch(
+      /\/api\/orgs\/[^/]+\/suppliers\/performance-reviews\/export\.csv$/,
+    );
   });
 
   it("lets an admin set the marks, blank meaning none", async () => {
