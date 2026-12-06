@@ -49,6 +49,7 @@
   <h2>2. The estimate: import the list as cost lines</h2>
   <p>"Import from a spreadsheet" on a PayApps estimate reads the CSV in the browser (the file is not uploaded). Each section becomes a bid item, and item, size and length become the description. A row's cost divided by its quantity gives the unit cost, so a 16 ft 2x10 at $30.40 comes in as 20 pieces at $30.40. On this file it reads <strong>19 lines</strong> under two bid items, Framing lumber and Subfloor, and leaves out the closing total row and the <strong>15 member rows</strong>, saying why for each.</p>
   <p>That last part is new. Until 2026-12-01 the member rows came in as 15 lines at $0 under a bid item of their own, with a note to price them before sending the proposal: the step that bills the same lumber twice. A file that is not the takeoff's list keeps every row, and a measurement row that does carry a price (underlayment by the square, say) is kept.</p>
+  <p>One kind of row is still needed but has no price: a dormer piece longer than every board in the plan's stock list, which the list writes as a cut length with no board counted. Since 2026-12-03 the import keeps it as a $0 line flagged "special order" and says how many there are, so it reads as a longer board or an engineered member to price, not a price someone forgot.</p>
 
   <h2>3. Add the labor</h2>
   <p>The takeoff already has the quantities labor is priced on. Three labor lines under a "Framing labor" bid item, at the example rates:</p>

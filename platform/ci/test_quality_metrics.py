@@ -181,6 +181,30 @@ class TouchedTest(unittest.TestCase):
         self.assertIn("mark-fixed", text)
         self.assertEqual(m.touched_lines([]), [])
 
+    def test_keep_filters_before_classifying_with_the_same_rows(self):
+        # `touched` passes `keep` so other subjects' defects are never classified (2026-12-03 perf pass);
+        # the rows must be exactly the full queue's rows for the kept subjects, in the same order.
+        audits = [audit(subject=f"ventures/v{i % 4}", _file=f"2026-11-0{1 + i // 4}-v{i}.json",
+                        date=f"2026-11-0{1 + i // 4}",
+                        defects=[{"severity": s, "what": f"{s} {i}"} for s in ("high", "low", "medium")])
+                  for i in range(12)]
+        keep = {"ventures/v1", "ventures/v3"}
+        for sev in ("high", "medium", "low"):
+            full = [r for r in m.queue(audits, sev) if r["subject"] in keep]
+            self.assertEqual(m.queue(audits, sev, keep=keep.__contains__), full)
+        with self.assertRaises(ValueError):  # a seeded shuffle draws over every subject, so filtering would reorder
+            m.queue(audits, "low", "s", keep=keep.__contains__)
+        self.assertEqual(m.touched(audits, ["ventures/v1/a.mjs"]),
+                         [r for r in m.queue(audits, "low") if r["subject"] == "ventures/v1"])
+
+        def boom(d):
+            raise AssertionError(f"classified a defect of a skipped subject: {d['what']}")
+        real, m.classify = m.classify, lambda d: boom(d) if d["what"].endswith((" 0", " 2")) else real(d)
+        try:
+            self.assertTrue(m.touched(audits, ["ventures/v1/a.mjs"]))
+        finally:
+            m.classify = real
+
 
 class FixLoopTest(unittest.TestCase):
     """Reflection 2 (2026-11-17): fixes were recorded but never re-checked, and the mutation share saturated."""
