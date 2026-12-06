@@ -1,7 +1,7 @@
 ---
 title: "Pay applications: the monthly paperwork subcontractors pay to escape"
 date: 2026-11-24
-updated: 2026-12-01
+updated: 2026-12-05
 tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, demolition-contractors, waterproofing-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
 description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and PayApps, now open free on one job."
 ---
@@ -125,6 +125,21 @@ $331). The new
 has the plan table, a calculator for your own head count, and which subs are
 better off with the full suite (crew scheduling, a GPS time clock, service
 dispatch, QuickBooks Desktop) and which only need pay-app billing.
+
+Contractor Foreman is the opposite case: the billing *is* what separates its
+tiers. Its [pricing page](https://contractorforeman.com/pricing/), read on
+2026-12-02, prices each plan for the whole company with a cap on users, and
+its comparison table checks "AIA Style Invoicing (G702 and G703)" on Pro and
+Unlimited only. Retainage, progress invoicing, change orders and the
+QuickBooks Online link start one step lower, on Plus. So a one-person office
+whose GCs want G702/G703 pay apps needs Pro, $221 a month billed yearly
+($2,654 a year) or $279 month to month, which is $657 a year more than Plus
+on yearly billing. The
+[Contractor Foreman alternative page](https://marisstella.app/pay-app-guides/contractor-foreman-alternatives.html)
+has the plan table, a picker that finds the cheapest plan for your head count
+and the features you tick, and which subs are better off with the whole suite
+(estimates and takeoffs, scheduling, time cards, a client portal) and which
+only need pay-app billing.
 
 Buildertrend comes up too, usually because a GC or a remodeler the sub
 works for runs on it. It is built for the other side of the job: its
@@ -814,6 +829,51 @@ schedule of values, and where that trade usually loses money.
   daily reports, the base course and the later surface course on separate
   lines, unready base by others sent as an RFI before paving, weather and
   piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Stucco, EIFS and plaster](https://marisstella.app/pay-app-guides/stucco-contractor-billing.html)
+  (added 2026-12-03): each coat or EIFS layer split by elevation so the
+  month bills what is on the wall, scaffold erect, rental and dismantle on
+  their own lines with idle days logged, openings and flashing by others
+  sent as an RFI before lath covers them, weather protection priced before
+  it is bought, and other trades' cuts patched on signed T&M tickets.
+- [Commercial solar](https://marisstella.app/pay-app-guides/solar-contractor-billing.html)
+  (added 2026-12-02): modules, inverters and racking billed as stored
+  materials on delivery, the install split by array, milestone schedules
+  mapped to SOV lines, roof attachment questions settled in an RFI before
+  the first hole, and final payment tied to what the installer controls
+  rather than the utility's permission to operate.
+- [Elevators, escalators and lifts](https://marisstella.app/pay-app-guides/elevator-contractor-billing.html)
+  (added 2026-12-02): an equipment deposit or billable off-site storage
+  asked for before signing, stored equipment carried until it is installed,
+  an unready hoistway, pit or power by others sent as an RFI with photos,
+  a car used as a construction hoist agreed and priced in writing, and
+  retainage asked for per car or when the inspection passes.
+- [Division 10 specialties](https://marisstella.app/pay-app-guides/specialties-contractor-billing.html)
+  (added 2026-12-03): toilet partitions, accessories, lockers, signage and
+  extinguisher cabinets on lines by product and floor, long-lead lockers and
+  partitions billed as stored materials, missing blocking sent as an RFI before
+  a finished wall is opened, and keys and spare parts signed for at close-out.
+- [Scaffolding](https://marisstella.app/pay-app-guides/scaffolding-contractor-billing.html)
+  (added 2026-12-03): erect, rent and dismantle on separate lines, rental
+  billed by the month against the months priced, extended rental asked for
+  in writing before the priced months run out, lift changes on T&M tickets
+  signed by the trade that asked, and retainage when the scaffold is off site.
+- [Acoustical and specialty ceilings](https://marisstella.app/pay-app-guides/acoustical-ceiling-contractor-billing.html)
+  (added 2026-12-03): grid and tile on separate lines so the grid bills the
+  month it is hung while the tile waits for the above-ceiling sign-off,
+  delivered tile billed as stored material, tile other trades pull and break
+  logged on signed T&M tickets, cuts around moved devices sent as RFIs, and
+  attic stock delivered early so it does not hold up the last retainage.
+- [Fence, temporary and permanent](https://marisstella.app/pay-app-guides/fencing-contractor-billing.html)
+  (added 2026-12-03): temporary fence on install, monthly rental and removal
+  lines, extra moves on signed T&M tickets, permanent fence by the foot,
+  gates and operators split from their start-up, rock at post holes noticed
+  before drilling, and retainage on the temporary fence when it comes down.
+- [Fireproofing, SFRM and intumescent](https://marisstella.app/pay-app-guides/fireproofing-contractor-billing.html)
+  (added 2026-12-06): SFRM and intumescent split by floor and product so the
+  month bills what is sprayed, steel that is not ready (clips, hangers,
+  primer, deck) sent as an RFI before it is covered, inspection reports kept
+  with the pay app, other trades' damage patched on signed T&M tickets after
+  the floor is accepted, overspray answered with photos, and retainage by floor.
 
 ## What exists now, free
 

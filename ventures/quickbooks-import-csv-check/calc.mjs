@@ -144,7 +144,7 @@ const EMAIL = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[^\s@,;<>()]{2,}$/;
 export function validate(input, options = {}) {
   const findings = [];
   const add = (severity, code, line, title, detail) => findings.push({ severity, code, line: line || 0, title, detail });
-  const kind = KINDS[options.kind] ? options.kind : "customers";
+  const kind = Object.hasOwn(KINDS, options.kind) ? options.kind : "customers";
   const label = KINDS[kind].label;
   const summary = { rows: 0, records: 0, columns: 0, kind, delimiter: ",", chunks: 0, groups: [] };
   let text = String(input ?? "");
@@ -308,7 +308,7 @@ export function validate(input, options = {}) {
 
 export function repair(input, options = {}) {
   let text = String(input ?? "");
-  const kind = KINDS[options.kind] ? options.kind : "customers";
+  const kind = Object.hasOwn(KINDS, options.kind) ? options.kind : "customers";
   const changes = [];
   if (text.charCodeAt(0) === 0xfeff) { text = text.slice(1); changes.push("Dropped the byte order mark."); }
   if (!text.trim()) return { text: "", changes, error: "The file is empty." };

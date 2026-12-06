@@ -47,7 +47,9 @@ export function parseDollarsToCents(input: string): number | null {
     s = s.slice(1, -1);
   }
   if (s.startsWith("-")) {
-    negative = !negative;
+    // "(-5)" is malformed: reading it as a double negative turned a typed refund into a charge.
+    if (negative) return null;
+    negative = true;
     s = s.slice(1);
   }
   const plain = withoutThousandsCommas(s);

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { balloonPdf, balloonStream, besideClick, placeBalloons, zonesByNo } from "./fai-balloons";
 import { draftCharacteristics } from "./fai-characteristics";
-import { faiEntrySchema } from "./fai-results";
+import { faiEntrySchema } from "./fai-results-schema";
 import { extractPdfText, type PdfLayout, readPdfLayout, type TextRun } from "./pdf-text";
 
 const fixture = (name: string) =>

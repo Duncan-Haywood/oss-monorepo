@@ -13,6 +13,102 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Family pages on the marketing site (2026-12-06, cmmc-family-pages, front door): 14 pages at
+  `/cmmc-<family>-requirements` (for searches like "CMMC access control requirements" or "NIST 800-171 audit and
+  accountability"), between the Level 2 hub and the 110 requirement pages. Each lists the family's requirements word
+  for word with points, partial credit, POA&M verdict, objectives count and Rev. 3 fate, its totals, the Level 1
+  requirements drawn from it and the free templates that reach into it, all computed from data the site already
+  tests (`apps/cmmc-site/src/family-pages.mjs`, `test/family-pages.test.mjs`). Not done: no per-family evidence
+  checklist beyond the one-line "usually shows" example; templates still missing for a few requirements (PR #21426
+  lists them).
+
+- Supplier review history (2026-12-03, supplier-review-history, Level 2 + Quality to record, readable on every
+  plan): the supplier review entry's "Not done: a review history (only the latest review is kept; the audit log has
+  each one)". ISO 9001 8.4.1 asks for retained documented information of supplier evaluations, and a registrar asks
+  for last year's as well as this year's; until now recording a review overwrote the last one. Each review is now a
+  `supplier_review` row (migration 0038, which copies each supplier's existing latest review in as its first row);
+  the supplier row keeps the latest by date, so a review from last year typed in late from the paper file never
+  pulls the next review date back, and the same date and decision recorded twice (a double click) is kept once (up
+  to 200 per supplier). `GET /suppliers/:id/performance-reviews` (every member, tenant-scoped, 404 for another
+  org's supplier) and an "All reviews" toggle on the performance table's review cell. Tests:
+  `test/worker/supplier-review.test.ts` (order, late older review, double click, viewer read, tenants) and
+  `Receipts.test.tsx` (the list). Not done: a per-supplier page, review dates in the calendar file (PR #21424),
+  history in the supplier CSV export, editing or deleting a recorded review (the audit log is the correction trail).
+- Suspect parts report dates in the due-dates calendar (2026-12-06, suspect-parts-ics): the suspect parts
+  reminders' "Not done: an .ics alarm for the report date". Why: the email goes to admins and owners only, while
+  whoever sends the notice may work from a calendar instead, and the workspace's .ics file and
+  subscribable link already carry every other due date. Each date with open items still to report (the rows the
+  email reminds about: open, not shown authentic, notice or GIDEP report outstanding) is one all-day event with a
+  count, alarms 14 and 3 days ahead (the email's stages; the 60-day alarm the other dates use would fire on the day
+  aware), never the part, lot, supplier or reference. `suspectReportDates` in `src/shared/suspect-reminders.ts`;
+  unit tests for the grouping and the event, a worker test that the file carries the date and none of the row's
+  text. Not done: reminders for the receiving inspection or NCR raised from the same lot.
+
+- FOD log (2026-12-05, as9100-additions-fod-log, Level 2 + Quality to record, readable on every plan): the
+  record behind the foreign object prevention AS9100D adds inside ISO 9001 8.5.4 (Preservation), the
+  "8.5.4 foreign objects" part of the AS9100 additions item below. Why: an aerospace auditor asks a machine
+  shop to show its FOD walks, tool control and what happened when something was found; shops keep that on
+  a clipboard by the shadow board, and nothing says which cell nobody has walked in a month. A "FOD log"
+  card on the NCRs tab: one row per walk or sweep, close-out inspection, tool count, lost tool or item, or
+  foreign object found in a part or by a customer (number FOD-001 if blank, date, area as the shop names
+  it, who, result clear/found/missing, what, part or job, reached a part, action, NCR number, closed
+  date). The check is the first that applies: still missing, reached a part with no NCR, nothing said
+  about what was done, open, clear, closed; rows needing action list first. Each area (matched ignoring
+  case and spacing) shows its last check and its checks and finds over twelve months, with "Log a check"
+  on the row; an area is flagged after 30 days without a check, which the card says is the app's flag,
+  not the standard's. The form will not save a clear lost item, a clear find in a part, or a clear check
+  that reached a part. CSV export with formula cells guarded. No standard text is quoted (the clause
+  number and heading only, from docs/SOURCES.md's existing "AS9100D" notes). `src/shared/fod-log.ts`,
+  `services/fod-log`, routes `/fod-log`, migration 0039 (`fod_check`), `FodLog.tsx`; tests
+  `src/shared/fod-log.test.ts`, `FodLog.test.tsx`, `test/worker/fod-log.test.ts` (round trip, rules,
+  tenants, plan gate, roles). README and the marketing site's records list say so. Not done: a FOD
+  check linked to the NCR record itself (the number is kept as written), a tool-crib checkout register,
+  a FOD-rate objective fed from the log on the Objectives tab, and an import of an existing FOD
+  spreadsheet, if shops ask.
+
+- Suspect parts reminders (2026-12-06, suspect-parts-reminder, readable on every plan like the register): the
+  register's "Not done: a reminder email before the 60 days end". Why: a suspect lot's notice and GIDEP report are
+  due 60 days from the day aware (FAR 52.246-26 (b)(2) and (b)(4), where flowed down), and the register showed the
+  date but nobody was told; a spreadsheet cannot remind anyone, which is the reason to keep the register in the app.
+  The daily cron emails admins and owners 14 and 3 days before an open item's report date, and once (up to 30 days)
+  after it passes, while the notice or the GIDEP report is unrecorded; closed rows and rows shown authentic get
+  nothing. One message per member per org per day; each (item, report date, stage) claimed in
+  `suspect_reminder_sent` first (migration 0037, which also adds `member_notifications.suspect_reminders`). Own
+  switch on the Suspect and counterfeit parts card and its own signed one-click unsubscribe list. The marketing
+  page's "In the workspace" paragraph says so. `src/shared/suspect-reminders.ts`,
+  `services/suspect-parts/reminders.ts`; tests `src/shared/suspect-reminders.test.ts`,
+  `test/worker/suspect-reminders.test.ts` (stages, missed days, once only, recipients, opt-out, the cross-list
+  signature, a deleted row). docs/EMAIL.md, "Suspect parts reminders". Not done: an .ics alarm for the report date (done: entry above, 2026-12-06),
+  and reminders for the receiving inspection or NCR raised from the same lot.
+- Suspect parts register import (2026-12-05, suspect-parts-import, preview on every plan, adding on Level 2 + Quality):
+  the register's "Not done: an import of the template's Suspect items sheet". Why: the free counterfeit parts register
+  on the marketing site is the front door to this register, and a shop that started there had to retype every row,
+  open 60-day clocks included, to move in. "Import a register" on the Suspect and counterfeit parts card reads the
+  template's workbook (the Suspect items sheet picked in the browser, only that sheet sent), the register's own CSV, or
+  a shop's own sheet with other headers ("Date found", "Part number", "Vendor", "Heat", "Reason"; day-first dates
+  detected or picked). Nothing is guessed that an auditor or contracting officer reads as a record: a row needs the
+  date aware (not in the future), the item and why it is suspect; report numbers are kept and new ones numbered after
+  them; a number already in the register is left alone, so the register's own export reads back as no change; a
+  notice, GIDEP or closing date comes in only between the date aware and today; "Used" only when shown authentic and a
+  closing only with a disposition other than Held, otherwise the row comes in open with the file's words in its
+  notes; Report by and Check are never read. The preview shows each row's number, Report by and the check it will
+  get. `src/shared/suspect-import.ts`, `services/suspect-parts/import.ts`, `POST /suspect-parts/import`,
+  `client/views/SuspectImport.tsx`; tests in `src/shared/suspect-import.test.ts`, `test/unit/counterfeit-template-
+  import.test.ts` (the site's real workbook, blank and filled, with and without cached formula results, every list
+  phrase), `test/worker/suspect-import.test.ts` (preview, apply, re-import, own export, plan, roles, tenants) and
+  `SuspectImport.test.tsx`. Not done: the Sources and Screening sheets into the app (no register for them yet).
+- Contract review checklist (2026-12-02, contract-review, marketing site, bet #4 front door): a free
+  `contract-review-log.xlsx` at `/contract-review-checklist` (`apps/cmmc-site/src/contract-review.mjs`), for the
+  search "contract review checklist" / "ISO 9001 order review form" job shops make. Why: ISO 9001 8.2.3 and
+  8.2.4 are on the workspace's clause checklist with no free template behind them, and order review is where a
+  shop first meets a CUI or ITAR drawing, so the page ties the quality buyer to the CMMC product. One row per
+  PO or PO revision: seven checks (quote, drawing, material, capability, outside processes, quality clauses,
+  date) answered Yes/No/N/A/Asked customer, CUI or FCI, ITAR/EAR, questions, decision with who and when, and
+  for a revised PO the date the job paperwork was updated. A worked-out status (awaiting review, waiting on
+  customer, decision not signed, changes not written down, accepted with checks open, change not passed to the
+  floor, accepted, declined, on hold), days to review, and a Summary; `test/contract-review.test.mjs`
+  recalculates eleven orders in LibreOffice. Not done: the workspace does not import the log or keep order
+  reviews itself (the page says so); no AS9100 8.2.x additions (SAE text not in the repository).
 - Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
   on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
   there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-
@@ -25,9 +121,9 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   0036), `src/shared/suspect-parts.ts`, `services/suspect-parts/index.ts`, `client/views/SuspectParts.tsx`; tests in
   `src/shared/suspect-parts.test.ts` (hand-worked dates and checks), `test/worker/suspect-parts.test.ts` (D1 round trip,
   numbering, rules, tenants, plan, roles) and `SuspectParts.test.tsx`. Not done: an import of the template's Suspect
-  items sheet (the next slice: the headers are fixed, so it is a narrow reader), the Sources and Screening sheets in the
+  items sheet (done 2026-12-05, suspect-parts-import, entry above), the Sources and Screening sheets in the
   app, a suspect item raised straight from a receiving-log row or into an NCR, the 8.1.4 row's readiness reading the
-  register, a reminder email before the 60 days end, and the management review counting the period's suspect items.
+  register (the reminder email before the 60 days end is done, 2026-12-06), and the management review counting the period's suspect items.
 - Supplier review: pass marks and periodic review (2026-12-01, as9100-additions-supplier-review, Level 2 +
   Quality to record, readable on every plan): the receiving log's "Not done: a shop-set pass mark that flags a
   supplier for review", and the AS9100 additions topic's supplier part. Why: AS9100D 8.4.1.1 c asks for a
@@ -1238,6 +1334,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
   and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
 
+- Word for every document (2026-12-03, docx-every-document): the internal audit report, management review minutes, ISO
+  9001 self-check, the policy manual and each policy version, the incident response plan, each incident record and each
+  incident response test record download as Word beside their Markdown, at the same path ending `.docx` (one helper,
+  `docFile` in `src/worker/routes/org/index.ts`, picks the format from the path and runs the SSP's writer,
+  `src/shared/docx.ts`). Each tab's button now offers "(Word)" first and "Markdown" beside it. Before this only the SSP
+  and the supplier answers had a Word file, and a shop handing minutes or an audit report to a registrar had a .md file
+  most of them cannot open. Tests: each route's worker test reads the .docx back (`test/worker/docx-download.ts`). Not
+  done: the POA&M as .docx (it is a CSV/table export today) and opening each new file in Word itself (the writer was
+  checked in LibreOffice when the SSP shipped, 2026-11-30).
+
 ## Must do before a public launch
 
 - Done 2026-11-27: `cmmc-deploy` ran by hand twice (46022366507, 46040310064; [docs/DEPLOY.md](docs/DEPLOY.md)),
@@ -1450,7 +1556,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   tag, if shops ask (cost per NCR done 2026-12-01, ncr-cost)
 - ISO 9001, part 3 (the headings checked against the 2015 contents page done 2026-11-26; AS9100D's own
   sub-clauses done 2026-11-29, as9100-additions-part-1): AS9100D, part 2: the additions inside ISO
-  clauses (9.1.2 on-time delivery, 8.5.4 foreign objects and the rest) as notes on the ISO rows, and
+  clauses (9.1.2 on-time delivery, 8.5.4 foreign objects (its log done 2026-12-05, as9100-additions-fod-log) and the rest) as notes on the ISO rows, and
   the three headings that are our description, once a full copy or a source printing them is in hand;
   a first article inspection log (AS9102 forms 1 to 3 per part and revision) and a counterfeit-parts
   register on the 8.1.4 and 8.5.1.3 rows if aerospace shops ask; filter the clause list to "mine" once
