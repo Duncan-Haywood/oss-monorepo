@@ -61,6 +61,22 @@ class DeployHealthTest(unittest.TestCase):
                           "priv-portfolio-pages.yml": None})
         self.assertIn("priv-portfolio-pages.yml", dh.deploy_workflows())
 
+    def test_reds_close_together_are_flagged_as_one_cause(self):
+        rows = [("priv-portfolio-pages.yml", None, "failure", 22, "2026-12-02T02:48:10Z"),
+                ("priv-cmmc-deploy.yml", "cmmc", "failure", 3, "2026-12-02T03:25:15Z"),
+                ("priv-payapps-deploy.yml", "payapps", "success", 0, "")]
+        note = dh.shared_cause(rows)
+        self.assertIn("SHARED CAUSE LIKELY: 2 deploys", note)
+        self.assertIn("priv-portfolio-pages.yml, priv-cmmc-deploy.yml", note)
+
+    def test_one_red_or_reds_far_apart_are_not_flagged(self):
+        one = [("priv-cmmc-deploy.yml", "cmmc", "failure", 3, "2026-12-02T03:25:15Z")]
+        apart = one + [("priv-payapps-deploy.yml", "payapps", "failure", 1, "2026-12-01T03:25:15Z")]
+        bad = one + [("priv-payapps-deploy.yml", "payapps", "failure", 1, "t1")]
+        self.assertEqual(dh.shared_cause(one), "")
+        self.assertEqual(dh.shared_cause(apart), "")
+        self.assertEqual(dh.shared_cause(bad), "")
+
     def test_streak_counts_reds_from_the_newest_and_skips_cancelled(self):
         runs = [run("failure", "t3"), run("cancelled", "t2"), run("failure", "t1"), run("success", "t0")]
         self.assertEqual(dh.streak(runs), ("failure", 2, "t1"))
