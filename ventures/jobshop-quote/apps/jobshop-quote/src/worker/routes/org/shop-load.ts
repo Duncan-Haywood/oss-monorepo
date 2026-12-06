@@ -7,6 +7,7 @@ import {
   jobOpsDoneSchema,
   machineHoursSchema,
   opTimeClockSchema,
+  routingClockedSchema,
   shiftStartSchema,
   shopJobSchema,
 } from "@shared/api";
@@ -15,6 +16,7 @@ import { badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
 import { clockOpTime, deleteOpTimeEntry, getOpTime } from "../../services/quotes/op-time";
+import { getRoutingClocked, saveRoutingClocked } from "../../services/quotes/routing-clocked";
 import {
   addClosedDays,
   deleteClosedDay,
@@ -117,6 +119,25 @@ export const quoteJobRoutes = new Hono<AppEnv>()
         ),
       );
     },
+  )
+  // Clocked cycle times into the routings the job's lines were built from: any member reads what
+  // would change; estimators save it.
+  .get("/:quoteId/job/routing-clocked", async (c) =>
+    c.json(await getRoutingClocked(c.var.ctx, c.var.tenant.orgId, c.req.param("quoteId"))),
+  )
+  .post(
+    "/:quoteId/job/routing-clocked",
+    requireRole("estimator"),
+    validate("json", routingClockedSchema),
+    async (c) =>
+      c.json(
+        await saveRoutingClocked(
+          c.var.ctx,
+          c.var.tenant.orgId,
+          c.req.param("quoteId"),
+          c.req.valid("json"),
+        ),
+      ),
   )
   .delete("/:quoteId/job/op-time/:entryId", requireRole("estimator"), async (c) => {
     const t = c.var.tenant;

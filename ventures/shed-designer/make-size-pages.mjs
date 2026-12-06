@@ -1,7 +1,7 @@
 // Writes one "how much lumber does an NxM shed take" page per common size,
 // plus an index, from the framing engine itself, so the counts on the pages are
 // the ones the tool prints. Run: node make-size-pages.mjs  (then commit the output).
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { PRESETS, buildShed } from './model.mjs';
 import { estimate } from './estimate.mjs';
 import { writeFacts } from './workedfacts.mjs';
@@ -198,7 +198,17 @@ export function generate() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { files } = generate();
-  for (const [name, html] of Object.entries(files)) writeFileSync(new URL(name, import.meta.url), html);
+  // Write only on a change, and atomically (temp file, then rename): parallel
+  // tests scan this directory while another test runs the generator, and a
+  // truncate-then-write left the hub page empty for a moment, so
+  // venture-reachability.test.mjs saw every size page as unlinked (PR #21646 CI).
+  for (const [name, html] of Object.entries(files)) {
+    const url = new URL(name, import.meta.url);
+    if (existsSync(url) && readFileSync(url, 'utf8') === html) continue;
+    const tmp = new URL(`.${name}.${process.pid}.tmp`, import.meta.url);
+    writeFileSync(tmp, html);
+    renameSync(tmp, url);
+  }
   // Every hand-written page beside the tool (the marketing page, the HOA packet, any new one) goes in too, so a new page is never left out.
   const hand = readdirSync(new URL('.', import.meta.url)).filter((f) => f.endsWith('.html') && f !== 'index.html' && !(f in files) && !/<meta[^>]*robots[^>]*noindex/i.test(readFileSync(new URL(f, import.meta.url), 'utf8'))).sort((x, y) => (x === HAND_FILE ? -1 : y === HAND_FILE ? 1 : x.localeCompare(y)));
   const urls = ['', ...hand, ...Object.keys(files)];
