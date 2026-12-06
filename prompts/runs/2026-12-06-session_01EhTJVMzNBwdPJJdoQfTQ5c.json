@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01EhTJVMzNBwdPJJdoQfTQ5c",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-12-06T07:28:50Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "Security queue empty (89 claimed), ideas inbox empty; routed ventures/1. Re-landed stalled bet #4 PR #21393 (cmmc first article inspection log) and closed stalled bet #3 PR #21445 as functionally superseded.",
+  "projects": [
+    "cmmc",
+    "einvoice-pro",
+    "jobshop-quote"
+  ],
+  "pr": null,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "GitHub REST budget for the shared token ran out mid-run (403 rate limit at 07:22 UTC, reset 08:08)",
+      "fix": "pushed the branch, kept working locally (tests, preflight), waited with wait_for.py before opening the PR"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets offered #21445 as 'finish first' without noticing its INV-080 rule duplicates PRO-SUM-001/PRO-ALW-001 already on main; a reland would have double-reported every BR-CO-10/11/12 error. Ten minutes of merge work to learn it."
+    },
+    {
+      "file": "platform/pages/title-length.test.mjs",
+      "issue": "main was red on this site-wide check since PR #21477 (jobshop-site quotedpart-alternative title 71+ chars); any PR touching a venture fails run_venture_tests until someone fixes it. Fixed in this PR."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Several open bet PRs from --bets are tangled (e.g. #21552 closed, reopened, partly superseded by #21544); stalled_prs.py does not surface that state, so each candidate costs API reads under a shared hourly budget that ran out."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "No new blog post: the PR re-lands finished product work plus a one-line title fix; the feature is documented in the app README and ROADMAP, and goals.md asks for consolidated posts, not one per PR.",
+      "did": "no post",
+      "result": "n/a"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "Closed PR #21445 instead of re-landing it, after the merge showed its rule already exists on main as PRO-SUM-001/PRO-ALW-001 and both run in pro/check.mjs.",
+      "did": "closed with an evidence comment, released claim reland-21445",
+      "result": "avoided shipping duplicate findings in the paid e-invoice workspace"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "cmmc: typecheck ok; 1087 unit + 315 worker tests pass; run_venture_tests cmmc ok (1956 tests) except the pre-existing title-length failure in jobshop-site, fixed in this PR (jobshop-quote 2634 tests ok, site page checks ok). Migration renumbered 0037->0038 with migration_regen.py --fix (SQL unchanged apart from the number).",
+  "corrections": [],
+  "redteam": null
+}
