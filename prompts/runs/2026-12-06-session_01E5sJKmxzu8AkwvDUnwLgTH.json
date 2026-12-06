@@ -47,7 +47,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Security queue: 101 alerts, all claimed (exit 3). Ideas inbox empty. Backlog ids touched: P128 -> P132 (duplicate id renumbered). Friction: fixed cluster 5 (quality_audit.py stalled round PRs, 29 listed -> 15 + one count line); recorded the 6-session CLAUDE.md merge-outage cluster as fixed by PR #21708 (friction_verdicts.json). main_health: 368/369 pass, 1 skipped. Skipped P131 (see doc_friction) and P130 (prose-only).",
+  "notes": "Security queue: 101 alerts, all claimed (exit 3). Ideas inbox empty. Backlog ids touched: P128 -> P132 (duplicate id renumbered; another run landed the same renumber first, so the merge took main's copy). Friction: fixed cluster 5 (quality_audit.py stalled round PRs, 29 listed -> 15 + one count line); recorded the 6-session CLAUDE.md merge-outage cluster as fixed by PR #21708 (friction_verdicts.json). main_health: 368/369 pass, 1 skipped. Skipped P131 (see doc_friction) and P130 (prose-only).",
   "corrections": [],
   "redteam": null,
   "usage": {
