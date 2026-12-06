@@ -406,7 +406,8 @@ class ClaimRaceTest(unittest.TestCase):
         # Hermetic: --bets would read the live Actions API (deploy_health.py) for red deploys.
         deploys = mock.patch.object(rc, "print_red_deploys", lambda *a, **k: [])
         stalled = mock.patch.object(rc, "print_stalled_bet_prs", lambda *a, **k: 0)
-        with patch, env, deploys, stalled, contextlib.redirect_stdout(buf):
+        gates = mock.patch.object(rc, "print_gates_down", lambda *a, **k: False)
+        with patch, env, deploys, stalled, gates, contextlib.redirect_stdout(buf):
             code = rc.main([*([app] if app else []), "--repo", str(repo), *argv])
         return code, buf.getvalue()
 
@@ -1277,10 +1278,19 @@ class ClaimRaceTest(unittest.TestCase):
             self.assertIn('Or a gap a past run left: "Not done:" notes in ROADMAP Done entries, by bet: '
                           "#1 payapps 1.", out)
             self.assertIn(":3 (Sample job): not done: a getting-started checklist", out)
-            self.assertNotIn("Front doors are crowded", out)
+            self.assertNotIn("front door is crowded", out)
+            self.assertIn("Fewest front-door PRs: bet #1.", out)
             with mock.patch.object(rc, "CROWDED", 1):
                 _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
-            self.assertIn("Front doors are crowded (the least-worked bet has 1 front-door PRs", out)
+            # Crowded: the product gap leads "Start here" and the page comes last (15 sessions,
+            # 2026-12-01..02, probed for an unclaimed page before taking a gap).
+            start = next(line for line in out.splitlines() if line.startswith("Start here"))
+            self.assertIn("every bet's front door is crowded (the least worked, bet #1, has 1 front-door PRs", start)
+            self.assertIn("start with a product gap", start)
+            self.assertNotIn("Fewest front-door PRs", out)
+            gaps = out.index('Gaps past runs left (start with one): "Not done:" notes')
+            self.assertLess(gaps, out.index("Or a new product item"))
+            self.assertLess(out.index("Or a new product item"), out.index("Or a front-door page"))
 
     def test_stalled_bet_prs_lead_the_listing(self):
         # 2026-11-29: ten finished bet PRs sat open 4-19 h while --bets sent runs to new pages.
@@ -1449,8 +1459,54 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn(f"{slug}--2", out)
 
+    def test_reland_claims_reads_every_branch_in_one_fetch(self):
+        # 2026-12-06: a fetch per reland branch (129 of them, ~1 s each) ran --bets past the
+        # 120 s foreground timeout. One fetch now reads them all; same slug in two apps is fine.
+        now = time.time()
+        def claim(ref, msg, when):
+            env = dict(os.environ, GIT_AUTHOR_DATE=f"@{int(when)} +0000",
+                       GIT_COMMITTER_DATE=f"@{int(when)} +0000", GIT_AUTHOR_NAME="t",
+                       GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t",
+                       GIT_COMMITTER_EMAIL="t@example.invalid")
+            sha = subprocess.run(["git", "-C", str(self.a), "commit-tree", "HEAD^{tree}", "-p", "HEAD",
+                                  "-m", msg], capture_output=True, text=True, env=env, check=True).stdout.strip()
+            run(self.a, "push", "-q", "origin", f"{sha}:refs/heads/{ref}")
+        claim("claim/payapps/reland-100", "claim reland-100", now - 60)
+        claim("claim/cmmc/reland-100", "claim reland-100", now - 60)
+        claim("claim/payapps/reland-200", "claim reland-200", now - 7 * 3600)  # stale
+        claim("claim/payapps/reland-300--2", rc.RELEASED + "reland-300", now - 60)
+        claim("claim/payapps/reland-400--2", "claim reland-400", now - 60)
+        claim("claim/payapps/other-500", "claim other", now - 60)
+        calls = []
+        real = rc.git
+        def counting(repo, *args, **kw):
+            calls.append(args[0])
+            return real(repo, *args, **kw)
+        with mock.patch.object(rc, "git", counting):
+            self.assertEqual(rc.reland_claims(self.b, now), {100, 400})
+        self.assertEqual(calls.count("fetch"), 1)
+        with mock.patch.object(rc, "git", counting):
+            calls.clear()
+            self.assertEqual(rc.reland_claims(self.b, now), {100, 400})
+        self.assertEqual(calls.count("fetch"), 0)  # already here: no fetch at all
+
 
 class RedDeployTest(unittest.TestCase):
+    def test_gates_down_line_says_no_pr_can_merge(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertTrue(rc.print_gates_down(down=(12, "2026-12-02T22:35:00Z")))
+        out = buf.getvalue()
+        self.assertIn("GATES DOWN", out)
+        self.assertIn("last 12+ PR run(s), since 2026-12-02T22:35:00Z", out)
+        self.assertIn("Do not re-land", out)
+
+    def test_gates_up_prints_nothing(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertFalse(rc.print_gates_down(down=()))
+        self.assertEqual(buf.getvalue(), "")
+
     def test_a_bet_with_a_red_deploy_leads_the_listing(self):
         bets = [(1, "Pay apps", "payapps"), (2, "Quotes", "jobshop-quote")]
         buf = io.StringIO()

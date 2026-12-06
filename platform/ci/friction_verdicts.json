@@ -639,6 +639,14 @@
    "by": "quality-queue-fallback: queue prints the next severity when empty",
    "at": "2026-12-06T00:19:56Z",
    "note": ""
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "merge outage|gates fail to start",
+   "verdict": "fixed",
+   "by": "PR #21708 (main_drought.py: MAIN FROZEN line in security_next.py and roadmap_claim.py --bets says what to do while main is frozen)",
+   "at": "2026-12-06T02:12:27Z",
+   "note": ""
   }
  ]
 }
