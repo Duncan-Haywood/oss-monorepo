@@ -51,7 +51,13 @@ class ChecksState(unittest.TestCase):
         self.assertEqual(sp.checks_state(GREEN), "green")
         self.assertEqual(sp.checks_state(GREEN + [{"status": "in_progress"}]), "pending")
         self.assertEqual(sp.checks_state(GREEN + [{"status": "completed", "conclusion": "failure"}]), "red")
-        self.assertEqual(sp.checks_state([{"status": "completed", "conclusion": "cancelled"}]), "red")
+        cancelled = {"status": "completed", "conclusion": "cancelled"}
+        self.assertEqual(sp.checks_state([cancelled]), "cancelled")
+        self.assertEqual(sp.checks_state(GREEN + [cancelled]), "cancelled",
+                         "PR #21509: cancelled, none failed, needs a re-run, not a fix")
+        self.assertEqual(sp.checks_state(GREEN + [cancelled, {"status": "completed", "conclusion": "failure"}]),
+                         "red", "a real failure outranks a cancelled run")
+        self.assertEqual(sp.checks_state([{"status": "completed", "conclusion": "timed_out"}]), "red")
 
 
 class Buckets(unittest.TestCase):
@@ -87,6 +93,14 @@ class Buckets(unittest.TestCase):
         rows = run([pr(1, 25, draft=True), pr(2, 10, draft=True)])
         self.assertEqual(self.bucket(rows, 1), "orphan draft")
         self.assertIsNone(self.bucket(rows, 2))
+
+    def test_cancelled_only_is_its_own_bucket(self):
+        rows = run([pr(1, 5), pr(2, 5, mergeable=False)],
+                   checks={"s1": GREEN + [{"status": "completed", "conclusion": "cancelled"}],
+                           "s2": [{"status": "completed", "conclusion": "cancelled"}]})
+        self.assertEqual(self.bucket(rows, 1), "cancelled")
+        self.assertEqual(self.bucket(rows, 2), "conflicted", "a conflict still needs a merge first")
+        self.assertIn("## cancelled (1)", sp.render(rows))
 
     def test_red_pending_none_and_conflicted(self):
         rows = run([pr(1, 5), pr(2, 5), pr(3, 5), pr(4, 5, mergeable=False), pr(5, 5, mergeable=None)],
