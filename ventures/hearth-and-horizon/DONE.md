@@ -454,6 +454,7 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   root two smaller and every shot twice as long; the site manager says that makes the burial legal
   to shoot through. The crew's assistant shows that a mourner at the grave gets exactly the same dose
   per shot from the weak source as from tomorrow's fresh one, which the rule would forbid.
+- *(Done: Thirty Parts in a Million, São Brás da Ria (invented), Ria de Aveiro, Portugal, 3 Feb 2058 to 3 Feb 2059; text only.)* *Thirty parts in a million* (proposed 2026-12-04): salt iodisation and urinary iodine. A revived salt-pan co-operative on the Ria de Aveiro (invented parish of São Brás) sells its unrefined sea salt to the whole town, and the shops' iodised salt has quietly gone; a school survey by the health centre's agent gives a median urinary iodine in the insufficient band. Potassium iodate is 59.3% iodine, so 30 mg/kg needs about 50.6 mg/kg; hand-sprayed batches spot-test anywhere from 5 to 80; a borrowed concrete mixer evens them out; the old marnota says no to touching the flor de sal and keeps it. The feast of St Blaise (blessing of throats) brackets it.
 
 ## For Other Minds
 
