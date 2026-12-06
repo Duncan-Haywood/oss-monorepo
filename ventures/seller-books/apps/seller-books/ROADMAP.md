@@ -22,6 +22,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   already date the January payment correctly and were not touched; the Inventory page's item list still has
   no empty-state line.
 
+- Reseller profit and loss page (2026-12-05, reseller-profit-and-loss): the site's `/reseller-profit-and-loss`
+  lays one invented shop's 2025 out as a P&L (net sales, cost of goods from Part III, fees, labels, supplies,
+  mileage at the 2025 IRS rate, net profit) with each figure's Schedule C line, and sets it against "payouts
+  minus spending" ($1,040 apart: mileage and stock counted when it sells). Site
+  `test/reseller-profit-and-loss.test.mjs` runs the shop through `buildScheduleC` and checks every line the
+  page names; linked from the cost of goods page, in the sitemap and llms.txt. Not done: a link from the app's
+  Profit & loss page to it, and a monthly view of the same shop.
+
 - Startup costs, section 195 (2026-12-02, reseller-startup-costs): what a new reseller spent before the business
   began, other than stock and equipment (a course, market research, trips to find suppliers, an opening ad), as
   one total and the day it began, saved once per shop (`startup_costs`, migration 0032; `GET/PUT/DELETE
@@ -48,7 +56,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   on and 27a for 2024 and earlier, in the worksheet (with a note on the line) and the year-end CSV's line
   column; `test/unit/other-expenses-line.test.ts` checks 2024, 2025 and 2026. Site pages and the two reseller
   posts say 27b (their examples are 2026); `/reseller-tax-software` and the eBay fee calculator's Schedule C
-  page say why. Not done: the other free tools that still say 27a are listed in
+  page say why. Not done (closed 2026-12-02, line-27b-free-tools: the eight free tools now print the year's line): the other free tools that still said 27a were listed in
   `docs/reports/2026-12-02-schedule-c-line-27b.md` (not this bet's code).
 
 
@@ -620,6 +628,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   1994 or in its 40th year, additions and improvements after business use began, and a second home. Site:
   `/home-office-and-equipment` has a worked Form 8829 example run through the app's function
   (`test/home-office-8829.test.mjs`). Tests: `test/unit/form-8829.test.ts`, `test/worker/home-office-8829.test.ts`.
+
+- Consignment taxes page (2026-12-01, consignment-taxes): the site's `/consignment-taxes` is the front door for
+  the "consignment shop taxes" and "is consignment income taxable" searches, a seller the site had no page for
+  (`grep -i consign` found nothing in either app). It says the sale price is line 1 and the shop's split line 10
+  (the antique mall page's rule, without the booth), that a piece on the shop's rail on December 31 is still
+  closing inventory (Publication 538's possession sentence, as quoted on the book flipping page), and that a piece
+  the shop donates at the end of the period leaves stock with no charitable deduction when bought the same year
+  (Publication 526, as quoted on the unsold-inventory page). An invented 2026 of six pieces at a shop keeping 40%
+  (three sold, one picked up and sold on eBay, one donated, two on the rail) runs through the app's own
+  `buildScheduleC` and `listDonations` (`../seller-books-site/test/consignment-taxes.test.mjs`). Linked from the
+  antique mall page, every footer, llms.txt and the sitemap. No new outside source: irs.gov was refused by the
+  proxy this session. Not done: the consignee side (a seller taking other people's things on consignment) is named
+  and sent to a preparer, with no rule stated, until an IRS source on reporting the owner's share can be read; the
+  app has no "at a consignment shop" location on an item, so the year-end count sheet does not separate them.
 
 ## Next
 
