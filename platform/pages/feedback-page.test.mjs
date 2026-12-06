@@ -8,12 +8,12 @@ import { renderSiteFooterNav } from './site-nav.mjs';
 
 const base = 'https://duncan-haywood.github.io/oss-monorepo/';
 
-test('without an endpoint: GitHub issue links only, no form, no request', () => {
+test('without an endpoint: the GitHub bug form only, no form, no request', () => {
   const html = renderFeedbackPage({ surfaces: [], baseUrl: base, feedbackUrl: '' });
   assert.ok(!html.includes('<form id="fb"'));
   assert.ok(!html.includes('fetch('));
   assert.match(html, /issues\/new\?template=bug\.yml/);
-  assert.match(html, /issues\/new\?template=feature\.yml/);
+  assert.ok(!/template=feature\.yml/.test(html), 'feature requests were retired 2026-12-05');
   assert.match(html, /<meta name="robots" content="noindex">/);
 });
 

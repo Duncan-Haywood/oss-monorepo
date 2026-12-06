@@ -122,6 +122,10 @@ describe("the row", () => {
     expect(r.total_dafw_days).toBe("0");
   });
 
+  it("says 1 for a year with a single case", () => {
+    expect(itaRow(est(), sum(k())).no_injuries_illnesses).toBe("1");
+  });
+
   it("is quoted where it holds a comma or a quote, and has no decimals or line breaks", () => {
     const csv = itaCsv([itaRow(est({ establishmentName: 'Shop "A", yard\n2' }), sum())]);
     const [header, row, end] = csv.split("\r\n");
@@ -165,6 +169,14 @@ describe("the checks", () => {
     expect(
       warn(est({ averageEmployees: 2, peakEmployees: 3, hoursWorked: 4000 }), [k(), k()]),
     ).toEqual(["annual_average_employees"]);
+    // The edges: an average of exactly 25,000 is questioned, 24,999 is not; one hour worked is
+    // still checked per employee (and is far under 500).
+    const big = { peakEmployees: 30_000, hoursWorked: 50_000_000 };
+    expect(warn(est({ ...big, averageEmployees: 25_000 }))).toEqual(["annual_average_employees"]);
+    expect(warn(est({ ...big, averageEmployees: 24_999 }))).toEqual([]);
+    expect(warn(est({ averageEmployees: 1, peakEmployees: 1, hoursWorked: 1 }))).toEqual([
+      "total_hours_worked",
+    ]);
   });
 
   it("catch days without a matching case (a death with days typed)", () => {
