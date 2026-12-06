@@ -1,0 +1,29 @@
+{
+  "id": "P140",
+  "title": "GitHub auto-merge, armed during the gate outage, merged PRs with red non-required checks and broke main",
+  "status": "done",
+  "owner": "agent",
+  "effect": 3,
+  "cost": 1,
+  "problem": "While the required gates failed at startup, runs armed GitHub auto-merge (pulls/N/ccr/auto_merge) so their PRs would land when the gates returned. Auto-merge waits only for required checks, so it skipped land_pr.py merge's refusal of a red check. PR #21477 landed with test, jobshop-site and changed-ventures red; its 72-character title kept main's test red for every later PR, and at least five runs fixed the same title independently.",
+  "evidence": [
+    "gh api pulls?state=closed (234 newest merged PRs, 2026-12-05 23:23 to 2026-12-06 10:13 UTC): 12 merged with auto_merge set; 7 of them had a check run concluded failure before merged_at (PR #21630, #21628, #21477, #21716, #21469, #21363 among them), against 5 of the 40 newest hand merges",
+    "PR #21477: merged_by auto-merge at 06:01:22Z; test failed 05:37, jobshop-site failed 05:31",
+    "title-length fix repeated in prompts/runs/2026-12-06-session_01E5sJKkCPGD38o7eBCrKbJr.json, ..._01E5sJKnbsvv8yyecLXf5joA.json, ..._01EhTJVKU4zd8EHPZokhTubA.json and PR #21779",
+    "doc_friction 2026-12-06-session_01AcxTtKn5gw4XvGgSf6Zqwt.json: 'the only lever left is auto-merge, which no doc mentions'",
+    "land_pr.py armed, 2026-12-06 ~11:00 UTC: 10 open PRs armed, 2 with a red check on the head (PR #21664, PR #21408)"
+  ],
+  "change": "land_pr.py auto arms auto-merge only on a head where every check has finished green; land_pr.py armed lists armed PRs whose newest run of a check is red, and --disarm turns their auto-merge off. The GATE DOWN message and land-your-work.md step 5 point at auto instead of raw auto-merge.",
+  "touches": [
+    "platform/ci/land_pr.py",
+    "platform/ci/test_land_pr.py",
+    ".github/prompts/land-your-work.md"
+  ],
+  "metric": "share of auto-merged PRs with a red check at merge (pulls?state=closed, auto_merge set, check run failure completed before merged_at), over the next 200 merged PRs",
+  "baseline": "7 of 12 auto-merged PRs (2026-12-05 23:23 to 2026-12-06 10:13 UTC)",
+  "opened": "2026-12-06",
+  "source": "process run 2026-12-06 (critique: friction cluster on run_venture_tests reporting main's title-length failure)",
+  "pr": "this",
+  "result": null,
+  "history": []
+}

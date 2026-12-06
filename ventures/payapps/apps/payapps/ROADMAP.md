@@ -3747,6 +3747,20 @@ nothing to copy. No customers yet. Paid plans are dark
   California (claimed separately), Georgia, Pennsylvania, Illinois and Connecticut (their sites
   refused or timed out through the proxy on 2026-11-27), New Jersey, Colorado and the rest.
 
+- Retainage caps, Montana and Nebraska (2026-12-02, retainage-caps-ne-ri, every plan): two more
+  rows in `RETAINAGE_CAPS`, 33 states, each read on the legislature's own site, text in
+  `ventures/pay-app-guides/sources/retainage-caps.txt`. Montana (Mont. Code Ann. § 18-2-316): 5% on
+  state, county, city and school district construction contracts, and the owner's rate is the most
+  the prime may hold from a sub (flows down); § 28-2-2110 sets the same for private jobs (in the
+  note). Nebraska (Neb. Rev. Stat. § 45-1204(1), the Construction Prompt Pay Act): 10%, then no
+  more than 5% of later payments once the scope is 50% complete with assurances, binding owners,
+  contractors and subs alike (flows down); political subdivisions and private owners, not State of
+  Nebraska contracts (§ 45-1202). The guide's table, the Montana and Nebraska bond pages (now with a
+  retainage section), the marketing site's count and the 2026-11-27 customer post (its table rebuilt
+  from the guide's 33 rows) follow. Rhode Island stays out for the reason already given (the slug
+  names it because it was the first candidate). Tried and not added: Wisconsin, Connecticut and New
+  Hampshire (the proxy refused their statute sites), Hawaii and Tennessee (403), Alaska (AS
+  36.90.250 sets interest on retainage, no cap). Tests in `public-jobs.test.ts`.
 - Retainage caps, Louisiana, Maryland, Colorado, Wyoming and New Jersey (2026-11-28,
   retainage-caps-co-la-md-ok, every plan): five more rows in `RETAINAGE_CAPS`, 31 states, each read on
   the state's own site (New Jersey from the Legislature's full-text statutes file). Louisiana (R.S.
@@ -4453,7 +4467,28 @@ nothing to copy. No customers yet. Paid plans are dark
   insurance check matters at the moment of paying the sub (an uninsured sub's payroll lands on the
   contractor's premium audit), and the job-cost page is where that sub's invoice is entered; COI
   tools small GCs pay for flag the sub at payment time for the same reason. Not done, if people ask:
-  the same note on a QuickBooks bill import line for that sub (subs' W-9s and licenses done 2026-12-04, next entry).
+  the same note on a QuickBooks bill import line for that sub (done 2026-12-02, part 6, next
+  entry), subs' W-9s and licenses (done 2026-12-04, below).
+- Subcontractors' insurance, part 6, on QuickBooks bill import (2026-12-02, every plan with
+  QuickBooks, qbo-bill-sub-insurance): the first "Not done" of part 5. Under "Costs from
+  QuickBooks", each bill, check or card line not yet imported whose vendor is one of the job's subs
+  with a gap carries the job-cost page's warning ("Ace Drywall: workers' compensation expired
+  2026-11-20. Get a current certificate before paying them." and the Subs' insurance link), matched
+  by `vendorKey` (QuickBooks' "ACE Drywall, Inc." is the subcontract's "Ace Drywall"). While a
+  ticked line is from such a sub, a line under "Import n as costs" names the subs once each and says
+  importing records the cost and the certificates are checked before the bill is paid. A credit
+  (vendor credit, card credit) and an already imported line say nothing. Warns, never blocks. The
+  bookkeeper enters most subs' invoices in QuickBooks, not on the cost form, so without this the
+  part 5 warning was never seen for them. `vendorsWithGaps`, `importGapText` in
+  `src/shared/sub-certificates.ts`; `SubInsuranceWarning` moved to
+  `src/client/components/sub-insurance-warning.tsx` (re-exported from the job-cost page). No new
+  data, so no privacy policy change. Marketing features and llms.txt say so (catalogue
+  re-exported). Tests: `src/shared/sub-certificates.test.ts` ("vendorsWithGaps and
+  importGapText"), `test/unit/job-cost-qbo.test.tsx` (rows warned in two spellings, credit and
+  imported line quiet, the import line goes when the sub's lines are unticked). Not done, if people
+  ask: a sub's bill whose vendor has no subcontract typed on the job is not checked (gaps come from
+  the job's subcontracts, as in parts 1 to 5); purchase order lines (a PO imported as a subcontract
+  is warned on its row once imported).
 - Subcontractors' W-9s and licenses (2026-12-04, every plan, sub-w9-licenses): the subs' insurance
   page gains a "W-9s and licenses" section (`#sub-documents`) where the contractor records each
   lower-tier sub's W-9 (that it has one and the date signed; the TIN is never stored and the schema
