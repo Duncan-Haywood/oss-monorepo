@@ -1,0 +1,232 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtGLfe48oQMJGZCm7AL",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T09:13:02Z",
+  "ended": "2026-12-06T09:30:24Z",
+  "wall_minutes": 55.71,
+  "tokens_in": 9779113,
+  "tokens_out": 40253,
+  "cost_usd": 3.7922,
+  "tool_calls": 86,
+  "task": "bet #6 front door: RoofSnap alternative page (roofsnap-alternative); landed stalled PR #21754",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21818",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [
+    "Assembled the page's head from a copy of another page and carried its </head> twice; check_tag_balance.py caught it.",
+    "First draft footer missed page.test.mjs's required disclaimer phrases ('not checked against any code', 'Not affiliated with any lumberyard'); fixed.",
+    "A bench row used a double-quoted string with ${...} instead of a template literal; seen in the bench's printout and fixed before the page was written.",
+    "Shared GitHub REST budget was spent at PR-open time; waited about 40 min for the reset."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/wall-framing-takeoff/VENTURE.yaml",
+      "issue": "Says the free edition is frozen with 'lead-magnet maintenance only', but the paid edition's *-bench.test.mjs files require several pages to be byte-identical in both editions, so a more-tools change has to be mirrored; I learned it from 4 failing tests."
+    },
+    {
+      "file": "PR #21754 body",
+      "issue": "It said the ceiling-joists page was built in both editions; on main only the residential-takeoff edition has it. A re-land body should be checked against the tree."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md (step 3, writeups)",
+      "why": "No new post: CLAUDE.md asks for consolidated posts, not one per PR, and a competitor comparison page is the customer-facing write-up itself.",
+      "did": "The page and its ROADMAP entry, with no blog post.",
+      "result": "null until traffic is measured"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/roofsnap-alternative.html"
+  ],
+  "goal": "bet #6 buyer-intent search traffic toward the paid residential takeoff",
+  "notes": "Security queue: 72 alerts all claimed (exit 3). Ideas inbox empty. Route: ventures/1. roadmap_claim --bets: every Next item waits on demand; finished stalled PR #21754 first (green, clean, reviewed diff, merged), then claimed roofsnap-alternative (bet #6 had the fewest front-door PRs). RoofSnap pricing read live from roofsnap.com/pricing on 2026-12-06. Both editions' suites pass after merging main.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "65eae3f0-11c5-54a9-9dad-466132930dbd",
+    "transcripts": 1,
+    "first": "2026-12-06T09:13:02Z",
+    "last": "2026-12-06T10:08:44Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 84,
+        "input": 165,
+        "output": 40253,
+        "thinking": 8361,
+        "cache_read": 9646814,
+        "cache_write_5m": 0,
+        "cache_write_1h": 132134,
+        "api_equivalent_usd": 3.7922,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 84,
+      "input": 165,
+      "output": 40253,
+      "thinking": 8361,
+      "cache_read": 9646814,
+      "cache_write_5m": 0,
+      "cache_write_1h": 132134,
+      "api_equivalent_usd": 3.7922,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 86,
+    "tools": {
+      "Bash": 83,
+      "Write": 2,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 55.71,
+      "active_minutes": 37.12,
+      "model_minutes": 8.0,
+      "tool_minutes": 29.12,
+      "waiting_on_human_minutes": 18.59,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "ci_wait": {
+        "minutes": 17.68,
+        "calls": 5
+      },
+      "reading": {
+        "minutes": 9.01,
+        "calls": 35
+      },
+      "git_pr": {
+        "minutes": 1.86,
+        "calls": 25
+      },
+      "testing": {
+        "minutes": 0.4,
+        "calls": 3
+      },
+      "shell_other": {
+        "minutes": 0.26,
+        "calls": 9
+      },
+      "editing": {
+        "minutes": 0.04,
+        "calls": 8
+      }
+    },
+    "slow_helpers": {
+      "wait_for.py": {
+        "minutes": 17.68,
+        "calls": 5,
+        "category": "ci_wait"
+      },
+      "run_venture_tests.py residential-takeoff": {
+        "minutes": 3.74,
+        "calls": 2,
+        "category": "reading"
+      },
+      "cmp": {
+        "minutes": 2.92,
+        "calls": 1,
+        "category": "reading"
+      },
+      "stalled_prs.py": {
+        "minutes": 1.93,
+        "calls": 2,
+        "category": "reading"
+      },
+      "roadmap_claim.py": {
+        "minutes": 0.67,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "for": {
+        "minutes": 0.34,
+        "calls": 4,
+        "category": "git_pr"
+      },
+      "cp": {
+        "minutes": 0.33,
+        "calls": 2,
+        "category": "shell_other"
+      },
+      "roadmap_claim.py wall-framing-takeoff": {
+        "minutes": 0.23,
+        "calls": 2,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.23,
+        "calls": 11,
+        "category": "reading"
+      },
+      "python3": {
+        "minutes": 0.15,
+        "calls": 5,
+        "category": "shell_other"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.0,
+        "calls": 2
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "read competitor pricing, write a sourced comparison page with a pinned bench, mirror to two editions, land a stalled PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 79.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
