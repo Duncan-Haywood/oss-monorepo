@@ -45,7 +45,8 @@ build with nothing to edit. A new shelf or fiction venture needs a line in
 
 Spread the runs: `python3 platform/ci/creative_due.py` names the shelf due
 for a piece (read from front matter, since `git log` on a shallow clone holds
-only a few commits) and whether new audio fits the cap; take its `due:` shelf
+only a few commits, with open piece PRs counted as published today) and whether
+new audio fits the cap; take its `due:` shelf
 unless something below is more urgent. Then search open PRs (`search_pull_requests`,
 `hearth-and-horizon in:title` or `saints-by-candlelight in:title`) so you do
 not write the story or episode another session is already writing.

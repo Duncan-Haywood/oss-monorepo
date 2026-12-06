@@ -389,11 +389,31 @@ export const EXPENSE_CATEGORIES = {
   other: "Other",
 };
 
-// Estimated quarterly due dates for a tax year, moved off weekends. Federal holidays
-// can push one a further day; the IRS page for the year is the source of truth.
+// IRC 7503: a due date on a Saturday, Sunday or legal holiday in the District of
+// Columbia moves to the next day that is none of these. Only the holidays that can
+// land within three days after the 15th of January, April, June or September matter:
+// Martin Luther King Jr. Day (third Monday of January) and DC Emancipation Day
+// (April 16; observed Friday April 15 when it falls on a Saturday, Monday April 17
+// when it falls on a Sunday). Juneteenth (June 19) and Labor Day (first Monday of
+// September) never reach a date moved off a weekend from the 15th.
+export function dcDueDateHolidays(year) {
+  const jan1 = dayOf(`${year}-01-01`);
+  const mlk = addDays(`${year}-01-01`, ((1 - jan1 + 7) % 7) + 14);
+  const em = `${year}-04-16`;
+  const emDay = dayOf(em);
+  const emObserved = emDay === 6 ? `${year}-04-15` : emDay === 0 ? `${year}-04-17` : em;
+  return new Set([mlk, emObserved]);
+}
+
+// Estimated quarterly due dates for a tax year (Form 1040-ES), moved off weekends and
+// DC legal holidays (IRC 7503). The IRS page for the year is the source of truth.
 export function quarterlyDueDates(year) {
   const raw = [`${year}-04-15`, `${year}-06-15`, `${year}-09-15`, `${year + 1}-01-15`];
-  return raw.map((d) => { let x = d; while ([0, 6].includes(dayOf(x))) x = addDays(x, 1); return x; });
+  return raw.map((d) => {
+    let x = d;
+    while ([0, 6].includes(dayOf(x)) || dcDueDateHolidays(Number(x.slice(0, 4))).has(x)) x = addDays(x, 1);
+    return x;
+  });
 }
 
 // Everything the year's money looks like: income by month, family and payment method,

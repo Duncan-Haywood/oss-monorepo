@@ -2,6 +2,7 @@
 // when complete, edits returning it to draft, tests with actions, the objectives and the dashboard
 // summary, the Markdown downloads, the calendar dates, roles and tenants.
 import { describe, expect, it } from "vitest";
+import { expectDocx } from "./docx-download";
 import { addToOrg, api, createTestUser, setupTenant } from "./helpers";
 
 type Tenant = Awaited<ReturnType<typeof setupTenant>>;
@@ -111,6 +112,11 @@ describe("incident response plan", () => {
 
     const md = await (await api(path(t, "/incident-response/plan.md"), { as: t.userId })).text();
     expect(md).toContain("# Incident response plan: Acme Machining");
+    await expectDocx(
+      await api(path(t, "/incident-response/plan.docx"), { as: t.userId }),
+      "incident-response-plan.docx",
+      ["Incident response plan: Acme Machining", "medium assurance certificate"],
+    );
     expect(md).toContain("Draft, not approved");
     expect(md).toContain("medium assurance certificate");
     expect(md).toContain("### User response (3.6.1[g])");
@@ -202,6 +208,11 @@ describe("incident response tests", () => {
     ).text();
     expect(md).toContain("Tabletop exercise");
     expect(md).toContain("Detection, Containment");
+    await expectDocx(
+      await api(path(t, `/incident-response/tests/${created.id}/record.docx`), { as: t.userId }),
+      "incident-response-test.docx",
+      ["Tabletop exercise", "Detection, Containment"],
+    );
 
     await json(
       api(path(t, `/incident-response/tests/${created.id}`), {
