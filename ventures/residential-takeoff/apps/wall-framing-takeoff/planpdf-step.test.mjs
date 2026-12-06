@@ -109,3 +109,30 @@ test("on 500 seeded plans with one wall thickness, stepFaces changes nothing", (
     assert.deepEqual(ends(pairDoubleLines(segs, { ...C, stepFaces: true })), ends(pairDoubleLines(segs, C)), JSON.stringify(L));
   }
 });
+
+// Guards added 2026-12-06 after the Escondido ADU sheet (planpdf-adu-bench.mjs):
+// without them the option added 8 false walls there (100.8 -> 115.0 ft of
+// centre line on no wall, recall 99.6% -> 99.4%); with them, 103.5 ft and 99.6%.
+test("a second partner of the same thickness is not a step", () => {
+  // the inner face broken in two, both parts 4.5 in off: one thickness, so
+  // the far face's second stretch is not paired as its own wall
+  const r = pairDoubleLines([OUTER, [100, 104.5, 220, 104.5], [226, 104.5, 340, 104.5]].map(seg), { ...O, capOverhang: true, stepFaces: true });
+  assert.ok(r.pairs <= 2);
+  const thick = r.segs.slice(0, r.pairs).map((s) => /** @type {any} */ (s).thickness);
+  assert.ok(thick.every((t) => t === 4.5));
+  const steps = pairDoubleLines([OUTER, THICK, [220, 106.5 + 0.25, 340, 106.5 + 0.25]].map(seg), { ...O, capOverhang: true, stepFaces: true });
+  assert.equal(steps.pairs, 1, "a 0.25 in difference is a drawing wobble, not a step");
+});
+
+test("a jump of 6 in or more is layered finish lines, not a step", () => {
+  const r = pairDoubleLines([OUTER, [100, 103.5, 220, 103.5], [220, 112, 340, 112]].map(seg), { ...O, capOverhang: true, stepFaces: true });
+  assert.equal(r.pairs, 1);
+});
+
+test("a short second stretch (a jamb or hatch line) is not a step", () => {
+  // 12 in past the thick part: under stepMin (24 in)
+  const r = pairDoubleLines([[100, 100, 232, 100], THICK, [220, 104.5, 232, 104.5]].map(seg), { ...O, capOverhang: true, stepFaces: true });
+  assert.equal(r.pairs, 1);
+  const lower = pairDoubleLines([[100, 100, 232, 100], THICK, [220, 104.5, 232, 104.5]].map(seg), { ...O, capOverhang: true, stepFaces: true, stepMin: 0 });
+  assert.equal(lower.pairs, 2);
+});

@@ -440,8 +440,10 @@ function mergeCollinear(segs, angTol, offTol, gap) {
  * stopped-off face cannot pair with the remainder. Where one face holds two
  * pairs, both centre lines end at the step, halfway between the partners'
  * facing ends. Each centre line then carries its own `thickness`.
+ * Both parts must run at least `stepMin` (default 24, drawing units) past
+ * each other.
  * @param {Seg[]} segs
- * @param {{ minT: number, maxT: number, angTol: number, capOverhang?: boolean, stepFaces?: boolean, accept?: (centre: { a: Pt, b: Pt }) => boolean }} o
+ * @param {{ minT: number, maxT: number, angTol: number, capOverhang?: boolean, stepFaces?: boolean, stepMin?: number, accept?: (centre: { a: Pt, b: Pt }) => boolean }} o
  * @returns {{ segs: Seg[], pairs: number, single: number, thickness: number, rejected: number }}
  */
 export function pairDoubleLines(segs, o) {
@@ -478,7 +480,18 @@ export function pairDoubleLines(segs, o) {
     const lo = Math.min(along(runs[k], p0), along(runs[k], p1)), hi = Math.max(along(runs[k], p0), along(runs[k], p1));
     // the caps leave each pair its spacing past the step, so two pairs on
     // one face may overlap by the two spacings (and an inch)
-    return u.spans.every((s) => Math.min(hi, s.hi) - Math.max(lo, s.lo) <= s.d + d + 1);
+    // and each part must run on past the other by a wall's length (`stepMin`,
+    // 24 in): short stretches (door jambs, hatching) pass the overlap test
+    // trivially, and on the Escondido ADU sheet they paired as 9 to 14 in walls
+    const min = o.stepMin ?? 24;
+    return u.spans.every((s) => {
+      const ov = Math.max(0, Math.min(hi, s.hi) - Math.max(lo, s.lo));
+      // a step changes the thickness by furring to a stud size or two (2x4 to
+      // 2x6 is 2 in): equal spacings, or a jump of 6 in or more, were layered
+      // finish and hatch lines there, not a step
+      const dd = Math.abs(s.d - d);
+      return ov <= s.d + d + 1 && hi - lo - ov >= min && s.hi - s.lo - ov >= min && dd >= 0.5 && dd <= 4.5;
+    });
   };
   /** @type {{ f: [Pt, Pt, Pt, Pt], d: number }[]} faces a0, a1, b0, b1 of each pair taken */
   const taken = [];

@@ -234,6 +234,19 @@ pairing's output is identical with and without `stepFaces`. The real sheets were
 answered 403 through the session's proxy on 2026-12-04. Neither VA plan is known to have a flush step,
 so the counts there are expected to hold; that is unchecked.
 
+**Re-landed 2026-12-06 (reland-21562), with three guards from the first residential sheet.** The change
+waited two days unmerged, and meanwhile `planpdf-adu-bench.mjs` (Escondido ADU Plan 1, scored wall by
+wall, `plan-pdf-adu-sheet.md`) landed. On that sheet the option as written made things worse: 30 -> 34
+walls, recall 99.6% -> 99.4%, and centre line on no wall 100.8 -> 115.0 ft. The extra pairs were short
+stretches (door jambs, hatch lines; a 12 in span passes the overlap test trivially), partners at the
+same spacing as the first, and jumps from a 3 in to a 12 in "wall" across layered finish lines. A second
+pair on a face is now taken only when (1) each part runs at least `stepMin` (24 in) past the other and
+(2) the two spacings differ by 0.5 to 4.5 in (furring up to 2x4 -> 2x8). Re-measured: 30 walls, recall
+99.6% (139.6 of 140.2 ft), 103.5 ft on no wall. The 2.7 ft left over comes from two second pairs on the
+rear exterior wall, where the finish lines sit 8 to 11 in off the outer face along different stretches
+and look like a 2x4 -> 2x6 step. Telling those apart needs the short jog line a real step draws; not done.
+The made-up stepped-wall tests pass unchanged, and three new ones cover the guards.
+
 **Still open:** a step with **neither** face flush (both faces jog) is two walls drawn apart and was found
 before; a step whose two partner faces overlap along the wall (a counter edge inside a thin wall's face)
 is decided by the greedy order, most overlap first.
