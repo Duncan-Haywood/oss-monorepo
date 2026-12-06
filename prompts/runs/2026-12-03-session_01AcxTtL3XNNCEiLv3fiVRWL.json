@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtL3XNNCEiLv3fiVRWL",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T10:07:09Z",
+  "ended": "2026-12-03T10:14:30Z",
+  "wall_minutes": 7.52,
+  "tokens_in": 4534070,
+  "tokens_out": 50387,
+  "cost_usd": 3.2645,
+  "tool_calls": 63,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21459",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "page.test.mjs: first version of the new test referenced a non-top-level `html`; fixed before commit",
+    "Merge blocked (HTTP 405, 'Required status check risk-review is expected'): every pull_request_target workflow (Risk review, Security gate) has ended in startup_failure with 0 jobs on every PR since about 2026-12-02 22:33 UTC; Actions settings API is refused through the proxy, so the cause could not be read. Owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` reported 'green: 29 check run(s), 0 red' while the required risk-review check had never started (startup_failure creates no check run), so the merge then failed with 405; it should treat missing required checks as not green."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-03-quality-audit-round-133.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 0 workable (89 claimed). Ideas inbox empty. Routed quality/0, mode sample. Seed 2026-12-03-f-b38b, round 133. Subjects: ventures/lumper-fee-reimbursement-calculator, ventures/upholstery-shop-job-profit-calculator (no flagship or platform drawn: all recently audited). 0 of 2 meet the bar (both fail on verification=2); sampled share 43/470 (Wilson 7-12%). One auditor agent per subject; I reran one correctness check from each (both reproduced). Fixes in PR #21459: lumper comma-grouped amount now an error (+test), lumper FAQ cites 49 USC 14103 / 49 CFR 376.12, upholstery page/README state idle bench wages are not costed (+test). Defects marked fixed_by.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "7a59062c-0d87-51f5-8d51-0187b69d622c",
+    "transcripts": 3,
+    "first": "2026-12-03T10:07:09Z",
+    "last": "2026-12-03T10:14:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 126,
+        "output": 50387,
+        "thinking": 10711,
+        "cache_read": 4294554,
+        "cache_write_5m": 172579,
+        "cache_write_1h": 66811,
+        "api_equivalent_usd": 3.2645,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 126,
+      "output": 50387,
+      "thinking": 10711,
+      "cache_read": 4294554,
+      "cache_write_5m": 172579,
+      "cache_write_1h": 66811,
+      "api_equivalent_usd": 3.2645,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.947,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 57,
+      "Agent": 2,
+      "SubagentHandback": 2,
+      "Write": 1,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.52,
+      "active_minutes": 4.66,
+      "model_minutes": 3.52,
+      "tool_minutes": 1.14,
+      "waiting_on_human_minutes": 2.87,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 6.85
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "two calculator audits with hand recomputes and mutations (~2h each) plus two small fixes and a post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 153.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
