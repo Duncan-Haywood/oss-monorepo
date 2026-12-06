@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="nl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-45: Een btw-uitsplitsing heeft geen maatstaf van heffing</title>
+<meta name="description" content="BR-45: Elke btw-uitsplitsing (BG-23), één per categorie en tarief, moet het bedrag noemen waarover de btw berekend wordt (BT-116): cbc:TaxableAmount in…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/nl/br-45">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-45">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-45">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-45">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-45">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-45">
+<meta property="og:title" content="BR-45: Een btw-uitsplitsing heeft geen maatstaf van heffing">
+<meta property="og:description" content="BR-45: Elke btw-uitsplitsing (BG-23), één per categorie en tarief, moet het bedrag noemen waarover de btw berekend wordt (BT-116): cbc:TaxableAmount in…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wat betekent BR-45?","acceptedAnswer":{"@type":"Answer","text":"Elke btw-uitsplitsing (BG-23), één per categorie en tarief, moet het bedrag noemen waarover de btw berekend wordt (BT-116): cbc:TaxableAmount in cac:TaxSubtotal (UBL) of ram:BasisAmount in de ram:ApplicableTradeTax van de kop (CII). Zonder dat bedrag falen ook de sommen die het gebruiken: in UBL BR-CO-17 en, bij een uitsplitsing tegen het normale tarief, BR-S-08 en BR-S-09; in CII de somregel van de categorie, zoals BR-AE-08 op een factuur met verlegde btw."}},{"@type":"Question","name":"Hoe los ik BR-45 op?","acceptedAnswer":{"@type":"Answer","text":"Voeg in elke uitsplitsing de maatstaf toe: de som van de nettoregelbedragen van die categorie en dat tarief, min de kortingen en plus de toeslagen op documentniveau daarin. Schrijf hem ook bij nultarief en vrijstelling; deze ene correctie lost meestal ook de begeleidende regels op."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-factuurregel uitgelegd · EN 16931</p>
+<h1>BR-45: Een btw-uitsplitsing heeft geen maatstaf van heffing</h1>
+<nav class="langs" aria-label="Andere talen"><a href="../en/br-45.html" hreflang="en" lang="en">English</a><a href="../de/br-45.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-45.html" hreflang="fr" lang="fr">Français</a><a href="index.html">Alle regels</a></nav>
+</header>
+<section>
+<h2>Officiële melding</h2>
+<blockquote lang="en">Each VAT breakdown (BG-23) shall have a VAT category taxable amount (BT-116).</blockquote>
+<dl>
+<dt>Ernst</dt><dd>Fout (de factuur wordt geweigerd)</dd>
+<dt>Gecontroleerd in</dt><dd>UBL, CII</dd>
+<dt>Bedrijfstermen</dt><dd>BT-116, BG-23</dd>
+</dl>
+</section>
+<section>
+<h2>Wat betekent BR-45?</h2>
+<p>Elke btw-uitsplitsing (BG-23), één per categorie en tarief, moet het bedrag noemen waarover de btw berekend wordt (BT-116): cbc:TaxableAmount in cac:TaxSubtotal (UBL) of ram:BasisAmount in de ram:ApplicableTradeTax van de kop (CII). Zonder dat bedrag falen ook de sommen die het gebruiken: in UBL BR-CO-17 en, bij een uitsplitsing tegen het normale tarief, BR-S-08 en BR-S-09; in CII de somregel van de categorie, zoals BR-AE-08 op een factuur met verlegde btw.</p>
+<h2>Gebruikelijke oorzaken</h2>
+<ul>
+<li>De export schrijft het btw-bedrag per tarief, maar niet het nettobedrag waaruit het berekend is.</li>
+<li>Een uitsplitsing tegen 0 % (vrijgesteld, verlegd, export) wordt alleen met het btw-bedrag geschreven, omdat er geen btw verschuldigd is.</li>
+</ul>
+</section>
+<section>
+<h2>Hoe los ik BR-45 op?</h2>
+<ol>
+<li>Voeg in elke uitsplitsing de maatstaf toe: de som van de nettoregelbedragen van die categorie en dat tarief, min de kortingen en plus de toeslagen op documentniveau daarin.</li>
+<li>Schrijf hem ook bij nultarief en vrijstelling; deze ene correctie lost meestal ook de begeleidende regels op.</li>
+</ol>
+<h2>Gecorrigeerde XML (minimaal voorbeeld van ons)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:TaxSubtotal&gt;</span><span class="ln" style="--i:2">  &lt;cbc:TaxableAmount currencyID=&quot;EUR&quot;&gt;200.00<wbr>&lt;/cbc:TaxableAmount&gt;</span><span class="ln" style="--i:2">  &lt;cbc:TaxAmount currencyID=&quot;EUR&quot;&gt;38.00<wbr>&lt;/cbc:TaxAmount&gt;</span><span class="ln" style="--i:2">  &lt;cac:TaxCategory&gt;</span><span class="ln" style="--i:4">    &lt;cbc:ID&gt;S<wbr>&lt;/cbc:ID&gt;</span><span class="ln" style="--i:4">    &lt;cbc:Percent&gt;19<wbr>&lt;/cbc:Percent&gt;</span><span class="ln" style="--i:4">    &lt;cac:TaxScheme&gt;<wbr>&lt;cbc:ID&gt;VAT<wbr>&lt;/cbc:ID&gt;<wbr>&lt;/cac:TaxScheme&gt;</span><span class="ln" style="--i:2">  &lt;/cac:TaxCategory&gt;</span><span class="ln" style="--i:0">&lt;/cac:TaxSubtotal&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:ApplicableTradeTax&gt;</span><span class="ln" style="--i:2">  &lt;ram:CalculatedAmount&gt;0.00<wbr>&lt;/ram:CalculatedAmount&gt;</span><span class="ln" style="--i:2">  &lt;ram:TypeCode&gt;VAT<wbr>&lt;/ram:TypeCode&gt;</span><span class="ln" style="--i:2">  &lt;ram:ExemptionReason&gt;Reverse charge<wbr>&lt;/ram:ExemptionReason&gt;</span><span class="ln" style="--i:2">  &lt;ram:BasisAmount&gt;250.00<wbr>&lt;/ram:BasisAmount&gt;</span><span class="ln" style="--i:2">  &lt;ram:CategoryCode&gt;AE<wbr>&lt;/ram:CategoryCode&gt;</span><span class="ln" style="--i:2">  &lt;ram:RateApplicablePercent&gt;0<wbr>&lt;/ram:RateApplicablePercent&gt;</span><span class="ln" style="--i:0">&lt;/ram:ApplicableTradeTax&gt;</span></code></pre>
+<p class="note">Alleen voorbeeldwaarden. Vervang of vul de elementen in uw bestand aan; de volgorde van de elementen ligt in beide syntaxen vast.</p>
+</section>
+<section>
+<h2>Controleer uw bestand gratis</h2>
+<p>De gratis controle voert de officiële regels voor EN 16931, XRechnung en Peppol uit in uw browser. Uw bestand wordt niet geüpload.</p>
+<p><a class="button" href="../../index.html">Open de gratis controle</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In ontwikkeling — vroege toegang</span></p>
+<h2>Controleren en uitleggen, voor boekhouders en factuurteams</h2>
+<p>Een betaalde dienst die elke geschonden regel in gewoon Nederlands, Duits, Frans of Engels uitlegt en een gecorrigeerd bestand voorstelt, is in ontwikkeling. <a href="https://example.invalid/industries/eu-e-invoicing/">Vroege toegang</a></p>
+</section>
+<section>
+<h2>Bron</h2>
+<p>Regel-ID en officiële melding uit: CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), gecompileerd uit upstream-commit 6e35e0a. De uitleg, oorzaken, oplossing en XML op deze pagina zijn van ons, niet van de uitgever van de regel. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Geen fiscaal of juridisch advies.</strong> Deze pagina legt uit wat een validatieregel controleert en hoe een bestand die regel doorstaat. Ze zegt niet welke btw-behandeling op uw verkoop van toepassing is; vraag dat aan uw boekhouder of belastingadviseur. <strong>Zonder garantie (no warranty):</strong> gratis en zoals het is; controleer het resultaat voordat u erop vertrouwt.</p>
+<p>Onze code en uitleg vallen onder de licentie FSL-1.1-MIT. Officiële regelmeldingen worden geciteerd onder de licentie van hun uitgever (EUPL-1.2, Apache-2.0, MPL-2.0), die op elke pagina wordt genoemd.</p>
+</footer>
+</main></body></html>
