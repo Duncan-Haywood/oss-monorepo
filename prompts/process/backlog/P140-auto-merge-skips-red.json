@@ -23,7 +23,7 @@
   "baseline": "7 of 12 auto-merged PRs (2026-12-05 23:23 to 2026-12-06 10:13 UTC)",
   "opened": "2026-12-06",
   "source": "process run 2026-12-06 (critique: friction cluster on run_venture_tests reporting main's title-length failure)",
-  "pr": null,
+  "pr": "this",
   "result": null,
   "history": []
 }
