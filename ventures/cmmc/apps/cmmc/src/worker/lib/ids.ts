@@ -6,6 +6,7 @@ export type IdPrefix =
   | "ncr"
   | "rcv"
   | "cfp"
+  | "fai"
   | "fod"
   | "per"
   | "mem"
