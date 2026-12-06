@@ -7,6 +7,22 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- California estimate saved to the shop, and in the calendar (2026-12-06, ca-estimate-saved): the first "Not
+  done" of the 540-ES entry below. The California card's figures (the "I live in California all year" box,
+  California AGI and itemized deductions when they differ, dependents, blind/65+ count, last year's California
+  tax and AGI, state withholding, the four 540-ES payments) are saved per shop and year for its owner and
+  admins (`ca_estimate_settings`, migration 0033; `GET/PUT/DELETE /api/orgs/:orgId/reports/estimated-tax/california/:year`;
+  `services/books/ca-estimate-settings.ts`; in the shop's data export), as the federal figures are; an editor
+  or viewer keeps them in the browser, and figures typed before this move to the shop the first time an owner
+  or admin opens the year. The private calendar link (`services/books/estimate-calendar.ts`) lists California's
+  April, June and January dates (no September event: California asks for nothing then) for a year saved with
+  the box ticked, each with what is still to pay worked from the same federal projection and the card's
+  worksheet (`caQuarterFigures`), under its own UID so it never replaces the federal event on the same day;
+  unticking the box takes them out. Tests: `test/worker/ca-estimate-settings.test.ts` (roles, validation,
+  export, the feed's amount against `caEstimate`, unticking), `test/unit/ca-estimate-ics.test.ts`,
+  `src/client/lib/ca-estimate-figures.test.ts`. Built without a seller asking. Not done: the reminder email
+  still carries only the federal amount; FTB 5805 annualization; part-year residents; other states.
+
 - California estimated tax, Form 540-ES (2026-12-05, quarterly-estimated-tax-california-540es): closes the
   "state estimated tax" gap in the quarterly-estimated-tax-mfs entry for the largest state. California is not
   the federal schedule: 30% by April 15, 40% by June 15, nothing on September 15, 30% by January 15.
@@ -25,6 +41,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   California figures stay in the browser (not saved to the shop, so not in the reminder email or calendar
   feed); FTB 5805 annualization; part-year and nonresident proration; California credits; other states; no
   e2e spec ticks the box.
+
+- Receipts panel offers the nearest year with stock (2026-12-02, empty-range-other-pages; salvaged onto
+  empty-range-pages on 2026-12-06): the receipts card's "Show <last year>" only helped a shop whose stock was
+  bought last year. `GET /inventory/receipts/proof` now returns `yearsWithStock` (years with an item bought and
+  not returned to the store, this shop only), and an empty year offers the nearest one (`nearestYearWithRows`),
+  added to the year list when it is older than the three listed. `NoBooksCard` is split out of
+  `components/empty-range.tsx`. Tests: the `yearsWithStock` case in `test/worker/purchase-receipts.test.ts` (none,
+  two years, another shop's), `test/e2e/27-receipts-nearest-year.spec.ts`. Built without a seller asking.
 
 - Empty years on the estimate, Sales and receipts pages (2026-12-06, empty-range-pages): the "Not done" of the
   empty-range entry below. The quarterly estimate page opened on the calendar year, so from January 1 to the
@@ -627,6 +651,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 - Lot cost split by expected price (2026-11-28, lot-cost-by-value): a lot splits its cost evenly or by
   what each item should sell for (`services/books/lots.ts`, migration 0018), matching the
   cost-of-goods guide's worked lot to the cent; even until every shared item has a price.
+
+- TCGplayer (2026-12-05, more-sales-platforms-tcgplayer): a column-mapped platform for trading card sellers
+  (docs/IMPORTERS.md, "TCGplayer"), its tax counted as TCGplayer's (it collects in every state with a sales tax),
+  site pages at /platforms/tcgplayer and /tcgplayer-taxes (one invented month with the commission and the
+  per-order $0.30 worked to Schedule C, re-read from the app's fixture), and a link from the free TCGplayer fee
+  calculator. The column suggester now offers "Product Amount" as the item price. Not done: no real Order List
+  export was seen, so there is no fixed importer; TCGplayer Direct fees and the Pro store's own site are not
+  covered.
 
 - Discogs (2026-11-29, discogs-mapped-import): a column-mapped platform for record sellers
   (docs/IMPORTERS.md, "Discogs"), its tax counted as the seller's with a facilitator caveat on the sales tax

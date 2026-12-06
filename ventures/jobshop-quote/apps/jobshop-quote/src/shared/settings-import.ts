@@ -1,7 +1,7 @@
 // Shop settings from a sheet: the markups, the line minimum, how long a quote is valid, the default
 // quantity breaks, the default fallout, the default lead time, the terms printed on quotes, the
-// work order series (prefix and number to count from), the quote email signature and the follow-up
-// email template, read from label/value rows ("Labor markup |
+// work order series (prefix and number to count from), the quote email signature and the two
+// follow-up email templates (the first follow-up, and the later ones), read from label/value rows ("Labor markup |
 // 15%") anywhere on a worksheet, so a
 // shop's price list that keeps them in a block above its rate table imports in one pass, and an
 // exported settings sheet reads back unchanged.
@@ -46,14 +46,21 @@ export type SettingField =
   | "workOrderPrefix"
   | "workOrderStart"
   | "emailSignature"
-  | "followUpTemplate";
+  | "followUpTemplate"
+  | "followUpLaterTemplate";
 
-type TextField = "defaultLeadTimeText" | "quoteTerms" | "emailSignature" | "followUpTemplate";
+type TextField =
+  | "defaultLeadTimeText"
+  | "quoteTerms"
+  | "emailSignature"
+  | "followUpTemplate"
+  | "followUpLaterTemplate";
 const TEXT_FIELDS: ReadonlySet<SettingField> = new Set<SettingField>([
   "defaultLeadTimeText",
   "quoteTerms",
   "emailSignature",
   "followUpTemplate",
+  "followUpLaterTemplate",
 ]);
 const isTextField = (f: SettingField): f is TextField => TEXT_FIELDS.has(f);
 /** The longest text each one takes, as the settings editor's schema (./api) does. */
@@ -62,6 +69,7 @@ const TEXT_MAX: Record<TextField, number> = {
   quoteTerms: 4000,
   emailSignature: 1000,
   followUpTemplate: MAX_FOLLOW_UP_TEMPLATE,
+  followUpLaterTemplate: MAX_FOLLOW_UP_TEMPLATE,
 };
 
 /** A cell value that empties a text setting; the export writes the first one. */
@@ -84,6 +92,7 @@ export type SettingsPatch = Partial<{
   workOrderStart: string | null;
   emailSignature: string | null;
   followUpTemplate: string | null;
+  followUpLaterTemplate: string | null;
 }>;
 
 /** Labels the export writes, and the editor's own wording. */
@@ -101,6 +110,7 @@ export const SETTING_LABELS: Record<SettingField, string> = {
   workOrderStart: "Count work orders from",
   emailSignature: "Email signature",
   followUpTemplate: "Follow-up email template",
+  followUpLaterTemplate: "Later follow-up email template",
 };
 
 export interface SettingRow {
@@ -203,11 +213,18 @@ export function matchSettingLabel(raw: string): Match | null {
   // follow-up labels ("Follow-up days") are the reminder schedule, set on the quote log, not here.
   if (/\bsignature\b/.test(h)) return { field: "emailSignature" };
   if (/\bfollow ?-?ups?\b/.test(h)) {
-    if (/\b(template|message|email|e-mail|wording|text|draft)\b/.test(h))
+    if (/\b(template|message|email|e-mail|wording|text|draft)\b/.test(h)) {
+      // The second and later chases on a quote have their own template (the rate card's "Later
+      // follow-up email template"). "First" or nothing is the first one.
+      if (
+        /\b(later|second|2nd|third|3rd|subsequent|repeat\w*|again|another|next|further)\b/.test(h)
+      )
+        return { field: "followUpLaterTemplate" };
       return { field: "followUpTemplate" };
+    }
     return {
       refuse:
-        'the follow-up reminder days are set on the quote log; for the follow-up email\'s starting message, label it "Follow-up email template"',
+        'the follow-up reminder days are set on the quote log; for the follow-up email\'s starting message, label it "Follow-up email template" (or "Later follow-up email template" for the second and later ones)',
     };
   }
   // The work order series. "Work order number" alone could be one job's number or where the count
@@ -296,7 +313,7 @@ export function readQuantitiesCell(s: string): Read<number[]> {
  * a cell starting with = + - @ removed.
  */
 export function readTextCell(raw: string, max: number, verbatim = false): Read<string> {
-  // Verbatim (the signature and the follow-up template): only line endings change, and the outer
+  // Verbatim (the signature and the follow-up templates): only line endings change, and the outer
   // blank lines go, so a "-- " signature line or an indented line reads back as it was saved.
   const t = verbatim
     ? raw
@@ -370,6 +387,7 @@ const CLEARABLE: ReadonlySet<SettingField> = new Set<SettingField>([
   "workOrderStart",
   "emailSignature",
   "followUpTemplate",
+  "followUpLaterTemplate",
 ]);
 
 /** What to write instead of "(none)" in a setting that cannot be empty. */
@@ -406,6 +424,7 @@ function readValue(
       return r.ok ? { ok: true, value: r.value.trim() } : r;
     }
     case "followUpTemplate":
+    case "followUpLaterTemplate":
       // The editor's schema checks the placeholders and cleans it (planSettingsImport).
       return readTextCell(raw, TEXT_MAX[field], true);
     case "laborMarkupBps":
@@ -557,8 +576,8 @@ export function planSettingsImport(rows: SettingRow[], current: ShopSettingsDto)
       });
       continue;
     }
-    // The follow-up template is saved as the editor's schema cleans it, so compare that.
-    if (r.field === "followUpTemplate")
+    // The follow-up templates are saved as the editor's schema cleans them, so compare that.
+    if (r.field === "followUpTemplate" || r.field === "followUpLaterTemplate")
       r.value = (parsed.data as Record<string, SettingValue>)[r.field] ?? null;
     const same = JSON.stringify(cur) === JSON.stringify(r.value);
     if (!same) (plan.patch as Record<string, unknown>)[r.field] = r.value;
@@ -591,6 +610,7 @@ const EXPORT_ORDER: SettingField[] = [
   "workOrderStart",
   "emailSignature",
   "followUpTemplate",
+  "followUpLaterTemplate",
 ];
 
 function exportValue(field: SettingField, s: ShopSettingsDto): string {

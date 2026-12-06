@@ -1278,10 +1278,19 @@ class ClaimRaceTest(unittest.TestCase):
             self.assertIn('Or a gap a past run left: "Not done:" notes in ROADMAP Done entries, by bet: '
                           "#1 payapps 1.", out)
             self.assertIn(":3 (Sample job): not done: a getting-started checklist", out)
-            self.assertNotIn("Front doors are crowded", out)
+            self.assertNotIn("front door is crowded", out)
+            self.assertIn("Fewest front-door PRs: bet #1.", out)
             with mock.patch.object(rc, "CROWDED", 1):
                 _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
-            self.assertIn("Front doors are crowded (the least-worked bet has 1 front-door PRs", out)
+            # Crowded: the product gap leads "Start here" and the page comes last (15 sessions,
+            # 2026-12-01..02, probed for an unclaimed page before taking a gap).
+            start = next(line for line in out.splitlines() if line.startswith("Start here"))
+            self.assertIn("every bet's front door is crowded (the least worked, bet #1, has 1 front-door PRs", start)
+            self.assertIn("start with a product gap", start)
+            self.assertNotIn("Fewest front-door PRs", out)
+            gaps = out.index('Gaps past runs left (start with one): "Not done:" notes')
+            self.assertLess(gaps, out.index("Or a new product item"))
+            self.assertLess(out.index("Or a new product item"), out.index("Or a front-door page"))
 
     def test_stalled_bet_prs_lead_the_listing(self):
         # 2026-11-29: ten finished bet PRs sat open 4-19 h while --bets sent runs to new pages.
@@ -1364,6 +1373,42 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertNotIn("  - #21001", out)
         self.assertTrue(rc.RELAND_SLUG.match("reland-21000--2"))
         self.assertFalse(rc.RELAND_SLUG.match("reland-pages"))
+
+    def test_finish_first_hides_work_main_already_holds_and_spreads_the_rest(self):
+        # 2026-12-01/02: #21090 re-landed #21000 and was listed after #21000 merged itself;
+        # and three runs lost reland-<N> claims "0 min" after reading the same first PR.
+        rows = rc.parse_pr_rows(
+            "21090\t2026-12-01T15:00:00Z\tfalse\tjobshop-quote (bet #2): re-land PR #21000 picker\n"
+            "21091\t2026-12-01T15:00:00Z\tfalse\tpayapps (bet #1): re-land the lien page [lien-page-reland]\n"
+            "21092\t2026-12-01T15:01:00Z\tfalse\tcmmc (bet #4): follow-up to #21000 [login-banner]\n"
+            "21093\t2026-12-01T15:02:00Z\tfalse\tcmmc (bet #4): offboarding [offboarding]\n"
+            "21094\t2026-12-01T15:03:00Z\tfalse\tcmmc (bet #4): mobile devices [mobile-devices]\n")
+        landed = ({21000, 21050}, {"lien-page"})
+        self.assertEqual(rc.on_main(rows[0], landed), 21000)
+        self.assertEqual(rc.on_main(rows[1], landed), "lien-page")
+        self.assertIsNone(rc.on_main(rows[2], landed))  # not a re-land: names #21000, is new work
+        now = rc.calendar.timegm((2026, 12, 1, 18, 0, 0, 0, 0, 0))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(),
+                                                      landed=landed), 3)
+        out = buf.getvalue()
+        self.assertIn("Already on main, not listed: #21090 (#21000 merged), #21091 ([lien-page] merged)", out)
+        self.assertNotIn("  - #21090", out)
+        firsts = set()
+        for tag in ("0000000000", "0000000001", "0000000002"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.print_stalled_bet_prs(Path("."), now, rows=rows, claimed=set(), landed=landed, tag=tag)
+            firsts.add(re.search(r"  - #(\d+)", buf.getvalue()).group(1))
+        self.assertEqual(firsts, {"21092", "21093", "21094"})
+
+    def test_landed_on_main_reads_numbers_and_slugs(self):
+        log = mock.Mock(returncode=0, stdout="cmmc: banner [login-banner] (#21002)\n"
+                                              "jobshop: picker [qbo-customer-picker-reland] (#21087)\nno pr here\n")
+        with mock.patch.object(rc, "git", lambda *a, **k: log):
+            self.assertEqual(rc.landed_on_main(Path(".")),
+                             ({21002, 21087}, {"login-banner", "qbo-customer-picker"}))
 
     def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
         # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.
@@ -1449,6 +1494,37 @@ class ClaimRaceTest(unittest.TestCase):
         code, out = self.main(self.b, "--claim", "3")
         self.assertEqual(code, 0, out)
         self.assertIn(f"{slug}--2", out)
+
+    def test_reland_claims_reads_every_branch_in_one_fetch(self):
+        # 2026-12-06: a fetch per reland branch (129 of them, ~1 s each) ran --bets past the
+        # 120 s foreground timeout. One fetch now reads them all; same slug in two apps is fine.
+        now = time.time()
+        def claim(ref, msg, when):
+            env = dict(os.environ, GIT_AUTHOR_DATE=f"@{int(when)} +0000",
+                       GIT_COMMITTER_DATE=f"@{int(when)} +0000", GIT_AUTHOR_NAME="t",
+                       GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t",
+                       GIT_COMMITTER_EMAIL="t@example.invalid")
+            sha = subprocess.run(["git", "-C", str(self.a), "commit-tree", "HEAD^{tree}", "-p", "HEAD",
+                                  "-m", msg], capture_output=True, text=True, env=env, check=True).stdout.strip()
+            run(self.a, "push", "-q", "origin", f"{sha}:refs/heads/{ref}")
+        claim("claim/payapps/reland-100", "claim reland-100", now - 60)
+        claim("claim/cmmc/reland-100", "claim reland-100", now - 60)
+        claim("claim/payapps/reland-200", "claim reland-200", now - 7 * 3600)  # stale
+        claim("claim/payapps/reland-300--2", rc.RELEASED + "reland-300", now - 60)
+        claim("claim/payapps/reland-400--2", "claim reland-400", now - 60)
+        claim("claim/payapps/other-500", "claim other", now - 60)
+        calls = []
+        real = rc.git
+        def counting(repo, *args, **kw):
+            calls.append(args[0])
+            return real(repo, *args, **kw)
+        with mock.patch.object(rc, "git", counting):
+            self.assertEqual(rc.reland_claims(self.b, now), {100, 400})
+        self.assertEqual(calls.count("fetch"), 1)
+        with mock.patch.object(rc, "git", counting):
+            calls.clear()
+            self.assertEqual(rc.reland_claims(self.b, now), {100, 400})
+        self.assertEqual(calls.count("fetch"), 0)  # already here: no fetch at all
 
 
 class RedDeployTest(unittest.TestCase):
