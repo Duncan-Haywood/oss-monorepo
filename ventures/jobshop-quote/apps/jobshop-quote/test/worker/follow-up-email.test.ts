@@ -271,4 +271,57 @@ describe("follow-up email", () => {
     expect(cleared.fromTemplate).toBe(false);
     expect(cleared.defaultMessage).toContain("I'm following up on our quote");
   });
+
+  it("uses the later template from the second follow-up email on, else the first one", async () => {
+    const t = await setupTenant();
+    const q = await sentQuote(t);
+    const settings = (body: Record<string, unknown>) =>
+      api(t.path("/settings"), { method: "PATCH", as: t.userId, json: body });
+
+    // A typo in the later template is refused like the first one's.
+    const typo = await settings({ followUpLaterTemplate: "Again {qoute}" });
+    expect(typo.status).toBe(400);
+    expect(await typo.text()).toContain("{qoute}");
+
+    const saved = await json<{
+      followUpTemplate: string | null;
+      followUpLaterTemplate: string | null;
+    }>(
+      settings({
+        followUpTemplate: "Hi {contact}, any news on {quote}?",
+        followUpLaterTemplate: "Hi {contact}, one more nudge on {quote}.\r\n",
+      }),
+    );
+    expect(saved.followUpLaterTemplate).toBe("Hi {contact}, one more nudge on {quote}.");
+
+    // Before any follow-up email: the first template, and "Save as" writes the first slot.
+    const first = await form(t, q.id);
+    expect(first).toMatchObject({
+      templateSlot: "first",
+      templateUsed: "first",
+      fromTemplate: true,
+    });
+    expect(first.defaultMessage).toBe(`Hi Sam Buyer, any news on Q-${q.quoteNumber}?`);
+
+    await json<FollowUpEmailResultDto>(followUp(t, q.id, {}), 201);
+    const second = await form(t, q.id);
+    expect(second).toMatchObject({
+      templateSlot: "later",
+      templateUsed: "later",
+      followUpEmails: 1,
+    });
+    expect(second.defaultMessage).toBe(`Hi Sam Buyer, one more nudge on Q-${q.quoteNumber}.`);
+
+    // No later template: a later follow-up keeps the first one, as before the later slot existed.
+    await json(settings({ followUpLaterTemplate: null }));
+    const fallback = await form(t, q.id);
+    expect(fallback).toMatchObject({ templateSlot: "later", templateUsed: "first" });
+    expect(fallback.defaultMessage).toBe(`Hi Sam Buyer, any news on Q-${q.quoteNumber}?`);
+
+    // Neither: the built-in "checking in again" draft.
+    await json(settings({ followUpTemplate: null }));
+    const draft = await form(t, q.id);
+    expect(draft).toMatchObject({ templateSlot: "later", templateUsed: null, fromTemplate: false });
+    expect(draft.defaultMessage).toContain("checking in again");
+  });
 });

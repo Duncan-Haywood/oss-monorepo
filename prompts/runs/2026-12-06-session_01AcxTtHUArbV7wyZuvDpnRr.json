@@ -1,0 +1,222 @@
+{
+  "date": "2026-12-06",
+  "session": "https://claude.ai/code/session_01AcxTtHUArbV7wyZuvDpnRr",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-06T02:16:11Z",
+  "ended": "2026-12-06T02:29:43Z",
+  "wall_minutes": 13.8,
+  "tokens_in": 6562434,
+  "tokens_out": 38170,
+  "cost_usd": 2.8613,
+  "tool_calls": 71,
+  "task": "perf: Portfolio validate's validate_workflows.py on libyaml and check_third_party.py prefilters",
+  "projects": [
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21742",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 1 (backlog) and item 4 (product front doors) were both well-trodden: every top bet already has 5-10 perf write-ups, so the 600-run CI reading (item 2) was the productive route; the prompt's order costs a few minutes on each run."
+    },
+    {
+      "file": "docs/history/ci-perf-2026-11-27-validate-media-sparse.md",
+      "issue": "Its 'not changed' list judged the per-step work in Portfolio validate as 'seconds'; per-step medians from ci_profile's cache showed four steps sharing two scripts at 23.5 s, of which ~15 s was removable without merging steps. ci_profile --steps ranks by total minutes across workflows, so a workflow's many 6-8 s steps never surface; a per-workflow step breakdown would have found this sooner."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post in docs/posts/: a CI-internal speed-up of two gate scripts would not interest a reader; the history doc carries the data.",
+      "did": "wrote docs/history/validate-checks-perf-2026-12-06.md only",
+      "result": "history doc landed with the PR"
+    }
+  ],
+  "writeups": [
+    "docs/history/validate-checks-perf-2026-12-06.md"
+  ],
+  "goal": "CI pool time (indirectly every PR's merge latency, including the paid products')",
+  "notes": "Metric: wall time of the four Portfolio validate steps backed by validate_workflows.py and check_third_party.py. Before (local, same tree, 3 runs each): validator 3.0 s, its tests 7.8 s, third-party check 5.9-6.2 s, its tests 6.0 s = 22.8 s; CI medians from ci_profile.py --runs 600 cache (n=8): 2.5+8.0+6.5+6.5 = 23.5 s. After (local, same method): 0.5 + 1.2 + 3.1-3.4 + 3.2-3.4 = 8.3 s; CI after is an estimate (~8 s per job, ~6% of the 265 s median job) until the next reading. Outputs verified identical: validator diff clean and with two broken files; all 153 workflows parse to equal data; check_third_party --signals byte-identical; glob helper vs fnmatchcase over 2,762 globs x 92,370 files.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v2",
+    "session_id": "2ac9bb01-0627-5f41-9f85-3f9efb6d6b7a",
+    "transcripts": 1,
+    "first": "2026-12-06T02:16:11Z",
+    "last": "2026-12-06T02:29:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 70,
+        "input": 132,
+        "output": 38170,
+        "thinking": 10604,
+        "cache_read": 6461673,
+        "cache_write_5m": 0,
+        "cache_write_1h": 100629,
+        "api_equivalent_usd": 2.8613,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 70,
+      "input": 132,
+      "output": 38170,
+      "thinking": 10604,
+      "cache_read": 6461673,
+      "cache_write_5m": 0,
+      "cache_write_1h": 100629,
+      "api_equivalent_usd": 2.8613,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 71,
+    "tools": {
+      "Bash": 69,
+      "Write": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.8,
+      "active_minutes": 13.8,
+      "model_minutes": 7.34,
+      "tool_minutes": 6.46,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "time_by_category": {
+      "reading": {
+        "minutes": 2.15,
+        "calls": 34
+      },
+      "shell_other": {
+        "minutes": 1.73,
+        "calls": 14
+      },
+      "testing": {
+        "minutes": 1.53,
+        "calls": 10
+      },
+      "git_pr": {
+        "minutes": 0.98,
+        "calls": 8
+      },
+      "editing": {
+        "minutes": 0.08,
+        "calls": 4
+      }
+    },
+    "slow_helpers": {
+      "python3": {
+        "minutes": 1.74,
+        "calls": 15,
+        "category": "shell_other"
+      },
+      "for": {
+        "minutes": 1.58,
+        "calls": 4,
+        "category": "reading"
+      },
+      "ci_profile.py": {
+        "minutes": 0.6,
+        "calls": 2,
+        "category": "reading"
+      },
+      "git stash": {
+        "minutes": 0.33,
+        "calls": 1,
+        "category": "testing"
+      },
+      "cProfile": {
+        "minutes": 0.33,
+        "calls": 2,
+        "category": "reading"
+      },
+      "mv": {
+        "minutes": 0.31,
+        "calls": 1,
+        "category": "reading"
+      },
+      "mkdir": {
+        "minutes": 0.3,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "fetch_ref.py main": {
+        "minutes": 0.29,
+        "calls": 1,
+        "category": "git_pr"
+      },
+      "sed": {
+        "minutes": 0.25,
+        "calls": 10,
+        "category": "git_pr"
+      },
+      "grep": {
+        "minutes": 0.16,
+        "calls": 11,
+        "category": "reading"
+      }
+    },
+    "waste": {
+      "failed": {
+        "minutes": 0.02,
+        "calls": 3
+      },
+      "repeated": {
+        "minutes": 0.0,
+        "calls": 0
+      }
+    },
+    "untimed_calls": 1,
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "profile two scripts, implement and verify equivalence, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 104.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "time_by_category": "medium-low: each main-session tool call is timed call-to-result; where calls overlap, the overlap is split equally between them, so categories sum to tool time; the category is guessed from the tool name and, for shell commands, from patterns in the command text (runcost.categorize)",
+      "waste": "medium-low: `failed` is time in calls whose result was an error; `repeated` is time in a call identical (tool and input) to an earlier one in the same session; both overlap the categories and each other",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

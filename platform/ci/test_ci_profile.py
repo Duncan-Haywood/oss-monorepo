@@ -266,5 +266,104 @@ def test_http_api_retries_truncated_body():
     assert len(calls) == 3
 
 
+def _http_error(code):
+    import urllib.error
+    return urllib.error.HTTPError("u", code, "x", {}, None)
+
+
+def _ok_response(body):
+    import io
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    return Resp(body)
+
+
+def test_http_api_retries_a_502_then_succeeds():
+    import ci_profile
+
+    calls, waits = [], []
+
+    def opener(req, timeout=0):
+        calls.append(1)
+        if len(calls) < 3:
+            raise _http_error(502)
+        return _ok_response(b'{"ok": 1}')
+
+    assert ci_profile.http_api(opener=opener, sleep=waits.append)("x") == {"ok": 1}
+    assert len(calls) == 3
+    assert waits == [1, 2]
+
+
+def test_http_api_does_not_retry_a_4xx():
+    import ci_profile
+    import pytest
+
+    calls = []
+
+    def opener(req, timeout=0):
+        calls.append(1)
+        raise _http_error(404)
+
+    with pytest.raises(RuntimeError, match="HTTP 404"):
+        ci_profile.http_api(opener=opener, sleep=lambda s: None)("x")
+    assert len(calls) == 1
+
+
+def test_http_api_gives_up_after_three_502s():
+    import ci_profile
+    import pytest
+
+    calls = []
+
+    def opener(req, timeout=0):
+        calls.append(1)
+        raise _http_error(502)
+
+    with pytest.raises(RuntimeError, match="HTTP 502"):
+        ci_profile.http_api(opener=opener, sleep=lambda s: None)("x")
+    assert len(calls) == 3
+
+
+def _runs(n):
+    return [{"id": i, "created_at": f"2026-12-0{1 + i % 5}T00:00:00Z"} for i in range(n)]
+
+
+def test_fetch_leaves_out_a_run_whose_jobs_cannot_be_read():
+    import ci_profile
+
+    def api(path):
+        if "actions/runs?" in path:
+            return {"workflow_runs": _runs(4) if "page=1" in path else []}
+        if "/runs/2/" in path:
+            raise RuntimeError("GET x failed: HTTP 502")
+        return {"jobs": [{"name": path}]}
+
+    payload = ci_profile.fetch(api, "o/r", 4)
+    assert len(payload["jobs"]) == 3
+    assert payload["skipped_runs"] == 1
+    assert "1 left out" in payload["window"]
+
+
+def test_fetch_fails_when_most_runs_cannot_be_read():
+    import ci_profile
+    import pytest
+
+    def api(path):
+        if "actions/runs?" in path:
+            return {"workflow_runs": _runs(3) if "page=1" in path else []}
+        if "/runs/0/" in path:
+            return {"jobs": []}
+        raise RuntimeError("GET x failed: HTTP 502")
+
+    with pytest.raises(RuntimeError, match="2 of 3 runs"):
+        ci_profile.fetch(api, "o/r", 3)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -223,6 +223,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-chem-film",
+      label: "How to quote chem film",
+      title: `How to quote chem film: per part vs per rack · ${SITE_NAME}`,
+      description:
+        "Quote chem film on aluminum parts: area, parts per rack and load, racking time, each part's share of a load, dip time, lot charges and per-rack price lists.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plating",
       label: "How to quote plating",
       title: `How to quote plating jobs · ${SITE_NAME}`,
@@ -428,6 +438,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote titanium machining vs aluminum · ${SITE_NAME}`,
       description:
         "Quote a titanium part from the parts up: bar by weight, removal rate, finishing feed, end mill wear, setup, and why a flat aluminum multiplier underprices.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-small-hole-edm",
+      label: "How to quote small-hole EDM",
+      title: `How to quote small-hole EDM: burn time and tubes · ${SITE_NAME}`,
+      description:
+        "Quote small holes in a hardened part: burn minutes a hole, tube electrode wear, an EDM shop's price a hole and minimum, and where sending out pays.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,

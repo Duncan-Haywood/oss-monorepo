@@ -64,6 +64,13 @@ in order:
    siding-bench's 20 houses, packed into 12 ft 6 in pieces. The rakes are 34 to 45% of it on a gable house, and
    openings-only perimeter / 12.5 ft + 10% runs 5 to 9 pieces short there; all edges + 10% is within one piece of
    the laid count (`jchannel-bench.mjs`, pinned by its test). Not done: the lap at a rake splice, mitre tabs.
+   Roofing nails: **front door 2026-12-05** (how-many-roofing-nails). `how-many-roofing-nails.html` (both editions; the
+   bench runs here): every field shingle and cut piece of `shingle-bench.mjs`'s 16 houses nailed piece by piece (4 or 6 a
+   shingle, a cut piece 1 in from each end and the pattern spacing between), laminated and three-tab. Laminated took 267 to
+   289 nails a square at 4 (a flat square is 260), so roof.mjs's default 320 a square plus waste ordered 26.6 to 35.6% over,
+   never short; three-tab 5.1 to 10.7% over (`roofing-nails-bench.mjs`, pinned by its test, which checks the rule against
+   `layoutRoof`). Not done: roof.mjs still defaults to 320 a square whatever the shingle; a per-shingle default
+   (260 laminated) would change every saved roof's nail count, so it waits for a customer or a red-team call. Starter and cap nails are not benched.
    Roof vents: **front door 2026-12-01** (how-many-roof-vents). `how-many-roof-vents.html` (both editions; the
    bench runs here): `layoutVentilation` on 8 roofs (gable and hip, 36 x 24 to 60 x 36 ft, 6:12) at 1/150 and 1/300
    with placeholder vent NFAs. Hip ridges carried 17 to 22% at 1/150, so 50 to 60% more soffit vents than the
@@ -97,6 +104,22 @@ in order:
    "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
    labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
    gable-end truss clips (both left to the engineer, listed beside the count).
+   Roof pitch multiplier: **front door 2026-12-06** (roof-pitch-multiplier). `roof-pitch-multiplier.html` (both
+   editions): the pitch multiplier, angle and hip/valley factor for 15 pitches (1:12 to 18:12), and a 28 x 40 ft
+   house with a 12 in overhang worked at nine pitches in squares, bundles (+10%), common rafter and hip length;
+   the test lays each out as a gable and a hip in `layoutRoof` and matches squares (equal for both shapes),
+   bundles, `slope` and `hipFeet` / 4. Leaving the overhang out drops 11.1% of the roof and orders 4 to 6 bundles
+   short (`roof-pitch-bench.mjs`, pinned by its test). Not done: valleys and cross wings at a second pitch, and a
+   live pitch-to-squares box on the page (the roof calculator does it).
+   Subfloor adhesive tubes: **front door 2026-12-03** (how-many-tubes-of-subfloor-adhesive).
+   `how-many-tubes-of-subfloor-adhesive.html` (both editions): the floor engine's `adhesive` count on the eight
+   subfloor-sheets floors at 16 and 24 in, 28 and 10 oz tubes, 3/8 and 1/4 in beads: 22 to 46 tubes of 28 oz at
+   16 in (one per 38.6 to 41.7 sq ft, 1.3 sheets per tube), 0.68 to 0.71 times that at 24 in, a stairwell the
+   same or one fewer (`subfloor-adhesive-bench.mjs`, pinned by its test). Also fixed in `floor.mjs` (both
+   editions and the payapps vendor copy): the count glued both plies of every doubled trimmer, joist doubled under
+   a wall and stair header, against its own "doubled joists get one bead" rule, so a stairwell added 1 or 2 tubes.
+   Not done: an adhesive field in the floor calculator's form (it takes `"adhesive": true` in the JSON) and a
+   maker's coverage figure (no outside host reachable from the session).
    Anchor bolts: **front door 2026-12-03** (how-many-anchor-bolts). `how-many-anchor-bolts.html` (both
    editions): the foundation takeoff's `anchorBolts` count (each wall's sill cut into equal pieces no longer than
    the board, a bolt within 12 in of each piece end, the rest at most 6 ft apart, two minimum) on four houses: 30,
