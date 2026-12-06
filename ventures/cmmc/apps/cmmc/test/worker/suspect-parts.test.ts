@@ -159,3 +159,68 @@ describe("suspect parts report dates in the due-dates calendar", () => {
       expect(ics).not.toContain(secret);
   });
 });
+
+describe("suspect parts: receipts and NCRs from the same PO or lot", () => {
+  it("lists them on the register, scoped to the tenant", async () => {
+    const t = await setupTenant();
+    const other = await setupTenant();
+    const supplierFor = async (tt: Tenant) =>
+      json<{ id: string }>(
+        api(path(tt, "/suppliers"), {
+          method: "POST",
+          as: tt.userId,
+          json: { name: "Acme Metals", infoFlowed: "fci", requiredLevel: "l1_self" },
+        }),
+        201,
+      );
+    const receipt = (tt: Tenant, supplierId: string, body: Record<string, unknown>) =>
+      json(
+        api(path(tt, "/supplier-receipts"), {
+          method: "POST",
+          as: tt.userId,
+          json: { supplierId, poRef: "PO 1042", receivedOn: daysAgo(20), quantity: 20, ...body },
+        }),
+        201,
+      );
+    const acme = await supplierFor(t);
+    await receipt(t, acme.id, {});
+    await receipt(t, acme.id, { rejectedQty: 2, ncrRef: "NCR-0001", receivedOn: daysAgo(15) });
+    await receipt(t, acme.id, { poRef: "PO 9999" });
+    await json(
+      api(path(t, "/ncrs"), {
+        method: "POST",
+        as: t.userId,
+        json: {
+          foundOn: daysAgo(15),
+          source: "receiving",
+          partNumber: "17-4 bar",
+          quantity: 2,
+          description: "Heat H7781 does not match the cert",
+          supplier: "Acme Metals",
+        },
+      }),
+      201,
+    );
+    // Another workspace's records on the same PO never show up.
+    const theirs = await supplierFor(other);
+    await receipt(other, theirs.id, {});
+
+    await json(add(t, item({ supplier: "acme metals", poRef: "po 1042", lot: "H7781" })), 201);
+    await json(add(t, item({ poRef: "", lot: "" })), 201);
+    const l = await json<{
+      items: (Item & {
+        related: {
+          receipts: { followUp: string | null }[];
+          ncrs: { ref: string; via: string; open: boolean }[];
+          followUps: number;
+        };
+      })[];
+    }>(api(path(t, "/suspect-parts"), { as: t.userId }));
+    const byRef = Object.fromEntries(l.items.map((i) => [i.ref, i]));
+    const hit = byRef["CF-001"]?.related;
+    expect(hit?.receipts.map((r) => r.followUp)).toEqual(["accepted", null]);
+    expect(hit?.ncrs).toMatchObject([{ ref: "NCR-0001", via: "receipt", open: true }]);
+    expect(hit?.followUps).toBe(2);
+    expect(byRef["CF-002"]?.related).toEqual({ receipts: [], ncrs: [], followUps: 0 });
+  });
+});

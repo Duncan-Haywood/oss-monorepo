@@ -525,6 +525,18 @@ export function parseCiiInvoice(source) {
   const orderRef = nestedText(agreement, "BuyerOrderReferencedDocument", "IssuerAssignedID");
   if (orderRef) invoice.order_reference = orderRef;
   else if (orderDoc && firstChild(orderDoc, "IssuerAssignedID")) invoice.order_reference = "";
+  // BT-11 project, BT-12 contract (agreement); BT-16 despatch advice (Lieferschein), BT-15 receiving
+  // advice (Wareneingang) in the delivery. Kept as "" when the element is there but empty.
+  const headerDelivery = firstChild(transaction, "ApplicableHeaderTradeDelivery");
+  for (const [parent, element, idName, field] of [
+    [agreement, "SpecifiedProcuringProject", "ID", "project_reference"],
+    [agreement, "ContractReferencedDocument", "IssuerAssignedID", "contract_reference"],
+    [headerDelivery, "ReceivingAdviceReferencedDocument", "IssuerAssignedID", "receiving_reference"],
+    [headerDelivery, "DespatchAdviceReferencedDocument", "IssuerAssignedID", "despatch_reference"],
+  ]) {
+    const node = parent ? firstChild(parent, element) : null;
+    if (node) invoice[field] = nestedText(node, idName);
+  }
   if (headerReason) invoice.tax_exemption_reason = headerReason;
   if (headerReasonCode) invoice.tax_exemption_reason_code = headerReasonCode;
   if (totals.prepaid !== "") invoice.totals.prepaid = totals.prepaid;
@@ -543,6 +555,9 @@ export function parseCiiInvoice(source) {
     if (row.taxable_amount !== "") mapped.taxable = row.taxable_amount;
     if (row.tax_amount !== "") mapped.tax = row.tax_amount;
     if (row.tax_category) mapped.tax_category = row.tax_category;
+    // The row's own exemption reason (BT-120/121), for INV-083 (2026-12-04).
+    if (row.exemption_reason && row.exemption_reason !== row.exemption_reason_code) mapped.tax_reason = row.exemption_reason;
+    if (row.exemption_reason_code) mapped.tax_reason_code = row.exemption_reason_code;
     if (Object.keys(mapped).length) taxBreakdown.push(mapped);
   }
   if (taxBreakdown.length) invoice.tax_breakdown = taxBreakdown;

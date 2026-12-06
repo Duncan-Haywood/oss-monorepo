@@ -8,19 +8,19 @@
 //    dates PayApps counts here: the 90-day notice a second-tier claimant gives the prime, and the
 //    one-year limit on the suit. They take the lien deadline's place on the job page, the cash page
 //    and the weekly email. State and local jobs have each state's own bond law ("little Miller
-//    Act"): there it shows no lien date, and lists the bond claim steps in the forty states
+//    Act"): there it shows no lien date, and lists the bond claim steps in the forty-two states
 //    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
 //    the job page. Kentucky is the exception: a lien on the funds the public body owes the
 //    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
 // 2. Retainage caps. Many states cap the retainage a public owner may hold. The job's rates are
-//    checked against the cap in the 31 states the public guide lists.
+//    checked against the cap in the 33 states the public guide lists.
 //
 // Sources. Miller Act rules ported from ventures/pay-app-guides/millerbond.mjs (40 U.S.C. 3131 and
 // 3133 read on govinfo.gov and law.cornell.edu on 2026-11-25; J.W. Bateson Co. v. United States,
 // 434 U.S. 586 (1978)). Retainage caps from the table in
-// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 31
-// states"), read on each legislature's own site on 2026-11-24, 2026-11-25 and 2026-11-28 (the
-// 2026-11-28 rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
+// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 33
+// states"), read on each legislature's own site on 2026-11-24, 2026-11-25, 2026-11-28 and 2026-12-02 (the
+// 2026-11-28 and 2026-12-02 rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
 // rows were re-read from the statute page itself. Statutes change and have exceptions not modeled
 // here: every result carries its citation and link, and the panel says it is not legal advice.
 //
@@ -332,6 +332,16 @@ export const RETAINAGE_CAPS                               = {
     flowsDown: true,
     notes: "Formerly RSMo 34.057 (transferred 2022).",
   },
+  MT: {
+    name: "Montana",
+    citation: "Mont. Code Ann. \u00a7 18-2-316",
+    url: "https://archive.legmt.gov/bills/MCA/title_0180/chapter_0020/part_0030/section_0160/0180-0020-0030-0160.html",
+    cap: "5% if the contractor is performing by the terms of the contract",
+    capBps: 500,
+    flowsDown: true,
+    notes:
+      "Covers construction contracts of the state and its agencies, counties, cities and school districts. Private jobs: the same 5% cap and flow-down in \u00a7 28-2-2110, with retainage released on final acceptance of each separately priced portion of the work.",
+  },
   NC: {
     name: "North Carolina",
     citation: "N.C. Gen. Stat. § 143-134.1",
@@ -354,6 +364,19 @@ export const RETAINAGE_CAPS                               = {
     flowsDown: false,
     notes:
       "At 95% complete the governing body may pay up to 95% of what it has retained; the rest is paid when the architect or engineer approves. Retained money may be invested for the contractor's benefit. An estimate unpaid more than 30 days after approval earns interest (\u00a7 48-01.2-14).",
+  },
+  NE: {
+    name: "Nebraska",
+    citation: "Neb. Rev. Stat. \u00a7 45-1204(1)",
+    url: "https://nebraskalegislature.gov/laws/statutes.php?statute=45-1204",
+    cap: "10%, and no more than 5% of each later progress payment once the work is 50% complete",
+    capBps: 1000,
+    lowerBps: 500,
+    lowerWhen:
+      "once the scope of work is 50% complete, if the work follows the contract and the contractor or subcontractor gives satisfactory and reasonable assurances of continued performance and financial responsibility",
+    flowsDown: true,
+    notes:
+      "The Nebraska Construction Prompt Pay Act covers political subdivisions and private owners, not State of Nebraska contracts or state-paid federal-aid and state-aid projects (\u00a7 45-1202), nor homes of up to four units (\u00a7 45-1207). Retainage is released within 45 days after substantial completion, and a sub's within 10 days after the contractor receives it (\u00a7 45-1203(3)).",
   },
   NJ: {
     name: "New Jersey",
@@ -1126,6 +1149,20 @@ export const STATE_BOND_RULES                                = {
       "A suit may be brought once you are unpaid 90 days after your last day, in the circuit court of the circuit where the project is (§ 103D-324(d), (e)).",
       "The suit limit is one year after the last labor or material on the whole contract (§ 103D-324(e)), a day PayApps does not know. PayApps dates one year from your own last day, which is never later.",
       "The payment bond is required on construction contracts over $25,000, for 100% of the price, unless the policy board's rules say otherwise (§ 103D-324(a)). If it cannot pay every claim, the State is paid first and claimants share the rest pro rata (§ 103D-324(d)). Anyone may get a certified copy of the bond from the State for the cost of copying and postage (§ 103D-325(b)).",
+    ],
+  },
+  MS: {
+    name: "Mississippi",
+    law: "Miss. Code Ann. §§ 31-5-51, 31-5-53",
+    url: "https://billstatus.ls.state.ms.us/documents/2024/pdf/HB/1000-1099/HB1060PS.pdf",
+    checkedOn: "2026-12-05",
+    remoteTier:
+      'Mississippi\'s bond protects only "Subcontractors and material suppliers of the contractor", "Sub-subcontractors and material suppliers of those subcontractors" and laborers on the site (§ 31-5-51(4)). If you contracted further down the chain than a sub of the GC\'s own sub, the bond does not reach you on its face, and a construction attorney can say.',
+    notes: [
+      "A suit may be brought once you are unpaid 90 days after your last day, for the amount due and unpaid when you sue, provided the public authority or its architect or engineers approved the work where approval is required, or are withholding it because of the contractor's unreasonable acts (§ 31-5-51(2)). If the amount is subject to conditions in your contract, the suit is put on hold until they are met.",
+      "Only a claimant in contract with a subcontractor, and not with the contractor, gives the notice: written, to the contractor within 90 days from your last day, stating with substantial accuracy the amount claimed and who you worked for. Deliver it in person or mail it certified, return receipt requested, to the contractor or the surety at any place it keeps an office or does business; without it you cannot sue (§ 31-5-51(3)).",
+      'The suit limit is one year after your own last day, "and not later" (§ 31-5-53(b)), brought in the county where the contract or part of it was performed, or where the principal or the surety can be served (§ 31-5-53(c)).',
+      "Text read from the Legislature's own bill texts, which reprint each section in full: § 31-5-51 in 2024 House Bill 1060 and § 31-5-53 in 2004 House Bill 1581 (as sent to the Governor). A later amendment to either section would not show there; the bond threshold in § 31-5-51(5) was the subject of that 2024 bill, so ask the public body whether your contract carries a payment bond.",
     ],
   },
   NM: {
@@ -2244,6 +2281,31 @@ function stateBondSteps(state        , d          )                  {
           null,
           null,
           "the final settlement of the prime contract",
+        ),
+      ];
+    case "MS":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the contractor written notice of your claim, in person or by certified mail, return receipt requested",
+            citation: "Miss. Code Ann. § 31-5-51(3)",
+            rule: `within 90 days from ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond",
+            citation: "Miss. Code Ann. § 31-5-53(b)",
+            rule: `within one year after ${LAST}`,
+          },
+          L,
+          addOneYear,
+          LAST,
         ),
       ];
     case "NM":

@@ -62,10 +62,10 @@
 <tr><td>Nr. 3</td><td>Ausstellungsdatum fehlt</td><td>abgewiesen: INV-003</td><td>abgewiesen: <a href="rules/de/br-03.html">BR-03</a></td></tr>
 <tr><td>Nr. 4</td><td>Rechnungsnummer leer</td><td>abgewiesen: INV-002</td><td>abgewiesen: <a href="rules/de/br-02.html">BR-02</a></td></tr>
 <tr><td>Nr. 5</td><td>Bezeichnung einer Leistung fehlt</td><td>abgewiesen: INV-008</td><td>abgewiesen: <a href="rules/de/br-25.html">BR-25</a></td></tr>
-<tr><td>Nr. 5</td><td>Menge einer Position fehlt</td><td>abgewiesen: INV-009, INV-014</td><td>abgewiesen: <a href="rules/de/br-22.html">BR-22</a>, <a href="rules/de/br-23.html">BR-23</a></td></tr>
+<tr><td>Nr. 5</td><td>Menge einer Position fehlt</td><td>abgewiesen: INV-009</td><td>abgewiesen: <a href="rules/de/br-22.html">BR-22</a>, <a href="rules/de/br-23.html">BR-23</a></td></tr>
 <tr><td>Nr. 6</td><td>Leistungsdatum fehlt</td><td>Warnung XR-014</td><td>nur Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td></tr>
 <tr><td>Nr. 6</td><td>Leistungsdatum fehlt, Hinweis im Text</td><td>keine Meldung</td><td>nur Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td></tr>
-<tr><td>Nr. 7</td><td>Nettobetrag zum Steuersatz fehlt</td><td>abgewiesen: INV-038</td><td>abgewiesen: BR-45, <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-s-08.html">BR-S-08</a>, <a href="rules/de/br-s-09.html">BR-S-09</a></td></tr>
+<tr><td>Nr. 7</td><td>Nettobetrag zum Steuersatz fehlt</td><td>abgewiesen: INV-038</td><td>abgewiesen: <a href="rules/de/br-45.html">BR-45</a>, <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-s-08.html">BR-S-08</a>, <a href="rules/de/br-s-09.html">BR-S-09</a></td></tr>
 <tr><td>Nr. 8</td><td>Steuersatz in der Aufschlüsselung fehlt</td><td>abgewiesen: INV-038</td><td>abgewiesen: <a href="rules/de/br-48.html">BR-48</a>, <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-de-14.html">BR-DE-14</a>, <a href="rules/de/br-s-09.html">BR-S-09</a></td></tr>
 <tr><td>Nr. 8</td><td>Steuerbetrag passt nicht zum Satz</td><td>abgewiesen: INV-018, INV-038</td><td>abgewiesen: <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-s-09.html">BR-S-09</a></td></tr>
 <tr><td>Nr. 8</td><td>falscher Steuersatz (19 statt 7 %), richtig gerechnet</td><td>keine Meldung</td><td>keine Meldung</td></tr>
@@ -82,6 +82,7 @@
 <h2>Woran Sie vor dem Versand denken sollten</h2>
 <ul>
 <li><strong>Leistungsdatum immer mitgeben:</strong> als Lieferdatum (BT-72) oder als Zeitraum (BG-14). Viele Rechnungsprogramme füllen das Feld nur, wenn es in der Vorlage vorgesehen ist. Elf Arten, es anzugeben, gemessen: <a href="e-rechnung-leistungsdatum.html">Leistungsdatum in der E-Rechnung</a>.</li>
+<li><strong>Zahlungsziel als Datum oder Bedingung:</strong> keine umsatzsteuerliche Pflichtangabe, aber die EN 16931 verlangt ein Fälligkeitsdatum (BT-9) oder Zahlungsbedingungen (BT-20), solange ein Betrag offen ist; die offiziellen Regeln prüfen es nicht mehr: <a href="e-rechnung-zahlungsbedingungen.html">Zahlungsbedingungen in der E-Rechnung</a>.</li>
 <li><strong>Straße in die erste Adresszeile:</strong> Steht sie in einer Zusatzzeile oder fehlt sie im Kundenstamm, kommt die Datei ohne Straße an.</li>
 <li><strong>Nur Steuernummer? Registernummer dazu:</strong> Kleinunternehmer und Freiberufler ohne USt-IdNr. geben zusätzlich die Handelsregisternummer oder die Lieferantennummer an, die der Kunde vergeben hat.</li>
 <li><strong>Steuersatz je Position prüfen:</strong> Kein Prüfer merkt, wenn ein Artikel im Stamm mit dem falschen Satz hinterlegt ist.</li>
