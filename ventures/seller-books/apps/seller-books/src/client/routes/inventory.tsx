@@ -721,6 +721,13 @@ export function InventoryPage() {
         <ErrorText
           error={update.error ?? updateLot.error ?? removeItem.error ?? returnToStore.error}
         />
+        {items.data?.items.length === 0 && (
+          <p className="mb-2 text-sm text-stone-600" data-testid="no-items">
+            No items yet. Add what you bought above, one item or a whole lot, or bring in a sourcing
+            sheet; an item sold before you add it can be linked to its sale later on the Sales page,
+            and its cost then counts in cost of goods sold.
+          </p>
+        )}
         <table className="table table-stack">
           <thead>
             <tr>
