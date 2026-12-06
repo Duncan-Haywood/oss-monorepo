@@ -380,6 +380,7 @@ def _ts_suite(path: Path, repo: Path) -> tuple[list[str], Path] | None:
 
 
 VITEST_UNIT_CONFIG = "vitest.unit.config.ts"
+VITEST_WORKER_CONFIG = "vitest.worker.config.ts"
 
 
 def _vitest_app(path: Path, repo: Path) -> Path | None:
@@ -405,10 +406,16 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
     vitest = app / "node_modules" / ".bin" / "vitest"
     if not (vitest.is_file() and (app / VITEST_UNIT_CONFIG).is_file()):
         return None
-    guards = vitest_guards(path, app)
+    guards, config = vitest_guards(path, app), VITEST_UNIT_CONFIG
+    if not guards and (app / VITEST_WORKER_CONFIG).is_file():
+        # A Worker service (payapps' digest.ts, say) is tested only by the Workers-pool
+        # suites that import it: with no unit importer, those are its guards. Before
+        # 2026-12-06 such a file was scored on an unrelated unit suite (see `_specifiers`)
+        # and read 0 of 10 caught, or was out of every campaign's reach.
+        guards, config = vitest_guards(path, app, worker=True), VITEST_WORKER_CONFIG
     if not guards:
         return None
-    return ([str(vitest), "run", "--config", VITEST_UNIT_CONFIG,
+    return ([str(vitest), "run", "--config", config,
              *(t.relative_to(app).as_posix() for t in guards)], app)
 
 
@@ -418,14 +425,27 @@ ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s
 # re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
 SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+|\.{1,2})["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
+# `new URL("../worker/", import.meta.url)`: a path a test reads files from, not a module it loads.
+FILE_URL = re.compile(r"""new\s+URL\(\s*["'][^"']*["']""")
 
 
-def _app_guard_index(app: Path) -> tuple[list[tuple[Path, frozenset[str]]], list[tuple[str, frozenset[str]]]]:
-    """Each unit test file of `app` in scan order, with every path its specifiers
+def _specifiers(text: str) -> set[str]:
+    """The module specifiers in `text`, leaving out `new URL(...)` file paths: payapps'
+    attachments.test.ts reads src/worker/ with `new URL("../worker/")`, which resolved
+    to the Worker entry src/worker/index.ts and so "guarded" every Worker file it
+    imports; a campaign on digest.ts ran that suite alone and scored 0 of 10
+    (red team 2026-12-06)."""
+    return set(SPECIFIER.findall(FILE_URL.sub("", text)))
+
+
+def _app_guard_index(app: Path, worker: bool = False) -> tuple[list[tuple[Path, frozenset[str]]], list[tuple[str, frozenset[str]]]]:
+    """Each unit test file of `app` in scan order (with `worker`, each Workers-pool one:
+    test/worker/** and src/**/*.worker.test.ts), with every path its specifiers
     resolve to (as resolved, with the script extension dropped, and as a directory's
     index), and the same for each barrel (src/**/index.ts), keyed by its own path."""
-    if _SCAN_CACHE is not None and ("vitest", app) in _SCAN_CACHE:
-        return _SCAN_CACHE[("vitest", app)]
+    cache_key = ("vitest-worker" if worker else "vitest", app)
+    if _SCAN_CACHE is not None and cache_key in _SCAN_CACHE:
+        return _SCAN_CACHE[cache_key]
     aliases: dict[str, Path] = {}
     try:
         text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
@@ -442,14 +462,16 @@ def _app_guard_index(app: Path) -> tuple[list[tuple[Path, frozenset[str]]], list
         return (aliases[name] / rest).resolve().as_posix()
 
     index: list[tuple[Path, frozenset[str]]] = []
-    for root in ("src", "test/unit"):
+    for root in (("test/worker", "src") if worker else ("src", "test/unit")):
         for t in sorted((app / root).rglob("*.test.ts*")):
-            if t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
-                    or "node_modules" in t.parts:
+            if t.suffix not in (".ts", ".tsx") or "node_modules" in t.parts:
+                continue
+            is_worker = t.name.endswith(".worker.test.ts") or root == "test/worker"
+            if is_worker != worker:
                 continue
             body = t.read_text(encoding="utf-8", errors="replace")
             keys: set[str] = set()
-            for spec in set(SPECIFIER.findall(body)):
+            for spec in _specifiers(body):
                 if (got := resolved(t, spec)) is not None:
                     # `from "."` or `from "./sov-import"` is the directory's index.ts.
                     keys.update((got, TS_EXT.sub("", got), f"{got}/index"))
@@ -462,17 +484,17 @@ def _app_guard_index(app: Path) -> tuple[list[tuple[Path, frozenset[str]]], list
         if "node_modules" in b.parts:
             continue
         keys = set()
-        for spec in set(SPECIFIER.findall(b.read_text(encoding="utf-8", errors="replace"))):
+        for spec in _specifiers(b.read_text(encoding="utf-8", errors="replace")):
             if (got := resolved(b, spec)) is not None:
                 keys.update((got, TS_EXT.sub("", got), f"{got}/index"))
         barrels.append((TS_EXT.sub("", b.resolve().as_posix()), frozenset(keys)))
     out = (index, barrels)
     if _SCAN_CACHE is not None:
-        _SCAN_CACHE[("vitest", app)] = out
+        _SCAN_CACHE[cache_key] = out
     return out
 
 
-def vitest_guards(path: Path, app: Path) -> list[Path]:
+def vitest_guards(path: Path, app: Path, worker: bool = False) -> list[Path]:
     """Unit test files (the sibling first) that import `path`, by relative path or alias.
 
     Running only the sibling `<name>.test.ts` read caught mutants as escaped twice:
@@ -487,7 +509,7 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
     # so a campaign on schedule.ts ran 3 of its 8 suites and scored 38% when the
     # rest catch most of what escaped (red team 2026-12-02). Barrels count to
     # any depth: an index.ts that re-exports an index.ts that re-exports the file.
-    index, barrels = _app_guard_index(app)
+    index, barrels = _app_guard_index(app, worker)
     me = TS_EXT.sub("", path.resolve().as_posix())
     wants = {me}
     grew = True
@@ -497,7 +519,7 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
             if key not in wants and key != me and keys & wants:
                 wants.add(key)
                 grew = True
-    sibling = path.with_name(path.stem + ".test.ts")
+    sibling = path.with_name(path.stem + (".worker.test.ts" if worker else ".test.ts"))
     found = [t for t, keys in index if t != sibling and keys & wants]
     return ([sibling] if sibling.is_file() else []) + found
 
