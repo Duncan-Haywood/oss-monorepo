@@ -80,5 +80,73 @@ class CheckText(unittest.TestCase):
         self.assertEqual(c.check_text(HOH_OK.replace("201750", "200000")), [])
 
 
+class PinnedFigures(unittest.TestCase):
+    """The pinned TABLES are the source every copy is checked against, so a slip in them passes every
+    other test (red team 2026-12-06: +1 on a 2025 MFJ bound, the 2026 standard deduction and a 2025
+    capital-gains breakpoint all escaped). Two independent checks: the identities the Rev. Procs. are
+    built on, and the copies shipped in ventures/ that already agree with the pin."""
+
+    def t(self, key):
+        return next(v for k, v in c.TABLES.items() if k.startswith(key))
+
+    def test_pinned_tables_obey_the_rev_proc_identities(self):
+        for year in ("2025", "2026"):
+            single, mfj = self.t(f"{year} brackets, single"), self.t(f"{year} brackets, married filing jointly")
+            mfs, hoh = self.t(f"{year} brackets, married filing separately"), self.t(f"{year} brackets, head")
+            # Married filing jointly is twice single up to the 32% bracket; separately is single there
+            # and half of jointly at the 35% bound.
+            self.assertEqual(mfj[:5], [2 * b for b in single[:5]], year)
+            self.assertEqual(mfs[:5], single[:5], year)
+            self.assertEqual(mfs[5], mfj[5] // 2, year)
+            # Head of household shares the 22% and 35% bounds with single.
+            self.assertEqual((hoh[2], hoh[5]), (single[2], single[5]), year)
+            # The 0% capital-gains breakpoint for joint filers is twice the single one.
+            gains = self.t(f"{year} capital gains")
+            self.assertEqual(gains[0], 2 * gains[2], year)
+        std = self.t("2026 standard deduction")
+        self.assertEqual(std, [2 * std[2], std[2] * 3 // 2, std[2]])
+
+    # Tables no shipped file carries whole yet; a new one appearing here needs a reason.
+    UNCORROBORATED = {
+        "2026 capital gains 0%/15% breakpoints (.03)",
+        "2025 capital gains 0%/15% breakpoints (.03)",
+        "2025 brackets, estates and trusts (Table 5)",
+    }
+
+    def test_pinned_tables_match_a_shipped_copy(self):
+        left = {k: v for k, v in c.TABLES.items() if k not in self.UNCORROBORATED}
+        for p in c.shipped(c.ROOT / "ventures"):
+            if not left:
+                break
+            try:
+                nums = c.numbers(p.read_text(errors="ignore"))
+            except OSError:
+                continue
+            for k in [k for k, v in left.items() if all(f in nums for f in v)]:
+                del left[k]
+        self.assertEqual(left, {}, "no shipped venture file holds these pinned tables whole: re-read the IRS text")
+
+
+class Boundaries(unittest.TestCase):
+    def test_a_number_exactly_half_a_percent_off_is_near(self):
+        found = c.check_text("201000 300000 400000", min_hits=2, tables={"t": [200000, 300000, 400000]})
+        self.assertEqual([(f["irs"], f["file_has"]) for f in found], [(200000, [201000])])
+
+    def test_whole_table_mismatch_exits_1(self):
+        import sys
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+
+        bad = SB_2025.replace("D(626350), 0.35], [Infinity, 0.37]] },\nhoh", "D(626351), 0.35], [Infinity, 0.37]] },\nhoh")
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "tax.mjs").write_text(bad)
+            with mock.patch.object(sys, "argv", ["x", "--root", d]), mock.patch("builtins.print"):
+                self.assertEqual(c.main(), 1)
+            Path(d, "tax.mjs").write_text(SB_2025)
+            with mock.patch.object(sys, "argv", ["x", "--root", d]), mock.patch("builtins.print"):
+                self.assertEqual(c.main(), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

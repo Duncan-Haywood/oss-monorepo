@@ -3,6 +3,7 @@ import {
   budgetSplitSum,
   changeOrderBudgetNote,
   changeOrderBudgetTotal,
+  changesBudget,
   planBudgetMoves,
   splitDelta,
 } from "./change-order-budget";
@@ -119,6 +120,11 @@ describe("planBudgetMoves", () => {
       skipped: [],
     });
     expect(planBudgetMoves([item("b", 5), item("b", -5)], lines).moves).toEqual([]);
+    // A $0 total whose split names some types at $0 and leaves the rest out moves no type: a
+    // missing type is no change, not a change (red team 2026-12-06: `?? 1` there went unseen).
+    const zeros = { sovLineId: "a", budgetCents: 0, budgetSplit: { material: 0 } };
+    expect(changesBudget(zeros)).toBe(false);
+    expect(planBudgetMoves([zeros], lines)).toEqual({ moves: [], skipped: [] });
   });
 
   it("lets a deduct take a line's budget to exactly $0", () => {
